@@ -75,8 +75,16 @@ export function Notice({ tone, children }: { tone: "warn" | "ok" | "muted"; chil
   );
 }
 
-export function fmtTime(iso?: string | null) {
+export const TZ = "Asia/Ho_Chi_Minh"; // GMT+7
+
+// Backend chạy UTC và trả thời gian không kèm múi giờ ("2026-12-04T07:19:00") → coi là UTC.
+export function parseServerTime(iso: string): Date {
+  const hasTz = /([zZ]|[+-]\d{2}:?\d{2})$/.test(iso);
+  return new Date(hasTz ? iso : iso.replace(" ", "T") + "Z");
+}
+
+export function fmtTime(iso?: string | null, opts: Intl.DateTimeFormatOptions = { dateStyle: "short", timeStyle: "short" }) {
   if (!iso) return "";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+  const d = parseServerTime(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("vi-VN", { ...opts, timeZone: TZ });
 }

@@ -1,3 +1,4 @@
+import { fmtTime } from "../ui";
 /** Kiểu dữ liệu + định dạng cho tab "Đánh giá". Khớp services/evalhub (backend). */
 
 export type Fmt = "pct" | "ratio" | "int" | "num" | "sec" | "usd" | "rank" | "bool" | "text" | "auto";
@@ -89,10 +90,9 @@ export function judge(d: number, better: Better): -1 | 0 | 1 {
   return (d > 0) === (better === "up") ? 1 : -1;
 }
 
+// Giờ GMT+7; thời gian không kèm múi giờ từ backend (UTC) được xử lý trong fmtTime
 export function fmtWhen(iso?: string | null): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+  return iso ? fmtTime(iso) : "—";
 }
 
 export function duration(a?: string | null, b?: string | null): string {

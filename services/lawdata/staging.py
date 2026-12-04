@@ -13,9 +13,10 @@ import json
 import os
 import queue
 import threading
+import time
 import traceback
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -29,7 +30,7 @@ DATA_DIR = Path(os.getenv("LAWDATA_DIR", str(ROOT / ".cache" / "lawdata")))
 PDF_DIR = DATA_DIR / "pdf"
 MAX_BATCH = 30
 
-JSON_COLS = ("source", "doc", "diff", "extract", "hints", "publish_report", "phapdien_summary")
+JSON_COLS = ("source", "doc", "diff", "extract", "hints", "publish_report", "phapdien_summary", "progress")
 TABLE_SQL = """CREATE TABLE IF NOT EXISTS law_staging (
     id VARCHAR(40) PRIMARY KEY,
     kind VARCHAR(16) NOT NULL DEFAULT 'vanban',
@@ -38,7 +39,7 @@ TABLE_SQL = """CREATE TABLE IF NOT EXISTS law_staging (
     ten TEXT NULL,
     so_dieu INT NOT NULL DEFAULT 0,
     source JSON, doc LONGTEXT, diff LONGTEXT, extract JSON, hints JSON,
-    publish_report JSON, phapdien_summary JSON,
+    publish_report JSON, phapdien_summary JSON, progress JSON,
     demuc_id VARCHAR(128) NOT NULL DEFAULT '', chude_id VARCHAR(128) NOT NULL DEFAULT '',
     error TEXT NULL, created_by VARCHAR(255), approved_by VARCHAR(255),
     created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, published_at DATETIME NULL,
@@ -61,9 +62,65 @@ def _conn():
     if not _table_ready:
         with conn.cursor() as cur:
             cur.execute(TABLE_SQL)
+            # Bảng tạo trước khi có cột progress → thêm cột (CREATE TABLE IF NOT EXISTS không tự thêm)
+            cur.execute("SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema=DATABASE() "
+                        "AND table_name='law_staging' AND column_name='progress'")
+            if not cur.fetchone()["n"]:
+                cur.execute("ALTER TABLE law_staging ADD COLUMN progress JSON NULL")
         conn.commit()
         _table_ready = True
     return conn
+
+
+class Progress:
+    """Tiến trình ghi/cập nhật chỉ mục cho admin theo dõi: bước hiện tại (n/tổng) + log có giờ.
+
+    Ghi vào law_staging.progress, KHÔNG đổi updated_at (UI dùng updated_at làm key của form).
+    tick() ghi tối đa ~1 lần/giây; step()/log() ghi ngay. iid=None → không làm gì.
+    """
+    MAX_LOG = 200
+
+    def __init__(self, iid: Optional[str]):
+        self.iid = iid
+        self.state: dict[str, Any] = {"step": None, "done": 0, "total": None, "log": []}
+        self._last = 0.0
+
+    def log(self, msg: str, level: str = "info") -> None:
+        # Giờ có múi giờ rõ ràng (container chạy UTC) → UI đổi sang GMT+7
+        t = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.state["log"] = (self.state["log"] + [{"t": t, "msg": msg,
+                                                     "level": level}])[-self.MAX_LOG:]
+        self._flush(force=True)
+
+    def step(self, msg: str, total: Optional[int] = None) -> None:
+        self.state.update(step=msg, done=0, total=total)
+        self.log(msg + (f" (0/{total})" if total else ""))
+
+    def tick(self, done: int, total: Optional[int] = None) -> None:
+        self.state["done"] = done
+        if total is not None:
+            self.state["total"] = total
+        self._flush()
+
+    def finish(self, msg: str, level: str = "ok") -> None:
+        self.state.update(step=None, done=0, total=None)
+        self.log(msg, level)
+
+    def _flush(self, force: bool = False) -> None:
+        if not self.iid or (not force and time.monotonic() - self._last < 1.0):
+            return
+        self._last = time.monotonic()
+        try:
+            conn = _conn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("UPDATE law_staging SET progress=%s WHERE id=%s",
+                                (json.dumps(self.state, ensure_ascii=False), self.iid))
+                conn.commit()
+            finally:
+                conn.close()
+        except Exception:  # log tiến trình hỏng không được làm hỏng việc ghi dữ liệu
+            traceback.print_exc()
 
 
 def _row_out(r: dict) -> dict:
@@ -313,11 +370,12 @@ def retry(iid: str) -> None:
     item = get_row(iid, "id, kind, status")
     if not item:
         raise KeyError(iid)
+    # Xoá lỗi của lần trước: đang chạy lại thì UI không được hiện lỗi cũ như lỗi hiện tại
     if item["status"] == "publish_error":
-        _set(iid, status="publishing")
+        _set(iid, status="publishing", error=None, progress=None)
         enqueue("publish_phapdien" if item["kind"] == "phapdien" else "publish", iid)
     elif item["status"] in ("error", "rejected", "ready") and item["kind"] == "vanban":
-        _set(iid, status="queued")
+        _set(iid, status="queued", error=None)
         enqueue("process", iid)
     else:
         raise ValueError("Không thể xử lý lại mục này lúc này")
@@ -325,7 +383,7 @@ def retry(iid: str) -> None:
 
 # ── Duyệt → ghi vào kho ──────────────────────────────────────────────────────
 def approve(iid: str, actor: str) -> None:
-    if _set(iid, where_status="ready", status="publishing", approved_by=actor) != 1:
+    if _set(iid, where_status="ready", status="publishing", approved_by=actor, progress=None) != 1:
         raise ValueError("Chỉ duyệt được mục ở trạng thái 'chờ duyệt' (không có lỗi)")
     item = get_row(iid, "kind")
     enqueue("publish_phapdien" if item and item["kind"] == "phapdien" else "publish", iid)
@@ -336,42 +394,58 @@ def publish(iid: str) -> None:
     if not item or item["status"] != "publishing":
         return
     item["_id"] = iid
+    prog = Progress(iid)
     # Lần trước ghi MySQL xong nhưng chỉ mục lỗi → diff lần này rỗng (dữ liệu đã có) → phải làm nốt
     pending = list((item.get("publish_report") or {}).get("pending_index") or [])
     try:
         # Tính lại diff ngay trước khi ghi (dữ liệu có thể đã đổi từ lúc xử lý)
+        prog.step("So sánh lại với dữ liệu hiện có")
         item["diff"] = _diff(item["doc"])
         if item["diff"].get("error"):
             raise RuntimeError(item["diff"]["error"])
+        prog.step("Ghi MySQL")
         report = store.publish_document(item)
     except Exception as e:
         traceback.print_exc()
+        prog.finish(f"Ghi MySQL lỗi, đã rollback: {e}", "error")
         _set(iid, status="publish_error", error=f"Ghi MySQL lỗi (đã rollback): {e}")
         return
     changed = list(dict.fromkeys(report.pop("changed_mapcs", []) + pending))
-    report.update(reindex_all(changed))
+    prog.log(f"Đã ghi MySQL: {len(changed)} điều thay đổi", "ok")
+    report.update(reindex_all(changed, progress=prog))
     report["changed"] = len(changed)
     if report.get("pending_index"):
+        prog.finish("Đã ghi MySQL nhưng cập nhật chỉ mục lỗi — bấm 'Thử ghi lại' để làm nốt", "error")
         _set(iid, status="publish_error", publish_report=report, diff=item["diff"],
              error=f"Đã ghi MySQL nhưng cập nhật chỉ mục lỗi: {index_error_text(report)} — bấm 'Thử lại'.")
     else:
+        prog.finish("Hoàn tất")
         _set(iid, status="published", publish_report=report, diff=item["diff"], error=None, published_at=_now())
 
 
-def reindex_all(changed: list[str], deleted: list[str] = (), *, embed_title_only: bool = False) -> dict:
+def reindex_all(changed: list[str], deleted: list[str] = (), *, embed_title_only: bool = False,
+                progress: Optional[Progress] = None) -> dict:
     """Cập nhật mọi chỉ mục sau khi MySQL đổi: Milvus (vector) + Neo4j (đồ thị) + BM25 (nền).
     Lỗi ở chỉ mục nào → ghi lỗi + `pending_index` để lần 'Thử lại' làm nốt."""
+    prog = progress or Progress(None)
     report: dict[str, Any] = {}
     try:
-        report.update(store.reindex_mapcs(changed, embed_title_only=embed_title_only))
+        prog.step("Nhúng vector Milvus", total=len(changed))
+        report.update(store.reindex_mapcs(changed, embed_title_only=embed_title_only, on_progress=prog.tick))
+        prog.log(f"Milvus xong: {report.get('embedded', 0)} điều", "ok")
     except Exception as e:
         report["vector_error"] = str(e)
+        prog.log(f"Milvus lỗi: {e}", "error")
     try:
+        prog.step(f"Đồng bộ đồ thị Neo4j ({len(changed)} điều" + (f", xoá {len(deleted)}" if deleted else "") + ")")
         report.update(store.sync_graph(changed, deleted))
+        prog.log(f"Neo4j xong: {report.get('graph_dieu', 0)} điều, {report.get('graph_khoan', 0)} khoản", "ok")
     except Exception as e:
         traceback.print_exc()
         report["graph_error"] = str(e)
+        prog.log(f"Neo4j lỗi: {e}", "error")
     store.rebuild_bm25_async()
+    prog.log("Đã yêu cầu dựng lại BM25 (chạy nền)")
     if report.get("vector_error") or report.get("graph_error"):
         report["pending_index"] = list(changed)
     return report

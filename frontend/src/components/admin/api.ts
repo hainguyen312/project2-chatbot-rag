@@ -59,7 +59,12 @@ export type StagingDetail = Omit<StagingSummary, "warnings" | "counts"> & {
   demuc_id: string;
   chude_id: string;
   publish_report: Record<string, unknown> | null;
+  progress?: Progress | null;
 };
+
+// Tiến trình ghi vào kho (services/lawdata/staging.py: Progress)
+export type ProgressLog = { t: string; msg: string; level: "info" | "ok" | "error" };
+export type Progress = { step: string | null; done: number; total: number | null; log: ProgressLog[] };
 
 export type PhapdienSummary = {
   full: boolean;

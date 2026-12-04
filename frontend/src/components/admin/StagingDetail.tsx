@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, ChevronDown, Plus, RefreshCw, X } from "lucide-react";
-import { BUSY, RELATION, StagingDetail, useAdminFetch } from "./api";
+import { BUSY, Progress, ProgressLog, RELATION, StagingDetail, useAdminFetch } from "./api";
 import { Badge, Button, Card, Field, Notice, StatusBadge, fmtTime, inputCls, inputStyle } from "./ui";
 
 type Demuc = { id: string; ten: string; chude_id: string; chude: string };
@@ -114,7 +114,11 @@ function DetailBody({ item, onChanged, onBack }: { item: StagingDetail; onChange
           {" "}· {item.created_by} · {fmtTime(item.created_at)}
           {item.extract && <> · {item.extract.pages} trang</>}
         </p>
-        {item.error && <div className="mt-3"><Notice tone="warn">{item.error}</Notice></div>}
+        {/* Đang chạy lại → lỗi (nếu còn) là của lần trước, không hiện như lỗi hiện tại */}
+        {BUSY.has(item.status)
+          ? <div className="mt-3"><Notice tone="muted">{item.status === "publishing" ? "Đang ghi vào kho và cập nhật chỉ mục…" : "Đang xử lý…"}</Notice></div>
+          : item.error && <div className="mt-3"><Notice tone="warn">{item.error}</Notice></div>}
+        {!!item.progress?.log?.length && <ProgressView p={item.progress} running={BUSY.has(item.status)} />}
         {!!doc?.warnings?.length && (
           <ul className="mt-3 space-y-1">
             {doc.warnings.map((w) => (
@@ -310,6 +314,50 @@ function ArticleList({ item }: { item: StagingDetail }) {
         })}
       </ul>
     </>
+  );
+}
+
+const LOG_COLOR: Record<ProgressLog["level"], string> = {
+  info: "var(--text-secondary)", ok: "var(--ok-text)", error: "var(--danger-text)",
+};
+
+/** Tiến trình ghi vào kho: bước hiện tại + thanh n/tổng + log (giờ GMT+7). Xong rồi → log thu gọn. */
+function ProgressView({ p, running }: { p: Progress; running: boolean }) {
+  const box = useRef<HTMLOListElement>(null);
+  useEffect(() => { if (running && box.current) box.current.scrollTop = box.current.scrollHeight; }, [p.log.length, running]);
+  const pct = p.total ? Math.min(100, Math.round((p.done / p.total) * 100)) : null;
+  const time = (t: string) => fmtTime(t, { timeStyle: "medium" });
+  return (
+    <div className="mt-3 rounded-lg border p-3" style={{ borderColor: "var(--border)" }}>
+      {running && p.step && (
+        <div className="mb-3">
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-medium">{p.step}</span>
+            {p.total ? <span className="shrink-0 tabular-nums" style={{ color: "var(--text-muted)" }}>
+              {p.done.toLocaleString("vi-VN")}/{p.total.toLocaleString("vi-VN")} · {pct}%</span> : null}
+          </div>
+          {pct !== null && (
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: "var(--bg-base)" }}
+              role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${pct}%`, background: "var(--accent)" }} />
+            </div>
+          )}
+        </div>
+      )}
+      <details open={running}>
+        <summary className="cursor-pointer text-xs" style={{ color: "var(--text-muted)" }}>
+          Log tiến trình ({p.log.length} dòng, giờ Việt Nam GMT+7)
+        </summary>
+        <ol ref={box} className="mt-2 max-h-56 space-y-0.5 overflow-y-auto font-mono text-xs">
+          {p.log.map((l, i) => (
+            <li key={i} className="flex gap-2">
+              <span className="shrink-0 tabular-nums" style={{ color: "var(--text-muted)" }}>{time(l.t)}</span>
+              <span style={{ color: LOG_COLOR[l.level] ?? LOG_COLOR.info }}>{l.msg}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </div>
   );
 }
 

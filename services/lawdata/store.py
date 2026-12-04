@@ -366,8 +366,10 @@ def milvus_id(mapc: str) -> int:
     return 10**12 + int(hashlib.sha1(mapc.encode()).hexdigest()[:13], 16)
 
 
-def reindex_mapcs(mapcs: Iterable[str], *, embed_title_only: bool = False) -> dict:
-    """Xoá vector cũ theo mapc rồi embed + chèn lại. Embed giống bộ seed: tên điều (+ tên văn bản)."""
+def reindex_mapcs(mapcs: Iterable[str], *, embed_title_only: bool = False,
+                  on_progress: Optional[Callable[[int, int], None]] = None) -> dict:
+    """Xoá vector cũ theo mapc rồi embed + chèn lại. Embed giống bộ seed: tên điều (+ tên văn bản).
+    on_progress(đã_xong, tổng) được gọi sau mỗi lô."""
     mapcs = list(dict.fromkeys(m for m in mapcs if m))
     if not mapcs:
         return {"embedded": 0}
@@ -410,6 +412,8 @@ def reindex_mapcs(mapcs: Iterable[str], *, embed_title_only: bool = False) -> di
             metas.append(meta)
         collection.insert([[milvus_id(r["mapc"]) for r in batch], metas, vecs])
         done += len(batch)
+        if on_progress:
+            on_progress(done, len(rows))
     collection.flush()
     return {"embedded": done}
 

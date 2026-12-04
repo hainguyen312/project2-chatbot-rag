@@ -94,7 +94,7 @@ export function ReviewTab() {
                   )}
                   <span>{fmtTime(it.created_at)}</span>
                 </span>
-                {it.error && <span className="mt-1 block text-xs" style={{ color: "var(--danger-text)" }}>{it.error}</span>}
+                {it.error && !BUSY.has(it.status) && <span className="mt-1 block text-xs" style={{ color: "var(--danger-text)" }}>{it.error}</span>}
               </span>
               <ChevronRight size={18} className="mt-0.5 shrink-0" style={{ color: "var(--text-muted)" }} aria-hidden />
             </button>

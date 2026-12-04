@@ -106,16 +106,21 @@ def apply(iid: str) -> None:
     if not item or item["status"] != "publishing":
         return
     base = staging.DATA_DIR / "phapdien"
+    prog = staging.Progress(iid)
     try:
+        prog.step("Đọc file pháp điển")
         dump = load_dump((base / f"{iid}.json").read_bytes())
         lists = json.loads((base / f"{iid}.lists.json").read_text(encoding="utf-8"))
-        changed = _apply_mysql(iid, dump, lists)
+        changed = _apply_mysql(iid, dump, lists, prog)
     except Exception as e:
+        prog.finish(f"Ghi MySQL lỗi, đã rollback: {e}", "error")
         staging._set(iid, status="publish_error", error=f"Ghi MySQL lỗi (đã rollback): {e}")
         return
+    prog.log(f"Đã ghi MySQL: thêm {len(lists['new'])}, cập nhật {len(lists['update'])}, "
+             f"hết hiệu lực {len(lists['missing'])}, chuyển mã {len(lists['alias'])}", "ok")
     aliases = [a["alias"] for a in lists["alias"]]   # điều VB:… đã bị xoá khỏi MySQL, thay bằng mapc pháp điển
     report: dict[str, Any] = {"changed": len(changed)}
-    report.update(staging.reindex_all(changed, aliases, embed_title_only=True))
+    report.update(staging.reindex_all(changed, aliases, embed_title_only=True, progress=prog))
     if aliases:
         try:
             from retrieve.two_stage_search import collection
@@ -125,19 +130,23 @@ def apply(iid: str) -> None:
             report["vector_error"] = str(e)
             report["pending_index"] = list(changed)
     if report.get("pending_index"):
+        prog.finish("Đã ghi MySQL nhưng cập nhật chỉ mục lỗi — bấm 'Thử ghi lại' để làm nốt", "error")
         staging._set(iid, status="publish_error", publish_report=report,
                      error=f"Đã ghi MySQL nhưng cập nhật chỉ mục lỗi: {staging.index_error_text(report)}")
     else:
+        prog.finish("Hoàn tất")
         staging._set(iid, status="published", publish_report=report, error=None)
 
 
-def _apply_mysql(iid: str, dump: dict, lists: dict) -> list[str]:
+def _apply_mysql(iid: str, dump: dict, lists: dict, prog: "staging.Progress | None" = None) -> list[str]:
+    prog = prog or staging.Progress(None)
     now = datetime.now()
     by_mapc = {d["mapc"]: d for d in dump["dieu"]}
     changed: list[str] = []
     conn = store.connect()
     try:
         with conn.cursor() as cur:
+            prog.step(f"Ghi chủ đề, đề mục, chương ({len(dump['chude'])} / {len(dump['demuc'])} / {len(dump['chuong'])})")
             for c in dump["chude"]:
                 cur.execute("INSERT INTO pdchude (id, ten, stt) VALUES (%s,%s,%s) ON DUPLICATE KEY UPDATE ten=VALUES(ten)",
                             (c["id"], c["ten"], c.get("stt", 0)))
@@ -148,11 +157,15 @@ def _apply_mysql(iid: str, dump: dict, lists: dict) -> list[str]:
                 cur.execute("INSERT INTO pdchuong (mapc, ten, demuc_id, chimuc, stt) VALUES (%s,%s,%s,%s,%s) "
                             "ON DUPLICATE KEY UPDATE ten=VALUES(ten)",
                             (c["mapc"], c["ten"], c.get("demuc_id", ""), c.get("chimuc", ""), c.get("stt", 0)))
-            for m in lists["update"]:
+            prog.step("Lưu lịch sử bản cũ của các điều cập nhật", total=len(lists["update"]))
+            for i, m in enumerate(lists["update"], 1):
+                prog.tick(i)
                 cur.execute("INSERT INTO dieu_lichsu (mapc, ten, noidung, vbqppl, vbqppl_link, ly_do, staging_id, thay_doi_luc) "
                             "SELECT mapc, ten, noidung, vbqppl, vbqppl_link, 'phapdien', %s, %s FROM pddieu WHERE mapc=%s",
                             (iid, now, m))
-            for m in lists["new"] + lists["update"]:
+            prog.step("Ghi điều mới và điều cập nhật", total=len(lists["new"]) + len(lists["update"]))
+            for i, m in enumerate(lists["new"] + lists["update"], 1):
+                prog.tick(i)
                 d = by_mapc[m]
                 cur.execute(
                     "INSERT INTO pddieu (mapc, ten, demuc_id, chuong_id, chude_id, noidung, chimuc, vbqppl, vbqppl_link, stt) "
@@ -163,7 +176,9 @@ def _apply_mysql(iid: str, dump: dict, lists: dict) -> list[str]:
                      int(d.get("chimuc") or 0), d.get("vbqppl", ""), d.get("vbqppl_link"), int(d.get("stt") or 0)),
                 )
                 changed.append(m)
-            for m in lists["missing"]:
+            prog.step("Đánh dấu hết hiệu lực điều không còn", total=len(lists["missing"]))
+            for i, m in enumerate(lists["missing"], 1):
+                prog.tick(i)
                 cur.execute("INSERT INTO dieu_hieuluc (mapc, trang_thai, nguon, staging_id, cap_nhat_luc) "
                             "VALUES (%s,'het_hieu_luc','phapdien',%s,%s) ON DUPLICATE KEY UPDATE "
                             "trang_thai='het_hieu_luc', nguon='phapdien', staging_id=VALUES(staging_id), "
@@ -177,6 +192,7 @@ def _apply_mysql(iid: str, dump: dict, lists: dict) -> list[str]:
                 cur.execute("INSERT INTO mapc_alias (alias, mapc, tao_luc) VALUES (%s,%s,%s) "
                             "ON DUPLICATE KEY UPDATE mapc=VALUES(mapc)", (a["alias"], a["mapc"], now))
                 cur.execute("UPDATE dieu_hieuluc SET mapc=%s WHERE mapc=%s", (a["mapc"], a["alias"]))
+        prog.step("Commit MySQL")
         conn.commit()
     except Exception:
         conn.rollback()

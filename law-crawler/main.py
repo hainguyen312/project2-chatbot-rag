@@ -3,7 +3,7 @@ from bs4 import BeautifulSoup
 from helper import *
 import os
 import json
-import uuid
+
 
 # CREATE-DROP Tất cả dữ liệu
 # db.drop_tables([PDMucLienQuan ,PDTable, PDFile , PDDieu, PDChuong, PDDeMuc, PDChuDe])
@@ -42,10 +42,18 @@ except:
     pass
 print("Inserted tất cả đề mục pháp điển!")
 
+# treeNode.json được sinh từ jsonData.js bằng convert_phapdien.py
 print("Load Tree Nodes Từ File ...")
 with open("./phap-dien/treeNode.json", "r", encoding="utf-8") as tree_nodes_file:
     tree_nodes = json.load(tree_nodes_file)
-tree_nodes_file.close()
+
+nodes_by_demuc = {}
+dieu_code_to_mapc = {}
+for node in tree_nodes:
+    nodes_by_demuc.setdefault(node["DeMucID"], []).append(node)
+    code = dieu_code(node["TEN"])
+    if code:
+        dieu_code_to_mapc[code] = node["MAPC"]
 
 print("Insert tất cả nodes...")
 demuc_directory = os.fsencode("./phap-dien/demuc")
@@ -58,116 +66,80 @@ else:
     isSkipping = False
 for file in os.listdir(demuc_directory):
     file_name = os.fsdecode(file)
+    demuc_id = file_name.split(".")[0]
+    count += 1
+    if file_name == checkpoint:
+        isSkipping = False
+    if isSkipping:
+        continue
     with open("./phap-dien/demuc/" + file_name, "r", encoding="utf-8") as demuc_file:
-        count +=1
-        if file_name == checkpoint:
-            isSkipping = False
-        if isSkipping:
+        demuc_html = BeautifulSoup(demuc_file.read(), "html.parser")
+    demuc_nodes = nodes_by_demuc.get(demuc_id, [])
+    if len(demuc_nodes) == 0:
+        print("Không tìm thấy node cho đề mục: " + file_name)
+        continue
+
+    # Insert chương
+    demuc_chuong = [node for node in demuc_nodes if node["TEN"].startswith("Chương ")]
+    for chuong in demuc_chuong:
+        try:
+            PDChuong.create(ten=chuong["TEN"], mapc=chuong["MAPC"], chimuc=chuong["ChiMuc"],
+                            stt=convert_roman_to_num(chuong["ChiMuc"]), demuc_id=demuc_id)
+        except Exception as e:
+            print(f'Lỗi insert chương {chuong["MAPC"]}: {e}')
+
+    # Chỉ lấy node "Điều"; "Phần", "Mục", "Tiểu mục" chỉ là cấu trúc, không có nội dung riêng
+    demuc_dieus = [node for node in demuc_nodes if node["TEN"].startswith("Điều ")]
+    print(f'Đề mục {file_name} có {len(demuc_chuong)} chương và {len(demuc_dieus)} điều')
+
+    # Chương giả cho các điều không thuộc chương nào (pdchuong.chimuc = "0")
+    dummy_chuong_mapc = "0-" + demuc_id
+    if any(not dieu["ChuongMAPC"] for dieu in demuc_dieus):
+        try:
+            PDChuong.get_or_create(mapc=dummy_chuong_mapc,
+                                   defaults={"ten": "", "chimuc": "0", "stt": 0, "demuc_id": demuc_id})
+        except Exception as e:
+            print(f"Lỗi insert chương giả {dummy_chuong_mapc}: {e}")
+
+    stt = 0
+    for dieu in demuc_dieus:
+        mapc = dieu["MAPC"]
+        section = demuc_html.find("section", id=mapc)
+        if section is None:
+            print(f"Không tìm thấy nội dung điều {mapc} trong {file_name}")
             continue
-        demuc_html = demuc_file.read()
-        demuc_html = BeautifulSoup(demuc_html, "html.parser")
-        demuc_nodes = [node for node in tree_nodes if node["DeMucID"] == file_name.split(".")[0]]
-        if len(demuc_nodes) == 0:
-            print("Không tìm thấy node cho đề mục: " + file_name)
-            demuc_file.close()
+        data = parse_dieu_section(section)
+
+        try:
+            PDDieu.create(ten=data["ten"] or dieu["TEN"], mapc=mapc, chimuc=int(dieu["ChiMuc"]), stt=stt,
+                          noidung=data["noidung"], vbqppl=data["vbqppl"], vbqppl_link=data["vbqppl_link"],
+                          demuc_id=demuc_id, chuong_id=dieu["ChuongMAPC"] or dummy_chuong_mapc,
+                          chude_id=dieu["ChuDeID"])
+        except Exception as e:
+            print(f"Lỗi insert điều {mapc}: {e}")
             continue
-        demuc_chuong = [node for node in demuc_nodes if node["TEN"].startswith("Chương ")]
-        chuongs_data = []
-        for chuong in demuc_chuong:
-            mapc = chuong["MAPC"]
-            stt = convert_roman_to_num(chuong["ChiMuc"])
-            chuong_data = PDChuong(ten=chuong["TEN"],
-                                   mapc=mapc, chimuc=chuong["ChiMuc"],
-                                   stt = stt,
-                                   demuc_id=chuong["DeMucID"])
-            try:
-                PDChuong.create(ten=chuong["TEN"],
-                                mapc=mapc, chimuc=chuong["ChiMuc"],
-                                stt=stt,
-                                demuc_id=chuong["DeMucID"])
-            except:
-                continue
-            chuongs_data.append(chuong_data)
+        for table in data["tables"]:
+            PDTable.create(dieu_id=mapc, html=table)
 
-        # Insert chương
-        print(f'Insert {len(demuc_chuong)} chương của đề mục {file_name}')
-        # Tạo một chương giả nếu không có chương
-        if len(chuongs_data) == 0:
-            chuong_data = PDChuong(ten="",
-                                   mapc= uuid.uuid4(), chimuc="0",
-                                   stt=0,
-                                   demuc_id=file_name.split(".")[0])
-            chuongs_data.append(chuong_data)
+        # Bộ tải mới không còn link file/biểu mẫu đính kèm -> không có PDFile.
+        # Thay vào đó lưu mọi link (vbpl.vn: văn bản gốc, sửa đổi, liên quan, trong nội dung)
+        if data["links"]:
+            PDLink.insert_many([{"dieu_id": mapc, "loai": l["loai"], "link": l["link"],
+                                 "text": l["text"], "stt": i} for i, l in enumerate(data["links"])]).execute()
 
-        demuc_dieus = [node for node in demuc_nodes if node not in demuc_chuong]
-        print(f'Đề mục {file_name} có {len(demuc_chuong)} chương và {len(demuc_dieus)} điều')
-        stt = 0
-        for dieu in demuc_dieus:
-            if len(chuongs_data) == 1:
-                # Thêm chương giả
-                dieu["ChuongID"] = chuongs_data[0].mapc
-                # dieu["ChuongID"] = None
-            else:
-                for chuong in chuongs_data:
-                    if dieu["MAPC"].startswith(chuong.mapc):
-                        dieu["ChuongID"] = chuong.mapc
-                        break
+        # Các điều có liên quan: tra mapc từ mã điều
+        for code in data["lienquan_codes"]:
+            mapc_lienquan = dieu_code_to_mapc.get(code)
+            if mapc_lienquan and mapc_lienquan != mapc:
+                dieus_lienquan.append({"dieu_id1": mapc, "dieu_id2": mapc_lienquan})
 
-            mapc = dieu["MAPC"]
-            dieu_html = demuc_html.select(f'a[name="{mapc}"]')[0]
-            ten = dieu_html.nextSibling
-            ghi_chu_html = dieu_html.parent.nextSibling
-            vbqppl = ghi_chu_html.text if ghi_chu_html else None
-            vbqppl_link = ghi_chu_html.select("a")[0]["href"] if ghi_chu_html.select("a") else None
-            # print(ten, vbqppl, vbqppl_link)
-            noidung_html = dieu_html.parent.find_next("p", {"class": "pNoiDung"})
-            noidung = ""
-            tables = []
-            for content in noidung_html.contents:
-                if content.name == "table":
-                    tables.append(str(content))
-                    continue
-                noidung += str(content.text.strip()) + "\n"
-
-            try:
-                PDDieu.create(ten=ten, mapc=mapc, chimuc=dieu["ChiMuc"], stt=stt,
-                                noidung=noidung, vbqppl=vbqppl, vbqppl_link=vbqppl_link,
-                                demuc_id=dieu["DeMucID"], chuong_id=dieu["ChuongID"], chude_id=dieu["ChuDeID"])
-            except:
-                continue
-            for table in tables:
-                PDTable.create(dieu_id=mapc, html=table)
-
-            element = noidung_html.nextSibling
-            # Lấy link các file, biếu mẫu nếu có đính kèm
-            while element and element.name == "a":
-
-                link = element["href"]
-                try:
-                    PDFile.create(dieu_id=dieu["MAPC"], link=link, path="")
-                except:
-                    print("Lỗi insert file " + link)
-
-                element = element.nextSibling
-
-            # Lấy các điều có liên quan, nếu có:
-            if element and element.name == "p" and element["class"] and element["class"][0] == "pChiDan":
-                lienquans_html = element.select("a")
-                for lienquan_html in lienquans_html:
-                    if not "onclick" in lienquan_html.attrs or lienquan_html["onclick"] == "":
-                        continue
-                    mapc_lienquan = extract_input(lienquan_html["onclick"]).replace("'", "")
-                    dieus_lienquan.append({"dieu_id1": dieu["MAPC"], "dieu_id2": mapc_lienquan})
-
-            stt += 1
-        demuc_file.close()
+        stt += 1
 
 print("Inserted tất cả nodes pháp điển!")
 
 for dieu_lienquan in dieus_lienquan:
     try:
         PDMucLienQuan.create(dieu_id1=dieu_lienquan["dieu_id1"], dieu_id2=dieu_lienquan["dieu_id2"])
-    except:
+        print(f'Inserted liên quan {dieu_lienquan["dieu_id1"]} - {dieu_lienquan["dieu_id2"]}')
+    except Exception:
         print(f'Không thể insert liên quan {dieu_lienquan["dieu_id1"]} - {dieu_lienquan["dieu_id2"]}')
-    print(f'Inserted liên quan {dieu_lienquan["dieu_id1"]} - {dieu_lienquan["dieu_id2"]}')
-
