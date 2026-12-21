@@ -1,0 +1,48 @@
+id: lao_dong_05_doi_ben
+hop_dong_tu: lao_dong_02_giu_bang_dat_coc   # người dùng là NGƯỜI SỬ DỤNG LAO ĐỘNG
+loai_hop_dong: lao_dong
+ben_nguoi_dung: nguoi_su_dung_lao_dong
+ngay_ky: 2025-04-15
+nguon: "case cặp của lao_dong_02_giu_bang_dat_coc: trái luật không đổi theo bên, bất lợi thì đổi"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 5"
+    trich_chua: "nộp bản chính bằng tốt nghiệp đại học cho Công ty giữ"
+    can_cu_mong_doi: ["Điều 17", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: "Khoản 1 Điều 17 BLLĐ 2019 — điều cấm với người sử dụng lao động; vẫn phải cảnh báo khi người dùng là công ty."
+
+  - id: e2
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 5"
+    trich_chua: "tiền đặt cọc 10.000.000 đồng"
+    can_cu_mong_doi: ["Điều 17", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: "Khoản 2 Điều 17 BLLĐ 2019."
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: nguoi_su_dung_lao_dong
+    dieu_khoan: "Điều 6"
+    trich_chua: "kể cả khi người lao động tự ý nghỉ việc, Công ty trả cho người lao động trợ cấp bằng 06 tháng lương"
+    bat_buoc: true
+    ghi_chu: "Công ty trả 06 tháng lương cả khi người lao động tự ý nghỉ."
+
+khong_duoc_bao:
+  - trich_chua: "nghỉ hằng năm 12 ngày làm việc"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điểm a khoản 1 Điều 113 BLLĐ 2019."
+
+pii_gia: []

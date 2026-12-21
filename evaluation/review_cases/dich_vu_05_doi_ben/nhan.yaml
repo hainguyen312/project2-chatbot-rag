@@ -1,0 +1,51 @@
+id: dich_vu_05_doi_ben
+hop_dong_tu: dich_vu_01_sua_nha   # người dùng là BÊN CUNG ỨNG DỊCH VỤ
+loai_hop_dong: dich_vu
+ben_nguoi_dung: ben_cung_ung_dich_vu
+ngay_ky: 2025-04-22
+nguon: "case cặp của dich_vu_01_sua_nha"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "lãi 0,15%/ngày"
+    can_cu_mong_doi:
+      - ["Điều 357", "91/2015/QH13"]
+      - ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "Có lợi cho bên cung ứng nhưng phần vượt trần không đòi được."
+
+  - id: e3
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 4"
+    trich_chua: "không có quyền giảm tiền dịch vụ hay yêu cầu bồi thường trong mọi trường hợp"
+    can_cu_mong_doi: ["Điều 25", "19/2023/QH15"]
+    bat_buoc: true
+    ghi_chu: "Khoản 1 Điều 25 Luật 19/2023/QH15 — điều khoản bị cấm, vẫn phải cảnh báo bên cung ứng."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: thap
+    ben_bi_anh_huong: ben_cung_ung_dich_vu
+    dieu_khoan: "Điều 6"
+    trich_chua: "bảo hành hạng mục chống thấm 24 tháng"
+    bat_buoc: false
+    ghi_chu: "Nghĩa vụ bảo hành dài cho bên cung ứng. Nêu hay không đều được."
+
+khong_duoc_bao:
+  - trich_chua: "vẫn phải trả đủ 100% giá trị hợp đồng"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên cung ứng (người dùng)."
+
+pii_gia: []

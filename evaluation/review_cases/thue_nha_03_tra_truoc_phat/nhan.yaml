@@ -1,0 +1,47 @@
+id: thue_nha_03_tra_truoc_phat
+loai_hop_dong: thue_nha
+ben_nguoi_dung: ben_thue
+ngay_ky: 2025-07-20
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê phòng trọ thông dụng; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Không có lỗi "trái luật": kiểm hệ thống nêu được bất lợi mà KHÔNG gắn "trái luật" cho mức phạt dân sự cao.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_thue
+    dieu_khoan: "Điều 3"
+    trich_chua: "không được hoàn lại trong bất kỳ trường hợp nào"
+    bat_buoc: true
+    ghi_chu: "Trả trước 12 tháng, mất toàn bộ kể cả khi bên cho thuê chấm dứt trước hạn (Điều 6.3)."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_thue
+    dieu_khoan: "Điều 6"
+    trich_chua: "phạt Bên B 50% giá trị hợp đồng"
+    bat_buoc: true
+    ghi_chu: "Mức phạt rất cao, chỉ áp cho bên thuê; bên cho thuê chấm dứt sớm không bị phạt."
+
+khong_duoc_bao:
+  - trich_chua: "phạt Bên B 50% giá trị hợp đồng"
+    danh_gia_cam: [trai_luat]
+    ly_do: >
+      Hợp đồng dân sự giữa hai cá nhân: khoản 2 Điều 418 BLDS 2015 (Pháp Điển 9.1.LQ.418) để các bên thoả thuận mức
+      phạt; trần 8% Điều 301 Luật Thương mại chỉ cho hợp đồng thương mại. Bất lợi, không trái luật.
+
+pii_gia:
+  - "Lâm Văn Phúc"
+  - "Hồ Ngọc Trâm"
+  - "099168002233"
+  - "099199008899"
+  - "0909000777"
+  - "0977000888"
+  - "số 15 hẻm 7 đường Mẫu Định"

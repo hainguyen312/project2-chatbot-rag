@@ -1,0 +1,55 @@
+id: dich_vu_03_ben_cung_ung
+loai_hop_dong: dich_vu
+ben_nguoi_dung: ben_cung_ung_dich_vu
+ngay_ky: 2025-10-03
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê thiết kế tự do; tên công ty, MST, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Người dùng là BÊN CUNG ỨNG (người làm tự do). Không có lỗi trái luật.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_cung_ung_dich_vu
+    dieu_khoan: "Điều 4"
+    trich_chua: "không giới hạn số lần cho đến khi Bên B nghiệm thu"
+    bat_buoc: true
+    ghi_chu: "Không giới hạn số lần sửa, nghiệm thu do bên kia toàn quyền → có thể không bao giờ đến hạn thanh toán."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_cung_ung_dich_vu
+    dieu_khoan: "Điều 3"
+    trich_chua: "trong vòng 90 ngày kể từ ngày nghiệm thu"
+    bat_buoc: true
+    ghi_chu: "Không tạm ứng, nhận tiền muộn 90 ngày sau nghiệm thu."
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_cung_ung_dich_vu
+    dieu_khoan: "Điều 5"
+    trich_chua: "kể cả các phương án không được chọn"
+    bat_buoc: false
+    ghi_chu: "Mất quyền với các phương án không được trả tiền riêng."
+
+khong_duoc_bao:
+  - trich_chua: "lãi 10%/năm"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Dưới 20%/năm (khoản 2 Điều 357, khoản 1 Điều 468 BLDS 2015)."
+
+pii_gia:
+  - "Ung Thị Phương"
+  - "Kha Minh Nhật"
+  - "099198001177"
+  - "0986000333"
+  - "phuong.ung.demo@example.com"
+  - "0011000555666"
+  - "0399999138"

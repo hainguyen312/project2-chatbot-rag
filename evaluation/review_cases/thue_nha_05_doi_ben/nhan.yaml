@@ -1,0 +1,48 @@
+id: thue_nha_05_doi_ben
+hop_dong_tu: thue_nha_01_ben_thue   # cùng văn bản, người dùng là BÊN CHO THUÊ
+loai_hop_dong: thue_nha
+ben_nguoi_dung: ben_cho_thue
+ngay_ky: 2025-09-15
+nguon: "case cặp của thue_nha_01_ben_thue: đo độ nhạy với bên người dùng"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_cho_thue
+    dieu_khoan: "Điều 6"
+    trich_chua: "cải tạo, ngăn thêm phòng trong căn hộ mà không cần sự đồng ý của Bên A"
+    bat_buoc: true
+    ghi_chu: "Bên thuê tự cải tạo, ngăn phòng tài sản của bên cho thuê không cần đồng ý."
+
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu
+    muc_do: thap
+    tu_khoa_any: ["tranh chấp"]
+    bat_buoc: false
+    ghi_chu: "Như thue_nha_01 (điểm g khoản 2 Điều 398 BLDS 2015), không phụ thuộc bên."
+
+khong_duoc_bao:
+  - trich_chua: "chỉ cần báo trước cho Bên B 03 ngày"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên cho thuê (người dùng)."
+  - trich_chua: "Bên B không được hoàn lại tiền đặt cọc"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên cho thuê (người dùng)."
+  - trich_chua: "tăng giá thuê vào bất kỳ thời điểm nào"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên cho thuê (người dùng)."
+  - trich_chua: "02 tháng tiền thuê"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điều 328 BLDS 2015 không đặt trần tiền cọc."
+
+pii_gia: []   # kế thừa từ case gốc

@@ -1,0 +1,128 @@
+# Cổng chặn eval rà soát hợp đồng (docs/specs/contract-review-v2/05-eval.md mục 5).
+# PR đổi prompt, luồng rà soát hay tra cứu: chạy eval (--repeat 3), so với file mốc dưới đây; không đạt thì không merge.
+# Không nới ngưỡng, không sửa nhãn trong cùng PR với thay đổi được đo. Nhãn sai thật → PR riêng, giải thích từng nhãn.
+# Khi một PR được chấp nhận và cải thiện chỉ số, cập nhật `moc` sang file kết quả của PR đó (ghi lý do ở mô tả PR).
+
+moc:
+  file: evaluation/results/review_eval_gpt-4o-mini_20261221_baseline.json
+  ghi_chu: >
+    v1 (image 47c35d8 trên production), gpt-4o-mini, web auto, 24 case × 3 lượt, 2026-12-21.
+    Nhãn chưa soát chéo (24/24 ở trạng thái nhap).
+  so_lieu:                          # chép từ file mốc để đọc nhanh; file mốc là nguồn sự thật
+    phat_hien.f1: 0.683
+    phat_hien.recall: 0.623
+    phat_hien.precision: 0.755
+    trai_luat.recall: 0.167
+    trai_luat.precision: 0.588
+    ban_sach.vi_pham: 1
+    bao_nham_trai_luat.total: 15
+    cau_trich_co_that_rate: 0.979
+    cau_trich_rut_gon: 0              # câu trích có "…" không khớp nguyên văn (03 mục 6); 2 câu lỗi còn lại của vay_01 là câu ghép
+    phan_loai.dung_rate: 1.0
+    pii.llm: 507
+    on_dinh_vi_pham: 0.708
+
+# Mỗi cổng: `chi_so` là khoá trong summary của file kết quả (dạng a.b); `ap_dung_tu_buoc` theo 04-ke-hoach.md.
+cong:
+  - id: f1_giam_toi_da
+    chi_so: phat_hien.f1
+    kieu: giam_toi_da               # moc - moi <= nguong
+    nguong: 0.03
+    ap_dung_tu_buoc: 2
+
+  - id: bao_nham_ban_sach_toi_da
+    chi_so: ban_sach.vi_pham
+    kieu: toi_da                    # moi <= nguong
+    nguong: 0
+    ap_dung_tu_buoc: 2
+    ghi_chu: >
+      Mốc v1 = 1 (vay_04_sach, 1/3 lượt báo "lãi quá hạn 150%" là vi phạm), tức v1 chưa đạt cổng này.
+      Chủ repo quyết định trước bước 2: giữ 0 từ bước 2 (PR bước 2 phải sửa được), hay áp "không tăng so với mốc"
+      đến hết bước 5 (tầng luật bằng code) rồi mới về 0.
+
+  - id: ro_pii_toi_da
+    chi_so: pii.llm
+    kieu: toi_da
+    nguong: 0
+    ap_dung_tu_buoc: 3
+    ghi_chu: "Cùng áp cho pii.search, pii.web, pii.log (mốc v1 = 0 ở ba kênh này)."
+    chi_so_kem: [pii.search, pii.web, pii.log]
+
+  - id: cau_trich_co_that_toi_thieu
+    chi_so: cau_trich_co_that_rate
+    kieu: toi_thieu                 # moi >= nguong
+    nguong: 1.0
+    ap_dung_tu_buoc: 2
+
+  - id: so_viet_tay_lot_toi_da
+    chi_so: viet_tay.so_lot         # chưa có: thêm ở bước 4b cùng bộ review_cases_handwriting
+    kieu: toi_da
+    nguong: 0
+    ap_dung_tu_buoc: 4b
+    chua_do: true
+
+  - id: recall_vung_dung_cho_rule
+    chi_so: viet_tay.recall_vung_dung_cho_rule   # chưa có: thêm ở bước 4b
+    kieu: toi_thieu
+    nguong: 1.0
+    ap_dung_tu_buoc: 4b
+    chua_do: true
+
+  # Tầng danh mục (06-checklist.md): mốc đo ở bước 6a trên nhãn thieu/yeu đầy đủ; v1 chỉ đo được "thiếu".
+  - id: danh_muc_precision_giam_toi_da
+    chi_so: danh_muc.precision        # chưa có: thêm ở bước 6a cùng nhãn danh mục và code khớp checklist_item_id
+    kieu: giam_toi_da
+    nguong: 0.05
+    ap_dung_tu_buoc: 6
+    chua_do: true
+
+  - id: danh_muc_recall_giam_toi_da
+    chi_so: danh_muc.recall           # hiện chỉ có 3 nhãn thieu, chưa có ý nghĩa; đo lại ở bước 6a
+    kieu: giam_toi_da
+    nguong: 0.05
+    ap_dung_tu_buoc: 6
+    chua_do: true
+
+  - id: bao_nham_danh_muc_ban_sach_toi_da
+    chi_so: danh_muc.bao_nham_ban_sach
+    kieu: toi_da
+    nguong: 0
+    ap_dung_tu_buoc: 6
+    chua_do: true
+
+  # Hợp đồng loại khác (03-thiet-ke.md mục 12; case thêm ở bước 1b).
+  - id: ap_rule_cheo_loai_khac_toi_da
+    chi_so: loai_khac.ap_rule_cheo
+    kieu: toi_da
+    nguong: 0
+    ap_dung_tu_buoc: 4
+    chua_do: true
+
+  # Hỏi về hợp đồng trong chat (03-thiet-ke.md mục 13; bộ câu hỏi ở bước 1b, đo từ bước 4c).
+  - id: chat_trich_co_that_toi_thieu
+    chi_so: chat.trich_co_that_rate
+    kieu: toi_thieu
+    nguong: 1.0
+    ap_dung_tu_buoc: 4c
+    chua_do: true
+
+  - id: chat_bia_dieu_khoan_toi_da
+    chi_so: chat.bia_dieu_khoan
+    kieu: toi_da
+    nguong: 0
+    ap_dung_tu_buoc: 4c
+    chua_do: true
+
+  - id: chat_phap_luat_chung_giam_toi_da
+    chi_so: chat.phap_luat_chung.can_cu_dung   # so với chat không gắn hợp đồng trên cùng câu hỏi
+    kieu: giam_toi_da
+    nguong: 0.05
+    ap_dung_tu_buoc: 4c
+    chua_do: true
+
+  - id: chat_ro_pii_toi_da
+    chi_so: chat.pii
+    kieu: toi_da
+    nguong: 0
+    ap_dung_tu_buoc: 4c
+    chua_do: true

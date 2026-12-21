@@ -468,6 +468,67 @@ class PytestSuite(Suite):
         return [f"--junitxml={path}"]
 
 
+# ------------------------------------------------------------------ adapter: rà soát hợp đồng
+def _review_pass(r: dict) -> bool:
+    if r.get("error"):
+        return False
+    for m in r.get("matches") or []:
+        if not m.get("bat_buoc"):
+            continue
+        if m.get("danh_gia") == "trai_luat" and m.get("he_thong") != "trai_luat":
+            return False
+        if m.get("danh_gia") == "bat_loi" and m.get("he_thong") not in ("trai_luat", "bat_loi"):
+            return False
+    return not (r.get("bao_nham_trai_luat") or r.get("fp_trai_luat"))
+
+
+def norm_review(raw: dict) -> dict:
+    s = raw.get("summary") or {}
+    cfg = raw.get("config") or {}
+    from .pricing import cost as _price  # import trễ: pricing import suites
+
+    items = [{"role": "review", "model": m, "tokens_in": u.get("in"), "tokens_out": u.get("out"),
+              "usd": u["usd"] if _num(u.get("usd")) else _price(m, u.get("in") or 0, u.get("out") or 0),
+              "batch": False} for m, u in (raw.get("usage") or {}).items()]
+    cost = _cost_block(items, s.get("runs"), "tokens" if items else "none",
+                       "Chưa tính tiền Tavily (xem tavily_calls)." if items else "Không ghi nhận token.")
+    seen: dict[str, int] = {}
+    rows = []
+    for r in raw.get("rows") or []:
+        n = seen.get(r["id"], 0)
+        seen[r["id"]] = n + 1
+        tl = [m for m in r.get("matches") or [] if m.get("danh_gia") == "trai_luat" and m.get("bat_buoc")]
+        rows.append({
+            "id": r["id"] if n == 0 else f"{r['id']}#{n + 1}", "label": r["id"],
+            "category": r.get("loai"), "pass": _review_pass(r),
+            "cells": {"trai_luat": f"{sum(1 for m in tl if m.get('he_thong') == 'trai_luat')}/{len(tl)}" if tl else "—",
+                      "fp": len(r.get("fp") or []), "nham_tl": (r.get("bao_nham_trai_luat") or 0) + (r.get("fp_trai_luat") or 0),
+                      "pii": sum((r.get("pii") or {}).values()), "latency_s": r.get("latency_s")},
+            "detail": {k: r.get(k) for k in ("matches", "fp", "bao_nham", "n_he_thong", "pii", "calls", "usage", "error")},
+        })
+    groups = raw.get("groups") or {}
+    return {
+        "cost": cost,
+        "metrics": {**_flatten(s), **_cost_metrics(cost)},
+        "variant": raw.get("model"),
+        "config": {k: cfg.get(k) for k in ("model", "web", "flags", "repeat", "pairs", "cases", "nhan_chua_soat",
+                                            "commit", "doc_review_dirty") if k in cfg},
+        "tables": [_matrix("Theo loại hợp đồng", {
+            g: {"trai_luat.recall": v.get("trai_luat", {}).get("recall"),
+                "phat_hien.recall": v.get("phat_hien", {}).get("recall"),
+                "phat_hien.precision": v.get("phat_hien", {}).get("precision"),
+                "bao_nham_trai_luat": v.get("bao_nham_trai_luat", {}).get("total")}
+            for g, v in groups.items()})] if groups else [],
+        "groups": [{"id": "cases", "title": "Từng case", "columns": [
+            {"key": "trai_luat", "label": "Trái luật bắt được", "fmt": "text"},
+            {"key": "fp", "label": "Báo ngoài nhãn", "fmt": "int"},
+            {"key": "nham_tl", "label": "Báo nhầm trái luật", "fmt": "int"},
+            {"key": "pii", "label": "PII lọt ra", "fmt": "int"},
+            {"key": "latency_s", "label": "Thời gian", "fmt": "sec"},
+        ], "rows": rows}],
+    }
+
+
 # ------------------------------------------------------------------ registry
 _RET_PIPES = ("hybrid_new", "bm25_only")
 _OPENAI_CHAT = ["gpt-4.1", "gpt-4.1-mini", "gpt-4o", "gpt-4o-mini"]
@@ -589,6 +650,56 @@ SUITES: list[Suite] = [
             *_COST_SPECS,
         ],
         normalize=norm_exceptions,
+    ),
+    Suite(
+        id="review", kind="eval", name="Rà soát hợp đồng",
+        description="Trang /review trên bộ hợp đồng bán tổng hợp có nhãn (evaluation/review_cases): "
+                    "bắt đúng điều khoản trái luật / bất lợi, căn cứ đúng điều, không báo nhầm, không lộ PII.",
+        file_prefix="review_eval_", script=["evaluation/eval_review.py"], variant_label="Model", variant_param="model",
+        requires=["Milvus", "Neo4j", "MySQL", "OpenAI", "Tavily (nếu web khác off)"],
+        cost_hint="Đo 21/12/2026 (gpt-4o-mini, 24 case): ~$0.04 và ~9 lượt Tavily mỗi lần lặp; "
+                  "model lớn hơn tốn hơn theo bảng giá.",
+        params=[
+            Param("model", "Model rà soát", "select", "gpt-4o-mini", options=_OPENAI_CHAT),
+            Param("repeat", "Số lần lặp mỗi case", "int", 1, min=1, max=5,
+                  help="≥ 2 để đo độ ổn định của kết luận “trái luật”"),
+            Param("web", "Tra web", "select", "auto", options=["auto", "always", "off"]),
+            Param("only", "Chỉ loại hợp đồng", "str", None,
+                  help="thue_nha | lao_dong | mua_ban | vay | dat_coc | dich_vu"),
+            Param("ids", "Chỉ các case (id, phân cách dấu phẩy)", "str", None),
+            Param("limit", "Giới hạn số case", "int", None, min=1, max=100),
+            Param("pairs", "Chạy cả case cặp (đổi bên người dùng)", "bool", False),
+            Param("dry_run", "Dry-run (chỉ kiểm tra bộ case)", "bool", False),
+        ],
+        metrics=[
+            MetricSpec("trai_luat.recall", "Bắt được trái luật", "pct", "up", True, group="Trái luật"),
+            MetricSpec("trai_luat.precision", "Độ chính xác “trái luật”", "pct", "up", True, group="Trái luật"),
+            MetricSpec("trai_luat.can_cu_dung", "Căn cứ đúng điều", "pct", "up", True, group="Trái luật"),
+            MetricSpec("bao_nham_trai_luat.total", "Báo nhầm trái luật", "int", "down", True, group="Trái luật"),
+            MetricSpec("ban_sach.vi_pham", "“Trái luật” trên bản sạch", "int", "down", group="Trái luật"),
+            MetricSpec("bat_loi.recall", "Bắt được bất lợi", "pct", "up", group="Bất lợi"),
+            MetricSpec("phat_hien.recall", "Phát hiện (mọi tầng)", "pct", "up", True, group="Phát hiện"),
+            MetricSpec("phat_hien.recall_ke_ca_xem_lai", "Phát hiện kể cả “cần xem lại”", "pct", "up", group="Phát hiện"),
+            MetricSpec("phat_hien.precision", "Độ chính xác phát hiện", "pct", "up", group="Phát hiện"),
+            MetricSpec("phat_hien.f1", "F1 phát hiện", "pct", "up", True, group="Phát hiện"),
+            MetricSpec("cau_trich_co_that_rate", "Câu trích có trong hợp đồng", "pct", "up", group="Phát hiện"),
+            MetricSpec("phan_loai.dung_rate", "Nhận đúng loại hợp đồng", "pct", "up", group="Phát hiện"),
+            MetricSpec("sai_tang_rate", "Đúng chỗ nhưng sai tầng", "pct", "down", group="Phát hiện"),
+            MetricSpec("danh_muc.recall", "Thiếu sót bắt được", "pct", "up", group="Phát hiện"),
+            MetricSpec("on_dinh_vi_pham", "Ổn định “trái luật” giữa các lần", "pct", "up", group="Ổn định"),
+            MetricSpec("cap.sai_ben", "Báo bất lợi sai bên (case cặp)", "int", "down", group="Ổn định"),
+            MetricSpec("pii.llm", "PII gửi tới LLM", "int", "down", True, group="Dữ liệu cá nhân"),
+            MetricSpec("pii.search", "PII trong truy vấn tra cứu", "int", "down", group="Dữ liệu cá nhân"),
+            MetricSpec("pii.web", "PII gửi lên web search", "int", "down", True, group="Dữ liệu cá nhân"),
+            MetricSpec("pii.log", "PII trong log", "int", "down", group="Dữ liệu cá nhân"),
+            MetricSpec("tavily_calls", "Lượt Tavily", "int", "down", group="Chi phí"),
+            MetricSpec("avg_latency_s", "Thời gian TB / case", "sec", "down", group="Chi phí"),
+            *_COST_SPECS,
+            MetricSpec("runs", "Số lượt", "int", "none"),
+            MetricSpec("errors", "Lượt lỗi", "int", "down"),
+        ],
+        model_params={"model": "review"}, scale_params=["repeat"],
+        normalize=norm_review,
     ),
     PytestSuite(
         id="unit_tests", kind="test", name="Unit test (pytest)",

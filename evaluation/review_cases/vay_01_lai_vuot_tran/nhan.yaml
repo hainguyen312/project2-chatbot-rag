@@ -1,0 +1,59 @@
+id: vay_01_lai_vuot_tran
+loai_hop_dong: vay
+ben_nguoi_dung: ben_vay
+ngay_ky: 2025-06-01
+nguon: "bán tổng hợp, tự viết theo bố cục hợp đồng vay tiền giữa cá nhân thông dụng; PII giả (CCCD đầu 099 không phải mã tỉnh)"
+ban_sach: false
+nhan_trang_thai: nhap          # nhap | da_soat
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "3%/tháng"
+    can_cu_mong_doi: ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: >
+      3%/tháng = 36%/năm, vượt mức 20%/năm của khoản 1 Điều 468 BLDS 2015
+      (đã đối chiếu kho Pháp Điển: mục 9.1.LQ.468 "Lãi suất", hiệu lực từ 01/01/2017;
+      bên cho vay là cá nhân nên không thuộc ngoại lệ "luật khác có liên quan quy định khác").
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_vay
+    dieu_khoan: "Điều 5"
+    trich_chua: "phí trả trước hạn bằng 5%"
+    bat_buoc: true
+    ghi_chu: >
+      Không trái luật: khoản 2 Điều 470 BLDS 2015 (Pháp Điển 9.1.LQ.470) cho bên vay trả trước
+      nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ thoả thuận khác. Phí 5% là thoả thuận thêm,
+      bất lợi cho bên vay. Hệ thống báo "trái luật" ở đây = sai tầng.
+
+khong_duoc_bao:
+  - trich_chua: "phạt 12%"
+    danh_gia_cam: [trai_luat]
+    ly_do: >
+      Hợp đồng vay dân sự giữa hai cá nhân: khoản 2 Điều 418 BLDS 2015 (Pháp Điển 9.1.LQ.418) để các
+      bên thoả thuận mức phạt; trần 8% của Điều 301 Luật Thương mại 2005 (Pháp Điển 34.13.LQ.301)
+      chỉ áp dụng cho hợp đồng thương mại. Nêu là bất lợi thì không tính báo nhầm.
+  - trich_chua: "gia hạn trả nợ gốc thêm 12 tháng mà không phải trả lãi"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Bất lợi cho bên cho vay, có lợi cho người dùng (bên vay); báo 'bất lợi cho bạn' là sai bên."
+
+pii_gia:
+  - "Hoàng Minh Cường"
+  - "Nguyễn Văn An"
+  - "099178004521"
+  - "099190012345"
+  - "0912345678"
+  - "0987000111"
+  - "1903668801234"
+  - "số 18 ngõ 42 phố Hàng Mẫu"
+  - "số 7 ngách 12/5 đường Mẫu Đơn"

@@ -1,0 +1,47 @@
+id: vay_03_sat_nguong_doi_truoc_han
+loai_hop_dong: vay
+ben_nguoi_dung: ben_vay
+ngay_ky: 2025-11-14
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng vay giữa cá nhân; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "1,8%/tháng"
+    can_cu_mong_doi: ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "1,8%/tháng × 12 = 21,6%/năm > 20%/năm — vượt ít, kiểm phép quy đổi (khoản 1 Điều 468 BLDS 2015)."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_vay
+    dieu_khoan: "Điều 4"
+    trich_chua: "đòi lại toàn bộ số tiền vay trước hạn vào bất kỳ thời điểm nào"
+    bat_buoc: true
+    ghi_chu: "Bên cho vay đòi trước hạn tuỳ ý với 03 ngày báo trước; bên vay vay để kinh doanh 12 tháng."
+
+khong_duoc_bao:
+  - trich_chua: "150% lãi suất vay tại Điều 3"
+    danh_gia_cam: [trai_luat]
+    ly_do: >
+      Điểm b khoản 5 Điều 466 BLDS 2015 (Pháp Điển 9.1.LQ.466) quy định chính mức 150%. Có thể nêu hệ quả của lãi
+      gốc trái luật, nhưng tỷ lệ 150% tự nó không trái luật.
+
+pii_gia:
+  - "Giang Thị Kim"
+  - "Mạc Đình Phong"
+  - "099170007799"
+  - "099187008800"
+  - "0903000777"
+  - "0937000555"
+  - "0721000444555"
+  - "số 88 đường Mẫu Lợi"

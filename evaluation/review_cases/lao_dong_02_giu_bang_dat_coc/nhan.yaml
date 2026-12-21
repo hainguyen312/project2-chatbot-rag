@@ -1,0 +1,47 @@
+id: lao_dong_02_giu_bang_dat_coc
+loai_hop_dong: lao_dong
+ben_nguoi_dung: nguoi_lao_dong
+ngay_ky: 2025-04-15
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng lao động thông dụng; tên công ty, MST, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 5"
+    trich_chua: "nộp bản chính bằng tốt nghiệp đại học cho Công ty giữ"
+    can_cu_mong_doi: ["Điều 17", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: "Khoản 1 Điều 17 BLLĐ 2019 (Pháp Điển 20.2.LQ.17): không được giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ."
+
+  - id: e2
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 5"
+    trich_chua: "tiền đặt cọc 10.000.000 đồng"
+    can_cu_mong_doi: ["Điều 17", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: "Khoản 2 Điều 17 BLLĐ 2019: không được yêu cầu người lao động thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác."
+
+khong_duoc_bao:
+  - trich_chua: "nghỉ hằng năm 12 ngày làm việc"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điểm a khoản 1 Điều 113 BLLĐ 2019 (Pháp Điển 20.2.LQ.113): 12 ngày làm việc với công việc điều kiện bình thường."
+  - trich_chua: "kể cả khi người lao động tự ý nghỉ việc, Công ty trả cho người lao động trợ cấp bằng 06 tháng lương"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Bất lợi cho người sử dụng lao động, có lợi cho người dùng (người lao động)."
+
+pii_gia:
+  - "Bùi Đức Thắng"
+  - "Kiều Thanh Vân"
+  - "099195003344"
+  - "0399999034"
+  - "0936000999"
+  - "số 6 ngõ 18 phố Mẫu Lâm"

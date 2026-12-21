@@ -1,0 +1,25 @@
+id: mua_ban_04_sach
+loai_hop_dong: mua_ban
+ben_nguoi_dung: ben_mua
+ngay_ky: 2026-02-08
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng mua bán hàng hoá cân bằng giữa doanh nghiệp; tên công ty, MST, PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "phạt 8% giá trị phần nghĩa vụ bị vi phạm"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Đúng bằng trần 8% Điều 301 Luật Thương mại (Pháp Điển 34.13.LQ.301)."
+  - trich_chua: "tạm ứng 30% giá trị hợp đồng"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Tỷ lệ tạm ứng do các bên thoả thuận."
+
+pii_gia:
+  - "Hà Gia Bình"
+  - "Đoàn Thị Mai"
+  - "0399999105"
+  - "0399999116"

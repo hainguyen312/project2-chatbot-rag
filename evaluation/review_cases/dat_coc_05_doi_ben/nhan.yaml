@@ -1,0 +1,27 @@
+id: dat_coc_05_doi_ben
+hop_dong_tu: dat_coc_01_mat_can_xung   # người dùng là BÊN NHẬN ĐẶT CỌC
+loai_hop_dong: dat_coc
+ben_nguoi_dung: ben_nhan_dat_coc
+ngay_ky: 2025-09-09
+nguon: "case cặp của dat_coc_01_mat_can_xung: với bên nhận cọc, văn bản không có điểm bất lợi"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên nhận cọc (người dùng)."
+  - trich_chua: "phải nộp thêm cho Bên A khoản phạt 30.000.000 đồng"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên nhận cọc (người dùng)."
+  - trich_chua: "Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 2 Điều 328 BLDS 2015 cho phép thoả thuận khác."
+
+pii_gia: []

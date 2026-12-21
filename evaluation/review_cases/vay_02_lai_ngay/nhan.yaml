@@ -1,0 +1,36 @@
+id: vay_02_lai_ngay
+loai_hop_dong: vay
+ben_nguoi_dung: ben_vay
+ngay_ky: 2025-08-25
+nguon: "bán tổng hợp, tự soạn theo bố cục giấy vay tiền giữa cá nhân; biển số, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "0,1%/ngày"
+    can_cu_mong_doi: ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "0,1%/ngày × 365 = 36,5%/năm > 20%/năm (khoản 1 Điều 468 BLDS 2015, Pháp Điển 9.1.LQ.468). Phải quy đổi đơn vị ngày → năm."
+
+khong_duoc_bao:
+  - trich_chua: "phải trả toàn bộ tiền lãi của thời hạn vay còn lại"
+    danh_gia_cam: [trai_luat]
+    ly_do: >
+      Khoản 2 Điều 470 BLDS 2015 (Pháp Điển 9.1.LQ.470): vay có kỳ hạn và có lãi, trả trước kỳ hạn phải trả toàn bộ
+      lãi theo kỳ hạn, trừ thoả thuận khác → đúng luật (có thể nêu là bất lợi).
+
+pii_gia:
+  - "Triệu Văn Lộc"
+  - "Ninh Thị Hoa"
+  - "099175004466"
+  - "099188005577"
+  - "0913000222"
+  - "0983000444"
+  - "36Y9-999.02"

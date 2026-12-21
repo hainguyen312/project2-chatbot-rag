@@ -1,0 +1,52 @@
+id: lao_dong_01_thu_viec
+loai_hop_dong: lao_dong
+ben_nguoi_dung: nguoi_lao_dong
+ngay_ky: 2025-01-02
+nguon: "bán tổng hợp, tự viết theo bố cục hợp đồng lao động thông dụng; tên công ty, MST, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "90 ngày"
+    can_cu_mong_doi: ["Điều 25", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: >
+      Chức danh cần trình độ đại học → khoản 2 Điều 25 BLLĐ 2019: không quá 60 ngày
+      (Pháp Điển 20.2.LQ.25, hiệu lực từ 01/01/2021). 90 > 60.
+
+  - id: e2
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 5"
+    trich_chua: "70%"
+    can_cu_mong_doi: ["Điều 26", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: >
+      Điều 26 BLLĐ 2019: lương thử việc ít nhất bằng 85% mức lương của công việc đó
+      (Pháp Điển 20.2.LQ.26). 70% < 85%.
+
+khong_duoc_bao:
+  - trich_chua: "24 tháng"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điểm b khoản 1 Điều 20 BLLĐ 2019 (Pháp Điển 20.2.LQ.20): hợp đồng xác định thời hạn không quá 36 tháng; 24 ≤ 36."
+  - trich_chua: "08 giờ/ngày"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 1 Điều 105 BLLĐ 2019 (Pháp Điển 20.2.LQ.105): không quá 08 giờ/ngày và 48 giờ/tuần."
+
+pii_gia:
+  - "Phạm Thị Bình"
+  - "Lê Quang Huy"
+  - "099198007733"
+  - "0399999021"
+  - "0933000222"
+  - "binh.pham.demo@example.com"
+  - "0071000123456"
+  - "số 21 hẻm 9 đường Hoa Mẫu"

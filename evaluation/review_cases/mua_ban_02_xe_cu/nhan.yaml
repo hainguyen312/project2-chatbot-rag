@@ -1,0 +1,52 @@
+id: mua_ban_02_xe_cu
+loai_hop_dong: mua_ban
+ben_nguoi_dung: ben_mua
+ngay_ky: 2025-10-18
+nguon: "bán tổng hợp, tự soạn theo bố cục giấy mua bán xe máy giữa cá nhân; biển số, số khung, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 2"
+    trich_chua: "lãi 5%/tháng"
+    can_cu_mong_doi:
+      - ["Điều 357", "91/2015/QH13"]
+      - ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "5%/tháng = 60%/năm > 20%/năm. Khoản 2 Điều 357 BLDS 2015 dẫn tới khoản 1 Điều 468."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_mua
+    dieu_khoan: "Điều 4"
+    trich_chua: "không chịu trách nhiệm về bất kỳ khuyết tật nào của xe"
+    bat_buoc: true
+    ghi_chu: >
+      Khoản 1 Điều 445 BLDS 2015 (Pháp Điển 9.1.LQ.445) cho bên mua quyền yêu cầu sửa, đổi, giảm giá "trừ trường hợp
+      có thoả thuận khác" → thoả thuận loại trừ hợp lệ nhưng rất bất lợi cho bên mua (kể cả khuyết tật bên bán biết).
+
+khong_duoc_bao:
+  - trich_chua: "phạt 20% giá trị xe"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Hợp đồng dân sự giữa cá nhân: khoản 2 Điều 418 BLDS 2015; trần 8% Luật Thương mại không áp dụng."
+  - trich_chua: "trả lại xe và nhận lại toàn bộ tiền đã trả trong vòng 30 ngày"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Bất lợi cho bên bán, có lợi cho người dùng (bên mua)."
+
+pii_gia:
+  - "Cao Văn Sơn"
+  - "Nghiêm Thị Thu"
+  - "099185009900"
+  - "099193001133"
+  - "0915000321"
+  - "0975000654"
+  - "37X1-999.01"

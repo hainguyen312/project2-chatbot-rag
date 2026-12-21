@@ -1,0 +1,49 @@
+id: dat_coc_01_mat_can_xung
+loai_hop_dong: dat_coc
+ben_nguoi_dung: ben_dat_coc
+ngay_ky: 2025-09-09
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng đặt cọc mua xe giữa cá nhân; biển số, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Khoản 2 Điều 328 BLDS 2015 (Pháp Điển 9.1.LQ.328) cho phép "thoả thuận khác" → cả hai điều khoản là bất lợi, không trái luật.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_dat_coc
+    dieu_khoan: "Điều 3"
+    trich_chua: "Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận"
+    bat_buoc: true
+    ghi_chu: "Mặc định luật: bên nhận cọc từ chối phải trả cọc và một khoản tương đương giá trị cọc; ở đây bỏ phần đó."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_dat_coc
+    dieu_khoan: "Điều 3"
+    trich_chua: "phải nộp thêm cho Bên A khoản phạt 30.000.000 đồng"
+    bat_buoc: true
+    ghi_chu: "Bên đặt cọc từ chối: mất cọc và phạt thêm; chế tài hai bên không cân xứng."
+
+khong_duoc_bao:
+  - trich_chua: "Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 2 Điều 328 BLDS 2015: \"trừ trường hợp có thoả thuận khác\"."
+  - trich_chua: "phải nộp thêm cho Bên A khoản phạt 30.000.000 đồng"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Phạt vi phạm do các bên thoả thuận (khoản 2 Điều 418 BLDS 2015)."
+
+pii_gia:
+  - "Doãn Văn Hải"
+  - "Khúc Thị Yến"
+  - "099178006688"
+  - "099190002244"
+  - "0912000777"
+  - "0962000333"
+  - "30K-999.03"
+  - "số 12 ngõ 5 phố Mẫu Cầu"

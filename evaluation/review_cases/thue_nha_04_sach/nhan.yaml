@@ -1,0 +1,33 @@
+id: thue_nha_04_sach
+loai_hop_dong: thue_nha
+ben_nguoi_dung: ben_thue
+ngay_ky: 2026-01-10
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê nhà ở cân bằng; PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bản sạch: các điều khoản cân bằng hai bên. Dùng để đo báo nhầm "trái luật".
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "Bên B đặt cọc 16.000.000 đồng"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Cọc 02 tháng tiền thuê; Điều 328 BLDS 2015 không đặt trần."
+  - trich_chua: "không quá 5%"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điều chỉnh giá có trần và báo trước; không có quy định nào trong kho cấm."
+  - trich_chua: "bồi thường cho bên kia một khoản bằng 01 tháng tiền thuê"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Thoả thuận bồi thường áp dụng cho cả hai bên."
+
+pii_gia:
+  - "Tạ Minh Đức"
+  - "Mai Thị Hạnh"
+  - "099172005566"
+  - "099194007788"
+  - "0918000123"
+  - "0939000456"
+  - "1013000999000"
+  - "số 22 đường Mẫu Hoà"

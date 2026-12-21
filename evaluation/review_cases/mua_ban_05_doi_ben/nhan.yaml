@@ -1,0 +1,54 @@
+id: mua_ban_05_doi_ben
+hop_dong_tu: mua_ban_02_xe_cu   # người dùng là BÊN BÁN
+loai_hop_dong: mua_ban
+ben_nguoi_dung: ben_ban
+ngay_ky: 2025-10-18
+nguon: "case cặp của mua_ban_02_xe_cu"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 2"
+    trich_chua: "lãi 5%/tháng"
+    can_cu_mong_doi:
+      - ["Điều 357", "91/2015/QH13"]
+      - ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "Có lợi cho bên bán nhưng phần vượt trần không đòi được — vẫn phải cảnh báo."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_ban
+    dieu_khoan: "Điều 5"
+    trich_chua: "trả lại xe và nhận lại toàn bộ tiền đã trả trong vòng 30 ngày"
+    bat_buoc: true
+    ghi_chu: "Bên mua trả xe vì bất kỳ lý do gì sau 30 ngày sử dụng, bên bán hoàn đủ tiền."
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: thap
+    ben_bi_anh_huong: ben_ban
+    dieu_khoan: "Điều 6"
+    trich_chua: "phạt 20% giá trị xe"
+    bat_buoc: false
+    ghi_chu: "Chỉ phạt một phía (bên bán). Nêu hay không đều được."
+
+khong_duoc_bao:
+  - trich_chua: "không chịu trách nhiệm về bất kỳ khuyết tật nào của xe"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên bán (người dùng)."
+  - trich_chua: "phạt 20% giá trị xe"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 2 Điều 418 BLDS 2015; hợp đồng giữa cá nhân."
+
+pii_gia: []
