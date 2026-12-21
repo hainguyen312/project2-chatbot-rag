@@ -122,7 +122,24 @@ def build_meta(draft: dict[str, Any], *, party: str, contract_type: str | None, 
         "cac_ben_v2": [{k: b.get(k) for k in ("ma", "ten", "nhan", "loai_chu_the")} for b in cac_ben],
         "pham_vi": pham_vi,
         "chu_the": P.chu_the(cac_ben),
+        "ben_goi": ten_goi_ben(cac_ben, party, ten_ben),
     }
+
+
+def ten_goi_ben(cac_ben: list[dict[str, Any]], party: str, ten_ben: str) -> dict[str, list[str]] | None:
+    """Tên gọi (trên bản đã che) của bên người dùng và các bên kia, để code nhận bên chịu thiệt mà LLM ghi (bước 7):
+    vai trò ("Bên thuê"), bí danh ("Bên B"), nhãn che ("[CA_NHAN_2]"). "trung_lap" → None (không lọc theo bên)."""
+    if party == "trung_lap":
+        return None
+
+    def goi(b: dict[str, Any]) -> list[str]:
+        return list(dict.fromkeys(x for x in (b.get("ten"), b.get("vai_tro_text"), b.get("bi_danh"), b.get("nhan")) if x))
+
+    toi = [b for b in cac_ben if b.get("ma") == party]
+    kia = [b for b in cac_ben if b.get("ma") != party]
+    nguoi_dung = goi(toi[0]) if toi else [ten_ben]
+    ben_kia = [x for b in kia for x in goi(b) if x not in nguoi_dung]
+    return {"nguoi_dung": nguoi_dung, "ben_kia": ben_kia}
 
 
 def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, search: Any, *, store: Any,
@@ -140,6 +157,7 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         yield {"type": "error", "message": str(e)}
         return
     chu_the = meta.pop("chu_the")
+    ben_goi = meta.pop("ben_goi")
     tl = None
     from services.contract_review import flags as _flags
     if _flags.on(_flags.RULES):
@@ -161,7 +179,8 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
 
     for ev in inner(client, search, draft["masked_text"], source=dict(draft.get("source") or {}),
                     warnings=list(draft.get("warnings") or []), on_result=hook if on_result else None,
-                    web_search=web_search, chu_the=chu_the):
+                    web_search=web_search, chu_the=chu_the,
+                    **({"ben_nguoi_dung": ben_goi} if ben_goi and _flags.on(_flags.PARTY_RISK) else {})):
         if ev.get("type") == "result":
             ev = full(ev, draft["masked_text"])
         yield ev
