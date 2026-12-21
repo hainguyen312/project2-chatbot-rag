@@ -334,11 +334,19 @@ def _sev(v: Any) -> str:
     return v if v in SEVERITY_ORDER else "trung_binh"
 
 
+def _doc_tag(text: str) -> str:
+    """Tên thẻ bọc văn bản (cờ DOC_REVIEW_RANDOM_TAG, services/contract_review/tags.py)."""
+    from services.contract_review import tags
+
+    return tags.doc_tag(text)
+
+
 def analyze_document(client: Any, text: str) -> dict[str, Any]:
+    tag = _doc_tag(text)
     data = _chat_json(
         client,
-        _ANALYZE_SYSTEM.replace("{max_risks}", str(MAX_RISKS)),
-        f"<van_ban>\n{text}\n</van_ban>",
+        _ANALYZE_SYSTEM.replace("{max_risks}", str(MAX_RISKS)).replace("<van_ban> và </van_ban>", f"<{tag}> và </{tag}>"),
+        f"<{tag}>\n{text}\n</{tag}>",
         max_tokens=3500,
     )
     risks = []
@@ -705,11 +713,18 @@ def review_events(client: Any, search: SearchFn, raw_text: str, *,
             candidates = search_for_risks(risks, search, web_search)
             yield _status("verify", "Đang đối chiếu điều khoản với quy định pháp luật…")
             verified = verify_risks(client, analysis["loai_van_ban"], risks, candidates)
+        extra: dict[str, Any] = {}
+        from services.contract_review import flags
+        if flags.on(flags.QUOTE_CHECK):
+            from services.contract_review import v1_quotes
+            extra["kiem_trich"] = v1_quotes.apply(verified, text)
+            print(f"[DocReview] kiểm câu trích: {extra['kiem_trich']}")   # chỉ số lượng, không nội dung
         result = {
             "type": "result",
             "document": {**source, "chars": len(text), "truncated": truncated},
             **analysis,
             **verified,
+            **extra,
             "warnings": warnings,
             "disclaimer": DISCLAIMER,
         }

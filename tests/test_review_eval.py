@@ -365,7 +365,8 @@ def test_thresholds_file_points_to_baseline_metrics():
     for key, val in t["moc"]["so_lieu"].items():
         assert get(key) == pytest.approx(val, abs=1e-3), key
     for g in t["cong"]:
-        assert g["kieu"] in ("toi_da", "toi_thieu", "giam_toi_da")
+        assert g["kieu"] in ("toi_da", "toi_thieu", "giam_toi_da", "khong_tang")
+        assert ("nguong" in g) == (g["kieu"] != "khong_tang"), g["id"]
         if not g.get("chua_do"):
             get(g["chi_so"])
             for k in g.get("chi_so_kem") or []:

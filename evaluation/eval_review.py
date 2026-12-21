@@ -171,6 +171,11 @@ def git_info() -> dict:
             "doc_review_dirty": bool(git("status", "--porcelain", "--", "services/doc_review.py"))}
 
 
+# Khoá thẻ bọc hợp đồng cố định cho eval (03-thiet-ke.md mục 8): thẻ ổn định giữa các lượt, replay dùng được.
+# Không phải bí mật; production dùng DOC_REVIEW_TAG_KEY riêng.
+EVAL_TAG_KEY = "review-eval-tag-key-v1"
+
+
 def parse_flags(spec: Optional[str]) -> dict[str, str]:
     out: dict[str, str] = {}
     for part in (spec or "").split(","):
@@ -345,6 +350,7 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
     os.environ["USAGE_METER"] = "0"          # không ghi bảng usage_calls của production
     flags = parse_flags(args.flags)
     os.environ.update(flags)
+    os.environ["DOC_REVIEW_TAG_KEY"] = EVAL_TAG_KEY   # khoá thẻ bọc riêng cho eval, không dùng khoá production
     if args.model:
         os.environ["DOC_REVIEW_MODEL"] = args.model
     os.environ["DOC_REVIEW_WEB"] = args.web

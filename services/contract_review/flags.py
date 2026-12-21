@@ -1,0 +1,11 @@
+"""Cờ bật/tắt hành vi mới (03-thiet-ke.md mục 10). Đọc lúc gọi, không lúc import, để đổi được khi chạy eval/test."""
+from __future__ import annotations
+
+import os
+
+QUOTE_CHECK = "DOC_REVIEW_QUOTE_CHECK"     # kiểm câu trích của rủi ro theo offset (bước 2)
+RANDOM_TAG = "DOC_REVIEW_RANDOM_TAG"       # thẻ bọc hợp đồng ngẫu nhiên mỗi lượt (bước 2)
+
+
+def on(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")

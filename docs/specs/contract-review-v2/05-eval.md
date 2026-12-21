@@ -170,8 +170,20 @@ precision/recall, và đếm riêng.
 - Chế độ `--spy`: thay client bằng bản ghi payload để đo rò PII mà không cần mạng cho phần đó.
 - Thêm một `Suite` trong `services/evalhub/suites.py` để xem ở tab admin "Đánh giá & test" (theo khuôn groups/rows
   hiện có).
-- Có thể thêm chế độ replay (ghi lại output LLM theo hash prompt) để chạy lại không tốn tiền khi chỉ đổi code hậu xử
-  lý; nếu làm, ghi rõ khi nào phải ghi lại (đổi prompt, đổi model).
+- **Ghi và phát lại** (chốt 21/12/2026):
+  - `--record DIR`: gọi LLM và tra cứu thật, ghi mỗi lời gọi.
+    - LLM: khoá `sha256(model, system, user, temperature, max_tokens, response_format)` → nội dung trả về + usage.
+    - Tra cứu (`vector_search`, web): khoá `sha256(tên tool, tham số)` → kết quả.
+  - `--replay DIR`: không gọi mạng. Thiếu khoá nào → **dừng và liệt kê khoá thiếu**, không tự gọi thật.
+  - Khi nào dùng:
+    - PR chỉ đổi code xử lý sau lời gọi LLM (kiểm câu trích, verifier, đọc số, rule): chạy replay trên bản ghi của
+      mốc. Chênh lệch so với mốc là do code, không có nhiễu LLM; cổng áp trên số replay.
+    - PR đổi prompt, model hay cách tra cứu: khoá đổi nên replay báo thiếu. Khi đó chạy thật `--repeat 3` và báo kèm
+      dao động đo được giữa hai lượt chạy v1 (lượt đối chứng), để biết chênh lệch nào nằm trong dao động.
+  - Lưu bản ghi ở `evaluation/replay/<tên mốc>/` dạng gzip (chỉ có hợp đồng mẫu, PII giả). Cache hiện có chỉ lưu kết
+    quả cuối, nên cần **một lượt ghi** (khoảng $0.12) khi bắt đầu dùng chế độ này; đổi mốc thì ghi lại.
+  - Thẻ bọc hợp đồng phải lấy từ HMAC (03-thiet-ke.md mục 8) thì prompt mới ổn định giữa các lượt; với thẻ `uuid4`,
+    replay không dùng được.
 
 ## 5. Cổng chặn
 
@@ -179,7 +191,7 @@ precision/recall, và đếm riêng.
 
 ```yaml
 f1_giam_toi_da: 0.03          # so với kết quả mốc gần nhất được chấp nhận
-bao_nham_ban_sach_toi_da: 0
+bao_nham_ban_sach_toi_da: 0     # từ sau bước 5; bước 2–5: không tăng so với mốc (chốt 21/12/2026)
 ro_pii_toi_da: 0               # áp dụng từ bước 3
 cau_trich_co_that_toi_thieu: 1.0   # áp dụng từ bước 2
 so_viet_tay_lot_toi_da: 0        # áp dụng từ bước 4b

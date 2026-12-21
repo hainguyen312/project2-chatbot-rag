@@ -179,6 +179,13 @@ Quy tắc của engine:
 - Không tìm thấy → loại phát hiện (tầng bất lợi, và "yếu" của tầng danh mục) hoặc chuyển `can_xem_lai` (tầng luật).
   "Thiếu" của tầng danh mục không có câu trích. Ghi số lượng bị loại vào thống kê lượt chạy (không ghi nội dung).
 - Câu có "..." hay "…" mà không khớp nguyên văn tuyệt đối → coi là câu rút gọn, không phải nguyên văn → loại.
+- Câu trích không khớp nguyên văn (không có "…") của phát hiện **bất lợi**: tách câu trích thành các đoạn nguyên văn dài
+  nhất, theo thứ tự, tìm **trong Điều mà phát hiện ghi** (`dieu_khoan` phải ứng với một Điều có thật). Giữ phát hiện khi
+  mọi phần của câu trích (không kể khoảng trắng) đều nằm trong các đoạn, tối đa 3 đoạn, mỗi đoạn ≥ 6 ký tự sau chuẩn
+  hoá, và đoạn liền từ đầu đoạn đầu đến cuối đoạn cuối ≤ 1000 ký tự. Khi đó câu trích = đoạn liền đó trong hợp đồng,
+  gắn `trich_dan_sua: true`. Không thoả thì loại. Phát hiện **trái luật** không dùng quy tắc này (vẫn chuyển "cần xem
+  lại"); câu có "…" không dùng quy tắc này (vẫn loại). Lý do (chốt 21/12/2026): ở mốc v1, 2/94 câu trích sai đều là
+  phát hiện đúng có câu trích bị LLM bỏ bớt chữ giữa câu (vay_01 Điều 5); loại đi làm giảm precision.
 - Câu lặp nhiều chỗ: chọn chỗ trong Điều mà LLM chỉ ra, gần offset gợi ý nhất; không phân định được → gắn cần xem lại.
   Offset của LLM chỉ là gợi ý, không dùng để quyết định giữ/loại (06-checklist.md mục 6, bước 6).
 - Câu trích nằm vắt qua hai Điều → nhận, gán Điều chứa phần đầu.
@@ -194,7 +201,15 @@ Quy tắc của engine:
 
 ## 8. Bảo mật prompt
 
-- Thẻ bọc hợp đồng sinh ngẫu nhiên mỗi lượt: `<hop_dong_{uuid4}>…</hop_dong_{uuid4}>`; system prompt nêu đúng tên thẻ.
+- Thẻ bọc hợp đồng: `<hop_dong_{h}>…</hop_dong_{h}>`, system prompt nêu đúng tên thẻ, với
+  `h = HMAC-SHA256(DOC_REVIEW_TAG_KEY, sha256(văn bản đã chuẩn hoá))` lấy 32 ký tự hex đầu (chốt 21/12/2026).
+  - Cùng văn bản → cùng thẻ: prompt ổn định, replay của eval dùng được (05-eval.md mục 4).
+  - Người soạn hợp đồng không đoán được thẻ khi không có khoá; sửa văn bản để chèn thẻ đóng thì hash đổi, thẻ đổi theo.
+  - `DOC_REVIEW_TAG_KEY` là bí mật của server (biến môi trường, không ghi log, không trả ra API). Thiếu khoá → dùng
+    `uuid4` mỗi lượt như trước, ghi một cảnh báo một lần mỗi tiến trình (không kèm giá trị), và replay không dùng được.
+  - Eval dùng khoá cố định riêng cho eval, không dùng khoá production.
+  - Thẻ không hiện cho người dùng, không lưu vào lịch sử.
+  - Vẫn sau cờ `DOC_REVIEW_RANDOM_TAG` (`services/contract_review/tags.py`); cờ này chưa qua eval.
 - JSON theo schema Pydantic; sai schema → thử lại tối đa 1 lần; vẫn sai → báo lỗi thân thiện, không trả nửa vời.
 - Không render HTML từ văn bản hợp đồng hay output LLM ở giao diện.
 
@@ -255,6 +270,9 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | Biến | Bật cái gì |
 |---|---|
 | `DOC_REVIEW_V2` | Cờ chính: endpoint `prepare`, khuôn result v2. Tắt → luồng hiện tại |
+| `DOC_REVIEW_QUOTE_CHECK` | Kiểm câu trích theo offset (mục 6) trên cả luồng v1: câu bịa của "vi phạm" → "cần xem lại", của "rủi ro" → loại; thêm `vi_tri` và thống kê `kiem_trich` (chỉ số lượng) |
+| `DOC_REVIEW_RANDOM_TAG` | Thẻ bọc hợp đồng ngẫu nhiên mỗi lượt (mục 8) thay `<van_ban>` cố định. **Chưa qua eval** (bước 2 chỉ chấm `DOC_REVIEW_QUOTE_CHECK`); giữ tắt cho tới khi có số đo riêng |
+| `DOC_REVIEW_TAG_KEY` | Không phải cờ: khoá bí mật để sinh thẻ bọc (mục 8). Thiếu → thẻ `uuid4` |
 | `DOC_REVIEW_PII_MASK` | Bước (2) và (11) |
 | `DOC_REVIEW_RULES` | Bước (4) |
 | `DOC_REVIEW_CHECKLIST` | Bước (5) thay `thieu_sot` tự do (06-checklist.md). Mục mới thêm sau cờ riêng của mục (trường `co` trong YAML), hỏi bằng lời gọi LLM riêng |
