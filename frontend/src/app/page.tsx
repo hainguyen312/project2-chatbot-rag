@@ -25,6 +25,7 @@ import {
   detectContract, wantsReview, singleUrl, readSSE, summarizeResult, summaryText,
   type Detection, type ReviewSource,
 } from "@/lib/review-in-chat";
+import { OFFICE_3D } from "@/lib/flags";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
 const SUGGESTIONS = [
@@ -949,13 +950,15 @@ export default function Home() {
                     style={{ color: "var(--text-secondary)" }}>
                     <FileSearch size={16} aria-hidden /><span className="hidden lg:inline">Rà soát văn bản</span>
                   </a>
-                  <a
-                    href={activeChat ? `/office?chat=${encodeURIComponent(activeChat._id)}` : "/office?live=1"}
-                    title="Xem văn phòng luật 3D (tiếp tục hội thoại đang mở)"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                    style={{ color: "var(--text-secondary)" }}>
-                    <Building2 size={16} aria-hidden /><span className="hidden lg:inline">Văn phòng 3D</span>
-                  </a>
+                  {OFFICE_3D && (
+                    <a
+                      href={activeChat ? `/office?chat=${encodeURIComponent(activeChat._id)}` : "/office?live=1"}
+                      title="Xem văn phòng luật 3D (tiếp tục hội thoại đang mở)"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      style={{ color: "var(--text-secondary)" }}>
+                      <Building2 size={16} aria-hidden /><span className="hidden lg:inline">Văn phòng 3D</span>
+                    </a>
+                  )}
                   {userId && <MemoryPanelButton userId={userId} />}
                   <button
                     onClick={toggleDarkMode}
