@@ -1,0 +1,61 @@
+id: khac_van_chuyen_01
+loai_hop_dong: khac
+ten_loai: "Hợp đồng vận chuyển"
+muc_ho_tro_mong_doi: chung
+ben_nguoi_dung: ben_thue_van_chuyen
+ngay_ky: 2025-07-14
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng chuyển nhà liên tỉnh; tên công ty, MST, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Người dùng là cá nhân thuê chuyển đồ. Không gán trái luật: các điều về giới hạn bồi thường của
+# Luật Giao thông đường bộ / Bộ luật Dân sự phần vận chuyển chưa đối chiếu trong kho.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_thue_van_chuyen
+    dieu_khoan: "Điều 4"
+    trich_chua: "bất kể giá trị thực tế của kiện hàng"
+    bat_buoc: true
+    ghi_chu: "Trần bồi thường 500.000 đồng/kiện thấp hơn nhiều giá trị tivi, tủ lạnh, máy giặt trong bảng kê."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_thue_van_chuyen
+    dieu_khoan: "Điều 4"
+    trich_chua: "trong vòng 02 giờ kể từ khi nhận hàng"
+    bat_buoc: true
+    ghi_chu: "02 giờ không đủ để mở 46 kiện kiểm tra; quá hạn mất quyền khiếu nại."
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: thap
+    ben_bi_anh_huong: ben_thue_van_chuyen
+    dieu_khoan: "Điều 3"
+    trich_chua: "thay đổi ngày bốc hàng mà không cần sự đồng ý"
+    bat_buoc: false
+    ghi_chu: "Bên vận chuyển tự đổi lịch; người chuyển nhà có thể đã trả nhà cũ."
+
+khong_duoc_bao:
+  - trich_chua: "trả lãi 10%/năm"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Dưới 20%/năm (khoản 2 Điều 357, khoản 1 Điều 468 BLDS 2015)."
+  - trich_chua: "huỷ chuyến không mất phí"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho người thuê vận chuyển (người dùng); chỉ bất lợi cho bên vận chuyển."
+
+pii_gia:
+  - "Ninh Thị Tâm"
+  - "Lò Văn Sáng"
+  - "099188001155"
+  - "0908000441"
+  - "tam.ninh.demo@example.com"
+  - "0399999181"

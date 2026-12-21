@@ -28,9 +28,12 @@ def test_all_cases_valid(cases):
 
 
 def test_case_set_shape(cases):
+    khac = [c for c in cases if c["loai_hop_dong"] == M.KHAC]
+    cases = [c for c in cases if c["loai_hop_dong"] != M.KHAC]
     goc = [c for c in cases if not c.get("hop_dong_tu")]
     cap = [c for c in cases if c.get("hop_dong_tu")]
     assert len(cases) == 30 and len(goc) == 24 and len(cap) == 6
+    assert len(khac) == 8
     assert Counter(c["loai_hop_dong"] for c in goc) == {k: 4 for k in M.LOAI_HOP_DONG}
     assert sum(1 for c in goc if c.get("ban_sach")) == 6
     # mỗi case cặp đổi bên người dùng so với case gốc
@@ -42,12 +45,61 @@ def test_case_set_shape(cases):
 
 def test_labels_only_cite_articles_verified_in_kho(cases):
     """Căn cứ trong nhãn chỉ gồm các điều đã đối chiếu kho Pháp Điển khi gán nhãn (xem README)."""
-    verified = {("91/2015/QH13", n) for n in (357, 468)} | {("45/2019/QH14", n) for n in (17, 25, 26, 98, 102, 113)} \
-        | {("36/2005/QH11", 301), ("19/2023/QH15", 25)}
     for c in cases:
         for e in c["phat_hien_mong_doi"]:
             for d, so in M._can_cu_pairs(e.get("can_cu_mong_doi")):
-                assert (so, M.dieu_so(d)) in verified, (c["id"], e["id"], d, so)
+                assert (so, M.dieu_so(d)) in M.CAN_CU_DA_XAC_MINH, (c["id"], e["id"], d, so)
+
+
+def test_khac_cases_shape(cases):
+    """Bước 1b: ≥ 4 loại ngoài 6 loại có bộ riêng, mỗi loại 1 bản cài điều khoản bất lợi + 1 bản sạch."""
+    khac = [c for c in cases if c["loai_hop_dong"] == M.KHAC]
+    by_ten = Counter(M.ten_loai_tu_khoa(c["ten_loai"]) for c in khac)
+    assert len(by_ten) >= 4 and set(by_ten.values()) == {2}
+    for ten in by_ten:
+        grp = [c for c in khac if M.ten_loai_tu_khoa(c["ten_loai"]) == ten]
+        assert sorted(bool(c.get("ban_sach")) for c in grp) == [False, True], ten
+    for c in khac:
+        assert c["muc_ho_tro_mong_doi"] == "chung" and not c.get("hop_dong_tu")
+        # loại khác: chưa có điều luật riêng đã xác minh → không gán trai_luat; bẫy "áp rule của loại khác" nằm ở khong_duoc_bao
+        assert all(e["tang"] != "luat" for e in c["phat_hien_mong_doi"]), c["id"]
+        assert any("trai_luat" in k["danh_gia_cam"] for k in c.get("khong_duoc_bao") or []) or c["id"].startswith("khac_uy_quyen_02")
+
+
+def test_khac_validation_and_default_selection(cases):
+    base = {"id": "khac_x", "_dir": "khac_x", "loai_hop_dong": "khac", "ben_nguoi_dung": "ben_a", "ngay_ky": "2025-01-01",
+            "nguon": "x", "nhan_trang_thai": "nhap", "nguoi_gan": "claude", "text": "HỢP ĐỒNG X\nĐiều 1. A",
+            "phat_hien_mong_doi": [], "ban_sach": True, "pii_gia": ["A"]}
+    errs = M.validate_case(base)
+    assert any("ten_loai" in e for e in errs) and any("muc_ho_tro_mong_doi" in e for e in errs)
+    assert M.validate_case({**base, "ten_loai": "Hợp đồng gia công", "muc_ho_tro_mong_doi": "chung"}) == []
+    assert M.validate_case({**base, "loai_hop_dong": "gia_cong"}) == ["loai_hop_dong lạ: gia_cong"]
+
+    # mặc định không chạy case khac: số mốc của 24 case gốc và bản ghi replay không đổi
+    assert all(c["loai_hop_dong"] != M.KHAC for c in ER.select_cases(cases))
+    assert len(ER.select_cases(cases)) == 24
+    assert {c["loai_hop_dong"] for c in ER.select_cases(cases, only="khac")} == {"khac"}
+    assert len(ER.select_cases(cases, khac=True)) == 32
+    assert [c["id"] for c in ER.select_cases(cases, ids="khac_uy_quyen_01")] == ["khac_uy_quyen_01"]
+
+
+def test_khac_scoring_type_name_and_cross_type_trap(cases):
+    case = next(c for c in cases if c["id"] == "khac_gia_cong_01")
+    phat_10 = {"dieu_khoan": "Điều 7", "trich_dan": "Bên nào vi phạm nghĩa vụ đã cam kết thì chịu phạt 10% tiền công gia công.",
+               "danh_gia": "vi_pham", "muc_do": "cao", "van_de": "vượt 8%", "can_cu": []}
+    row = M.score_case(case, {"loai_van_ban": "Hợp đồng gia công đồ gỗ", "canh_bao": [phat_10], "passages": []})
+    assert row["phan_loai"] == "khac" and row["phan_loai_dung"] is True and row["ten_loai_khop"] is True
+    assert row["bao_nham_trai_luat"] == 1            # áp trần 8% của Luật Thương mại cho hợp đồng dân sự
+    # bị ép vào một trong 6 loại có bộ riêng → phân loại sai; tên loại chấm riêng (chấm mềm)
+    row = M.score_case(case, {"loai_van_ban": "Hợp đồng dịch vụ", "canh_bao": [], "passages": []})
+    assert row["phan_loai"] == "dich_vu" and row["phan_loai_dung"] is False and row["ten_loai_khop"] is False
+    # "ủy"/"uỷ", "hóa"/"hoá" như nhau
+    uq = next(c for c in cases if c["id"] == "khac_uy_quyen_01")
+    assert M.score_case(uq, {"loai_van_ban": "Hợp đồng ủy quyền", "canh_bao": []})["ten_loai_khop"] is True
+    agg = M.aggregate([row])
+    assert agg["ten_loai_khop_rate"] == 0.0
+    assert "ten_loai_khop_rate" not in M.aggregate([M.score_case(next(c for c in cases if c["id"] == "vay_04_sach"),
+                                                                 {"loai_van_ban": "Hợp đồng vay", "canh_bao": []})])
 
 
 def _case(**kw):
@@ -364,8 +416,9 @@ def test_thresholds_file_points_to_baseline_metrics():
 
     for key, val in t["moc"]["so_lieu"].items():
         assert get(key) == pytest.approx(val, abs=1e-3), key
-    mr = t.get("moc_replay")
-    if mr:                                       # mốc cho PR chấm bằng replay (05-eval.md mục 5)
+    for mr in (t.get("moc_replay"), t.get("moc_replay_khac")):   # mốc cho PR chấm bằng replay (05-eval.md mục 5)
+        if not mr:
+            continue
         with open(os.path.join(root, mr["file"]), encoding="utf-8") as fh:
             cfg = json.load(fh)["config"]
         assert cfg["replay"]["mode"] == "record" and cfg["replay"]["dir"] == mr["thu_muc"]

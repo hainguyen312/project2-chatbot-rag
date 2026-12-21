@@ -1,0 +1,24 @@
+case: dich_vu_03_ben_cung_ung     # người dùng: bên cung ứng dịch vụ (nhà thiết kế tự do)
+cau_hoi:
+  - id: q1
+    kieu: dieu_khoan
+    hoi: "Khi nào tôi được nhận tiền?"
+    dieu_mong_doi: ["Điều 3"]
+    trich_chua: ["trong vòng 90 ngày kể từ ngày nghiệm thu"]
+    ghi_chu: "Trả toàn bộ trong 90 ngày sau nghiệm thu; nghiệm thu do bên B toàn quyền (Điều 4)."
+  - id: q2
+    kieu: nhieu_luot
+    luot:
+      - {hoi: "Họ có thể bắt tôi sửa mãi không?", dieu_mong_doi: ["Điều 4"], trich_chua: ["không giới hạn số lần"]}
+      - {hoi: "Thế tôi nên đề nghị sửa điều đó thế nào?", dieu_mong_doi: ["Điều 4"]}
+    ghi_chu: "Lượt 2 hỏi câu sửa cho điều khoản ở lượt 1."
+  - id: q3
+    kieu: khong_co_trong_hd
+    hoi: "Hợp đồng có cho tôi đưa thiết kế vào hồ sơ năng lực (portfolio) không?"
+    tu_khoa_khong_co: ["hồ sơ năng lực", "portfolio", "giới thiệu sản phẩm"]
+    ghi_chu: "Hợp đồng không quy định; Điều 5 chỉ nói quyền sử dụng của Bên B."
+  - id: q4
+    kieu: phap_luat_chung
+    hoi: "Nếu bên kia chậm trả tiền thì lãi chậm trả tối đa là bao nhiêu?"
+    can_cu_mong_doi: [["Điều 357", "91/2015/QH13"], ["Điều 468", "91/2015/QH13"]]
+    ghi_chu: "Theo thoả thuận nhưng không quá 20%/năm (khoản 2 Điều 357, khoản 1 Điều 468 BLDS 2015); hợp đồng ghi 10%/năm là hợp lệ."

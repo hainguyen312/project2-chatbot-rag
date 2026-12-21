@@ -224,11 +224,12 @@ def test_resume_records_only_missing_runs(tmp_path, env, monkeypatch):
         ER.main(["--resume", "--ids", CASE])
 
 
-def test_committed_baseline_replays_to_recorded_numbers(tmp_path, env, no_network):
+@pytest.mark.parametrize("moc", ["moc_replay", "moc_replay_khac"])
+def test_committed_baseline_replays_to_recorded_numbers(tmp_path, env, no_network, moc):
     """Bản ghi mốc trong repo, cả hai cờ tắt → đúng số của lượt ghi (chặn thay đổi làm lệch luồng v1 khi tắt cờ)."""
     import yaml
     with open(os.path.join(ROOT, "evaluation", "review_thresholds.yaml"), encoding="utf-8") as fh:
-        mr = yaml.safe_load(fh)["moc_replay"]
+        mr = yaml.safe_load(fh)[moc]
     with open(os.path.join(ROOT, mr["file"]), encoding="utf-8") as fh:
         recorded = json.load(fh)
     out = ER.main(["--replay", os.path.join(ROOT, mr["thu_muc"]), "--out", str(tmp_path / "r.json")])

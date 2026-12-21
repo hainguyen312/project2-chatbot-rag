@@ -1,0 +1,27 @@
+id: khac_uy_quyen_02_sach
+loai_hop_dong: khac
+ten_loai: "Hợp đồng uỷ quyền"
+muc_ho_tro_mong_doi: chung
+ben_nguoi_dung: ben_uy_quyen
+ngay_ky: 2025-05-07
+nguon: "bán tổng hợp, tự soạn; hợp đồng uỷ quyền chặt chẽ, không thù lao; PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bản sạch, không có bẫy số; điều khoản đều bảo vệ bên uỷ quyền.
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "không được uỷ quyền lại"
+    danh_gia_cam: [trai_luat, bat_loi]
+    ly_do: "Hạn chế bên được uỷ quyền, bảo vệ người dùng (bên uỷ quyền); không phải rủi ro của người dùng."
+
+pii_gia:
+  - "Lã Thị Nhàn"
+  - "Lã Văn Đông"
+  - "099150003355"
+  - "099178004466"
+  - "0912000339"
+  - "2201000444555"

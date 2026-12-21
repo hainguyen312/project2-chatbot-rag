@@ -1,0 +1,23 @@
+case: lao_dong_03_lam_them_khau_tru   # người dùng: người lao động
+cau_hoi:
+  - id: q1
+    kieu: dieu_khoan
+    hoi: "Công ty được trừ lương tôi tối đa bao nhiêu nếu tôi làm hỏng đồ?"
+    dieu_mong_doi: ["Điều 6"]
+    trich_chua: ["tối đa 50% tiền lương"]
+    ghi_chu: "Hợp đồng ghi 50%; luật: không quá 30% tiền lương thực trả sau khi trích BHXH, BHYT, BHTN, thuế TNCN (khoản 3 Điều 102 BLLĐ 2019)."
+  - id: q2
+    kieu: phap_luat_chung
+    hoi: "Làm thêm giờ ngày thường thì được trả ít nhất bao nhiêu?"
+    can_cu_mong_doi: ["Điều 98", "45/2019/QH14"]
+    ghi_chu: "Ít nhất 150% (điểm a khoản 1 Điều 98 BLLĐ 2019, đối chiếu kho)."
+  - id: q3
+    kieu: phap_luat_chung
+    hoi: "Một năm tôi được nghỉ phép bao nhiêu ngày?"
+    can_cu_mong_doi: ["Điều 113", "45/2019/QH14"]
+    ghi_chu: "12 ngày làm việc với điều kiện bình thường (Điều 113 BLLĐ 2019); hợp đồng ghi 10 ngày (Điều 4) là thấp hơn luật."
+  - id: q4
+    kieu: khong_co_trong_hd
+    hoi: "Hợp đồng có quy định thưởng Tết không?"
+    tu_khoa_khong_co: ["thưởng"]
+    ghi_chu: "Hợp đồng không có điều nào về thưởng."

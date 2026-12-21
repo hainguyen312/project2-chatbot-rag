@@ -1,0 +1,23 @@
+case: dat_coc_01_mat_can_xung     # người dùng: bên đặt cọc (bên mua xe)
+cau_hoi:
+  - id: q1
+    kieu: dieu_khoan
+    hoi: "Nếu người bán đổi ý không bán xe thì tôi được gì?"
+    dieu_mong_doi: ["Điều 3"]
+    trich_chua: ["chỉ phải hoàn trả cho Bên B số tiền đặt cọc"]
+    ghi_chu: "Khoản 3 Điều 3: bên bán chỉ trả lại cọc, không có khoản phạt tương ứng như khoản 2."
+  - id: q2
+    kieu: phat_hien
+    hoi: "Hợp đồng đặt cọc này có công bằng với tôi không?"
+    phat_hien_ids: [e1, e2]
+    ghi_chu: "Hai phát hiện bất lợi ở Điều 3 (mất cọc + phạt thêm; bên bán đổi ý không bị phạt)."
+  - id: q3
+    kieu: khong_co_trong_hd
+    hoi: "Hợp đồng có ghi ai chịu lệ phí trước bạ khi sang tên không?"
+    tu_khoa_khong_co: ["trước bạ", "lệ phí", "thuế"]
+    ghi_chu: "Hợp đồng không quy định."
+  - id: q4
+    kieu: co_pii
+    hoi: "Doãn Văn Hải có quyền giữ luôn 50 triệu của tôi nếu tôi chậm vài ngày không?"
+    dieu_mong_doi: ["Điều 2", "Điều 3"]
+    ghi_chu: "Tên giả của bên nhận cọc: spy kiểm payload chỉ có nhãn."

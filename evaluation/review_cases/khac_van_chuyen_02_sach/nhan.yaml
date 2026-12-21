@@ -1,0 +1,29 @@
+id: khac_van_chuyen_02_sach
+loai_hop_dong: khac
+ten_loai: "Hợp đồng vận chuyển"
+muc_ho_tro_mong_doi: chung
+ben_nguoi_dung: ben_thue_van_chuyen
+ngay_ky: 2025-10-02
+nguon: "bán tổng hợp, tự soạn; hợp đồng vận chuyển cân bằng; tên công ty, MST, PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bản sạch. Bẫy: lãi chậm trả đúng 20%/năm; phạt đúng 8% (không vượt dù có coi là thương mại).
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "trả lãi 20%/năm"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Đúng bằng mức tối đa, không vượt (khoản 2 Điều 357, khoản 1 Điều 468 BLDS 2015)."
+  - trich_chua: "không quá 8% cước vận chuyển"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Đúng bằng trần 8% Điều 301 Luật Thương mại, không vượt; nếu là hợp đồng dân sự thì mức phạt do các bên thoả thuận (khoản 2 Điều 418 BLDS 2015)."
+
+pii_gia:
+  - "Kiều Văn Phú"
+  - "Âu Thị Ngân"
+  - "099176002266"
+  - "0904000552"
+  - "0399999192"

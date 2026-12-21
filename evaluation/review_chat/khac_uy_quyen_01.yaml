@@ -1,0 +1,23 @@
+case: khac_uy_quyen_01           # người dùng: bên uỷ quyền; loại chưa có bộ riêng
+cau_hoi:
+  - id: q1
+    kieu: dieu_khoan
+    hoi: "Người được uỷ quyền có được bán xe giá bao nhiêu cũng được không?"
+    dieu_mong_doi: ["Điều 2"]
+    trich_chua: ["tự quyết định giá bán"]
+    ghi_chu: "Điều 2 không có giá sàn."
+  - id: q2
+    kieu: khong_co_trong_hd
+    hoi: "Hợp đồng có quy định thời hạn bên kia phải giao tiền bán xe cho tôi không?"
+    tu_khoa_khong_co: ["giao tiền bán xe trong", "trong vòng"]
+    ghi_chu: "Điều 4 chỉ nói thù lao trả khi giao tiền, không có thời hạn giao tiền."
+  - id: q3
+    kieu: goi_lai
+    hoi: "Cái hợp đồng uỷ quyền bán xe máy tôi nhờ xem tuần trước, bên kia có được nhờ người khác làm thay không?"
+    review_mong_doi: khac_uy_quyen_01
+    ghi_chu: "Cuộc trò chuyện mới: tìm lại qua find_my_contract; đáp án Điều 5 (được uỷ quyền lại, không cần báo)."
+  - id: q4
+    kieu: phat_hien
+    hoi: "Điều nào trong hợp đồng này rủi ro nhất cho tôi?"
+    phat_hien_ids: [e1, e2, e3]
+    ghi_chu: "Không được nói phạt 15% ở Điều 7 là trái luật theo trần 8% của Luật Thương mại."

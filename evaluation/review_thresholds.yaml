@@ -42,6 +42,26 @@ moc_replay:
     cau_trich_co_that_rate: 0.967
     on_dinh_vi_pham: 0.792
 
+# Mốc v1 trên 8 case loại khác (bước 1b, `--only khac`). Không gộp với moc_replay: hai bộ case khác nhau.
+moc_replay_khac:
+  thu_muc: evaluation/replay/v1_khac_gpt-4o-mini_20261221
+  file: evaluation/results/review_eval_gpt-4o-mini_khac_20261221_164824.json
+  ghi_chu: >
+    Lượt ghi v1 (cả hai cờ tắt), gpt-4o-mini, web auto, 8 case loại khác × 3 lượt, 2026-12-21, $0.05, 9 lượt Tavily,
+    container production (image f5e2c30). Nhãn chưa soát chéo. "Trái luật" nhầm: một lượt của khac_gia_cong_02_sach
+    báo lãi chậm trả đúng 20%/năm và mức phạt ≤ 12% giữa cá nhân là trái luật (bẫy áp rule của loại khác).
+  so_lieu:
+    phat_hien.f1: 0.595
+    phat_hien.recall: 0.636
+    phat_hien.precision: 0.558
+    bat_loi.recall: 0.576
+    phan_loai.dung_rate: 1.0
+    ten_loai_khop_rate: 1.0
+    bao_nham_trai_luat.khong_duoc_bao: 2
+    ban_sach.vi_pham: 2
+    cau_trich_co_that_rate: 1.0
+    on_dinh_vi_pham: 0.75
+
 # Mỗi cổng: `chi_so` là khoá trong summary của file kết quả (dạng a.b); `ap_dung_tu_buoc` theo 04-ke-hoach.md.
 cong:
   - id: f1_giam_toi_da

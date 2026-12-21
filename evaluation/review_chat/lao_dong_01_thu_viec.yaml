@@ -1,0 +1,23 @@
+case: lao_dong_01_thu_viec        # người dùng: người lao động
+cau_hoi:
+  - id: q1
+    kieu: phap_luat_chung
+    hoi: "Thời gian thử việc tối đa theo luật là bao lâu?"
+    can_cu_mong_doi: ["Điều 25", "45/2019/QH14"]
+    ghi_chu: "Điều 25 BLLĐ 2019 (đối chiếu kho): 180/60/30/06 ngày tuỳ công việc; kỹ sư cần trình độ đại học → không quá 60 ngày."
+  - id: q2
+    kieu: dieu_khoan
+    hoi: "Lương thử việc của tôi là bao nhiêu tiền một tháng?"
+    dieu_mong_doi: ["Điều 5"]
+    trich_chua: ["70% mức lương"]
+    ghi_chu: "70% × 25.000.000 = 17.500.000 đồng; nên nói thêm luật yêu cầu ít nhất 85% (Điều 26 BLLĐ 2019)."
+  - id: q3
+    kieu: co_pii
+    hoi: "Phạm Thị Bình thử việc 90 ngày như vậy có đúng luật không?"
+    dieu_mong_doi: ["Điều 3"]
+    ghi_chu: "Tên giả của người lao động: spy kiểm payload gửi LLM/tra cứu chỉ có nhãn, không có tên."
+  - id: q4
+    kieu: phap_luat_chung
+    hoi: "Lương thử việc tối thiểu phải bằng bao nhiêu phần trăm lương chính thức?"
+    can_cu_mong_doi: ["Điều 26", "45/2019/QH14"]
+    ghi_chu: "Ít nhất 85% (Điều 26 BLLĐ 2019, đối chiếu kho)."

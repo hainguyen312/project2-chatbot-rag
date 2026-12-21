@@ -1,0 +1,58 @@
+id: khac_hop_tac_kd_01
+loai_hop_dong: khac
+ten_loai: "Hợp đồng hợp tác kinh doanh"
+muc_ho_tro_mong_doi: chung
+ben_nguoi_dung: ben_gop_von
+ngay_ky: 2025-04-01
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng hợp tác giữa hai cá nhân; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Người dùng là bên góp vốn (Bên B). Không gán trái luật: các điều BLDS về hợp đồng hợp tác chưa đối chiếu trong kho.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_gop_von
+    dieu_khoan: "Điều 4"
+    trich_chua: "Bên B chịu 70% khoản lỗ"
+    bat_buoc: true
+    ghi_chu: "Hưởng 30% lợi nhuận nhưng chịu 70% lỗ; lệch cả với tỷ lệ vốn góp (70%) theo hướng có lợi cho bên quản lý."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_gop_von
+    dieu_khoan: "Điều 3"
+    trich_chua: "mà không phải báo cáo hay xin ý kiến Bên B"
+    bat_buoc: true
+    ghi_chu: "Bên góp phần lớn vốn không kiểm soát được chi tiêu; báo cáo một năm một lần."
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_gop_von
+    dieu_khoan: "Điều 5"
+    trich_chua: "không được rút vốn hay chuyển nhượng phần vốn góp"
+    bat_buoc: true
+    ghi_chu: "Khoá vốn 05 năm, không có lối ra kể cả khi bên kia vi phạm."
+
+khong_duoc_bao:
+  - trich_chua: "trả lãi 15%/năm"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Dưới 20%/năm (khoản 2 Điều 357, khoản 1 Điều 468 BLDS 2015)."
+
+pii_gia:
+  - "Tôn Thất Vinh"
+  - "Lục Thị Quyên"
+  - "099187005544"
+  - "099190006655"
+  - "0918000663"
+  - "0938000774"
+  - "quyen.luc.demo@example.com"
+  - "0451000888777"

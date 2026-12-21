@@ -511,7 +511,7 @@ def norm_review(raw: dict) -> dict:
         "cost": cost,
         "metrics": {**_flatten(s), **_cost_metrics(cost)},
         "variant": raw.get("model"),
-        "config": {k: cfg.get(k) for k in ("model", "web", "flags", "repeat", "pairs", "cases", "nhan_chua_soat",
+        "config": {k: cfg.get(k) for k in ("model", "web", "flags", "repeat", "pairs", "khac", "only", "cases", "nhan_chua_soat",
                                             "commit", "doc_review_dirty") if k in cfg},
         "tables": [_matrix("Theo loại hợp đồng", {
             g: {"trai_luat.recall": v.get("trai_luat", {}).get("recall"),
@@ -525,6 +525,34 @@ def norm_review(raw: dict) -> dict:
             {"key": "nham_tl", "label": "Báo nhầm trái luật", "fmt": "int"},
             {"key": "pii", "label": "PII lọt ra", "fmt": "int"},
             {"key": "latency_s", "label": "Thời gian", "fmt": "sec"},
+        ], "rows": rows}],
+    }
+
+
+# ------------------------------------------------------------------ adapter: nhận diện hợp đồng từ ô chat
+def norm_review_intake(raw: dict) -> dict:
+    s = raw.get("summary") or {}
+    rows = []
+    for r in raw.get("chi_tiet") or []:
+        dung = r["de_nghi"] == (r["nhan"] == "hop_dong")
+        if dung and r["nhan"] == "hop_dong":
+            dung = r.get("loai") == r.get("loai_mong_doi")
+        rows.append({"id": r["id"], "label": r["id"], "category": r["nhan"], "pass": dung,
+                     "cells": {"de_nghi": "đề nghị rà soát" if r["de_nghi"] else "chat thường",
+                               "loai": r.get("loai") or "—", "loai_mong_doi": r.get("loai_mong_doi") or "—",
+                               "so_ky_tu": r.get("so_ky_tu")},
+                     "detail": {}})
+    return {
+        "cost": _cost_block([], s.get("mau"), "free", "Chạy tại máy, không gọi API."),
+        "metrics": {**_flatten(s), "cost.total_usd": 0.0},
+        "variant": raw.get("detector"),
+        "config": {k: raw.get(k) for k in ("detector", "mo_ta", "commit") if raw.get(k)},
+        "tables": [],
+        "groups": [{"id": "mau", "title": "Từng mẫu", "columns": [
+            {"key": "de_nghi", "label": "Kết quả", "fmt": "text"},
+            {"key": "loai", "label": "Loại gợi ý", "fmt": "text"},
+            {"key": "loai_mong_doi", "label": "Loại đúng", "fmt": "text"},
+            {"key": "so_ky_tu", "label": "Số ký tự", "fmt": "int"},
         ], "rows": rows}],
     }
 
@@ -665,10 +693,12 @@ SUITES: list[Suite] = [
                   help="≥ 2 để đo độ ổn định của kết luận “trái luật”"),
             Param("web", "Tra web", "select", "auto", options=["auto", "always", "off"]),
             Param("only", "Chỉ loại hợp đồng", "str", None,
-                  help="thue_nha | lao_dong | mua_ban | vay | dat_coc | dich_vu"),
+                  help="thue_nha | lao_dong | mua_ban | vay | dat_coc | dich_vu | khac (loại chưa có bộ riêng)"),
             Param("ids", "Chỉ các case (id, phân cách dấu phẩy)", "str", None),
             Param("limit", "Giới hạn số case", "int", None, min=1, max=100),
             Param("pairs", "Chạy cả case cặp (đổi bên người dùng)", "bool", False),
+            Param("khac", "Chạy cả case loại khác (gia công, vận chuyển…)", "bool", False,
+                  help="Mặc định chỉ 24 case của 6 loại có bộ riêng, để so được với các lần trước"),
             Param("dry_run", "Dry-run (chỉ kiểm tra bộ case)", "bool", False),
         ],
         metrics=[
@@ -684,6 +714,7 @@ SUITES: list[Suite] = [
             MetricSpec("phat_hien.f1", "F1 phát hiện", "pct", "up", True, group="Phát hiện"),
             MetricSpec("cau_trich_co_that_rate", "Câu trích có trong hợp đồng", "pct", "up", group="Phát hiện"),
             MetricSpec("phan_loai.dung_rate", "Nhận đúng loại hợp đồng", "pct", "up", group="Phát hiện"),
+            MetricSpec("ten_loai_khop_rate", "Gợi ý đúng tên loại (case loại khác)", "pct", "up", group="Phát hiện"),
             MetricSpec("sai_tang_rate", "Đúng chỗ nhưng sai tầng", "pct", "down", group="Phát hiện"),
             MetricSpec("danh_muc.recall", "Thiếu sót bắt được", "pct", "up", group="Phát hiện"),
             MetricSpec("on_dinh_vi_pham", "Ổn định “trái luật” giữa các lần", "pct", "up", group="Ổn định"),
@@ -700,6 +731,26 @@ SUITES: list[Suite] = [
         ],
         model_params={"model": "review"}, scale_params=["repeat"],
         normalize=norm_review,
+    ),
+    Suite(
+        id="review_intake", kind="eval", name="Nhận diện hợp đồng từ ô chat",
+        description="Bộ 51 mẫu (evaluation/review_intake): hợp đồng, văn bản dễ nhầm, đoạn trích ngắn. "
+                    "Đo bộ nhận diện quyết định có đề nghị “Rà soát?” hay không và gợi ý loại hợp đồng.",
+        file_prefix="review_intake_", script=["evaluation/review_sets.py", "--intake"],
+        variant_label="Bộ nhận diện", variant_param="detector",
+        requires=["Node.js + frontend/node_modules (bộ tạm ở trình duyệt, bước 2c)"],
+        cost_hint="Miễn phí: chạy tại máy, không gọi API.",
+        params=[Param("detector", "Bộ nhận diện", "select", "fe", options=["fe"],
+                      help="fe: bộ tạm ở trình duyệt (frontend/src/lib/review-in-chat.ts); bước 4d thêm intake.py")],
+        metrics=[
+            MetricSpec("nhan_dien_hop_dong", "Nhận ra hợp đồng", "pct", "up", True),
+            MetricSpec("rasoat_nham", "Đề nghị rà soát nhầm", "int", "down", True),
+            MetricSpec("loai_dung", "Gợi ý đúng loại", "pct", "up", True),
+            MetricSpec("mau", "Số mẫu", "int", "none"),
+            MetricSpec("hop_dong", "Số hợp đồng", "int", "none"),
+            MetricSpec("cost.total_usd", "Chi phí", "usd", "down"),
+        ],
+        normalize=norm_review_intake,
     ),
     PytestSuite(
         id="unit_tests", kind="test", name="Unit test (pytest)",

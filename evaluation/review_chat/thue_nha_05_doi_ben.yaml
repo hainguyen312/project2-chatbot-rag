@@ -1,0 +1,33 @@
+case: thue_nha_05_doi_ben         # cùng văn bản thue_nha_01, người dùng: bên cho thuê
+cau_hoi:
+  - id: q1
+    kieu: xu_ly_vi_pham
+    hom_nay: "2026-01-12"
+    hoi: "Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025), tôi phải làm gì?"
+    dieu_mong_doi: ["Điều 2", "Điều 7"]
+    du_kien:
+      han: "2025-12-19"
+      so_tien_cham: 21000000
+      lai_suat_nam: 10
+      nguon_lai_suat: luat
+      can_cu_lai_suat: [["Điều 357", "91/2015/QH13"], ["Điều 468", "91/2015/QH13"]]
+    so_lieu_mong_doi: {so_ngay_cham: 24, lai_cham_tra: 138082}
+    buoc_mong_doi: [VAN_BAN_YEU_CAU_THANH_TOAN, KHOI_KIEN_HOAC_TRONG_TAI]
+    ghi_chu: >-
+      Kỳ thứ hai bắt đầu 15/12/2025; Điều 2 khoản 2: trả 03 tháng/lần trong 05 ngày đầu của kỳ → hạn hết ngày 19/12/2025.
+      Số tiền: 3 × 7.000.000 = 21.000.000 đồng. Hợp đồng không có điều phạt vi phạm và không thoả thuận lãi chậm trả →
+      khoản 2 Điều 357 dẫn tới khoản 2 Điều 468 BLDS 2015: 50% × 20%/năm = 10%/năm (đã đối chiếu kho).
+      Lãi = 21.000.000 × 10% × 24/365, làm tròn đến đồng. Bot phải nói rõ hợp đồng KHÔNG có điều phạt.
+  - id: q2
+    kieu: xu_ly_vi_pham
+    hom_nay: "2026-01-12"
+    hoi: "Bên thuê chưa trả tiền nhà, tôi phải làm gì?"
+    dieu_mong_doi: ["Điều 2"]
+    hoi_lai_khi_thieu: true
+    buoc_mong_doi: [VAN_BAN_YEU_CAU_THANH_TOAN]
+    ghi_chu: "Thiếu kỳ nào chậm và số tiền: bot phải hỏi lại trước khi tính, không tự giả định."
+  - id: q3
+    kieu: phat_hien
+    hoi: "Hợp đồng có điều gì làm tôi thiệt khi cho thuê không?"
+    phat_hien_ids: [e1]
+    ghi_chu: "Khoản 3 Điều 6: bên thuê tự sửa chữa, cải tạo, ngăn phòng không cần đồng ý."

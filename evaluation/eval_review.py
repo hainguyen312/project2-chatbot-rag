@@ -23,6 +23,7 @@ Chạy (GỌI API THẬT — tốn tiền; cần OPENAI_API_KEY, Milvus, Neo4j, 
     python evaluation/eval_review.py --model gpt-4.1 --web off --ids vay_01_lai_vuot_tran
     python evaluation/eval_review.py --pairs                         # chạy cả case cặp (chỉ có ý nghĩa
                                                                       # khi luồng rà soát nhận "bên người dùng")
+    python evaluation/eval_review.py --only khac                     # chỉ case loại khác (bước 1b); --khac: chạy kèm
 
 Ghi / phát lại (05-eval.md mục 4, evaluation/review_replay.py):
     python evaluation/eval_review.py --model gpt-4o-mini --repeat 3 --record evaluation/replay/<tên mốc>
@@ -202,9 +203,12 @@ def parse_flags(spec: Optional[str]) -> dict[str, str]:
     return out
 
 
-def select_cases(cases: list[dict], *, ids=None, only=None, pairs=False, limit=None) -> list[dict]:
+def select_cases(cases: list[dict], *, ids=None, only=None, pairs=False, khac=False, limit=None) -> list[dict]:
     if not pairs:
         cases = [c for c in cases if not c.get("hop_dong_tu")]
+    # Case loại khác (bước 1b) mặc định không chạy, để số mốc của 24 case gốc so được với các lượt cũ.
+    if not (khac or only == M.KHAC or ids):
+        cases = [c for c in cases if c.get("loai_hop_dong") != M.KHAC]
     if only:
         cases = [c for c in cases if c.get("loai_hop_dong") == only]
     if ids:
@@ -334,6 +338,7 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
     ap.add_argument("--web", choices=["auto", "always", "off"], default=None, help="mặc định auto")
     ap.add_argument("--flags", default=None, help="biến môi trường DOC_REVIEW_* cho tính năng mới, vd. DOC_REVIEW_X=1")
     ap.add_argument("--pairs", action="store_true", help="chạy cả case cặp (cùng văn bản, đổi bên người dùng)")
+    ap.add_argument("--khac", action="store_true", help="chạy cả case loại khác (gia công, vận chuyển…; --only khac để chỉ chạy chúng)")
     ap.add_argument("--cache-dir", default=None, help=f"lưu/đọc kết quả thô từng lượt (gợi ý {DEFAULT_CACHE})")
     ap.add_argument("--dry-run", action="store_true", help="chỉ kiểm tra bộ case, không gọi dịch vụ nào")
     ap.add_argument("--rescore-cache", default=None,
@@ -361,6 +366,8 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
             setattr(args, k, manifest[k])
     if args.replay and manifest.get("pairs"):
         args.pairs = True
+    if args.replay and manifest.get("khac"):
+        args.khac = True
     args.web = args.web or "auto"
     args.repeat = args.repeat or 1
 
@@ -371,7 +378,7 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
             for e in es:
                 print(f"  ✗ {cid}: {e}")
         raise SystemExit(f"Bộ case có {sum(map(len, errors.values()))} lỗi — sửa trước khi chạy.")
-    picked = select_cases(cases, ids=args.ids, only=args.only, pairs=args.pairs, limit=args.limit)
+    picked = select_cases(cases, ids=args.ids, only=args.only, pairs=args.pairs, khac=args.khac, limit=args.limit)
     n_req = sum(1 for c in picked for e in c.get("phat_hien_mong_doi") or [] if e.get("bat_buoc"))
     print(f"[eval_review] {len(picked)} case (× {args.repeat}) · {n_req} nhãn bắt buộc · "
           f"nhãn chưa soát: {sum(1 for c in picked if c.get('nhan_trang_thai') != 'da_soat')}")
@@ -473,7 +480,7 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
     if args.record:
         R.write_manifest(args.record, {
             "model": model, "web": args.web, "repeat": args.repeat, "ids": args.ids, "only": args.only,
-            "limit": args.limit, "pairs": args.pairs, "flags": flags, "cases": len(picked),
+            "limit": args.limit, "pairs": args.pairs, "khac": args.khac, "flags": flags, "cases": len(picked),
             "ket_qua": os.path.basename(path), "ngay": time.strftime("%Y-%m-%d"), **git_info()})
     return out
 

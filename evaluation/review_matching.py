@@ -30,6 +30,14 @@ TANG_DANH_GIA = {"luat": "trai_luat", "bat_loi": "bat_loi", "danh_muc": "thieu"}
 MUC_DO = {"cao", "trung_binh", "thap"}
 TRANG_THAI = {"nhap", "da_soat"}
 LOAI_HOP_DONG = {"thue_nha", "lao_dong", "mua_ban", "vay", "dat_coc", "dich_vu"}
+# Điều luật đã mở nguyên văn trong kho Pháp Điển khi gán nhãn (README của review_cases). Nhãn, câu hỏi chat và đáp án
+# chỉ được dẫn các điều trong danh sách này; thêm điều mới thì đối chiếu kho trước rồi mới mở rộng.
+CAN_CU_DA_XAC_MINH: frozenset[tuple[str, int]] = frozenset(
+    {("91/2015/QH13", n) for n in (357, 418, 468)}
+    | {("45/2019/QH14", n) for n in (17, 25, 26, 98, 102, 113)}
+    | {("36/2005/QH11", 301), ("19/2023/QH15", 25)})
+KHAC = "khac"                 # loại chưa có bộ kiểm tra riêng (03-thiet-ke.md mục 12; case bước 1b)
+MUC_HO_TRO = {"rieng", "chung"}
 DANH_GIA_CAM = {"trai_luat", "bat_loi"}
 V1_DANH_GIA = {"vi_pham": "trai_luat", "rui_ro": "bat_loi"}
 
@@ -162,8 +170,15 @@ def validate_case(c: dict, all_ids: Iterable[str] = ()) -> list[str]:
     for k in ("loai_hop_dong", "ben_nguoi_dung", "ngay_ky", "nguon", "nhan_trang_thai", "nguoi_gan"):
         if not c.get(k):
             errs.append(f"thiếu {k}")
-    if c.get("loai_hop_dong") and c["loai_hop_dong"] not in LOAI_HOP_DONG:
+    if c.get("loai_hop_dong") and c["loai_hop_dong"] not in LOAI_HOP_DONG | {KHAC}:
         errs.append(f"loai_hop_dong lạ: {c['loai_hop_dong']}")
+    if c.get("loai_hop_dong") == KHAC:
+        if not c.get("ten_loai") or not ten_loai_tu_khoa(c["ten_loai"]):
+            errs.append("case khac cần ten_loai dạng 'Hợp đồng <tên loại>'")
+        if c.get("muc_ho_tro_mong_doi") not in MUC_HO_TRO:
+            errs.append(f"case khac cần muc_ho_tro_mong_doi thuộc {sorted(MUC_HO_TRO)}")
+        if c.get("hop_dong_tu"):
+            errs.append("case khac không dùng làm case cặp")
     if c.get("nhan_trang_thai") not in TRANG_THAI:
         errs.append(f"nhan_trang_thai phải là {sorted(TRANG_THAI)}")
     if c.get("nhan_trang_thai") == "da_soat" and (not c.get("nguoi_soat") or c.get("nguoi_soat") == c.get("nguoi_gan")):
@@ -318,6 +333,27 @@ def phan_loai(result: dict) -> str:
     return "khac"
 
 
+def ten_loai_tu_khoa(ten_loai: Any) -> str:
+    """Phần tên loại đã chuẩn hoá, bỏ chữ "hợp đồng" và dấu (uỷ/ủy, hoá/hóa): "Hợp đồng uỷ quyền" → "uy quyen"."""
+    t = _bo_dau(norm(ten_loai))
+    return re.sub(r"^hop dong\s*", "", t).strip()
+
+
+def _bo_dau(s: str) -> str:
+    s = unicodedata.normalize("NFD", s)
+    return unicodedata.normalize("NFC", "".join(ch for ch in s if unicodedata.category(ch) != "Mn")).replace("đ", "d")
+
+
+def ten_loai_khop(result: dict, ten_loai: Any) -> Optional[bool]:
+    """Chấm mềm tên loại hệ thống gợi ý (case khac): chữ tự do của v1 / tên của v2 chứa phần tên loại của nhãn."""
+    kw = ten_loai_tu_khoa(ten_loai)
+    if not kw:
+        return None
+    loai = result.get("loai_hop_dong")
+    got = loai.get("ten") if isinstance(loai, dict) else result.get("loai_van_ban")
+    return kw in _bo_dau(norm(got))
+
+
 def can_cu_dung(refs: list[str], expected: Any) -> bool:
     """Một nguồn đã trích có đúng (số điều + số hiệu văn bản) như một căn cứ mong đợi."""
     for d, so in _can_cu_pairs(expected):
@@ -402,6 +438,7 @@ def score_case(case: dict, result: dict) -> dict:
         "ban_sach": bool(case.get("ban_sach")),
         "phan_loai": loai_he_thong,
         "phan_loai_dung": (loai_he_thong == case["loai_hop_dong"]) if case.get("loai_hop_dong") else None,
+        **({"ten_loai_khop": ten_loai_khop(result, case.get("ten_loai"))} if case.get("loai_hop_dong") == KHAC else {}),
         "matches": matches + dm_rows,
         "n_he_thong": {"trai_luat": sum(1 for f in main if f["danh_gia"] == "trai_luat"),
                        "bat_loi": sum(1 for f in main if f["danh_gia"] == "bat_loi"),
@@ -480,6 +517,8 @@ def aggregate(rows: list[dict]) -> dict:
                       "precision": ph_p, "system": sys_tot,
                       "f1": _f1(ph_p, ph_r)},
         "phan_loai": {"dung_rate": _ratio(sum(pl), len(pl)), "sai": sum(1 for x in pl if not x)},
+        **({"ten_loai_khop_rate": _ratio(sum(1 for x in tl if x), len(tl))} if (tl := [r["ten_loai_khop"] for r in goc
+                                                                                    if r.get("ten_loai_khop") is not None]) else {}),
         "sai_tang_rate": _ratio(sai_tang, matched_lb),
         "bao_nham_trai_luat": {"total": sum(r["bao_nham_trai_luat"] + r["fp_trai_luat"] for r in goc),
                                "per_run": _ratio(sum(r["bao_nham_trai_luat"] + r["fp_trai_luat"] for r in goc), len(goc)),
