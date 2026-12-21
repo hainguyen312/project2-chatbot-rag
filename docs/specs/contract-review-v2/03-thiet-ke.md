@@ -292,7 +292,7 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_RULES` | Bước (4) |
 | `DOC_REVIEW_PARTY_RISK` | Bước (6) theo bên người dùng (bước 7): LLM ghi bên chịu thiệt theo tên gọi trong hợp đồng, prompt không đổi theo bên; code bỏ điều khoản chỉ bất lợi cho bên kia. Cần `DOC_REVIEW_V2` |
 | `DOC_REVIEW_CHECKLIST` | Bước (5) thay `thieu_sot` tự do (06-checklist.md). Mục mới thêm sau cờ riêng của mục (trường `co` trong YAML), hỏi bằng lời gọi LLM riêng |
-| `DOC_REVIEW_EFFECTIVE_DATE` | Lọc hiệu lực theo ngày ký |
+| `DOC_REVIEW_EFFECTIVE_DATE` | Lọc hiệu lực theo ngày ký (bước 8, `effective.py`): căn cứ Pháp Điển chưa có hiệu lực hoặc đã hết hiệu lực vào ngày ký thì ghi chú; "vi phạm" của LLM không còn căn cứ đang có hiệu lực vào ngày ký → "cần xem lại". Ngày ký mặc định hôm nay thì cảnh báo. Không đụng phát hiện của tầng luật và kết quả web. Cần `DOC_REVIEW_V2` |
 | `DOC_REVIEW_REDLINE` | Bước (9) |
 | `DOC_REVIEW_HANDWRITING` | Bước (0b), endpoint vùng, ràng buộc giá trị chưa xác nhận (mục 9) |
 | `DOC_REVIEW_IMAGES` | Nhận ảnh JPG/PNG nhiều trang |
