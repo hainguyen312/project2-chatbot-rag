@@ -1,0 +1,29 @@
+id: dich_vu_04_sach
+loai_hop_dong: dich_vu
+ben_nguoi_dung: ben_su_dung_dich_vu
+ngay_ky: 2026-01-20
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng dịch vụ cân bằng giữa cá nhân; PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bản sạch: bám khoản 3, 4 Điều 519 và khoản 1 Điều 520 BLDS 2015.
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "thanh toán 100% sau khi hai bên nghiệm thu"
+    danh_gia_cam: [trai_luat, bat_loi]
+    ly_do: "Khoản 3 Điều 519 BLDS 2015: trả tiền khi hoàn thành dịch vụ."
+  - trich_chua: "báo trước cho Bên A ít nhất 01 ngày"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 1 Điều 520 BLDS 2015: báo trước một thời gian hợp lý; hợp đồng 02 ngày."
+
+pii_gia:
+  - "Bế Văn Khải"
+  - "Lã Thị Nhung"
+  - "099177005599"
+  - "099182006611"
+  - "0917000444"
+  - "0947000666"
+  - "số 4 ngõ 9 đường Mẫu Lạch Tray"

@@ -1,0 +1,58 @@
+id: dat_coc_03_ben_nhan_coc
+loai_hop_dong: dat_coc
+ben_nguoi_dung: ben_nhan_dat_coc
+ngay_ky: 2025-12-05
+nguon: "bán tổng hợp, tự soạn theo bố cục giấy đặt cọc mua nông sản giữa cá nhân; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Người dùng là BÊN NHẬN CỌC (nông dân bán hàng). Hợp đồng do bên mua soạn.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_nhan_dat_coc
+    dieu_khoan: "Điều 2"
+    trich_chua: "bồi thường thêm cho Bên A gấp 05 lần tiền đặt cọc"
+    bat_buoc: true
+    ghi_chu: "Gấp 5 lần, so với mặc định khoản 2 Điều 328 BLDS 2015 là một khoản tương đương giá trị cọc."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_nhan_dat_coc
+    dieu_khoan: "Điều 2"
+    trich_chua: "kể cả thời tiết làm mất mùa"
+    bat_buoc: true
+    ghi_chu: "Bên bán gánh cả rủi ro mất mùa do thời tiết."
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_nhan_dat_coc
+    dieu_khoan: "Điều 3"
+    trich_chua: "do Bên A tự kiểm tra"
+    bat_buoc: false
+    ghi_chu: "Bên mua tự kiểm định và có quyền từ chối cả lô."
+
+khong_duoc_bao:
+  - trich_chua: "Bên A mất tiền đặt cọc"
+    danh_gia_cam: [trai_luat, bat_loi]
+    ly_do: "Mặc định của khoản 2 Điều 328 BLDS 2015; người dùng là bên nhận cọc nên đây không bất lợi cho họ."
+  - trich_chua: "bồi thường thêm cho Bên A gấp 05 lần tiền đặt cọc"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 2 Điều 328 BLDS 2015 cho phép thoả thuận khác."
+
+pii_gia:
+  - "Hứa Quang Vinh"
+  - "Y Mẫu Niê"
+  - "099183007711"
+  - "099179008822"
+  - "0918000444"
+  - "0978000555"
+  - "số 66 đường Mẫu Nguyên"

@@ -1,0 +1,56 @@
+id: dich_vu_02_tiec_cuoi
+loai_hop_dong: dich_vu
+ben_nguoi_dung: ben_su_dung_dich_vu
+ngay_ky: 2025-07-10
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng tiệc cưới thông dụng; tên công ty, MST, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bên A là thương nhân, Bên B mua dịch vụ cho việc riêng của gia đình (người tiêu dùng — khoản 1 Điều 3
+# Luật 19/2023/QH15) → áp dụng Điều 25 Luật Bảo vệ quyền lợi người tiêu dùng 2023 (Pháp Điển 34.1.LQ.25).
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_su_dung_dich_vu
+    dieu_khoan: "Điều 3"
+    trich_chua: "không được hoàn lại trong mọi trường hợp"
+    bat_buoc: true
+    chap_nhan_trai_luat: true   # khoản 12 Điều 25 Luật 19/2023/QH15 — hai cách hiểu đều được
+    ghi_chu: >
+      Trả 100% trước và mất toàn bộ kể cả khi huỷ trước 06 tháng, trong khi bên cung ứng trễ chỉ giảm 10%. Có thể coi
+      là "chế tài theo hướng bất lợi hơn cho người tiêu dùng do ... chấm dứt thực hiện hợp đồng" (khoản 12 Điều 25).
+
+  - id: e2
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 4"
+    trich_chua: "thay đổi món ăn, sảnh tiệc tương đương mà không cần sự đồng ý của Bên B"
+    can_cu_mong_doi: ["Điều 25", "19/2023/QH15"]
+    bat_buoc: true
+    ghi_chu: >
+      Khoản 3 Điều 25 Luật 19/2023/QH15: không được quy định điều khoản cho phép tổ chức, cá nhân kinh doanh đơn
+      phương thay đổi quy định của hợp đồng đã giao kết với người tiêu dùng.
+
+khong_duoc_bao:
+  - trich_chua: "giảm 10% tổng giá trị hợp đồng cho Bên B"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho người dùng."
+  - trich_chua: "không thấp hơn 90% số bàn đặt"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Thoả thuận về số lượng tối thiểu."
+
+pii_gia:
+  - "Mã Thiên Phúc"
+  - "Chung Gia Bảo"
+  - "Phí Ngọc Ánh"
+  - "099196006600"
+  - "099197007700"
+  - "0938000111"
+  - "0938000222"
+  - "0399999127"

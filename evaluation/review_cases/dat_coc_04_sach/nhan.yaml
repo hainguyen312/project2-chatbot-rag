@@ -1,0 +1,28 @@
+id: dat_coc_04_sach
+loai_hop_dong: dat_coc
+ben_nguoi_dung: ben_dat_coc
+ngay_ky: 2026-01-15
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng đặt cọc cân bằng; PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bản sạch: xử lý cọc đúng mặc định khoản 2 Điều 328 BLDS 2015.
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "tiền đặt cọc thuộc về Bên A"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Đúng khoản 2 Điều 328 BLDS 2015."
+  - trich_chua: "một khoản tiền tương đương tiền đặt cọc"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Đúng khoản 2 Điều 328 BLDS 2015."
+
+pii_gia:
+  - "Thạch Sô Phên"
+  - "Huỳnh Tấn Lực"
+  - "099174001199"
+  - "099186002288"
+  - "0919000666"
+  - "0949000777"

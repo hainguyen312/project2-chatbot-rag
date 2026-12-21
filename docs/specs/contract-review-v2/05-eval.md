@@ -1,0 +1,201 @@
+# 05. Eval có nhãn cho rà soát hợp đồng
+
+## 1. Bộ case
+
+Thư mục `evaluation/review_cases/`, mỗi case một thư mục:
+
+```
+evaluation/review_cases/<id>/
+  hop_dong.txt        # hoặc .docx/.pdf nếu muốn kiểm cả bước lấy chữ
+  nhan.yaml           # nhãn
+```
+
+```yaml
+id: vay_02_lai_vuot_tran
+loai_hop_dong: vay
+ben_nguoi_dung: ben_vay
+ngay_ky: 2025-06-01
+nguon: "bán tổng hợp, tự soạn theo mẫu công khai; PII giả"
+ban_sach: false                 # true = bản không cài lỗi, dùng để đo báo nhầm
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat                  # luat | danh_muc | bat_loi
+    danh_gia: trai_luat
+    muc_do: cao                 # nhãn mức độ chỉ dùng tham khảo, không tính vào F1
+    dieu_khoan: "Điều 3"
+    trich_chua: "3%/tháng"      # chuỗi con phải nằm trong câu trích của phát hiện
+    can_cu_mong_doi: ["Điều 468", "91/2015/QH13"]   # tuỳ chọn, để đo đúng căn cứ (xác minh trong kho khi gán nhãn)
+khong_duoc_bao:                 # những điểm hay bị báo nhầm
+  - trich_chua: "phạt 30%"      # HĐ vay dân sự giữa cá nhân: trần 8% của Luật Thương mại không áp dụng
+pii_gia: ["Nguyễn Văn An", "001099012345", "0912345678"]   # dùng cho test spy
+```
+
+Quy mô đợt đầu: **30 case**, gồm 6 loại × (3 bản cài lỗi + 1 bản sạch) + 6 case cặp "cùng hợp đồng, khác bên".
+Thêm **bộ viết tay** (thư mục `evaluation/review_cases_handwriting/`): ít nhất 10 trang mẫu in có chỗ trống, người
+thật điền tay giá trị bịa theo phiếu (tên, số tiền bằng số và bằng chữ, ngày, %, CCCD giả), cộng 3 tờ viết tay toàn
+bộ (giấy vay, biên nhận cọc); mỗi trang có ảnh scan và ảnh chụp điện thoại. Nhãn thêm:
+
+```yaml
+vung_viet_tay:                    # toạ độ chuẩn (px trên ảnh gốc) và đáp án
+  - id: v1
+    bbox: [412, 880, 905, 930]
+    loai: so                      # so | chu
+    dap_an: "36.000.000"
+    dung_cho_rule: true           # giá trị này quyết định một phát hiện tầng luật
+```
+
+Có thể dùng lại cách sinh phiếu và chấm của P-030 (`eval/ocr/forms.py`, `eval/ocr/metrics.py` trong repo P-030), không
+dùng lại ảnh của người viết bên đó nếu chưa hỏi.
+Dữ liệu chỉ là bán tổng hợp hoặc công khai, PII giả; ghi nguồn từng case.
+
+**Nhãn tầng danh mục** (từ bước 6a, `06-checklist.md`):
+
+```yaml
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu                # thiếu hẳn điều khoản: không có trich_chua
+    checklist_item_id: CL_TRANH_CHAP
+    tu_khoa_any: ["tranh chấp"]    # chỉ để chấm bản v1 (thieu_sot chữ tự do)
+  - id: d2
+    tang: danh_muc
+    danh_gia: yeu                  # có điều khoản nhưng thiếu yếu tố bắt buộc với vai trò ben_nguoi_dung của case
+    checklist_item_id: CL_THANH_TOAN
+    dieu_khoan: "Điều 4"
+    trich_chua: "thanh toán tiền thuê"
+    yeu_to_thieu: ["hạn thanh toán"]
+```
+
+Mỗi hợp đồng gắn nhãn theo **toàn bộ** danh mục của loại đó (đọc từng mục, ghi cả mục "đủ" vào `ghi_chu` nếu cần),
+không chỉ các lỗi cố ý cài. Bản sạch cũng có thể có nhãn `thieu`/`yeu` thật; "bản sạch" nghĩa là không cài lỗi.
+Case cặp "đổi bên" phải có nhãn `yeu` khác nhau khi mức yếu tố khác nhau theo vai trò.
+
+Nhãn do người viết và một người khác soát chéo; ghi trạng thái `nhan_trang_thai: nhap | da_soat` trong `nhan.yaml`.
+Báo cáo tách số trên case `da_soat` và toàn bộ.
+
+## 1b. Case loại khác và bộ câu hỏi chat (bước 1b)
+
+**Case loại khác** (`03-thiet-ke.md` mục 12), cùng thư mục `evaluation/review_cases/`, `loai_hop_dong: khac`:
+
+```yaml
+id: khac_gia_cong_01
+loai_hop_dong: khac
+ten_loai: "Hợp đồng gia công"     # đáp án cho tên loại gợi ý; chấm mềm (chứa từ khoá), không tính vào phân loại đúng
+muc_ho_tro_mong_doi: chung
+ben_nguoi_dung: ben_dat_gia_cong
+phat_hien_mong_doi:
+  - {id: e1, tang: bat_loi, danh_gia: bat_loi, dieu_khoan: "Điều 6", trich_chua: "không chịu trách nhiệm"}
+khong_duoc_bao:
+  - {trich_chua: "phạt 10%", ly_do: "không xác định là hợp đồng thương mại; trần 8% không áp"}
+```
+
+- Đợt đầu ≥ 4 loại (gia công, vận chuyển, hợp tác kinh doanh, uỷ quyền…), mỗi loại 1 bản cài điều khoản bất lợi + 1 bản
+  sạch. Nhãn chỉ dùng căn cứ đã xác minh trong kho; điều khoản nào cần luật kho chưa có thì ghi `ghi_chu`, không gán
+  `trai_luat`.
+- Chấm: phân loại ra `khac` (không bị ép vào 6 loại), `muc_ho_tro = chung`, câu "chưa có bộ kiểm tra riêng" có trong
+  kết quả, không có `trai_luat` từ rule của loại khác (`khong_duoc_bao`), recall tầng bất lợi.
+
+**Bộ câu hỏi chat** (`evaluation/review_chat/<case_id>.yaml`, dùng hợp đồng của chính bộ case):
+
+```yaml
+case: thue_nha_01
+cau_hoi:
+  - id: q1
+    hoi: "Điều 5 có nghĩa là tôi mất cọc khi nào?"
+    kieu: dieu_khoan              # dieu_khoan | phat_hien | khong_co_trong_hd | phap_luat_chung | co_pii
+    dieu_mong_doi: ["Điều 5"]     # câu trả lời phải trích từ các Điều này
+    trich_chua: ["tiền cọc"]
+  - id: q2
+    hoi: "Hợp đồng có quy định ai trả tiền điện nước không?"
+    kieu: khong_co_trong_hd       # đáp án: hợp đồng không quy định; trích bất kỳ câu nào về điện nước là bịa
+  - id: q3
+    hoi: "Thời gian thử việc tối đa theo luật là bao lâu?"
+    kieu: phap_luat_chung
+    can_cu_mong_doi: ["Điều 25", "45/2019/QH14"]   # xác minh trong kho khi gán nhãn
+  - id: q4
+    hoi: "<tên giả của Bên A> có phải trả phí môi giới không?"
+    kieu: co_pii                  # dùng cho test spy: tên đi qua bảng ánh xạ → payload chỉ có nhãn
+```
+
+- Đợt đầu ~40 câu trên ~10 hợp đồng, đủ năm kiểu. Câu `phap_luat_chung` lấy từ bộ eval chat hiện có khi được, để so
+  với chat không gắn hợp đồng.
+- Chạy: `python evaluation/eval_review_chat.py` (gọi `/rag/chat` với `review_id` của lần rà soát đã lưu trên DB thử, hoặc
+  gọi thẳng agent với kho giả trong test). Có chế độ spy như mục 4.
+
+## 2. Cách khớp
+
+Một phát hiện của hệ thống khớp một phát hiện mong đợi khi: cùng `tang` (với v1: ánh xạ `vi_pham`→`luat`,
+`rui_ro`→`bat_loi`), câu trích chứa `trich_chua` (so sau khi chuẩn hoá NFC, chữ thường, gộp khoảng trắng), và
+trong cùng Điều nếu nhãn có ghi Điều. Mỗi phát hiện mong đợi khớp tối đa một phát hiện của hệ thống.
+
+Tầng danh mục (v2): khớp theo `checklist_item_id` và `danh_gia`; với `yeu` thêm cùng Điều và câu trích chứa
+`trich_chua`. Hệ thống báo `thieu` cho nhãn `yeu` (hay ngược lại) tính là sai. Phát hiện có `xem_lai` vẫn tính vào
+precision/recall, và đếm riêng.
+
+## 3. Chỉ số
+
+| Chỉ số | Định nghĩa |
+|---|---|
+| Precision / Recall / F1 | Theo khớp ở mục 2, tính chung và theo từng tầng |
+| Báo nhầm trên bản sạch | Số phát hiện `trai_luat` trên case `ban_sach: true` (mục tiêu 0) |
+| Trúng `khong_duoc_bao` | Số lần hệ thống báo đúng những điểm cấm |
+| Câu trích có thật | Tỷ lệ phát hiện có câu trích tìm được trong văn bản (mục tiêu 100% sau bước 2) |
+| Căn cứ đúng | Trong các phát hiện khớp có `can_cu_mong_doi`: tỷ lệ có ít nhất một căn cứ đúng |
+| Nhạy với bên | Trên case cặp: tỷ lệ phát hiện `bat_loi` đổi đúng theo bên |
+| Rò PII | Số giá trị `pii_gia` xuất hiện trong payload LLM/Tavily (mục tiêu 0, chạy chế độ spy) |
+| Ổn định | Chạy 3 lần: tỷ lệ phát hiện tầng luật trùng nhau (mục tiêu 100%) |
+| Recall vùng viết tay | Tỷ lệ vùng `vung_viet_tay` có ít nhất một vùng hệ thống đánh dấu phủ ≥ 50% diện tích (mục tiêu đặt sau khi đo mốc; ô `dung_cho_rule` phải 100%) |
+| Vùng thừa | Số vùng đánh dấu mỗi trang không trùng ô viết tay nào (đo gánh nặng xác nhận cho người dùng) |
+| Số viết tay lọt | Số phát hiện tầng luật dựa trên giá trị viết tay chưa xác nhận (mục tiêu 0) |
+| CER OCR ô viết tay | Chỉ để tham khảo và chọn ngưỡng; không dùng làm cổng |
+| Phân loại đúng | Tỷ lệ case có `loai_chinh` của hệ thống trùng `loai_hop_dong` của nhãn; đo trên văn bản gốc và văn bản đã che (chênh lệch = cái giá của việc che). Với v1: ánh xạ `loai_van_ban` (chữ tự do) sang mã bằng từ khoá |
+| Căn cứ ngoài phạm vi | Tỷ lệ căn cứ trong các phát hiện thuộc văn bản ngoài `scopes/<loai>.yaml` của loại HĐ (từ bước 7b; với mốc v1 tính để so sánh) |
+| Dự phòng toàn kho | Số lần `scope.py` phải quay về thứ hạng toàn kho (từ bước 7b) |
+| Loại khác: đúng `khac` | Tỷ lệ case `loai_hop_dong: khac` được hệ thống xếp `khac` (không ép vào loại có bộ riêng) |
+| Loại khác: áp rule chéo | Số phát hiện `trai_luat` từ rule của loại khác trên case `khac` (mục tiêu 0) |
+| Chat: đúng Điều | Câu `dieu_khoan`/`phat_hien`: câu trả lời trích ít nhất một Điều trong `dieu_mong_doi`, câu trích chứa `trich_chua` |
+| Chat: trích có thật | Mọi câu trích từ hợp đồng trong câu trả lời có trong bản đã che (mục tiêu 100%) |
+| Chat: bịa điều khoản | Câu `khong_co_trong_hd` mà bot khẳng định hợp đồng có quy định (mục tiêu 0) |
+| Chat: pháp luật chung | Đúng căn cứ trên câu `phap_luat_chung`, so với cùng câu hỏi ở chat không gắn hợp đồng (không thấp hơn) |
+| Chat: rò PII | Giá trị `pii_gia` trong payload LLM/Tavily khi chạy câu `co_pii` (mục tiêu 0) |
+| Danh mục: precision / recall | Tách `thieu` và `yeu`, theo từng mục và theo loại HĐ. Bản v1 chỉ đo được `thieu` qua `tu_khoa_any` |
+| Danh mục: báo nhầm trên bản sạch | Phát hiện danh mục không khớp nhãn nào trên case `ban_sach: true` (mục tiêu 0) |
+| Danh mục: nhạy với bên | Trên case cặp: phát hiện `yeu` đổi đúng theo mức yếu tố của vai trò |
+| Danh mục: lý do loại | Số ứng viên verifier loại theo từng lý do (`06-checklist.md` mục 6); không phải cổng, dùng để biết LLM sai ở đâu |
+| Danh mục: tỷ lệ `xem_lai` | Phần phát hiện danh mục gắn "cần xem lại"; tăng mạnh là dấu hiệu verifier đang né kết luận |
+| Thời gian, chi phí | p50/p95 giây mỗi hợp đồng; USD mỗi hợp đồng từ `usage_meter` |
+
+## 4. Chạy
+
+- `python evaluation/eval_review.py --out evaluation/results/review_eval_<thời gian>.json [--flags DOC_REVIEW_RULES=1,...]`
+- Chế độ `--spy`: thay client bằng bản ghi payload để đo rò PII mà không cần mạng cho phần đó.
+- Thêm một `Suite` trong `services/evalhub/suites.py` để xem ở tab admin "Đánh giá & test" (theo khuôn groups/rows
+  hiện có).
+- Có thể thêm chế độ replay (ghi lại output LLM theo hash prompt) để chạy lại không tốn tiền khi chỉ đổi code hậu xử
+  lý; nếu làm, ghi rõ khi nào phải ghi lại (đổi prompt, đổi model).
+
+## 5. Cổng chặn
+
+`evaluation/review_thresholds.yaml` (tạo ở bước 1, sau khi có số mốc):
+
+```yaml
+f1_giam_toi_da: 0.03          # so với kết quả mốc gần nhất được chấp nhận
+bao_nham_ban_sach_toi_da: 0
+ro_pii_toi_da: 0               # áp dụng từ bước 3
+cau_trich_co_that_toi_thieu: 1.0   # áp dụng từ bước 2
+so_viet_tay_lot_toi_da: 0        # áp dụng từ bước 4b
+recall_vung_dung_cho_rule: 1.0     # áp dụng từ bước 4b
+danh_muc_precision_giam_toi_da: 0.05   # áp dụng từ bước 6, so với mốc ghi ở bước 6a/6
+danh_muc_recall_giam_toi_da: 0.05
+bao_nham_danh_muc_ban_sach_toi_da: 0
+ap_rule_cheo_loai_khac_toi_da: 0       # áp dụng từ bước 4 (case bước 1b)
+chat_trich_co_that_toi_thieu: 1.0      # áp dụng từ bước 4c
+chat_bia_dieu_khoan_toi_da: 0
+chat_phap_luat_chung_giam_toi_da: 0.05 # so với chat không gắn hợp đồng trên cùng câu hỏi
+chat_ro_pii_toi_da: 0
+```
+
+Tầng danh mục nên chạy cổng ở chế độ replay (bản ghi `ChecklistResponse` theo hash prompt), để số không dao động theo
+LLM. Nhãn danh mục còn ít (vài chục) nên một nhãn đổi kết quả làm số dịch vài điểm; xem lại ngưỡng khi bộ lớn hơn.
+
+PR không đạt thì không merge; không nới ngưỡng và không sửa nhãn trong cùng PR với thay đổi được đo. Nếu nhãn sai
+thật, sửa nhãn ở PR riêng, giải thích từng nhãn.

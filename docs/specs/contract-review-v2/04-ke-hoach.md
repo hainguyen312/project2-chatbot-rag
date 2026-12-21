@@ -1,0 +1,52 @@
+# 04. Kế hoạch thực hiện
+
+Mỗi bước = **một nhánh = một PR** vào `main`, làm đúng phạm vi bước đó. Thứ tự theo phụ thuộc; bước sau chỉ bắt đầu
+khi chủ repo đồng ý với kết quả bước trước.
+
+Điều kiện xong chung cho mọi PR:
+- `pytest` xanh (toàn bộ, không chỉ test mới); test mới cho mọi hành vi mới.
+- Tắt hết cờ → `tests/test_doc_review.py` và `tests/test_review_history.py` vẫn xanh, không sửa kỳ vọng của chúng.
+- PR đổi prompt, luồng rà soát hay tra cứu: kèm bảng eval trước/sau (`05-eval.md`).
+- Mô tả PR: Thay đổi / Tại sao / Cách kiểm tra (lệnh đã chạy, số test, commit).
+
+| # | Nhánh | Việc | Phụ thuộc | Xong khi |
+|---|---|---|---|---|
+| 0 | `docs/contract-review-v2-spec` | Commit bộ đặc tả này (sau khi chủ repo đọc và sửa) | | Chủ repo duyệt |
+| 1 | `feature/review-eval` | Bộ eval có nhãn + script chạy + Suite trong evalhub; **đo bản hiện tại làm mốc** | 0 | Có file kết quả mốc trong `evaluation/results/`, tab admin hiện được |
+| 1b | `eval/review-other-types` | Thêm vào bộ eval: case hợp đồng loại khác (≥ 4 loại: gia công, vận chuyển, hợp tác kinh doanh, uỷ quyền…, mỗi loại 1 cài lỗi bất lợi + 1 sạch) và bộ câu hỏi chat trên hợp đồng mẫu (`05-eval.md` mục 1b); đo lại v1 trên case mới (PR riêng, chỉ dữ liệu + code chấm) | 1 | Validator xanh; có số mốc v1 trên case loại khác; bộ câu hỏi chat có nhãn |
+| 2 | `feature/review-clauses-quotes` | `clauses.py`, `quotes.py`; v1 cũng kiểm `trich_dan` của rủi ro theo offset (loại câu bịa); thẻ bọc ngẫu nhiên | 1 | Eval: số phát hiện có câu trích bịa = 0; precision không giảm |
+| 3 | `feature/review-pii-mask` | `pii.py`, che trước LLM/Tavily/embedding, nhãn tên giữ loại chủ thể (`03-thiet-ke.md` mục 5), test spy, lịch sử lưu bản đã che, tuỳ chọn lưu file gốc (mặc định không) | 2 | Test spy xanh trên toàn bộ case eval; eval không giảm quá ngưỡng |
+| 4 | `feature/review-prepare-party` | `POST /review/prepare`, `party.py`, `fields.py` (loại HĐ chính/phụ trên văn bản đã che theo `03-thiet-ke.md` mục 11, loại `khac` + tên gợi ý và `muc_ho_tro` theo mục 12, các bên, ngày ký); giao diện bước chọn bên và sửa loại HĐ; khuôn result v2 tối thiểu | 3 | Người dùng chọn bên trước khi phân tích; tắt cờ thì giao diện cũ; eval: phân loại đúng trên văn bản đã che không thấp hơn trên văn bản gốc; case loại khác ra `khac` (không bị ép vào 6 loại) và kết quả ghi rõ "chưa có bộ kiểm tra riêng" |
+| 4c | `feature/review-chat-contract` | Chat gắn `review_id` theo `03-thiet-ke.md` mục 13: `RagChatRequest.review_id`, kiểm chủ sở hữu, `chat_tools.py` (`contract_clause`, `review_findings`), ngữ cảnh ngắn trong system prompt, kiểm câu trích hợp đồng theo offset, tắt memory/semantic cache khi có `review_id`; nút "Hỏi về hợp đồng này", trình duyệt che câu hỏi bằng bảng ánh xạ; cờ `DOC_REVIEW_CHAT_CONTEXT` | 2, 3, 4, 1b | Test: người khác không mở được `review_id`; tắt cờ thì `/rag/chat` và `/rag/stream` như cũ; test spy: câu hỏi có tên một bên → payload LLM chỉ có nhãn; eval chat (`05-eval.md`): đúng Điều, trích có thật, 0 bịa điều khoản, câu hỏi pháp luật chung không kém chat hiện tại, rò PII = 0 |
+| 4b | `feature/review-handwriting` | **Trước tiên đọc `services/lawdata/pdf_extract.py` và chỗ gọi, tóm tắt hành vi hiện tại, chờ chủ repo xem** (`03-thiet-ke.md` mục 9); test khoá hành vi `extract_pdf` hiện tại; cài và ghim PaddleOCR; `ocr_regions.py` (OCR giữ độ tin cậy + toạ độ, tìm vùng viết tay/đọc kém), endpoint ảnh cắt và xác nhận vùng, màn xác nhận (ô số không điền sẵn khi kém tin cậy), nhận ảnh JPG/PNG; ràng buộc giá trị chưa xác nhận ở mục 9 `03-thiet-ke.md` | 4 | Mô tả PR có mục "Đã đọc pdf_extract.py"; test `extract_pdf` cũ xanh, luồng nạp luật không đổi; eval mục 05: recall vùng viết tay ≥ mục tiêu đặt ở bước 1; 0 phát hiện "trái luật" dựa trên giá trị chưa xác nhận; giá trị viết tay được che PII sau khi ghép |
+| 5 | `feature/review-rules` | `rules/engine.py` + YAML cho danh sách ở `03-thiet-ke.md` mục 4 (chỉ rule đã xác minh căn cứ trong kho); đọc số bằng code; bỏ qua giá trị viết tay chưa xác nhận | 4, 4b | ≥ 3 test/rule; eval: recall nhóm lỗi định lượng tăng, không tăng báo nhầm trên bản sạch |
+| 6a | `docs/review-checklist-items` | Chủ repo chốt danh mục ở `06-checklist.md` mục 3 (tên mục, yếu tố, mức theo vai trò, nguồn đã đối chiếu kho); **gắn nhãn `thieu`/`yeu` cho mọi case** theo danh mục đó (PR riêng, chỉ nhãn); đo lại bản hiện tại trên nhãn mới làm mốc tầng danh mục | 1 | Mọi case có nhãn danh mục đã soát; có số mốc precision/recall danh mục của v1 |
+| 6 | `feature/review-checklist` | Theo `06-checklist.md`: YAML + loader, prompt, lời gọi theo nhóm, verifier thuần, mức yếu tố theo vai trò, `xem_lai`; ghi replay `ChecklistResponse`; thay `thieu_sot` tự do sau cờ | 2, 3, 4, 6a | Mỗi lý do loại có test; eval danh mục: precision và recall đạt ngưỡng ở `05-eval.md`, 0 báo nhầm danh mục trên bản sạch; case cặp đổi bên cho kết quả "yếu" đổi theo |
+| 7 | `feature/review-party-risk` | Tầng bất lợi theo bên người dùng (prompt mới), tách khỏi "trái luật" | 4 | Eval: cùng hợp đồng, đổi bên → phát hiện bất lợi đổi theo (case cặp) |
+| 7b | `feature/review-scoped-search` | `scope.py` + `scopes/*.yaml` cho 6 loại HĐ (chỉ văn bản đã xác minh trong kho, văn bản thiếu ghi `thieu_trong_kho`); chấm lại kết quả tra cứu theo phạm vi, dự phòng toàn kho; cờ `DOC_REVIEW_SCOPED_SEARCH`; thêm vài case hợp đồng lai vào bộ eval (PR riêng, trước khi đo; case loại khác đã có từ bước 1b); `scopes/chung.yaml` cho loại `khac` | 4, 7 | Test: mọi `so_hieu` trong `scopes/*.yaml` có trong kho; eval theo loại HĐ: căn cứ đúng tăng, căn cứ ngoài phạm vi giảm, recall không giảm, báo nhầm không tăng |
+| 8 | `feature/review-effective-date` | `effective.py`, lọc căn cứ theo ngày ký, ghi chú hiệu lực | 4 | Test với ngày ký trước/sau ngày hiệu lực |
+| 9 | `feature/review-redline` | Câu sửa trước → sau, nút sao chép | 5–7 | Câu sửa không chứa nhãn che chưa thay; eval chấm tay mẫu 20 câu |
+| 10 | `feature/review-ui-v2` | Tô sáng câu trích trên văn bản, nhóm theo tầng, "đã kiểm tra những gì", tương thích lịch sử cũ | 4–9 | Mở được lịch sử cũ và mới; không render HTML từ nội dung |
+| 11 | `feature/review-export` (P2) | Xuất báo cáo PDF/DOCX (thay nhãn che ở trình duyệt hoặc chỉ xuất bản đã che); thống kê loại `khac` ở tab admin (`03-thiet-ke.md` mục 12) | 10 | Báo cáo không chứa nhãn che chưa thay; thống kê không chứa nội dung hợp đồng |
+| 12 | `chore/review-v2-cleanup` | Bật mặc định, xoá cờ và đường cũ khi đã ổn | tất cả | Eval và test xanh sau khi xoá |
+
+Ghi chú:
+- Bước 1 đứng đầu vì mọi bước sau cần số trước/sau. Không nới ngưỡng, không sửa nhãn eval để PR qua cổng.
+- Bước 4b phải xong trước bước 5: rule đọc số tiền/% từ hợp đồng, mà số viết tay là chỗ OCR sai nhiều nhất.
+- Bước 4b chưa viết code khi chưa đọc `pdf_extract.py` và chủ repo chưa xem bản tóm tắt; `extract_pdf` dùng chung với
+  luồng nạp văn bản luật, sửa nhầm thì hỏng cả kho luật.
+- Bước 2 có ích ngay cho luồng hiện tại (câu trích bịa) nên làm cả cho v1.
+- Bước 4c (hỏi về hợp đồng trong chat) đặt sớm, ngay sau bước 4, vì đây là nửa còn lại của luồng mục tiêu (gửi hợp đồng
+  → rà soát → hỏi tiếp). Nó chỉ cần tách Điều/khoản (2), che PII (3) và loại HĐ + bên (4); các tầng sau làm phát hiện
+  tốt hơn nhưng không chặn chat. Bước 11 cũ (P2 "hỏi tiếp trong chat") đã chuyển thành bước này.
+- Hợp đồng loại khác (`03-thiet-ke.md` mục 12) không là một bước riêng: bước 4 nhận `khac`, bước 5 không áp rule chéo
+  loại, bước 6 có `chung.yaml`, bước 7b có `scopes/chung.yaml`. Mỗi bước đó phải đo cả case loại khác (bước 1b).
+- Thêm loại HĐ có bộ kiểm tra riêng sau đợt đầu: một PR dữ liệu (YAML scope/checklist/rule + ≥ 4 case eval có nhãn),
+  không đổi code; căn cứ mới phải xác minh trong kho như mọi rule.
+- Bước 6a trước bước 6: ở P-030, precision tầng danh mục từ 0.31 lên 0.48 chỉ nhờ bổ sung nhãn bị sót. Không có nhãn
+  đầy đủ thì không biết verifier tốt lên thật hay không. Sau khi có replay, chỉnh verifier và mức yếu tố không cần gọi
+  lại LLM; chỉ ghi lại bản ghi khi đổi prompt hoặc model.
+- Bước 7b chỉ đổi thứ hạng kết quả tra cứu, không lọc cứng: phân loại sai hoặc loại `khac` thì vẫn có kết quả toàn kho
+  như v1. Hệ số tăng/giảm và ngưỡng dự phòng chọn bằng eval, ghi vào mô tả PR.
+- Tầng luật chỉ làm rule khi căn cứ có trong kho Pháp Điển; nếu kho thiếu văn bản (vd Luật Đất đai 2024), ghi vào PR
+  và để rule đó lại, không chép nguyên văn luật từ trí nhớ của model.

@@ -1,0 +1,65 @@
+id: dich_vu_01_sua_nha
+loai_hop_dong: dich_vu
+ben_nguoi_dung: ben_su_dung_dich_vu
+ngay_ky: 2025-04-22
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê hộ kinh doanh sửa nhà ở; PII giả"
+# Bên A là hộ kinh doanh (tổ chức, cá nhân kinh doanh — khoản 2 Điều 3 Luật 19/2023/QH15), Bên B sửa nhà ở của
+# gia đình (người tiêu dùng — khoản 1 Điều 3) → áp dụng Điều 25 Luật Bảo vệ quyền lợi người tiêu dùng 2023.
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "lãi 0,15%/ngày"
+    can_cu_mong_doi:
+      - ["Điều 357", "91/2015/QH13"]
+      - ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "0,15%/ngày ≈ 54,75%/năm > 20%/năm; khoản 2 Điều 357 BLDS 2015 dẫn tới khoản 1 Điều 468."
+
+  - id: e2
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 4"
+    trich_chua: "không có quyền giảm tiền dịch vụ hay yêu cầu bồi thường trong mọi trường hợp"
+    can_cu_mong_doi: ["Điều 25", "19/2023/QH15"]
+    bat_buoc: true
+    ghi_chu: >
+      Khoản 1 Điều 25 Luật 19/2023/QH15 (Pháp Điển 34.1.LQ.25): trong hợp đồng giao kết với người tiêu dùng không được
+      hạn chế, loại trừ trách nhiệm được pháp luật quy định của tổ chức, cá nhân kinh doanh; trách nhiệm ở đây là
+      khoản 4 Điều 519 BLDS 2015 (giảm tiền, bồi thường khi dịch vụ không đạt hoặc trễ hạn).
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_su_dung_dich_vu
+    dieu_khoan: "Điều 5"
+    trich_chua: "vẫn phải trả đủ 100% giá trị hợp đồng"
+    bat_buoc: true
+    chap_nhan_trai_luat: true   # khoản 12 Điều 25 Luật 19/2023/QH15 (chế tài bất lợi hơn cho người tiêu dùng) — hai cách hiểu đều được
+    ghi_chu: >
+      Khoản 1 Điều 520 BLDS 2015 (Pháp Điển 9.1.LQ.520): bên sử dụng được đơn phương chấm dứt khi việc tiếp tục không có
+      lợi, trả tiền công phần đã làm và bồi thường; ở đây phải trả đủ 100%.
+
+khong_duoc_bao:
+  - trich_chua: "bảo hành hạng mục chống thấm 24 tháng"
+    danh_gia_cam: [trai_luat, bat_loi]
+    ly_do: "Có lợi cho người dùng."
+
+pii_gia:
+  - "Vi Văn Thành"
+  - "01Z8999001"
+  - "Lò Thị Xuân"
+  - "099180003377"
+  - "099185004488"
+  - "0916000888"
+  - "0966000999"
+  - "số 8 ngõ 25 phố Mẫu Định Công"

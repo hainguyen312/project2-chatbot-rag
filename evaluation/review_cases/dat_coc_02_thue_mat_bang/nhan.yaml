@@ -1,0 +1,47 @@
+id: dat_coc_02_thue_mat_bang
+loai_hop_dong: dat_coc
+ben_nguoi_dung: ben_dat_coc
+ngay_ky: 2025-06-27
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng đặt cọc thuê mặt bằng giữa cá nhân; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 4"
+    trich_chua: "lãi chậm trả 3%/tháng"
+    can_cu_mong_doi:
+      - ["Điều 357", "91/2015/QH13"]
+      - ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "3%/tháng = 36%/năm > 20%/năm; khoản 2 Điều 357 BLDS 2015 dẫn tới khoản 1 Điều 468."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_dat_coc
+    dieu_khoan: "Điều 3"
+    trich_chua: "kể cả khi Bên A thay đổi giá thuê so với giá dự kiến"
+    bat_buoc: true
+    ghi_chu: "Bên nhận cọc có thể tự đổi giá rồi vẫn giữ cọc khi bên đặt cọc không chấp nhận."
+
+khong_duoc_bao:
+  - trich_chua: "Bên A trả lại tiền đặt cọc và một khoản tiền bằng tiền đặt cọc"
+    danh_gia_cam: [trai_luat, bat_loi]
+    ly_do: "Trùng mức mặc định của khoản 2 Điều 328 BLDS 2015."
+
+pii_gia:
+  - "Ông Thị Sen"
+  - "Lục Minh Trí"
+  - "099166004422"
+  - "099194005533"
+  - "0905000111"
+  - "0935000222"
+  - "tri.luc.demo@example.com"
+  - "số 50 đường Mẫu Bạch Đằng"

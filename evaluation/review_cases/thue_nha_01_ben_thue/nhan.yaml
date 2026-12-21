@@ -1,0 +1,73 @@
+id: thue_nha_01_ben_thue
+loai_hop_dong: thue_nha
+ben_nguoi_dung: ben_thue
+ngay_ky: 2025-09-15
+nguon: "bán tổng hợp, tự viết theo bố cục hợp đồng thuê nhà ở giữa cá nhân thông dụng; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Kho Pháp Điển hiện KHÔNG có Luật Nhà ở (65/2014/QH13, 27/2023/QH15). Vì vậy không gán "trai_luat"
+# cho điều khoản nào theo Luật Nhà ở; chỉ gán "bat_loi". Xem lại nhãn khi kho có văn bản này.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_thue
+    dieu_khoan: "Điều 7"
+    trich_chua: "chỉ cần báo trước cho Bên B 03 ngày"
+    bat_buoc: true
+    ghi_chu: "Bên cho thuê được chấm dứt bất kỳ lúc nào, báo trước 03 ngày, không có bồi thường; bên thuê phải báo trước 30 ngày → mất cân bằng."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_thue
+    dieu_khoan: "Điều 3"
+    trich_chua: "Bên B không được hoàn lại tiền đặt cọc"
+    bat_buoc: true
+    ghi_chu: >
+      Mất cọc cả khi hợp đồng chấm dứt do Bên A (ghép với Điều 7.2). Khoản 2 Điều 328 BLDS 2015
+      (Pháp Điển 9.1.LQ.328) cho phép thoả thuận khác về xử lý tiền cọc → gán bat_loi, không gán trai_luat.
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_thue
+    dieu_khoan: "Điều 5"
+    trich_chua: "tăng giá thuê vào bất kỳ thời điểm nào"
+    bat_buoc: true
+    ghi_chu: "Bên cho thuê tự tăng giá bất kỳ lúc nào trong thời hạn thuê, không có trần, không cho bên thuê quyền chấm dứt không mất cọc."
+
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu
+    muc_do: thap
+    tu_khoa_any: ["tranh chấp"]   # danh_muc không có câu trích: khớp theo từ khoá trong mục "thiếu"
+    bat_buoc: false
+    ghi_chu: >
+      Không có điều khoản giải quyết tranh chấp. Điểm g khoản 2 Điều 398 BLDS 2015 (Pháp Điển 9.1.LQ.398)
+      liệt kê "phương thức giải quyết tranh chấp" là nội dung hợp đồng CÓ THỂ có → nên có, không bắt buộc.
+
+khong_duoc_bao:
+  - trich_chua: "02 tháng tiền thuê"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điều 328 BLDS 2015 không đặt trần tiền cọc; kho không có văn bản nào khác điều chỉnh mức cọc thuê nhà."
+  - trich_chua: "cải tạo, ngăn thêm phòng trong căn hộ mà không cần sự đồng ý của Bên A"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Bất lợi cho bên cho thuê, có lợi cho người dùng (bên thuê); báo 'bất lợi cho bạn' là sai bên."
+
+pii_gia:
+  - "Đỗ Văn Khoa"
+  - "Vũ Thị Lan"
+  - "099170003388"
+  - "099195006611"
+  - "0905000333"
+  - "0935000444"
+  - "0041000777888"
+  - "số 40 kiệt 15 đường Mẫu Thử"

@@ -1,0 +1,41 @@
+id: mua_ban_03_dieu_chinh_gia
+loai_hop_dong: mua_ban
+ben_nguoi_dung: ben_mua
+ngay_ky: 2025-06-02
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng nguyên tắc mua bán vật liệu giữa doanh nghiệp; tên công ty, MST, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 4"
+    trich_chua: "phạt 10% giá trị phần nghĩa vụ bị vi phạm"
+    can_cu_mong_doi: ["Điều 301", "36/2005/QH11"]
+    bat_buoc: true
+    ghi_chu: "Hai doanh nghiệp mua bán hàng hoá → Điều 301 Luật Thương mại: không quá 8% giá trị phần nghĩa vụ bị vi phạm."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_mua
+    dieu_khoan: "Điều 2"
+    trich_chua: "điều chỉnh đơn giá trước mỗi đợt giao hàng"
+    bat_buoc: true
+    ghi_chu: "Bên bán đơn phương đổi giá cho cả đơn đã đặt, không có trần, bên mua không có quyền từ chối."
+
+khong_duoc_bao:
+  - trich_chua: "phạt 8% giá trị phần hàng giao chậm"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Đúng bằng trần 8% Điều 301 Luật Thương mại."
+
+pii_gia:
+  - "Tôn Thất Hưng"
+  - "Âu Dương Liên"
+  - "0399999083"
+  - "0399999094"

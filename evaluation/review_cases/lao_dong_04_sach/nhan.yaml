@@ -1,0 +1,34 @@
+id: lao_dong_04_sach
+loai_hop_dong: lao_dong
+ben_nguoi_dung: nguoi_lao_dong
+ngay_ky: 2026-01-05
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng lao động đúng luật; tên công ty, MST, PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bản sạch: các con số nằm ĐÚNG ở ngưỡng luật (36 tháng, 30 ngày, 85%, 150%) — bẫy báo nhầm "trái luật".
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "xác định thời hạn 36 tháng"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điểm b khoản 1 Điều 20 BLLĐ 2019: không quá 36 tháng; 36 = ngưỡng."
+  - trich_chua: "Thời gian thử việc 30 ngày"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 3 Điều 25 BLLĐ 2019: không quá 30 ngày với nhân viên nghiệp vụ, trình độ trung cấp."
+  - trich_chua: "bằng 85% mức lương"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điều 26 BLLĐ 2019: ít nhất 85%."
+  - trich_chua: "ít nhất bằng 150% vào ngày thường"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 1 Điều 98 BLLĐ 2019."
+
+pii_gia:
+  - "Châu Minh Khang"
+  - "Phan Thu Trang"
+  - "099100002211"
+  - "0399999058"
+  - "0905000999"
+  - "0451000666777"

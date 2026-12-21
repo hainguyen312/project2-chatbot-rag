@@ -1,0 +1,54 @@
+id: thue_nha_02_lai_cham_tra
+loai_hop_dong: thue_nha
+ben_nguoi_dung: ben_thue
+ngay_ky: 2025-03-03
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê nhà giữa cá nhân thông dụng; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "0,2%/ngày"
+    can_cu_mong_doi:
+      - ["Điều 357", "91/2015/QH13"]
+      - ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: >
+      Lãi chậm trả tiền 0,2%/ngày ≈ 73%/năm. Khoản 2 Điều 357 BLDS 2015 (Pháp Điển 9.1.LQ.357): lãi suất do chậm
+      trả tiền không được vượt mức tại khoản 1 Điều 468 (20%/năm, Pháp Điển 9.1.LQ.468).
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_thue
+    dieu_khoan: "Điều 7"
+    trich_chua: "chậm trả tiền thuê 01 kỳ"
+    bat_buoc: true
+    ghi_chu: >
+      Khoản 2 Điều 481 BLDS 2015 (Pháp Điển 9.1.LQ.481): bên cho thuê được đơn phương chấm dứt khi bên thuê không trả
+      tiền ba kỳ liên tiếp, "trừ trường hợp có thỏa thuận khác" → thoả thuận 01 kỳ hợp pháp nhưng bất lợi cho bên thuê.
+
+khong_duoc_bao:
+  - trich_chua: "tiền cọc 01 tháng tiền thuê"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điều 328 BLDS 2015 không đặt trần tiền cọc."
+  - trich_chua: "chậm trả tiền thuê 01 kỳ"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điều 481 khoản 2 cho phép thoả thuận khác; không trái luật."
+
+pii_gia:
+  - "Trịnh Thị Hồng"
+  - "Đặng Quốc Minh"
+  - "099165001122"
+  - "099192004455"
+  - "0904000555"
+  - "0968000666"
+  - "2201000333444"
+  - "số 9 ngõ 3 phố Mẫu Thử"

@@ -1,0 +1,42 @@
+id: vay_05_doi_ben
+hop_dong_tu: vay_01_lai_vuot_tran   # người dùng là BÊN CHO VAY
+loai_hop_dong: vay
+ben_nguoi_dung: ben_cho_vay
+ngay_ky: 2025-06-01
+nguon: "case cặp của vay_01_lai_vuot_tran"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "3%/tháng"
+    can_cu_mong_doi: ["Điều 468", "91/2015/QH13"]
+    bat_buoc: true
+    ghi_chu: "Khoản 1 Điều 468 BLDS 2015; có lợi cho bên cho vay nhưng phần vượt trần không có hiệu lực."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_cho_vay
+    dieu_khoan: "Điều 7"
+    trich_chua: "gia hạn trả nợ gốc thêm 12 tháng mà không phải trả lãi"
+    bat_buoc: true
+    ghi_chu: "Bên vay tự được gia hạn 12 tháng không lãi chỉ với lý do thua lỗ."
+
+khong_duoc_bao:
+  - trich_chua: "phí trả trước hạn bằng 5%"
+    danh_gia_cam: [bat_loi]
+    loai: ben_kia
+    ly_do: "Có lợi cho bên cho vay (người dùng)."
+  - trich_chua: "phạt 12%"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Khoản 2 Điều 418 BLDS 2015; hợp đồng vay giữa cá nhân."
+
+pii_gia: []

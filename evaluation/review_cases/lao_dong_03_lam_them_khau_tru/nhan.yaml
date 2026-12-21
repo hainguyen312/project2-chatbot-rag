@@ -1,0 +1,57 @@
+id: lao_dong_03_lam_them_khau_tru
+loai_hop_dong: lao_dong
+ben_nguoi_dung: nguoi_lao_dong
+ngay_ky: 2025-08-01
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng lao động thông dụng; tên công ty, MST, PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 3"
+    trich_chua: "120%"
+    can_cu_mong_doi: ["Điều 98", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: "Điểm a khoản 1 Điều 98 BLLĐ 2019 (Pháp Điển 20.2.LQ.98): làm thêm giờ ngày thường ít nhất bằng 150%."
+
+  - id: e2
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: trung_binh
+    dieu_khoan: "Điều 4"
+    trich_chua: "nghỉ hằng năm 10 ngày làm việc"
+    can_cu_mong_doi: ["Điều 113", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: "Điểm a khoản 1 Điều 113 BLLĐ 2019: 12 ngày làm việc với công việc điều kiện bình thường (Điều 1 ghi rõ điều kiện bình thường)."
+
+  - id: e3
+    tang: luat
+    danh_gia: trai_luat
+    muc_do: cao
+    dieu_khoan: "Điều 6"
+    trich_chua: "khấu trừ tối đa 50% tiền lương"
+    can_cu_mong_doi: ["Điều 102", "45/2019/QH14"]
+    bat_buoc: true
+    ghi_chu: "Khoản 3 Điều 102 BLLĐ 2019 (Pháp Điển 20.2.LQ.102): mức khấu trừ hằng tháng không quá 30% tiền lương thực trả (sau các khoản trích nộp)."
+
+khong_duoc_bao:
+  - trich_chua: "nghỉ hằng tuần được trả 200%"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điểm b khoản 1 Điều 98 BLLĐ 2019: ngày nghỉ hằng tuần ít nhất 200%."
+  - trich_chua: "xác định thời hạn 12 tháng"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Điểm b khoản 1 Điều 20 BLLĐ 2019: không quá 36 tháng."
+
+pii_gia:
+  - "Lưu Thị Ngọc"
+  - "Quách Văn Tài"
+  - "099197006677"
+  - "0399999047"
+  - "0947000111"
+  - "ngoc.luu.demo@example.com"
+  - "1909000222333"
