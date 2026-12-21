@@ -174,7 +174,14 @@ precision/recall, và đếm riêng.
   - `--record DIR`: gọi LLM và tra cứu thật, ghi mỗi lời gọi.
     - LLM: khoá `sha256(model, system, user, temperature, max_tokens, response_format)` → nội dung trả về + usage.
     - Tra cứu (`vector_search`, web): khoá `sha256(tên tool, tham số)` → kết quả.
-  - `--replay DIR`: không gọi mạng. Thiếu khoá nào → **dừng và liệt kê khoá thiếu**, không tự gọi thật.
+  - `--replay DIR`: không gọi mạng. Thiếu khoá nào → **dừng và liệt kê khoá thiếu**, không tự gọi thật, không ghi
+    file kết quả. Model, web, `--repeat` và chọn case mặc định lấy từ `manifest.json` của bản ghi; `--flags` thì không
+    (cờ là thứ đang đo).
+  - Khoá LLM hash **toàn bộ** tham số gọi (gồm các tham số kể trên). Cùng khoá lặp lại trong một lượt thì trả theo thứ
+    tự ghi. Lời gọi lỗi lúc ghi cũng được ghi và phát lại thành lỗi.
+  - Lúc ghi, phản hồi đưa cho luồng rà soát là bản đã qua JSON giống lúc phát lại, nên replay bản ghi cho đúng số
+    của lượt ghi (trừ thời gian chạy). Chi phí trong kết quả replay là chi phí của lượt ghi, không phải tiền tiêu thêm.
+  - Mỗi lượt (case, rep) một file `<case>__r<rep>.json.gz`; bản ghi chỉ có hash của prompt, không có prompt.
   - Khi nào dùng:
     - PR chỉ đổi code xử lý sau lời gọi LLM (kiểm câu trích, verifier, đọc số, rule): chạy replay trên bản ghi của
       mốc. Chênh lệch so với mốc là do code, không có nhiễu LLM; cổng áp trên số replay.
@@ -205,6 +212,15 @@ chat_bia_dieu_khoan_toi_da: 0
 chat_phap_luat_chung_giam_toi_da: 0.05 # so với chat không gắn hợp đồng trên cùng câu hỏi
 chat_ro_pii_toi_da: 0
 ```
+
+**Số nào để so cổng** (chốt 21/12/2026, sau lượt đối chứng v1: chạy lại v1 với code không đổi, "trái luật" trên bản
+sạch 1 → 3, precision "trái luật" lệch 0.088):
+- PR chỉ đổi code xử lý sau lời gọi LLM: chạy `--replay` trên bản ghi ở `moc_replay.thu_muc` và so với
+  `moc_replay.file` (kết quả của chính lượt ghi), không so với `moc.file`.
+- PR đổi prompt, model hay cách tra cứu (replay báo thiếu khoá): chạy thật `--repeat 3`, so với `moc.file`, báo kèm
+  dao động đo được giữa hai lượt v1. Cổng `khong_tang` của số đếm nhỏ (vd. `ban_sach.vi_pham`) chênh trong dao động
+  thì ghi rõ trong PR, người duyệt quyết.
+- Kết quả có `config.replay.mode = "replay"` là số replay.
 
 Tầng danh mục nên chạy cổng ở chế độ replay (bản ghi `ChecklistResponse` theo hash prompt), để số không dao động theo
 LLM. Nhãn danh mục còn ít (vài chục) nên một nhãn đổi kết quả làm số dịch vài điểm; xem lại ngưỡng khi bộ lớn hơn.

@@ -1,0 +1,20 @@
+{
+ "cases": 24,
+ "commit": null,
+ "commit_note": "cây git 54484f6 (main c2fe852 + bước 2b), cả hai cờ tắt → chạy như v1; trong container chatbot-backend-1 (image 47c35d8) ở /tmp/review_rec. Lượt ghi đầu hết credit OpenAI ở lần lặp 3 (21 lượt); ghi bù bằng --resume, 51 lượt đã ghi sạch được phát lại, số không đổi",
+ "doc_review_dirty": false,
+ "flags": {
+  "DOC_REVIEW_QUOTE_CHECK": "0",
+  "DOC_REVIEW_RANDOM_TAG": "0"
+ },
+ "format": 1,
+ "ids": null,
+ "ket_qua": "review_eval_gpt-4o-mini_20261221_replay_ghi.json",
+ "limit": null,
+ "model": "gpt-4o-mini",
+ "ngay": "2026-12-21",
+ "only": null,
+ "pairs": false,
+ "repeat": 3,
+ "web": "auto"
+}

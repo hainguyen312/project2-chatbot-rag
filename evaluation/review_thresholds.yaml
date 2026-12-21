@@ -22,6 +22,26 @@ moc:
     pii.llm: 507
     on_dinh_vi_pham: 0.708
 
+# Mốc cho PR chỉ đổi code xử lý sau lời gọi LLM (05-eval.md mục 4, 5): chạy
+#   python evaluation/eval_review.py --replay <thu_muc> [--flags ...]
+# và so cổng với `file` dưới đây (kết quả của chính lượt ghi), không so với `moc.file`.
+moc_replay:
+  thu_muc: evaluation/replay/v1_gpt-4o-mini_20261221
+  file: evaluation/results/review_eval_gpt-4o-mini_20261221_replay_ghi.json
+  ghi_chu: >
+    Lượt ghi v1 (cả hai cờ tắt), gpt-4o-mini, web auto, 24 case × 3 lượt, 2026-12-21, $0.119, 24 lượt Tavily.
+    Đây là lượt v1 thứ ba: so với mốc (lượt A) lệch trong dao động đo ở PR bước 2
+    (vd. "trái luật" trên bản sạch 3 so với 1, precision "trái luật" 0.48 so với 0.588).
+  so_lieu:
+    phat_hien.f1: 0.689
+    phat_hien.precision: 0.772
+    trai_luat.recall: 0.167
+    trai_luat.precision: 0.48
+    ban_sach.vi_pham: 3
+    bao_nham_trai_luat.total: 19
+    cau_trich_co_that_rate: 0.967
+    on_dinh_vi_pham: 0.792
+
 # Mỗi cổng: `chi_so` là khoá trong summary của file kết quả (dạng a.b); `ap_dung_tu_buoc` theo 04-ke-hoach.md.
 cong:
   - id: f1_giam_toi_da

@@ -364,6 +364,19 @@ def test_thresholds_file_points_to_baseline_metrics():
 
     for key, val in t["moc"]["so_lieu"].items():
         assert get(key) == pytest.approx(val, abs=1e-3), key
+    mr = t.get("moc_replay")
+    if mr:                                       # mốc cho PR chấm bằng replay (05-eval.md mục 5)
+        with open(os.path.join(root, mr["file"]), encoding="utf-8") as fh:
+            cfg = json.load(fh)["config"]
+        assert cfg["replay"]["mode"] == "record" and cfg["replay"]["dir"] == mr["thu_muc"]
+        assert os.path.exists(os.path.join(root, mr["thu_muc"], "manifest.json"))
+        with open(os.path.join(root, mr["file"]), encoding="utf-8") as fh:
+            rs = json.load(fh)["summary"]
+        for key, val in mr["so_lieu"].items():
+            d = rs
+            for p in key.split("."):
+                d = d[p]
+            assert d == pytest.approx(val, abs=1e-3), key
     for g in t["cong"]:
         assert g["kieu"] in ("toi_da", "toi_thieu", "giam_toi_da", "khong_tang")
         assert ("nguong" in g) == (g["kieu"] != "khong_tang"), g["id"]

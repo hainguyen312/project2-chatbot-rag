@@ -23,6 +23,11 @@ Chạy (GỌI API THẬT — tốn tiền; cần OPENAI_API_KEY, Milvus, Neo4j, 
     python evaluation/eval_review.py --model gpt-4.1 --web off --ids vay_01_lai_vuot_tran
     python evaluation/eval_review.py --pairs                         # chạy cả case cặp (chỉ có ý nghĩa
                                                                       # khi luồng rà soát nhận "bên người dùng")
+
+Ghi / phát lại (05-eval.md mục 4, evaluation/review_replay.py):
+    python evaluation/eval_review.py --model gpt-4o-mini --repeat 3 --record evaluation/replay/<tên mốc>
+    python evaluation/eval_review.py --replay evaluation/replay/<tên mốc> [--flags DOC_REVIEW_X=1]
+        # không gọi mạng; model, web, repeat, chọn case lấy từ manifest của bản ghi
 """
 from __future__ import annotations
 
@@ -45,8 +50,10 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, BASE)
 
 import review_matching as M  # noqa: E402
+import review_replay as R  # noqa: E402
 
 DEFAULT_CACHE = os.path.join(BASE, "runs", "review_cache")
+QUOTA_MARKERS = ("insufficient_quota", "no credits")
 SAFE_FP_FIELDS = ("danh_gia", "dieu_khoan")
 
 
@@ -57,13 +64,19 @@ class UsageClient:
     def __init__(self, client: Any, spy: Optional[M.PiiSpy] = None):
         self._c, self.spy = client, spy
         self.usage: dict[str, dict[str, int]] = defaultdict(lambda: {"in": 0, "out": 0, "calls": 0})
+        self.quota = False      # hết credit: doc_review đổi mọi lỗi thành câu chung nên phải bắt ở đây
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
     def _create(self, **kw):
         if self.spy is not None:
             for m in kw.get("messages") or []:
                 self.spy.check("llm", m.get("content") or "")
-        r = self._c.chat.completions.create(**kw)
+        try:
+            r = self._c.chat.completions.create(**kw)
+        except Exception as e:
+            if any(s in str(e) for s in QUOTA_MARKERS):
+                self.quota = True
+            raise
         u = getattr(r, "usage", None)
         rec = self.usage[kw.get("model") or "?"]
         rec["calls"] += 1
@@ -106,7 +119,7 @@ def run_review(case: dict, *, doc_review, client, search, web_search) -> dict:
     spy.check("log", log.getvalue())
     return {"result": result, "error": error if result is None else None,
             "usage": {m: dict(v) for m, v in uc.usage.items()}, "calls": calls,
-            "pii": spy.summary(), "latency_s": round(time.time() - t0, 2)}
+            "pii": spy.summary(), "latency_s": round(time.time() - t0, 2), "quota": uc.quota}
 
 
 def score_run(case: dict, run: dict, rep: int) -> dict:
@@ -316,9 +329,9 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
     ap.add_argument("--ids", default=None, help="chỉ các case này (phân cách dấu phẩy)")
     ap.add_argument("--only", default=None, help="chỉ một loại hợp đồng (thue_nha, lao_dong, …)")
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--repeat", type=int, default=1, help="chạy mỗi case N lần (đo độ ổn định)")
+    ap.add_argument("--repeat", type=int, default=None, help="chạy mỗi case N lần (đo độ ổn định; mặc định 1)")
     ap.add_argument("--model", default=None, help="model rà soát (đặt DOC_REVIEW_MODEL); mặc định như production")
-    ap.add_argument("--web", choices=["auto", "always", "off"], default="auto")
+    ap.add_argument("--web", choices=["auto", "always", "off"], default=None, help="mặc định auto")
     ap.add_argument("--flags", default=None, help="biến môi trường DOC_REVIEW_* cho tính năng mới, vd. DOC_REVIEW_X=1")
     ap.add_argument("--pairs", action="store_true", help="chạy cả case cặp (cùng văn bản, đổi bên người dùng)")
     ap.add_argument("--cache-dir", default=None, help=f"lưu/đọc kết quả thô từng lượt (gợi ý {DEFAULT_CACHE})")
@@ -327,8 +340,29 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
                     help="chấm lại từ thư mục cache thô của một lần chạy trước (không gọi dịch vụ nào; "
                          "dùng khi đổi cách chấm/chỉ số, không dùng khi đổi prompt hay luồng)")
     ap.add_argument("--rescore-of", default=None, help="file kết quả gốc của cache đó (lấy model/web/commit)")
+    ap.add_argument("--record", default=None, metavar="DIR",
+                    help="gọi thật và ghi mọi lời gọi LLM/tra cứu vào DIR (05-eval.md mục 4)")
+    ap.add_argument("--replay", default=None, metavar="DIR",
+                    help="phát lại bản ghi trong DIR, không gọi mạng; thiếu khoá thì dừng và liệt kê")
+    ap.add_argument("--resume", action="store_true",
+                    help="với --record: lượt đã ghi sạch thì phát lại, chỉ gọi thật lượt thiếu/hỏng vì hết credit")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
+
+    if args.resume and not args.record:
+        raise SystemExit("--resume chỉ dùng với --record")
+    if args.record and args.replay:
+        raise SystemExit("--record và --replay không dùng cùng nhau")
+    if (args.record or args.replay) and (args.cache_dir or args.rescore_cache):
+        raise SystemExit("--record/--replay không dùng cùng --cache-dir/--rescore-cache")
+    manifest = R.read_manifest(args.replay) if args.replay else {}
+    for k in ("model", "web", "repeat", "ids", "only", "limit"):       # replay: mặc định như lượt ghi
+        if getattr(args, k) is None and manifest.get(k) is not None:
+            setattr(args, k, manifest[k])
+    if args.replay and manifest.get("pairs"):
+        args.pairs = True
+    args.web = args.web or "auto"
+    args.repeat = args.repeat or 1
 
     cases = M.load_cases(args.cases)
     errors = M.validate_all(cases)
@@ -361,7 +395,15 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
     from services.agentic_rag import agent_chat_model
     model = doc_review.REVIEW_MODEL or agent_chat_model()
 
-    client, search, web_search = services if services is not None else build_services(args.web)
+    rr = None
+    if args.replay:                                    # không kết nối dịch vụ nào
+        rr = R.Replayer(args.replay)
+        client, search, web_search = rr.client, rr.tool("search"), rr.tool("web")
+    else:
+        client, search, web_search = services if services is not None else build_services(args.web)
+        if args.record:
+            rr = R.Recorder(args.record, client)
+            client, search, web_search = rr.client, rr.tool("search", search), rr.tool("web", web_search)
     if args.web == "off":
         web_search = None
     cfg = {"model": model, "web": args.web, "flags": flags, "pairs": args.pairs}
@@ -376,13 +418,27 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
                 if os.path.exists(path):
                     with open(path, encoding="utf-8") as fh:
                         run = json.load(fh)
+            if run is None and args.resume and R.clean_run(args.record, c["id"], rep, QUOTA_MARKERS):
+                old = R.Replayer(args.record)
+                old.begin(c["id"], rep)
+                run = run_review(c, doc_review=doc_review, client=old.client, search=old.tool("search"),
+                                 web_search=old.tool("web") if web_search is not None else None)
+                old.end()
+                if old.missing:
+                    raise SystemExit(f"--resume: lượt đã ghi {c['id']} rep={rep} không khớp code hiện tại "
+                                     "(prompt/model/tra cứu đã đổi) — ghi lại từ đầu vào thư mục mới.")
             if run is None:
+                if rr is not None:
+                    rr.begin(c["id"], rep)
                 run = run_review(c, doc_review=doc_review, client=client, search=search, web_search=web_search)
+                if rr is not None:
+                    rr.end(keep=not run.get("quota"))      # lượt hỏng vì hết credit không giữ
                 if path and run.get("result") is not None:
                     with open(path, "w", encoding="utf-8") as fh:
                         json.dump(run, fh, ensure_ascii=False)
-            if run.get("error") and any(s in run["error"] for s in ("insufficient_quota", "no credits")):
-                raise SystemExit("OpenAI hết credit — dừng eval.")
+            if run.get("quota") or (run.get("error") and any(s in run["error"] for s in QUOTA_MARKERS)):
+                raise SystemExit("OpenAI hết credit — dừng eval, không ghi kết quả. Lượt ghi (--record) giữ các "
+                                 "lượt đã xong; nạp credit rồi chạy lại cùng lệnh với --resume để ghi tiếp.")
             row = score_run(c, run, rep)
             # báo nhầm: chỉ số điều + tầng; không ghi câu trích (văn bản hợp đồng)
             row["fp"] = [{k: f.get(k) for k in SAFE_FP_FIELDS} for f in row.get("fp") or []]
@@ -392,14 +448,34 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
                   f"fp={len(row.get('fp') or [])} nham_tl={row.get('bao_nham_trai_luat', 0)} "
                   f"pii={sum((row.get('pii') or {}).values())}")
 
+    if args.replay and rr.missing:
+        seen = sorted({(m["case"], m["rep"], m["kind"], m["key"][:16]) for m in rr.missing})
+        for cid, r, kind, key in seen[:50]:
+            print(f"  ✗ thiếu {kind:<6} {cid} rep={r} {key}")
+        raise SystemExit(f"Replay thiếu {len(seen)} khoá (prompt, model hay câu tra cứu đã đổi so với bản ghi) — "
+                         "không ghi kết quả. Đổi prompt/model/tra cứu thì chạy thật (05-eval.md mục 4).")
+    if args.replay and rr.unused:
+        print(f"  ! {rr.unused} lời gọi đã ghi không được dùng (luồng gọi ít hơn lượt ghi)")
+
     meta = {
         "suite": "review", "model": model,
         "config": {**cfg, "repeat": args.repeat, "ids": args.ids, "only": args.only, "limit": args.limit,
                    "cases": len(picked), "nhan_chua_soat": sum(1 for c in picked if c.get("nhan_trang_thai") != "da_soat"),
                    **git_info()},
     }
+    if args.record or args.replay:
+        d = args.record or args.replay
+        meta["config"]["replay"] = {"mode": "record" if args.record else "replay",
+                                    "dir": os.path.relpath(d, ROOT).replace(os.sep, "/"),
+                                    "ket_qua_luot_ghi": manifest.get("ket_qua")}
     path = args.out or os.path.join(BASE, "results", f"review_eval_{model}_{time.strftime('%Y%m%d_%H%M%S')}.json")
-    return _finish(rows, meta, path)
+    out = _finish(rows, meta, path)
+    if args.record:
+        R.write_manifest(args.record, {
+            "model": model, "web": args.web, "repeat": args.repeat, "ids": args.ids, "only": args.only,
+            "limit": args.limit, "pairs": args.pairs, "flags": flags, "cases": len(picked),
+            "ket_qua": os.path.basename(path), "ngay": time.strftime("%Y-%m-%d"), **git_info()})
+    return out
 
 
 if __name__ == "__main__":
