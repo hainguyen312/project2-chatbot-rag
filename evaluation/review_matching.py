@@ -356,6 +356,31 @@ def ap_rule_cheo(result: dict) -> int:
                if f.get("nguon") == "rule" and f.get("pham_vi_rule") == "rieng")
 
 
+def can_cu_pham_vi(result: dict) -> dict:
+    """Căn cứ Pháp Điển của các cảnh báo LLM (không tính tầng luật bằng code) nằm ngoài phạm vi văn bản của loại HĐ
+    (`scopes/<loai>.yaml` + `chung.yaml`, 05-eval.md "Căn cứ ngoài phạm vi"). Tính lại bằng scope.xep cho mọi result
+    v2, có bật DOC_REVIEW_SCOPED_SEARCH hay không, để so trước/sau."""
+    from services.contract_review import scope as S
+    loai = (result.get("loai_hop_dong") or {}).get("ma")
+    vbs, _ = S.pham_vi(loai)
+    dk = S.dieu_kien(vbs, result.get("cac_ben_v2") or [])
+    passages = result.get("passages") or []
+    tong = ngoai = 0
+    for f in result.get("canh_bao") or []:
+        if f.get("nguon") == "rule":
+            continue
+        for c in f.get("can_cu") or []:
+            try:
+                p = passages[int(c.get("p"))]
+            except (TypeError, ValueError, IndexError, AttributeError):
+                continue
+            if p.get("source") == "web" or p.get("nguon_rule"):
+                continue
+            tong += 1
+            ngoai += S.xep(p, vbs, dk) in ("ngoai", "dieu_kien_sai")
+    return {"tong": tong, "ngoai": ngoai}
+
+
 def pham_vi_khac(result: dict, case: dict) -> bool:
     """Case loại khác trên result v2 (05-eval.md mục 1b): mức hỗ trợ đúng nhãn và kết quả nói rõ chưa có bộ riêng."""
     loai = result.get("loai_hop_dong") or {}
@@ -462,6 +487,7 @@ def score_case(case: dict, result: dict) -> dict:
            and "tang_luat" in result else {}),
         **({"pham_vi_khac": pham_vi_khac(result, case)} if case.get("loai_hop_dong") == KHAC
            and isinstance(result.get("loai_hop_dong"), dict) else {}),
+        **({"can_cu_pham_vi": can_cu_pham_vi(result)} if isinstance(result.get("loai_hop_dong"), dict) else {}),
         "matches": matches + dm_rows,
         "n_he_thong": {"trai_luat": sum(1 for f in main if f["danh_gia"] == "trai_luat"),
                        "bat_loi": sum(1 for f in main if f["danh_gia"] == "bat_loi"),
@@ -557,6 +583,9 @@ def aggregate(rows: list[dict]) -> dict:
         "cau_trich_rut_gon": sum(r.get("trich_rut_gon", 0) for r in goc),
         "trich_kiem_chung_rate": _ratio(sum(r["trich_kiem_chung"] for r in goc), sum(r["can_cu_tong"] for r in goc)),
         "ngoai_can_cu": sum(r["ngoai_can_cu"] for r in goc),
+        **({"can_cu_ngoai_pham_vi": {"tong": sum(x["tong"] for x in cp), "ngoai": sum(x["ngoai"] for x in cp),
+                                     "rate": _ratio(sum(x["ngoai"] for x in cp), sum(x["tong"] for x in cp))}}
+           if (cp := [r["can_cu_pham_vi"] for r in goc if "can_cu_pham_vi" in r]) else {}),
     }
     if cap:
         summary["cap"] = {"runs": len(cap), "sai_ben": sum(r["sai_ben"] for r in cap),

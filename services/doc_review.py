@@ -512,6 +512,8 @@ def to_passage(h: dict[str, Any]) -> dict[str, Any]:
     }
     if h.get("hieu_luc"):
         p["hieu_luc"] = h["hieu_luc"].get("ghi_chu", "")
+    if h.get("ngoai_pham_vi"):                 # bước 7b: ngoài phạm vi văn bản của loại hợp đồng
+        p["ngoai_pham_vi"] = True
     return p
 
 

@@ -254,3 +254,40 @@ def test_overlay_replays_known_calls_and_goes_live_for_new_ones(tmp_path, env):
 def test_replay_base_requires_record():
     with pytest.raises(SystemExit):
         ER.main(["--replay-base", "x"])
+
+
+def test_tool_kwargs_are_part_of_key_and_old_keys_unchanged(tmp_path):
+    """Bước 7b gọi search(q, top_k=30): khoá gồm cả top_k; lời gọi không tham số phụ giữ khoá cũ (bản ghi cũ đọc được)."""
+    assert R.tool_key("search", R._tool_arg("lãi", {})) == R.tool_key("search", "lãi")
+    rec = R.Recorder(str(tmp_path), client=None)
+    rec.begin("c", 0)
+    search = lambda q, top_k=5: [{"mapc": f"{q}-{top_k}"}]
+    assert rec.tool("search", search)("lãi", top_k=30) == [{"mapc": "lãi-30"}]
+    assert rec.tool("search", search)("lãi") == [{"mapc": "lãi-5"}]
+    rec.end()
+    rp = R.Replayer(str(tmp_path))
+    rp.begin("c", 0)
+    assert rp.tool("search")("lãi") == [{"mapc": "lãi-5"}]
+    assert rp.tool("search")("lãi", top_k=30) == [{"mapc": "lãi-30"}]
+    assert rp.missing == []
+
+
+def test_duplicate_tool_calls_in_one_run_share_one_result(tmp_path):
+    """Hai rủi ro cùng câu tra web chạy song song: chỉ gọi một lần, lần sau dùng lại → phát lại không phụ thuộc thứ tự."""
+    import itertools
+    import threading
+    n = itertools.count()
+    live = lambda q: [{"mapc": f"web-{next(n)}"}]               # mỗi lần gọi thật trả khác nhau (như Tavily)
+    rec = R.Recorder(str(tmp_path), client=None)
+    rec.begin("c", 0)
+    w = rec.tool("web", live)
+    out = []
+    ts = [threading.Thread(target=lambda: out.append(w("lãi suất"))) for _ in range(4)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert all(o == out[0] for o in out) and next(n) == 1         # chỉ một lời gọi thật
+    rec.end()
+    rp = R.Replayer(str(tmp_path))
+    rp.begin("c", 0)
+    assert rp.tool("web")("lãi suất") == out[0] and rp.tool("web")("lãi suất") == out[0]
+    assert rp.missing == []

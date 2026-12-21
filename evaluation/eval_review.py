@@ -91,11 +91,11 @@ def counting(fn: Optional[Callable], channel: str, spy: Optional[M.PiiSpy], coun
     if fn is None:
         return None
 
-    def wrapped(q):
+    def wrapped(q, **kw):
         counter[channel] = counter.get(channel, 0) + 1
         if spy is not None:
             spy.check(channel, q)
-        return fn(q)
+        return fn(q, **kw)
     return wrapped
 
 
@@ -279,8 +279,8 @@ def build_services(web: str):
     get_bm25()
 
     # Chép đúng rag_api._review_search / _review_web_search
-    def search(query):
-        _, hits = execute_agent_tool("vector_search", {"query": query, "top_k": doc_review.ARTICLES_PER_RISK},
+    def search(query, top_k=None):
+        _, hits = execute_agent_tool("vector_search", {"query": query, "top_k": top_k or doc_review.ARTICLES_PER_RISK},
                                      retriever=retriever, neo4j_driver=driver, rerank_query=query)
         return hits
 

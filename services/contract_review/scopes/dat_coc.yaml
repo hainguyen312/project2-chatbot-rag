@@ -7,3 +7,8 @@ vai_tro:
   - {ma: ben_nhan_dat_coc, ten: Bên nhận đặt cọc, tu_khoa: ["bên nhận đặt cọc", "bên nhận cọc"]}
   - {ma: ben_dat_coc, ten: Bên đặt cọc, tu_khoa: ["bên đặt cọc"]}
 ben_goi_y: ben_dat_coc
+
+van_ban:                          # đã đối chiếu kho 22/12/2026
+  - {so_hieu: "91/2015/QH13", vai_tro: chinh, dieu: [328], ten: "BLDS 2015 — đặt cọc"}
+  - {so_hieu: "91/2015/QH13", vai_tro: chinh, dieu: ["292-297"], ten: "BLDS 2015 — quy định chung về bảo đảm thực hiện nghĩa vụ"}
+thieu_trong_kho: []

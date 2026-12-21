@@ -1,0 +1,12 @@
+# Phạm vi chung về hợp đồng (03-thiet-ke.md mục 11, 12): áp cho mọi loại, và là phạm vi duy nhất của loại `khac`.
+# Không phải một loại hợp đồng (contract_types bỏ qua file này). Khoảng Điều đã mở kho Pháp Điển (pddieu.vbqppl)
+# đối chiếu tên Điều ngày 22/12/2026.
+van_ban:
+  - {so_hieu: "91/2015/QH13", vai_tro: chung, dieu: ["116-133"], ten: "BLDS 2015 — giao dịch dân sự, vô hiệu"}
+  - {so_hieu: "91/2015/QH13", vai_tro: chung, dieu: ["351-364"], ten: "BLDS 2015 — trách nhiệm dân sự do vi phạm nghĩa vụ"}
+  - {so_hieu: "91/2015/QH13", vai_tro: chung, dieu: ["385-429"], ten: "BLDS 2015 — phần chung về hợp đồng"}
+  # Luật Thương mại chỉ điều chỉnh khi hai bên là thương nhân (03-thiet-ke.md mục 12: "trần phạt 8% của Luật Thương
+  # mại chỉ áp khi xác định được là hợp đồng thương mại"): hai bên không phải thương nhân → hạ mạnh điểm kết quả tra
+  # từ luật này ở mọi loại hợp đồng; chưa rõ → giữ nguyên.
+  - {so_hieu: "36/2005/QH11", vai_tro: dieu_kien, ap_dung_khi: ca_hai_thuong_nhan, ten: "Luật Thương mại 2005 (khi hai bên là thương nhân)"}
+thieu_trong_kho: []

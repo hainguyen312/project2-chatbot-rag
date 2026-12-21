@@ -7,3 +7,13 @@ vai_tro:
   - {ma: ben_ban, ten: Bên bán, tu_khoa: ["bên bán"]}
   - {ma: ben_mua, ten: Bên mua, tu_khoa: ["bên mua"]}
 ben_goi_y: ben_mua
+
+van_ban:                          # đã đối chiếu kho 22/12/2026
+  - {so_hieu: "91/2015/QH13", vai_tro: chinh, dieu: ["430-454"], ten: "BLDS 2015 — hợp đồng mua bán tài sản"}
+  - {so_hieu: "36/2005/QH11", vai_tro: dieu_kien, dieu: ["24-64", "292-318"], ap_dung_khi: ca_hai_thuong_nhan,
+     ten: "Luật Thương mại 2005 — mua bán hàng hoá, chế tài (khi hai bên là thương nhân)"}
+  - {so_hieu: "19/2023/QH15", vai_tro: dieu_kien, ap_dung_khi: kinh_doanh_voi_nguoi_tieu_dung,
+     ten: "Luật Bảo vệ quyền lợi người tiêu dùng 2023 (bên bán kinh doanh, bên mua là cá nhân)"}
+thieu_trong_kho:
+  - {ten: "Luật Kinh doanh bất động sản (66/2014/QH13, 29/2023/QH15)", ly_do: "kho Pháp Điển chưa có văn bản này (truy vấn 22/12/2026)"}
+  - {ten: "Luật Đất đai 2024 (31/2024/QH15)", ly_do: "kho Pháp Điển chưa có văn bản này (truy vấn 22/12/2026)"}
