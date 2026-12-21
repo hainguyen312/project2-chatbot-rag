@@ -8,7 +8,10 @@ Nối tầng luật bằng code vào luồng v2 (cờ DOC_REVIEW_RULES, bước 
    - phát hiện rule thay cảnh báo "trái luật" của LLM trùng vị trí;
    - cảnh báo "trái luật" của LLM trùng vị trí với chỗ code đã kiểm là ĐẠT và viện cùng điều luật → chuyển "cần xem
      lại" kèm kết quả kiểm của code (không giữ kết luận trái luật mâu thuẫn với phép so bằng code);
-   - rule chưa kết luận được → "cần xem lại", trừ khi LLM đã cảnh báo đúng chỗ đó.
+   - rule chưa kết luận được → "cần xem lại", trừ khi LLM đã cảnh báo đúng chỗ đó;
+   - rule `mac_dinh`: điều khoản đúng mức mặc định của luật → bỏ cảnh báo "bất lợi" của LLM cùng câu; lệch mặc định
+     → phát hiện "bất lợi" bằng code thay cảnh báo LLM cùng câu, ghi bên chịu thiệt (cờ DOC_REVIEW_PARTY_RISK: bất lợi
+     chỉ cho bên kia thì không hiện, như tầng bất lợi của LLM).
 """
 from __future__ import annotations
 
@@ -86,8 +89,17 @@ def run(client: Any, text: str, meta: dict[str, Any]) -> dict[str, Any]:
     except Exception as e:
         print(f"[DocReview] tầng luật lỗi: {e!r}")
         return {"loi": True, "phat_hien": [], "can_xem_lai": [], "da_kiem_tra": [], "warnings": [], "stats": {}}
+    party = meta.get("ben_nguoi_dung")
+    bat_loi = [{**b, "ben_bi_bat_loi": ben_tuong_doi(b["ben"], party)} for b in kq.bat_loi]
     return {"phat_hien": kq.phat_hien, "can_xem_lai": kq.can_xem_lai, "da_kiem_tra": kq.da_kiem_tra,
-            "warnings": kq.warnings, "stats": stats}
+            "warnings": kq.warnings, "stats": stats, "bat_loi": bat_loi}
+
+
+def ben_tuong_doi(ben: str, party: Optional[str]) -> Optional[str]:
+    """Mã bên chịu thiệt (vd ben_dat_coc) → so với bên người dùng: nguoi_dung | ben_kia | None (trung lập/không rõ)."""
+    if not party or party == "trung_lap":
+        return None
+    return "nguoi_dung" if ben == party else "ben_kia"
 
 
 # ── gộp vào kết quả ───────────────────────────────────────────────────────────
@@ -166,7 +178,7 @@ def _ly_do_kiem(d: dict, rule: dict) -> str:
 def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, Any]:
     """Thuần code, chạy lại nhiều lần cho cùng đầu vào vẫn ra cùng kết quả (hook lịch sử và sự kiện result)."""
     if not tl or (not tl.get("phat_hien") and not tl.get("can_xem_lai") and not tl.get("da_kiem_tra")
-                  and not tl.get("warnings")):
+                  and not tl.get("warnings") and not tl.get("bat_loi")):
         return {**result, "tang_luat": {"phat_hien": 0, "can_xem_lai": 0, "da_kiem_tra": [], **(tl or {}).get("stats", {})}}
     passages = [dict(p) for p in result.get("passages") or []]
     canh_bao = [dict(f) for f in result.get("canh_bao") or []]
@@ -180,7 +192,7 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
             passages.append(_passage(c))
         return pidx[c["mapc"]]
 
-    thay, ha = 0, 0
+    thay, ha, bo_md = 0, 0, 0
     # 1. code đã kiểm (ĐẠT, hoặc quy định KHÔNG ÁP cho chủ thể này) + LLM "trái luật" cùng chỗ, viện cùng điều
     #    luật → cần xem lại, kèm kết quả kiểm của code
     for d in tl.get("da_kiem_tra") or []:
@@ -196,6 +208,9 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
             # ĐẠT: cùng câu, hoặc chạm câu và viện cùng điều luật. KHÔNG ÁP: phải viện chính điều luật không áp đó.
             cung = (_cung_cau(sf, sp) or _cites(f, passages, rule["can_cu"])) if d["ket_qua"] == "dat" \
                 else _cites(f, passages, rule["can_cu"])
+            if d.get("mac_dinh") and f.get("danh_gia") == "rui_ro" and _cung_cau(sf, sp):
+                bo_md += 1                             # đúng mặc định của luật → không phải bất lợi so với luật
+                continue
             if f.get("danh_gia") == "vi_pham" and _overlap(sf, sp) and cung:
                 ha += 1
                 xem_lai.append({"dieu_khoan": f.get("dieu_khoan") or "", "trich_dan": f.get("trich_dan") or "",
@@ -228,6 +243,29 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
                                "muc": r["dieu_khoan"] or "", "chac_chan": True},
                     "nguon": "rule", "rule_id": r["rule_id"], "so_lieu": r.get("so_lieu"),
                     "pham_vi_rule": _pham_vi_rule(r["rule_id"])})
+    # 2b. lệch mặc định của luật → "bất lợi" bằng code thay cảnh báo LLM cùng câu (kể cả "trái luật": luật cho phép
+    #     thoả thuận khác). Bất lợi chỉ cho bên kia + cờ theo bên → không hiện, giữ nguyên cảnh báo LLM.
+    from services.contract_review import flags as _flags
+    bl_moi = []
+    for r in tl.get("bat_loi") or []:
+        if r.get("ben_bi_bat_loi") == "ben_kia" and _flags.on(_flags.PARTY_RISK):
+            continue
+        sp = (r["start"], r["end"])
+        c = r["can_cu"][0]
+        before = len(canh_bao)
+        canh_bao = [f for f in canh_bao if not (f.get("danh_gia") in ("rui_ro", "vi_pham")
+                                                and _cung_cau(_span(f, qi), sp))]
+        thay += before - len(canh_bao)
+        bl_moi.append({"dieu_khoan": r["dieu_khoan"] or "", "trich_dan": r["trich_dan"], "van_de": r["van_de"],
+                       "danh_gia": "rui_ro", "muc_do": r["muc_do"],
+                       "giai_thich": f"{c['ten_van_ban']} Điều {c['dieu']}" + (f" khoản {c['khoan']}" if c.get("khoan")
+                                                                               else "") + f": \"{c['trich']}\" [1]",
+                       "khuyen_nghi": "", "ngoai_can_cu": 0, "can_cu": [{"p": p_of(c), "trich": c["trich"]}],
+                       "tai_lieu": [], "vi_tri": {"start": r["start"], "end": r["end"], "dieu": r["dieu_khoan"] or "",
+                                                  "muc": r["dieu_khoan"] or "", "chac_chan": True},
+                       "nguon": "rule", "rule_id": r["rule_id"], "so_lieu": r.get("so_lieu"),
+                       "ben_bi_bat_loi": r.get("ben_bi_bat_loi"), "pham_vi_rule": _pham_vi_rule(r["rule_id"])})
+    moi += bl_moi
     # 3. rule chưa kết luận → cần xem lại (trừ khi LLM đã cảnh báo đúng chỗ)
     for r in tl.get("can_xem_lai") or []:
         sp = (r["start"], r["end"])
@@ -243,10 +281,11 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
     warnings = list(result.get("warnings") or [])
     warnings += [w for w in tl.get("warnings") or [] if w not in warnings]
     return {**result, "canh_bao": moi + canh_bao, "can_xem_lai": xem_lai, "passages": passages, "warnings": warnings,
-            "tang_luat": {"phat_hien": len(moi), "can_xem_lai": len(tl.get("can_xem_lai") or []),
+            "tang_luat": {"phat_hien": len(moi) - len(bl_moi), "can_xem_lai": len(tl.get("can_xem_lai") or []),
                           "da_kiem_tra": [{k: d.get(k) for k in ("rule_id", "ket_qua", "gia_tri", "nguong", "ly_do")}
                                           for d in tl.get("da_kiem_tra") or []],
-                          "thay_llm": thay, "ha_llm": ha, **(tl.get("stats") or {})}}
+                          "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md,
+                          **(tl.get("stats") or {})}}
 
 
 def dumps_stats(tl: dict) -> str:

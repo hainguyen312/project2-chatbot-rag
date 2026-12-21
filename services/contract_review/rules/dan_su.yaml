@@ -12,6 +12,12 @@ truong:
   - key: lai_qua_han_vay
     loai_hop_dong: [vay]
     mo_ta: "câu ghi lãi áp dụng cho nợ gốc quá hạn (lãi quá hạn), thường tính bằng phần trăm của lãi suất vay (vd '150% lãi suất vay')"
+  - key: coc_ben_dat_tu_choi
+    loai_hop_dong: [dat_coc]
+    mo_ta: "câu ghi hậu quả khi BÊN ĐẶT CỌC từ chối hoặc không giao kết, không thực hiện hợp đồng (vd mất tiền cọc, phạt thêm), chép cả vế điều kiện 'Nếu …'"
+  - key: coc_ben_nhan_tu_choi
+    loai_hop_dong: [dat_coc]
+    mo_ta: "câu ghi bên NHẬN ĐẶT CỌC phải trả gì cho bên đặt cọc khi bên nhận đặt cọc từ chối hoặc không giao kết, không thực hiện hợp đồng, chép cả vế điều kiện 'Nếu …'"
 
 rules:
   - id: LAI_SUAT_VAY_TRAN
@@ -66,6 +72,8 @@ rules:
     # Chỉ xác nhận: điểm b khoản 5 Điều 466 cho phép "thoả thuận khác", nên mức trên 150% không tự động trái luật
     # (vẫn chịu trần Điều 468) → không bao giờ kết luận trái luật, chỉ "đạt" hoặc "cần xem lại".
     chi_xac_nhan: true
+    # Đúng bằng mức luật quy định khi không có thoả thuận khác → cảnh báo "bất lợi" của LLM cùng câu bị bỏ (merge).
+    mac_dinh: 150
     muc_do: trung_binh
     thong_diep: "Lãi quá hạn {gia_tri}% lãi suất vay."
     can_cu:
@@ -82,3 +90,43 @@ rules:
 # - Hình thức công chứng/chứng thực HĐ mua bán, chuyển nhượng nhà/đất: kho Pháp Điển không có Luật Đất đai
 #   31/2024/QH15, Luật Nhà ở 27/2023/QH15 (cũng không có bản 45/2013/QH13, 65/2014/QH13) → không có nguyên văn để
 #   dẫn; để lại đến khi kho được nạp các luật này.
+
+  # ── Đặt cọc: so với mặc định của luật (kieu: mac_dinh) ──────────────────────
+  # Khoản 2 Điều 328 cho phép "thoả thuận khác" → lệch mặc định không bao giờ là "trái luật", chỉ là "bất lợi" cho
+  # một bên (bên nào tuỳ chiều lệch); đúng mặc định → ghi đã kiểm, bỏ cảnh báo "bất lợi" của LLM cùng câu.
+  - id: COC_BEN_NHAN_TU_CHOI
+    kieu: mac_dinh
+    loai_hop_dong: [dat_coc]
+    truong: coc_ben_nhan_tu_choi
+    doc: coc_ben_nhan
+    mac_dinh: 1
+    mac_dinh_trich: "phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc"
+    ben_thiet_neu_thap: ben_dat_coc
+    ben_thiet_neu_cao: ben_nhan_dat_coc
+    muc_do: cao
+    thong_diep_thap: "Bên nhận đặt cọc từ chối giao kết, thực hiện hợp đồng chỉ phải trả thêm {gia_tri} lần giá trị cọc ngoài việc trả lại cọc, ít hơn mức luật quy định khi không có thoả thuận khác (thêm một khoản tương đương giá trị cọc): bất lợi cho bên đặt cọc."
+    thong_diep_cao: "Bên nhận đặt cọc từ chối giao kết, thực hiện hợp đồng phải trả thêm {gia_tri} lần giá trị cọc ngoài việc trả lại cọc, nhiều hơn mức luật quy định khi không có thoả thuận khác (thêm một khoản tương đương giá trị cọc): bất lợi cho bên nhận đặt cọc."
+    can_cu: &dieu328
+      so_hieu: 91/2015/QH13
+      ten_van_ban: Bộ luật Dân sự 2015
+      dieu: 328
+      khoan: 2
+      mapc: "09001000000000003000001500000000000000000003000000000000000032800000000000000000"
+      ten: "Điều 9.1.LQ.328. Đặt cọc"
+      trich: "2. Trường hợp hợp đồng được giao kết, thực hiện thì tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ để thực hiện nghĩa vụ trả tiền; nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thoả thuận khác."
+    hieu_luc_tu: "2017-01-01"
+
+  - id: COC_BEN_DAT_TU_CHOI
+    kieu: mac_dinh
+    loai_hop_dong: [dat_coc]
+    truong: coc_ben_dat_tu_choi
+    doc: coc_ben_dat
+    mac_dinh: 0
+    mac_dinh_trich: "nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc"
+    ben_thiet_neu_thap: ben_nhan_dat_coc
+    ben_thiet_neu_cao: ben_dat_coc
+    muc_do: cao
+    thong_diep_thap: "Bên đặt cọc từ chối giao kết, thực hiện hợp đồng không mất toàn bộ cọc như mức luật quy định khi không có thoả thuận khác: bất lợi cho bên nhận đặt cọc."
+    thong_diep_cao: "Bên đặt cọc từ chối giao kết, thực hiện hợp đồng ngoài việc mất cọc còn phải trả thêm ({nguyen_van}), trong khi luật chỉ quy định mất tài sản đặt cọc khi không có thoả thuận khác: bất lợi cho bên đặt cọc."
+    can_cu: *dieu328
+    hieu_luc_tu: "2017-01-01"
