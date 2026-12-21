@@ -1,89 +1,106 @@
 /* ============================================================
-   VNLaw Chatbot — Theme
-   Hướng thiết kế: trang văn bản pháp luật. Nền giấy trắng lạnh, chữ mực xanh đen,
-   một màu nhấn duy nhất là đỏ son (màu dấu mộc) — chỉ dùng cho CĂN CỨ PHÁP LÝ
-   và hành động chính (gửi câu hỏi). Mọi thứ khác giữ trung tính.
+   VNLaw — Theme (thiết kế lại 12/2026)
+   Hướng thiết kế: giấy kem ấm, mực đen, nhiều khoảng trắng; tiêu đề serif. Hành động chính là nút đen bo tròn.
+   Đỏ son (màu dấu mộc) chỉ còn cho CĂN CỨ PHÁP LÝ (--seal*), để căn cứ luôn nổi bật và không lẫn với nút bấm.
    Dark mode: class "dark" trên <html>.
    ============================================================ */
 
 :root {
   /* Nền */
-  --bg-base:       #F7F8FA;   /* trang */
-  --bg-sidebar:    #EFF1F5;   /* thanh bên — tách khỏi vùng đọc */
-  --bg-main:       #F7F8FA;   /* vùng hội thoại */
+  --bg-base:       #FAF9F6;   /* trang — giấy kem */
+  --bg-sidebar:    #F3F1EC;   /* thanh bên */
+  --bg-main:       #FAF9F6;   /* vùng hội thoại */
   --bg-surface:    #FFFFFF;   /* thẻ, nút nổi */
   --bg-input:      #FFFFFF;   /* ô nhập */
-  --bg-msg-user:   #E6EAF1;   /* bong bóng câu hỏi */
-  --bg-msg-bot:    transparent; /* câu trả lời trình bày như văn bản, không bọc khung */
-  --bg-hover:      #E8EBF0;
-  --bg-msgbtn:     #DDE2EA;   /* mục chat đang chọn khi thu gọn sidebar */
+  --bg-msg-user:   #EFECE5;   /* bong bóng câu hỏi */
+  --bg-msg-bot:    transparent;
+  --bg-hover:      #ECE9E2;
+  --bg-msgbtn:     #E4E0D7;
 
   /* Chữ */
-  --text-primary:    #1C2433; /* mực */
-  --text-secondary:  #4A5568;
-  --text-muted:      #7D8796;
+  --text-primary:    #1A1916;
+  --text-secondary:  #57534B;
+  --text-muted:      #8C877C;
   --text-on-accent:  #FFFFFF;
 
   /* Đường kẻ */
-  --border:        #E1E5EB;
-  --border-strong: #C9CFD9;
+  --border:        #E6E2D9;
+  --border-strong: #D2CDC2;
 
-  /* Đỏ son — căn cứ pháp lý + hành động chính */
-  --accent:        #A4262C;
-  --accent-hover:  #8A1F24;
-  --accent-light:  #F6E8E9;
-  --accent-text:   #8A1F24;
+  /* Hành động chính — mực đen */
+  --accent:        #1A1916;
+  --accent-hover:  #3A3833;
+  --accent-light:  #ECE9E2;
+  --accent-text:   #1A1916;
+
+  /* Đỏ son — căn cứ pháp lý */
+  --seal:          #A4262C;
+  --seal-hover:    #8A1F24;
+  --seal-light:    #F6E8E9;
+  --seal-text:     #8A1F24;
 
   /* Trạng thái đang xử lý */
-  --status-bg:     #EEF1F5;
-  --status-text:   #4A5568;
-  --status-border: #DDE2EA;
+  --status-bg:     #F1EEE8;
+  --status-text:   #57534B;
+  --status-border: #E4E0D7;
 
   /* Cảnh báo / nguy hiểm — nâu cam, KHÔNG trùng đỏ son để căn cứ không bị đọc thành lỗi */
   --danger-text:   #9A4A0B;
   --danger-bg:     #FBF1E6;
   --danger-border: #EBCFAE;
 
-  /* Tích cực (phản hồi hữu ích, độ tin cậy cao) */
+  /* Tích cực */
   --ok-text:       #2F6B46;
   --ok-bg:         #E9F3EC;
 
-  --focus-ring:    0 0 0 3px rgba(164, 38, 44, 0.18);
-  --shadow-sm:     0 1px 2px rgba(28, 36, 51, 0.06);
-  --shadow-input:  0 1px 2px rgba(28, 36, 51, 0.05), 0 4px 16px rgba(28, 36, 51, 0.05);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --focus-ring:    0 0 0 3px rgba(26, 25, 22, 0.14);
+  --shadow-sm:     0 1px 2px rgba(26, 25, 22, 0.06);
+  --shadow-input:  0 1px 2px rgba(26, 25, 22, 0.04), 0 8px 24px rgba(26, 25, 22, 0.06);
+  --shadow-pop:    0 12px 32px rgba(26, 25, 22, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  /* Chuyển động: ra nhanh, vào chậm hơn một nhịp */
+  --ease-out:      cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast:      150ms;
+  --dur-base:      240ms;
+  --dur-slow:      420ms;
 
   --reading-width: 46rem;   /* ~720px: dòng chữ dưới ~80 ký tự */
 }
 
 .dark {
-  --bg-base:       #121821;   /* mực đêm, không phải đen xám */
-  --bg-sidebar:    #0E131B;
-  --bg-main:       #121821;
-  --bg-surface:    #1A212C;
-  --bg-input:      #1A212C;
-  --bg-msg-user:   #242D3B;
+  --bg-base:       #141311;
+  --bg-sidebar:    #0F0E0C;
+  --bg-main:       #141311;
+  --bg-surface:    #1D1B18;
+  --bg-input:      #1D1B18;
+  --bg-msg-user:   #2A2723;
   --bg-msg-bot:    transparent;
-  --bg-hover:      #1F2733;
-  --bg-msgbtn:     #2A3444;
+  --bg-hover:      #25231F;
+  --bg-msgbtn:     #322F2A;
 
-  --text-primary:    #E6E9EF;
-  --text-secondary:  #A9B1BE;
-  --text-muted:      #737D8C;
-  --text-on-accent:  #FFFFFF;
+  --text-primary:    #EEEBE4;
+  --text-secondary:  #B3AEA3;
+  --text-muted:      #7E796F;
+  --text-on-accent:  #141311;
 
   --border:        rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.15);
 
-  --accent:        #D2575D;
-  --accent-hover:  #E0747A;
-  --accent-light:  rgba(210, 87, 93, 0.14);
-  --accent-text:   #F0A6A9;
+  --accent:        #EEEBE4;
+  --accent-hover:  #FFFFFF;
+  --accent-light:  rgba(238, 235, 228, 0.10);
+  --accent-text:   #EEEBE4;
 
-  --status-bg:     #1A212C;
-  --status-text:   #A9B1BE;
+  --seal:          #D2575D;
+  --seal-hover:    #E0747A;
+  --seal-light:    rgba(210, 87, 93, 0.14);
+  --seal-text:     #F0A6A9;
+
+  --status-bg:     #1D1B18;
+  --status-text:   #B3AEA3;
   --status-border: rgba(255, 255, 255, 0.08);
 
   --danger-text:   #E3A766;
@@ -93,9 +110,10 @@
   --ok-text:       #7CC79A;
   --ok-bg:         rgba(124, 199, 154, 0.12);
 
-  --focus-ring:    0 0 0 3px rgba(210, 87, 93, 0.30);
+  --focus-ring:    0 0 0 3px rgba(238, 235, 228, 0.22);
   --shadow-sm:     0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-input:  0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-input:  0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-pop:    0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 /* Văn bản câu trả lời: serif, giãn dòng rộng, nhịp đoạn rõ */
@@ -117,7 +135,7 @@
   font-family: var(--font-be-vietnam), sans-serif;
   font-weight: 600; font-size: 1rem; margin: 1.1em 0 0.3em;
 }
-.answer-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.answer-prose a { color: var(--seal-text); text-decoration: underline; text-underline-offset: 2px; }
 .answer-prose blockquote {
   margin: 0.8em 0; padding-left: 0.9em; color: var(--text-secondary);
   border-left: 2px solid var(--border-strong);
@@ -133,6 +151,12 @@
   box-shadow: var(--focus-ring);
 }
 
+/* Giảm chuyển động: GIẢM chứ không tắt hết. Windows tắt "Animation effects" là trình duyệt bật cờ này, nên
+   tắt sạch thì phần lớn máy Windows không thấy hiệu ứng nào. Bỏ trượt / phóng / biến hình (chuyển động lớn),
+   giữ hiện mờ, gõ chữ và Lottie nhỏ. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .anim-fade-up, .anim-msg-in, .anim-scale-in, .anim-panel-in, .anim-check-in { animation-name: anim-fade !important; }
+  .reveal { transform: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms !important; }
+  html { scroll-behavior: auto !important; }
 }

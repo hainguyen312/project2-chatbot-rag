@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck, ExternalLink, FileText, Link2, LoaderCircle, ScrollText, TriangleAlert } from "lucide-react";
+import { CircleCheck, ExternalLink, FileText, Link2, ScrollText, TriangleAlert } from "lucide-react";
+import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import type { Message } from "@/store/chat-store";
 import { REVIEW_STAGES, readableSize, type ReviewSummary } from "@/lib/review-in-chat";
 
@@ -122,13 +123,13 @@ export function ReviewProgressCard({ stage }: { stage: string | null }) {
     <div role="status" aria-live="polite" className="rounded-xl px-4 py-3"
       style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}>
       <p className="mb-2 flex items-center gap-2 text-[14px] font-medium" style={{ color: "var(--text-primary)" }}>
-        <LoaderCircle size={16} className="animate-spin" aria-hidden /> Đang rà soát hợp đồng…
+        <LottiePlayer src="/lottie/contract-scan.json" loop width={20} height={24} /> Đang rà soát hợp đồng…
       </p>
       <ol className="space-y-1">
         {REVIEW_STAGES.map((s, i) => (
           <li key={s.id} className="flex items-center gap-2 text-[13px]"
             style={{ color: i < at ? "var(--text-secondary)" : i === at ? "var(--text-primary)" : "var(--text-muted)" }}>
-            {i < at ? <CircleCheck size={14} aria-hidden style={{ color: "var(--ok-text)" }} />
+            {i < at ? <CircleCheck size={14} aria-hidden className="anim-check-in" style={{ color: "var(--ok-text)" }} />
               : <span className="inline-block h-3.5 w-3.5 rounded-full" aria-hidden
                 style={{ border: `1.5px solid ${i === at ? "var(--accent)" : "var(--border-strong)"}` }} />}
             {s.label}

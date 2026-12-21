@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { citationOf } from "@/components/chat/MessageRow";
 import { PassagePanel } from "@/components/chat/PassagePanel";
+import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import type { Passage } from "@/store/chat-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
@@ -178,7 +179,7 @@ function CitationChip({ n, p, onClick }: { n: number; p: LawPassage; onClick: ()
   return (
     <button type="button" onClick={onClick} title={citationOf(p).title}
       className="inline-flex max-w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium transition-colors hover:brightness-95"
-      style={{ background: "var(--accent-light)", border: "1px solid var(--accent)", color: "var(--accent-text)" }}>
+      style={{ background: "var(--seal-light)", border: "1px solid var(--seal)", color: "var(--seal-text)" }}>
       <BookOpen size={14} className="shrink-0" aria-hidden />
       <span className="shrink-0 tabular-nums">[{n}]</span>
       <span className="truncate">{lawLabel(p)}</span>
@@ -198,7 +199,7 @@ function WithMarkers({ text, onMarker, max }: { text: string; onMarker: (n: numb
         return (
           <button key={i} type="button" onClick={() => onMarker(n)} aria-label={`Xem căn cứ ${n}`}
             className="mx-0.5 inline-flex items-center rounded px-1 align-baseline text-[11px] font-semibold leading-4 hover:brightness-95"
-            style={{ background: "var(--accent-light)", color: "var(--accent-text)" }}>
+            style={{ background: "var(--seal-light)", color: "var(--seal-text)" }}>
             {n}
           </button>
         );
@@ -234,9 +235,9 @@ function FindingCard({ f, passages, onOpen }: { f: Finding; passages: LawPassage
             className="rounded-lg px-3 py-2 text-left transition-colors hover:brightness-[0.98]"
             style={isWeb(passages[c.p])
               ? { background: "var(--bg-base)", border: "1px solid var(--border)" }
-              : { background: "var(--accent-light)" }}>
+              : { background: "var(--seal-light)" }}>
             <p className="text-[11px] font-medium uppercase tracking-wide"
-              style={{ color: isWeb(passages[c.p]) ? "var(--text-muted)" : "var(--accent-text)" }}>
+              style={{ color: isWeb(passages[c.p]) ? "var(--text-muted)" : "var(--seal-text)" }}>
               {isWeb(passages[c.p]) ? "Nguồn web" : "Quy định"} [{c.n}] · {lawLabel(passages[c.p])}
             </p>
             <p className="mt-1 text-[13px] italic leading-relaxed" style={{ color: "var(--text-primary)" }}>“{c.trich}”</p>
@@ -691,7 +692,7 @@ export default function ReviewPage() {
   return (
     <div className="flex h-screen flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
       <header className="flex shrink-0 items-center gap-3 px-4 py-3 md:px-6" style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-surface)" }}>
-        <Link href="/" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" aria-label="Về trang chat">
+        <Link href="/chat" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" aria-label="Về trang chat">
           <ArrowLeft size={18} />
         </Link>
         <FileSearch size={20} style={{ color: "var(--accent)" }} aria-hidden />
@@ -779,7 +780,7 @@ export default function ReviewPage() {
                           onDrop={(e) => { e.preventDefault(); setDragging(false); pickFile(e.dataTransfer.files?.[0]); }}
                           className="flex w-full flex-col items-center gap-2 rounded-lg px-4 py-8 text-center transition-colors"
                           style={{ border: `1.5px dashed ${dragging ? "var(--accent)" : "var(--border-strong)"}`, background: dragging ? "var(--accent-light)" : "transparent" }}>
-                          <Upload size={22} style={{ color: "var(--text-muted)" }} aria-hidden />
+                          <LottiePlayer src="/lottie/upload-drop.json" loop width={72} height={60} />
                           <span className="text-sm font-medium">Kéo thả file vào đây hoặc bấm để chọn</span>
                           <span className="text-xs" style={{ color: "var(--text-muted)" }}>PDF (có lớp chữ), DOCX hoặc TXT · tối đa 15MB</span>
                         </button>
@@ -842,8 +843,8 @@ export default function ReviewPage() {
                   return (
                     <li key={s.id} className="flex items-center gap-2.5 text-sm"
                       style={{ color: done ? "var(--text-secondary)" : active ? "var(--text-primary)" : "var(--text-muted)" }}>
-                      {done ? <CircleCheck size={16} style={{ color: "var(--ok-text)" }} aria-hidden />
-                        : active ? <LoaderCircle size={16} className="animate-spin" aria-hidden />
+                      {done ? <CircleCheck size={16} className="anim-check-in" style={{ color: "var(--ok-text)" }} aria-hidden />
+                        : active ? <LottiePlayer src="/lottie/contract-scan.json" loop width={16} height={19} />
                         : <span className="inline-block h-4 w-4 rounded-full" style={{ border: "1.5px solid var(--border-strong)" }} aria-hidden />}
                       <span className={active ? "font-medium" : undefined}>{s.label}</span>
                     </li>
@@ -881,7 +882,7 @@ export default function ReviewPage() {
         <div className="fixed inset-0 z-40 flex flex-col md:hidden" role="dialog" aria-modal="true" aria-label="Căn cứ pháp lý"
           style={{ background: "var(--bg-sidebar)" }}>
           <div className="flex shrink-0 items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid var(--border)" }}>
-            <span className="flex items-center gap-2 text-sm font-semibold"><BookOpen size={16} style={{ color: "var(--accent)" }} aria-hidden />Căn cứ pháp lý</span>
+            <span className="flex items-center gap-2 text-sm font-semibold"><BookOpen size={16} style={{ color: "var(--seal)" }} aria-hidden />Căn cứ pháp lý</span>
             <button type="button" onClick={() => setPanel(null)} aria-label="Đóng"
               className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"><X size={16} /></button>
           </div>

@@ -142,7 +142,7 @@ export function MessageRow({
                 key={c.label} type="button" title={c.title}
                 onClick={() => onSelect(passages, passages.indexOf(c.passage))}
                 className="inline-flex max-w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium transition-colors hover:brightness-95"
-                style={{ background: "var(--accent-light)", border: "1px solid var(--accent)", color: "var(--accent-text)" }}
+                style={{ background: "var(--seal-light)", border: "1px solid var(--seal)", color: "var(--seal-text)" }}
               >
                 <BookOpen size={14} className="shrink-0" aria-hidden />
                 <span className="truncate">{c.label}</span>

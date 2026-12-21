@@ -505,7 +505,7 @@ function OfficePage() {
       {/* ── Header: cùng chiều cao + kiểu nút với trang chat ── */}
       <header className="relative z-40 flex h-14 shrink-0 items-center gap-2 px-2 md:px-4"
         style={{ background: "var(--bg-main)", borderBottom: "1px solid var(--border)" }}>
-        <Link href="/" title="Về giao diện chat"
+        <Link href="/chat" title="Về giao diện chat"
           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           style={{ color: "var(--text-secondary)" }}>
           <ArrowLeft size={16} aria-hidden /><span className="hidden sm:inline">Đoạn chat</span>
