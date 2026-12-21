@@ -28,7 +28,8 @@ khi chủ repo đồng ý với kết quả bước trước.
 | 7 | `feature/review-party-risk` | Tầng bất lợi theo bên người dùng (prompt mới), tách khỏi "trái luật" | 4 | Eval: cùng hợp đồng, đổi bên → phát hiện bất lợi đổi theo (case cặp) |
 | 7b | `feature/review-scoped-search` | `scope.py` + `scopes/*.yaml` cho 6 loại HĐ (chỉ văn bản đã xác minh trong kho, văn bản thiếu ghi `thieu_trong_kho`); chấm lại kết quả tra cứu theo phạm vi, dự phòng toàn kho; cờ `DOC_REVIEW_SCOPED_SEARCH`; thêm vài case hợp đồng lai vào bộ eval (PR riêng, trước khi đo; case loại khác đã có từ bước 1b); `scopes/chung.yaml` cho loại `khac` | 4, 7 | Test: mọi `so_hieu` trong `scopes/*.yaml` có trong kho; eval theo loại HĐ: căn cứ đúng tăng, căn cứ ngoài phạm vi giảm, recall không giảm, báo nhầm không tăng |
 | 8 | `feature/review-effective-date` | `effective.py`, lọc căn cứ theo ngày ký, ghi chú hiệu lực | 4 | Test với ngày ký trước/sau ngày hiệu lực |
-| 9 | `feature/review-redline` | Câu sửa trước → sau, nút sao chép | 5–7 | Câu sửa không chứa nhãn che chưa thay; eval chấm tay mẫu 20 câu |
+| 9 | `feature/review-remedies` | Hướng xử lý theo pháp luật (`03-thiet-ke.md` mục 15): `tinh_trang` ở `/review/prepare`, `remedies.yaml` (căn cứ xác minh trong kho, chủ repo chốt danh mục), `remedies.py` chọn biện pháp bằng code theo tầng + tình trạng + loại HĐ, trường `bien_phap` trong rule và checklist; câu sửa trước → sau có nút sao chép; cờ `DOC_REVIEW_REMEDIES` | 5–7 | Unit test chọn biện pháp; câu sửa không chứa nhãn che chưa thay; eval: biện pháp đúng nhãn, 0 căn cứ của loại HĐ khác, 0 số điều ngoài căn cứ trong câu LLM viết; chấm tay mẫu 20 câu sửa |
+| 9b | `feature/review-breach-guide` | Khi bên kia vi phạm (`03-thiet-ke.md` mục 16, US12): tool `breach_guide`, `vi_pham/*.yaml` cho 4 loại vi phạm đầu (căn cứ xác minh trong kho), phép tính ngày/tiền/lãi bằng code, bản nháp văn bản yêu cầu; cờ `DOC_REVIEW_BREACH_GUIDE` | 4c, 5, 9 | Unit test mọi phép tính (biên: trả một phần, hạn theo tháng, năm nhuận); eval câu hỏi `xu_ly_vi_pham`: đúng điều khoản, số liệu khớp đáp án 100%, 0 căn cứ của loại khác, hỏi lại khi thiếu dữ kiện |
 | 10 | `feature/review-ui-v2` | Tô sáng câu trích trên văn bản, nhóm theo tầng, "đã kiểm tra những gì", tương thích lịch sử cũ | 4–9 | Mở được lịch sử cũ và mới; không render HTML từ nội dung |
 | 11 | `feature/review-export` (P2) | Xuất báo cáo PDF/DOCX (thay nhãn che ở trình duyệt hoặc chỉ xuất bản đã che); thống kê loại `khac` ở tab admin (`03-thiet-ke.md` mục 12) | 10 | Báo cáo không chứa nhãn che chưa thay; thống kê không chứa nội dung hợp đồng |
 | 12 | `chore/review-v2-cleanup` | Bật mặc định, xoá cờ và đường cũ khi đã ổn | tất cả | Eval và test xanh sau khi xoá |
@@ -50,6 +51,9 @@ Ghi chú:
 - Bước 2c làm giao diện chat trước, backend ghép sau (chốt 21/12/2026): người dùng thấy luồng mới sớm với rà soát v1;
   bước 4c thay hỏi tiếp tạm bằng chat gắn `review_id`, bước 4d thay nhận diện ở trình duyệt bằng `intake.py`. Nhận
   diện tạm chỉ quyết định có hỏi "Rà soát?" hay không; không gửi gì ra ngoài.
+- Bước 9 mở rộng từ "câu sửa" thành "hướng xử lý theo pháp luật" (chốt 21/12/2026): `khuyen_nghi` tự do của v1 có
+  lúc dẫn căn cứ của loại hợp đồng khác. Bước 9b (bên kia vi phạm) cần chat gắn hợp đồng (4c), trần và mức luật của
+  tầng luật (5) và danh mục biện pháp (9), nên đứng sau 9.
 - Hợp đồng loại khác (`03-thiet-ke.md` mục 12) không là một bước riêng: bước 4 nhận `khac`, bước 5 không áp rule chéo
   loại, bước 6 có `chung.yaml`, bước 7b có `scopes/chung.yaml`. Mỗi bước đó phải đo cả case loại khác (bước 1b).
 - Thêm loại HĐ có bộ kiểm tra riêng sau đợt đầu: một PR dữ liệu (YAML scope/checklist/rule + ≥ 4 case eval có nhãn),

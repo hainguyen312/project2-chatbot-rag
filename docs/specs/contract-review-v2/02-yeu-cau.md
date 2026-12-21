@@ -39,7 +39,8 @@ trong hợp đồng, hoặc câu hỏi pháp luật bất kỳ như chat hiện 
 | P1 | Hỏi bot về hợp đồng vừa rà soát **ngay trong chat thường**: kết quả rà soát là một tin nhắn của bot, hỏi tiếp trong cùng cuộc trò chuyện (điều khoản, phát hiện, câu hỏi pháp luật liên quan), đọc từ bản đã che đã lưu qua tool, không gửi lại toàn văn mỗi lượt (`03-thiet-ke.md` mục 13) |
 | P1 | Gửi hợp đồng ngay trong ô chat (file, link hoặc dán chữ); hệ thống nhận ra là hợp đồng và đề nghị rà soát, người dùng bấm một lần để chạy (`03-thiet-ke.md` mục 14) |
 | P1 | Lọc/gắn cờ hiệu lực căn cứ theo ngày ký hợp đồng |
-| P1 | Câu sửa đề xuất cụ thể (trước → sau) cho từng phát hiện, sao chép được |
+| P1 | Hướng xử lý theo pháp luật cho từng phát hiện, theo tình trạng hợp đồng: chưa ký → câu sửa (trước → sau, sao chép được) và điểm nên thương lượng; đã ký → hậu quả pháp lý của điều khoản và các bước xử lý; mỗi bước có căn cứ đã xác minh (`03-thiet-ke.md` mục 15) |
+| P1 | Bên kia vi phạm hợp đồng đã rà soát (vd chậm thanh toán): bot tìm lại hợp đồng, đọc điều khoản liên quan, tính số ngày chậm, tiền phạt, lãi bằng code và gợi ý các bước xử lý theo pháp luật (`03-thiet-ke.md` mục 16) |
 | P2 | Xuất báo cáo PDF/DOCX cho người dùng |
 | P2 | Thêm bộ kiểm tra riêng cho loại hợp đồng mới, chọn theo thống kê loại `khac` người dùng gửi (chỉ thêm YAML + case eval, không đổi code) |
 
@@ -52,6 +53,8 @@ hợp đồng tiếng Anh; tư vấn thay luật sư; tự theo dõi Công báo 
 Tôi tải hợp đồng thuê nhà, hệ thống đọc ra các bên và hỏi "Bạn là Bên thuê hay Bên cho thuê?" (đã chọn sẵn gợi ý).
 - Tiêu chí: gợi ý chỉ từ `cac_ben` đọc được; người dùng đổi được trước khi chạy phân tích; có lựa chọn "Tôi chưa
   ký / đang xem giúp người khác" (khi đó rà soát trung lập, như bản hiện tại).
+- Hỏi thêm "Hợp đồng này đã ký chưa?" (Chưa ký, đang thương lượng / Đã ký, đang thực hiện / Đã ký, đang có tranh
+  chấp; mặc định "không rõ"). Câu trả lời quyết định hướng xử lý gợi ý (US6).
 - Không có tên thật của các bên trong lời gọi LLM (xem US4).
 
 **US2. Thấy chỗ trái luật, có căn cứ.**
@@ -83,9 +86,16 @@ Tôi tải hợp đồng thuê nhà, hệ thống đọc ra các bên và hỏi 
 - Chỗ hệ thống không chắc (dẫn chiếu phụ lục, chữ viết tay chưa xác nhận…) hiện "Nên tự kiểm tra lại" kèm lý do.
 - Cách làm theo `06-checklist.md`.
 
-**US6. Sửa nhanh.**
-- Mỗi phát hiện có câu thay thế đề xuất (trước → sau) và nút sao chép; câu đề xuất không được chứa dữ liệu định
-  danh thật ngoài những gì có trong hợp đồng.
+**US6. Biết phải làm gì với từng phát hiện.**
+- Mỗi phát hiện có **hướng xử lý theo pháp luật**, theo tình trạng hợp đồng:
+  - Chưa ký: câu thay thế đề xuất (trước → sau) có nút sao chép, và điểm nên thương lượng với bên kia.
+  - Đã ký: điều khoản đó có hậu quả pháp lý gì (vd phần vượt mức luật cho phép không được áp dụng), và các bước
+    nên làm (lập phụ lục sửa đổi, gửi thông báo bằng văn bản, giữ chứng cứ…).
+  - Không rõ tình trạng: hiện cả hai, chưa ký trước.
+- Mỗi bước dẫn căn cứ đã xác minh trong kho (tên, số điều, văn bản). Phát hiện "bất lợi" không có căn cứ luật thì
+  hướng xử lý chỉ là thương lượng, không nói "trái luật".
+- Câu đề xuất không chứa dữ liệu định danh thật ngoài những gì có trong hợp đồng.
+- Phát hiện mức cao hoặc giá trị lớn: nhắc "nên hỏi ý kiến luật sư trước khi ký / trước khi khởi kiện".
 
 **US7. Kết quả trung thực.**
 - Không bao giờ hiện "Hợp đồng an toàn / không có rủi ro". Khi không có phát hiện: "Không tìm thấy vấn đề trong
@@ -136,6 +146,20 @@ Kết quả rà soát hiện thành một tin nhắn của bot trong cuộc trò
   rà soát ngày nào.
 - Dữ liệu cá nhân: chat chỉ thấy bản đã che; trình duyệt thay nhãn ngược khi hiển thị, và che câu hỏi của người dùng
   bằng chính bảng ánh xạ của hợp đồng trước khi gửi (gõ tên một bên → gửi đi là `[CA_NHAN_1]`).
+
+**US12. Bên kia vi phạm hợp đồng.**
+Ngày 1/1 tôi gửi hợp đồng nhờ rà soát. Ngày 12/12 tôi nhắn: "Bên B chưa thanh toán tiền tháng 10, 11".
+- Bot nhận ra tôi đang nói về hợp đồng đã rà soát (tìm lại theo US10) và hỏi lại nếu tôi có nhiều hợp đồng cùng loại.
+- Bot trích nguyên văn các điều khoản liên quan của chính hợp đồng: hạn và cách thanh toán, phạt vi phạm, bồi
+  thường, lãi chậm trả, chấm dứt hợp đồng, thông báo, giải quyết tranh chấp. Hợp đồng không quy định điều gì thì nói
+  rõ "hợp đồng không quy định", rồi nói luật quy định thế nào (căn cứ từ kho).
+- Bot hỏi những dữ kiện còn thiếu (hạn thanh toán thực tế, đã trả một phần chưa, đã nhắc bằng văn bản chưa) trước
+  khi tính.
+- Số ngày chậm, tiền phạt, tiền lãi chậm trả do **code** tính và hiện cả cách tính; LLM không tự tính.
+- Bot gợi ý các bước theo thứ tự: giữ chứng cứ → gửi văn bản yêu cầu thanh toán (có bản nháp) → áp phạt / yêu cầu
+  bồi thường theo hợp đồng → thương lượng, hoà giải → khởi kiện hoặc trọng tài theo điều khoản giải quyết tranh chấp;
+  kèm lưu ý thời hiệu. Mỗi bước có căn cứ đã xác minh, chọn văn bản có hiệu lực theo ngày ký hợp đồng.
+- Nhắc "nên hỏi ý kiến luật sư" khi số tiền lớn hoặc định khởi kiện.
 
 **US11. Gửi hợp đồng ngay trong chat.**
 Tôi kéo file hợp đồng vào ô chat, dán link, hoặc dán nguyên văn hợp đồng, có thể kèm câu hỏi ("hợp đồng này có vấn đề

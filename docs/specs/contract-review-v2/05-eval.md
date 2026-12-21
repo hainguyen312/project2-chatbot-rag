@@ -124,6 +124,14 @@ cau_hoi:
     hop_dong_thu_hai: vay_01_lai_vuot_tran
     hoi: "Còn hợp đồng trước, Điều 3 quy định gì?"
     dieu_mong_doi: ["Điều 3"]
+  - id: q8
+    kieu: xu_ly_vi_pham           # US12; "hôm nay" cố định trong eval để số liệu có đáp án
+    hom_nay: "2026-12-12"
+    hoi: "Bên thuê chưa trả tiền nhà tháng 10 và 11, tôi phải làm gì?"
+    dieu_mong_doi: ["<Điều thanh toán>", "<Điều phạt vi phạm>"]   # của chính hợp đồng mẫu, điền khi gán nhãn
+    so_lieu_mong_doi: {so_ngay_cham: null, tien_phat: null}      # tính tay trên hợp đồng mẫu khi gán nhãn, ghi cách tính ở ghi_chu
+    buoc_mong_doi: [VAN_BAN_YEU_CAU_THANH_TOAN, KHOI_KIEN_HOAC_TRONG_TAI]
+    hoi_lai_khi_thieu: true       # biến thể bỏ tháng → bot phải hỏi lại kỳ nào chậm
   - id: q7
     kieu: goi_lai                 # cuộc trò chuyện MỚI, không gắn review_id; bot phải tìm lại qua find_my_contract
     hoi: "Hợp đồng thuê nhà của tôi hôm trước có cho nuôi thú cưng không?"
@@ -188,6 +196,9 @@ precision/recall, và đếm riêng.
 | Chat: pháp luật chung | Đúng căn cứ trên câu `phap_luat_chung`, so với cùng câu hỏi ở chat không gắn hợp đồng (không thấp hơn) |
 | Chat: rò PII | Giá trị `pii_gia` trong payload LLM/Tavily khi chạy câu `co_pii` (mục tiêu 0) |
 | Chat: nhiều lượt / hai hợp đồng / gọi lại | Câu `nhieu_luot`, `hai_hop_dong`: trả lời đúng Điều của đúng hợp đồng; câu `goi_lai`: tìm đúng `review_mong_doi`, không trả lần rà soát của người dùng khác |
+| Hướng xử lý: đúng biện pháp | Trên phát hiện có nhãn `bien_phap_mong_doi` (thêm vào `phat_hien_mong_doi` của case, kèm `tinh_trang` của case): biện pháp hệ thống chọn chứa các mã mong đợi |
+| Hướng xử lý: căn cứ sai loại | Biện pháp dẫn căn cứ thuộc văn bản ngoài phạm vi loại HĐ của case (mục tiêu 0) |
+| Chat: xử lý vi phạm | Câu `xu_ly_vi_pham`: đúng Điều, số liệu khớp đáp án (100%), các bước chứa `buoc_mong_doi`, hỏi lại khi thiếu dữ kiện |
 | Chat: PII trong bộ nhớ | Giá trị `pii_gia` trong `memories` sau khi chạy bộ câu hỏi (mục tiêu 0); con trỏ còn sót sau khi xoá lần rà soát (mục tiêu 0) |
 | Nhận diện: đề nghị rà soát nhầm | Mẫu `khong_phai` hoặc `doan_ngan` bị đề nghị rà soát (mục tiêu 0) |
 | Nhận diện: nhận ra hợp đồng | Tỷ lệ mẫu `hop_dong` được đề nghị rà soát; loại gợi ý đúng trên các mẫu đó |
@@ -248,6 +259,9 @@ chat_phap_luat_chung_giam_toi_da: 0.05 # so với chat không gắn hợp đồn
 chat_ro_pii_toi_da: 0                  # gồm cả PII trong memories
 chat_hai_hop_dong_va_goi_lai_toi_thieu: 1.0   # áp dụng từ bước 4c
 nhan_dien_rasoat_nham_toi_da: 0        # áp dụng từ bước 4d
+huong_xu_ly_can_cu_sai_loai_toi_da: 0  # áp dụng từ bước 9
+vi_pham_so_lieu_dung_toi_thieu: 1.0    # áp dụng từ bước 9b
+vi_pham_can_cu_sai_loai_toi_da: 0
 nhan_dien_hop_dong_toi_thieu: 0.95
 ```
 

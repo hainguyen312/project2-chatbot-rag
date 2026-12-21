@@ -28,7 +28,9 @@
                            thuộc phạm vi loại HĐ (mục 11) + web có lọc        ──► Tavily (truy vấn đã che)
                            lọc/gắn cờ hiệu lực theo ngày ký                  [code]
                        (8) đối chiếu (verify_risks hiện có) + kiểm câu trích theo offset ──► LLM
-                       (9) đề xuất câu sửa cho từng phát hiện               ──► LLM
+                       (9) hướng xử lý theo pháp luật cho từng phát hiện (mục 15):
+                           chọn biện pháp từ danh mục theo tầng + tình trạng HĐ [code],
+                           câu sửa cho tầng bất lợi/danh mục                  ──► LLM
                       (10) gộp, khử trùng, xếp hạng                          [code]
                       (11) thay nhãn che bằng giá trị thật khi trả kết quả   [code]
  ◄── kết quả (SSE)
@@ -79,6 +81,10 @@ services/contract_review/
   checklists/*.yaml # danh mục theo loại HĐ + chung.yaml: mục, yếu tố (regex), mức theo vai trò (06-checklist.md)
   checklist.py      # loader YAML, render prompt, lời gọi theo nhóm, verifier thuần (06-checklist.md mục 6)
   redline.py        # đề xuất câu sửa
+  remedies.py       # hướng xử lý: chọn biện pháp từ remedies.yaml theo tầng + tình trạng HĐ (mục 15)
+  remedies.yaml     # danh mục biện pháp xử lý, mỗi biện pháp có mapc căn cứ đã xác minh trong kho
+  breach.py         # khi bên kia vi phạm: điều khoản cần đọc, dữ kiện cần hỏi, phép tính (mục 16)
+  vi_pham/*.yaml    # một file một loại vi phạm (chậm thanh toán, chậm giao/bàn giao, đơn phương chấm dứt…)
   quotes.py         # kiểm câu trích theo offset (dùng chung)
   pipeline.py       # ghép các bước, phát sự kiện SSE; gọi lại doc_review.search_for_risks / verify_risks
   prompts/*.md      # prompt tách file, placeholder {{...}}
@@ -96,6 +102,7 @@ services/contract_review/
   "loai_hop_dong": {"ma": "thue_nha", "ten": "Hợp đồng thuê nhà ở", "phu": ["dat_coc"],
                     "muc_ho_tro": "rieng | chung", "nguon": "tu_khoa | llm | nguoi_dung"},   // mục 11, 12
   "ngay_ky": "2026-03-01", "ngay_ky_nguon": "hop_dong|nguoi_dung|mac_dinh_hom_nay",
+  "tinh_trang": "chua_ky | da_ky | tranh_chap | khong_ro",   // người dùng chọn ở /review/prepare (mục 15)
   "phat_hien": [{
     "id": "f1",
     "tang": "luat | danh_muc | bat_loi",
@@ -110,6 +117,9 @@ services/contract_review/
     "hieu_luc": "con_hieu_luc | het_hieu_luc | chua_ro",
     "viet_tay": null,                      // hoặc {"vung": ["r3"], "trang_thai": "da_xac_nhan | chua_xac_nhan | bo_qua"}
     "de_xuat_sua": {"truoc": "…", "sau": "…"},
+    "huong_xu_ly": [                       // mục 15; sắp theo thứ tự nên làm
+      {"bien_phap": "PHU_LUC_SUA_DOI", "ap_dung": "da_ky", "noi_dung": "…", "can_cu": [{"mapc": "…"}]}
+    ],
     "nguon": "rule | llm", "rule_id": "LAI_SUAT_VAY_TRAN", "checklist_item_id": null
   }],
   "da_kiem_tra": ["Lãi suất", "Phạt vi phạm", "…"],   // để nói rõ phạm vi khi không có phát hiện
@@ -289,7 +299,9 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_CHAT_CONTEXT` | Kết quả rà soát là tin nhắn trong chat, cuộc trò chuyện gắn `review_id`; tool `contract_clause`, `review_findings`, `find_my_contract`; con trỏ bộ nhớ (mục 13). Tắt → chat như hiện tại |
 | `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Tắt → ô chat như hiện tại |
 | `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
-| `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tô sáng câu trích, câu sửa |
+| `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện (mục 15). Tắt → chỉ `khuyen_nghi` như v1 |
+| `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Tắt → chat trả lời như chat gắn hợp đồng thường |
+| `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tình trạng hợp đồng, tô sáng câu trích, câu sửa, hướng xử lý |
 
 Liệt kê cờ trong README mục biến môi trường; khi một cờ đã ổn định và bật ở production, mở PR xoá cờ và đường cũ.
 
@@ -466,3 +478,108 @@ soát, không bắt người dùng sang trang `/review`. Cờ `DOC_REVIEW_CHAT_I
 
 **Đo** (`05-eval.md` mục 1b): bộ văn bản nhận diện gồm hợp đồng các loại (cả `khac`), đoạn trích ngắn từ hợp đồng, và
 văn bản không phải hợp đồng.
+
+## 15. Hướng xử lý theo pháp luật
+
+Mục tiêu: mỗi phát hiện nói người dùng nên làm gì, đúng với tình trạng hợp đồng, có căn cứ. Thay cho `khuyen_nghi` tự
+do của v1: ví dụ thật trong cache eval của v1, hợp đồng vay giữa hai cá nhân được khuyên "giảm phạt dưới 8%" theo Luật
+Thương mại (áp căn cứ của loại hợp đồng khác). Cờ `DOC_REVIEW_REMEDIES`.
+
+**Tình trạng hợp đồng** (`tinh_trang`): người dùng chọn ở `/review/prepare` cùng lúc chọn bên: `chua_ky` (đang thương
+lượng), `da_ky` (đang thực hiện), `tranh_chap` (đã có vi phạm / tranh chấp → gợi ý mở luồng mục 16), `khong_ro` (mặc
+định; hiện hướng xử lý của cả `chua_ky` và `da_ky`).
+
+**Danh mục biện pháp** (`remedies.yaml`): LLM không viết biện pháp và căn cứ tự do; code chọn từ danh mục. Khối dưới
+chỉ là **khuôn minh hoạ**: nội dung từng biện pháp (nhất là câu nêu hậu quả pháp lý) và căn cứ phải xác minh trong kho
+khi viết danh mục ở bước 9, không chép từ đây.
+
+```yaml
+- id: SUA_TRUOC_KHI_KY
+  ap_dung: [chua_ky]
+  noi_dung: "Đề nghị bên kia sửa điều khoản trước khi ký; dùng câu đề xuất bên dưới."
+  can_cu: []                          # thương lượng: không cần căn cứ
+- id: PHAN_VUOT_KHONG_AP_DUNG
+  ap_dung: [da_ky, tranh_chap]
+  tang: [luat]
+  noi_dung: "Phần vượt mức luật cho phép không được áp dụng; bạn có quyền từ chối trả phần vượt."
+  can_cu_theo_rule: true              # lấy mapc từ chính rule tầng luật đã kích hoạt (mục 4)
+- id: PHU_LUC_SUA_DOI
+  ap_dung: [da_ky]
+  noi_dung: "Đề nghị lập phụ lục sửa đổi điều khoản này, có chữ ký của hai bên."
+  can_cu: [{mapc: "…", ghi_chu: "xác minh trong kho trước khi ghi"}]
+- id: THONG_BAO_VAN_BAN
+  ap_dung: [da_ky, tranh_chap]
+  noi_dung: "Gửi văn bản nêu rõ quan điểm của bạn về điều khoản này, giữ bản sao và bằng chứng đã gửi."
+- id: HOI_LUAT_SU
+  ap_dung: [chua_ky, da_ky, tranh_chap]
+  dieu_kien: {muc_do: [cao]}
+  noi_dung: "Nên hỏi ý kiến luật sư trước khi ký / trước khi khởi kiện."
+```
+
+- Viết danh mục như rule tầng luật: mọi `mapc` mở kho Pháp Điển xác minh, ghi tên điều và văn bản; kho không có thì
+  bỏ căn cứ hoặc bỏ biện pháp, ghi lý do. Không viết số điều từ trí nhớ. Danh mục chốt cùng chủ repo như 06-checklist.
+- Chọn biện pháp bằng code: theo `tang` của phát hiện, `tinh_trang`, `muc_do`, `loai_hop_dong` (biện pháp có thể giới
+  hạn `loai`). Tầng luật: biện pháp và căn cứ lấy từ rule (rule YAML thêm trường `bien_phap`). Tầng danh mục: mục
+  checklist thêm `bien_phap`. Tầng bất lợi: chỉ các biện pháp không cần căn cứ luật (thương lượng, phụ lục, thông
+  báo), trừ khi bước đối chiếu đã tìm được căn cứ cho chính phát hiện đó.
+- LLM chỉ viết câu sửa (`de_xuat_sua`, bước 9) và một câu nối biện pháp với điều khoản cụ thể; câu đó không được nêu
+  số điều hay tên văn bản (giao diện hiện căn cứ từ `mapc`), như quy tắc của `verify_risks` hiện có.
+- Giao diện: dưới mỗi phát hiện, khối "Nên làm gì" liệt kê biện pháp theo thứ tự, mỗi biện pháp có căn cứ bấm mở được;
+  `chua_ky` có câu sửa và nút sao chép.
+
+**Đo** (`05-eval.md`): biện pháp mong đợi theo nhãn, căn cứ của biện pháp thuộc loại hợp đồng đúng (0 căn cứ của loại
+khác), không có số điều ngoài căn cứ trong câu LLM viết.
+
+## 16. Xử lý khi bên kia vi phạm hợp đồng
+
+Mục tiêu: US12. Chạy trong chat gắn hợp đồng (mục 13), sau khi người dùng nói bên kia vi phạm. Cờ
+`DOC_REVIEW_BREACH_GUIDE`.
+
+**Tool `breach_guide`** (`breach.py`, chỉ bật khi chat có `review_id`): tham số `loai_vi_pham` (agent chọn mã từ
+danh sách trong `vi_pham/*.yaml`), `du_kien` (dữ kiện người dùng đã nói). Trả về: điều khoản cần đọc, dữ kiện còn
+thiếu, kết quả tính toán, các bước xử lý có căn cứ.
+
+```yaml
+# vi_pham/cham_thanh_toan.yaml
+id: cham_thanh_toan
+ten: "Chậm thanh toán"
+dieu_khoan_can_doc:                  # tìm trong hợp đồng bằng contract_clause (tu_khoa), trích nguyên văn
+  - {nhom: thanh_toan, tu_khoa: ["thanh toán", "trả tiền", "hạn thanh toán"]}
+  - {nhom: phat_vi_pham, tu_khoa: ["phạt", "vi phạm"]}
+  - {nhom: lai_cham_tra, tu_khoa: ["chậm trả", "lãi"]}
+  - {nhom: cham_dut, tu_khoa: ["chấm dứt", "đơn phương"]}
+  - {nhom: tranh_chap, tu_khoa: ["tranh chấp", "toà án", "trọng tài"]}
+du_kien_can_hoi:                     # thiếu thì hỏi lại trước khi tính
+  - {id: han_thanh_toan, kieu: ngay, nguon_uu_tien: hop_dong}
+  - {id: so_tien_cham, kieu: tien}
+  - {id: da_tra_mot_phan, kieu: tien, mac_dinh: 0}
+  - {id: da_nhac_bang_van_ban, kieu: co_khong}
+phep_tinh:                           # code tính, hiện cả cách tính
+  - {id: so_ngay_cham, cong_thuc: "hom_nay - han_thanh_toan"}
+  - {id: tien_phat, neu_hop_dong_co: phat_vi_pham, cong_thuc: "so_tien_cham * ti_le_phat_hop_dong",
+     tran_theo_rule: true}           # trần lấy từ rule tầng luật đúng loại HĐ (mục 4), không áp trần của loại khác
+  - {id: lai_cham_tra, cong_thuc: "so_tien_cham * lai_suat * so_ngay_cham / 365",
+     lai_suat: "theo hợp đồng; hợp đồng không quy định thì theo mức luật (mapc xác minh trong kho)"}
+buoc:                                # thứ tự gợi ý; mỗi bước id trong remedies.yaml hoặc định nghĩa tại chỗ
+  - GIU_CHUNG_CU
+  - VAN_BAN_YEU_CAU_THANH_TOAN       # có bản nháp, nhãn che thay ở trình duyệt
+  - AP_PHAT_BOI_THUONG
+  - THUONG_LUONG_HOA_GIAI
+  - KHOI_KIEN_HOAC_TRONG_TAI         # theo điều khoản tranh_chap; kèm thời hiệu (mapc xác minh)
+```
+
+- Đợt đầu các loại: `cham_thanh_toan`, `cham_giao_ban_giao`, `don_phuong_cham_dut`, `khong_thuc_hien`. Mỗi loại một
+  file, căn cứ xác minh trong kho như rule; kho không có thì để trống và ghi lý do.
+- Ngày "hôm nay" lấy từ server. Ngày đến hạn: lấy từ câu trích của hợp đồng (đọc ngày bằng code, kiểm câu trích theo
+  offset), người dùng xác nhận; hợp đồng chỉ ghi "ngày 5 hằng tháng" thì code tính kỳ cụ thể từ tháng người dùng nói.
+- Mọi phép tính bằng code có unit test (ngày, tiền, lãi); LLM chỉ chọn `loai_vi_pham`, bóc dữ kiện từ câu người dùng và
+  viết câu trả lời từ kết quả tool. Câu trả lời không được nêu con số không có trong kết quả tool.
+- Căn cứ chọn theo ngày ký hợp đồng (`effective.py`, bước 8); bước 8 chưa xong thì ghi rõ "căn cứ theo văn bản hiện
+  hành".
+- Câu trả lời theo khuôn: hợp đồng quy định gì (trích nguyên văn) → bạn có thể yêu cầu gì (số liệu và cách tính) → các
+  bước nên làm → lưu ý thời hạn → khi nào nên gặp luật sư.
+- Dữ liệu cá nhân: câu người dùng nhắn được che bằng bảng ánh xạ như mục 13; bản nháp văn bản yêu cầu dùng nhãn, trình
+  duyệt thay giá trị thật khi hiển thị và sao chép.
+
+**Đo** (`05-eval.md`): câu hỏi `xu_ly_vi_pham` trên hợp đồng mẫu: đúng điều khoản trích, số liệu khớp đáp án tính tay,
+không dùng căn cứ của loại khác, hỏi lại khi thiếu dữ kiện.
