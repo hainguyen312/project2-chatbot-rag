@@ -349,6 +349,13 @@ def _bo_dau(s: str) -> str:
 CHUA_CO_BO_RIENG = "chưa có bộ kiểm tra riêng"
 
 
+def ap_rule_cheo(result: dict) -> int:
+    """Số phát hiện "trái luật" của tầng luật (bước 5) dùng rule riêng của một loại HĐ cụ thể (cổng
+    ap_rule_cheo_loai_khac: HĐ loại khác chỉ được áp rule mức chung)."""
+    return sum(1 for f in result.get("canh_bao") or []
+               if f.get("nguon") == "rule" and f.get("pham_vi_rule") == "rieng")
+
+
 def pham_vi_khac(result: dict, case: dict) -> bool:
     """Case loại khác trên result v2 (05-eval.md mục 1b): mức hỗ trợ đúng nhãn và kết quả nói rõ chưa có bộ riêng."""
     loai = result.get("loai_hop_dong") or {}
@@ -451,6 +458,8 @@ def score_case(case: dict, result: dict) -> dict:
         "phan_loai": loai_he_thong,
         "phan_loai_dung": (loai_he_thong == case["loai_hop_dong"]) if case.get("loai_hop_dong") else None,
         **({"ten_loai_khop": ten_loai_khop(result, case.get("ten_loai"))} if case.get("loai_hop_dong") == KHAC else {}),
+        **({"ap_rule_cheo": ap_rule_cheo(result)} if case.get("loai_hop_dong") == KHAC
+           and "tang_luat" in result else {}),
         **({"pham_vi_khac": pham_vi_khac(result, case)} if case.get("loai_hop_dong") == KHAC
            and isinstance(result.get("loai_hop_dong"), dict) else {}),
         "matches": matches + dm_rows,
@@ -533,6 +542,8 @@ def aggregate(rows: list[dict]) -> dict:
         "phan_loai": {"dung_rate": _ratio(sum(pl), len(pl)), "sai": sum(1 for x in pl if not x)},
         **({"ten_loai_khop_rate": _ratio(sum(1 for x in tl if x), len(tl))} if (tl := [r["ten_loai_khop"] for r in goc
                                                                                     if r.get("ten_loai_khop") is not None]) else {}),
+        **({"loai_khac": {"ap_rule_cheo": sum(r["ap_rule_cheo"] for r in goc if "ap_rule_cheo" in r)}}
+           if any("ap_rule_cheo" in r for r in goc) else {}),
         **({"pham_vi_khac_rate": _ratio(sum(1 for x in pv if x), len(pv))} if (pv := [r["pham_vi_khac"] for r in goc
                                                                                   if "pham_vi_khac" in r]) else {}),
         "sai_tang_rate": _ratio(sai_tang, matched_lb),

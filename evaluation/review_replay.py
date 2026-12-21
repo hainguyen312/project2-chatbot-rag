@@ -181,6 +181,64 @@ class Replayer(_Base):
         self.case_id = self.rep = None
 
 
+class Overlay(Recorder):
+    """
+    --record NEW --replay-base OLD: lời gọi có trong bản ghi OLD thì phát lại, lời gọi mới (vd. bước thêm vào luồng)
+    thì gọi thật; ghi toàn bộ vào NEW (NEW tự phát lại được). Dùng để đo một thay đổi chỉ THÊM lời gọi: phần LLM cũ
+    giữ nguyên câu trả lời, chênh lệch trước/sau chỉ do phần mới.
+    """
+
+    def __init__(self, root: str, client: Any, base: str):
+        super().__init__(root, client)
+        if not os.path.isdir(base):
+            raise SystemExit(f"Không có thư mục bản ghi: {base}")
+        self.base = base
+        self._q: dict[str, deque] = {}
+        self.replayed = 0
+        self.live = 0
+
+    def begin(self, case_id: str, rep: int) -> None:
+        super().begin(case_id, rep)
+        self._q = defaultdict(deque)
+        path = run_path(self.base, case_id, rep)
+        if os.path.exists(path):
+            with open(path, "rb") as fh:
+                data = json.loads(gzip.decompress(fh.read()).decode("utf-8"))
+            for c in data["calls"]:
+                self._q[f'{c["kind"]}:{c["key"]}'].append(c["out"])
+
+    def _old(self, kind: str, key: str) -> Optional[dict]:
+        with self._lock:
+            q = self._q.get(f"{kind}:{key}")
+            if q:
+                self.replayed += 1
+                return q.popleft()
+            self.live += 1
+            return None
+
+    def _llm(self, **kw):
+        key = llm_key(kw)
+        out = self._old("llm", key)
+        if out is None:
+            return super()._llm(**kw)
+        self._add("llm", key, out)
+        return _raise(out) if "error" in out else _llm_resp(out)
+
+    def tool(self, channel: str, fn: Optional[Callable] = None) -> Optional[Callable]:
+        live = super().tool(channel, fn)
+        if live is None:
+            return None
+
+        def wrapped(q):
+            key = tool_key(channel, q)
+            out = self._old(channel, key)
+            if out is None:
+                return live(q)
+            self._add(channel, key, out)
+            return _raise(out) if "error" in out else _jsonable(out["hits"])
+        return wrapped
+
+
 def clean_run(root: str, case_id: str, rep: int, bad_markers: tuple[str, ...]) -> bool:
     """Lượt đã ghi và không có lỗi kiểu bad_markers (vd. hết credit) → --resume phát lại thay vì gọi lại."""
     path = run_path(root, case_id, rep)

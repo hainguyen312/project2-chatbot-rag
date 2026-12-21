@@ -142,6 +142,9 @@ cong:
     nguong: 0
     ap_dung_tu_buoc: 4
     chua_do: true
+    ghi_chu: >
+      Mốc v1 không có số này (chưa có tầng luật). Từ bước 5 kết quả eval có summary.loai_khac.ap_rule_cheo khi bật
+      DOC_REVIEW_RULES; PR so trực tiếp với ngưỡng 0.
 
   # Hỏi về hợp đồng trong chat (03-thiet-ke.md mục 13; bộ câu hỏi ở bước 1b, đo từ bước 4c).
   - id: chat_trich_co_that_toi_thieu
