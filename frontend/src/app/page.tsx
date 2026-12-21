@@ -7,11 +7,11 @@ import { chatActions, Chat, Message, useChatStore, Passage, MemoryUsed, provisio
 import {
   Search, MoreHorizontal, Pin, Trash2, Pencil,
   BookOpen, Menu, X, PanelLeftClose, PanelLeftOpen, SquarePen,
-  ArrowUp, Building2, FileSearch, Mic, Moon, Square, Sun,
+  ArrowUp, Building2, FileSearch, Mic, Moon, Paperclip, Square, Sun,
 } from "lucide-react";
 import { useTTS } from "@/hooks/useTTS";
 import { useSTT } from "@/hooks/useSTT";
-import { MessageRow, BotBubble } from "@/components/chat/MessageRow";
+import { MessageRow, BotBubble, citationOf } from "@/components/chat/MessageRow";
 import { PassagePanel, PassageFullModal } from "@/components/chat/PassagePanel";
 import { LiveWaveform } from "@/components/chat/LiveWaveform";
 import { VoiceMessage } from "@/components/chat/VoiceMessage";
@@ -19,6 +19,12 @@ import { MemoryPanelButton } from "@/components/chat/MemoryPanel";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
+import { AttachmentChip, ReviewProgressCard } from "@/components/chat/ReviewCard";
+import {
+  REVIEW_IN_CHAT, REVIEW_ACCEPT, REVIEW_MAX_BYTES, PASTE_MIN_CHARS,
+  detectContract, wantsReview, singleUrl, readSSE, summarizeResult, summaryText,
+  type Detection, type ReviewSource,
+} from "@/lib/review-in-chat";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
 const SUGGESTIONS = [
@@ -180,6 +186,13 @@ export default function Home() {
   const [passageFocus, setPassageFocus]         = useState<{ index: number; nonce: number } | null>(null);
   const [fullViewPassage, setFullViewPassage]   = useState<Passage | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // ── Rà soát trong chat (bước 2c, cờ NEXT_PUBLIC_REVIEW_IN_CHAT) ──
+  const [attached, setAttached] = useState<File | null>(null);
+  /** Đề nghị "Rà soát?" chờ người dùng bấm; chưa bấm thì không gửi gì đi. */
+  const [offer, setOffer] = useState<{ source: ReviewSource; question: string; raw: string; det: Detection | null } | null>(null);
+  const [reviewing, setReviewing] = useState<{ chatId: string; stage: string | null } | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   // ref for the portal menu div — used to detect outside clicks
   const menuRef   = useRef<HTMLDivElement | null>(null);
   // tracks whether the current open-gesture already "consumed" a pointerdown
@@ -289,16 +302,17 @@ export default function Home() {
     setRenameValue("");
   };
 
-  async function onSend(e?: FormEvent, override?: string) {
+  async function onSend(e?: FormEvent, override?: string, plain = false) {
     e?.preventDefault();
     // Chặn re-entrant: nếu đang xử lý 1 request trước đó, bỏ qua submit này.
     if (sendingRef.current) return;
     const promptSent = (override ?? input).trim();
-    if (!promptSent) return;
+    if (!promptSent && !(REVIEW_IN_CHAT && attached && !plain)) return;
     if (needLogin) {
       chatActions.setError("Vui lòng đăng nhập để đặt câu hỏi.");
       return;
     }
+    if (REVIEW_IN_CHAT && !plain && override === undefined && (await routeToReview(promptSent))) return;
 
     sendingRef.current = true;
     setSending(true);
@@ -465,6 +479,126 @@ export default function Home() {
       setAgentStep(null); setStreamingChatId(null);
       setRevealedStreamText("");
       setPostStreamReveal(false);
+      sendingRef.current = false;
+    }
+  }
+
+  // ── Rà soát trong chat ──────────────────────────────────────────────────────
+  function pickAttachment(f: File | undefined | null) {
+    if (!f) return;
+    if (!/\.(pdf|docx|txt|md)$/i.test(f.name)) { chatActions.setError("Chỉ nhận tệp .pdf, .docx, .txt, .md"); return; }
+    if (f.size > REVIEW_MAX_BYTES) { chatActions.setError("Tệp lớn hơn 15MB"); return; }
+    chatActions.setError(null);
+    setOffer(null);
+    setAttached(f);
+    inputRef.current?.focus();
+  }
+
+  /**
+   * Tin nhắn có tài liệu (tệp đính kèm, chữ dán dài là hợp đồng, hoặc một link) → đề nghị rà soát
+   * thay vì gửi như câu hỏi. Trả true nếu đã xử lý. Nhận diện chạy trong trình duyệt, không gửi gì đi.
+   */
+  async function routeToReview(message: string): Promise<boolean> {
+    if (attached) {
+      const f = attached;
+      const det = /\.(txt|md)$/i.test(f.name) ? detectContract(await f.text()) : null;
+      setAttached(null);
+      if (wantsReview(message)) { void startReview({ type: "file", file: f }, message); return true; }
+      setOffer({ source: { type: "file", file: f }, question: message, raw: message, det });
+      setInput("");
+      return true;
+    }
+    if (message.length >= PASTE_MIN_CHARS) {
+      const det = detectContract(message);
+      if (!det.hopDong) return false;                       // văn bản dài nhưng không phải hợp đồng → chat thường
+      setOffer({ source: { type: "text", text: message }, question: "", raw: message, det });
+      setInput("");
+      return true;
+    }
+    const u = singleUrl(message);
+    if (u) {
+      if (wantsReview(u.rest)) { void startReview({ type: "url", url: u.url }, u.rest); return true; }
+      setOffer({ source: { type: "url", url: u.url }, question: u.rest, raw: message, det: null });
+      setInput("");
+      return true;
+    }
+    return false;
+  }
+
+  /** Gọi /review/analyze (v1) có sẵn; tiến trình và kết quả hiện thành tin nhắn trong chat. */
+  async function startReview(source: ReviewSource, question: string) {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    setOffer(null);
+    let chat = activeChat;
+    try {
+      if (!chat) chat = await chatActions.createChat();
+    } catch (err) {
+      chatActions.setError(`Không tạo được cuộc trò chuyện: ${String(err)}`);
+      setSending(false); sendingRef.current = false;
+      return;
+    }
+    const chatId = chat._id;
+    const attachment: Message["attachment"] =
+      source.type === "file" ? { type: "file", name: source.file.name, size: source.file.size }
+      : source.type === "url" ? { type: "url", url: source.url }
+      : { type: "text", chars: source.text.length };
+    // Không lưu toàn văn hợp đồng vào lịch sử chat: chỉ mô tả tài liệu + câu người dùng gõ
+    const nextMessages: Message[] = [...chat.messages, { role: "user", content: question || "Rà soát hợp đồng này giúp tôi.", attachment }];
+    try {
+      await patchChat(chatId, { messages: nextMessages });
+    } catch (err) {
+      chatActions.setError(`Không lưu được tin nhắn: ${String(err)}`);
+      setSending(false); sendingRef.current = false;
+      return;
+    }
+    setReviewing({ chatId, stage: source.type === "text" ? "analyze" : "extract" });
+    let result: Record<string, unknown> | null = null;
+    let errMsg: string | null = null;
+    try {
+      const fd = new FormData();
+      if (source.type === "file") fd.append("file", source.file);
+      if (source.type === "url") fd.append("url", source.url);
+      if (source.type === "text") fd.append("text", source.text);
+      fd.append("save", "true");                       // lưu lịch sử rà soát để mở "Xem đầy đủ"
+      if (userId) fd.append("user_id", userId);
+      const token = await getIdToken();
+      const res = await fetch("/api/review", { method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      await readSSE(res, (ev) => {
+        if (ev.type === "status") setReviewing({ chatId, stage: String(ev.stage) });
+        else if (ev.type === "result") result = ev;
+        else if (ev.type === "error") errMsg = String(ev.message);
+      });
+    } catch {
+      errMsg = "Mất kết nối khi rà soát, vui lòng thử lại.";
+    }
+    const got = result as Record<string, unknown> | null;
+    const firstTurn = nextMessages.filter((m) => m.role === "user").length === 1;
+    try {
+      if (got) {
+        const review = summarizeResult(got, (p) => {
+          if (p.source === "web" || p.source === "web_realtime") {   // bài viết web không phải văn bản luật
+            let host = "";
+            try { host = p.url ? new URL(p.url).hostname.replace(/^www\./, "") : ""; } catch { /* url hỏng */ }
+            return `bài viết web${host ? ` (${host})` : ""}`;
+          }
+          return citationOf({ mapc: p.mapc ?? "", ten: p.ten ?? "", noidung: "", vbqppl: p.vbqppl, source: p.source }).label;
+        });
+        const name = review.tieu_de || review.loai_van_ban;
+        await patchChat(chatId, {
+          messages: [...nextMessages, { role: "assistant", kind: "review_result", review, content: summaryText(review) }],
+          ...(firstTurn && name && (!chat.title_source || chat.title_source === "auto")
+            ? { title: `Rà soát: ${name.length > 40 ? `${name.slice(0, 40)}…` : name}`, title_source: "auto" as const } : {}),
+        });
+      } else {
+        await patchChat(chatId, {
+          messages: [...nextMessages, { role: "assistant", content: `⚠️ ${errMsg ?? "Không nhận được kết quả rà soát, vui lòng thử lại."}` }],
+        });
+      }
+    } finally {
+      setReviewing(null);
+      setSending(false);
       sendingRef.current = false;
     }
   }
@@ -871,6 +1005,7 @@ export default function Home() {
                     {streamingChatId === activeChat._id && (postStreamReveal || revealedStreamText.length > 0) && (
                       <BotBubble content={revealedStreamText || " "} />
                     )}
+                    {reviewing?.chatId === activeChat._id && <ReviewProgressCard stage={reviewing.stage} />}
                     {pendingChatId === activeChat._id && pendingStatus && (
                       <div className="flex items-center gap-2.5 text-sm" role="status" aria-live="polite"
                         style={{ color: "var(--text-secondary)" }}>
@@ -939,8 +1074,62 @@ export default function Home() {
                   )}
                 </div>
 
+                {REVIEW_IN_CHAT && offer && (
+                  <div className="mb-2 rounded-xl px-3.5 py-3" role="group" aria-label="Đề nghị rà soát"
+                    style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+                    <p className="text-[14px]" style={{ color: "var(--text-primary)" }}>
+                      {offer.det?.hopDong
+                        ? <>Đây có vẻ là <b>{offer.det.loai ?? "hợp đồng"}</b>. Rà soát hợp đồng này?</>
+                        : offer.det && !offer.det.hopDong
+                          ? <>Văn bản này có vẻ không phải hợp đồng. Vẫn rà soát?</>
+                          : offer.source.type === "file"
+                            ? <>Rà soát văn bản <b>{offer.source.file.name}</b>?</>
+                            : <>Rà soát văn bản ở link này?</>}
+                    </p>
+                    <p className="mt-1 text-[12px]" style={{ color: "var(--text-muted)" }}>
+                      Mất khoảng 20–40 giây; văn bản được lưu vào lịch sử rà soát của bạn (xoá được).
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      <button type="button" disabled={sending}
+                        onClick={() => void startReview(offer.source, offer.question)}
+                        className="rounded-lg px-3 py-1.5 text-[13px] font-medium disabled:opacity-60"
+                        style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}>
+                        Rà soát
+                      </button>
+                      {offer.source.type !== "file" ? (
+                        <button type="button" disabled={sending}
+                          onClick={() => { const raw = offer.raw; setOffer(null); void onSend(undefined, raw, true); }}
+                          className="rounded-lg px-3 py-1.5 text-[13px] disabled:opacity-60"
+                          style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>
+                          Chỉ hỏi đáp
+                        </button>
+                      ) : (
+                        <button type="button" onClick={() => { setOffer(null); setInput(offer.question); }}
+                          className="rounded-lg px-3 py-1.5 text-[13px]"
+                          style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>
+                          Bỏ tệp
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {REVIEW_IN_CHAT && attached && (
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <AttachmentChip a={{ type: "file", name: attached.name, size: attached.size }} />
+                    <button type="button" onClick={() => setAttached(null)} title="Bỏ tệp" aria-label="Bỏ tệp đính kèm"
+                      className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
+                      style={{ color: "var(--text-muted)" }}>
+                      <X size={15} />
+                    </button>
+                  </div>
+                )}
+
                 <div className="flex items-end gap-2 rounded-2xl p-2 transition-shadow focus-within:shadow-[var(--focus-ring)]"
-                  style={{ background: "var(--bg-input)", border: "1px solid var(--border-strong)", boxShadow: "var(--shadow-input)" }}>
+                  onDragOver={REVIEW_IN_CHAT && !needLogin ? (e) => { e.preventDefault(); setDragOver(true); } : undefined}
+                  onDragLeave={REVIEW_IN_CHAT ? () => setDragOver(false) : undefined}
+                  onDrop={REVIEW_IN_CHAT && !needLogin ? (e) => { e.preventDefault(); setDragOver(false); pickAttachment(e.dataTransfer.files?.[0]); } : undefined}
+                  style={{ background: "var(--bg-input)", border: `1px ${dragOver ? "dashed var(--accent)" : "solid var(--border-strong)"}`, boxShadow: "var(--shadow-input)" }}>
                   {!recording && !audioBlob && (
                     <textarea
                       ref={inputRef}
@@ -962,6 +1151,7 @@ export default function Home() {
                       disabled={sending || needLogin}
                       aria-label="Câu hỏi của bạn"
                       placeholder={needLogin ? "Đăng nhập (nút ở góc trên) để bắt đầu hỏi đáp"
+                        : REVIEW_IN_CHAT && attached ? "Thêm câu hỏi về văn bản (không bắt buộc)…"
                         : queryMode === "situation" ? "Mô tả tình huống của bạn…" : "Nhập câu hỏi pháp luật…"}
                       className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] leading-relaxed outline-none placeholder:text-[var(--text-muted)] disabled:opacity-70"
                       style={{ color: "var(--text-primary)", minWidth: 0, boxShadow: "none" }}
@@ -991,6 +1181,18 @@ export default function Home() {
                       <VoiceMessage audioBlob={audioBlob} onCancel={cancelRecording} />
                     </div>
                   )}
+                  {REVIEW_IN_CHAT && !needLogin && !recording && !audioBlob && (
+                    <>
+                      <input ref={fileRef} type="file" accept={REVIEW_ACCEPT} hidden
+                        onChange={(e) => { pickAttachment(e.target.files?.[0]); e.target.value = ""; }} />
+                      <button type="button" onClick={() => fileRef.current?.click()} disabled={sending}
+                        title="Gửi hợp đồng để rà soát (.pdf, .docx, .txt, .md)" aria-label="Đính kèm hợp đồng"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60"
+                        style={{ color: "var(--text-secondary)" }}>
+                        <Paperclip size={18} />
+                      </button>
+                    </>
+                  )}
                   {sttSupported && !needLogin && !recording && !audioBlob && (
                     <button type="button" onClick={startRecording} title="Hỏi bằng giọng nói" aria-label="Hỏi bằng giọng nói"
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)]"
@@ -1001,10 +1203,10 @@ export default function Home() {
                   <button
                     type={audioBlob ? "button" : "submit"}
                     onClick={audioBlob ? sendVoice : undefined}
-                    disabled={loading || sending || needLogin || (!audioBlob && !input.trim())}
+                    disabled={loading || sending || needLogin || (!audioBlob && !input.trim() && !(REVIEW_IN_CHAT && attached))}
                     title="Gửi câu hỏi" aria-label="Gửi câu hỏi"
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors enabled:hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed"
-                    style={(loading || sending || needLogin || (!audioBlob && !input.trim()))
+                    style={(loading || sending || needLogin || (!audioBlob && !input.trim() && !(REVIEW_IN_CHAT && attached)))
                       ? { background: "var(--bg-hover)", color: "var(--text-muted)" }
                       : { background: "var(--accent)", color: "var(--text-on-accent)" }}
                   >

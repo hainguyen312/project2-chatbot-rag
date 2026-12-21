@@ -1,6 +1,7 @@
 "use client";
 import { Message, Passage } from "@/store/chat-store";
 import { AlertTriangle, BookOpen, Brain, Globe, ThumbsDown, ThumbsUp, Volume2, Zap } from "lucide-react";
+import { AttachmentChip, ReviewResultCard } from "@/components/chat/ReviewCard";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -97,16 +98,21 @@ export function MessageRow({
 }) {
   if (m.role === "user") {
     return (
-      <div className="flex justify-end">
-        <div
-          className="w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md px-4 py-2.5 text-[15px] leading-relaxed md:max-w-[75%]"
-          style={{ background: "var(--bg-msg-user)", color: "var(--text-primary)" }}
-        >
-          {m.content}
-        </div>
+      <div className="flex flex-col items-end gap-1.5">
+        {m.attachment && <AttachmentChip a={m.attachment} />}
+        {m.content && (
+          <div
+            className="w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md px-4 py-2.5 text-[15px] leading-relaxed md:max-w-[75%]"
+            style={{ background: "var(--bg-msg-user)", color: "var(--text-primary)" }}
+          >
+            {m.content}
+          </div>
+        )}
       </div>
     );
   }
+
+  if (m.kind === "review_result" && m.review) return <ReviewResultCard review={m.review} />;
 
   const passages = m.passages ?? [];
   const cited = citedPassages(m.content, passages);
