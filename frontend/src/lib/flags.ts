@@ -5,3 +5,10 @@
 
 /** Văn phòng luật 3D (/office). Mặc định bật như trước khi có cờ; đặt "0" để tắt (ẩn nút, /office trả 404). */
 export const OFFICE_3D = process.env.NEXT_PUBLIC_OFFICE_3D !== "0";
+
+/**
+ * Rà soát hợp đồng v2 (bước 4): /review gọi /review/prepare trước, người dùng xác nhận loại hợp đồng, chọn bên của
+ * mình và ngày ký rồi mới phân tích; kết quả trả về đã che dữ liệu cá nhân, trình duyệt thay lại. Mặc định tắt; cần
+ * DOC_REVIEW_V2=1 ở backend.
+ */
+export const REVIEW_V2 = process.env.NEXT_PUBLIC_REVIEW_V2 === "1";

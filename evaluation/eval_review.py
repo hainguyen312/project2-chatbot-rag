@@ -117,8 +117,12 @@ def run_review(case: dict, *, doc_review, client, search, web_search) -> dict:
         from services.contract_review import v1_pii
         events = partial(v1_pii.review_events, doc_review.review_events)
     with contextlib.redirect_stdout(log):
-        for ev in events(uc, s, case["text"], source={"kind": "eval", "name": case["id"]},
-                         on_result=None, web_search=w):
+        if flags.on(flags.V2):                   # bước 4: prepare → người dùng chọn bên của nhãn → analyze
+            evs = _v2_events(case, doc_review, uc, s, w)
+        else:
+            evs = events(uc, s, case["text"], source={"kind": "eval", "name": case["id"]},
+                         on_result=None, web_search=w)
+        for ev in evs:
             if ev.get("type") == "result":
                 result = ev
             elif ev.get("type") == "error":
@@ -127,6 +131,28 @@ def run_review(case: dict, *, doc_review, client, search, web_search) -> dict:
     return {"result": result, "error": error if result is None else None,
             "usage": {m: dict(v) for m, v in uc.usage.items()}, "calls": calls,
             "pii": spy.summary(), "latency_s": round(time.time() - t0, 2), "quota": uc.quota}
+
+
+def _v2_events(case: dict, doc_review, client, search, web_search):
+    """Luồng v2 như trình duyệt: prepare, chọn bên `ben_nguoi_dung` của nhãn, analyze, rồi thay nhãn bằng anh_xa."""
+    from services.contract_review import drafts, pii, v2
+    store = drafts.MemoryDrafts()
+    try:
+        p = v2.prepare(client, case["text"], store=store, owner="eval", source={"kind": "eval", "name": case["id"]})
+    except Exception as e:                       # ReviewError / V2Error / lỗi LLM → một lượt lỗi
+        yield {"type": "error", "message": str(e) or type(e).__name__}
+        return
+    want = case.get("ben_nguoi_dung")
+    party = next((b["nhan"] for b in p["cac_ben"] if b["ma"] == want), None)
+    if party is None:                            # hệ thống không nhận ra bên này: như người dùng chọn "trung lập"
+        party = "trung_lap"
+    for ev in v2.analyze_events(doc_review.review_events, client, search, store=store, owner="eval",
+                                draft_id=p["draft_id"], party=party, web_search=web_search):
+        if ev.get("type") == "result":
+            ev = pii.unmask_obj(ev, p["anh_xa"])
+            ev["prepare"] = {"loai": p["loai_hop_dong"]["ma"], "ben_khop": party != "trung_lap",
+                             "ngay_ky": (p.get("ngay_ky") or {}).get("gia_tri")}
+        yield ev
 
 
 def score_run(case: dict, run: dict, rep: int) -> dict:

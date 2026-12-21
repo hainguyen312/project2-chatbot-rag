@@ -1,0 +1,9 @@
+# Xem thue_nha.yaml.
+loai: dich_vu
+ten: Hợp đồng dịch vụ
+uu_tien: 50
+tu_khoa: ["dịch vụ"]
+vai_tro:
+  - {ma: ben_cung_ung_dich_vu, ten: Bên cung ứng dịch vụ, tu_khoa: ["bên cung ứng dịch vụ", "bên cung cấp dịch vụ"]}
+  - {ma: ben_su_dung_dich_vu, ten: Bên sử dụng dịch vụ, tu_khoa: ["bên sử dụng dịch vụ", "bên thuê dịch vụ"]}
+ben_goi_y: ben_su_dung_dich_vu

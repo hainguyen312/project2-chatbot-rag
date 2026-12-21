@@ -1,0 +1,183 @@
+"""
+Luồng v2 bước 4 (03-thiet-ke.md mục 1, 3, 11, 12), sau cờ DOC_REVIEW_V2:
+
+- `prepare`: chuẩn hoá → che dữ liệu cá nhân → bóc loại HĐ, các bên, ngày ký (fields.py) → lưu draft (chỉ bản đã
+  che) → trả cho trình duyệt: draft_id, gợi ý, bảng ánh xạ nhãn (trình duyệt giữ, backend không lưu).
+- `analyze_events`: nhận draft_id + bên người dùng chọn + loại/ngày ký (sửa được) → chạy phân tích v1 trên bản đã
+  che (loại chủ thể các bên lấy từ prepare) → result v2 tối thiểu. Kết quả trả về vẫn ĐÃ CHE; trình duyệt thay nhãn
+  bằng bảng ánh xạ của nó. Lịch sử lưu bản đã che.
+
+Bước 4 chưa đổi cách phân tích: bên và loại người dùng chọn được ghi vào kết quả cho các bước sau (rule bước 5, tầng
+bất lợi theo bên bước 7).
+"""
+from __future__ import annotations
+
+import unicodedata
+from datetime import date
+from typing import Any, Callable, Iterator, Optional
+
+from services.contract_review import contract_types as T
+from services.contract_review import fields as F
+from services.contract_review import party as P
+from services.contract_review import pii
+
+DRAFT_EXPIRED = "Bản nháp rà soát đã hết hạn hoặc không tồn tại. Vui lòng gửi lại văn bản."
+GENERIC_ERROR = "Có lỗi khi phân tích văn bản, vui lòng thử lại sau."
+
+
+class V2Error(Exception):
+    pass
+
+
+def _nfc(text: str) -> str:
+    return unicodedata.normalize("NFC", text or "").replace("\xa0", " ").replace("\r\n", "\n")
+
+
+def prepare(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[str, Any],
+            warnings: Optional[list[str]] = None) -> dict[str, Any]:
+    from services import doc_review as dr
+
+    text, truncated = dr.prepare_text(_nfc(raw_text))
+    try:
+        masked = pii.mask(text)
+    except Exception as e:                  # không để lỗi che làm lộ bản gốc
+        print(f"[ReviewV2] che dữ liệu cá nhân lỗi: {type(e).__name__}")
+        raise V2Error(GENERIC_ERROR)
+    so_nhan = masked.summary()
+    print(f"[ReviewV2] prepare: che {so_nhan}")                      # chỉ số đếm
+    f = F.extract(client, masked.text)
+    warnings = list(warnings or [])
+    if truncated:
+        warnings.append(f"Văn bản dài, chỉ phân tích {dr.MAX_DOC_CHARS:,} ký tự đầu".replace(",", ".")
+                        + " — các điều khoản phía sau có thể chưa được rà soát.")
+    did = store.put(owner, {"masked_text": masked.text, "fields": f, "source": source, "warnings": warnings,
+                            "so_nhan": so_nhan, "truncated": truncated})
+    vai_tro_chuan = [{"ma": r.ma, "ten": r.ten} for r in (T.get(f["loai_hop_dong"]["ma"]).vai_tro
+                                                          if T.get(f["loai_hop_dong"]["ma"]) else ())]
+    return {
+        "draft_id": did,
+        "het_han_sau_giay": getattr(store, "ttl_s", 1800),
+        "loai_hop_dong": f["loai_hop_dong"],
+        "cac_loai": [{"ma": t.loai, "ten": t.ten} for t in T.all_types()] + [{"ma": T.KHAC, "ten": "Loại khác"}],
+        "cac_ben": [{k: b.get(k) for k in ("ma", "ten", "vai_tro_text", "bi_danh", "nhan", "loai_chu_the",
+                                            "trich_dan")} for b in f["cac_ben"]],
+        "vai_tro_chuan": vai_tro_chuan,
+        "ben_goi_y": f["ben_goi_y"],
+        "ngay_ky": f["ngay_ky"],
+        "anh_xa": masked.mapping,          # chỉ cho trình duyệt: không lưu, không log
+        "so_nhan": so_nhan,
+        "warnings": warnings,
+        "document": {**source, "chars": len(text), "truncated": truncated},
+    }
+
+
+def _parse_iso(s: str | None) -> date | None:
+    try:
+        return date.fromisoformat((s or "").strip()) if s else None
+    except ValueError:
+        return None
+
+
+def build_meta(draft: dict[str, Any], *, party: str, contract_type: str | None, ten_loai: str | None,
+               signed_on: str | None, today: date | None = None) -> dict[str, Any]:
+    """Khuôn v2 tối thiểu: lựa chọn của người dùng thắng gợi ý của hệ thống."""
+    f = draft["fields"]
+    goi_y = f["loai_hop_dong"]
+    if contract_type and contract_type not in T.codes() + [T.KHAC]:
+        raise V2Error("Loại hợp đồng không hợp lệ")
+    if contract_type and contract_type != goi_y["ma"]:
+        ma, nguon = contract_type, "nguoi_dung"
+        ten_g = (ten_loai or "").strip()[:80] or None
+    else:
+        ma, nguon = goi_y["ma"], goi_y["nguon"]
+        ten_g = goi_y.get("ten_goi_y")
+        if ma == T.KHAC and (ten_loai or "").strip():
+            ten_g, nguon = ten_loai.strip()[:80], "nguoi_dung"
+    cac_ben = P.gan_vai_tro([{k: v for k, v in b.items() if k not in ("ma", "ten")} for b in f["cac_ben"]], ma)
+    lhd = T.get(ma)
+    if party.startswith("["):              # trình duyệt gửi nhãn che của bên: ổn định khi người dùng đổi loại HĐ
+        party = next((b["ma"] for b in cac_ben if b["nhan"] == party), party)
+    hop_le ={b["ma"] for b in cac_ben} | {r.ma for r in (lhd.vai_tro if lhd else ())} | {"trung_lap"}
+    if party not in hop_le:
+        raise V2Error("Bên đã chọn không có trong hợp đồng")
+    ngay = _parse_iso(signed_on)
+    if ngay:
+        ngay_ky, ngay_nguon = ngay.isoformat(), ("hop_dong" if f.get("ngay_ky") and
+                                                 f["ngay_ky"]["gia_tri"] == ngay.isoformat() else "nguoi_dung")
+    elif f.get("ngay_ky"):
+        ngay_ky, ngay_nguon = f["ngay_ky"]["gia_tri"], "hop_dong"
+    else:
+        ngay_ky, ngay_nguon = (today or date.today()).isoformat(), "mac_dinh_hom_nay"
+    ten_ben = next((b["ten"] for b in cac_ben if b["ma"] == party),
+                   next((r.ten for r in (lhd.vai_tro if lhd else ()) if r.ma == party), "Trung lập"))
+    pham_vi = [] if lhd else [T.CHUA_CO_BO_RIENG]
+    return {
+        "version": 2,
+        "ben_nguoi_dung": party,
+        "ben_nguoi_dung_ten": ten_ben,
+        "loai_hop_dong": {"ma": ma, "ten": T.ten(ma, ten_g), "phu": goi_y.get("phu") if ma == goi_y["ma"] else [],
+                          "muc_ho_tro": T.muc_ho_tro(ma), "nguon": nguon},
+        "ngay_ky": ngay_ky,
+        "ngay_ky_nguon": ngay_nguon,
+        "cac_ben_v2": [{k: b.get(k) for k in ("ma", "ten", "nhan", "loai_chu_the")} for b in cac_ben],
+        "pham_vi": pham_vi,
+        "chu_the": P.chu_the(cac_ben),
+    }
+
+
+def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, search: Any, *, store: Any,
+                   owner: str, draft_id: str, party: str, contract_type: str | None = None,
+                   ten_loai: str | None = None, signed_on: str | None = None,
+                   on_result: Any = None, web_search: Any = None) -> Iterator[dict[str, Any]]:
+    """`inner` là `doc_review.review_events`. Lỗi đầu vào → một sự kiện error, không gọi LLM."""
+    draft = store.get(owner, draft_id) if draft_id else None
+    if not draft:
+        yield {"type": "error", "message": DRAFT_EXPIRED}
+        return
+    try:
+        meta = build_meta(draft, party=party, contract_type=contract_type, ten_loai=ten_loai, signed_on=signed_on)
+    except V2Error as e:
+        yield {"type": "error", "message": str(e)}
+        return
+    chu_the = meta.pop("chu_the")
+
+    def hook(result: dict[str, Any], doc_text: str) -> dict[str, Any]:
+        merged = _merge(result, meta, draft)
+        return on_result(merged, doc_text) if on_result else {}
+
+    for ev in inner(client, search, draft["masked_text"], source=dict(draft.get("source") or {}),
+                    warnings=list(draft.get("warnings") or []), on_result=hook if on_result else None,
+                    web_search=web_search, chu_the=chu_the):
+        if ev.get("type") == "result":
+            ev = _merge(ev, meta, draft)
+        yield ev
+
+
+def _merge(result: dict[str, Any], meta: dict[str, Any], draft: dict[str, Any]) -> dict[str, Any]:
+    out = {**result, **meta}
+    out["warnings"] = list(result.get("warnings") or []) + [w for w in meta["pham_vi"]
+                                                           if w not in (result.get("warnings") or [])]
+    out["che_du_lieu"] = {"so_nhan": draft.get("so_nhan") or {}, "vi_tri_tren": "ban_da_che",
+                          "thay_nhan": "trinh_duyet"}
+    return out
+
+
+def extract_input(data: bytes | None, filename: str, content_type: str, url: str,
+                  text: str) -> tuple[str, list[str], dict[str, Any]]:
+    """Lấy chữ từ file / link / chữ dán như `/review/analyze` v1 → (chữ, cảnh báo, nguồn). Lỗi → ReviewError."""
+    from urllib.parse import urlparse
+
+    from services import doc_review as dr
+
+    if data is not None:
+        if len(data) > dr.MAX_UPLOAD_BYTES:
+            raise dr.ReviewError("File lớn hơn 15MB")
+        raw, warnings = dr.text_from_bytes(data, filename, content_type)
+        return raw, warnings, {"type": "file", "name": filename}
+    if url:
+        body, ct, final_url = dr.fetch_link(url)
+        raw, warnings = dr.text_from_bytes(body, urlparse(final_url).path, ct)
+        return raw, warnings, {"type": "url", "url": url}
+    if text:
+        return text, [], {"type": "text"}
+    raise dr.ReviewError("Hãy chọn file, dán link hoặc dán nội dung văn bản")

@@ -1010,6 +1010,7 @@ def chat_title(req: ChatTitleRequest, uid: str = Depends(title_access)) -> Dict[
 from services import doc_review  # noqa: E402
 from functools import partial  # noqa: E402
 from services.contract_review import flags as review_flags, v1_pii  # noqa: E402
+from services.contract_review import v2 as review_v2  # noqa: E402
 from services.review_history import ReviewHistory  # noqa: E402
 from fastapi import Form  # noqa: E402
 from urllib.parse import urlparse as _urlparse  # noqa: E402
@@ -1062,6 +1063,51 @@ def _review_web_search(query: str) -> List[Dict[str, Any]]:
     return hits
 
 
+_review_drafts_store = None
+
+
+def _review_drafts():
+    """Bản nháp v2 (services/contract_review/drafts.py): Mongo khi có MONGODB_URI, không thì bộ nhớ tiến trình."""
+    global _review_drafts_store
+    if _review_drafts_store is None:
+        from services.contract_review import drafts
+        try:
+            _review_drafts_store = drafts.MongoDrafts.from_env() or drafts.MemoryDrafts()
+        except Exception as e:
+            print(f"[ReviewDrafts] Mongo lỗi ({type(e).__name__}) → dùng bộ nhớ tiến trình")
+            _review_drafts_store = drafts.MemoryDrafts()
+    return _review_drafts_store
+
+
+@app.post("/review/prepare")
+async def review_prepare(
+    request: Request,
+    file: Optional[UploadFile] = File(default=None),
+    url: str = Form(default=""),
+    text: str = Form(default=""),
+    uid: str = Depends(require_login),
+) -> Dict[str, Any]:
+    """
+    Cờ DOC_REVIEW_V2 (bước 4): lấy chữ → che dữ liệu cá nhân → gợi ý loại HĐ, các bên, ngày ký; lưu bản nháp đã che
+    30 phút. Trả `anh_xa` (nhãn → giá trị thật) cho trình duyệt giữ; backend không lưu bảng này.
+    """
+    if not review_flags.on(review_flags.V2):
+        raise HTTPException(status_code=404, detail="Not Found")
+    _rate_check("question", uid, request)          # có thể gọi LLM: tính vào rate limit, không trừ trần/ngày
+    data: Optional[bytes] = None
+    filename = content_type = ""
+    if file is not None and file.filename:
+        data = await file.read(doc_review.MAX_UPLOAD_BYTES + 1)
+        filename, content_type = file.filename, file.content_type or ""
+    try:
+        raw, warnings, source = await asyncio.to_thread(
+            review_v2.extract_input, data, filename, content_type, url.strip(), text.strip())
+        return await asyncio.to_thread(review_v2.prepare, oai_client, raw, store=_review_drafts(), owner=uid,
+                                       source=source, warnings=warnings)
+    except (doc_review.ReviewError, review_v2.V2Error) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @app.post("/review/analyze")
 async def review_analyze(
     file: Optional[UploadFile] = File(default=None),
@@ -1070,6 +1116,11 @@ async def review_analyze(
     user_id: str = Form(default=""),
     save: bool = Form(default=True),
     save_original: bool = Form(default=False),
+    draft_id: str = Form(default=""),
+    party: str = Form(default=""),
+    contract_type: str = Form(default=""),
+    ten_loai: str = Form(default=""),
+    signed_on: str = Form(default=""),
     uid: str = Depends(question_quota),
 ):
     """
@@ -1086,6 +1137,8 @@ async def review_analyze(
         filename, content_type = file.filename, file.content_type or ""
     url, text = url.strip(), text.strip()
     owner = uid if save else None  # user_id trong form bị bỏ qua — chỉ tin token
+    if draft_id and review_flags.on(review_flags.V2):
+        return _review_analyze_v2(uid, owner, draft_id, party, contract_type, ten_loai, signed_on)
 
     def event_stream():
         def sse(ev: Dict[str, Any]) -> str:
@@ -1137,6 +1190,27 @@ async def review_analyze(
 
     return StreamingResponse(with_heartbeat(event_stream(), SSE_HEARTBEAT_S),
                              media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def _review_analyze_v2(uid: str, owner: Optional[str], draft_id: str, party: str, contract_type: str,
+                       ten_loai: str, signed_on: str) -> StreamingResponse:
+    """Bước 4: phân tích bản nháp đã che theo bên người dùng chọn; kết quả vẫn đã che (trình duyệt thay nhãn)."""
+    history = _get_review_history() if owner else None
+    on_result = None
+    if history is not None:
+        def on_result(result: Dict[str, Any], doc_text: str) -> Dict[str, Any]:
+            return {"history_id": history.save(owner, result, text=doc_text)}   # không giữ file gốc
+
+    def event_stream():
+        for ev in review_v2.analyze_events(
+                doc_review.review_events, oai_client, _review_search, store=_review_drafts(), owner=uid,
+                draft_id=draft_id.strip(), party=party.strip(), contract_type=contract_type.strip() or None,
+                ten_loai=ten_loai.strip() or None, signed_on=signed_on.strip() or None,
+                on_result=on_result, web_search=_review_web_search):
+            yield f"data: {_json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
+
+    return StreamingResponse(with_heartbeat(event_stream(), SSE_HEARTBEAT_S), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 

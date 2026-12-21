@@ -1,0 +1,9 @@
+# Xem thue_nha.yaml. Đặt cọc đứng trước thuê/mua bán: "HỢP ĐỒNG ĐẶT CỌC THUÊ MẶT BẰNG" là đặt cọc.
+loai: dat_coc
+ten: Hợp đồng đặt cọc
+uu_tien: 10
+tu_khoa: ["đặt cọc"]
+vai_tro:
+  - {ma: ben_nhan_dat_coc, ten: Bên nhận đặt cọc, tu_khoa: ["bên nhận đặt cọc", "bên nhận cọc"]}
+  - {ma: ben_dat_coc, ten: Bên đặt cọc, tu_khoa: ["bên đặt cọc"]}
+ben_goi_y: ben_dat_coc

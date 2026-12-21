@@ -6,6 +6,7 @@ import os
 QUOTE_CHECK = "DOC_REVIEW_QUOTE_CHECK"     # kiểm câu trích của rủi ro theo offset (bước 2)
 RANDOM_TAG = "DOC_REVIEW_RANDOM_TAG"       # thẻ bọc hợp đồng ngẫu nhiên mỗi lượt (bước 2)
 PII_MASK = "DOC_REVIEW_PII_MASK"           # che dữ liệu cá nhân trước LLM/tra cứu/web (bước 3)
+V2 = "DOC_REVIEW_V2"                       # /review/prepare, chọn bên, result v2 (bước 4)
 
 
 def on(name: str) -> bool:

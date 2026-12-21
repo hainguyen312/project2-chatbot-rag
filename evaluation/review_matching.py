@@ -324,6 +324,8 @@ def trich_co_that(trich: str, text: str) -> bool:
 def phan_loai(result: dict) -> str:
     """Mã loại hợp đồng hệ thống đoán. v2 trả mã sẵn (`loai_hop_dong`); v1 trả chữ tự do (`loai_van_ban`)."""
     code = result.get("loai_hop_dong")
+    if isinstance(code, dict):                    # result v2 (bước 4): {"ma": …, "ten": …}
+        return code.get("ma") if code.get("ma") in LOAI_HOP_DONG else KHAC
     if code in LOAI_HOP_DONG:
         return code
     t = norm(result.get("loai_van_ban"))
@@ -342,6 +344,16 @@ def ten_loai_tu_khoa(ten_loai: Any) -> str:
 def _bo_dau(s: str) -> str:
     s = unicodedata.normalize("NFD", s)
     return unicodedata.normalize("NFC", "".join(ch for ch in s if unicodedata.category(ch) != "Mn")).replace("đ", "d")
+
+
+CHUA_CO_BO_RIENG = "chưa có bộ kiểm tra riêng"
+
+
+def pham_vi_khac(result: dict, case: dict) -> bool:
+    """Case loại khác trên result v2 (05-eval.md mục 1b): mức hỗ trợ đúng nhãn và kết quả nói rõ chưa có bộ riêng."""
+    loai = result.get("loai_hop_dong") or {}
+    noi_ro = any(CHUA_CO_BO_RIENG in norm(w) for w in (result.get("warnings") or []))
+    return loai.get("muc_ho_tro") == case.get("muc_ho_tro_mong_doi") and noi_ro
 
 
 def ten_loai_khop(result: dict, ten_loai: Any) -> Optional[bool]:
@@ -439,6 +451,8 @@ def score_case(case: dict, result: dict) -> dict:
         "phan_loai": loai_he_thong,
         "phan_loai_dung": (loai_he_thong == case["loai_hop_dong"]) if case.get("loai_hop_dong") else None,
         **({"ten_loai_khop": ten_loai_khop(result, case.get("ten_loai"))} if case.get("loai_hop_dong") == KHAC else {}),
+        **({"pham_vi_khac": pham_vi_khac(result, case)} if case.get("loai_hop_dong") == KHAC
+           and isinstance(result.get("loai_hop_dong"), dict) else {}),
         "matches": matches + dm_rows,
         "n_he_thong": {"trai_luat": sum(1 for f in main if f["danh_gia"] == "trai_luat"),
                        "bat_loi": sum(1 for f in main if f["danh_gia"] == "bat_loi"),
@@ -519,6 +533,8 @@ def aggregate(rows: list[dict]) -> dict:
         "phan_loai": {"dung_rate": _ratio(sum(pl), len(pl)), "sai": sum(1 for x in pl if not x)},
         **({"ten_loai_khop_rate": _ratio(sum(1 for x in tl if x), len(tl))} if (tl := [r["ten_loai_khop"] for r in goc
                                                                                     if r.get("ten_loai_khop") is not None]) else {}),
+        **({"pham_vi_khac_rate": _ratio(sum(1 for x in pv if x), len(pv))} if (pv := [r["pham_vi_khac"] for r in goc
+                                                                                  if "pham_vi_khac" in r]) else {}),
         "sai_tang_rate": _ratio(sai_tang, matched_lb),
         "bao_nham_trai_luat": {"total": sum(r["bao_nham_trai_luat"] + r["fp_trai_luat"] for r in goc),
                                "per_run": _ratio(sum(r["bao_nham_trai_luat"] + r["fp_trai_luat"] for r in goc), len(goc)),

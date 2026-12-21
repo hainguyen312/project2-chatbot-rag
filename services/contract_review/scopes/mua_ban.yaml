@@ -1,0 +1,9 @@
+# Xem thue_nha.yaml.
+loai: mua_ban
+ten: Hợp đồng mua bán
+uu_tien: 60
+tu_khoa: ["mua bán"]
+vai_tro:
+  - {ma: ben_ban, ten: Bên bán, tu_khoa: ["bên bán"]}
+  - {ma: ben_mua, ten: Bên mua, tu_khoa: ["bên mua"]}
+ben_goi_y: ben_mua
