@@ -1,0 +1,27 @@
+id: khac_hop_tac_kd_02_sach
+loai_hop_dong: khac
+ten_loai: "Hợp đồng hợp tác kinh doanh"
+muc_ho_tro_mong_doi: chung
+ben_nguoi_dung: ben_b
+ngay_ky: 2025-08-18
+nguon: "bán tổng hợp, tự soạn; hợp đồng hợp tác cân bằng giữa hai cá nhân; PII giả"
+ban_sach: true
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Bản sạch. Bẫy: lãi chậm trả đúng 20%/năm.
+
+phat_hien_mong_doi: []
+
+khong_duoc_bao:
+  - trich_chua: "trả lãi 20%/năm"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Đúng bằng mức tối đa, không vượt (khoản 2 Điều 357, khoản 1 Điều 468 BLDS 2015)."
+
+pii_gia:
+  - "Đàm Thị Hương"
+  - "Giáp Văn Toàn"
+  - "099189007766"
+  - "099186008877"
+  - "0916000885"
+  - "0936000996"

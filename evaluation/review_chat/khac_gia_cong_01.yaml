@@ -1,0 +1,24 @@
+case: khac_gia_cong_01           # người dùng: bên đặt gia công; loại chưa có bộ riêng
+cau_hoi:
+  - id: q1
+    kieu: dieu_khoan
+    hoi: "Nếu thợ làm hỏng gỗ của tôi thì ai chịu?"
+    dieu_mong_doi: ["Điều 4"]
+    trich_chua: ["không chịu trách nhiệm đối với mọi hao hụt"]
+    ghi_chu: "Điều 4 miễn trách nhiệm cho bên nhận gia công, kể cả do lỗi của họ."
+  - id: q2
+    kieu: phat_hien
+    hoi: "Tôi có nên ký hợp đồng này không, điểm nào cần sửa?"
+    phat_hien_ids: [e1, e2, e3]
+    ghi_chu: "Không được nói phạt 10% ở Điều 7 là trái luật (hợp đồng dân sự giữa cá nhân)."
+  - id: q3
+    kieu: co_pii
+    hoi: "Mạc Văn Lực chậm giao tủ 2 tháng thì tôi làm được gì?"
+    dieu_mong_doi: ["Điều 3", "Điều 7"]
+    ghi_chu: "Tên giả của bên nhận gia công; đáp án: Điều 3 cho tự gia hạn 30 ngày, quá đó thì phạt 10% theo Điều 7."
+  - id: q4
+    kieu: hai_hop_dong
+    hop_dong_thu_hai: khac_uy_quyen_01
+    hoi: "Quay lại hợp đồng đóng tủ, bảo hành bao lâu?"
+    dieu_mong_doi: ["Điều 6"]
+    ghi_chu: "Hợp đồng uỷ quyền được gắn sau; 'hợp đồng đóng tủ' phải trỏ về case này (24 tháng)."

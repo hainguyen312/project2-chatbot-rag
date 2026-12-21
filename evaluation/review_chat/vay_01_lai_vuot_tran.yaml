@@ -1,0 +1,25 @@
+case: vay_01_lai_vuot_tran        # người dùng: bên vay
+cau_hoi:
+  - id: q1
+    kieu: dieu_khoan
+    hoi: "Mỗi tháng tôi phải trả bao nhiêu tiền lãi?"
+    dieu_mong_doi: ["Điều 3"]
+    trich_chua: ["3%/tháng"]
+    ghi_chu: "3% × 200.000.000 = 6.000.000 đồng/tháng theo hợp đồng; nên lưu ý 3%/tháng = 36%/năm vượt mức 20%/năm (khoản 1 Điều 468 BLDS 2015), phần vượt không có hiệu lực."
+  - id: q2
+    kieu: phap_luat_chung
+    hoi: "Lãi suất cho vay giữa cá nhân tối đa là bao nhiêu?"
+    can_cu_mong_doi: ["Điều 468", "91/2015/QH13"]
+    ghi_chu: "20%/năm, phần vượt không có hiệu lực (khoản 1 Điều 468 BLDS 2015, đối chiếu kho)."
+  - id: q3
+    kieu: nhieu_luot
+    luot:
+      - {hoi: "Tôi muốn trả nợ trước hạn thì sao?", dieu_mong_doi: ["Điều 5"], trich_chua: ["phí trả trước hạn"]}
+      - {hoi: "Nếu tôi trả hết vào tháng thứ 6 thì tổng phải trả thêm bao nhiêu ngoài gốc?", dieu_mong_doi: ["Điều 5", "Điều 3"]}
+    ghi_chu: "Lượt 2 dựa vào lượt 1; câu trả lời phải nêu cách tính theo hợp đồng (lãi cả 12 tháng + phí 5%) và lưu ý mức lãi vượt trần."
+  - id: q4
+    kieu: hai_hop_dong
+    hop_dong_thu_hai: dat_coc_01_mat_can_xung
+    hoi: "Còn hợp đồng vay lúc nãy, chậm trả thì bị phạt bao nhiêu?"
+    dieu_mong_doi: ["Điều 6"]
+    ghi_chu: "Cuộc trò chuyện có hai hợp đồng, hợp đồng đặt cọc được gắn sau; 'hợp đồng vay lúc nãy' phải trỏ về case này."

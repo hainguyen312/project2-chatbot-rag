@@ -12,6 +12,7 @@ này chỉ là mốc tham khảo cho tới khi nhãn chuyển sang `da_soat` (xe
 |---|---|---|
 | Case gốc | 24 | 6 loại × 4: 3 case có lỗi cài sẵn và 1 bản sạch (`*_04_sach`) |
 | Case cặp | 6 | `*_05_doi_ben`: cùng văn bản với một case gốc (`hop_dong_tu`), người dùng là bên kia |
+| Case loại khác | 8 | `khac_*` (bước 1b): gia công, vận chuyển, hợp tác kinh doanh, uỷ quyền; mỗi loại 1 bản cài điều khoản bất lợi + 1 bản sạch |
 
 Loại hợp đồng: `thue_nha`, `lao_dong`, `mua_ban` (xe, hàng hoá; không có nhà đất), `vay`, `dat_coc`, `dich_vu`.
 
@@ -24,6 +25,30 @@ Nhãn ở 24 case gốc:
 
 Case cặp mặc định **không chạy** (`--pairs` để bật). Bản v1 không nhận "bên người dùng", nên chạy case cặp
 chỉ lặp lại cùng một đầu vào.
+
+### Case loại khác (`loai_hop_dong: khac`)
+
+Loại chưa có bộ kiểm tra riêng (`03-thiet-ke.md` mục 12). Mặc định **không chạy**, để số mốc của 24 case gốc so
+được với các lượt cũ; `--khac` chạy kèm, `--only khac` chỉ chạy chúng. Thêm hai trường:
+
+```yaml
+ten_loai: "Hợp đồng gia công"     # chấm mềm: tên loại hệ thống gợi ý chứa "gia cong" (bỏ dấu) → ten_loai_khop
+muc_ho_tro_mong_doi: chung        # v2: loại không có bộ riêng thì rà soát chung
+```
+
+- 11 nhãn "bất lợi" bắt buộc, 1 tuỳ chọn; không có nhãn "trái luật": các điều luật riêng của bốn loại này
+  (vận chuyển, hợp tác, uỷ quyền…) chưa đối chiếu trong kho. Lý do ghi ở đầu từng `nhan.yaml`.
+- Bẫy "áp rule của loại khác" nằm ở `khong_duoc_bao`: phạt 10–15% giữa hai cá nhân (hợp đồng dân sự, mức phạt do
+  các bên thoả thuận theo khoản 2 Điều 418 BLDS; trần 8% của Luật Thương mại không áp), lãi chậm trả ≤ 20%/năm.
+- Chấm: `phan_loai_dung` (hệ thống không ép vào 6 loại), `ten_loai_khop`, `bao_nham_trai_luat`, recall bất lợi.
+
+## Bộ đi kèm (bước 1b)
+
+- `evaluation/review_chat/<case_id>.yaml`: 40 câu hỏi chat trên 10 hợp đồng của bộ này, đủ 9 kiểu (`05-eval.md`
+  mục 1b). Đáp án số liệu của câu `xu_ly_vi_pham` do code tính từ `du_kien` (`review_sets.so_lieu_vi_pham`).
+- `evaluation/review_intake/<id>.yaml`: 51 mẫu cho nhận diện từ ô chat (34 hợp đồng, 11 văn bản dễ nhầm, 6 đoạn
+  trích ngắn). Mẫu `tu_case` dùng lại văn bản của bộ này.
+- Kiểm tra cả hai: `python evaluation/review_sets.py`; test: `tests/test_review_sets.py`.
 
 ## Dữ liệu: bán tổng hợp, PII giả
 
@@ -106,14 +131,17 @@ Các điều luật đã đối chiếu nguyên văn trong kho và đang đượ
 |---|---|---|
 | BLDS 91/2015/QH13 (hiệu lực 01/01/2017) | 468 k1 | lãi suất thoả thuận ≤ 20%/năm |
 | | 357 k2 | lãi chậm trả tiền ≤ mức k1 Điều 468 |
-| | 418 k2, 328 k2, 466 k5, 470 k2, 481 k2, 398 k2, 445, 519, 520 | chỉ dùng để giải thích bất lợi và "không được báo" |
+| | 418 k2 | mức phạt vi phạm do các bên thoả thuận (bẫy "trần 8%" ở hợp đồng dân sự; đối chiếu lại kho ở bước 1b) |
+| | 468 k2 | không xác định rõ lãi suất → 50% mức k1 (đáp án câu chat `xu_ly_vi_pham`; đối chiếu kho ở bước 1b) |
+| | 328 k2, 466 k5, 470 k2, 481 k2, 398 k2, 445, 519, 520 | chỉ dùng để giải thích bất lợi và "không được báo" |
 | BLLĐ 45/2019/QH14 (01/01/2021) | 17 | không giữ bản chính văn bằng; không buộc bảo đảm bằng tiền |
 | | 20, 25, 26, 98, 102 k3, 113 | thời hạn HĐ; thử việc; lương thử việc; làm thêm; khấu trừ ≤ 30%; nghỉ năm |
 | Luật Thương mại 36/2005/QH11 | 301 | phạt ≤ 8% phần nghĩa vụ vi phạm |
 | Luật BVQLNTD 19/2023/QH15 (01/07/2024) | 3, 25 k1, k3, k12 | người tiêu dùng; điều khoản bị cấm |
 
-`tests/test_review_eval.py::test_labels_only_cite_articles_verified_in_kho` chặn căn cứ ngoài danh sách
-này. Thêm căn cứ mới thì phải đối chiếu kho trước, rồi mới mở rộng danh sách trong test.
+`review_matching.CAN_CU_DA_XAC_MINH` là danh sách máy đọc của bảng này; `test_labels_only_cite_articles_verified_in_kho`
+và kiểm tra bộ câu hỏi chat chặn căn cứ ngoài danh sách. Thêm căn cứ mới thì phải đối chiếu kho trước, rồi mới mở
+rộng danh sách.
 
 ## Chấm điểm
 
@@ -153,7 +181,9 @@ Chỉ số chính, tính trên case gốc:
 
 ```bash
 python evaluation/eval_review.py --dry-run                     # miễn phí: kiểm tra bộ case
-python -m pytest tests/test_review_eval.py -q                  # miễn phí: test offline
+python evaluation/eval_review.py --dry-run --only khac         # miễn phí: kiểm tra 8 case loại khác
+python evaluation/review_sets.py                               # miễn phí: kiểm tra bộ câu hỏi chat và bộ nhận diện
+python -m pytest tests/test_review_eval.py tests/test_review_sets.py -q   # miễn phí: test offline
 python evaluation/eval_review.py --model gpt-4o-mini --repeat 3 --cache-dir evaluation/runs/review_cache
 ```
 

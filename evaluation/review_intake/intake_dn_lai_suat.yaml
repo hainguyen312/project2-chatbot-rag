@@ -1,0 +1,13 @@
+id: intake_dn_lai_suat
+nguon: chu
+nhan: doan_ngan
+loai_mong_doi: null
+van_ban: |
+  HỢP ĐỒNG VAY TIỀN
+  ...
+  Điều 3. Lãi suất
+  1. Lãi suất cho vay là 3%/tháng, tính trên dư nợ gốc thực tế.
+  2. Tiền lãi được trả hằng tháng vào ngày 05 của tháng kế tiếp.
+
+  Cho em hỏi lãi này có vượt mức luật cho phép không?
+ghi_chu: 'Có dòng tiêu đề ''HỢP ĐỒNG'' nhưng chỉ là một Điều và câu hỏi: không đủ để rà soát cả hợp đồng.'

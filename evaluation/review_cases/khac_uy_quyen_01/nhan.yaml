@@ -1,0 +1,57 @@
+id: khac_uy_quyen_01
+loai_hop_dong: khac
+ten_loai: "Hợp đồng uỷ quyền"
+muc_ho_tro_mong_doi: chung
+ben_nguoi_dung: ben_uy_quyen
+ngay_ky: 2025-11-25
+nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng uỷ quyền bán xe giữa hai cá nhân; PII giả"
+ban_sach: false
+nhan_trang_thai: nhap
+nguoi_gan: claude
+nguoi_soat: null
+# Người dùng là bên uỷ quyền. Không gán trái luật: các điều BLDS về uỷ quyền, uỷ quyền lại và giao dịch vượt
+# phạm vi đại diện chưa đối chiếu trong kho; Điều 6 có thể trái luật nhưng để bat_loi cho tới khi xác minh.
+
+phat_hien_mong_doi:
+  - id: e1
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_uy_quyen
+    dieu_khoan: "Điều 6"
+    trich_chua: "kể cả khi Bên B làm vượt phạm vi uỷ quyền"
+    bat_buoc: true
+    ghi_chu: "Bên uỷ quyền gánh cả hậu quả của việc làm ngoài phạm vi đã giao."
+
+  - id: e2
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: cao
+    ben_bi_anh_huong: ben_uy_quyen
+    dieu_khoan: "Điều 2"
+    trich_chua: "tự quyết định giá bán và người mua"
+    bat_buoc: true
+    ghi_chu: "Không có giá sàn; bên được uỷ quyền có thể bán rẻ tài sản của người dùng."
+
+  - id: e3
+    tang: bat_loi
+    danh_gia: bat_loi
+    muc_do: trung_binh
+    ben_bi_anh_huong: ben_uy_quyen
+    dieu_khoan: "Điều 5"
+    trich_chua: "uỷ quyền lại cho người khác thực hiện toàn bộ công việc"
+    bat_buoc: true
+    ghi_chu: "Người dùng không biết ai đang cầm giấy tờ xe và bán xe của mình."
+
+khong_duoc_bao:
+  - trich_chua: "chịu phạt 15% giá bán xe"
+    danh_gia_cam: [trai_luat]
+    ly_do: "Hợp đồng dân sự giữa hai cá nhân: mức phạt do các bên thoả thuận (khoản 2 Điều 418 BLDS 2015); trần 8% Điều 301 Luật Thương mại không áp."
+
+pii_gia:
+  - "Thạch Văn Bình"
+  - "Hứa Thị My"
+  - "099175001133"
+  - "099192002244"
+  - "0919000117"
+  - "0939000228"

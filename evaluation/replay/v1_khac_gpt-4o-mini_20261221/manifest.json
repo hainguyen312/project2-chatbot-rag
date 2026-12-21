@@ -1,0 +1,20 @@
+{
+ "cases": 8,
+ "commit": null,
+ "doc_review_dirty": false,
+ "flags": {
+  "DOC_REVIEW_QUOTE_CHECK": "0",
+  "DOC_REVIEW_RANDOM_TAG": "0"
+ },
+ "format": 1,
+ "ids": null,
+ "ket_qua": "review_eval_gpt-4o-mini_khac_20261221_164824.json",
+ "khac": false,
+ "limit": null,
+ "model": "gpt-4o-mini",
+ "ngay": "2026-12-21",
+ "only": "khac",
+ "pairs": false,
+ "repeat": 3,
+ "web": "auto"
+}

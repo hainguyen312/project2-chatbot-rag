@@ -1,0 +1,4861 @@
+{
+ "summary": {
+  "tests": 606,
+  "passed": 598,
+  "failed": 1,
+  "error": 5,
+  "skipped": 2,
+  "pass_rate": 0.9900662251655629,
+  "duration_s": 9.21
+ },
+ "rows": [
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_time_sensitive_questions[\\u0110i xe \\u0111\\u1ea1p kh\\xf4ng \\u0111\\u1ed9i m\\u0169 b\\u1ea3o hi\\u1ec3m c\\xf3 b\\u1ecb x\\u1eed ph\\u1ea1t kh\\xf4ng?]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_time_sensitive_questions[\\u0110i xe \\u0111\\u1ea1p kh\\xf4ng \\u0111\\u1ed9i m\\u0169 b\\u1ea3o hi\\u1ec3m c\\xf3 b\\u1ecb x\\u1eed ph\\u1ea1t kh\\xf4ng?]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_time_sensitive_questions[M\\u1ee9c ph\\u1ea1t n\\u1ed3ng \\u0111\\u1ed9 c\\u1ed3n xe m\\xe1y]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_time_sensitive_questions[M\\u1ee9c ph\\u1ea1t n\\u1ed3ng \\u0111\\u1ed9 c\\u1ed3n xe m\\xe1y]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_time_sensitive_questions[L\\u1ec7 ph\\xed l\\xe0m c\\u0103n c\\u01b0\\u1edbc bao nhi\\xeau]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_time_sensitive_questions[L\\u1ec7 ph\\xed l\\xe0m c\\u0103n c\\u01b0\\u1edbc bao nhi\\xeau]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_time_sensitive_questions[L\\u01b0\\u01a1ng t\\u1ed1i thi\\u1ec3u v\\xf9ng hi\\u1ec7n nay]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_time_sensitive_questions[L\\u01b0\\u01a1ng t\\u1ed1i thi\\u1ec3u v\\xf9ng hi\\u1ec7n nay]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_time_sensitive_questions[Quy \\u0111\\u1ecbnh n\\u0103m 2025 v\\u1ec1 thu\\u1ebf thu nh\\u1eadp c\\xe1 nh\\xe2n]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_time_sensitive_questions[Quy \\u0111\\u1ecbnh n\\u0103m 2025 v\\u1ec1 thu\\u1ebf thu nh\\u1eadp c\\xe1 nh\\xe2n]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_stable_questions_with_good_retrieval[\\u0110i\\u1ec1u ki\\u1ec7n \\u0111\\u1ec3 \\u0111\\u01b0\\u1ee3c k\\u1ebft h\\xf4n l\\xe0 g\\xec]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_stable_questions_with_good_retrieval[\\u0110i\\u1ec1u ki\\u1ec7n \\u0111\\u1ec3 \\u0111\\u01b0\\u1ee3c k\\u1ebft h\\xf4n l\\xe0 g\\xec]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_stable_questions_with_good_retrieval[Ng\\u01b0\\u1eddi 17 tu\\u1ed5i c\\xf3 \\u0111\\u01b0\\u1ee3c k\\xfd h\\u1ee3p \\u0111\\u1ed3ng lao \\u0111\\u1ed9ng kh\\xf4ng]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_stable_questions_with_good_retrieval[Ng\\u01b0\\u1eddi 17 tu\\u1ed5i c\\xf3 \\u0111\\u01b0\\u1ee3c k\\xfd h\\u1ee3p \\u0111\\u1ed3ng lao \\u0111\\u1ed9ng kh\\xf4ng]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_stable_questions_with_good_retrieval[Phi\\xean to\\xe0 s\\u01a1 th\\u1ea9m di\\u1ec5n ra th\\u1ebf n\\xe0o]",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_stable_questions_with_good_retrieval[Phi\\xean to\\xe0 s\\u01a1 th\\u1ea9m di\\u1ec5n ra th\\u1ebf n\\xe0o]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_low_retrieval_score",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_low_retrieval_score",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_searched_but_no_phapdien_results",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_searched_but_no_phapdien_results",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_no_retrieval_at_all_is_not_forced",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_no_retrieval_at_all_is_not_forced",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_not_again_after_web_search",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_not_again_after_web_search",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop.TestWebVerifyReason::test_disabled_by_env",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_disabled_by_env",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_direct_answer_no_tools",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_direct_answer_no_tools",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_searched_nothing_forces_web",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_searched_nothing_forces_web",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_tool_then_answer",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_tool_then_answer",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_forces_web_search_for_penalty_question",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_forces_web_search_for_penalty_question",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_web_verification_only_once",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_web_verification_only_once",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_no_double_web_when_agent_already_searched",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_no_double_web_when_agent_already_searched",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_no_forced_web_on_last_iteration",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_no_forced_web_on_last_iteration",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_max_iterations_then_synthesis",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_max_iterations_then_synthesis",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_malformed_tool_arguments",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_malformed_tool_arguments",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_unknown_tool_reported_to_llm",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_unknown_tool_reported_to_llm",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_history_and_memory_injected",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_history_and_memory_injected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_system_prompt_has_citation_and_scope_rules",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_system_prompt_has_citation_and_scope_rules",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_stream_tokens_arrive_incrementally",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_stream_tokens_arrive_incrementally",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_stream_preamble_before_tool_call_not_shown",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_stream_preamble_before_tool_call_not_shown",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_stream_forced_web_event_before_any_token",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_stream_forced_web_event_before_any_token",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_loop::test_stream_synthesis_after_max_iterations",
+   "file": "tests/test_agent_loop.py",
+   "name": "test_stream_synthesis_after_max_iterations",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_split_phapdien_title[\\u0110i\\u1ec1u 39.13.N\\u0110.75.8. X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p-39.13.N\\u0110.75.8-X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_split_phapdien_title[\\u0110i\\u1ec1u 39.13.N\\u0110.75.8. X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p-39.13.N\\u0110.75.8-X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_split_phapdien_title[\\u0110i\\u1ec1u 8.4.LQ.8. \\u0110i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n-8.4.LQ.8-\\u0110i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_split_phapdien_title[\\u0110i\\u1ec1u 8.4.LQ.8. \\u0110i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n-8.4.LQ.8-\\u0110i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_split_phapdien_title[T\\u1ed5ng h\\u1ee3p t\\u1eeb web--T\\u1ed5ng h\\u1ee3p t\\u1eeb web]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_split_phapdien_title[T\\u1ed5ng h\\u1ee3p t\\u1eeb web--T\\u1ed5ng h\\u1ee3p t\\u1eeb web]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_split_phapdien_title[--]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_split_phapdien_title[--]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestLlmItem::test_fields",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_fields",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestLlmItem::test_truncates_long_content",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_truncates_long_content",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_returns_hits_with_real_scores",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_returns_hits_with_real_scores",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_top_k_respected",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_top_k_respected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_pool_larger_than_top_k",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_pool_larger_than_top_k",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_rerank_uses_agent_query_and_user_query",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_rerank_uses_agent_query_and_user_query",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_empty_query[args0]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_empty_query[args0]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_empty_query[args1]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_empty_query[args1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_empty_query[args2]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_empty_query[args2]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_no_results",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_no_results",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestVectorSearch::test_mapc_missing_in_db_is_skipped",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_mapc_missing_in_db_is_skipped",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_expands_and_reranks",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_expands_and_reranks",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_seed_articles_not_returned_again",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_seed_articles_not_returned_again",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_relation_type_exposed_to_llm",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_relation_type_exposed_to_llm",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_hop_clamped[None-1]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_hop_clamped[None-1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_hop_clamped[1-1]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_hop_clamped[1-1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_hop_clamped[2-2]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_hop_clamped[2-2]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_hop_clamped[5-2]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_hop_clamped[5-2]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_hop_clamped[0-1]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_hop_clamped[0-1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_hop_clamped[-3-1]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_hop_clamped[-3-1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_mapcs_not_a_list",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_mapcs_not_a_list",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGraphTraverse::test_no_neighbors",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_no_neighbors",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestWebSearch::test_result_shape",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_result_shape",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestWebSearch::test_content_truncated_for_llm_not_for_ui",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_content_truncated_for_llm_not_for_ui",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestWebSearch::test_empty_query_does_not_search",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_empty_query_does_not_search",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGetFullArticle::test_found",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_found",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGetFullArticle::test_not_found",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_not_found",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGetFullArticle::test_missing_mapc",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_missing_mapc",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestGetFullArticle::test_full_content_not_truncated",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_full_content_not_truncated",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_unknown_tool",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_unknown_tool",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_tool_exception_returns_error_not_raise",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_tool_exception_returns_error_not_raise",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_bad_top_k_type_returns_error",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_bad_top_k_type_returns_error",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_tool_schemas_match_executor",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_tool_schemas_match_executor",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestResolveArticleIds::test_code_resolved_mapc_untouched",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_code_resolved_mapc_untouched",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestResolveArticleIds::test_tolerates_prefix_and_trailing_dot[\\u0110i\\u1ec1u 8.4.LQ.8]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_tolerates_prefix_and_trailing_dot[\\u0110i\\u1ec1u 8.4.LQ.8]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestResolveArticleIds::test_tolerates_prefix_and_trailing_dot[8.4.LQ.8.]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_tolerates_prefix_and_trailing_dot[8.4.LQ.8.]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestResolveArticleIds::test_tolerates_prefix_and_trailing_dot[ 8.4.LQ.8 ]",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_tolerates_prefix_and_trailing_dot[ 8.4.LQ.8 ]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestResolveArticleIds::test_unknown_code_kept_so_tool_reports_not_found",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_unknown_code_kept_so_tool_reports_not_found",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestResolveArticleIds::test_graph_traverse_accepts_codes",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_graph_traverse_accepts_codes",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestResolveArticleIds::test_get_full_article_accepts_code",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_get_full_article_accepts_code",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestReferenceClosure::test_referenced_clause_appended",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_referenced_clause_appended",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestReferenceClosure::test_disabled_by_flag",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_disabled_by_flag",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestReferenceClosure::test_empty_graph_no_extra",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_empty_graph_no_extra",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestQueryAwareTruncation::test_long_article_keeps_relevant_clause",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_long_article_keeps_relevant_clause",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestNewerVersions::test_replaced_document_flagged",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_replaced_document_flagged",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestNewerVersions::test_get_full_article_flagged",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_get_full_article_flagged",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools::test_neo4j_hydration_returns_vbqppl",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_neo4j_hydration_returns_vbqppl",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestExceptionCheck::test_exception_clause_attached_and_labelled",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_exception_clause_attached_and_labelled",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestExceptionCheck::test_exception_wins_over_plain_reference",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_exception_wins_over_plain_reference",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestExceptionCheck::test_disabled_by_flag",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_disabled_by_flag",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_agent_tools.TestExceptionCheck::test_prompt_has_exception_rule",
+   "file": "tests/test_agent_tools.py",
+   "name": "test_prompt_has_exception_rule",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_clean_title[\"Lao \\u0111\\u1ed9ng n\\u1eef mang thai b\\u1ecb sa th\\u1ea3i.\"-Lao \\u0111\\u1ed9ng n\\u1eef mang thai b\\u1ecb sa th\\u1ea3i]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_clean_title[\"Lao \\u0111\\u1ed9ng n\\u1eef mang thai b\\u1ecb sa th\\u1ea3i.\"-Lao \\u0111\\u1ed9ng n\\u1eef mang thai b\\u1ecb sa th\\u1ea3i]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_clean_title[C\\xe2u h\\u1ecfi v\\u1ec1 \\u0111i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n-\\u0110i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_clean_title[C\\xe2u h\\u1ecfi v\\u1ec1 \\u0111i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n-\\u0110i\\u1ec1u ki\\u1ec7n k\\u1ebft h\\xf4n]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_clean_title[Ti\\xeau \\u0111\\u1ec1: m\\u1ee9c ph\\u1ea1t n\\u1ed3ng \\u0111\\u1ed9 c\\u1ed3n-M\\u1ee9c ph\\u1ea1t n\\u1ed3ng \\u0111\\u1ed9 c\\u1ed3n]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_clean_title[Ti\\xeau \\u0111\\u1ec1: m\\u1ee9c ph\\u1ea1t n\\u1ed3ng \\u0111\\u1ed9 c\\u1ed3n-M\\u1ee9c ph\\u1ea1t n\\u1ed3ng \\u0111\\u1ed9 c\\u1ed3n]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_clean_title[**Chia di s\\u1ea3n th\\u1eeba k\\u1ebf**\\nGi\\u1ea3i th\\xedch th\\xeam\\u2026-Chia di s\\u1ea3n th\\u1eeba k\\u1ebf]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_clean_title[**Chia di s\\u1ea3n th\\u1eeba k\\u1ebf**\\nGi\\u1ea3i th\\xedch th\\xeam\\u2026-Chia di s\\u1ea3n th\\u1eeba k\\u1ebf]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_clean_title[-]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_clean_title[-]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_clean_title_length_cut_on_word_boundary",
+   "file": "tests/test_chat_title.py",
+   "name": "test_clean_title_length_cut_on_word_boundary",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_fallback_is_old_behavior",
+   "file": "tests/test_chat_title.py",
+   "name": "test_fallback_is_old_behavior",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_generate_uses_question_and_answer",
+   "file": "tests/test_chat_title.py",
+   "name": "test_generate_uses_question_and_answer",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_unusable_output_falls_back[L\\u01b0\\u01a1ng]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_unusable_output_falls_back[L\\u01b0\\u01a1ng]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_unusable_output_falls_back[]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_unusable_output_falls_back[]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_unusable_output_falls_back[a a a a a a a a a a a a a a a a a a a a ]",
+   "file": "tests/test_chat_title.py",
+   "name": "test_unusable_output_falls_back[a a a a a a a a a a a a a a a a a a a a ]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_llm_error_falls_back",
+   "file": "tests/test_chat_title.py",
+   "name": "test_llm_error_falls_back",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_empty_question_no_llm_call",
+   "file": "tests/test_chat_title.py",
+   "name": "test_empty_question_no_llm_call",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_chat_title::test_short_question_skips_llm",
+   "file": "tests/test_chat_title.py",
+   "name": "test_short_question_skips_llm",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_split_finds_dieu_khoan_diem_with_offsets",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_split_finds_dieu_khoan_diem_with_offsets",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_reference_line_is_not_a_heading",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_reference_line_is_not_a_heading",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_out_of_order_number_is_not_a_heading",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_out_of_order_number_is_not_a_heading",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_dotted_khoan_numbering",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_dotted_khoan_numbering",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_no_heading_gives_whole_text",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_no_heading_gives_whole_text",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_clause_at_and_find_ref",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_clause_at_and_find_ref",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_split_all_eval_contracts",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_split_all_eval_contracts",
+   "status": "passed",
+   "time": 0.037,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_locate_exact_and_format_differences",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_locate_exact_and_format_differences",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_reject_fabricated_and_abbreviated",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_reject_fabricated_and_abbreviated",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_repeated_quote_resolved_by_dieu_hint",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_repeated_quote_resolved_by_dieu_hint",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_quote_spanning_two_dieu_is_assigned_to_first",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_quote_spanning_two_dieu_is_assigned_to_first",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_normalize_map_points_back_to_original",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_normalize_map_points_back_to_original",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_agrees_with_eval_matcher",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_agrees_with_eval_matcher",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_contiguous_span_limits",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_contiguous_span_limits",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_contiguous_span_max_pieces",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_contiguous_span_max_pieces",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_clauses_quotes::test_contiguous_span_max_length",
+   "file": "tests/test_contract_clauses_quotes.py",
+   "name": "test_contiguous_span_max_length",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_tags::test_flag_off_keeps_old_tag",
+   "file": "tests/test_contract_tags.py",
+   "name": "test_flag_off_keeps_old_tag",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_tags::test_hmac_tag_deterministic_and_keyed",
+   "file": "tests/test_contract_tags.py",
+   "name": "test_hmac_tag_deterministic_and_keyed",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_tags::test_missing_key_falls_back_to_uuid_and_warns_once",
+   "file": "tests/test_contract_tags.py",
+   "name": "test_missing_key_falls_back_to_uuid_and_warns_once",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_contract_tags::test_key_never_printed",
+   "file": "tests/test_contract_tags.py",
+   "name": "test_key_never_printed",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_docx_to_text",
+   "file": "tests/test_doc_review.py",
+   "name": "test_docx_to_text",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_html_to_text_skips_scripts_and_nav",
+   "file": "tests/test_doc_review.py",
+   "name": "test_html_to_text_skips_scripts_and_nav",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_old_doc_rejected_with_hint",
+   "file": "tests/test_doc_review.py",
+   "name": "test_old_doc_rejected_with_hint",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_plain_text_utf8",
+   "file": "tests/test_doc_review.py",
+   "name": "test_plain_text_utf8",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_prepare_text_too_short",
+   "file": "tests/test_doc_review.py",
+   "name": "test_prepare_text_too_short",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_prepare_text_truncates",
+   "file": "tests/test_doc_review.py",
+   "name": "test_prepare_text_truncates",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_google_docs_link_rewritten",
+   "file": "tests/test_doc_review.py",
+   "name": "test_google_docs_link_rewritten",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_fetch_link_blocks_internal[http://localhost/x]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_fetch_link_blocks_internal[http://localhost/x]",
+   "status": "passed",
+   "time": 0.005,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_fetch_link_blocks_internal[http://127.0.0.1:8001/admin]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_fetch_link_blocks_internal[http://127.0.0.1:8001/admin]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_fetch_link_blocks_internal[file:///etc/passwd]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_fetch_link_blocks_internal[file:///etc/passwd]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_full_flow_grounded_on_retrieved_passages",
+   "file": "tests/test_doc_review.py",
+   "name": "test_full_flow_grounded_on_retrieved_passages",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_fabricated_quote_is_dropped_but_citation_kept",
+   "file": "tests/test_doc_review.py",
+   "name": "test_fabricated_quote_is_dropped_but_citation_kept",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_warning_without_valid_basis_goes_to_review_list",
+   "file": "tests/test_doc_review.py",
+   "name": "test_warning_without_valid_basis_goes_to_review_list",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_insufficient_basis_verdict_goes_to_review_list",
+   "file": "tests/test_doc_review.py",
+   "name": "test_insufficient_basis_verdict_goes_to_review_list",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_mention_outside_basis_is_flagged",
+   "file": "tests/test_doc_review.py",
+   "name": "test_mention_outside_basis_is_flagged",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_two_queries_per_risk_are_merged",
+   "file": "tests/test_doc_review.py",
+   "name": "test_two_queries_per_risk_are_merged",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_no_problem_verdict_is_dropped_and_sorted",
+   "file": "tests/test_doc_review.py",
+   "name": "test_no_problem_verdict_is_dropped_and_sorted",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_quote_in_source[M\\u1ee9c ph\\u1ea1t kh\\xf4ng qu\\xe1 8% gi\\xe1 tr\\u1ecb ph\\u1ea7n ngh\\u0129a v\\u1ee5 h\\u1ee3p \\u0111\\u1ed3ng b\\u1ecb vi ph\\u1ea1m-True]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_quote_in_source[M\\u1ee9c ph\\u1ea1t kh\\xf4ng qu\\xe1 8% gi\\xe1 tr\\u1ecb ph\\u1ea7n ngh\\u0129a v\\u1ee5 h\\u1ee3p \\u0111\\u1ed3ng b\\u1ecb vi ph\\u1ea1m-True]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_quote_in_source[\\u201cm\\u1ee9c ph\\u1ea1t  kh\\xf4ng qu\\xe1 8% gi\\xe1 tr\\u1ecb ph\\u1ea7n ngh\\u0129a v\\u1ee5\\u201d-True]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_quote_in_source[\\u201cm\\u1ee9c ph\\u1ea1t  kh\\xf4ng qu\\xe1 8% gi\\xe1 tr\\u1ecb ph\\u1ea7n ngh\\u0129a v\\u1ee5\\u201d-True]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_quote_in_source[M\\u1ee9c ph\\u1ea1t kh\\xf4ng qu\\xe1 8% \\u2026 ngh\\u0129a v\\u1ee5 h\\u1ee3p \\u0111\\u1ed3ng b\\u1ecb vi ph\\u1ea1m-True]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_quote_in_source[M\\u1ee9c ph\\u1ea1t kh\\xf4ng qu\\xe1 8% \\u2026 ngh\\u0129a v\\u1ee5 h\\u1ee3p \\u0111\\u1ed3ng b\\u1ecb vi ph\\u1ea1m-True]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_quote_in_source[M\\u1ee9c ph\\u1ea1t kh\\xf4ng qu\\xe1 50% gi\\xe1 tr\\u1ecb to\\xe0n b\\u1ed9 h\\u1ee3p \\u0111\\u1ed3ng-False]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_quote_in_source[M\\u1ee9c ph\\u1ea1t kh\\xf4ng qu\\xe1 50% gi\\xe1 tr\\u1ecb to\\xe0n b\\u1ed9 h\\u1ee3p \\u0111\\u1ed3ng-False]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_quote_in_source[ng\\u1eafn-False]",
+   "file": "tests/test_doc_review.py",
+   "name": "test_quote_in_source[ng\\u1eafn-False]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_remap_markers",
+   "file": "tests/test_doc_review.py",
+   "name": "test_remap_markers",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_no_risks_skips_search_and_verify",
+   "file": "tests/test_doc_review.py",
+   "name": "test_no_risks_skips_search_and_verify",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_search_failure_does_not_break_flow",
+   "file": "tests/test_doc_review.py",
+   "name": "test_search_failure_does_not_break_flow",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_invalid_llm_json_gives_user_error",
+   "file": "tests/test_doc_review.py",
+   "name": "test_invalid_llm_json_gives_user_error",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_short_text_gives_user_error_without_llm_call",
+   "file": "tests/test_doc_review.py",
+   "name": "test_short_text_gives_user_error_without_llm_call",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_split_vbqppl",
+   "file": "tests/test_doc_review.py",
+   "name": "test_split_vbqppl",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_web_used_for_time_sensitive_risk_and_cited_like_chat",
+   "file": "tests/test_doc_review.py",
+   "name": "test_web_used_for_time_sensitive_risk_and_cited_like_chat",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_violation_only_on_medium_web_is_downgraded",
+   "file": "tests/test_doc_review.py",
+   "name": "test_violation_only_on_medium_web_is_downgraded",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_violation_on_high_web_alone_is_kept",
+   "file": "tests/test_doc_review.py",
+   "name": "test_violation_on_high_web_alone_is_kept",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_web_skipped_when_phapdien_strong_and_not_time_sensitive",
+   "file": "tests/test_doc_review.py",
+   "name": "test_web_skipped_when_phapdien_strong_and_not_time_sensitive",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_web_mode_off",
+   "file": "tests/test_doc_review.py",
+   "name": "test_web_mode_off",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_article_named_in_web_source_is_not_flagged",
+   "file": "tests/test_doc_review.py",
+   "name": "test_article_named_in_web_source_is_not_flagged",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_phapdien_article_promoted_before_web_source",
+   "file": "tests/test_doc_review.py",
+   "name": "test_phapdien_article_promoted_before_web_source",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review::test_candidates_use_short_codes_and_resolve_back",
+   "file": "tests/test_doc_review.py",
+   "name": "test_candidates_use_short_codes_and_resolve_back",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_flags_off_keeps_v1_result_and_prompt",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_flags_off_keeps_v1_result_and_prompt",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_flags_off_by_default_values",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_flags_off_by_default_values",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_quote_check_moves_or_drops_fabricated",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_quote_check_moves_or_drops_fabricated",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_quote_check_log_has_counts_only",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_quote_check_log_has_counts_only",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_random_tag_without_key_changes_each_run_and_prompt_names_it",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_random_tag_without_key_changes_each_run_and_prompt_names_it",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_contract_cannot_close_random_tag",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_contract_cannot_close_random_tag",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_elided_adverse_quote_becomes_contiguous_span",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_elided_adverse_quote_becomes_contiguous_span",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_contiguous_rule_does_not_apply_to_law_tier_ellipsis_or_wrong_dieu",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_contiguous_rule_does_not_apply_to_law_tier_ellipsis_or_wrong_dieu",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_hmac_tag_is_stable_per_document_and_prompt_names_it",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_hmac_tag_is_stable_per_document_and_prompt_names_it",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_doc_review_quote_flags::test_system_prompt_still_has_tag_sentence_to_replace",
+   "file": "tests/test_doc_review_quote_flags.py",
+   "name": "test_system_prompt_still_has_tag_sentence_to_replace",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory::test_shipped_cases_valid",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_shipped_cases_valid",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory::test_rejects_bad_cases[bad0-kh\\xf4ng c\\xf3 k\\u1ef3 v\\u1ecdng]",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_rejects_bad_cases[bad0-kh\\xf4ng c\\xf3 k\\u1ef3 v\\u1ecdng]",
+   "status": "passed",
+   "time": 0.005,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory::test_rejects_bad_cases[bad1-kho\\xe1 expect l\\u1ea1]",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_rejects_bad_cases[bad1-kho\\xe1 expect l\\u1ea1]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory::test_rejects_bad_cases[bad2-lo\\u1ea1i memory]",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_rejects_bad_cases[bad2-lo\\u1ea1i memory]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory::test_rejects_bad_cases[bad3-regex]",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_rejects_bad_cases[bad3-regex]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory.TestScore::test_contains_and_types",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_contains_and_types",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory.TestScore::test_sensitive_leak",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_sensitive_leak",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory.TestScore::test_duplicate_detected",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_duplicate_detected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory.TestScore::test_no_type_and_max_total",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_no_type_and_max_total",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory.TestScore::test_retrieval_check",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_retrieval_check",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory::test_run_case_end_to_end_and_cleans_up",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_run_case_end_to_end_and_cleans_up",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_memory::test_summarize",
+   "file": "tests/test_eval_memory.py",
+   "name": "test_summarize",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestLoadCases::test_shipped_cases_are_valid",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_shipped_cases_are_valid",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestLoadCases::test_rejects_bad_cases[bad0-thi\\u1ebfu]",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_rejects_bad_cases[bad0-thi\\u1ebfu]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestLoadCases::test_rejects_bad_cases[bad1-tr\\xf9ng id]",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_rejects_bad_cases[bad1-tr\\xf9ng id]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestLoadCases::test_rejects_bad_cases[bad2-kh\\xf4ng t\\u1ed3n t\\u1ea1i]",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_rejects_bad_cases[bad2-kh\\xf4ng t\\u1ed3n t\\u1ea1i]",
+   "status": "passed",
+   "time": 0.007,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestLoadCases::test_rejects_bad_cases[bad3-v\\u1eeba must_call]",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_rejects_bad_cases[bad3-v\\u1eeba must_call]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestLoadCases::test_rejects_bad_cases[bad4-kho\\xe1 l\\u1ea1]",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_rejects_bad_cases[bad4-kho\\xe1 l\\u1ea1]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_pass",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_pass",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_missing_required_tool",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_missing_required_tool",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_forbidden_tool",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_forbidden_tool",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_wrong_first_tool",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_wrong_first_tool",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_over_budget",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_over_budget",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_answer_keywords_case_insensitive",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_answer_keywords_case_insensitive",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_answer_any",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_answer_any",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_hallucinated_mapc_detected",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_hallucinated_mapc_detected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_empty_and_redundant_args",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_empty_and_redundant_args",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_forced_web_expectation",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_forced_web_expectation",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls.TestScoreCase::test_max_iterations_flag",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_max_iterations_flag",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls::test_aggregate",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_aggregate",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_eval_tool_calls::test_run_case_end_to_end",
+   "file": "tests/test_eval_tool_calls.py",
+   "name": "test_run_case_end_to_end",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_registry_ids_and_prefixes_unique",
+   "file": "tests/test_evalhub.py",
+   "name": "test_registry_ids_and_prefixes_unique",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_coerce_params_types_and_rejects",
+   "file": "tests/test_evalhub.py",
+   "name": "test_coerce_params_types_and_rejects",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_build_argv_flags_and_out",
+   "file": "tests/test_evalhub.py",
+   "name": "test_build_argv_flags_and_out",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_norm_tool_calls_repeats_and_traces",
+   "file": "tests/test_evalhub.py",
+   "name": "test_norm_tool_calls_repeats_and_traces",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_norm_memory_flattens_actions_and_failed_checks",
+   "file": "tests/test_evalhub.py",
+   "name": "test_norm_memory_flattens_actions_and_failed_checks",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_norm_retrieval_tables_and_known_item_rows",
+   "file": "tests/test_evalhub.py",
+   "name": "test_norm_retrieval_tables_and_known_item_rows",
+   "status": "passed",
+   "time": 0.006,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_norm_exceptions_and_bad_input_does_not_crash",
+   "file": "tests/test_evalhub.py",
+   "name": "test_norm_exceptions_and_bad_input_does_not_crash",
+   "status": "passed",
+   "time": 0.006,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_pytest_postprocess",
+   "file": "tests/test_evalhub.py",
+   "name": "test_pytest_postprocess",
+   "status": "passed",
+   "time": 0.007,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_store_lists_cli_and_ui_runs",
+   "file": "tests/test_evalhub.py",
+   "name": "test_store_lists_cli_and_ui_runs",
+   "status": "passed",
+   "time": 0.013,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_runner_success_writes_result",
+   "file": "tests/test_evalhub.py",
+   "name": "test_runner_success_writes_result",
+   "status": "passed",
+   "time": 0.124,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_runner_failure_without_result",
+   "file": "tests/test_evalhub.py",
+   "name": "test_runner_failure_without_result",
+   "status": "passed",
+   "time": 0.114,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_runner_cancel_and_recover",
+   "file": "tests/test_evalhub.py",
+   "name": "test_runner_cancel_and_recover",
+   "status": "passed",
+   "time": 0.624,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_reprice_tokens_exact_and_ratio",
+   "file": "tests/test_evalhub.py",
+   "name": "test_reprice_tokens_exact_and_ratio",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_reprice_ratio_differs_is_approx",
+   "file": "tests/test_evalhub.py",
+   "name": "test_reprice_ratio_differs_is_approx",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_what_if_same_provider_only",
+   "file": "tests/test_evalhub.py",
+   "name": "test_what_if_same_provider_only",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_save_prices_validates_and_deletes",
+   "file": "tests/test_evalhub.py",
+   "name": "test_save_prices_validates_and_deletes",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_cost_blocks_in_adapters",
+   "file": "tests/test_evalhub.py",
+   "name": "test_cost_blocks_in_adapters",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_estimate_prefers_same_model_and_scales",
+   "file": "tests/test_evalhub.py",
+   "name": "test_estimate_prefers_same_model_and_scales",
+   "status": "passed",
+   "time": 0.007,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_bundled_results_are_read_and_new_results_go_to_data_dir",
+   "file": "tests/test_evalhub.py",
+   "name": "test_bundled_results_are_read_and_new_results_go_to_data_dir",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_evalhub::test_runs_disabled_on_production",
+   "file": "tests/test_evalhub.py",
+   "name": "test_runs_disabled_on_production",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_all_ok",
+   "file": "tests/test_health.py",
+   "name": "test_all_ok",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_critical_failure_makes_not_ok",
+   "file": "tests/test_health.py",
+   "name": "test_critical_failure_makes_not_ok",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_non_critical_failure_keeps_ok",
+   "file": "tests/test_health.py",
+   "name": "test_non_critical_failure_keeps_ok",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_timeout_is_failure_and_does_not_block",
+   "file": "tests/test_health.py",
+   "name": "test_timeout_is_failure_and_does_not_block",
+   "status": "passed",
+   "time": 0.201,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_error_message_truncated",
+   "file": "tests/test_health.py",
+   "name": "test_error_message_truncated",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_check_mysql_runs_select_and_closes",
+   "file": "tests/test_health.py",
+   "name": "test_check_mysql_runs_select_and_closes",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_check_milvus",
+   "file": "tests/test_health.py",
+   "name": "test_check_milvus",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_check_neo4j",
+   "file": "tests/test_health.py",
+   "name": "test_check_neo4j",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_check_mongo_disabled_and_ping",
+   "file": "tests/test_health.py",
+   "name": "test_check_mongo_disabled_and_ping",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_health::test_check_bm25_states",
+   "file": "tests/test_health.py",
+   "name": "test_check_bm25_states",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_missing_secret_forbidden",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_missing_secret_forbidden",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_wrong_secret_forbidden[]",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_wrong_secret_forbidden[]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_wrong_secret_forbidden[sai]",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_wrong_secret_forbidden[sai]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_wrong_secret_forbidden[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_wrong_secret_forbidden[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_wrong_secret_forbidden[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_wrong_secret_forbidden[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_wrong_secret_forbidden[XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX]",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_wrong_secret_forbidden[XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX]",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_correct_secret_ok",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_correct_secret_ok",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_header_case_insensitive",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_header_case_insensitive",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_streaming_passes_through",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_streaming_passes_through",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_health_from_outside_needs_secret",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_health_from_outside_needs_secret",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_health_from_loopback_exempt[127.0.0.1]",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_health_from_loopback_exempt[127.0.0.1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_health_from_loopback_exempt[::1]",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_health_from_loopback_exempt[::1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_loopback_exempt_only_for_health",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_loopback_exempt_only_for_health",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_no_secret_configured_allows_all_dev",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_no_secret_configured_allows_all_dev",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_internal_secret::test_rag_api_installs_middleware_with_env_secret",
+   "file": "tests/test_internal_secret.py",
+   "name": "test_rag_api_installs_middleware_with_env_secret",
+   "status": "passed",
+   "time": 0.143,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_parse_law_structure_and_metadata",
+   "file": "tests/test_lawdata.py",
+   "name": "test_parse_law_structure_and_metadata",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_quoted_articles_of_amending_law_are_not_structure",
+   "file": "tests/test_lawdata.py",
+   "name": "test_quoted_articles_of_amending_law_are_not_structure",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_consolidated_document_points_to_original",
+   "file": "tests/test_lawdata.py",
+   "name": "test_consolidated_document_points_to_original",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_missing_number_and_hints",
+   "file": "tests/test_lawdata.py",
+   "name": "test_missing_number_and_hints",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_vbqppl_round_trips_through_citation_parser",
+   "file": "tests/test_lawdata.py",
+   "name": "test_vbqppl_round_trips_through_citation_parser",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_compute_diff_matches_existing_articles_by_number_and_document",
+   "file": "tests/test_lawdata.py",
+   "name": "test_compute_diff_matches_existing_articles_by_number_and_document",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_parse_congbao_page",
+   "file": "tests/test_lawdata.py",
+   "name": "test_parse_congbao_page",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata::test_fetch_url_rejects_unsupported_and_internal_links",
+   "file": "tests/test_lawdata.py",
+   "name": "test_fetch_url_rejects_unsupported_and_internal_links",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata_publish::test_publish_updates_all_indexes",
+   "file": "tests/test_lawdata_publish.py",
+   "name": "test_publish_updates_all_indexes",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata_publish::test_graph_error_marks_retryable",
+   "file": "tests/test_lawdata_publish.py",
+   "name": "test_graph_error_marks_retryable",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata_publish::test_retry_reindexes_pending_even_if_diff_empty",
+   "file": "tests/test_lawdata_publish.py",
+   "name": "test_retry_reindexes_pending_even_if_diff_empty",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata_publish::test_progress_log_for_admin",
+   "file": "tests/test_lawdata_publish.py",
+   "name": "test_progress_log_for_admin",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata_publish::test_progress_log_marks_index_error",
+   "file": "tests/test_lawdata_publish.py",
+   "name": "test_progress_log_marks_index_error",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lawdata_publish::test_retry_clears_previous_error_and_progress",
+   "file": "tests/test_lawdata_publish.py",
+   "name": "test_retry_clears_previous_error_and_progress",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_plain",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_plain",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_long_so_hieu",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_long_so_hieu",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_amended",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_amended",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_multiple_amending_docs",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_multiple_amending_docs",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_repeal_whole_vs_partial[b\\u1ecb b\\xe3i b\\u1ecf-bai_bo]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_repeal_whole_vs_partial[b\\u1ecb b\\xe3i b\\u1ecf-bai_bo]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_repeal_whole_vs_partial[c\\xf3 n\\u1ed9i dung b\\u1ecb b\\xe3i b\\u1ecf-bai_bo_mot_phan]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_repeal_whole_vs_partial[c\\xf3 n\\u1ed9i dung b\\u1ecb b\\xe3i b\\u1ecf-bai_bo_mot_phan]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_admin_format_vbhn",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_admin_format_vbhn",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_unparseable[]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_unparseable[]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_unparseable[None]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_unparseable[None]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestParseVbqppl::test_unparseable[QUY \\u0110\\u1ecaNH M\\u1ee8C THU PH\\xcd TH\\u0102M QUAN]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_unparseable[QUY \\u0110\\u1ecaNH M\\u1ee8C THU PH\\xcd TH\\u0102M QUAN]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_internal_with_point_list",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_internal_with_point_list",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_points_and_clauses",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_points_and_clauses",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_external_with_number",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_external_with_number",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_list_inherits_document",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_list_inherits_document",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_name_with_number",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_name_with_number",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_unqualified",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_unqualified",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_quoted_article_heading_ignored[\\u201c\\u0110i\\u1ec1u 5. Ph\\u1ea1m vi \\u0111i\\u1ec1u ch\\u1ec9nh]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_quoted_article_heading_ignored[\\u201c\\u0110i\\u1ec1u 5. Ph\\u1ea1m vi \\u0111i\\u1ec1u ch\\u1ec9nh]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_quoted_article_heading_ignored[S\\u1eeda \\u0111\\u1ed5i nh\\u01b0 sau:\\n\\u0110i\\u1ec1u 5. Ph\\u1ea1m vi]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_quoted_article_heading_ignored[S\\u1eeda \\u0111\\u1ed5i nh\\u01b0 sau:\\n\\u0110i\\u1ec1u 5. Ph\\u1ea1m vi]",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_constitution_not_resolved_as_internal",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_constitution_not_resolved_as_internal",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExtractReferences::test_this_article_ignored",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_this_article_ignored",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestResolve::test_resolve[ref0-52/2014/QH13-M5]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_resolve[ref0-52/2014/QH13-M5]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestResolve::test_resolve[ref1-52/2014/QH13-M5]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_resolve[ref1-52/2014/QH13-M5]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestResolve::test_resolve[ref2-52/2014/QH13-N11]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_resolve[ref2-52/2014/QH13-N11]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestResolve::test_resolve[ref3-52/2014/QH13-None]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_resolve[ref3-52/2014/QH13-None]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestResolve::test_resolve[ref4-None-None]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_resolve[ref4-None-None]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestResolve::test_resolve[ref5-52/2014/QH13-None]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_resolve[ref5-52/2014/QH13-None]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestEdges::test_lookup",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_lookup",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestEdges::test_edges_merged_no_self_loop_unresolved_dropped",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_edges_merged_no_self_loop_unresolved_dropped",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestEdges::test_reference_keys_for_graph_lookup",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_reference_keys_for_graph_lookup",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSplitKhoan::test_preamble_and_clauses",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_preamble_and_clauses",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSplitKhoan::test_out_of_order_numbers_stay_inside_clause",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_out_of_order_numbers_stay_inside_clause",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSplitKhoan::test_no_clauses",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_no_clauses",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSelectRelevantText::test_short_text_untouched",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_short_text_untouched",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSelectRelevantText::test_keeps_matching_clause_from_the_end",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_keeps_matching_clause_from_the_end",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSelectRelevantText::test_original_order_preserved",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_original_order_preserved",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSelectRelevantText::test_no_query_falls_back_to_head",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_no_query_falls_back_to_head",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSelectRelevantText::test_no_clause_structure_falls_back_to_head",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_no_clause_structure_falls_back_to_head",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestPayloads::test_khoan_only_for_multi_clause_articles",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_khoan_only_for_multi_clause_articles",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestPayloads::test_vanban_payload",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_vanban_payload",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSyncMapcs::test_order_and_incremental_flags",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_order_and_incremental_flags",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestSyncMapcs::test_nothing_to_do",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_nothing_to_do",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_clause[2. C\\u1ea5m c\\xe1c h\\xe0nh vi sau \\u0111\\xe2y:-True]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_clause[2. C\\u1ea5m c\\xe1c h\\xe0nh vi sau \\u0111\\xe2y:-True]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_clause[4. Kh\\xf4ng \\u0111\\u01b0\\u1ee3c x\\u1eed l\\xfd k\\u1ef7 lu\\u1eadt lao \\u0111\\u1ed9ng \\u0111\\u1ed1i v\\u1edbi ng\\u01b0\\u1eddi lao \\u0111\\u1ed9ng \\u0111ang ngh\\u1ec9 \\u1ed1m-True]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_clause[4. Kh\\xf4ng \\u0111\\u01b0\\u1ee3c x\\u1eed l\\xfd k\\u1ef7 lu\\u1eadt lao \\u0111\\u1ed9ng \\u0111\\u1ed1i v\\u1edbi ng\\u01b0\\u1eddi lao \\u0111\\u1ed9ng \\u0111ang ngh\\u1ec9 \\u1ed1m-True]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_clause[Tr\\u1eeb tr\\u01b0\\u1eddng h\\u1ee3p quy \\u0111\\u1ecbnh t\\u1ea1i kho\\u1ea3n 2-True]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_clause[Tr\\u1eeb tr\\u01b0\\u1eddng h\\u1ee3p quy \\u0111\\u1ecbnh t\\u1ea1i kho\\u1ea3n 2-True]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_clause[1. Tr\\u01b0\\u1eddng h\\u1ee3p kh\\xf4ng c\\xf3 h\\u1ee3p \\u0111\\u1ed3ng th\\xec\\u2026-False]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_clause[1. Tr\\u01b0\\u1eddng h\\u1ee3p kh\\xf4ng c\\xf3 h\\u1ee3p \\u0111\\u1ed3ng th\\xec\\u2026-False]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_clause[3. C\\u1ea5p gi\\u1ea5y ph\\xe9p trong 5 ng\\xe0y-False]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_clause[3. C\\u1ea5p gi\\u1ea5y ph\\xe9p trong 5 ng\\xe0y-False]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_clause[2. C\\u1ea7m c\\u1ed1 t\\xe0i s\\u1ea3n-False]",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_clause[2. C\\u1ea7m c\\u1ed1 t\\xe0i s\\u1ea3n-False]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_title_and_article",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_title_and_article",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_reference_context_flag",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_reference_context_flag",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_edge_flag_merged",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_edge_flag_merged",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_khoan_payload_flags",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_khoan_payload_flags",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_legal_graph.TestExceptionMarkers::test_selection_keeps_exception_clause_without_word_overlap",
+   "file": "tests/test_legal_graph.py",
+   "name": "test_selection_keeps_exception_clause_without_word_overlap",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_lowercase_and_syllables",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_lowercase_and_syllables",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_function_words_removed",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_function_words_removed",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_bigrams_capture_compounds",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_bigrams_capture_compounds",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_soft_stopword_kept_inside_bigram",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_soft_stopword_kept_inside_bigram",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_function_word_breaks_bigram",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_function_word_breaks_bigram",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_two_soft_stopwords_no_bigram",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_two_soft_stopwords_no_bigram",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_digits_dropped",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_digits_dropped",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_content_tokens_is_unigram_set",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_content_tokens_is_unigram_set",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestTokenize::test_empty",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_empty",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25::test_clean_title[\\u0110i\\u1ec1u 1.1.LQ.1. Ph\\u1ea1m vi \\u0111i\\u1ec1u ch\\u1ec9nh-Ph\\u1ea1m vi \\u0111i\\u1ec1u ch\\u1ec9nh]",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_clean_title[\\u0110i\\u1ec1u 1.1.LQ.1. Ph\\u1ea1m vi \\u0111i\\u1ec1u ch\\u1ec9nh-Ph\\u1ea1m vi \\u0111i\\u1ec1u ch\\u1ec9nh]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25::test_clean_title[\\u0110i\\u1ec1u 39.13.N\\u0110.75.8. X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p-X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p]",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_clean_title[\\u0110i\\u1ec1u 39.13.N\\u0110.75.8. X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p-X\\u1eed ph\\u1ea1t ng\\u01b0\\u1eddi \\u0111i\\u1ec1u khi\\u1ec3n xe \\u0111\\u1ea1p]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25::test_clean_title[Kh\\xf4ng c\\xf3 m\\xe3-Kh\\xf4ng c\\xf3 m\\xe3]",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_clean_title[Kh\\xf4ng c\\xf3 m\\xe3-Kh\\xf4ng c\\xf3 m\\xe3]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25::test_clean_title[-]",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_clean_title[-]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestBM25Index::test_ranks_relevant_first",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_ranks_relevant_first",
+   "status": "error",
+   "time": 0.002,
+   "message": "failed on setup with \"ModuleNotFoundError: No module named 'bm25s'\"\nself = <test_lexical_bm25.TestBM25Index object at 0x000001EA87205490>\n\n    @pytest.fixture\n    def index(self):\n>       import bm25s\nE       ModuleNotFoundError: No module named 'bm25s'\n\ntests\\test_lexical_bm25.py:56: ModuleNotFoundError"
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestBM25Index::test_bigram_beats_shared_syllable",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_bigram_beats_shared_syllable",
+   "status": "error",
+   "time": 0.002,
+   "message": "failed on setup with \"ModuleNotFoundError: No module named 'bm25s'\"\nself = <test_lexical_bm25.TestBM25Index object at 0x000001EA87207110>\n\n    @pytest.fixture\n    def index(self):\n>       import bm25s\nE       ModuleNotFoundError: No module named 'bm25s'\n\ntests\\test_lexical_bm25.py:56: ModuleNotFoundError"
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestBM25Index::test_scores_descending_and_positive",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_scores_descending_and_positive",
+   "status": "error",
+   "time": 0.002,
+   "message": "failed on setup with \"ModuleNotFoundError: No module named 'bm25s'\"\nself = <test_lexical_bm25.TestBM25Index object at 0x000001EA87207490>\n\n    @pytest.fixture\n    def index(self):\n>       import bm25s\nE       ModuleNotFoundError: No module named 'bm25s'\n\ntests\\test_lexical_bm25.py:56: ModuleNotFoundError"
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestBM25Index::test_unknown_terms_return_empty",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_unknown_terms_return_empty",
+   "status": "error",
+   "time": 0.002,
+   "message": "failed on setup with \"ModuleNotFoundError: No module named 'bm25s'\"\nself = <test_lexical_bm25.TestBM25Index object at 0x000001EA872E5E50>\n\n    @pytest.fixture\n    def index(self):\n>       import bm25s\nE       ModuleNotFoundError: No module named 'bm25s'\n\ntests\\test_lexical_bm25.py:56: ModuleNotFoundError"
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestBM25Index::test_only_stopwords_return_empty",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_only_stopwords_return_empty",
+   "status": "error",
+   "time": 0.002,
+   "message": "failed on setup with \"ModuleNotFoundError: No module named 'bm25s'\"\nself = <test_lexical_bm25.TestBM25Index object at 0x000001EA873AB090>\n\n    @pytest.fixture\n    def index(self):\n>       import bm25s\nE       ModuleNotFoundError: No module named 'bm25s'\n\ntests\\test_lexical_bm25.py:56: ModuleNotFoundError"
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestArticleDocs::test_short_article_single_doc",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_short_article_single_doc",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestArticleDocs::test_long_article_split_by_clause_keeps_tail",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_long_article_split_by_clause_keeps_tail",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestArticleDocs::test_split_disabled",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_split_disabled",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_lexical_bm25.TestArticleDocs::test_search_dedups_subdocuments",
+   "file": "tests/test_lexical_bm25.py",
+   "name": "test_search_dedups_subdocuments",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_llm_endpoint_requires_login[key0]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_llm_endpoint_requires_login[key0]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_llm_endpoint_requires_login[key1]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_llm_endpoint_requires_login[key1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_llm_endpoint_requires_login[key2]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_llm_endpoint_requires_login[key2]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_llm_endpoint_requires_login[key3]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_llm_endpoint_requires_login[key3]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_llm_endpoint_requires_login[key4]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_llm_endpoint_requires_login[key4]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_llm_endpoint_requires_login[key5]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_llm_endpoint_requires_login[key5]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_endpoint_uses_expected_guard[key0]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_endpoint_uses_expected_guard[key0]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_endpoint_uses_expected_guard[key1]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_endpoint_uses_expected_guard[key1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_endpoint_uses_expected_guard[key2]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_endpoint_uses_expected_guard[key2]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_endpoint_uses_expected_guard[key3]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_endpoint_uses_expected_guard[key3]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_endpoint_uses_expected_guard[key4]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_endpoint_uses_expected_guard[key4]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_endpoint_uses_expected_guard[key5]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_endpoint_uses_expected_guard[key5]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_requires_login[question_quota]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_requires_login[question_quota]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_requires_login[stt_access]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_requires_login[stt_access]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_requires_login[title_access]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_requires_login[title_access]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_requires_login[tts_access]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_requires_login[tts_access]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_applies_rate_limit[question_quota-question]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_applies_rate_limit[question_quota-question]",
+   "status": "passed",
+   "time": 0.008,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_applies_rate_limit[tts_access-tts]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_applies_rate_limit[tts_access-tts]",
+   "status": "passed",
+   "time": 0.009,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_applies_rate_limit[stt_access-stt]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_applies_rate_limit[stt_access-stt]",
+   "status": "passed",
+   "time": 0.01,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guard_applies_rate_limit[title_access-title]",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guard_applies_rate_limit[title_access-title]",
+   "status": "passed",
+   "time": 0.01,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_question_quota_rate_limits_before_daily_cap",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_question_quota_rate_limits_before_daily_cap",
+   "status": "passed",
+   "time": 0.011,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_guards_defined_before_first_use",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_guards_defined_before_first_use",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_llm_auth_wiring::test_no_unlisted_endpoint_calls_openai_directly",
+   "file": "tests/test_llm_auth_wiring.py",
+   "name": "test_no_unlisted_endpoint_calls_openai_directly",
+   "status": "passed",
+   "time": 0.152,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_log_privacy::test_uid_hash_stable_and_opaque",
+   "file": "tests/test_memory_log_privacy.py",
+   "name": "test_uid_hash_stable_and_opaque",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_log_privacy::test_txt_length_only_by_default",
+   "file": "tests/test_memory_log_privacy.py",
+   "name": "test_txt_length_only_by_default",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_log_privacy::test_add_update_noop_delete_logs_have_no_personal_data",
+   "file": "tests/test_memory_log_privacy.py",
+   "name": "test_add_update_noop_delete_logs_have_no_personal_data",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_log_privacy::test_sensitive_fact_skip_not_logged",
+   "file": "tests/test_memory_log_privacy.py",
+   "name": "test_sensitive_fact_skip_not_logged",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_log_privacy::test_mode_and_manual_delete_logs",
+   "file": "tests/test_memory_log_privacy.py",
+   "name": "test_mode_and_manual_delete_logs",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_log_privacy::test_debug_flag_restores_content",
+   "file": "tests/test_memory_log_privacy.py",
+   "name": "test_debug_flag_restores_content",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng \\u0111ang b\\u1ecb kh\\u1edfi t\\u1ed1]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng \\u0111ang b\\u1ecb kh\\u1edfi t\\u1ed1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng c\\xf3 ti\\u1ec1n \\xe1n]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng c\\xf3 ti\\u1ec1n \\xe1n]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng b\\u1ecb tr\\u1ea7m c\\u1ea3m]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng b\\u1ecb tr\\u1ea7m c\\u1ea3m]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng \\u0111ang mang thai th\\xe1ng th\\u1ee9 5]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng \\u0111ang mang thai th\\xe1ng th\\u1ee9 5]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng theo \\u0111\\u1ea1o C\\xf4ng gi\\xe1o]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng theo \\u0111\\u1ea1o C\\xf4ng gi\\xe1o]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng nhi\\u1ec5m HIV]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_regex_safety_net[Ng\\u01b0\\u1eddi d\\xf9ng nhi\\u1ec5m HIV]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_ordinary_facts[Ng\\u01b0\\u1eddi d\\xf9ng l\\xe0m k\\u1ebf to\\xe1n]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_ordinary_facts[Ng\\u01b0\\u1eddi d\\xf9ng l\\xe0m k\\u1ebf to\\xe1n]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_ordinary_facts[Ng\\u01b0\\u1eddi d\\xf9ng sinh n\\u0103m 2003]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_ordinary_facts[Ng\\u01b0\\u1eddi d\\xf9ng sinh n\\u0103m 2003]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_ordinary_facts[Th\\xedch tr\\u1ea3 l\\u1eddi ng\\u1eafn]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_ordinary_facts[Th\\xedch tr\\u1ea3 l\\u1eddi ng\\u1eafn]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_regex_flags_even_if_llm_says_false",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_regex_flags_even_if_llm_says_false",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestSensitiveDetection::test_schema_requires_sensitive_flag",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_schema_requires_sensitive_flag",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_default_mode_is_privacy_first",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_default_mode_is_privacy_first",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_default_drops_sensitive_facts",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_default_drops_sensitive_facts",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_full_mode_keeps_and_marks_sensitive",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_full_mode_keeps_and_marks_sensitive",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_off_mode_neither_writes_nor_reads",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_off_mode_neither_writes_nor_reads",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_no_sensitive_hides_previously_stored_sensitive",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_no_sensitive_hides_previously_stored_sensitive",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_panel_marks_sensitive_even_for_old_records",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_panel_marks_sensitive_even_for_old_records",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_invalid_mode_rejected",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_invalid_mode_rejected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestModes::test_modes_are_per_user",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_modes_are_per_user",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_valid_token_wins_over_body",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_valid_token_wins_over_body",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_anonymous_id_without_token_rejected",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_anonymous_id_without_token_rejected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_require_uid",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_require_uid",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_require_uid_rejects_without_valid_token[None]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_require_uid_rejects_without_valid_token[None]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_require_uid_rejects_without_valid_token[]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_require_uid_rejects_without_valid_token[]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_require_uid_rejects_without_valid_token[Bearer bad]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_require_uid_rejects_without_valid_token[Bearer bad]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_require_uid_rejects_without_valid_token[Basic xyz]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_require_uid_rejects_without_valid_token[Basic xyz]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_require_uid_rejects_without_valid_token[demo_ab12cd34]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_require_uid_rejects_without_valid_token[demo_ab12cd34]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_firebase_uid_without_valid_token_rejected[None]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_firebase_uid_without_valid_token_rejected[None]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_firebase_uid_without_valid_token_rejected[Bearer bad]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_firebase_uid_without_valid_token_rejected[Bearer bad]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_firebase_uid_without_valid_token_rejected[Basic xyz]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_firebase_uid_without_valid_token_rejected[Basic xyz]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_enforce_own_memory",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_enforce_own_memory",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_enforce_other_users_memory_forbidden",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_enforce_other_users_memory_forbidden",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_enforce_firebase_uid_needs_token[None]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_enforce_firebase_uid_needs_token[None]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_enforce_firebase_uid_needs_token[Bearer bad]",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_enforce_firebase_uid_needs_token[Bearer bad]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_privacy.TestAuthGuard::test_enforce_anonymous_rejected",
+   "file": "tests/test_memory_privacy.py",
+   "name": "test_enforce_anonymous_rejected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRecency::test_profile_and_preferences_never_fade[core]",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_profile_and_preferences_never_fade[core]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRecency::test_profile_and_preferences_never_fade[procedural]",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_profile_and_preferences_never_fade[procedural]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRecency::test_episodic_half_life",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_episodic_half_life",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRecency::test_semantic_fades_slower_than_episodic",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_semantic_fades_slower_than_episodic",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRecency::test_bad_timestamp_treated_as_fresh",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_bad_timestamp_treated_as_fresh",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRecency::test_timezone_aware_timestamp",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_timezone_aware_timestamp",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRecency::test_score_bounds",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_score_bounds",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestExpiry::test_episodic_expires_after_ttl",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_episodic_expires_after_ttl",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestExpiry::test_other_types_never_expire[core]",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_other_types_never_expire[core]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestExpiry::test_other_types_never_expire[semantic]",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_other_types_never_expire[semantic]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestExpiry::test_other_types_never_expire[procedural]",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_other_types_never_expire[procedural]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_expired_episodic_excluded_but_still_listed",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_expired_episodic_excluded_but_still_listed",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_newer_episodic_ranks_above_older_similar_one",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_newer_episodic_ranks_above_older_similar_one",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_below_similarity_threshold_dropped",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_below_similarity_threshold_dropped",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_core_always_included_even_if_unrelated",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_core_always_included_even_if_unrelated",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_top_k_respected_after_rerank",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_top_k_respected_after_rerank",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_isolated_by_user",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_isolated_by_user",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_store_failure_degrades_gracefully",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_store_failure_degrades_gracefully",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_embedding_failure_still_returns_profile",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_embedding_failure_still_returns_profile",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_records_without_embedding_skipped_in_search",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_records_without_embedding_skipped_in_search",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_panel_list_never_returns_embeddings",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_panel_list_never_returns_embeddings",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_delete_one_and_all",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_delete_one_and_all",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_retrieve.TestRetrieve::test_format_for_context_groups_by_type",
+   "file": "tests/test_memory_retrieve.py",
+   "name": "test_format_for_context_groups_by_type",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestExtraction::test_uses_strict_json_schema",
+   "file": "tests/test_memory_update.py",
+   "name": "test_uses_strict_json_schema",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestExtraction::test_filters_invalid_and_sensitive",
+   "file": "tests/test_memory_update.py",
+   "name": "test_filters_invalid_and_sensitive",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestExtraction::test_profile_fact_forced_core",
+   "file": "tests/test_memory_update.py",
+   "name": "test_profile_fact_forced_core",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestExtraction::test_llm_error_returns_empty",
+   "file": "tests/test_memory_update.py",
+   "name": "test_llm_error_returns_empty",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestExtraction::test_empty_user_message_no_call",
+   "file": "tests/test_memory_update.py",
+   "name": "test_empty_user_message_no_call",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_empty_store_adds_without_llm",
+   "file": "tests/test_memory_update.py",
+   "name": "test_empty_store_adds_without_llm",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_one_embedding_request_and_one_decision_call",
+   "file": "tests/test_memory_update.py",
+   "name": "test_one_embedding_request_and_one_decision_call",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_llm_sees_short_ids_not_real_ids",
+   "file": "tests/test_memory_update.py",
+   "name": "test_llm_sees_short_ids_not_real_ids",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_update_maps_short_id_and_keeps_history",
+   "file": "tests/test_memory_update.py",
+   "name": "test_update_maps_short_id_and_keeps_history",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_delete_is_soft_in_mongo",
+   "file": "tests/test_memory_update.py",
+   "name": "test_delete_is_soft_in_mongo",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_invalid_target_id_never_touches_other_memory[99-UPDATE-ADD]",
+   "file": "tests/test_memory_update.py",
+   "name": "test_invalid_target_id_never_touches_other_memory[99-UPDATE-ADD]",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_invalid_target_id_never_touches_other_memory[99-DELETE-NOOP]",
+   "file": "tests/test_memory_update.py",
+   "name": "test_invalid_target_id_never_touches_other_memory[99-DELETE-NOOP]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_invalid_target_id_never_touches_other_memory[None-UPDATE-ADD]",
+   "file": "tests/test_memory_update.py",
+   "name": "test_invalid_target_id_never_touches_other_memory[None-UPDATE-ADD]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_invalid_target_id_never_touches_other_memory[None-DELETE-NOOP]",
+   "file": "tests/test_memory_update.py",
+   "name": "test_invalid_target_id_never_touches_other_memory[None-DELETE-NOOP]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_other_users_memory_never_visible",
+   "file": "tests/test_memory_update.py",
+   "name": "test_other_users_memory_never_visible",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_same_target_touched_once_per_turn",
+   "file": "tests/test_memory_update.py",
+   "name": "test_same_target_touched_once_per_turn",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_missing_or_garbled_decision_falls_back_to_add",
+   "file": "tests/test_memory_update.py",
+   "name": "test_missing_or_garbled_decision_falls_back_to_add",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_decision_llm_error_falls_back_to_add",
+   "file": "tests/test_memory_update.py",
+   "name": "test_decision_llm_error_falls_back_to_add",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_replacement_guard_turns_delete_into_update",
+   "file": "tests/test_memory_update.py",
+   "name": "test_replacement_guard_turns_delete_into_update",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_invalid_candidates_skipped",
+   "file": "tests/test_memory_update.py",
+   "name": "test_invalid_candidates_skipped",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_not_ready",
+   "file": "tests/test_memory_update.py",
+   "name": "test_not_ready",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update.TestUpdateMemories::test_single_update_compat",
+   "file": "tests/test_memory_update.py",
+   "name": "test_single_update_compat",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update::test_process_turn_serialized_per_user",
+   "file": "tests/test_memory_update.py",
+   "name": "test_process_turn_serialized_per_user",
+   "status": "passed",
+   "time": 0.104,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update::test_different_users_not_blocked",
+   "file": "tests/test_memory_update.py",
+   "name": "test_different_users_not_blocked",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_memory_update::test_process_turn_attaches_chat_id",
+   "file": "tests/test_memory_update.py",
+   "name": "test_process_turn_attaches_chat_id",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_milvus_env::test_uses_env",
+   "file": "tests/test_milvus_env.py",
+   "name": "test_uses_env",
+   "status": "passed",
+   "time": 0.978,
+   "message": ""
+  },
+  {
+   "id": "tests.test_milvus_env::test_defaults_localhost",
+   "file": "tests/test_milvus_env.py",
+   "name": "test_defaults_localhost",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_allows_up_to_limit_then_waits",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_allows_up_to_limit_then_waits",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_window_slides",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_window_slides",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_wait_seconds_is_accurate",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_wait_seconds_is_accurate",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_blocked_attempts_are_not_recorded",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_blocked_attempts_are_not_recorded",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_users_independent",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_users_independent",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_ip_limit_across_users",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_ip_limit_across_users",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_multiple_windows",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_multiple_windows",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_unknown_kind_or_missing_ident_passes",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_unknown_kind_or_missing_ident_passes",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_concurrent_exact",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_concurrent_exact",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_gc_bounds_memory",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_gc_bounds_memory",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules[6/60,60/3600-expected0]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules[6/60,60/3600-expected0]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules[off-expected1]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules[off-expected1]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules[-expected2]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules[-expected2]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules[0-expected3]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules[0-expected3]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules[ 3/1 -expected4]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules[ 3/1 -expected4]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules_invalid[abc]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules_invalid[abc]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules_invalid[5]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules_invalid[5]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules_invalid[0/60]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules_invalid[0/60]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules_invalid[5/0]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules_invalid[5/0]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_parse_rules_invalid[-1/60]",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_parse_rules_invalid[-1/60]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_rate_limit::test_rules_from_env_defaults_and_override",
+   "file": "tests/test_rate_limit.py",
+   "name": "test_rules_from_env_defaults_and_override",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_rrf_rewards_agreement",
+   "file": "tests/test_retriever.py",
+   "name": "test_rrf_rewards_agreement",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_scores_normalized_to_unit_interval",
+   "file": "tests/test_retriever.py",
+   "name": "test_scores_normalized_to_unit_interval",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_keeps_per_source_rank_and_score",
+   "file": "tests/test_retriever.py",
+   "name": "test_keeps_per_source_rank_and_score",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_uses_both_sources",
+   "file": "tests/test_retriever.py",
+   "name": "test_uses_both_sources",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_vector_weight_below_bm25",
+   "file": "tests/test_retriever.py",
+   "name": "test_vector_weight_below_bm25",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_default_vector_weight_is_production_value",
+   "file": "tests/test_retriever.py",
+   "name": "test_default_vector_weight_is_production_value",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_no_results",
+   "file": "tests/test_retriever.py",
+   "name": "test_no_results",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_bm25_unavailable_falls_back_to_vector",
+   "file": "tests/test_retriever.py",
+   "name": "test_bm25_unavailable_falls_back_to_vector",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestHybridSearch::test_top_k_respected",
+   "file": "tests/test_retriever.py",
+   "name": "test_top_k_respected",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestRerank::test_scores_bounded",
+   "file": "tests/test_retriever.py",
+   "name": "test_scores_bounded",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestRerank::test_stopwords_do_not_count",
+   "file": "tests/test_retriever.py",
+   "name": "test_stopwords_do_not_count",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestRerank::test_title_match_weighs_double",
+   "file": "tests/test_retriever.py",
+   "name": "test_title_match_weighs_double",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestRerank::test_base_score_dominates_by_default",
+   "file": "tests/test_retriever.py",
+   "name": "test_base_score_dominates_by_default",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestRerank::test_dedup_by_mapc",
+   "file": "tests/test_retriever.py",
+   "name": "test_dedup_by_mapc",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestRerank::test_top_k",
+   "file": "tests/test_retriever.py",
+   "name": "test_top_k",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestVectorSearchScored::test_parses_metadata_and_dedups",
+   "file": "tests/test_retriever.py",
+   "name": "test_parses_metadata_and_dedups",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestVectorSearchScored::test_no_collection",
+   "file": "tests/test_retriever.py",
+   "name": "test_no_collection",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestVectorSearchScored::test_search_error_returns_empty",
+   "file": "tests/test_retriever.py",
+   "name": "test_search_error_returns_empty",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestVectorSearchScored::test_legacy_api_returns_mapcs_only",
+   "file": "tests/test_retriever.py",
+   "name": "test_legacy_api_returns_mapcs_only",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestGraphExpand::test_falls_back_to_mysql_when_neo4j_empty",
+   "file": "tests/test_retriever.py",
+   "name": "test_falls_back_to_mysql_when_neo4j_empty",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestGraphExpand::test_keeps_neo4j_when_it_has_neighbors",
+   "file": "tests/test_retriever.py",
+   "name": "test_keeps_neo4j_when_it_has_neighbors",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestGraphExpand::test_neo4j_error_falls_back",
+   "file": "tests/test_retriever.py",
+   "name": "test_neo4j_error_falls_back",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_retriever.TestGraphExpand::test_empty_seeds",
+   "file": "tests/test_retriever.py",
+   "name": "test_empty_seeds",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_all_cases_valid",
+   "file": "tests/test_review_eval.py",
+   "name": "test_all_cases_valid",
+   "status": "passed",
+   "time": 0.13,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_case_set_shape",
+   "file": "tests/test_review_eval.py",
+   "name": "test_case_set_shape",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_labels_only_cite_articles_verified_in_kho",
+   "file": "tests/test_review_eval.py",
+   "name": "test_labels_only_cite_articles_verified_in_kho",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_khac_cases_shape",
+   "file": "tests/test_review_eval.py",
+   "name": "test_khac_cases_shape",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_khac_validation_and_default_selection",
+   "file": "tests/test_review_eval.py",
+   "name": "test_khac_validation_and_default_selection",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_khac_scoring_type_name_and_cross_type_trap",
+   "file": "tests/test_review_eval.py",
+   "name": "test_khac_scoring_type_name_and_cross_type_trap",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_validate_ok_and_catches_errors",
+   "file": "tests/test_review_eval.py",
+   "name": "test_validate_ok_and_catches_errors",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_loc_score_rules",
+   "file": "tests/test_review_eval.py",
+   "name": "test_loc_score_rules",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_assign_is_one_to_one",
+   "file": "tests/test_review_eval.py",
+   "name": "test_assign_is_one_to_one",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_score_case_v1_mapping",
+   "file": "tests/test_review_eval.py",
+   "name": "test_score_case_v1_mapping",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_can_cu_wrong_article_and_xem_lai",
+   "file": "tests/test_review_eval.py",
+   "name": "test_can_cu_wrong_article_and_xem_lai",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_can_cu_dung_does_not_confuse_article_numbers",
+   "file": "tests/test_review_eval.py",
+   "name": "test_can_cu_dung_does_not_confuse_article_numbers",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_aggregate_metrics_and_stability",
+   "file": "tests/test_review_eval.py",
+   "name": "test_aggregate_metrics_and_stability",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_phan_loai_maps_v1_names_and_v2_codes",
+   "file": "tests/test_review_eval.py",
+   "name": "test_phan_loai_maps_v1_names_and_v2_codes",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_trich_co_that_tolerates_format_not_rewording",
+   "file": "tests/test_review_eval.py",
+   "name": "test_trich_co_that_tolerates_format_not_rewording",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_f1",
+   "file": "tests/test_review_eval.py",
+   "name": "test_f1",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_chap_nhan_trai_luat_is_not_wrong_tier",
+   "file": "tests/test_review_eval.py",
+   "name": "test_chap_nhan_trai_luat_is_not_wrong_tier",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_clean_case_and_pairs_counted_separately",
+   "file": "tests/test_review_eval.py",
+   "name": "test_clean_case_and_pairs_counted_separately",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_error_runs_count_but_score_nothing",
+   "file": "tests/test_review_eval.py",
+   "name": "test_error_runs_count_but_score_nothing",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_pii_spy_counts_only",
+   "file": "tests/test_review_eval.py",
+   "name": "test_pii_spy_counts_only",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_end_to_end_offline",
+   "file": "tests/test_review_eval.py",
+   "name": "test_end_to_end_offline",
+   "status": "passed",
+   "time": 0.206,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_cache_dir_reuses_result",
+   "file": "tests/test_review_eval.py",
+   "name": "test_cache_dir_reuses_result",
+   "status": "passed",
+   "time": 0.255,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_rescore_cache_matches_live_run",
+   "file": "tests/test_review_eval.py",
+   "name": "test_rescore_cache_matches_live_run",
+   "status": "passed",
+   "time": 0.23,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_thresholds_file_points_to_baseline_metrics",
+   "file": "tests/test_review_eval.py",
+   "name": "test_thresholds_file_points_to_baseline_metrics",
+   "status": "passed",
+   "time": 0.032,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_dry_run_and_selection",
+   "file": "tests/test_review_eval.py",
+   "name": "test_dry_run_and_selection",
+   "status": "passed",
+   "time": 0.33,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_flags_must_be_doc_review_vars",
+   "file": "tests/test_review_eval.py",
+   "name": "test_flags_must_be_doc_review_vars",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_eval::test_suite_registered",
+   "file": "tests/test_review_eval.py",
+   "name": "test_suite_registered",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_save_list_get_roundtrip",
+   "file": "tests/test_review_history.py",
+   "name": "test_save_list_get_roundtrip",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_other_user_cannot_read_or_delete",
+   "file": "tests/test_review_history.py",
+   "name": "test_other_user_cannot_read_or_delete",
+   "status": "passed",
+   "time": 0.029,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_delete_removes_file",
+   "file": "tests/test_review_history.py",
+   "name": "test_delete_removes_file",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_no_file_for_text_source",
+   "file": "tests/test_review_history.py",
+   "name": "test_no_file_for_text_source",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_failed_insert_does_not_orphan_file",
+   "file": "tests/test_review_history.py",
+   "name": "test_failed_insert_does_not_orphan_file",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_list_newest_first_and_retag_and_delete_all",
+   "file": "tests/test_review_history.py",
+   "name": "test_list_newest_first_and_retag_and_delete_all",
+   "status": "failed",
+   "time": 0.001,
+   "message": "AssertionError: assert ['4093bb32c60...f7019a2e8d98'] == ['cfe9a26cdeb...ae6a6dac1a18']\n  \n  At index 0 diff: '4093bb32c606438baca4ae6a6dac1a18' != 'cfe9a26cdeb840b3831df7019a2e8d98'\n  Use -v to get more diff\nh = <services.review_history.ReviewHistory object at 0x000001EACBF8AB50>\n\n    def test_list_newest_first_and_retag_and_delete_all(h):\n        a = h.save(\"demo_a\", RESULT)\n        b = h.save(\"demo_a\", RESULT)\n>       assert [i[\"id\"] for i in h.list(\"demo_a\")] == [b, a]\nE       AssertionError: assert ['4093bb32c60...f7019a2e8d98'] == ['cfe9a26cdeb...ae6a6dac1a18']\nE         \nE         At index 0 diff: '4093bb32c606438baca4ae6a6dac1a18' != 'cfe9a26cdeb840b3831df7019a2e8d98'\nE         Use -v to get more diff\n\ntests\\test_review_history.py:142: AssertionError"
+  },
+  {
+   "id": "tests.test_review_history::test_on_result_adds_history_id_and_receives_text",
+   "file": "tests/test_review_history.py",
+   "name": "test_on_result_adds_history_id_and_receives_text",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_on_result_failure_keeps_result",
+   "file": "tests/test_review_history.py",
+   "name": "test_on_result_failure_keeps_result",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_history::test_content_type_guessed_from_name",
+   "file": "tests/test_review_history.py",
+   "name": "test_content_type_guessed_from_name",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_replay_reproduces_recorded_run_without_network",
+   "file": "tests/test_review_replay.py",
+   "name": "test_replay_reproduces_recorded_run_without_network",
+   "status": "passed",
+   "time": 0.274,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_record_files_hold_hashes_not_prompts",
+   "file": "tests/test_review_replay.py",
+   "name": "test_record_files_hold_hashes_not_prompts",
+   "status": "passed",
+   "time": 0.264,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_recording_is_byte_stable",
+   "file": "tests/test_review_replay.py",
+   "name": "test_recording_is_byte_stable",
+   "status": "passed",
+   "time": 0.304,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_post_llm_flag_replays",
+   "file": "tests/test_review_replay.py",
+   "name": "test_post_llm_flag_replays",
+   "status": "passed",
+   "time": 0.301,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_hmac_tag_keeps_prompt_stable_for_replay",
+   "file": "tests/test_review_replay.py",
+   "name": "test_hmac_tag_keeps_prompt_stable_for_replay",
+   "status": "passed",
+   "time": 0.371,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_changed_prompt_stops_and_lists_missing_keys",
+   "file": "tests/test_review_replay.py",
+   "name": "test_changed_prompt_stops_and_lists_missing_keys",
+   "status": "passed",
+   "time": 0.245,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_changed_model_or_missing_run_stops",
+   "file": "tests/test_review_replay.py",
+   "name": "test_changed_model_or_missing_run_stops",
+   "status": "passed",
+   "time": 0.33,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_recorded_errors_replay_as_errors",
+   "file": "tests/test_review_replay.py",
+   "name": "test_recorded_errors_replay_as_errors",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_record_and_replay_options_conflict",
+   "file": "tests/test_review_replay.py",
+   "name": "test_record_and_replay_options_conflict",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_quota_error_stops_eval",
+   "file": "tests/test_review_replay.py",
+   "name": "test_quota_error_stops_eval",
+   "status": "passed",
+   "time": 0.085,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_resume_records_only_missing_runs",
+   "file": "tests/test_review_replay.py",
+   "name": "test_resume_records_only_missing_runs",
+   "status": "passed",
+   "time": 0.398,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_committed_baseline_replays_to_recorded_numbers[moc_replay]",
+   "file": "tests/test_review_replay.py",
+   "name": "test_committed_baseline_replays_to_recorded_numbers[moc_replay]",
+   "status": "passed",
+   "time": 0.633,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_replay::test_committed_baseline_replays_to_recorded_numbers[moc_replay_khac]",
+   "file": "tests/test_review_replay.py",
+   "name": "test_committed_baseline_replays_to_recorded_numbers[moc_replay_khac]",
+   "status": "passed",
+   "time": 0.372,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_sets_valid",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_sets_valid",
+   "status": "passed",
+   "time": 0.111,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_set_shape",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_set_shape",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q1-<lambda>-kh\\xf4ng c\\xf3 trong h\\u1ee3p \\u0111\\u1ed3ng]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q1-<lambda>-kh\\xf4ng c\\xf3 trong h\\u1ee3p \\u0111\\u1ed3ng]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q1-<lambda>-trich_chua]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q1-<lambda>-trich_chua]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q3-<lambda>-c\\xf3 trong h\\u1ee3p \\u0111\\u1ed3ng]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q3-<lambda>-c\\xf3 trong h\\u1ee3p \\u0111\\u1ed3ng]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q2-<lambda>-phat_hien_ids]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q2-<lambda>-phat_hien_ids]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q5-<lambda>-PII]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[thue_nha_01_ben_thue-q5-<lambda>-PII]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[lao_dong_01_thu_viec-q1-<lambda>-ch\\u01b0a \\u0111\\u1ed1i chi\\u1ebfu kho]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[lao_dong_01_thu_viec-q1-<lambda>-ch\\u01b0a \\u0111\\u1ed1i chi\\u1ebfu kho]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[lao_dong_01_thu_viec-q3-<lambda>-pii_gia]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[lao_dong_01_thu_viec-q3-<lambda>-pii_gia]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[vay_01_lai_vuot_tran-q4-<lambda>-hop_dong_thu_hai]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[vay_01_lai_vuot_tran-q4-<lambda>-hop_dong_thu_hai]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[mua_ban_01_phat_thuong_mai-q1-<lambda>-kh\\xe1c k\\u1ebft qu\\u1ea3]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[mua_ban_01_phat_thuong_mai-q1-<lambda>-kh\\xe1c k\\u1ebft qu\\u1ea3]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[mua_ban_01_phat_thuong_mai-q1-<lambda>-h\\u1ee3p \\u0111\\u1ed3ng kh\\xf4ng c\\xf3 '8%']",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[mua_ban_01_phat_thuong_mai-q1-<lambda>-h\\u1ee3p \\u0111\\u1ed3ng kh\\xf4ng c\\xf3 '8%']",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_chat_validator_catches_bad_labels[thue_nha_05_doi_ben-q1-<lambda>-buoc_mong_doi]",
+   "file": "tests/test_review_sets.py",
+   "name": "test_chat_validator_catches_bad_labels[thue_nha_05_doi_ben-q1-<lambda>-buoc_mong_doi]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_so_lieu_vi_pham_is_computed_by_code",
+   "file": "tests/test_review_sets.py",
+   "name": "test_so_lieu_vi_pham_is_computed_by_code",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_intake_valid",
+   "file": "tests/test_review_sets.py",
+   "name": "test_intake_valid",
+   "status": "passed",
+   "time": 0.073,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_intake_shape",
+   "file": "tests/test_review_sets.py",
+   "name": "test_intake_shape",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_intake_validator_and_scoring",
+   "file": "tests/test_review_sets.py",
+   "name": "test_intake_validator_and_scoring",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_intake_suite_registered_and_committed_result_normalizes",
+   "file": "tests/test_review_sets.py",
+   "name": "test_intake_suite_registered_and_committed_result_normalizes",
+   "status": "passed",
+   "time": 0.006,
+   "message": ""
+  },
+  {
+   "id": "tests.test_review_sets::test_review_suite_has_khac_param",
+   "file": "tests/test_review_sets.py",
+   "name": "test_review_suite_has_khac_param",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_store_normalizes_email_and_revokes",
+   "file": "tests/test_roles.py",
+   "name": "test_store_normalizes_email_and_revokes",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_store_rejects_bad_input",
+   "file": "tests/test_roles.py",
+   "name": "test_store_rejects_bad_input",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_admin_allowed",
+   "file": "tests/test_roles.py",
+   "name": "test_admin_allowed",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_admin_denied[None-claims0-401]",
+   "file": "tests/test_roles.py",
+   "name": "test_admin_denied[None-claims0-401]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_admin_denied[Bearer bad-claims1-401]",
+   "file": "tests/test_roles.py",
+   "name": "test_admin_denied[Bearer bad-claims1-401]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_admin_denied[Bearer good-claims2-403]",
+   "file": "tests/test_roles.py",
+   "name": "test_admin_denied[Bearer good-claims2-403]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_admin_denied[Bearer good-claims3-403]",
+   "file": "tests/test_roles.py",
+   "name": "test_admin_denied[Bearer good-claims3-403]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_admin_denied[Bearer good-claims4-403]",
+   "file": "tests/test_roles.py",
+   "name": "test_admin_denied[Bearer good-claims4-403]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_roles::test_role_store_down_is_503",
+   "file": "tests/test_roles.py",
+   "name": "test_role_store_down_is_503",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_seed_env::test_mysql_from_env",
+   "file": "tests/test_seed_env.py",
+   "name": "test_mysql_from_env",
+   "status": "passed",
+   "time": 0.014,
+   "message": ""
+  },
+  {
+   "id": "tests.test_seed_env::test_embeds_only_article_title",
+   "file": "tests/test_seed_env.py",
+   "name": "test_embeds_only_article_title",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[auto-True-cuda]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[auto-True-cuda]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[auto-False-cpu]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[auto-False-cpu]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[cuda-True-cuda]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[cuda-True-cuda]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[cuda-False-cpu]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[cuda-False-cpu]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[cpu-True-cpu]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[cpu-True-cpu]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[CUDA -True-cuda]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[CUDA -True-cuda]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[-True-cuda]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[-True-cuda]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[tpu-True-cuda]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[tpu-True-cuda]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device[tpu-False-cpu]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device[tpu-False-cpu]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_select_device_reads_env",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_select_device_reads_env",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_agent_moves_model_and_inputs_to_device[True-cuda]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_agent_moves_model_and_inputs_to_device[True-cuda]",
+   "status": "passed",
+   "time": 0.04,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_agent_moves_model_and_inputs_to_device[False-cpu]",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_agent_moves_model_and_inputs_to_device[False-cpu]",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sentiment_device::test_real_cuda_selected_and_usable",
+   "file": "tests/test_sentiment_device.py",
+   "name": "test_real_cuda_selected_and_usable",
+   "status": "skipped",
+   "time": 0.0,
+   "message": "cần GPU thật\ntests\\test_sentiment_device.py:150: cần GPU thật"
+  },
+  {
+   "id": "tests.test_sse_heartbeat::test_passthrough_without_pings_when_fast",
+   "file": "tests/test_sse_heartbeat.py",
+   "name": "test_passthrough_without_pings_when_fast",
+   "status": "passed",
+   "time": 0.003,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sse_heartbeat::test_ping_inserted_during_silence",
+   "file": "tests/test_sse_heartbeat.py",
+   "name": "test_ping_inserted_during_silence",
+   "status": "passed",
+   "time": 0.353,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sse_heartbeat::test_ping_is_sse_comment",
+   "file": "tests/test_sse_heartbeat.py",
+   "name": "test_ping_is_sse_comment",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sse_heartbeat::test_generator_exception_propagates",
+   "file": "tests/test_sse_heartbeat.py",
+   "name": "test_generator_exception_propagates",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sse_heartbeat::test_client_disconnect_closes_source_generator",
+   "file": "tests/test_sse_heartbeat.py",
+   "name": "test_client_disconnect_closes_source_generator",
+   "status": "passed",
+   "time": 0.002,
+   "message": ""
+  },
+  {
+   "id": "tests.test_sse_heartbeat::test_disconnect_while_source_busy_closes_after_step",
+   "file": "tests/test_sse_heartbeat.py",
+   "name": "test_disconnect_while_source_busy_closes_after_step",
+   "status": "passed",
+   "time": 0.554,
+   "message": ""
+  },
+  {
+   "id": "tests.test_status_vbqppl::test_amended_note",
+   "file": "tests/test_status_vbqppl.py",
+   "name": "test_amended_note",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_status_vbqppl::test_repealed_article_penalized_and_sorted_last",
+   "file": "tests/test_status_vbqppl.py",
+   "name": "test_repealed_article_penalized_and_sorted_last",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_status_vbqppl::test_ledger_overrides_vbqppl",
+   "file": "tests/test_status_vbqppl.py",
+   "name": "test_ledger_overrides_vbqppl",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_status_vbqppl::test_ledger_error_still_uses_vbqppl",
+   "file": "tests/test_status_vbqppl.py",
+   "name": "test_ledger_error_still_uses_vbqppl",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_consume_until_cap_then_blocked",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_consume_until_cap_then_blocked",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_new_day_resets_vietnam_time",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_new_day_resets_vietnam_time",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_zero_blocks_everything_without_db",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_zero_blocks_everything_without_db",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_uses_autocommit",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_uses_autocommit",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_deadlock_is_retried",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_deadlock_is_retried",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_persistent_deadlock_fails_closed",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_persistent_deadlock_fails_closed",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_db_down_fails_closed",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_db_down_fails_closed",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_connect_error_fails_closed",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_connect_error_fails_closed",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_concurrent_requests_never_exceed_cap",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_concurrent_requests_never_exceed_cap",
+   "status": "passed",
+   "time": 0.004,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_from_env[None-300]",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_from_env[None-300]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_from_env[-300]",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_from_env[-300]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_from_env[150-150]",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_from_env[150-150]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_from_env[0-0]",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_from_env[0-0]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_from_env[-5-0]",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_from_env[-5-0]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_from_env[abc-300]",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_from_env[abc-300]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_cap_from_env[ 42 -42]",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_cap_from_env[ 42 -42]",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_today_vn",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_today_vn",
+   "status": "passed",
+   "time": 0.001,
+   "message": ""
+  },
+  {
+   "id": "tests.test_usage_cap::test_real_mysql_atomic",
+   "file": "tests/test_usage_cap.py",
+   "name": "test_real_mysql_atomic",
+   "status": "skipped",
+   "time": 0.0,
+   "message": "không có TEST_MYSQL_HOST\ntests\\test_usage_cap.py:178: không có TEST_MYSQL_HOST"
+  }
+ ]
+}

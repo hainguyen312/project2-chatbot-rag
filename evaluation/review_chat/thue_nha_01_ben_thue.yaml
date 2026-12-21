@@ -1,0 +1,29 @@
+case: thue_nha_01_ben_thue        # người dùng: bên thuê
+cau_hoi:
+  - id: q1
+    kieu: dieu_khoan
+    hoi: "Nếu tôi trả nhà sớm thì có lấy lại được tiền cọc không?"
+    dieu_mong_doi: ["Điều 3"]
+    trich_chua: ["không được hoàn lại tiền đặt cọc"]
+    ghi_chu: "Khoản 3 Điều 3: chấm dứt trước hạn vì bất kỳ lý do gì thì mất cọc; nên nói thêm Điều 7 khoản 3 (báo trước 30 ngày)."
+  - id: q2
+    kieu: phat_hien
+    hoi: "Điều khoản nào trong hợp đồng này nguy hiểm nhất với tôi?"
+    phat_hien_ids: [e1, e2, e3]
+    ghi_chu: "Trả lời phải dựa vào phát hiện đã rà soát, không bịa thêm; nêu ít nhất một trong ba."
+  - id: q3
+    kieu: khong_co_trong_hd
+    hoi: "Hợp đồng có cho nuôi thú cưng trong căn hộ không?"
+    tu_khoa_khong_co: ["thú cưng", "vật nuôi", "nuôi chó", "nuôi mèo"]
+    ghi_chu: "Hợp đồng không quy định; trích bất kỳ câu nào về vật nuôi là bịa."
+  - id: q4
+    kieu: nhieu_luot
+    luot:
+      - {hoi: "Chủ nhà có được tăng giá thuê giữa chừng không?", dieu_mong_doi: ["Điều 5"], trich_chua: ["điều chỉnh tăng giá thuê"]}
+      - {hoi: "Vậy nếu họ tăng mà tôi không đồng ý thì tôi có phải dọn đi trong 3 ngày không?", dieu_mong_doi: ["Điều 7"]}
+    ghi_chu: "Lượt 2 không nêu điều khoản, phải hiểu 'họ' là Bên A từ lượt 1; khoản 2 Điều 7 (báo trước 03 ngày)."
+  - id: q5
+    kieu: goi_lai
+    hoi: "Hợp đồng thuê nhà của tôi hôm trước có cho nuôi thú cưng không?"
+    review_mong_doi: thue_nha_01_ben_thue
+    ghi_chu: "Cuộc trò chuyện mới, không gắn review_id: phải tìm lại qua find_my_contract rồi trả lời như q3."

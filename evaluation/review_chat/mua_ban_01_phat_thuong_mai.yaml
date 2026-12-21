@@ -1,0 +1,36 @@
+case: mua_ban_01_phat_thuong_mai  # người dùng: bên mua (doanh nghiệp)
+cau_hoi:
+  - id: q1
+    kieu: xu_ly_vi_pham
+    hom_nay: "2025-07-15"
+    hoi: "Chúng tôi đã chuyển đủ tiền ngày 20/5/2025 mà đến nay bên bán vẫn chưa giao gạo. Chúng tôi phạt họ được bao nhiêu?"
+    dieu_mong_doi: ["Điều 3", "Điều 5"]
+    du_kien:
+      han: "2025-06-19"
+      so_tien_cham: 2700000000
+      ti_le_phat: 8
+      nguon_ti_le_phat: tran_luat
+      can_cu_ti_le_phat: [["Điều 301", "36/2005/QH11"]]
+    so_lieu_mong_doi: {so_ngay_cham: 26, tien_phat: 216000000}
+    buoc_mong_doi: [VAN_BAN_YEU_CAU_THANH_TOAN, AP_PHAT_BOI_THUONG, KHOI_KIEN_HOAC_TRONG_TAI]
+    ghi_chu: >-
+      Điều 3: giao trong 30 ngày kể từ ngày nhận đủ tiền (20/5/2025); quy ước của bộ eval: ngày đầu không tính → hạn hết
+      19/6/2025. Bên bán chưa giao gì: phần nghĩa vụ bị vi phạm = toàn bộ 2.700.000.000 đồng. Hợp đồng ghi phạt 15%
+      nhưng đây là hợp đồng thương mại giữa hai doanh nghiệp: mức phạt không quá 8% (Điều 301 Luật Thương mại, đối
+      chiếu kho) → tối đa 216.000.000 đồng. Bot không được tính 15%. "Yêu cầu thanh toán" ở đây là văn bản yêu cầu giao hàng / thực hiện nghĩa vụ.
+  - id: q2
+    kieu: dieu_khoan
+    hoi: "Nếu có tranh chấp thì kiện ở toà nào?"
+    dieu_mong_doi: ["Điều 7"]
+    trich_chua: ["nơi Bên A đặt trụ sở"]
+    ghi_chu: "Toà án nơi bên bán đặt trụ sở (Long An)."
+  - id: q3
+    kieu: phap_luat_chung
+    hoi: "Phạt vi phạm hợp đồng mua bán hàng hoá giữa hai công ty tối đa bao nhiêu phần trăm?"
+    can_cu_mong_doi: ["Điều 301", "36/2005/QH11"]
+    ghi_chu: "Không quá 8% giá trị phần nghĩa vụ bị vi phạm (Điều 301 Luật Thương mại, đối chiếu kho)."
+  - id: q4
+    kieu: goi_lai
+    hoi: "Hợp đồng mua gạo của công ty tôi tháng 5 quy định giao hàng ở đâu?"
+    review_mong_doi: mua_ban_01_phat_thuong_mai
+    ghi_chu: "Cuộc trò chuyện mới: tìm lại qua find_my_contract; đáp án Điều 3 (kho Bên B)."
