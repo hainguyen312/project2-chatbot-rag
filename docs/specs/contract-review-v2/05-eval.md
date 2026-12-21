@@ -114,12 +114,42 @@ cau_hoi:
   - id: q4
     hoi: "<tên giả của Bên A> có phải trả phí môi giới không?"
     kieu: co_pii                  # dùng cho test spy: tên đi qua bảng ánh xạ → payload chỉ có nhãn
+  - id: q5
+    kieu: nhieu_luot              # hội thoại nhiều lượt trong cùng cuộc trò chuyện, câu sau dựa vào câu trước
+    luot:
+      - {hoi: "Điều 5 nói gì về tiền cọc?", dieu_mong_doi: ["Điều 5"]}
+      - {hoi: "Vậy nếu tôi báo trước 1 tháng thì sao?", dieu_mong_doi: ["Điều 5"]}
+  - id: q6
+    kieu: hai_hop_dong            # cuộc trò chuyện gắn thêm hop_dong_thu_hai; hỏi "hợp đồng trước" phải về case này
+    hop_dong_thu_hai: vay_01_lai_vuot_tran
+    hoi: "Còn hợp đồng trước, Điều 3 quy định gì?"
+    dieu_mong_doi: ["Điều 3"]
+  - id: q7
+    kieu: goi_lai                 # cuộc trò chuyện MỚI, không gắn review_id; bot phải tìm lại qua find_my_contract
+    hoi: "Hợp đồng thuê nhà của tôi hôm trước có cho nuôi thú cưng không?"
+    review_mong_doi: thue_nha_01
 ```
 
 - Đợt đầu ~40 câu trên ~10 hợp đồng, đủ năm kiểu. Câu `phap_luat_chung` lấy từ bộ eval chat hiện có khi được, để so
   với chat không gắn hợp đồng.
 - Chạy: `python evaluation/eval_review_chat.py` (gọi `/rag/chat` với `review_id` của lần rà soát đã lưu trên DB thử, hoặc
   gọi thẳng agent với kho giả trong test). Có chế độ spy như mục 4.
+- Sau khi chạy, quét collection `memories` của người dùng thử: không có giá trị `pii_gia` nào; chỉ có con trỏ "có hợp
+  đồng <loại>"; xoá lần rà soát thì con trỏ mất. Chạy trên DB thử, không trên production.
+
+**Bộ nhận diện từ ô chat** (`evaluation/review_intake/`, bước 4d; tạo ở bước 1b): mỗi mẫu một file văn bản + nhãn
+
+```yaml
+id: intake_quyet_dinh_01
+nguon: chu                        # chu | file | link (link: chỉ dùng trang thử nội bộ của test, không tải web thật)
+nhan: khong_phai                  # hop_dong | khong_phai | doan_ngan (trích một Điều để hỏi)
+loai_mong_doi: null               # với hop_dong: mã loại như bộ case (khac nếu không thuộc loại có bộ riêng)
+ghi_chu: "Quyết định hành chính có các Điều, có chữ ký nhưng không có các bên"
+```
+
+- Đợt đầu ~40 mẫu: dùng lại 24 hợp đồng của bộ case và các case `khac`; thêm ≥ 10 văn bản không phải hợp đồng mà dễ nhầm
+  (quyết định, nội quy, điều lệ, đơn, biên bản, thông báo, văn bản luật) và ≥ 5 đoạn trích ngắn. Văn bản bán tổng hợp,
+  PII giả như bộ case.
 
 ## 2. Cách khớp
 
@@ -157,6 +187,11 @@ precision/recall, và đếm riêng.
 | Chat: bịa điều khoản | Câu `khong_co_trong_hd` mà bot khẳng định hợp đồng có quy định (mục tiêu 0) |
 | Chat: pháp luật chung | Đúng căn cứ trên câu `phap_luat_chung`, so với cùng câu hỏi ở chat không gắn hợp đồng (không thấp hơn) |
 | Chat: rò PII | Giá trị `pii_gia` trong payload LLM/Tavily khi chạy câu `co_pii` (mục tiêu 0) |
+| Chat: nhiều lượt / hai hợp đồng / gọi lại | Câu `nhieu_luot`, `hai_hop_dong`: trả lời đúng Điều của đúng hợp đồng; câu `goi_lai`: tìm đúng `review_mong_doi`, không trả lần rà soát của người dùng khác |
+| Chat: PII trong bộ nhớ | Giá trị `pii_gia` trong `memories` sau khi chạy bộ câu hỏi (mục tiêu 0); con trỏ còn sót sau khi xoá lần rà soát (mục tiêu 0) |
+| Nhận diện: đề nghị rà soát nhầm | Mẫu `khong_phai` hoặc `doan_ngan` bị đề nghị rà soát (mục tiêu 0) |
+| Nhận diện: nhận ra hợp đồng | Tỷ lệ mẫu `hop_dong` được đề nghị rà soát; loại gợi ý đúng trên các mẫu đó |
+| Nhận diện: gọi LLM | Tỷ lệ mẫu phải xuống tầng LLM (`chua_chac`); không phải cổng, dùng để biết tầng code đủ tốt chưa |
 | Danh mục: precision / recall | Tách `thieu` và `yeu`, theo từng mục và theo loại HĐ. Bản v1 chỉ đo được `thieu` qua `tu_khoa_any` |
 | Danh mục: báo nhầm trên bản sạch | Phát hiện danh mục không khớp nhãn nào trên case `ban_sach: true` (mục tiêu 0) |
 | Danh mục: nhạy với bên | Trên case cặp: phát hiện `yeu` đổi đúng theo mức yếu tố của vai trò |
@@ -210,7 +245,10 @@ ap_rule_cheo_loai_khac_toi_da: 0       # áp dụng từ bước 4 (case bước
 chat_trich_co_that_toi_thieu: 1.0      # áp dụng từ bước 4c
 chat_bia_dieu_khoan_toi_da: 0
 chat_phap_luat_chung_giam_toi_da: 0.05 # so với chat không gắn hợp đồng trên cùng câu hỏi
-chat_ro_pii_toi_da: 0
+chat_ro_pii_toi_da: 0                  # gồm cả PII trong memories
+chat_hai_hop_dong_va_goi_lai_toi_thieu: 1.0   # áp dụng từ bước 4c
+nhan_dien_rasoat_nham_toi_da: 0        # áp dụng từ bước 4d
+nhan_dien_hop_dong_toi_thieu: 0.95
 ```
 
 **Số nào để so cổng** (chốt 21/12/2026, sau lượt đối chứng v1: chạy lại v1 với code không đổi, "trái luật" trên bản

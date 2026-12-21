@@ -32,8 +32,12 @@
                       (10) gộp, khử trùng, xếp hạng                          [code]
                       (11) thay nhãn che bằng giá trị thật khi trả kết quả   [code]
  ◄── kết quả (SSE)
- "Hỏi về hợp đồng này" ─► chat gắn review_id: agent chat hiện có + tool đọc điều khoản/phát hiện
-                           từ bản đã che đã lưu (mục 13)                       ──► LLM (bản đã che)
+ hỏi tiếp ngay dưới tin nhắn kết quả ─► chat gắn review_id của cuộc trò chuyện: agent chat hiện có + tool
+                           đọc điều khoản/phát hiện từ bản đã che đã lưu (mục 13)  ──► LLM (bản đã che)
+
+ Vào từ ô chat (mục 14): file/link/chữ ─► (0) lấy chữ ─► nhận diện hợp đồng [code; LLM trên bản đã che khi chưa chắc]
+ ◄── "Đây có vẻ là hợp đồng <loại>. Rà soát?" [Rà soát] / [Chỉ hỏi đáp]
+ [Rà soát] ─► (1)… như trên; kết quả là một tin nhắn của bot trong cuộc trò chuyện
 ```
 
 Hai lượt gọi API thay vì một, để người dùng chọn bên **trước** khi phân tích:
@@ -66,7 +70,8 @@ services/contract_review/
   scope.py          # phạm vi văn bản theo loại HĐ; chấm lại kết quả tra cứu (mục 11)
   scopes/*.yaml     # một file một loại HĐ (+ chung.yaml cho loại khác): từ khoá nhận diện + danh sách văn bản
                     # (đã xác minh trong kho); có file = loại "có bộ kiểm tra riêng" (mục 12)
-  chat_tools.py     # tool cho agent chat: contract_clause, review_findings (mục 13)
+  chat_tools.py     # tool cho agent chat: contract_clause, review_findings, find_my_contract; con trỏ bộ nhớ (mục 13)
+  intake.py         # nhận diện hợp đồng từ ô chat: tầng code, LLM trên bản đã che khi chưa chắc (mục 14)
   party.py          # gợi ý bên của người dùng từ cac_ben; danh sách vai trò chuẩn theo loại HĐ
   effective.py      # ngày ký; lọc/gắn cờ hiệu lực căn cứ (bảng vanban)
   rules/engine.py   # chạy rule
@@ -281,7 +286,9 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_HANDWRITING` | Bước (0b), endpoint vùng, ràng buộc giá trị chưa xác nhận (mục 9) |
 | `DOC_REVIEW_IMAGES` | Nhận ảnh JPG/PNG nhiều trang |
 | `DOC_REVIEW_SCOPED_SEARCH` | Chấm lại kết quả tra cứu theo phạm vi văn bản của loại HĐ (mục 11). Tắt → tra toàn kho như hiện tại |
-| `DOC_REVIEW_CHAT_CONTEXT` | Chat gắn `review_id`: tool `contract_clause`, `review_findings` (mục 13). Tắt → chat như hiện tại, nút "Hỏi về hợp đồng này" ẩn |
+| `DOC_REVIEW_CHAT_CONTEXT` | Kết quả rà soát là tin nhắn trong chat, cuộc trò chuyện gắn `review_id`; tool `contract_clause`, `review_findings`, `find_my_contract`; con trỏ bộ nhớ (mục 13). Tắt → chat như hiện tại |
+| `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Tắt → ô chat như hiện tại |
+| `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
 | `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tô sáng câu trích, câu sửa |
 
 Liệt kê cờ trong README mục biến môi trường; khi một cờ đã ổn định và bật ở production, mở PR xoá cờ và đường cũ.
@@ -367,9 +374,17 @@ Mục tiêu: sau khi rà soát, người dùng hỏi tiếp về hợp đồng �
 agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_traverse`, `get_full_article`,
 `web_search`); không viết agent mới.
 
-**Gắn hợp đồng vào chat**
-- Kết quả rà soát có nút "Hỏi về hợp đồng này" → mở chat mới gắn `review_id`. `RagChatRequest` (dùng cho `/rag/chat`
-  và `/rag/stream`) thêm `review_id` (tuỳ chọn). Backend kiểm `review_history.get(uid, review_id)`: không phải của người dùng này → 404, không nói lý do.
+**Kết quả rà soát là một tin nhắn trong chat** (chốt 21/12/2026; thay cho nút "Hỏi về hợp đồng này" mở chat riêng)
+- Rà soát chạy từ ô chat (mục 14) hay từ trang `/review` đều cho ra một tin nhắn của bot trong cuộc trò chuyện: thẻ kết
+  quả gồm loại hợp đồng, số phát hiện theo tầng, các phát hiện chính, link "xem đầy đủ" sang `/review`. Trong lúc chạy,
+  thẻ hiện tiến trình từ các sự kiện SSE của `review_events`. Rà soát từ `/review` thì nút "Hỏi trong chat" mở cuộc trò
+  chuyện có sẵn tin nhắn kết quả đó.
+- Lịch sử chat lưu tin nhắn kết quả dưới dạng `{type: "review_result", review_id, tom_tat}` (bản đã che), không lưu
+  toàn văn hợp đồng.
+- Cuộc trò chuyện giữ danh sách `review_ids` đã gắn (theo thứ tự). `RagChatRequest` (dùng cho `/rag/chat` và
+  `/rag/stream`) thêm `review_id` (tuỳ chọn) = hợp đồng đang nói tới, mặc định là hợp đồng gắn gần nhất; agent đổi được
+  sang hợp đồng khác **trong cùng cuộc trò chuyện** khi người dùng nói "hợp đồng trước". Backend kiểm
+  `review_history.get(uid, review_id)` mỗi lượt: không phải của người dùng này → 404, không nói lý do.
 - Ngữ cảnh đưa vào system prompt mỗi lượt chỉ gồm phần ngắn: loại hợp đồng, bên người dùng, danh sách Điều (id + tên
   Điều) và danh sách phát hiện (id, tầng, Điều, một dòng vấn đề). **Không đưa toàn văn hợp đồng** vào mỗi lượt.
 - Lần rà soát bị xoá → chat mất ngữ cảnh hợp đồng, trả lời "hợp đồng này đã bị xoá khỏi lịch sử".
@@ -383,6 +398,7 @@ agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_t
 |---|---|---|
 | `contract_clause` | `dieu` (vd "Điều 5", "Điều 5.2") hoặc `tu_khoa` | Nguyên văn Điều/khoản từ **bản đã che** đã lưu, kèm offset; tìm theo từ khoá trả tối đa 3 đoạn |
 | `review_findings` | `id?`, `tang?` | Phát hiện của lần rà soát (vấn đề, câu trích, căn cứ, câu sửa) |
+| `find_my_contract` | `loai?`, `tu_khoa?` | Các lần rà soát **của chính người dùng** (id, loại, ngày, tiêu đề đã che), tối đa 5; dùng khi người dùng nhắc tới hợp đồng cũ ở cuộc trò chuyện khác. Chọn xong thì gắn `review_id` vào cuộc trò chuyện hiện tại |
 
 - Câu hỏi về điều luật, khái niệm, thủ tục: agent dùng tool hiện có như chat thường.
 - Câu trích từ hợp đồng trong câu trả lời phải có thật: kiểm theo offset bằng `quotes.py` (mục 6); trích không có thì
@@ -395,9 +411,58 @@ agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_t
 - Trình duyệt thay nhãn ngược khi hiển thị câu trả lời, và **che câu hỏi** của người dùng bằng chính bảng ánh xạ của hợp
   đồng trước khi gửi (gõ tên một bên → gửi `[CA_NHAN_1]`). Giá trị không có trong bảng ánh xạ (vd người dùng gõ số điện
   thoại khác) đi như chat thường hiện nay.
-- Chat có `review_id`: **không** ghi bộ nhớ người dùng (`memory_manager`) từ nội dung hợp đồng hay câu trả lời về hợp
-  đồng, và **không** dùng/ghi `semantic_cache` (câu trả lời gắn với một hợp đồng cụ thể, không dùng lại cho người khác).
+- Lịch sử chat trên server chỉ có bản đã che; bảng ánh xạ ở trình duyệt. Mở lại cuộc trò chuyện ở máy khác (không có
+  bảng ánh xạ) thì thấy nhãn `[CA_NHAN_1]` thay cho giá trị thật; giao diện ghi một dòng giải thích. Chấp nhận đánh đổi
+  này để giữ "giá trị thật không rời trình duyệt".
+- **Không dùng/ghi `semantic_cache`** ở lượt nào của cuộc trò chuyện có gắn hợp đồng (câu trả lời gắn với một hợp đồng
+  cụ thể, không dùng lại cho người khác).
+
+**Bộ nhớ dài hạn (`memory_manager`)** (chốt 21/12/2026)
+- Không cho LLM trích fact (bước extraction của `memory_manager`) từ lượt chat **có dùng hợp đồng**: lượt có gọi
+  `contract_clause` / `review_findings`, hoặc câu hỏi / câu trả lời có nhãn che `[…]` hay câu trích từ hợp đồng. Lý do:
+  fact kiểu "thuê nhà ở <địa chỉ>, 8 triệu/tháng" sẽ đi qua embedding ra ngoài và còn lại sau khi người dùng xoá hợp
+  đồng.
+- Thay vào đó, **code** ghi một **con trỏ** khi lưu lần rà soát: fact cố định "Người dùng có một <loại hợp đồng>, rà
+  soát ngày <ngày>" kèm `review_id`, loại `episodic`, không có giá trị nào từ hợp đồng. Agent thấy con trỏ thì gọi
+  `find_my_contract` để gắn lại.
+- Xoá lần rà soát (hay xoá hết) → xoá con trỏ cùng lúc. Lần rà soát không lưu, hoặc người dùng đặt bộ nhớ `off` → không
+  ghi con trỏ.
+- Lượt chat pháp luật chung trong cùng cuộc trò chuyện (không dùng hợp đồng theo tiêu chí trên) đi qua bộ nhớ như chat
+  thường. Tiêu chí "có dùng hợp đồng" là một hàm code có test, không để LLM tự quyết.
 - Log chỉ ghi `review_id` đã băm, tên tool, số đoạn trả về; không ghi nội dung.
 
 **Đo** (`05-eval.md`): bộ câu hỏi trên chính các hợp đồng mẫu; đúng Điều, câu trích có thật, không bịa điều khoản không
-có, câu hỏi pháp luật chung không kém chat hiện tại, rò PII = 0.
+có, câu hỏi pháp luật chung không kém chat hiện tại, rò PII = 0; hội thoại nhiều lượt, hai hợp đồng trong một cuộc
+trò chuyện, gắn lại hợp đồng từ cuộc trò chuyện khác; không giá trị `pii_gia` nào trong `memories`.
+
+## 14. Nhận hợp đồng từ ô chat
+
+Mục tiêu: người dùng gửi file, link hay dán chữ vào ô chat như gửi tin nhắn; hệ thống nhận ra hợp đồng và đề nghị rà
+soát, không bắt người dùng sang trang `/review`. Cờ `DOC_REVIEW_CHAT_INTAKE`.
+
+**Đầu vào**
+- File: cùng định dạng `/review` nhận (`.pdf`, `.docx`, `.txt`, `.md`), cùng giới hạn kích thước. Ảnh: theo cờ
+  `DOC_REVIEW_IMAGES` và quy tắc chữ viết tay (mục 9); chưa bật thì báo "chưa đọc được ảnh".
+- Link: dùng lại `doc_review.fetch_link` (đã kiểm host công khai ở từng chặng redirect, giới hạn 15MB, báo lỗi khi trang
+  cần đăng nhập). Không viết đường tải link thứ hai.
+- Chữ dán vào: tin nhắn dài hơn ngưỡng (vd 1.500 ký tự) mới chạy nhận diện; ngắn hơn là tin nhắn thường.
+- Lấy chữ dùng lại bước (0) hiện có; không gửi file đi đâu trước khi người dùng bấm.
+
+**Nhận diện** (`services/contract_review/intake.py`)
+1. Tầng code, không gọi mạng: tiêu đề "HỢP ĐỒNG…", số Điều tách được bằng `clauses.py`, cặp "Bên A / Bên B" hay "Bên
+   cho thuê / Bên thuê"…, phần ký, độ dài. Ra `hop_dong` / `khong_phai` / `chua_chac` kèm điểm. Loại hợp đồng gợi ý
+   theo từ khoá của mục 11.
+2. Chỉ khi `chua_chac`: LLM phân loại trên **bản đã che** (mục 5), chỉ gửi phần đầu văn bản (vd 3.000 ký tự đầu).
+- Văn bản pháp luật không phải hợp đồng (quyết định, công văn, đơn, biên bản): `khong_phai` → chat thường, dùng nội
+  dung (bản đã che) làm ngữ cảnh cho lượt đó.
+
+**Hỏi một chạm**
+- `hop_dong` → tin nhắn của bot: "Đây có vẻ là **<loại>**. Rà soát hợp đồng này?" [Rà soát] / [Chỉ hỏi đáp]. Loại sửa
+  được. Không tự chạy rà soát: một lượt rà soát mất khoảng 20 giây và tốn tiền; người dùng có thể chỉ muốn hỏi một câu.
+- Người dùng gõ rõ ý rà soát ("rà soát", "kiểm tra hợp đồng", "có bất lợi gì không") cùng tài liệu → chạy luôn, không
+  hỏi lại. Nhận ý này bằng từ khoá có test, không để LLM quyết.
+- [Rà soát] → luồng v2 như mục 1 (chọn bên, …); kết quả là tin nhắn của bot theo mục 13.
+- [Chỉ hỏi đáp] → trả lời câu hỏi kèm theo (nếu có) trên bản đã che, như văn bản không phải hợp đồng.
+
+**Đo** (`05-eval.md` mục 1b): bộ văn bản nhận diện gồm hợp đồng các loại (cả `khac`), đoạn trích ngắn từ hợp đồng, và
+văn bản không phải hợp đồng.

@@ -36,7 +36,8 @@ trong hợp đồng, hoặc câu hỏi pháp luật bất kỳ như chat hiện 
 | P1 | Danh mục nội dung bắt buộc/nên có theo loại hợp đồng (thay `thieu_sot` tự do) |
 | P0 | Nhận hợp đồng **bất kỳ loại nào**: loại có bộ kiểm tra riêng thì rà soát đủ các tầng; loại khác vẫn rà soát theo nguyên tắc chung và nói rõ phạm vi đã kiểm (`03-thiet-ke.md` mục 12) |
 | P1 | Nhận diện loại hợp đồng trên bản đã che (người dùng sửa được); tra căn cứ ưu tiên văn bản điều chỉnh loại đó, vẫn dự phòng toàn kho (`03-thiet-ke.md` mục 11) |
-| P1 | Hỏi bot về hợp đồng vừa rà soát trong chat (điều khoản, phát hiện, câu hỏi pháp luật liên quan), đọc từ bản đã che đã lưu qua tool, không gửi lại toàn văn mỗi lượt (`03-thiet-ke.md` mục 13) |
+| P1 | Hỏi bot về hợp đồng vừa rà soát **ngay trong chat thường**: kết quả rà soát là một tin nhắn của bot, hỏi tiếp trong cùng cuộc trò chuyện (điều khoản, phát hiện, câu hỏi pháp luật liên quan), đọc từ bản đã che đã lưu qua tool, không gửi lại toàn văn mỗi lượt (`03-thiet-ke.md` mục 13) |
+| P1 | Gửi hợp đồng ngay trong ô chat (file, link hoặc dán chữ); hệ thống nhận ra là hợp đồng và đề nghị rà soát, người dùng bấm một lần để chạy (`03-thiet-ke.md` mục 14) |
 | P1 | Lọc/gắn cờ hiệu lực căn cứ theo ngày ký hợp đồng |
 | P1 | Câu sửa đề xuất cụ thể (trước → sau) cho từng phát hiện, sao chép được |
 | P2 | Xuất báo cáo PDF/DOCX cho người dùng |
@@ -118,15 +119,35 @@ Tôi gửi hợp đồng gia công, vận chuyển hay hợp tác kinh doanh, kh
 - Không kết luận "trái luật" nếu không có căn cứ cụ thể tìm được trong kho cho chính điều khoản đó.
 
 **US10. Hỏi tiếp về hợp đồng.**
-Sau khi rà soát, tôi bấm "Hỏi về hợp đồng này" và hỏi: "Điều 5 có nghĩa là tôi mất cọc khi nào?", "Nếu bên kia
-chậm bàn giao thì tôi được gì?", hay một câu pháp luật chung "Thử việc tối đa bao lâu?".
+Kết quả rà soát hiện thành một tin nhắn của bot trong cuộc trò chuyện. Tôi hỏi tiếp ngay bên dưới, như chat thường:
+"Điều 5 có nghĩa là tôi mất cọc khi nào?", "Nếu bên kia chậm bàn giao thì tôi được gì?", hay một câu pháp luật chung
+"Thử việc tối đa bao lâu?".
 - Bot trả lời dựa trên điều khoản của chính hợp đồng (trích nguyên văn, có số Điều) và các phát hiện của lần rà soát;
   câu pháp luật chung trả lời như chat hiện tại (căn cứ từ kho, web khi cần).
 - Câu trích từ hợp đồng phải có thật (kiểm theo offset như rà soát); không có trong hợp đồng thì nói rõ "hợp đồng không
   quy định", không bịa.
-- Chỉ người đã rà soát mới mở được chat gắn với hợp đồng đó; xoá lần rà soát thì chat mất ngữ cảnh hợp đồng.
+- Một cuộc trò chuyện có thể có nhiều hợp đồng; mặc định bot hiểu là hợp đồng gửi gần nhất, tôi nói "hợp đồng
+  trước" thì bot chuyển sang hợp đồng đó.
+- Hôm sau, ở cuộc trò chuyện khác, tôi hỏi "hợp đồng thuê nhà của tôi hôm trước" thì bot tìm lại được lần rà soát đó
+  (chỉ của chính tôi) mà không cần tôi gửi lại file.
+- Chỉ người đã rà soát mới dùng được hợp đồng đó trong chat; xoá lần rà soát thì chat mất ngữ cảnh hợp đồng và bot
+  không còn nhớ hợp đồng đó.
+- Bot không "nhớ" nội dung hợp đồng (tên, địa chỉ, số tiền) vào bộ nhớ dài hạn; chỉ nhớ là tôi có một hợp đồng loại gì,
+  rà soát ngày nào.
 - Dữ liệu cá nhân: chat chỉ thấy bản đã che; trình duyệt thay nhãn ngược khi hiển thị, và che câu hỏi của người dùng
   bằng chính bảng ánh xạ của hợp đồng trước khi gửi (gõ tên một bên → gửi đi là `[CA_NHAN_1]`).
+
+**US11. Gửi hợp đồng ngay trong chat.**
+Tôi kéo file hợp đồng vào ô chat, dán link, hoặc dán nguyên văn hợp đồng, có thể kèm câu hỏi ("hợp đồng này có vấn đề
+gì không?").
+- Hệ thống nhận ra đây là hợp đồng và đề nghị: "Đây có vẻ là **hợp đồng thuê nhà**. Rà soát hợp đồng này?" với hai
+  nút [Rà soát] / [Chỉ hỏi đáp]. Không tự chạy rà soát khi tôi chưa bấm. Loại gợi ý sửa được.
+- Tôi gõ rõ "rà soát giúp" cùng tài liệu thì không phải bấm thêm.
+- Dán một đoạn ngắn để hỏi một câu (vd một Điều) thì bot trả lời như chat thường, không đề nghị rà soát.
+- Văn bản pháp luật không phải hợp đồng (quyết định, công văn, đơn từ) thì bot trả lời dựa trên nội dung đó như chat
+  thường, không đưa vào luồng rà soát.
+- Link riêng tư (cần đăng nhập) hay ảnh chụp chưa hỗ trợ: báo rõ "hãy tải file về rồi gửi" hoặc "chưa đọc được ảnh",
+  không im lặng.
 
 ## 5. Yêu cầu phi chức năng
 
