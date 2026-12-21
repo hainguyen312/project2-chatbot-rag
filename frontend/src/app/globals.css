@@ -31,6 +31,60 @@ body {
   animation: passage-flash 1.6s ease-out;
 }
 @keyframes passage-flash {
-  0%, 30% { box-shadow: 0 0 0 3px var(--accent-light); }
+  0%, 30% { box-shadow: 0 0 0 3px var(--seal-light); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
+
+/* ── Chữ tiêu đề: serif mảnh, kiểu tạp chí ─────────────────────────────── */
+.font-display {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ── Chuyển động (tham khảo khung chat AI trên Mobbin: Intercom, Mistral, Pi) ──
+   Vào: mờ → rõ, trượt lên vài px, hơi nhoè; ra nhanh hơn vào. Tắt hết khi prefers-reduced-motion (theme.css). */
+.anim-fade      { animation: anim-fade var(--dur-base) var(--ease-out) both; }
+.anim-fade-up   { animation: anim-fade-up var(--dur-slow) var(--ease-out) both; }
+.anim-msg-in    { animation: anim-msg-in 380ms var(--ease-out) both; transform-origin: 100% 100%; }
+.anim-scale-in  { animation: anim-scale-in 220ms var(--ease-out) both; }
+.anim-panel-in  { animation: anim-panel-in 300ms var(--ease-out) both; }
+
+@keyframes anim-fade     { from { opacity: 0; } }
+@keyframes anim-fade-up  { from { opacity: 0; transform: translateY(10px); filter: blur(2px); } }
+@keyframes anim-msg-in   { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes anim-scale-in { from { opacity: 0; transform: scale(0.96) translateY(4px); } }
+@keyframes anim-panel-in { from { opacity: 0; transform: translateX(18px); } }
+
+/* View Transitions giữa các trang: landing → /chat, ô hỏi "biến hình" thành ô nhập của khung chat */
+::view-transition-old(root) { animation: var(--dur-fast) ease-out both anim-vt-out; }
+::view-transition-new(root) { animation: var(--dur-base) var(--ease-out) var(--dur-fast) both anim-fade; }
+::view-transition-group(.morph) { animation-duration: 480ms; animation-timing-function: var(--ease-out); }
+::view-transition-image-pair(.morph) { animation-name: anim-vt-blur; }
+@keyframes anim-vt-out  { to { opacity: 0; } }
+@keyframes anim-vt-blur { 30% { filter: blur(3px); } }
+
+/* Nền chấm lưới nhạt cho landing */
+.dot-grid {
+  background-image: radial-gradient(circle, var(--border-strong) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* Landing: khối hiện dần khi cuộn tới (useReveal) */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
+.reveal.is-visible { opacity: 1; transform: none; }
+/* Hỏi đáp: nội dung mở ra mượt */
+.faq[open] .faq-body { animation: anim-fade-up var(--dur-slow) var(--ease-out) both; }
+.faq summary::-webkit-details-marker { display: none; }
+
+/* Thẻ rà soát: bước vừa xong "bật" dấu tích */
+.anim-check-in { animation: check-in 360ms var(--ease-out) both; }
+@keyframes check-in { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+
+/* TypeText: gõ từng ký tự (opacity, giữ chỗ sẵn), con trỏ chạy theo; ký tự cuối nháy con trỏ 3 lần rồi thôi */
+.tw-ch { opacity: 0; animation: tw-in 1ms linear var(--tw-d) forwards, tw-caret var(--tw-s) linear var(--tw-d); }
+.tw-ch.tw-last { animation: tw-in 1ms linear var(--tw-d) forwards, tw-caret-blink 1s linear var(--tw-d) 3; }
+.reveal:not(.is-visible) .tw-ch { animation-play-state: paused; }
+@keyframes tw-in { to { opacity: 1; } }
+@keyframes tw-caret { from, to { box-shadow: 0.07em 0 0 0 currentColor; } }
+@keyframes tw-caret-blink { 0%, 49% { box-shadow: 0.07em 0 0 0 currentColor; } 50%, 100% { box-shadow: none; } }

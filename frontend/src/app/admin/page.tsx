@@ -61,7 +61,7 @@ export default function AdminPage() {
   return (
     <div className="flex min-h-screen flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
       <header className="flex items-center gap-3 px-4 py-3 md:px-6" style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-surface)" }}>
-        <Link href="/" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" aria-label="Về trang chat">
+        <Link href="/chat" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" aria-label="Về trang chat">
           <ArrowLeft size={18} />
         </Link>
         <ShieldCheck size={20} style={{ color: "var(--accent)" }} aria-hidden />
@@ -95,7 +95,7 @@ export default function AdminPage() {
                 <Lock className="mx-auto mb-3" size={22} style={{ color: "var(--danger-text)" }} aria-hidden />
                 <p className="mb-1 text-sm font-medium">{gate.state === "denied" ? "Không có quyền truy cập" : "Lỗi kiểm tra quyền"}</p>
                 <p className="mb-4 text-sm" style={{ color: "var(--text-muted)" }}>{gate.reason}</p>
-                <Link href="/" className="text-sm underline" style={{ color: "var(--accent-text)" }}>Về trang chat</Link>
+                <Link href="/chat" className="text-sm underline" style={{ color: "var(--accent-text)" }}>Về trang chat</Link>
               </>
             )}
           </div>

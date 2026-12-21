@@ -92,7 +92,7 @@ export function PassageFullModal({
           <button
             onClick={onClose}
             className="rounded-lg px-3 py-1.5"
-            style={{ border: "0.5px solid var(--accent)", color: "var(--accent)" }}
+            style={{ border: "0.5px solid var(--seal)", color: "var(--seal)" }}
           >
             Đóng
           </button>
@@ -145,7 +145,7 @@ export function PassagePanel({
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-base font-bold" style={{ color: "var(--text-primary)" }}>
-                <BookOpen className="h-5 w-5 shrink-0" style={{ color: "var(--accent)" }} />
+                <BookOpen className="h-5 w-5 shrink-0" style={{ color: "var(--seal)" }} />
                 <span>Căn cứ pháp lý</span>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
@@ -185,7 +185,7 @@ export function PassagePanel({
                 className={`scroll-mt-3 overflow-hidden rounded-xl${i === focusIndex ? " passage-focus" : ""}`}
                 style={{
                   background: "var(--bg-hover)",
-                  border: i === focusIndex ? "1px solid var(--accent)" : "0.5px solid var(--border)",
+                  border: i === focusIndex ? "1px solid var(--seal)" : "0.5px solid var(--border)",
                 }}
               >
                 {/* Accordion header */}
@@ -206,15 +206,15 @@ export function PassagePanel({
                       transition: "transform 0.2s",
                     }}
                   />
-                  <Folder className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} />
+                  <Folder className="h-4 w-4 shrink-0" style={{ color: "var(--seal)" }} />
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
                     Tài liệu {i + 1}
                   </span>
                   <span
                     className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase"
                     style={{
-                      background: isWeb ? "var(--accent-light)" : "#EAF3DE",
-                      color: isWeb ? "var(--accent-text)" : "#3B6D11",
+                      background: isWeb ? "var(--seal-light)" : "#EAF3DE",
+                      color: isWeb ? "var(--seal-text)" : "#3B6D11",
                     }}
                   >
                     {isWeb ? "Web" : "Pháp điển"}
@@ -239,7 +239,7 @@ export function PassagePanel({
                         <a
                           href={p.url} target="_blank" rel="noreferrer"
                           className="inline-flex max-w-full items-center gap-1 break-all text-xs underline"
-                          style={{ color: "var(--accent)" }}
+                          style={{ color: "var(--seal)" }}
                         >
                           {p.url.length > 44 ? `${p.url.slice(0, 44)}…` : p.url}
                         </a>
@@ -256,8 +256,8 @@ export function PassagePanel({
                     <button
                       type="button"
                       className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium"
-                      style={{ border: "1.5px solid var(--accent)", color: "var(--accent)", background: "transparent" }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-light)")}
+                      style={{ border: "1.5px solid var(--seal)", color: "var(--seal)", background: "transparent" }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--seal-light)")}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                       onClick={() => setFullView(p)}
                     >
