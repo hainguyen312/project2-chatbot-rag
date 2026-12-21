@@ -36,6 +36,11 @@ export interface Message {
   hallucination_warning?: boolean;
   cache_hit?: boolean;
   memories_used?: MemoryUsed[];
+  /** Rà soát trong chat (bước 2c): tin nhắn kết quả rà soát. Không có → tin nhắn thường. */
+  kind?: "review_result";
+  review?: import("@/lib/review-in-chat").ReviewSummary;
+  /** Tài liệu người dùng gửi kèm (chỉ thông tin mô tả; nội dung không lưu trong chat). */
+  attachment?: { type: "file" | "url" | "text"; name?: string; url?: string; size?: number; chars?: number };
 }
 
 export type Chat = {
