@@ -28,12 +28,18 @@
                            thuộc phạm vi loại HĐ (mục 11) + web có lọc        ──► Tavily (truy vấn đã che)
                            lọc/gắn cờ hiệu lực theo ngày ký                  [code]
                        (8) đối chiếu (verify_risks hiện có) + kiểm câu trích theo offset ──► LLM
-                       (9) đề xuất câu sửa cho từng phát hiện               ──► LLM
+                       (9) hướng xử lý theo pháp luật cho từng phát hiện (mục 15):
+                           chọn biện pháp từ danh mục theo tầng + tình trạng HĐ [code],
+                           câu sửa cho tầng bất lợi/danh mục                  ──► LLM
                       (10) gộp, khử trùng, xếp hạng                          [code]
                       (11) thay nhãn che bằng giá trị thật khi trả kết quả   [code]
  ◄── kết quả (SSE)
- "Hỏi về hợp đồng này" ─► chat gắn review_id: agent chat hiện có + tool đọc điều khoản/phát hiện
-                           từ bản đã che đã lưu (mục 13)                       ──► LLM (bản đã che)
+ hỏi tiếp ngay dưới tin nhắn kết quả ─► chat gắn review_id của cuộc trò chuyện: agent chat hiện có + tool
+                           đọc điều khoản/phát hiện từ bản đã che đã lưu (mục 13)  ──► LLM (bản đã che)
+
+ Vào từ ô chat (mục 14): file/link/chữ ─► (0) lấy chữ ─► nhận diện hợp đồng [code; LLM trên bản đã che khi chưa chắc]
+ ◄── "Đây có vẻ là hợp đồng <loại>. Rà soát?" [Rà soát] / [Chỉ hỏi đáp]
+ [Rà soát] ─► (1)… như trên; kết quả là một tin nhắn của bot trong cuộc trò chuyện
 ```
 
 Hai lượt gọi API thay vì một, để người dùng chọn bên **trước** khi phân tích:
@@ -66,7 +72,8 @@ services/contract_review/
   scope.py          # phạm vi văn bản theo loại HĐ; chấm lại kết quả tra cứu (mục 11)
   scopes/*.yaml     # một file một loại HĐ (+ chung.yaml cho loại khác): từ khoá nhận diện + danh sách văn bản
                     # (đã xác minh trong kho); có file = loại "có bộ kiểm tra riêng" (mục 12)
-  chat_tools.py     # tool cho agent chat: contract_clause, review_findings (mục 13)
+  chat_tools.py     # tool cho agent chat: contract_clause, review_findings, find_my_contract; con trỏ bộ nhớ (mục 13)
+  intake.py         # nhận diện hợp đồng từ ô chat: tầng code, LLM trên bản đã che khi chưa chắc (mục 14)
   party.py          # gợi ý bên của người dùng từ cac_ben; danh sách vai trò chuẩn theo loại HĐ
   effective.py      # ngày ký; lọc/gắn cờ hiệu lực căn cứ (bảng vanban)
   rules/engine.py   # chạy rule
@@ -74,6 +81,10 @@ services/contract_review/
   checklists/*.yaml # danh mục theo loại HĐ + chung.yaml: mục, yếu tố (regex), mức theo vai trò (06-checklist.md)
   checklist.py      # loader YAML, render prompt, lời gọi theo nhóm, verifier thuần (06-checklist.md mục 6)
   redline.py        # đề xuất câu sửa
+  remedies.py       # hướng xử lý: chọn biện pháp từ remedies.yaml theo tầng + tình trạng HĐ (mục 15)
+  remedies.yaml     # danh mục biện pháp xử lý, mỗi biện pháp có mapc căn cứ đã xác minh trong kho
+  breach.py         # khi bên kia vi phạm: điều khoản cần đọc, dữ kiện cần hỏi, phép tính (mục 16)
+  vi_pham/*.yaml    # một file một loại vi phạm (chậm thanh toán, chậm giao/bàn giao, đơn phương chấm dứt…)
   quotes.py         # kiểm câu trích theo offset (dùng chung)
   pipeline.py       # ghép các bước, phát sự kiện SSE; gọi lại doc_review.search_for_risks / verify_risks
   prompts/*.md      # prompt tách file, placeholder {{...}}
@@ -91,6 +102,7 @@ services/contract_review/
   "loai_hop_dong": {"ma": "thue_nha", "ten": "Hợp đồng thuê nhà ở", "phu": ["dat_coc"],
                     "muc_ho_tro": "rieng | chung", "nguon": "tu_khoa | llm | nguoi_dung"},   // mục 11, 12
   "ngay_ky": "2026-03-01", "ngay_ky_nguon": "hop_dong|nguoi_dung|mac_dinh_hom_nay",
+  "tinh_trang": "chua_ky | da_ky | tranh_chap | khong_ro",   // người dùng chọn ở /review/prepare (mục 15)
   "phat_hien": [{
     "id": "f1",
     "tang": "luat | danh_muc | bat_loi",
@@ -105,6 +117,9 @@ services/contract_review/
     "hieu_luc": "con_hieu_luc | het_hieu_luc | chua_ro",
     "viet_tay": null,                      // hoặc {"vung": ["r3"], "trang_thai": "da_xac_nhan | chua_xac_nhan | bo_qua"}
     "de_xuat_sua": {"truoc": "…", "sau": "…"},
+    "huong_xu_ly": [                       // mục 15; sắp theo thứ tự nên làm
+      {"bien_phap": "PHU_LUC_SUA_DOI", "ap_dung": "da_ky", "noi_dung": "…", "can_cu": [{"mapc": "…"}]}
+    ],
     "nguon": "rule | llm", "rule_id": "LAI_SUAT_VAY_TRAN", "checklist_item_id": null
   }],
   "da_kiem_tra": ["Lãi suất", "Phạt vi phạm", "…"],   // để nói rõ phạm vi khi không có phát hiện
@@ -281,8 +296,12 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_HANDWRITING` | Bước (0b), endpoint vùng, ràng buộc giá trị chưa xác nhận (mục 9) |
 | `DOC_REVIEW_IMAGES` | Nhận ảnh JPG/PNG nhiều trang |
 | `DOC_REVIEW_SCOPED_SEARCH` | Chấm lại kết quả tra cứu theo phạm vi văn bản của loại HĐ (mục 11). Tắt → tra toàn kho như hiện tại |
-| `DOC_REVIEW_CHAT_CONTEXT` | Chat gắn `review_id`: tool `contract_clause`, `review_findings` (mục 13). Tắt → chat như hiện tại, nút "Hỏi về hợp đồng này" ẩn |
-| `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tô sáng câu trích, câu sửa |
+| `DOC_REVIEW_CHAT_CONTEXT` | Kết quả rà soát là tin nhắn trong chat, cuộc trò chuyện gắn `review_id`; tool `contract_clause`, `review_findings`, `find_my_contract`; con trỏ bộ nhớ (mục 13). Tắt → chat như hiện tại |
+| `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Tắt → ô chat như hiện tại |
+| `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
+| `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện (mục 15). Tắt → chỉ `khuyen_nghi` như v1 |
+| `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Tắt → chat trả lời như chat gắn hợp đồng thường |
+| `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tình trạng hợp đồng, tô sáng câu trích, câu sửa, hướng xử lý |
 
 Liệt kê cờ trong README mục biến môi trường; khi một cờ đã ổn định và bật ở production, mở PR xoá cờ và đường cũ.
 
@@ -367,9 +386,17 @@ Mục tiêu: sau khi rà soát, người dùng hỏi tiếp về hợp đồng �
 agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_traverse`, `get_full_article`,
 `web_search`); không viết agent mới.
 
-**Gắn hợp đồng vào chat**
-- Kết quả rà soát có nút "Hỏi về hợp đồng này" → mở chat mới gắn `review_id`. `RagChatRequest` (dùng cho `/rag/chat`
-  và `/rag/stream`) thêm `review_id` (tuỳ chọn). Backend kiểm `review_history.get(uid, review_id)`: không phải của người dùng này → 404, không nói lý do.
+**Kết quả rà soát là một tin nhắn trong chat** (chốt 21/12/2026; thay cho nút "Hỏi về hợp đồng này" mở chat riêng)
+- Rà soát chạy từ ô chat (mục 14) hay từ trang `/review` đều cho ra một tin nhắn của bot trong cuộc trò chuyện: thẻ kết
+  quả gồm loại hợp đồng, số phát hiện theo tầng, các phát hiện chính, link "xem đầy đủ" sang `/review`. Trong lúc chạy,
+  thẻ hiện tiến trình từ các sự kiện SSE của `review_events`. Rà soát từ `/review` thì nút "Hỏi trong chat" mở cuộc trò
+  chuyện có sẵn tin nhắn kết quả đó.
+- Lịch sử chat lưu tin nhắn kết quả dưới dạng `{type: "review_result", review_id, tom_tat}` (bản đã che), không lưu
+  toàn văn hợp đồng.
+- Cuộc trò chuyện giữ danh sách `review_ids` đã gắn (theo thứ tự). `RagChatRequest` (dùng cho `/rag/chat` và
+  `/rag/stream`) thêm `review_id` (tuỳ chọn) = hợp đồng đang nói tới, mặc định là hợp đồng gắn gần nhất; agent đổi được
+  sang hợp đồng khác **trong cùng cuộc trò chuyện** khi người dùng nói "hợp đồng trước". Backend kiểm
+  `review_history.get(uid, review_id)` mỗi lượt: không phải của người dùng này → 404, không nói lý do.
 - Ngữ cảnh đưa vào system prompt mỗi lượt chỉ gồm phần ngắn: loại hợp đồng, bên người dùng, danh sách Điều (id + tên
   Điều) và danh sách phát hiện (id, tầng, Điều, một dòng vấn đề). **Không đưa toàn văn hợp đồng** vào mỗi lượt.
 - Lần rà soát bị xoá → chat mất ngữ cảnh hợp đồng, trả lời "hợp đồng này đã bị xoá khỏi lịch sử".
@@ -383,6 +410,7 @@ agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_t
 |---|---|---|
 | `contract_clause` | `dieu` (vd "Điều 5", "Điều 5.2") hoặc `tu_khoa` | Nguyên văn Điều/khoản từ **bản đã che** đã lưu, kèm offset; tìm theo từ khoá trả tối đa 3 đoạn |
 | `review_findings` | `id?`, `tang?` | Phát hiện của lần rà soát (vấn đề, câu trích, căn cứ, câu sửa) |
+| `find_my_contract` | `loai?`, `tu_khoa?` | Các lần rà soát **của chính người dùng** (id, loại, ngày, tiêu đề đã che), tối đa 5; dùng khi người dùng nhắc tới hợp đồng cũ ở cuộc trò chuyện khác. Chọn xong thì gắn `review_id` vào cuộc trò chuyện hiện tại |
 
 - Câu hỏi về điều luật, khái niệm, thủ tục: agent dùng tool hiện có như chat thường.
 - Câu trích từ hợp đồng trong câu trả lời phải có thật: kiểm theo offset bằng `quotes.py` (mục 6); trích không có thì
@@ -395,9 +423,163 @@ agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_t
 - Trình duyệt thay nhãn ngược khi hiển thị câu trả lời, và **che câu hỏi** của người dùng bằng chính bảng ánh xạ của hợp
   đồng trước khi gửi (gõ tên một bên → gửi `[CA_NHAN_1]`). Giá trị không có trong bảng ánh xạ (vd người dùng gõ số điện
   thoại khác) đi như chat thường hiện nay.
-- Chat có `review_id`: **không** ghi bộ nhớ người dùng (`memory_manager`) từ nội dung hợp đồng hay câu trả lời về hợp
-  đồng, và **không** dùng/ghi `semantic_cache` (câu trả lời gắn với một hợp đồng cụ thể, không dùng lại cho người khác).
+- Lịch sử chat trên server chỉ có bản đã che; bảng ánh xạ ở trình duyệt. Mở lại cuộc trò chuyện ở máy khác (không có
+  bảng ánh xạ) thì thấy nhãn `[CA_NHAN_1]` thay cho giá trị thật; giao diện ghi một dòng giải thích. Chấp nhận đánh đổi
+  này để giữ "giá trị thật không rời trình duyệt".
+- **Không dùng/ghi `semantic_cache`** ở lượt nào của cuộc trò chuyện có gắn hợp đồng (câu trả lời gắn với một hợp đồng
+  cụ thể, không dùng lại cho người khác).
+
+**Bộ nhớ dài hạn (`memory_manager`)** (chốt 21/12/2026)
+- Không cho LLM trích fact (bước extraction của `memory_manager`) từ lượt chat **có dùng hợp đồng**: lượt có gọi
+  `contract_clause` / `review_findings`, hoặc câu hỏi / câu trả lời có nhãn che `[…]` hay câu trích từ hợp đồng. Lý do:
+  fact kiểu "thuê nhà ở <địa chỉ>, 8 triệu/tháng" sẽ đi qua embedding ra ngoài và còn lại sau khi người dùng xoá hợp
+  đồng.
+- Thay vào đó, **code** ghi một **con trỏ** khi lưu lần rà soát: fact cố định "Người dùng có một <loại hợp đồng>, rà
+  soát ngày <ngày>" kèm `review_id`, loại `episodic`, không có giá trị nào từ hợp đồng. Agent thấy con trỏ thì gọi
+  `find_my_contract` để gắn lại.
+- Xoá lần rà soát (hay xoá hết) → xoá con trỏ cùng lúc. Lần rà soát không lưu, hoặc người dùng đặt bộ nhớ `off` → không
+  ghi con trỏ.
+- Lượt chat pháp luật chung trong cùng cuộc trò chuyện (không dùng hợp đồng theo tiêu chí trên) đi qua bộ nhớ như chat
+  thường. Tiêu chí "có dùng hợp đồng" là một hàm code có test, không để LLM tự quyết.
 - Log chỉ ghi `review_id` đã băm, tên tool, số đoạn trả về; không ghi nội dung.
 
 **Đo** (`05-eval.md`): bộ câu hỏi trên chính các hợp đồng mẫu; đúng Điều, câu trích có thật, không bịa điều khoản không
-có, câu hỏi pháp luật chung không kém chat hiện tại, rò PII = 0.
+có, câu hỏi pháp luật chung không kém chat hiện tại, rò PII = 0; hội thoại nhiều lượt, hai hợp đồng trong một cuộc
+trò chuyện, gắn lại hợp đồng từ cuộc trò chuyện khác; không giá trị `pii_gia` nào trong `memories`.
+
+## 14. Nhận hợp đồng từ ô chat
+
+Mục tiêu: người dùng gửi file, link hay dán chữ vào ô chat như gửi tin nhắn; hệ thống nhận ra hợp đồng và đề nghị rà
+soát, không bắt người dùng sang trang `/review`. Cờ `DOC_REVIEW_CHAT_INTAKE`.
+
+**Đầu vào**
+- File: cùng định dạng `/review` nhận (`.pdf`, `.docx`, `.txt`, `.md`), cùng giới hạn kích thước. Ảnh: theo cờ
+  `DOC_REVIEW_IMAGES` và quy tắc chữ viết tay (mục 9); chưa bật thì báo "chưa đọc được ảnh".
+- Link: dùng lại `doc_review.fetch_link` (đã kiểm host công khai ở từng chặng redirect, giới hạn 15MB, báo lỗi khi trang
+  cần đăng nhập). Không viết đường tải link thứ hai.
+- Chữ dán vào: tin nhắn dài hơn ngưỡng (vd 1.500 ký tự) mới chạy nhận diện; ngắn hơn là tin nhắn thường.
+- Lấy chữ dùng lại bước (0) hiện có; không gửi file đi đâu trước khi người dùng bấm.
+
+**Nhận diện** (`services/contract_review/intake.py`)
+1. Tầng code, không gọi mạng: tiêu đề "HỢP ĐỒNG…", số Điều tách được bằng `clauses.py`, cặp "Bên A / Bên B" hay "Bên
+   cho thuê / Bên thuê"…, phần ký, độ dài. Ra `hop_dong` / `khong_phai` / `chua_chac` kèm điểm. Loại hợp đồng gợi ý
+   theo từ khoá của mục 11.
+2. Chỉ khi `chua_chac`: LLM phân loại trên **bản đã che** (mục 5), chỉ gửi phần đầu văn bản (vd 3.000 ký tự đầu).
+- Văn bản pháp luật không phải hợp đồng (quyết định, công văn, đơn, biên bản): `khong_phai` → chat thường, dùng nội
+  dung (bản đã che) làm ngữ cảnh cho lượt đó.
+
+**Hỏi một chạm**
+- `hop_dong` → tin nhắn của bot: "Đây có vẻ là **<loại>**. Rà soát hợp đồng này?" [Rà soát] / [Chỉ hỏi đáp]. Loại sửa
+  được. Không tự chạy rà soát: một lượt rà soát mất khoảng 20 giây và tốn tiền; người dùng có thể chỉ muốn hỏi một câu.
+- Người dùng gõ rõ ý rà soát ("rà soát", "kiểm tra hợp đồng", "có bất lợi gì không") cùng tài liệu → chạy luôn, không
+  hỏi lại. Nhận ý này bằng từ khoá có test, không để LLM quyết.
+- [Rà soát] → luồng v2 như mục 1 (chọn bên, …); kết quả là tin nhắn của bot theo mục 13.
+- [Chỉ hỏi đáp] → trả lời câu hỏi kèm theo (nếu có) trên bản đã che, như văn bản không phải hợp đồng.
+
+**Đo** (`05-eval.md` mục 1b): bộ văn bản nhận diện gồm hợp đồng các loại (cả `khac`), đoạn trích ngắn từ hợp đồng, và
+văn bản không phải hợp đồng.
+
+## 15. Hướng xử lý theo pháp luật
+
+Mục tiêu: mỗi phát hiện nói người dùng nên làm gì, đúng với tình trạng hợp đồng, có căn cứ. Thay cho `khuyen_nghi` tự
+do của v1: ví dụ thật trong cache eval của v1, hợp đồng vay giữa hai cá nhân được khuyên "giảm phạt dưới 8%" theo Luật
+Thương mại (áp căn cứ của loại hợp đồng khác). Cờ `DOC_REVIEW_REMEDIES`.
+
+**Tình trạng hợp đồng** (`tinh_trang`): người dùng chọn ở `/review/prepare` cùng lúc chọn bên: `chua_ky` (đang thương
+lượng), `da_ky` (đang thực hiện), `tranh_chap` (đã có vi phạm / tranh chấp → gợi ý mở luồng mục 16), `khong_ro` (mặc
+định; hiện hướng xử lý của cả `chua_ky` và `da_ky`).
+
+**Danh mục biện pháp** (`remedies.yaml`): LLM không viết biện pháp và căn cứ tự do; code chọn từ danh mục. Khối dưới
+chỉ là **khuôn minh hoạ**: nội dung từng biện pháp (nhất là câu nêu hậu quả pháp lý) và căn cứ phải xác minh trong kho
+khi viết danh mục ở bước 9, không chép từ đây.
+
+```yaml
+- id: SUA_TRUOC_KHI_KY
+  ap_dung: [chua_ky]
+  noi_dung: "Đề nghị bên kia sửa điều khoản trước khi ký; dùng câu đề xuất bên dưới."
+  can_cu: []                          # thương lượng: không cần căn cứ
+- id: PHAN_VUOT_KHONG_AP_DUNG
+  ap_dung: [da_ky, tranh_chap]
+  tang: [luat]
+  noi_dung: "Phần vượt mức luật cho phép không được áp dụng; bạn có quyền từ chối trả phần vượt."
+  can_cu_theo_rule: true              # lấy mapc từ chính rule tầng luật đã kích hoạt (mục 4)
+- id: PHU_LUC_SUA_DOI
+  ap_dung: [da_ky]
+  noi_dung: "Đề nghị lập phụ lục sửa đổi điều khoản này, có chữ ký của hai bên."
+  can_cu: [{mapc: "…", ghi_chu: "xác minh trong kho trước khi ghi"}]
+- id: THONG_BAO_VAN_BAN
+  ap_dung: [da_ky, tranh_chap]
+  noi_dung: "Gửi văn bản nêu rõ quan điểm của bạn về điều khoản này, giữ bản sao và bằng chứng đã gửi."
+- id: HOI_LUAT_SU
+  ap_dung: [chua_ky, da_ky, tranh_chap]
+  dieu_kien: {muc_do: [cao]}
+  noi_dung: "Nên hỏi ý kiến luật sư trước khi ký / trước khi khởi kiện."
+```
+
+- Viết danh mục như rule tầng luật: mọi `mapc` mở kho Pháp Điển xác minh, ghi tên điều và văn bản; kho không có thì
+  bỏ căn cứ hoặc bỏ biện pháp, ghi lý do. Không viết số điều từ trí nhớ. Danh mục chốt cùng chủ repo như 06-checklist.
+- Chọn biện pháp bằng code: theo `tang` của phát hiện, `tinh_trang`, `muc_do`, `loai_hop_dong` (biện pháp có thể giới
+  hạn `loai`). Tầng luật: biện pháp và căn cứ lấy từ rule (rule YAML thêm trường `bien_phap`). Tầng danh mục: mục
+  checklist thêm `bien_phap`. Tầng bất lợi: chỉ các biện pháp không cần căn cứ luật (thương lượng, phụ lục, thông
+  báo), trừ khi bước đối chiếu đã tìm được căn cứ cho chính phát hiện đó.
+- LLM chỉ viết câu sửa (`de_xuat_sua`, bước 9) và một câu nối biện pháp với điều khoản cụ thể; câu đó không được nêu
+  số điều hay tên văn bản (giao diện hiện căn cứ từ `mapc`), như quy tắc của `verify_risks` hiện có.
+- Giao diện: dưới mỗi phát hiện, khối "Nên làm gì" liệt kê biện pháp theo thứ tự, mỗi biện pháp có căn cứ bấm mở được;
+  `chua_ky` có câu sửa và nút sao chép.
+
+**Đo** (`05-eval.md`): biện pháp mong đợi theo nhãn, căn cứ của biện pháp thuộc loại hợp đồng đúng (0 căn cứ của loại
+khác), không có số điều ngoài căn cứ trong câu LLM viết.
+
+## 16. Xử lý khi bên kia vi phạm hợp đồng
+
+Mục tiêu: US12. Chạy trong chat gắn hợp đồng (mục 13), sau khi người dùng nói bên kia vi phạm. Cờ
+`DOC_REVIEW_BREACH_GUIDE`.
+
+**Tool `breach_guide`** (`breach.py`, chỉ bật khi chat có `review_id`): tham số `loai_vi_pham` (agent chọn mã từ
+danh sách trong `vi_pham/*.yaml`), `du_kien` (dữ kiện người dùng đã nói). Trả về: điều khoản cần đọc, dữ kiện còn
+thiếu, kết quả tính toán, các bước xử lý có căn cứ.
+
+```yaml
+# vi_pham/cham_thanh_toan.yaml
+id: cham_thanh_toan
+ten: "Chậm thanh toán"
+dieu_khoan_can_doc:                  # tìm trong hợp đồng bằng contract_clause (tu_khoa), trích nguyên văn
+  - {nhom: thanh_toan, tu_khoa: ["thanh toán", "trả tiền", "hạn thanh toán"]}
+  - {nhom: phat_vi_pham, tu_khoa: ["phạt", "vi phạm"]}
+  - {nhom: lai_cham_tra, tu_khoa: ["chậm trả", "lãi"]}
+  - {nhom: cham_dut, tu_khoa: ["chấm dứt", "đơn phương"]}
+  - {nhom: tranh_chap, tu_khoa: ["tranh chấp", "toà án", "trọng tài"]}
+du_kien_can_hoi:                     # thiếu thì hỏi lại trước khi tính
+  - {id: han_thanh_toan, kieu: ngay, nguon_uu_tien: hop_dong}
+  - {id: so_tien_cham, kieu: tien}
+  - {id: da_tra_mot_phan, kieu: tien, mac_dinh: 0}
+  - {id: da_nhac_bang_van_ban, kieu: co_khong}
+phep_tinh:                           # code tính, hiện cả cách tính
+  - {id: so_ngay_cham, cong_thuc: "hom_nay - han_thanh_toan"}
+  - {id: tien_phat, neu_hop_dong_co: phat_vi_pham, cong_thuc: "so_tien_cham * ti_le_phat_hop_dong",
+     tran_theo_rule: true}           # trần lấy từ rule tầng luật đúng loại HĐ (mục 4), không áp trần của loại khác
+  - {id: lai_cham_tra, cong_thuc: "so_tien_cham * lai_suat * so_ngay_cham / 365",
+     lai_suat: "theo hợp đồng; hợp đồng không quy định thì theo mức luật (mapc xác minh trong kho)"}
+buoc:                                # thứ tự gợi ý; mỗi bước id trong remedies.yaml hoặc định nghĩa tại chỗ
+  - GIU_CHUNG_CU
+  - VAN_BAN_YEU_CAU_THANH_TOAN       # có bản nháp, nhãn che thay ở trình duyệt
+  - AP_PHAT_BOI_THUONG
+  - THUONG_LUONG_HOA_GIAI
+  - KHOI_KIEN_HOAC_TRONG_TAI         # theo điều khoản tranh_chap; kèm thời hiệu (mapc xác minh)
+```
+
+- Đợt đầu các loại: `cham_thanh_toan`, `cham_giao_ban_giao`, `don_phuong_cham_dut`, `khong_thuc_hien`. Mỗi loại một
+  file, căn cứ xác minh trong kho như rule; kho không có thì để trống và ghi lý do.
+- Ngày "hôm nay" lấy từ server. Ngày đến hạn: lấy từ câu trích của hợp đồng (đọc ngày bằng code, kiểm câu trích theo
+  offset), người dùng xác nhận; hợp đồng chỉ ghi "ngày 5 hằng tháng" thì code tính kỳ cụ thể từ tháng người dùng nói.
+- Mọi phép tính bằng code có unit test (ngày, tiền, lãi); LLM chỉ chọn `loai_vi_pham`, bóc dữ kiện từ câu người dùng và
+  viết câu trả lời từ kết quả tool. Câu trả lời không được nêu con số không có trong kết quả tool.
+- Căn cứ chọn theo ngày ký hợp đồng (`effective.py`, bước 8); bước 8 chưa xong thì ghi rõ "căn cứ theo văn bản hiện
+  hành".
+- Câu trả lời theo khuôn: hợp đồng quy định gì (trích nguyên văn) → bạn có thể yêu cầu gì (số liệu và cách tính) → các
+  bước nên làm → lưu ý thời hạn → khi nào nên gặp luật sư.
+- Dữ liệu cá nhân: câu người dùng nhắn được che bằng bảng ánh xạ như mục 13; bản nháp văn bản yêu cầu dùng nhãn, trình
+  duyệt thay giá trị thật khi hiển thị và sao chép.
+
+**Đo** (`05-eval.md`): câu hỏi `xu_ly_vi_pham` trên hợp đồng mẫu: đúng điều khoản trích, số liệu khớp đáp án tính tay,
+không dùng căn cứ của loại khác, hỏi lại khi thiếu dữ kiện.
