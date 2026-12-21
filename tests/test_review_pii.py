@@ -1,0 +1,236 @@
+"""Bước 3: che dữ liệu cá nhân (services/contract_review/pii.py, v1_pii.py; 03-thiet-ke.md mục 5)."""
+import json
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+from evaluation import review_matching as M
+from services import doc_review as dr
+from services.contract_review import pii, v1_pii
+from tests.conftest import ScriptedChatClient, assistant
+
+CASES = Path(__file__).resolve().parents[1] / "evaluation" / "review_cases"
+
+SAMPLE = (
+    "HỢP ĐỒNG THUÊ NHÀ\n"
+    "BÊN CHO THUÊ (Bên A): Bà Ông Thị Sen, sinh năm 1966, CCCD số 099166004422, địa chỉ số 7 ngách 12/5 đường Mẫu "
+    "Đơn, phường Thử, Hà Nội; điện thoại 0905.000.111, email sen.ong.demo@example.com.\n"
+    "BÊN THUÊ (Bên B): CÔNG TY TNHH MỘT THÀNH VIÊN MẪU AN\n"
+    "Mã số doanh nghiệp: 0399999061. Đại diện: Ông Lục Minh Trí — Giám đốc.\n"
+    "Điều 1. Bên A cho Bên B thuê nhà số 7 ngách 12/5 đường Mẫu Đơn, giá 15.000.000 đồng/tháng, từ ngày 01/07/2025.\n"
+    "Điều 2. Tiền thuê chuyển vào tài khoản số 0041 0007 77888 của bà Sen. Chậm trả chịu lãi 10%/năm.\n"
+    "Điều 3. Bên B giao xe biển số 30K-999.03 làm tài sản bảo đảm; phạt 480000000 đồng nếu vi phạm.\n"
+    "BÊN A                                   BÊN B\n"
+    "Ông Thị Sen                             Lục Minh Trí\n"
+)
+SAMPLE_PII = ["Ông Thị Sen", "099166004422", "số 7 ngách 12/5 đường Mẫu Đơn", "0905.000.111", "0905000111",
+              "sen.ong.demo@example.com", "MỘT THÀNH VIÊN MẪU AN", "0399999061", "Lục Minh Trí", "0041 0007 77888",
+              "30K-999.03"]
+
+
+def _case_texts():
+    for d in sorted(CASES.iterdir()):
+        if (d / "hop_dong.txt").exists():
+            nhan = yaml.safe_load((d / "nhan.yaml").read_text(encoding="utf-8"))
+            yield d.name, (d / "hop_dong.txt").read_text(encoding="utf-8"), nhan.get("pii_gia") or []
+
+
+# ── pii.mask ──────────────────────────────────────────────────────────────────
+def test_masks_every_kind_and_keeps_entity_type():
+    m = pii.mask(SAMPLE)
+    spy = M.PiiSpy(SAMPLE_PII)
+    assert spy.check("x", m.text) == 0, m.text
+    kinds = {lab.strip("[]").rsplit("_", 1)[0]: v for lab, v in m.mapping.items()}
+    assert kinds["CA_NHAN"] in ("Ông Thị Sen", "Lục Minh Trí")
+    assert kinds["DOANH_NGHIEP"] == "CÔNG TY TNHH MỘT THÀNH VIÊN MẪU AN"
+    for k in ("CCCD", "SDT", "EMAIL", "MST", "STK", "BIEN_SO", "DIA_CHI"):
+        assert k in kinds, k
+    assert "Bà [CA_NHAN_1]" in m.text and "Đại diện: Ông [CA_NHAN_2]" in m.text
+
+
+def test_same_value_same_label_and_given_name_form():
+    m = pii.mask(SAMPLE)
+    assert m.text.count("[DIA_CHI_1]") == 2 and "[DIA_CHI_2]" not in m.text
+    assert m.text.count("[CA_NHAN_1]") == 3            # đầu HĐ, "bà Sen", dòng chữ ký
+    assert m.text.count("[CA_NHAN_2]") == 2
+    assert m.mapping["[SDT_1]"] == "0905.000.111"
+    assert "của bà [CA_NHAN_1]" in m.text
+
+
+def test_keeps_money_percent_dates_and_article_numbers():
+    m = pii.mask(SAMPLE)
+    for keep in ("15.000.000 đồng/tháng", "01/07/2025", "10%/năm", "480000000 đồng", "Điều 3", "sinh năm 1966",
+                 "phường Thử, Hà Nội"):
+        assert keep in m.text, keep
+
+
+def test_signature_columns_do_not_merge_names():
+    flat = re.sub(r"[ \t]+", " ", SAMPLE)               # đã gộp khoảng trắng như prepare_text
+    for t in (SAMPLE, flat):
+        m = pii.mask(t)
+        assert set(pii._dedupe_names(pii._names(t))) == {"ông thị sen", "lục minh trí",
+                                                          "công ty tnhh một thành viên mẫu an"}
+        assert re.search(r"\n\[CA_NHAN_1\] +\[CA_NHAN_2\]\n", m.text), m.text[-80:]
+
+
+def test_offsets_map_both_ways():
+    m = pii.mask(SAMPLE)
+    for o_s, o_e, m_s, m_e, lab in m.spans:
+        assert m.text[m_s:m_e] == lab
+        assert m.to_original(m_s) == o_s and m.to_original_end(m_e) == o_e
+        assert m.to_masked(o_s) == m_s and m.to_masked(o_s + 1) == m_s
+    i = m.text.index("Điều 2")
+    j = SAMPLE.index("Điều 2")
+    assert m.to_original(i) == j and m.to_masked(j) == i
+    assert m.to_original(len(m.text)) == len(SAMPLE)
+
+
+def test_unmask_restores_values_and_tolerates_bare_labels():
+    m = pii.mask(SAMPLE)
+    back = m.unmask(m.text)
+    assert not re.search(r"\[[A-Z_]+_\d+\]", back)
+    for v in ("Ông Thị Sen", "099166004422", "0399999061", "30K-999.03"):
+        assert v in back
+    assert pii.unmask("Bên CA_NHAN_2 vi phạm", m.mapping) == "Bên Lục Minh Trí vi phạm"
+    assert pii.unmask("[CA_NHAN_9] không có", m.mapping) == "[CA_NHAN_9] không có"
+    obj = {"a": ["[CCCD_1]", {"b": "[MST_1]"}], "n": 3}
+    out = pii.unmask_obj(obj, m.mapping)
+    assert out == {"a": ["099166004422", {"b": "0399999061"}], "n": 3} and obj["a"][0] == "[CCCD_1]"
+
+
+def test_plain_text_without_pii_is_unchanged():
+    t = "Điều 5. Bên vi phạm chịu phạt 20% giá trị hợp đồng, tổng 2.700.000.000 đồng, trong 30 ngày.\n" * 3
+    m = pii.mask(t)
+    assert m.text == t and m.mapping == {} and m.spans == []
+
+
+@pytest.mark.parametrize("cid,text,pii_gia", list(_case_texts()), ids=lambda v: v if isinstance(v, str) and
+                         len(v) < 40 else "")
+def test_eval_cases_no_fake_pii_left(cid, text, pii_gia):
+    for t in (text, dr.prepare_text(text)[0]):
+        m = pii.mask(t)
+        spy = M.PiiSpy(pii_gia)
+        assert spy.check("x", m.text) == 0, (cid, pii.leaked(m.text, pii_gia))
+
+
+# ── v1_pii: spy trên toàn bộ luồng ────────────────────────────────────────────
+ART = {"mapc": "M418", "ten": "Điều 14.1.LQ.418. Thoả thuận phạt vi phạm", "vbqppl": "Điều 418 Bộ luật Dân sự 2015",
+       "noidung": "Mức phạt vi phạm do các bên thoả thuận", "score": 0.8, "source": "phapdien"}
+
+
+def _llm():
+    """LLM giả: nhắc lại nhãn bên A và một câu trích chứa nhãn, như mô hình thật hay làm."""
+    analysis = {
+        "loai_van_ban": "Hợp đồng", "tieu_de": "HĐ", "tom_tat": "[CA_NHAN_1] ký với [CA_NHAN_2].",
+        "cac_ben": [{"vai_tro": "Bên A", "ten": "[CA_NHAN_1]"}], "y_chinh": [],
+        "rui_ro": [{"dieu_khoan": "Điều 1", "trich_dan": "Bên B", "van_de": "Bất lợi cho [CA_NHAN_2]",
+                    "muc_do": "cao", "truy_van": "phạt vi phạm [CA_NHAN_2]"}],
+        "thieu_sot": [],
+    }
+    verify = {"ket_luan": [{"id": 0, "danh_gia": "rui_ro", "muc_do": "trung_binh",
+                            "can_cu": [{"mapc": "M418", "trich": "Mức phạt vi phạm do các bên thoả thuận"}],
+                            "giai_thich": "[CA_NHAN_2] chịu bất lợi [1].", "khuyen_nghi": "Thương lượng lại [1]."}]}
+    return ScriptedChatClient([assistant(json.dumps(analysis, ensure_ascii=False)),
+                               assistant(json.dumps(verify, ensure_ascii=False))])
+
+
+@pytest.mark.parametrize("cid,text,pii_gia", [c for c in _case_texts() if c[2]], ids=lambda v: v if isinstance(v, str)
+                         and len(v) < 40 else "")
+def test_spy_no_fake_pii_reaches_llm_search_web_or_history(cid, text, pii_gia, monkeypatch, capsys):
+    monkeypatch.setattr(dr, "WEB_MODE", "always")
+    masked = pii.mask(v1_pii._nfc(text))
+    client = _llm()
+    spy = M.PiiSpy(pii_gia)
+    queries: list[str] = []
+    saved: dict = {}
+
+    def search(q):
+        queries.append(q)
+        return [ART]
+
+    def web(q):
+        queries.append(q)
+        return []
+
+    def on_result(result, doc_text):
+        saved["result"], saved["text"] = json.dumps(result, ensure_ascii=False), doc_text
+        return {"history_id": "h1"}
+
+    events = list(v1_pii.review_events(dr.review_events, client, search, text, source={"type": "text"},
+                                       on_result=on_result, web_search=web))
+    res = events[-1]
+    assert res["type"] == "result", res
+    payloads = [json.dumps(r["messages"], ensure_ascii=False) for r in client.requests]
+    assert len(payloads) == 2 and queries
+    for ch, items in (("llm", payloads), ("search", queries), ("history", [saved["text"], saved["result"]]),
+                      ("log", [capsys.readouterr().out])):
+        for it in items:
+            spy.check(ch, it)
+    assert spy.summary() == {}, (cid, spy.summary())
+    # trình duyệt nhận giá trị thật; lịch sử giữ nhãn
+    who = masked.mapping["[CA_NHAN_1]"]
+    assert res["cac_ben"][0]["ten"] == who and "[CA_NHAN_1]" in saved["result"]
+    assert res["history_id"] == "h1" and res["che_du_lieu"]["so_nhan"]["CA_NHAN"] >= 2
+
+
+def test_mask_failure_never_sends_original(monkeypatch):
+    def boom(_):
+        raise RuntimeError("x")
+    monkeypatch.setattr(pii, "mask", boom)
+    client = ScriptedChatClient([])
+    events = list(v1_pii.review_events(dr.review_events, client, lambda q: [], SAMPLE * 2, source={"type": "text"}))
+    assert events == [{"type": "error", "message": v1_pii.GENERIC_ERROR}] and client.requests == []
+
+
+def test_review_endpoint_wires_mask_and_skips_original_file():
+    """rag_api không import được trong test (kết nối DB, tải model) → kiểm mã nguồn endpoint bằng AST."""
+    import ast
+    src = (Path(__file__).resolve().parents[1] / "rag_api.py").read_text(encoding="utf-8")
+    fn = next(n for n in ast.walk(ast.parse(src))
+              if isinstance(n, ast.AsyncFunctionDef) and n.name == "review_analyze")
+    body = ast.get_source_segment(src, fn)
+    assert "save_original: bool = Form(default=False)" in body
+    i = body.index("review_flags.on(review_flags.PII_MASK)")
+    block = body[i:body.index("for ev in events(", i)]
+    assert "partial(v1_pii.review_events, doc_review.review_events)" in block
+    assert "if not save_original:" in block and "keep_bytes = None" in block
+
+
+# ── Chủ thể các bên cho bước đối chiếu ────────────────────────────────────────
+def test_party_kinds_reads_labels_present_in_text():
+    text = "Bên A: Ông [CA_NHAN_1]. Bên B: [DOANH_NGHIEP_1], đại diện Bà [CA_NHAN_2]."
+    assert v1_pii.party_kinds([{"vai_tro": "Bên cho vay", "ten": "Ông [CA_NHAN_1]"},
+                               {"vai_tro": "Bên vay", "ten": "CA_NHAN_2"}], text) \
+        == "Bên cho vay: cá nhân; Bên vay: cá nhân"
+    assert v1_pii.party_kinds([{"vai_tro": "Bên bán", "ten": "[DOANH_NGHIEP_1]"},
+                               {"vai_tro": "", "ten": "Ông [CA_NHAN_1]"}], text) \
+        == "Bên bán: doanh nghiệp; Một bên: cá nhân"
+
+
+def test_party_kinds_unknown_cases():
+    text = "Bên A: Ông [CA_NHAN_1]. Bên B: [BEN_1]."
+    # nhãn LLM bịa (không có trong văn bản), nhãn BEN, không nhãn, hai loại trong một bên → "không rõ"
+    assert v1_pii.party_kinds([{"vai_tro": "Bên A", "ten": "[DOANH_NGHIEP_9]"},
+                               {"vai_tro": "Bên B", "ten": "[BEN_1]"}], text) is None
+    assert v1_pii.party_kinds([{"vai_tro": "Bên A", "ten": "Nguyễn Văn A"}], text) is None
+    assert v1_pii.party_kinds([], text) is None
+    mixed = "Ông [CA_NHAN_1] và [DOANH_NGHIEP_1]"
+    assert v1_pii.party_kinds([{"vai_tro": "Bên A", "ten": mixed}, {"vai_tro": "Bên B", "ten": "[CA_NHAN_1]"}],
+                              mixed) == "Bên A: không rõ; Bên B: cá nhân"
+
+
+@pytest.mark.parametrize("flag", ["1", ""])
+def test_verify_input_gets_party_kinds_only_with_pii_flag(flag, monkeypatch):
+    monkeypatch.setenv("DOC_REVIEW_PII_MASK", flag)
+    monkeypatch.setattr(dr, "WEB_MODE", "off")
+    text = SAMPLE + "\nBên A: Ông [CA_NHAN_1]."
+    client = _llm()
+    events = list(dr.review_events(client, lambda q: [ART], text, source={"type": "text"}))
+    assert events[-1]["type"] == "result"
+    user = client.requests[1]["messages"][-1]["content"]
+    if flag:
+        assert user.startswith("Loại văn bản: Hợp đồng\nChủ thể các bên: Bên A: cá nhân\n\n{")
+    else:   # tắt cờ: đầu vào đối chiếu như trước bước 3
+        assert user.startswith("Loại văn bản: Hợp đồng\n\n{") and "Chủ thể" not in user

@@ -567,7 +567,7 @@ def promote_phapdien(cited: list[tuple[dict[str, Any], str]], hits: list[dict[st
 
 
 def verify_risks(client: Any, doc_type: str, risks: list[dict[str, Any]],
-                 candidates: list[list[dict[str, Any]]]) -> dict[str, Any]:
+                 candidates: list[list[dict[str, Any]]], *, chu_the: str | None = None) -> dict[str, Any]:
     """
     → {"canh_bao": [...], "can_xem_lai": [...], "passages": [...]}
 
@@ -597,7 +597,10 @@ def verify_risks(client: Any, doc_type: str, risks: list[dict[str, Any]],
                         "van_de": r["van_de"], "dieu_luat_ung_vien": items})
     data = _chat_json(
         client, _VERIFY_SYSTEM,
-        f"Loại văn bản: {doc_type or 'không rõ'}\n\n" + json.dumps({"rui_ro": payload}, ensure_ascii=False),
+        f"Loại văn bản: {doc_type or 'không rõ'}\n"
+        # chu_the: loại chủ thể các bên, code đọc từ nhãn che (cờ DOC_REVIEW_PII_MASK); None thì đầu vào như cũ
+        + (f"Chủ thể các bên: {chu_the}\n" if chu_the else "")
+        + "\n" + json.dumps({"rui_ro": payload}, ensure_ascii=False),
         max_tokens=4000,
     )
     by_id: dict[int, dict[str, Any]] = {}
@@ -712,7 +715,11 @@ def review_events(client: Any, search: SearchFn, raw_text: str, *,
             yield _status("search", f"Đang tra cứu {where} cho {len(risks)} điều khoản cần kiểm tra…")
             candidates = search_for_risks(risks, search, web_search)
             yield _status("verify", "Đang đối chiếu điều khoản với quy định pháp luật…")
-            verified = verify_risks(client, analysis["loai_van_ban"], risks, candidates)
+            from services.contract_review import flags as _flags, v1_pii
+            # Văn bản đã che (bước 3): loại chủ thể các bên đọc bằng code từ nhãn tên; tắt cờ thì như cũ.
+            chu_the = (v1_pii.party_kinds(analysis.get("cac_ben") or [], text)
+                       if _flags.on(_flags.PII_MASK) else None)
+            verified = verify_risks(client, analysis["loai_van_ban"], risks, candidates, chu_the=chu_the)
         extra: dict[str, Any] = {}
         from services.contract_review import flags
         if flags.on(flags.QUOTE_CHECK):
