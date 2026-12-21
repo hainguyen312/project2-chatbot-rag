@@ -1008,6 +1008,8 @@ def chat_title(req: ChatTitleRequest, uid: str = Depends(title_access)) -> Dict[
 
 # ── Rà soát văn bản người dùng tải lên (hợp đồng…) — xem services/doc_review.py ──
 from services import doc_review  # noqa: E402
+from functools import partial  # noqa: E402
+from services.contract_review import flags as review_flags, v1_pii  # noqa: E402
 from services.review_history import ReviewHistory  # noqa: E402
 from fastapi import Form  # noqa: E402
 from urllib.parse import urlparse as _urlparse  # noqa: E402
@@ -1067,12 +1069,15 @@ async def review_analyze(
     text: str = Form(default=""),
     user_id: str = Form(default=""),
     save: bool = Form(default=True),
+    save_original: bool = Form(default=False),
     uid: str = Depends(question_quota),
 ):
     """
     Tóm tắt + cảnh báo rủi ro pháp lý cho văn bản (file PDF/DOCX/TXT, link, hoặc chữ dán vào).
     SSE: status {stage: extract|analyze|search|verify} → result | error.
     save=true và xác định được người dùng → lưu file gốc + kết quả vào lịch sử (result.history_id).
+    Cờ DOC_REVIEW_PII_MASK bật: che dữ liệu cá nhân trước LLM/tra cứu/web, lịch sử lưu bản đã che và chỉ lưu file
+    gốc khi save_original=true (mặc định không).
     """
     data: Optional[bytes] = None
     filename = content_type = ""
@@ -1121,9 +1126,13 @@ async def review_analyze(
                                    filename=keep_name, content_type=keep_ct)
                 return {"history_id": rid}
 
-        for ev in doc_review.review_events(oai_client, _review_search, raw, source=source,
-                                           warnings=warnings, on_result=on_result,
-                                           web_search=_review_web_search):
+        events = doc_review.review_events
+        if review_flags.on(review_flags.PII_MASK):
+            events = partial(v1_pii.review_events, doc_review.review_events)
+            if not save_original:
+                keep_bytes = None             # file gốc có dữ liệu cá nhân: chỉ lưu khi người dùng chọn
+        for ev in events(oai_client, _review_search, raw, source=source,
+                         warnings=warnings, on_result=on_result, web_search=_review_web_search):
             yield sse(ev)
 
     return StreamingResponse(with_heartbeat(event_stream(), SSE_HEARTBEAT_S),

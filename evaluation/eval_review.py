@@ -110,9 +110,15 @@ def run_review(case: dict, *, doc_review, client, search, web_search) -> dict:
     log = io.StringIO()
     t0 = time.time()
     result, error = None, None
+    events = doc_review.review_events
+    from services.contract_review import flags
+    if flags.on(flags.PII_MASK):                 # bước 3: che trước mọi lời gọi ra ngoài, như endpoint /review
+        from functools import partial
+        from services.contract_review import v1_pii
+        events = partial(v1_pii.review_events, doc_review.review_events)
     with contextlib.redirect_stdout(log):
-        for ev in doc_review.review_events(uc, s, case["text"], source={"kind": "eval", "name": case["id"]},
-                                           on_result=None, web_search=w):
+        for ev in events(uc, s, case["text"], source={"kind": "eval", "name": case["id"]},
+                         on_result=None, web_search=w):
             if ev.get("type") == "result":
                 result = ev
             elif ev.get("type") == "error":
