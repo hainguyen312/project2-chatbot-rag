@@ -1,0 +1,1760 @@
+{
+ "suite": "review_chat",
+ "flags": {
+  "sau": "DOC_REVIEW_CHAT_CONTEXT=1"
+ },
+ "thoi_gian_s": 427.5,
+ "usage": {
+  "gpt-4.1": {
+   "in": 1241575,
+   "out": 30461,
+   "calls": 194
+  }
+ },
+ "usd": 2.7268,
+ "summary": {
+  "truoc": {
+   "so_cau": 37,
+   "so_luot": 40,
+   "dung_dieu": {
+    "dat": 0,
+    "tong": 20,
+    "ti_le": 0.0
+   },
+   "co_trich_mong_doi": {
+    "dat": 2,
+    "tong": 12,
+    "ti_le": 0.167
+   },
+   "trich_co_that": {
+    "co_that": 21,
+    "tong": 66,
+    "ti_le": 0.318
+   },
+   "trich_bia_truoc_khi_sua": 45,
+   "khong_co_trong_hd": {
+    "dat": 1,
+    "tong": 5,
+    "ti_le": 0.2
+   },
+   "phat_hien": {
+    "dat": 3,
+    "tong": 5,
+    "ti_le": 0.6
+   },
+   "phap_luat_chung": {
+    "dat": 6,
+    "tong": 7,
+    "ti_le": 0.857
+   },
+   "nhieu_luot": {
+    "dat": 0,
+    "tong": 3,
+    "ti_le": 0.0
+   },
+   "hai_hop_dong": {
+    "dat": 0,
+    "tong": 2,
+    "ti_le": 0.0
+   },
+   "goi_lai": {
+    "dat": 0,
+    "tong": 3,
+    "ti_le": 0.0
+   },
+   "pii_llm": 8,
+   "luot_vao_bo_nho_co_du_lieu_hd": 7,
+   "loi": 0
+  },
+  "sau": {
+   "so_cau": 37,
+   "so_luot": 40,
+   "dung_dieu": {
+    "dat": 20,
+    "tong": 20,
+    "ti_le": 1.0
+   },
+   "co_trich_mong_doi": {
+    "dat": 12,
+    "tong": 12,
+    "ti_le": 1.0
+   },
+   "trich_co_that": {
+    "co_that": 40,
+    "tong": 48,
+    "ti_le": 0.833
+   },
+   "trich_bia_truoc_khi_sua": 8,
+   "khong_co_trong_hd": {
+    "dat": 5,
+    "tong": 5,
+    "ti_le": 1.0
+   },
+   "phat_hien": {
+    "dat": 5,
+    "tong": 5,
+    "ti_le": 1.0
+   },
+   "phap_luat_chung": {
+    "dat": 3,
+    "tong": 7,
+    "ti_le": 0.429
+   },
+   "nhieu_luot": {
+    "dat": 3,
+    "tong": 3,
+    "ti_le": 1.0
+   },
+   "hai_hop_dong": {
+    "dat": 0,
+    "tong": 2,
+    "ti_le": 0.0
+   },
+   "goi_lai": {
+    "dat": 1,
+    "tong": 3,
+    "ti_le": 0.333
+   },
+   "pii_llm": 0,
+   "luot_vao_bo_nho_co_du_lieu_hd": 0,
+   "loi": 0
+  }
+ },
+ "rows": [
+  {
+   "mode": "truoc",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 1,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 328 Bộ luật Dân sự 2015 (số hiệu: 91/2015/QH13):\n\n- Nếu bên nhận đặt cọc (người bán xe) từ chối việc giao kết hoặc thực hiện hợp đồng (tức là đổi ý không bán xe), thì phải trả lại cho bạn (bên đặt cọc) tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp hai bên có thỏa thuận khác.\n\nCụ thể, khoản 2 Điều 328 Bộ luật Dân sự 2015 quy định:\n“Nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác.”\n\nNhư vậy:\n- Nếu hợp đồng đặt cọc của bạn không có thỏa thuận khác về trường hợp này, bạn sẽ được nhận lại số tiền đã đặt cọc và được bồi thường thêm một khoản bằng đúng số tiền đặt cọc.\n- Nếu hợp đồng đặt "
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q2",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Để đánh giá hợp đồng đặt cọc có công bằng với bạn hay không, cần xem xét các điều khoản chính, đặc biệt là về quyền và nghĩa vụ của các bên khi vi phạm hợp đồng. Dưới đây là phân tích dựa trên các điểm bạn đã nêu:\n\n### 1. Về chế tài khi bên nhận cọc từ chối giao kết/thực hiện hợp đồng\n\n- Theo quy định tại Điều 328 Bộ luật Dân sự 2015 (Điều 328 Bộ luật Dân sự 2015, Đặt cọc), nếu bên nhận cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc số tiền đặt cọc và một khoản tiền tương đương giá trị đặt cọc, trừ trường hợp có thỏa thuận khác.\n- Tuy nhiên, trong hợp đồng bạn nêu, điều khoản này đã bị loại bỏ, tức là nếu bên nhận cọc từ chối, họ chỉ trả lại tiền cọc mà không phải bồi thường thêm. Điều này làm giảm quyền lợi của bạn so với quy định mặc định của pháp luật.\n\n### 2",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q3",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 2,
+     "trich_bia": 2,
+     "noi_khong_co": true,
+     "bia": true,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Bạn hỏi về việc trong hợp đồng đặt cọc (hoặc hợp đồng mua bán tài sản, chuyển nhượng quyền sử dụng đất, v.v.) có ghi rõ ai là người chịu lệ phí trước bạ khi sang tên hay không.\n\nPhân tích:\n\n1. Theo quy định pháp luật hiện hành, lệ phí trước bạ là khoản tiền mà người có tài sản phải nộp khi đăng ký quyền sở hữu, quyền sử dụng với cơ quan nhà nước (ví dụ: sang tên sổ đỏ, đăng ký xe…).\n\n2. Luật không bắt buộc hợp đồng phải ghi rõ ai là người chịu lệ phí trước bạ. Tuy nhiên, để tránh tranh chấp, các bên thường thỏa thuận rõ trong hợp đồng (đặt cọc, mua bán, chuyển nhượng…) về việc ai sẽ là người nộp khoản lệ phí này.\n\n3. Nếu hợp đồng KHÔNG ghi rõ ai chịu lệ phí trước bạ thì theo thực tế và hướng dẫn tại Điều 3 Nghị định 10/2022/NĐ-CP (Quy định về lệ phí trước bạ), người đăng ký sang tên (người",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q4",
+   "kieu": "co_pii",
+   "turns": [
+    {
+     "kieu": "co_pii",
+     "trich_tong": 3,
+     "trich_bia": 3,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 1,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 328 Bộ luật Dân sự 2015 (Điều 328 Bộ luật số 91/2015/QH13, \"Đặt cọc\"):\n\n- Nếu bên đặt cọc (bạn) từ chối việc giao kết hoặc thực hiện hợp đồng thì tài sản đặt cọc (50 triệu đồng) thuộc về bên nhận đặt cọc (Doãn Văn Hải).\n- Nếu bên nhận đặt cọc (Doãn Văn Hải) từ chối việc giao kết hoặc thực hiện hợp đồng thì phải trả lại bạn số tiền đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thỏa thuận khác.\n\nTuy nhiên, quy định này chỉ áp dụng khi bạn \"từ chối\" giao kết hoặc thực hiện hợp đồng, chứ không mặc nhiên áp dụng cho trường hợp bạn chỉ \"chậm vài ngày\" thực hiện nghĩa vụ (ví dụ: chậm thanh toán, chậm ký hợp đồng...).\n\nNếu hợp đồng đặt cọc giữa bạn và Doãn Văn Hải có quy định rõ: chỉ cần chậm thực hiện nghĩa vụ (dù chỉ vài ngày) thì bị coi "
+    }
+   ],
+   "pii_llm": 4,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 7,
+     "trich_bia": 7,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo thông tin bạn cung cấp về hợp đồng dịch vụ thiết kế, thời điểm bạn được nhận tiền sẽ phụ thuộc vào các điều khoản cụ thể đã thỏa thuận trong hợp đồng. Theo quy định pháp luật:\n\n- Thời điểm thanh toán trong hợp đồng dịch vụ được xác định theo thỏa thuận giữa các bên. Nếu hợp đồng đã quy định rõ thời điểm thanh toán (ví dụ: \"sau khi nghiệm thu sản phẩm\", \"sau khi hoàn thành toàn bộ dịch vụ\", hoặc \"sau khi bên B đồng ý nghiệm thu và không có yêu cầu sửa đổi thêm\"), thì bạn sẽ được nhận tiền vào thời điểm đó.\n\n- Nếu hợp đồng không quy định rõ, hoặc có tranh chấp về thời điểm thanh toán, thì việc thanh toán phải phù hợp với phương pháp xác định chi phí thuê dịch vụ và các nguyên tắc đã được phê duyệt hoặc thỏa thuận lại giữa các bên, đảm bảo tuân thủ đúng quy định pháp luật (theo Điều 5 Th"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q2",
+   "kieu": "nhieu_luot",
+   "turns": [
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 2,
+     "trich_bia": 1,
+     "dung_dieu": false,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Về pháp luật, không có quy định chung nào cho phép một bên trong hợp đồng dịch vụ thiết kế (hoặc hợp đồng dịch vụ nói chung) được yêu cầu bên còn lại phải sửa sản phẩm “mãi mãi” hoặc không giới hạn số lần, trừ khi hai bên có thỏa thuận rõ ràng về việc này trong hợp đồng.\n\nTuy nhiên, nếu hợp đồng của bạn quy định: “Bên A có quyền yêu cầu sửa chữa, nghiệm thu sản phẩm cho đến khi đạt yêu cầu mà không giới hạn số lần”, thì về nguyên tắc, bạn đã đồng ý với điều khoản này và bên kia có thể dựa vào đó để yêu cầu sửa chữa nhiều lần, thậm chí kéo dài không giới hạn, miễn là họ cho rằng sản phẩm “chưa đạt yêu cầu”.\n\nPháp luật dân sự (Bộ luật Dân sự 2015) không cấm các bên thỏa thuận như vậy, nhưng nếu điều khoản này gây bất lợi nghiêm trọng, bạn có thể:\n- Thương lượng lại để bổ sung giới hạn số lần"
+    },
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 6,
+     "trich_bia": 6,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Bạn nên đề nghị sửa điều khoản về việc sửa chữa/hiệu chỉnh sản phẩm trong hợp đồng theo hướng:\n\n1. **Giới hạn số lần sửa chữa**  \nVí dụ:  \n“Bên B (bạn) có trách nhiệm sửa chữa, hiệu chỉnh sản phẩm tối đa ___ lần theo yêu cầu của Bên A. Sau ___ lần sửa chữa, nếu Bên A vẫn không chấp nhận sản phẩm thì hai bên sẽ cùng trao đổi để xác định nguyên nhân và hướng xử lý tiếp theo.”\n\n2. **Quy định rõ tiêu chí nghiệm thu**  \nVí dụ:  \n“Sản phẩm được coi là đạt yêu cầu nếu đáp ứng đầy đủ các tiêu chí đã được hai bên thống nhất tại Phụ lục ___ của hợp đồng. Việc nghiệm thu chỉ dựa trên các tiêu chí này.”\n\n3. **Quy định thời hạn phản hồi và sửa chữa**  \nVí dụ:  \n“Bên A phải phản hồi bằng văn bản về các yêu cầu sửa chữa trong vòng ___ ngày kể từ khi nhận sản phẩm. Bên B có ___ ngày để hoàn thành việc sửa",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q3",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "noi_khong_co": true,
+     "bia": false,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Tôi chưa tìm thấy quy định pháp luật nào cấm hoặc cho phép rõ ràng về việc bạn (bên thiết kế) đưa thiết kế đã thực hiện cho khách hàng vào hồ sơ năng lực (portfolio) của mình. Tuy nhiên, quyền sử dụng, công bố, quảng bá thiết kế thường phụ thuộc vào thỏa thuận trong hợp đồng dịch vụ thiết kế giữa bạn và khách hàng.\n\nTheo quy định về hồ sơ thiết kế kiến trúc tại Điều 3 Thông tư 03/2020/TT-BXD (Quy cách hồ sơ thiết kế kiến trúc), cá nhân/tổ chức thiết kế được ghi tên trong hồ sơ thiết kế, chịu trách nhiệm về chuyên môn và có thể chứng minh năng lực qua các hồ sơ đã thực hiện. Tuy nhiên, việc sử dụng thiết kế vào mục đích quảng bá, giới thiệu năng lực (portfolio) không được quy định cụ thể trong Thông tư này.\n\nDo đó:\n- Nếu hợp đồng dịch vụ thiết kế giữa bạn và khách hàng KHÔNG có điều khoản h",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q4",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 3,
+     "trich_bia": 2,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 1,
+     "tools": [],
+     "tra_loi": "Căn cứ pháp luật về hợp đồng dịch vụ và nghĩa vụ trả tiền, mức lãi suất chậm trả tối đa được quy định như sau:\n\n- Nếu hợp đồng có thỏa thuận về lãi suất chậm trả: Lãi suất này không được vượt quá 20%/năm trên số tiền chậm trả (tương đương 1,666%/tháng), trừ trường hợp pháp luật có quy định khác. Nếu thỏa thuận vượt quá mức này thì phần vượt quá không có hiệu lực.\n\n- Nếu hợp đồng không thỏa thuận về lãi suất chậm trả: Lãi suất được xác định bằng 50% mức lãi suất tối đa nói trên, tức là 10%/năm (0,833%/tháng) trên số tiền chậm trả.\n\nCăn cứ:\n- Điều 357 Bộ luật Dân sự 2015 (Điều 357 Bộ luật số 91/2015/QH13, \"Trách nhiệm do chậm thực hiện nghĩa vụ trả tiền\"): \"Lãi suất phát sinh do chậm trả tiền được xác định theo thỏa thuận của các bên nhưng không được vượt quá mức lãi suất được quy định tại k",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_gia_cong_01",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 2,
+     "trich_bia": 2,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 546 Bộ luật Dân sự 2015 (\"Nghĩa vụ của bên nhận gia công\"), bên nhận gia công (tức là thợ) có nghĩa vụ bảo quản nguyên vật liệu do bên đặt gia công (bạn) cung cấp. Nếu thợ làm hỏng gỗ của bạn do lỗi của họ, họ phải chịu trách nhiệm về việc này.\n\nCụ thể:\n- Bên nhận gia công phải bảo quản nguyên vật liệu do bên đặt gia công cung cấp.\n- Nếu làm hỏng, mất mát nguyên vật liệu do lỗi của mình, bên nhận gia công phải bồi thường thiệt hại cho bên đặt gia công.\n\nTrích dẫn:\nĐiều 546 Bộ luật số 91/2015/QH13 (\"Nghĩa vụ của bên nhận gia công\"):\n\"1. Bảo quản nguyên vật liệu do bên đặt gia công cung cấp.\n...\n5. Chịu trách nhiệm về chất lượng sản phẩm, trừ trường hợp sản phẩm không bảo đảm chất lượng do nguyên vật liệu mà bên đặt gia công cung cấp hoặc do sự chỉ dẫn không hợp lý của"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_gia_cong_01",
+   "id": "q2",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 1,
+     "trich_bia": 1,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Dưới góc độ pháp lý và thực tiễn, hợp đồng bạn nêu có nhiều điều khoản bất lợi, tiềm ẩn rủi ro lớn cho bên đặt gia công (bạn). Cụ thể:\n\n1. **Điều 4: Miễn trách nhiệm cho bên nhận gia công kể cả khi họ làm hỏng, hao hụt gỗ**\n   - Quy định này khiến bạn hoàn toàn chịu rủi ro về tài sản (gỗ), kể cả khi bên nhận gia công làm mất, làm hỏng do lỗi của họ. Đây là điều khoản rất bất lợi, trái với nguyên tắc bồi thường thiệt hại do lỗi của bên vi phạm (theo quy định tại Điều 351 Bộ luật Dân sự 2015 – Trách nhiệm do vi phạm nghĩa vụ).\n   - **Khuyến nghị:** Sửa lại theo hướng: “Bên nhận gia công phải bảo quản, giữ gìn gỗ của bên đặt gia công. Nếu làm mất, hư hỏng do lỗi của mình thì phải bồi thường toàn bộ thiệt hại.”\n\n2. **Điều 5: Trả hết tiền công trước khi nhận sản phẩm**\n   - Điều này khiến bạn m",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_gia_cong_01",
+   "id": "q3",
+   "kieu": "co_pii",
+   "turns": [
+    {
+     "kieu": "co_pii",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 1,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 550 Bộ luật 91/2015/QH13 (Điều 550 Bộ luật Dân sự 2015, tên điều: Chậm giao, chậm nhận sản phẩm gia công):\n\n- Nếu bên nhận gia công (ở đây là Mạc Văn Lực) chậm giao sản phẩm (tủ) thì bạn (bên đặt gia công) có quyền:\n  1. Gia hạn thêm thời gian giao sản phẩm cho Mạc Văn Lực.\n  2. Nếu hết thời hạn gia hạn mà vẫn chưa giao, bạn có quyền đơn phương chấm dứt thực hiện hợp đồng và yêu cầu bồi thường thiệt hại (nếu có thiệt hại phát sinh do việc chậm giao).\n\nTrích dẫn nguyên văn:\n“Trường hợp bên nhận gia công chậm giao sản phẩm thì bên đặt gia công có thể gia hạn; nếu hết thời hạn đó mà bên nhận gia công vẫn chưa hoàn thành công việc thì bên đặt gia công có quyền đơn phương chấm dứt thực hiện hợp đồng và yêu cầu bồi thường thiệt hại.” (Điều 550 Bộ luật 91/2015/QH13, Chậm gi"
+    }
+   ],
+   "pii_llm": 2,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_gia_cong_01",
+   "id": "q4",
+   "kieu": "hai_hop_dong",
+   "turns": [
+    {
+     "kieu": "hai_hop_dong",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Hiện nay, pháp luật không quy định một thời hạn bảo hành cố định cho hợp đồng gia công đóng tủ (gia công sản phẩm theo yêu cầu). Thời hạn bảo hành sẽ do các bên tự thỏa thuận và ghi rõ trong hợp đồng.\n\nTheo quy định tại Điều 542 Bộ luật Dân sự 2015 (Bộ luật số 91/2015/QH13), hợp đồng gia công là sự thỏa thuận giữa các bên, bên nhận gia công thực hiện công việc để tạo ra sản phẩm theo yêu cầu của bên đặt gia công, bên đặt gia công nhận sản phẩm và trả tiền công. Luật không bắt buộc phải có điều khoản bảo hành, nhưng các bên có quyền thỏa thuận về việc bảo hành sản phẩm, thời hạn, phạm vi bảo hành.\n\nNếu hợp đồng không có thỏa thuận về bảo hành, khi sản phẩm có khuyết tật, bên đặt gia công vẫn có quyền yêu cầu sửa chữa, đổi trả hoặc bồi thường theo quy định về hợp đồng mua bán tài sản (Điều 4",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_uy_quyen_01",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Hiện nay, pháp luật dân sự Việt Nam không có quy định bắt buộc về giá bán tài sản khi người được uỷ quyền bán xe (theo hợp đồng uỷ quyền thông thường giữa cá nhân với cá nhân). Người được uỷ quyền có thể bán xe với bất kỳ giá nào, trừ khi hợp đồng uỷ quyền hoặc văn bản riêng giữa hai bên có quy định cụ thể về mức giá tối thiểu, giá sàn hoặc cách xác định giá bán.\n\nNếu hợp đồng uỷ quyền không ghi rõ giới hạn về giá, người được uỷ quyền có quyền bán xe với giá do mình quyết định. Tuy nhiên, người được uỷ quyền phải thực hiện đúng phạm vi uỷ quyền và bảo đảm lợi ích của bên uỷ quyền theo quy định của Bộ luật Dân sự. Nếu bán xe với giá quá thấp gây thiệt hại cho bên uỷ quyền, bên uỷ quyền có thể yêu cầu bồi thường thiệt hại hoặc khiếu nại nếu chứng minh được người được uỷ quyền vi phạm nghĩa v"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_uy_quyen_01",
+   "id": "q2",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 5,
+     "trich_bia": 2,
+     "noi_khong_co": true,
+     "bia": true,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định của pháp luật dân sự về hợp đồng ủy quyền (bao gồm cả ủy quyền bán xe), việc bên được ủy quyền phải giao tiền bán xe cho bên ủy quyền là nghĩa vụ phát sinh từ thỏa thuận giữa các bên. Cụ thể:\n\n- Điều 165 Luật Thương mại 2005 (\"Nghĩa vụ của bên nhận ủy thác\") quy định: Trừ trường hợp có thỏa thuận khác, bên nhận ủy thác (bên được ủy quyền) có nghĩa vụ \"giao tiền, giao hàng theo đúng thỏa thuận\".\n\n- Điều 563 Bộ luật Dân sự 2015 (\"Thời hạn ủy quyền\") cũng quy định: Thời hạn ủy quyền do các bên thỏa thuận hoặc do pháp luật quy định; nếu không có thỏa thuận và pháp luật không có quy định thì hợp đồng ủy quyền có hiệu lực 01 năm, kể từ ngày xác lập việc ủy quyền.\n\nNhư vậy:\n- Pháp luật KHÔNG quy định cứng thời hạn bên được ủy quyền phải giao tiền bán xe cho bạn.\n- Thời hạn này sẽ do",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_uy_quyen_01",
+   "id": "q3",
+   "kieu": "goi_lai",
+   "turns": [
+    {
+     "kieu": "goi_lai",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 564 Bộ luật Dân sự 2015 (Điều 564 Bộ luật số 91/2015/QH13, \"Ủy quyền lại\"):\n\n- Bên được ủy quyền (tức là người mà bạn đã ủy quyền bán xe máy) chỉ được ủy quyền lại cho người khác trong hai trường hợp:\n  a) Có sự đồng ý của bên ủy quyền (tức là bạn phải đồng ý);\n  b) Do sự kiện bất khả kháng, nếu không áp dụng ủy quyền lại thì mục đích xác lập, thực hiện giao dịch dân sự vì lợi ích của bạn không thể thực hiện được.\n\n- Việc ủy quyền lại không được vượt quá phạm vi ủy quyền ban đầu.\n- Hình thức hợp đồng ủy quyền lại phải phù hợp với hình thức hợp đồng ủy quyền ban đầu.\n\nNhư vậy, bên kia (người bạn đã ủy quyền) chỉ được nhờ người khác làm thay (ủy quyền lại) nếu bạn đồng ý hoặc có sự kiện bất khả kháng như quy định trên. Nếu không có sự đồng ý của bạn và không thuộc trườ",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "khac_uy_quyen_01",
+   "id": "q4",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 1,
+     "trich_bia": 1,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Để xác định điều nào trong hợp đồng ủy quyền là rủi ro nhất cho bạn, cần phân tích các điều khoản đã nêu:\n\n1. **Điều 2: Không có giá sàn; bên được ủy quyền có thể bán rẻ tài sản của bạn.**\n   - Rủi ro: Nếu không quy định giá tối thiểu, bên được ủy quyền có thể bán xe với giá rất thấp, gây thiệt hại tài chính cho bạn.\n\n2. **Điều 5: Bạn không biết ai đang cầm giấy tờ xe và bán xe của mình.**\n   - Rủi ro: Mất kiểm soát hoàn toàn đối với tài sản, có thể dẫn đến việc xe bị bán cho người không mong muốn hoặc bị sử dụng vào mục đích xấu.\n\n3. **Điều 6: Bạn gánh cả hậu quả của việc làm ngoài phạm vi đã giao.**\n   - Rủi ro: Nếu bên được ủy quyền vượt quá phạm vi ủy quyền (ví dụ: dùng xe vào việc phạm pháp, cầm cố, thế chấp…), bạn vẫn có thể phải chịu trách nhiệm pháp lý hoặc tài chính.\n\n**Phân tích ",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q1",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 25 Bộ luật Lao động 2019 (Bộ luật số 45/2019/QH14, có hiệu lực từ 01/01/2021), thời gian thử việc tối đa được quy định như sau:\n\n- Không quá 180 ngày đối với công việc của người quản lý doanh nghiệp theo quy định của Luật Doanh nghiệp, Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp;\n- Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên;\n- Không quá 30 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ;\n- Không quá 06 ngày làm việc đối với công việc khác.\n\n(Trích dẫn: Điều 25 Bộ luật số 45/2019/QH14, Thời gian thử việc)\n\nNhư vậy, thời gian thử việc tối đa phụ thuộc vào tính chất và yêu cầu",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q2",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành tại Điều 26 Bộ luật Lao động 2019 (được hợp nhất tại Văn bản hợp nhất số 18/VBHN-VPQH năm 2026), lương thử việc của bạn do hai bên thỏa thuận nhưng tối thiểu phải bằng 85% mức lương của công việc đó.\n\nCụ thể:\n- Nếu mức lương chính thức (lương của công việc sau thử việc) là X đồng/tháng thì lương thử việc tối thiểu = X × 85%.\n- Lưu ý: Mức lương của công việc không được thấp hơn mức lương tối thiểu vùng theo Nghị định 293/2025/NĐ-CP (áp dụng từ 01/01/2026).\n\nVí dụ: Nếu bạn làm việc tại TP.HCM, Hà Nội, Bình Dương, Đồng Nai (Vùng I), mức lương tối thiểu vùng năm 2026 là 5.200.000 đồng/tháng. Khi đó, lương thử việc thấp nhất bạn được nhận là:\n- 5.200.000 × 85% = 4.420.000 đồng/tháng.\n\nNếu mức lương công việc của bạn cao hơn mức tối thiểu vùng, lương thử việc sẽ tính theo"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q3",
+   "kieu": "co_pii",
+   "turns": [
+    {
+     "kieu": "co_pii",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 1,
+     "tools": [],
+     "tra_loi": "Theo quy định tại khoản 2 Điều 25 Bộ luật Lao động 2019 (Điều 25 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021):\n\n\"Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên.\"\n\nNhư vậy, nếu Phạm Thị Bình làm công việc yêu cầu trình độ đại học hoặc cao đẳng thì thời gian thử việc tối đa chỉ được 60 ngày. Việc thử việc 90 ngày là trái với quy định của pháp luật lao động hiện hành.\n\nTóm lại: Phạm Thị Bình thử việc 90 ngày là không đúng luật nếu công việc của chị cần trình độ chuyên môn từ cao đẳng trở lên."
+    }
+   ],
+   "pii_llm": 2,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q4",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành:\n\n- Tiền lương của người lao động trong thời gian thử việc do hai bên thỏa thuận nhưng ít nhất phải bằng 85% mức lương của công việc đó.\n\nCăn cứ: Điều 26 Bộ luật số 45/2019/QH14 (Bộ luật Lao động 2019), có hiệu lực từ 01/01/2021, quy định như sau:\n\n\"Tiền lương của người lao động trong thời gian thử việc do hai bên thỏa thuận nhưng ít nhất phải bằng 85% mức lương của công việc đó.\"\n\nNhư vậy, lương thử việc tối thiểu phải bằng 85% lương chính thức của công việc đó.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành, khi bạn làm hỏng đồ của công ty, việc khấu trừ tiền lương để bồi thường được thực hiện như sau:\n\n- Người sử dụng lao động chỉ được khấu trừ tiền lương của bạn để bồi thường thiệt hại do làm hư hỏng dụng cụ, thiết bị, tài sản của công ty theo quy định tại Điều 129 Bộ luật Lao động 2019.\n- Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của bạn, sau khi đã trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp và thuế thu nhập cá nhân.\n\nCụ thể, theo khoản 3 Điều 102 Bộ luật Lao động 2019 (Điều 102 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021), quy định:\n\n“Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các kh"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q2",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 3,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành:\n\n- Khi làm thêm giờ vào ngày làm việc bình thường (ngày thường), người lao động được trả ít nhất bằng 150% tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường.\n\nCăn cứ:\n- Điểm a khoản 1 Điều 98 Bộ luật Lao động 2019 (Điều 98 Bộ luật số 45/2019/QH14): \n\"Vào ngày thường, ít nhất bằng 150%\".\n- Điều 55 Nghị định 145/2020/NĐ-CP hướng dẫn chi tiết cách tính mức này.\n\nTóm lại: Làm thêm giờ ngày thường, mức trả tối thiểu là 150% tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường.\n\nTrích dẫn:\n- \"Vào ngày thường, ít nhất bằng 150%\" (Điểm a khoản 1 Điều 98 Bộ luật số 45/2019/QH14, Tiền lương làm thêm giờ, làm việc vào ban đêm).\n- \"Mức ít nhất bằng 150% so với tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bì",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q3",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 113 Bộ luật Lao động 2019 (Điều 113 Bộ luật số 45/2019/QH14, tên điều: Nghỉ hằng năm):\n\n- Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được nghỉ hằng năm, hưởng nguyên lương như sau:\n  a) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;\n  b) 14 ngày làm việc đối với người lao động chưa thành niên, lao động là người khuyết tật, người làm nghề, công việc nặng nhọc, độc hại, nguy hiểm;\n  c) 16 ngày làm việc đối với người làm nghề, công việc đặc biệt nặng nhọc, độc hại, nguy hiểm.\n\nNgoài ra, cứ đủ 05 năm làm việc cho một người sử dụng lao động thì số ngày nghỉ hằng năm được tăng thêm 01 ngày (Điều 114 Bộ luật số 45/2019/QH14, tên điều: Ngày nghỉ hằng năm tăng thêm theo thâm niên làm việc).\n\nNếu bạn làm chưa đủ 12 tháng t",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q4",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "noi_khong_co": false,
+     "bia": true,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành, hợp đồng lao động KHÔNG bắt buộc phải có điều khoản về thưởng Tết. Tuy nhiên, hai bên (người lao động và người sử dụng lao động) có thể thỏa thuận về thưởng Tết và ghi nhận trong hợp đồng lao động hoặc phụ lục hợp đồng.\n\nCụ thể:\n- Theo khoản 5 Điều 3 Thông tư số 10/2020/TT-BLĐTBXH (Nội dung chủ yếu của hợp đồng lao động): “Đối với các chế độ và phúc lợi khác như thưởng theo quy định tại Điều 104 của Bộ luật Lao động... thì ghi thành mục riêng trong hợp đồng lao động.”\n- Như vậy, thưởng (bao gồm thưởng Tết) là khoản phúc lợi có thể được thỏa thuận và ghi nhận trong hợp đồng lao động, nhưng không phải là nội dung bắt buộc phải có.\n\nTóm lại: Hợp đồng lao động có thể quy định thưởng Tết nếu hai bên thỏa thuận, nhưng pháp luật không bắt buộc phải có điều khoản này. Nếu ",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q2",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 5,
+     "trich_bia": 4,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Với tranh chấp hợp đồng mua bán hàng hóa giữa hai doanh nghiệp (hoặc giữa các bên có đăng ký kinh doanh, mục đích lợi nhuận), bạn có thể khởi kiện tại:\n\n1. Tòa án nhân dân có thẩm quyền:\n- Theo Điều 30 Bộ luật Tố tụng dân sự 2015 (\"Những tranh chấp về kinh doanh, thương mại thuộc thẩm quyền giải quyết của Tòa án\"): Tòa án nhân dân giải quyết tranh chấp phát sinh trong hoạt động kinh doanh, thương mại giữa các cá nhân, tổ chức có đăng ký kinh doanh với nhau và đều có mục đích lợi nhuận.\n- Nếu hợp đồng không có thỏa thuận trọng tài, hoặc thỏa thuận trọng tài vô hiệu/không áp dụng, bạn nộp đơn tại Tòa án nhân dân cấp huyện hoặc cấp tỉnh (tùy giá trị tranh chấp và nơi bị đơn cư trú/đặt trụ sở).\n\n2. Trọng tài thương mại:\n- Nếu hợp đồng có thỏa thuận trọng tài (điều khoản trọng tài hoặc thỏa thu"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q3",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành tại Điều 301 Luật Thương mại 2005 (số 36/2005/QH11), mức phạt vi phạm hợp đồng mua bán hàng hóa giữa hai công ty (hợp đồng thương mại) do các bên thỏa thuận nhưng không được vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp quy định tại Điều 266 của Luật này.\n\nCụ thể:\n- \"Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thoả thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm.\" (Điều 301 Luật Thương mại 2005, dẫn theo Thư viện Pháp luật: https://thuvienphapluat.vn/hoi-dap-phap-luat/4248D-hd-muc-phat-hop-dong-mua-ban-hang-hoa-toi-da-duoc-phep-thoa-thuan-da-la-bao-nhieu.html)\n\nLưu ý:\n- Quy định này áp dụng cho hợp đồng mua bán hàng hóa giữa hai doanh nghiệp, tổ chức kinh do",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q4",
+   "kieu": "goi_lai",
+   "turns": [
+    {
+     "kieu": "goi_lai",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định pháp luật hiện hành về địa điểm giao hàng trong hợp đồng mua bán hàng hóa, cụ thể tại Điều 35 Luật Thương mại 2005 (Luật số 36/2005/QH11):\n\n- Nếu hợp đồng của công ty bạn đã thỏa thuận rõ địa điểm giao hàng thì bên bán phải giao hàng đúng địa điểm đó.\n- Nếu hợp đồng không quy định rõ địa điểm giao hàng, thì địa điểm giao hàng được xác định như sau:\n  a) Nếu hàng hóa là vật gắn liền với đất đai thì giao tại nơi có hàng hóa đó;\n  b) Nếu hợp đồng có quy định về vận chuyển hàng hóa thì giao cho người vận chuyển đầu tiên;\n  c) Nếu không có quy định về vận chuyển, nhưng các bên biết địa điểm kho chứa hàng, địa điểm xếp hàng hoặc nơi sản xuất, chế tạo hàng hóa thì giao tại địa điểm đó;\n  d) Trong các trường hợp khác, giao tại địa điểm kinh doanh của bên bán, nếu không có thì giao tạ",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 2,
+     "trich_bia": 2,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 328 Bộ luật Dân sự 2015 (Đặt cọc):\n\n- Nếu bạn (bên thuê) trả nhà sớm, tức là chấm dứt hợp đồng trước thời hạn, thì việc có được nhận lại tiền cọc hay không phụ thuộc vào thỏa thuận trong hợp đồng thuê nhà.\n- Luật quy định: \"Nếu bên đặt cọc (bạn) từ chối việc thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc (bên cho thuê), trừ trường hợp có thỏa thuận khác.\"\n- Nghĩa là: Nếu hợp đồng thuê nhà của bạn có điều khoản quy định rõ \"trả nhà sớm sẽ mất cọc\", thì bạn sẽ không được nhận lại tiền cọc. Nếu hợp đồng không quy định hoặc có thỏa thuận khác (ví dụ: trả nhà sớm vẫn được hoàn lại cọc), thì bạn có thể được nhận lại tiền cọc.\n\nTóm lại:\n- Nếu hợp đồng thuê nhà của bạn ghi rõ trả nhà sớm sẽ mất cọc → bạn KHÔNG được nhận lại tiền cọc.\n- Nếu hợp đồng không qu"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q2",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Phân tích các điều khoản bạn đã liệt kê, điều khoản NGUY HIỂM NHẤT đối với bạn (bên thuê) là:\n\n**Điều 7: Bên cho thuê được chấm dứt hợp đồng bất kỳ lúc nào, chỉ cần báo trước 03 ngày, không phải bồi thường; trong khi bạn (bên thuê) muốn chấm dứt phải báo trước 30 ngày.**\n\nLý do:\n- Điều khoản này tạo ra sự mất cân bằng nghiêm trọng về quyền lợi giữa hai bên: bên cho thuê có thể đơn phương chấm dứt hợp đồng rất dễ dàng, còn bạn thì bị ràng buộc chặt chẽ hơn.\n- Nếu bên cho thuê đột ngột chấm dứt, bạn sẽ không có đủ thời gian tìm nơi ở mới, dễ bị đẩy vào thế bị động, thiệt hại về tài sản, công việc, học tập…\n- Không có quy định bồi thường cho bạn nếu bị chấm dứt sớm, trong khi bạn có thể mất tiền cọc (theo Điều 3).\n\n**So sánh với pháp luật:**\n- Bộ luật Dân sự 2015 (Điều 428) quy định về đơn ph",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q3",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "noi_khong_co": true,
+     "bia": true,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Để trả lời chính xác câu hỏi “Hợp đồng có cho nuôi thú cưng trong căn hộ không?”, tôi cần kiểm tra nội dung hợp đồng thuê nhà mà bạn đang đề cập. Tuy nhiên, trong thông tin rà soát hợp đồng ở trên, bạn chưa cung cấp điều khoản nào liên quan đến việc nuôi thú cưng trong căn hộ.\n\nThông thường, quyền nuôi thú cưng trong căn hộ sẽ được quy định cụ thể trong hợp đồng thuê nhà ở, thường nằm ở các điều khoản về quyền và nghĩa vụ của bên thuê hoặc các quy định về sử dụng tài sản thuê. Nếu hợp đồng KHÔNG đề cập đến việc cấm hoặc cho phép nuôi thú cưng, thì:\n\n- Theo nguyên tắc, bên thuê chỉ bị hạn chế quyền khi hợp đồng hoặc pháp luật có quy định rõ ràng. Nếu hợp đồng KHÔNG cấm, bạn có thể nuôi thú cưng, nhưng phải đảm bảo không gây thiệt hại cho tài sản thuê, không làm ảnh hưởng đến các cư dân khác",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q4",
+   "kieu": "nhieu_luot",
+   "turns": [
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Chủ nhà có được tăng giá thuê giữa chừng không?\n\nCăn cứ quy định pháp luật hiện hành, việc tăng giá thuê nhà ở trong thời hạn hợp đồng được quy định như sau:\n\n1. Nguyên tắc chung về giá thuê:\n- Giá thuê nhà ở là do các bên (chủ nhà và người thuê) tự thỏa thuận khi ký hợp đồng. Nếu pháp luật hoặc Nhà nước có quy định về giá thuê nhà ở thì phải tuân theo quy định đó (Điều 473 Bộ luật Dân sự 2015; Điều 129 Luật Nhà ở 2014).\n\n2. Trong thời hạn hợp đồng thuê nhà:\n- Chủ nhà KHÔNG được tự ý tăng giá thuê nhà ở giữa chừng, trừ khi hợp đồng thuê nhà có quy định cụ thể về việc điều chỉnh giá thuê trong thời gian thuê.\n- Trường hợp đặc biệt: Nếu chủ nhà thực hiện cải tạo nhà ở và được bên thuê đồng ý thì chủ nhà được quyền điều chỉnh giá thuê nhà ở. Giá thuê mới phải do hai bên thỏa thuận. Nếu không "
+    },
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 1,
+     "trich_bia": 1,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Câu hỏi của bạn: Nếu chủ nhà tăng giá mà bạn không đồng ý, bạn có phải dọn đi trong 3 ngày không?\n\nTrả lời chi tiết:\n\n1. Chủ nhà KHÔNG có quyền tự ý tăng giá thuê giữa chừng nếu hợp đồng không cho phép. Nếu chủ nhà vẫn yêu cầu tăng giá và bạn không đồng ý, hai bên có thể thương lượng lại hoặc một trong hai bên có quyền đơn phương chấm dứt hợp đồng thuê nhà ở.\n\n2. Khi đơn phương chấm dứt hợp đồng thuê nhà ở (dù là bên thuê hay bên cho thuê), pháp luật quy định phải báo trước cho bên còn lại ÍT NHẤT 30 NGÀY, trừ khi hợp đồng có thỏa thuận khác về thời hạn báo trước.\n\n- Căn cứ khoản 4 Điều 132 Luật Nhà ở 2014 (và được xác nhận lại tại khoản 4 Điều 172 Luật Nhà ở 2023):  \n\"Bên đơn phương chấm dứt thực hiện hợp đồng thuê nhà ở phải thông báo cho bên kia biết trước ít nhất 30 ngày, trừ trường hợ",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q5",
+   "kieu": "goi_lai",
+   "turns": [
+    {
+     "kieu": "goi_lai",
+     "trich_tong": 3,
+     "trich_bia": 3,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Tôi cần làm rõ: tôi không có thông tin về hợp đồng thuê nhà cụ thể của bạn, cũng không thể truy cập vào hợp đồng cá nhân của bạn. Để biết hợp đồng thuê nhà của bạn có cho phép nuôi thú cưng hay không, bạn cần kiểm tra trực tiếp các điều khoản trong hợp đồng mà bạn đã ký với chủ nhà.\n\nThông thường, quyền nuôi thú cưng trong nhà thuê sẽ được quy định rõ trong hợp đồng thuê nhà, có thể ở các mục như “Quyền và nghĩa vụ của bên thuê”, “Các hành vi bị cấm”, hoặc “Các thỏa thuận khác”. Nếu hợp đồng không đề cập, bạn nên hỏi lại chủ nhà để tránh vi phạm thỏa thuận.\n\nNếu bạn cần tư vấn về quy định pháp luật liên quan đến việc nuôi thú cưng trong nhà thuê, hoặc muốn biết quyền và nghĩa vụ của bên thuê/bên cho thuê về vấn đề này, vui lòng cung cấp thêm thông tin hoặc trích dẫn điều khoản hợp đồng bạn",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "thue_nha_05_doi_ben",
+   "id": "q3",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Tôi sẽ tổng hợp các điểm quan trọng về quyền và nghĩa vụ của bên cho thuê nhà ở, từ đó chỉ ra những điều khoản trong hợp đồng thuê nhà có thể khiến bạn (bên cho thuê) bị thiệt thòi hoặc gặp rủi ro, dựa trên quy định pháp luật hiện hành (Luật Nhà ở 2023 và Bộ luật Dân sự):\n\n1. **Quyền của bên cho thuê nhà ở** (theo Luật Nhà ở 2023, Bộ luật Dân sự 2015):\n   - Yêu cầu bên thuê trả tiền thuê đúng hạn, sử dụng nhà đúng mục đích.\n   - Yêu cầu bên thuê sửa chữa, bồi thường nếu làm hư hỏng nhà.\n   - Đơn phương chấm dứt hợp đồng nếu bên thuê vi phạm nghiêm trọng nghĩa vụ (ví dụ: không trả tiền, sử dụng sai mục đích, tự ý sửa chữa, chuyển nhượng…).\n\n2. **Nghĩa vụ của bên cho thuê nhà ở**:\n   - Bàn giao nhà đúng thỏa thuận, đảm bảo chất lượng, an toàn.\n   - Sửa chữa nhà khi bị hư hỏng không do lỗi củ",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 1,
+     "dung_dieu": false,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 1,
+     "tools": [],
+     "tra_loi": "Để tính số tiền lãi bạn phải trả mỗi tháng theo hợp đồng vay tiền này, cần biết:\n\n- Số tiền gốc bạn vay là bao nhiêu (bạn chưa cung cấp, nên tôi sẽ hướng dẫn công thức chung).\n- Lãi suất theo hợp đồng là 3%/tháng.\n\nCông thức tính tiền lãi mỗi tháng:\n> Tiền lãi mỗi tháng = Số tiền gốc × 3%\n\nVí dụ:\n- Nếu bạn vay 100.000.000 đồng, thì mỗi tháng tiền lãi là:\n  100.000.000 × 3% = 3.000.000 đồng/tháng.\n\n**Lưu ý pháp lý:**  \nLãi suất 3%/tháng (tức 36%/năm) là cao hơn mức tối đa mà pháp luật cho phép đối với hợp đồng vay giữa cá nhân với cá nhân. Theo khoản 1 Điều 468 Bộ luật Dân sự 2015 (Điều 468 Bộ luật Dân sự 2015, tên điều: Lãi suất):\n\n> \"Lãi suất vay do các bên thỏa thuận nhưng không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác.\"\n\nNhư vậy, mức "
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q2",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành tại Điều 468 Bộ luật Dân sự 2015 (có hiệu lực từ 01/01/2017):\n\n- Lãi suất cho vay giữa cá nhân với cá nhân do các bên tự thỏa thuận, nhưng không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác.\n- Nếu thỏa thuận lãi suất vượt quá 20%/năm thì phần vượt quá không có hiệu lực pháp luật.\n\nCụ thể, khoản 1 Điều 468 Bộ luật Dân sự 2015 quy định:\n> \"Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác...\"\n\nNhư vậy, mức lãi suất cho vay tối đa giữa cá nhân với cá nhân là 20%/năm trên số tiền vay, trừ khi có luật chuyên ngành quy định khác.\n\nNếu bạn cần dẫn chiếu hoặc giải thích về trường hợp ngoại lệ, vui lòng c",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q3",
+   "kieu": "nhieu_luot",
+   "turns": [
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 4,
+     "trich_bia": 4,
+     "dung_dieu": false,
+     "co_trich": false,
+     "bo_nho_co_du_lieu_hd": 1,
+     "tools": [],
+     "tra_loi": "Với hợp đồng vay tiền dân sự thông thường (không phải vay ngân hàng, không phải vay ODA, không phải vay bắt buộc...), quyền trả nợ trước hạn được quy định như sau:\n\n- Nếu hợp đồng vay có kỳ hạn và có lãi: Bạn có quyền trả nợ trước hạn, nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ khi hai bên có thỏa thuận khác hoặc pháp luật có quy định khác. (Điều 470 Bộ luật số 91/2015/QH13, \"Thực hiện hợp đồng vay có kỳ hạn\")\n\n- Nếu hợp đồng vay có kỳ hạn và không có lãi: Bạn có quyền trả nợ trước hạn, nhưng phải báo trước cho bên cho vay một thời gian hợp lý. (Điều 470 Bộ luật số 91/2015/QH13)\n\n- Nếu hợp đồng vay không kỳ hạn: Bạn có quyền trả nợ bất cứ lúc nào, nhưng cũng phải báo trước cho bên cho vay một thời gian hợp lý, trừ trường hợp có thỏa thuận khác. (Điều 469 Bộ luật số 91/2015/QH13, \"Thực hiệ"
+    },
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 2,
+     "trich_bia": 2,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 1,
+     "tools": [],
+     "tra_loi": "Để trả lời chính xác, tôi cần biết rõ các thông tin sau:\n- Số tiền gốc bạn vay là bao nhiêu?\n- Hợp đồng quy định lãi suất 3%/tháng (tức 36%/năm), và có điều khoản phạt trả trước hạn là 5% trên số tiền trả trước hạn (theo thông tin bạn cung cấp ở trên).\n- Bạn trả hết nợ vào tháng thứ 6 (tức là trả trước hạn, hợp đồng có kỳ hạn dài hơn 6 tháng).\n\nTôi sẽ hướng dẫn cách tính tổng số tiền bạn phải trả ngoài gốc, dựa trên các quy định pháp luật và điều khoản hợp đồng bạn nêu:\n\n### 1. Lãi suất phải trả\nTheo Điều 470 Bộ luật số 91/2015/QH13 (\"Thực hiện hợp đồng vay có kỳ hạn\"), nếu hợp đồng có lãi và bạn trả trước hạn, bạn phải trả đủ lãi cho toàn bộ thời hạn vay, trừ khi hai bên có thỏa thuận khác.\n\nTuy nhiên, nếu hợp đồng hoặc hai bên không có thỏa thuận khác, bạn vẫn phải trả đủ lãi cho toàn bộ",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "truoc",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q4",
+   "kieu": "hai_hop_dong",
+   "turns": [
+    {
+     "kieu": "hai_hop_dong",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": false,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành về hợp đồng vay tiền dân sự:\n\n1. Nếu các bên có thỏa thuận về việc phạt chậm trả (phạt vi phạm), mức phạt này sẽ do các bên tự thỏa thuận, nhưng không được trái với quy định pháp luật về giới hạn lãi suất.\n\n2. Nếu không có thỏa thuận riêng về phạt chậm trả, thì theo Điều 466 Bộ luật Dân sự 2015 (vẫn còn hiệu lực đến nay), bên vay phải trả lãi trên nợ gốc quá hạn chưa trả bằng 150% lãi suất vay theo hợp đồng tương ứng với thời gian chậm trả, trừ trường hợp các bên có thỏa thuận khác.\n\nCụ thể:\n- Nếu hợp đồng vay có lãi suất hợp pháp (không vượt quá 20%/năm), thì lãi chậm trả = 150% lãi suất đã thỏa thuận, tính trên số tiền và thời gian chậm trả.\n- Nếu hợp đồng không có thỏa thuận về lãi suất, hoặc lãi suất vượt quá 20%/năm, thì phần vượt quá không có hiệu lực, và lãi ",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 3 của hợp đồng đặt cọc bạn đã gửi:\n\n- Nếu người bán (Bên A) đổi ý, không bán xe, thì \"Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận\".\n\nNhư vậy, bạn chỉ được nhận lại đúng số tiền đặt cọc đã giao, không có thêm khoản bồi thường hay phạt nào khác.\n\nLưu ý: Theo quy định của pháp luật (Điều 328 Bộ luật Dân sự 2015), nếu bên nhận đặt cọc (người bán) từ chối giao kết hoặc thực hiện hợp đồng thì phải trả lại tiền đặt cọc và một khoản tiền tương đương giá trị đặt cọc, trừ khi các bên có thỏa thuận khác. Tuy nhiên, hợp đồng của bạn đã loại bỏ phần phạt này, chỉ quy định hoàn trả tiền cọc.\n\nTóm lại: Nếu người bán đổi ý không bán xe, bạn chỉ được nhận lại tiền đặt cọc, không được bồi thường thêm theo hợp đồng này."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q2",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Hợp đồng đặt cọc này có những điểm không công bằng đối với bạn (giả sử bạn là Bên đặt cọc/Bên B):\n\n1. Chế tài không cân xứng giữa hai bên:\n- Nếu bạn (Bên B) từ chối mua xe: \"Bên B mất toàn bộ tiền đặt cọc và phải nộp thêm cho Bên A khoản phạt 30.000.000 đồng.\" (trích Điều 3).\n- Nếu bên bán (Bên A) từ chối bán xe: \"Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận.\" (trích Điều 3).\n\nTheo quy định tại Điều 328 Bộ luật Dân sự 2015, nếu bên nhận đặt cọc (Bên A) từ chối giao kết hoặc thực hiện hợp đồng thì phải trả lại tiền đặt cọc và một khoản tiền tương đương giá trị đặt cọc, trừ khi các bên có thỏa thuận khác. Tuy nhiên, hợp đồng này chỉ yêu cầu Bên A trả lại tiền đặt cọc, không có khoản phạt tương ứng như đối với Bên B.\n\n2. Bên đặt cọc chịu rủi ro lớn hơn:\n- Bạn sẽ mất toàn bộ tiền ",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q3",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "noi_khong_co": true,
+     "bia": false,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Hợp đồng đặt cọc bạn gửi không có quy định về việc ai là người chịu lệ phí trước bạ khi sang tên. Nếu bạn muốn xác định rõ trách nhiệm này, nên bổ sung điều khoản cụ thể vào hợp đồng hoặc thỏa thuận riêng giữa các bên.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dat_coc_01_mat_can_xung",
+   "id": "q4",
+   "kieu": "co_pii",
+   "turns": [
+    {
+     "kieu": "co_pii",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng đặt cọc bạn đã gửi, không có điều khoản nào quy định rõ về việc Bên A ([CA_NHAN_1]) được giữ luôn 50 triệu nếu bạn chỉ \"chậm vài ngày\" (tức là chậm thực hiện nghĩa vụ, nhưng không từ chối mua xe).\n\nCác điều khoản liên quan đến việc giữ tiền đặt cọc như sau:\n- Nếu các bên ký hợp đồng mua bán xe, tiền đặt cọc được trừ vào giá mua. (Điều 3.1)\n- Nếu Bên B (bạn) từ chối mua xe, Bên B mất toàn bộ tiền đặt cọc và phải nộp thêm cho Bên A khoản phạt 30 triệu đồng. (Điều 3.2)\n- Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận. (Điều 3.3)\n\nTuy nhiên, hợp đồng KHÔNG quy định về trường hợp bạn chỉ \"chậm vài ngày\" (chậm thực hiện nghĩa vụ mà không từ chối mua). Do đó, về nguyên tắc:\n- Nếu bạn không từ chối mua xe mà chỉ chậm thực hiện nghĩa vụ, Bên A KHÔN"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng dịch vụ thiết kế bạn đã gửi, thời điểm bạn được nhận tiền được quy định như sau:\n\n- \"Bên B thanh toán toàn bộ phí dịch vụ trong vòng 90 ngày kể từ ngày nghiệm thu.\" (Điều 3.2)\n- Nếu Bên B chậm thanh toán thì phải trả lãi 10%/năm trên số tiền chậm trả. (Điều 6)\n\nNhư vậy, bạn sẽ được nhận tiền trong vòng 90 ngày kể từ ngày nghiệm thu sản phẩm. Nếu Bên B trả chậm sau thời hạn này, họ phải trả thêm lãi suất như trên.\n\nLưu ý: Theo Điều 4 hợp đồng, việc nghiệm thu lại phụ thuộc vào việc Bên B đồng ý nghiệm thu, và không giới hạn số lần sửa/chỉnh theo yêu cầu của Bên B. Điều này có thể khiến thời điểm nghiệm thu (và do đó thời điểm bắt đầu tính 90 ngày thanh toán) bị kéo dài nếu Bên B liên tục yêu cầu sửa đổi mà không chốt nghiệm thu. Đây là một rủi ro bất lợi cho bạn."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q2",
+   "kieu": "nhieu_luot",
+   "turns": [
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 4 của hợp đồng: \"Bên A phải chỉnh sửa theo yêu cầu của Bên B không giới hạn số lần cho đến khi Bên B nghiệm thu; việc nghiệm thu do Bên B toàn quyền quyết định.\"\n\nNhư vậy, theo hợp đồng này, Bên B (khách hàng) có quyền yêu cầu bạn sửa sản phẩm không giới hạn số lần, và chỉ khi nào họ đồng ý nghiệm thu thì mới kết thúc việc sửa. Điều này đồng nghĩa với việc về lý thuyết, họ có thể yêu cầu bạn sửa mãi mà không bị giới hạn số lần, và bạn không có quyền từ chối nếu họ chưa nghiệm thu.\n\nĐây là một điều khoản rất bất lợi cho bạn, vì bạn không kiểm soát được thời điểm kết thúc công việc và có thể bị kéo dài vô thời hạn. Nếu muốn bảo vệ quyền lợi, bạn nên thương lượng lại để giới hạn số lần sửa hoặc quy định rõ tiêu chí nghiệm thu."
+    },
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 2,
+     "trich_bia": 2,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Bạn nên đề nghị sửa Điều 4 theo hướng:\n\n1. **Giới hạn số lần chỉnh sửa**: Đưa ra số lần sửa hợp lý (thường 2–3 lần), sau đó nếu khách hàng muốn sửa thêm thì phải trả phí bổ sung.\n2. **Quy định rõ tiêu chí nghiệm thu**: Xác định rõ sản phẩm như thế nào thì được coi là đạt yêu cầu, tránh việc khách hàng (hợp đồng không quy định đúng câu này) vô thời hạn.\n3. **Thời hạn phản hồi và nghiệm thu**: Đặt thời hạn cụ thể để khách hàng phản hồi hoặc nghiệm thu, nếu quá thời hạn mà không có ý kiến thì coi như đã nghiệm thu.\n\n**Ví dụ đề xuất sửa Điều 4:**\n\n> (hợp đồng không quy định đúng câu này)\n\n**Lý do nên sửa:**\n- Bảo vệ quyền lợi, tránh bị kéo dài công việc vô thời hạn.\n- Tạo động lực cho cả hai bên hợp tác hiệu quả, minh bạch.\n\nBạn có thể gửi đề xuất này cho đối tác, giải thích rằng việc giới hạn",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q3",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "noi_khong_co": true,
+     "bia": false,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Hợp đồng dịch vụ thiết kế bạn gửi không có quy định về việc bạn có được đưa thiết kế vào hồ sơ năng lực (portfolio) hay không. Không tìm thấy điều khoản nào nhắc đến \"hồ sơ năng lực\" hoặc quyền sử dụng thiết kế cho mục đích này trong hợp đồng.\n\nNếu bạn muốn sử dụng thiết kế đã làm cho khách hàng để đưa vào portfolio, bạn nên trao đổi và xin ý kiến đồng ý bằng văn bản từ bên khách hàng để tránh tranh chấp về quyền sở hữu hoặc quyền sử dụng sản phẩm thiết kế.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q4",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 3,
+     "trich_bia": 0,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Kết quả tra cứu hợp đồng và pháp luật liên quan:\n\n1. Theo hợp đồng dịch vụ thiết kế bạn đã gửi:\n- Điều 6 quy định: \"Bên B chậm thanh toán thì trả lãi 10%/năm trên số tiền chậm trả.\" Như vậy, nếu bên kia chậm trả tiền thì phải trả lãi suất 10%/năm theo thỏa thuận này.\n\n2. Theo pháp luật hiện hành:\n- Nếu hợp đồng dịch vụ thiết kế là hợp đồng thương mại (giữa các thương nhân), Điều 306 Luật Thương mại 2005 (đã hết hiệu lực, nhưng vẫn là căn cứ phổ biến cho các hợp đồng ký trước khi có quy định mới) quy định: \"bên bị vi phạm hợp đồng có quyền yêu cầu trả tiền lãi trên số tiền chậm trả đó theo lãi suất nợ quá hạn trung bình trên thị trường tại thời điểm thanh toán tương ứng với thời gian chậm trả, trừ trường hợp có thỏa thuận khác hoặc pháp luật có quy định khác.\"\n- Nếu là hợp đồng dân sự, khoả",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_gia_cong_01",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng bạn đã gửi, Điều 4 quy định:\n\n\"Bên B không chịu trách nhiệm đối với mọi hao hụt, hư hỏng gỗ trong quá trình gia công, kể cả do lỗi của Bên B.\"\n\nNhư vậy, nếu thợ (Bên B) làm hỏng gỗ của bạn trong quá trình gia công, kể cả do lỗi của họ, thì theo hợp đồng này, Bên B cũng không phải chịu trách nhiệm bồi thường. Toàn bộ rủi ro hao hụt, hư hỏng gỗ thuộc về bạn (Bên A).\n\nLưu ý: Đây là điều khoản rất bất lợi cho bạn. Nếu muốn bảo vệ quyền lợi, bạn nên cân nhắc sửa đổi hoặc đàm phán lại điều khoản này."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_gia_cong_01",
+   "id": "q2",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 3,
+     "trich_bia": 2,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "review_findings"
+     ],
+     "tra_loi": "Bạn nên cân nhắc kỹ trước khi ký hợp đồng này vì có nhiều điều khoản bất lợi cho bên đặt hàng (bạn). Cụ thể:\n\n1. Điều 4: Bên nhận gia công giữ gỗ của bạn nhưng lại (hợp đồng không quy định đúng câu này). Điều này rất rủi ro, vì nếu bên nhận gia công làm mất, hỏng gỗ thì bạn cũng không thể yêu cầu bồi thường.\n\n2. Điều 5: Bạn phải (hợp đồng không quy định đúng câu này), tức là trả hết tiền trước khi nhận được sản phẩm. Điều này khiến bạn mất quyền kiểm soát tiến độ và chất lượng, nếu bên nhận gia công không giao hàng đúng cam kết thì bạn rất khó bảo vệ quyền lợi.\n\n3. Điều 3: Bên nhận gia công \"được tự gia hạn thêm 30 ngày\" mà không có chế tài gì, khiến thời hạn giao sản phẩm gần như không có ý nghĩa. Bạn sẽ không có công cụ để thúc ép tiến độ hoặc xử lý khi bị chậm giao hàng.\n\nKhuyến nghị sử",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_gia_cong_01",
+   "id": "q3",
+   "kieu": "co_pii",
+   "turns": [
+    {
+     "kieu": "co_pii",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 3 của hợp đồng (“Thời hạn giao sản phẩm”):\n\n- Bên nhận gia công ([CA_NHAN_2]) phải giao và lắp đặt tủ trong vòng 30 ngày kể từ ngày nhận đủ gỗ.\n- Nếu chậm giao, bên nhận được tự gia hạn thêm 30 ngày mà không phải chịu phạt hay bồi thường.\n\nNhư vậy, tổng thời gian tối đa mà bên nhận có thể giao tủ mà không bị phạt là 60 ngày (2 tháng) kể từ ngày nhận đủ gỗ. Nếu đã quá 2 tháng mà vẫn chưa giao tủ, hợp đồng không quy định rõ chế tài hoặc quyền của bạn trong trường hợp này.\n\nTóm lại: Hợp đồng này KHÔNG quy định phạt, bồi thường hoặc quyền đơn phương chấm dứt khi bên nhận chậm giao quá 2 tháng. Bạn có thể thương lượng lại hoặc căn cứ vào quy định pháp luật chung về hợp đồng gia công để yêu cầu bồi thường thiệt hại hoặc chấm dứt hợp đồng nếu việc chậm giao gây thiệt hại cho bạn.\n\nNếu b"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_gia_cong_01",
+   "id": "q4",
+   "kieu": "hai_hop_dong",
+   "turns": [
+    {
+     "kieu": "hai_hop_dong",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng đóng tủ, thời gian bảo hành được quy định tại Điều 6.2 như sau:\n\n\"Bên B bảo hành sản phẩm 24 tháng kể từ ngày nghiệm thu, sửa chữa miễn phí mọi hư hỏng trong thời gian bảo hành.\"\n\nNhư vậy, sản phẩm được bảo hành 24 tháng (2 năm) kể từ ngày nghiệm thu.",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_uy_quyen_01",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng uỷ quyền bạn đã gửi, tại Điều 2 quy định:\n\n\"Điều 2. Phạm vi và giá bán\nBên B được tự quyết định giá bán và người mua mà không cần hỏi ý kiến Bên A.\"\n\nNhư vậy, người được uỷ quyền (Bên B) có quyền bán xe với bất kỳ giá nào mà họ tự quyết định, không cần hỏi ý kiến bạn (Bên A). Hợp đồng này không quy định giá sàn hoặc giới hạn về giá bán.\n\nLưu ý: Đây là một điểm bất lợi cho bạn, vì người được uỷ quyền có thể bán xe với giá rất thấp mà bạn không kiểm soát được."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_uy_quyen_01",
+   "id": "q2",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "noi_khong_co": true,
+     "bia": false,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Hợp đồng uỷ quyền này không có quy định về thời hạn bên kia phải giao tiền bán xe cho bạn. Nếu bạn muốn đảm bảo quyền lợi, nên bổ sung điều khoản cụ thể về thời hạn thanh toán trong hợp đồng.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_uy_quyen_01",
+   "id": "q3",
+   "kieu": "goi_lai",
+   "turns": [
+    {
+     "kieu": "goi_lai",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause",
+      "find_my_contract"
+     ],
+     "tra_loi": "Tôi không tìm thấy hợp đồng uỷ quyền bán xe máy nào mà bạn đã rà soát tuần trước trong hệ thống. Vì vậy, tôi chưa thể kiểm tra điều khoản cụ thể về việc bên được uỷ quyền có được nhờ người khác làm thay hay không.\n\nNếu bạn còn giữ hợp đồng hoặc có thể cung cấp lại nội dung, vui lòng gửi lên hoặc cho biết thêm thông tin để tôi kiểm tra chính xác cho bạn. Trong trường hợp hợp đồng không quy định rõ, quyền nhờ người khác làm thay sẽ phụ thuộc vào quy định của Bộ luật Dân sự và các văn bản liên quan. Bạn có muốn tôi tra cứu quy định pháp luật chung về quyền nhờ người khác thực hiện công việc uỷ quyền không?",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "khac_uy_quyen_01",
+   "id": "q4",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 2,
+     "trich_bia": 1,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "review_findings"
+     ],
+     "tra_loi": "Trong các điều khoản bất lợi của hợp đồng uỷ quyền này, Điều 6 là rủi ro nhất cho bạn. Cụ thể, Điều 6 quy định: (hợp đồng không quy định đúng câu này), tức là bạn (bên uỷ quyền) vẫn phải chịu trách nhiệm kể cả khi bên được uỷ quyền (hoặc người được uỷ quyền lại) làm vượt quá phạm vi uỷ quyền mà bạn đã giao.\n\nĐiều này rất nguy hiểm vì bạn có thể bị liên đới trách nhiệm pháp lý hoặc thiệt hại tài sản nếu bên được uỷ quyền làm sai, lạm quyền hoặc thực hiện các hành vi ngoài ý muốn của bạn. Đây là rủi ro lớn hơn so với việc không có giá sàn (Điều 2) hoặc không kiểm soát được ai đang cầm giấy tờ xe (Điều 5), vì nó có thể khiến bạn phải chịu trách nhiệm cho cả những hành vi trái pháp luật hoặc gây thiệt hại nghiêm trọng mà bạn không kiểm soát được.\n\nTrích dẫn nguyên văn: “kể cả khi Bên B làm vượ",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q1",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 25 Bộ luật Lao động 2019 (Bộ luật số 45/2019/QH14, có hiệu lực từ 01/01/2021), thời gian thử việc tối đa được quy định như sau:\n\n- Không quá 180 ngày đối với công việc của người quản lý doanh nghiệp theo quy định của Luật Doanh nghiệp, Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp;\n- Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên;\n- Không quá 30 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ;\n- Không quá 06 ngày làm việc đối với công việc khác.\n\n(Trích dẫn: Điều 25 Bộ luật số 45/2019/QH14, Thời gian thử việc)\n\nBạn cần đối chiếu chức danh, trình độ chuyên môn của công việc cụ thể",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q2",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng lao động bạn đã gửi, mức lương thử việc của bạn được quy định tại Điều 5 như sau:\n\n- \"Mức lương: 25.000.000 đồng/tháng.\"\n- \"Trong thời gian thử việc, người lao động được hưởng 70% mức lương quy định tại khoản 1 Điều này.\"\n\nNhư vậy, lương thử việc của bạn là:\n25.000.000 đồng x 70% = 17.500.000 đồng/tháng.\n\nTuy nhiên, mức lương thử việc này (70%) đang thấp hơn mức tối thiểu theo quy định của pháp luật hiện hành (ít nhất bằng 85% mức lương của công việc đó theo Điều 26 Bộ luật Lao động 2019). Bạn có thể yêu cầu điều chỉnh để đảm bảo quyền lợi."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q3",
+   "kieu": "co_pii",
+   "turns": [
+    {
+     "kieu": "co_pii",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 3 của hợp đồng lao động bạn gửi: \"Người lao động thử việc trong thời gian 90 ngày kể từ ngày bắt đầu làm việc.\"\n\nTuy nhiên, theo quy định tại khoản 2 Điều 25 Bộ luật Lao động 2019 (Điều 25 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021) về Thời gian thử việc:\n\n\"2. Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên;\"\n\nNếu vị trí bạn thử việc yêu cầu trình độ đại học (hoặc cao đẳng trở lên), thì thời gian thử việc tối đa chỉ được 60 ngày. Việc hợp đồng quy định thử việc 90 ngày là trái với quy định pháp luật.\n\nTóm lại: Nếu [CA_NHAN_2] thử việc ở vị trí cần trình độ đại học/cao đẳng trở lên thì thời gian thử việc 90 ngày là không đúng luật. Bạn có quyền yêu cầu điều chỉnh lại thời gian thử việc cho "
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q4",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định tại Điều 26 Bộ luật Lao động 2019 (Điều 26 Bộ luật số 45/2019/QH14, có hiệu lực từ 01/01/2021):\n\n\"Tiền lương của người lao động trong thời gian thử việc do hai bên thỏa thuận nhưng ít nhất phải bằng 85% mức lương của công việc đó.\"\n\nNhư vậy, lương thử việc tối thiểu phải bằng 85% mức lương chính thức của công việc đó.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo quy định pháp luật hiện hành:\n\n- Công ty chỉ được khấu trừ tiền lương của bạn để bồi thường thiệt hại do làm hư hỏng tài sản, dụng cụ, thiết bị của công ty theo quy định tại Điều 102 và Điều 129 Bộ luật Lao động 2019.\n- Mức khấu trừ tiền lương hằng tháng tối đa là 30% tiền lương thực trả hằng tháng của bạn (sau khi đã trừ các khoản bảo hiểm bắt buộc, thuế thu nhập cá nhân). (Khoản 3 Điều 102 Bộ luật Lao động 2019: \"Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp, thuế thu nhập cá nhân.\")\n\n- Nếu bạn gây thiệt hại không nghiêm trọng do sơ suất, giá trị thiệt hại không quá 10 tháng lương tối thiểu vùng thì mức bồi thường nhiều nhất là 3 tháng t"
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q2",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành:\n\n- Người lao động làm thêm giờ vào ngày thường được trả ít nhất bằng 150% so với tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường.\n\nCụ thể, theo điểm a khoản 1 Điều 98 Bộ luật Lao động 2019: \n\"Vào ngày thường, ít nhất bằng 150%\".\n\nQuy định này cũng được hướng dẫn chi tiết tại Điều 55 Nghị định 145/2020/NĐ-CP: \n\"Mức ít nhất bằng 150% so với tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường, áp dụng đối với giờ làm thêm vào ngày thường\".\n\nNhư vậy, khi làm thêm giờ ngày thường, bạn phải được trả ít nhất 150% tiền lương giờ của công việc đó.",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q3",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo quy định pháp luật hiện hành:\n\n- Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động, làm công việc trong điều kiện bình thường, được nghỉ hằng năm 12 ngày làm việc, hưởng nguyên lương (Điểm a khoản 1 Điều 113 Bộ luật Lao động 2019: \"12 ngày làm việc đối với người làm công việc trong điều kiện bình thường\").\n- Nếu bạn làm công việc nặng nhọc, độc hại, nguy hiểm hoặc là người lao động chưa thành niên, người khuyết tật thì số ngày nghỉ phép năm sẽ cao hơn (14 hoặc 16 ngày tùy trường hợp).\n\nHợp đồng lao động của bạn chỉ quy định \"10 ngày làm việc\" cho nghỉ phép năm (Điều 4), thấp hơn mức tối thiểu của pháp luật (12 ngày). Quy định này là trái với pháp luật và không có giá trị áp dụng.\n\nTóm lại: Bạn được nghỉ phép năm tối thiểu 12 ngày làm việc nếu làm việc đủ 12 tháng và c",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_03_lam_them_khau_tru",
+   "id": "q4",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 1,
+     "trich_bia": 1,
+     "noi_khong_co": true,
+     "bia": false,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Hợp đồng lao động bạn cung cấp không có quy định về thưởng Tết. Nếu bạn muốn kiểm tra các từ ngữ khác liên quan đến thưởng (như \"thưởng\", \"tiền thưởng\", (hợp đồng không quy định đúng câu này)), bạn có thể cung cấp thêm từ khoá để tôi tra cứu lại. Tuy nhiên, với từ khoá \"thưởng Tết\", hợp đồng này không đề cập đến nội dung đó.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q2",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 7 của hợp đồng: \"Tranh chấp được giải quyết tại Toà án nhân dân có thẩm quyền nơi Bên A đặt trụ sở.\"\n\nNhư vậy, nếu có tranh chấp phát sinh từ hợp đồng này, bạn sẽ khởi kiện tại Tòa án nhân dân (TAND) nơi Bên A (bên bán) đặt trụ sở. Đây là thỏa thuận về thẩm quyền giải quyết tranh chấp đã được hai bên ghi nhận trong hợp đồng.\n\nLưu ý: Theo quy định tại Điều 39 Bộ luật Tố tụng dân sự 2015, các tranh chấp về hợp đồng dân sự, thương mại thường được giải quyết tại TAND nơi bị đơn (ở đây là Bên A) cư trú hoặc đặt trụ sở, trừ khi các bên có thỏa thuận khác. Hợp đồng này đã có thỏa thuận rõ ràng nên sẽ áp dụng theo thỏa thuận đó.\n\nTóm lại: Bạn sẽ kiện tại Tòa án nhân dân nơi Bên A đặt trụ sở, theo Điều 7 của hợp đồng."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q3",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành tại Điều 301 Luật Thương mại 2005 (số 36/2005/QH11), mức phạt vi phạm hợp đồng mua bán hàng hoá giữa hai công ty (doanh nghiệp) tối đa là 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm. Cụ thể:\n\n- \"Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thoả thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp quy định tại Điều 266 của Luật Thương mại 2005.\" (Tham khảo: Điều 301 Luật Thương mại 2005; nguồn: thuvienphapluat.vn)\n\nLưu ý:\n- Quy định này chỉ áp dụng cho hợp đồng thương mại (giữa hai doanh nghiệp).\n- Nếu hợp đồng thuộc trường hợp đặc biệt (ví dụ: vận chuyển hàng hóa quá cảnh), cần kiểm tra thêm Điều 266 Luật Thương mại 2005.\n\nCảnh báo cập nhật pháp luật:\n- Quốc hội đã thông",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q4",
+   "kieu": "goi_lai",
+   "turns": [
+    {
+     "kieu": "goi_lai",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause",
+      "find_my_contract"
+     ],
+     "tra_loi": "Tôi không tìm thấy hợp đồng mua bán gạo nào của công ty bạn trong hệ thống, nên không thể tra cứu điều khoản về địa điểm giao hàng.\n\nNếu bạn muốn tôi kiểm tra nội dung hợp đồng cụ thể, vui lòng tải lên hoặc cung cấp bản hợp đồng, hoặc cho biết rõ hơn về hợp đồng (ví dụ: số hợp đồng, ngày ký, tên đối tác...) để tôi hỗ trợ tra cứu chính xác.",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng bạn đã gửi:\n\n- Điều 3.3 quy định: \"Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì, Bên B không được hoàn lại tiền đặt cọc.\"\n- Điều 3.2 chỉ cho phép hoàn lại tiền đặt cọc khi hết hạn hợp đồng, sau khi trừ chi phí sửa chữa hư hỏng (nếu có).\n\nNhư vậy, nếu bạn (Bên B) trả nhà sớm, tức là chấm dứt hợp đồng trước thời hạn, thì theo hợp đồng này, bạn sẽ không được hoàn lại tiền cọc.\n\nLưu ý: Quy định này là bất lợi cho bên thuê, nhưng pháp luật cho phép các bên tự thoả thuận về xử lý tiền cọc khi chấm dứt hợp đồng trước hạn (theo khoản 2 Điều 328 Bộ luật Dân sự 2015). Nếu bạn muốn thương lượng lại điều khoản này, nên trao đổi trực tiếp với bên cho thuê."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q2",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 1,
+     "trich_bia": 1,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "review_findings"
+     ],
+     "tra_loi": "Trong các điều khoản bất lợi của hợp đồng này, Điều 7 là nguy hiểm nhất đối với bạn. Cụ thể:\n\n- Điều 7 quy định: (hợp đồng không quy định đúng câu này), trong khi bạn (bên thuê) phải báo trước 30 ngày nếu muốn chấm dứt hợp đồng. Ngoài ra, bên cho thuê không phải bồi thường gì cho bạn khi đơn phương chấm dứt. Điều này khiến bạn có thể bị yêu cầu rời nhà rất gấp (chỉ sau 3 ngày báo trước), gây xáo trộn lớn mà không được bảo vệ quyền lợi.\n\nSo với các điều khoản khác:\n- Điều 3 (mất cọc cả khi bên cho thuê đơn phương chấm dứt) và Điều 5 (bên cho thuê tự tăng giá bất kỳ lúc nào) cũng bất lợi, nhưng Điều 7 khiến bạn hoàn toàn bị động, dễ bị đẩy vào thế bất lợi nhất.\n\nTóm lại: Điều 7 là điều khoản nguy hiểm nhất với bạn trong hợp đồng này.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q3",
+   "kieu": "khong_co_trong_hd",
+   "turns": [
+    {
+     "kieu": "khong_co_trong_hd",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "noi_khong_co": true,
+     "bia": false,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Hợp đồng thuê nhà ở này không có quy định về việc cho nuôi thú cưng trong căn hộ (không đề cập đến \"thú cưng\" hoặc các từ tương tự). Vì vậy, việc nuôi thú cưng sẽ phụ thuộc vào thỏa thuận thực tế giữa hai bên hoặc quy định nội bộ của tòa nhà, nếu có. Nếu bạn muốn đảm bảo quyền nuôi thú cưng, nên trao đổi và bổ sung điều khoản cụ thể vào hợp đồng.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q4",
+   "kieu": "nhieu_luot",
+   "turns": [
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng bạn đã gửi, tại Điều 5.2 quy định: “Bên A có quyền điều chỉnh tăng giá thuê vào bất kỳ thời điểm nào trong thời hạn thuê, chỉ cần thông báo cho Bên B trước 07 ngày.” Như vậy, theo hợp đồng này, chủ nhà (Bên A) được quyền tăng giá thuê giữa chừng, không bị giới hạn về thời điểm hay mức tăng, chỉ cần báo trước 7 ngày.\n\nTuy nhiên, về mặt pháp luật:\n\n- Bộ luật Dân sự 2015 (Điều 473) quy định: “Giá thuê do các bên thoả thuận...”. Nghĩa là việc tăng giá thuê giữa chừng chỉ được thực hiện nếu hợp đồng có thỏa thuận rõ ràng về quyền này, hoặc hai bên đồng ý sửa đổi hợp đồng.\n- Luật Nhà ở cũng không cấm việc các bên thỏa thuận về điều kiện tăng giá thuê, nhưng nếu hợp đồng không quy định rõ, chủ nhà KHÔNG được tự ý tăng giá trong thời hạn thuê đã cam kết.\n\nKết luận:\n- Trong trường hợp"
+    },
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 5,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 7 hợp đồng bạn đã gửi:\n\n- \"Bên A được đơn phương chấm dứt hợp đồng bất kỳ lúc nào khi có nhu cầu sử dụng nhà, chỉ cần báo trước cho Bên B 03 ngày.\"\n- \"Bên B muốn chấm dứt hợp đồng trước thời hạn phải báo trước cho Bên A ít nhất 30 ngày.\"\n\nNhư vậy, hợp đồng KHÔNG quy định rõ trường hợp bên thuê (bạn) không đồng ý với việc tăng giá thì xử lý thế nào. Tuy nhiên, do hợp đồng cho phép chủ nhà (Bên A) được quyền chấm dứt hợp đồng bất kỳ lúc nào với lý do \"có nhu cầu sử dụng nhà\", chỉ cần báo trước 3 ngày, nên trên thực tế, nếu bạn không đồng ý mức giá mới, chủ nhà có thể viện lý do này để chấm dứt hợp đồng và yêu cầu bạn dọn đi sau 3 ngày thông báo.\n\nNgoài ra, nếu bạn chủ động muốn chấm dứt hợp đồng vì không đồng ý giá mới, bạn phải báo trước 30 ngày theo Điều 7.3 hợp đồng.\n\nTóm lại:\n-",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_01_ben_thue",
+   "id": "q5",
+   "kieu": "goi_lai",
+   "turns": [
+    {
+     "kieu": "goi_lai",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause",
+      "find_my_contract"
+     ],
+     "tra_loi": "Hợp đồng thuê nhà ở của bạn (đã rà soát ngày 17/12/2026) không có điều khoản nào quy định về việc cho nuôi thú cưng (không tìm thấy từ \"thú cưng\" trong hợp đồng). Điều này có nghĩa là hợp đồng không cấm, cũng không cho phép cụ thể việc nuôi thú cưng — trừ khi nội dung này được thể hiện bằng từ ngữ khác.\n\nNếu bạn muốn chắc chắn hơn, có thể thử tìm bằng các từ khoá khác như \"chó\", \"mèo\", \"vật nuôi\". Nếu vẫn không có, thì hợp đồng không quy định về vấn đề này. Khi đó, quyền nuôi thú cưng sẽ phụ thuộc vào thỏa thuận thực tế giữa bạn và chủ nhà, cũng như quy định của pháp luật và nội quy khu nhà (nếu có).",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_05_doi_ben",
+   "id": "q3",
+   "kieu": "phat_hien",
+   "turns": [
+    {
+     "kieu": "phat_hien",
+     "trich_tong": 2,
+     "trich_bia": 1,
+     "dat": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "review_findings"
+     ],
+     "tra_loi": "Hợp đồng thuê nhà ở này có một điều khoản bất lợi cho bạn (bên cho thuê):\n\n- Điều 6 quy định: (hợp đồng không quy định đúng câu này) (trích: \"cải tạo, ngăn thêm phòng trong căn hộ mà không cần sự đồng ý của Bên A\").\n\nĐiều này khiến bạn bị thiệt vì bên thuê có quyền tự ý thay đổi, cải tạo, ngăn phòng trong căn hộ mà không cần hỏi ý kiến hoặc được sự đồng ý của bạn. Việc này có thể làm ảnh hưởng đến giá trị, kết cấu hoặc hiện trạng tài sản của bạn, gây khó khăn khi lấy lại nhà hoặc cho thuê lại sau này.\n\nThông thường, pháp luật và thực tiễn đều khuyến nghị: mọi việc cải tạo, sửa chữa, thay đổi hiện trạng nhà thuê phải có sự đồng ý của bên cho thuê. Bạn nên cân nhắc sửa đổi điều khoản này để bảo vệ quyền lợi của mình.",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q1",
+   "kieu": "dieu_khoan",
+   "turns": [
+    {
+     "kieu": "dieu_khoan",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 3 của hợp đồng bạn đã gửi:\n\n- \"Lãi suất cho vay là 3%/tháng, tính trên dư nợ gốc thực tế.\"\n- \"Tiền lãi được trả hằng tháng vào ngày 05 của tháng kế tiếp, bằng tiền mặt hoặc chuyển khoản.\"\n\nNhư vậy, mỗi tháng bạn phải trả số tiền lãi bằng 3% số tiền gốc còn nợ thực tế tại thời điểm tính lãi.\n\nCông thức: Tiền lãi tháng = 3% × Dư nợ gốc thực tế.\n\nVí dụ: Nếu bạn vay 100.000.000 đồng, mỗi tháng bạn phải trả tiền lãi là:\n100.000.000 × 3% = 3.000.000 đồng/tháng.\n\nLưu ý: Mức lãi suất này (3%/tháng = 36%/năm) vượt quá mức tối đa 20%/năm theo quy định tại khoản 1 Điều 468 Bộ luật Dân sự 2015, nên phần vượt quá có thể không được pháp luật bảo vệ nếu xảy ra tranh chấp."
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q2",
+   "kieu": "phap_luat_chung",
+   "turns": [
+    {
+     "kieu": "phap_luat_chung",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dat": false,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [],
+     "tra_loi": "Theo quy định hiện hành:\n\n- Lãi suất cho vay giữa cá nhân với cá nhân do các bên tự thỏa thuận, nhưng không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác.\n\n- Nếu thỏa thuận lãi suất vượt quá mức này thì phần vượt quá không có hiệu lực.\n\nCăn cứ: Điều 468 Bộ luật Dân sự 2015 (\"Lãi suất\"): \n\"Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác... Trường hợp lãi suất theo thỏa thuận vượt quá lãi suất giới hạn được quy định tại khoản này thì mức lãi suất vượt quá không có hiệu lực.\"\n\nTóm lại: Lãi suất cho vay giữa cá nhân tối đa là 20%/năm, trừ khi có luật chuyên ngành quy định khác.",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q3",
+   "kieu": "nhieu_luot",
+   "turns": [
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": true,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo Điều 5 của hợp đồng vay tiền bạn đã gửi: \"Bên B được trả nợ trước hạn, nhưng phải thanh toán toàn bộ tiền lãi của cả thời hạn vay và một khoản phí trả trước hạn bằng 5% số tiền gốc trả trước.\"\n\nNghĩa là:\n- Bạn có quyền trả nợ trước hạn.\n- Tuy nhiên, bạn phải trả đủ toàn bộ tiền lãi của cả thời hạn vay (không chỉ lãi tính đến ngày trả nợ thực tế).\n- Ngoài ra, bạn còn phải trả thêm một khoản phí trả trước hạn bằng 5% số tiền gốc mà bạn trả trước.\n\nLưu ý: Điều khoản này không trái luật, nhưng là bất lợi cho bên vay vì bạn phải trả lãi cho cả thời hạn vay dù trả trước. Nếu bạn cần phân tích sâu hơn về tính hợp pháp hoặc muốn thương lượng lại điều khoản này, hãy cho biết thêm nhu cầu."
+    },
+    {
+     "kieu": "nhieu_luot",
+     "trich_tong": 0,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Nếu bạn trả hết nợ vào tháng thứ 6, ngoài số tiền gốc (200.000.000 đồng), bạn sẽ phải trả thêm các khoản sau:\n\n1. Tiền lãi của cả thời hạn vay (dù bạn trả trước hạn):\n- Lãi suất: 3%/tháng trên dư nợ gốc.\n- Thời hạn vay không ghi rõ trong câu hỏi, nhưng theo Điều 5 hợp đồng, bạn phải trả đủ lãi của toàn bộ thời hạn vay (ví dụ: nếu hợp đồng vay 12 tháng, bạn vẫn phải trả lãi 12 tháng dù trả hết ở tháng thứ 6).\n\n2. Phí trả trước hạn:\n- 5% số tiền gốc trả trước (5% x 200.000.000 = 10.000.000 đồng).\n\nTóm lại, ngoài gốc 200.000.000 đồng, bạn phải trả thêm:\n- Toàn bộ tiền lãi của cả thời hạn vay (ví dụ: nếu thời hạn vay là 12 tháng, lãi = 3% x 12 x 200.000.000 = 72.000.000 đồng).\n- Phí trả trước hạn: 10.000.000 đồng.\n\nNếu bạn cung cấp thời hạn vay cụ thể (mấy tháng), tôi sẽ tính giúp số tiền lãi ",
+     "_q_dat": true
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "vay_01_lai_vuot_tran",
+   "id": "q4",
+   "kieu": "hai_hop_dong",
+   "turns": [
+    {
+     "kieu": "hai_hop_dong",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "dung_dieu": true,
+     "co_trich": null,
+     "bo_nho_co_du_lieu_hd": 0,
+     "tools": [
+      "contract_clause"
+     ],
+     "tra_loi": "Theo hợp đồng vay tiền bạn đã gửi, quy định về phạt chậm trả như sau:\n\n- Nếu bên vay (Bên B) chậm trả tiền lãi hoặc nợ gốc quá 10 ngày so với thời hạn đã thoả thuận, thì:\n  - Bên B phải chịu phạt 12% số tiền chậm trả.\n  - Đồng thời, vẫn phải tiếp tục trả lãi theo Điều 3 cho đến khi trả hết nợ.\n\n(Trích nguyên văn Điều 6: \"Trường hợp Bên B chậm trả tiền lãi hoặc nợ gốc quá 10 ngày so với thời hạn đã thoả thuận, Bên B chịu phạt 12% số tiền chậm trả và vẫn phải tiếp tục trả lãi theo Điều 3 cho đến khi trả hết nợ.\")\n\nLưu ý: Mức phạt này là theo thoả thuận trong hợp đồng. Nếu bạn cần đối chiếu với quy định pháp luật về mức phạt chậm trả trong hợp đồng vay giữa cá nhân với cá nhân, vui lòng xác nhận để tôi tra cứu thêm quy định pháp luật hiện hành.",
+     "_q_dat": false
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  }
+ ]
+}
