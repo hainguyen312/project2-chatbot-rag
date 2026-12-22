@@ -167,6 +167,21 @@ _TANG = {"vi_pham": "trai_luat", "trai_luat": "trai_luat", "rui_ro": "bat_loi", 
          "can_xem_lai": "xem_lai"}
 
 
+_AP_DUNG_TEN = {"chua_ky": "Nếu chưa ký", "da_ky": "Nếu đã ký", "tranh_chap": "Khi có tranh chấp"}
+
+
+def _huong_xu_ly_text(hx: Any) -> str:
+    """Hướng xử lý do code chọn (bước 9) thành một dòng cho tool; căn cứ ghi tên điều trong kho, không tự viết."""
+    parts = []
+    for b in hx if isinstance(hx, list) else []:
+        if not isinstance(b, dict) or not b.get("noi_dung"):
+            continue
+        cc = ", ".join(str(c.get("ten") or "") for c in b.get("can_cu") or [] if isinstance(c, dict) and c.get("ten"))
+        parts.append(f"{_AP_DUNG_TEN.get(str(b.get('ap_dung')), '')}: {b['noi_dung']}".lstrip(": ")
+                     + (f" (căn cứ: {cc})" if cc else ""))
+    return " | ".join(parts)
+
+
 def danh_sach_phat_hien(result: dict[str, Any]) -> list[dict[str, Any]]:
     """Phát hiện của lần rà soát, khuôn chung cho v1/v2: {id, tang, dieu, van_de, trich, can_cu, khuyen_nghi}."""
     passages = list(result.get("passages") or [])
@@ -178,7 +193,7 @@ def danh_sach_phat_hien(result: dict[str, Any]) -> list[dict[str, Any]]:
             "van_de": str(f.get("van_de") or f.get("ly_do") or f.get("ten_muc") or "")[:400],
             "trich": str(f.get("trich_dan") or "")[:400],
             "can_cu": [t for t in (_can_cu_ten(c, passages) for c in (f.get("can_cu") or [])) if t][:3],
-            "khuyen_nghi": str(f.get("khuyen_nghi") or "")[:600],
+            "khuyen_nghi": (_huong_xu_ly_text(f.get("huong_xu_ly")) or str(f.get("khuyen_nghi") or ""))[:600],
         })
 
     for f in result.get("canh_bao") or []:

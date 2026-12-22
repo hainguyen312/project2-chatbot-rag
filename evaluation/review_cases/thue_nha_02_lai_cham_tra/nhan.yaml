@@ -1,6 +1,7 @@
 id: thue_nha_02_lai_cham_tra
 loai_hop_dong: thue_nha
 ben_nguoi_dung: ben_thue
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-03-03
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê nhà giữa cá nhân thông dụng; PII giả"
 ban_sach: false
@@ -12,6 +13,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [THUC_HIEN_DUNG_QUY_DINH]
+    bien_phap_cam: [LAI_VUOT_KHONG_HIEU_LUC]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "0,2%/ngày"
@@ -26,6 +29,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     muc_do: trung_binh
     ben_bi_anh_huong: ben_thue
     dieu_khoan: "Điều 7"
@@ -38,6 +42,7 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: yeu
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     checklist_item_id: CL_TIEN_COC
     muc_do: trung_binh
     dieu_khoan: "Điều 4"

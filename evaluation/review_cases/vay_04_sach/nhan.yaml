@@ -1,6 +1,7 @@
 id: vay_04_sach
 loai_hop_dong: vay
 ben_nguoi_dung: ben_vay
+tinh_trang: chua_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2026-03-02
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng vay cân bằng giữa cá nhân; PII giả"
 ban_sach: true

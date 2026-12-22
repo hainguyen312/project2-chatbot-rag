@@ -1,6 +1,7 @@
 id: dich_vu_02_tiec_cuoi
 loai_hop_dong: dich_vu
 ben_nguoi_dung: ben_su_dung_dich_vu
+tinh_trang: chua_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-07-10
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng tiệc cưới thông dụng; tên công ty, MST, PII giả"
 ban_sach: false
@@ -14,6 +15,7 @@ phat_hien_mong_doi:
   - id: e1
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY]
     muc_do: cao
     ben_bi_anh_huong: ben_su_dung_dich_vu
     dieu_khoan: "Điều 3"
@@ -27,6 +29,8 @@ phat_hien_mong_doi:
   - id: e2
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY]
+    bien_phap_cam: [NTD_DE_NGHI_CO_QUAN]
     muc_do: cao
     dieu_khoan: "Điều 4"
     trich_chua: "thay đổi món ăn, sảnh tiệc tương đương mà không cần sự đồng ý của Bên B"
@@ -39,6 +43,7 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: thieu
+    bien_phap_mong_doi: [BO_SUNG_TRUOC_KHI_KY]
     checklist_item_id: CL_CHAM_DUT
     muc_do: trung_binh
     tu_khoa_any: ["chấm dứt", "hủy", "huỷ", "đơn phương"]

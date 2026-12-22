@@ -1,6 +1,7 @@
 id: dich_vu_03_ben_cung_ung
 loai_hop_dong: dich_vu
 ben_nguoi_dung: ben_cung_ung_dich_vu
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-10-03
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê thiết kế tự do; tên công ty, MST, PII giả"
 ban_sach: false
@@ -13,6 +14,7 @@ phat_hien_mong_doi:
   - id: e1
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     muc_do: cao
     ben_bi_anh_huong: ben_cung_ung_dich_vu
     dieu_khoan: "Điều 4"
@@ -23,6 +25,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     muc_do: trung_binh
     ben_bi_anh_huong: ben_cung_ung_dich_vu
     dieu_khoan: "Điều 3"
@@ -43,6 +46,7 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: yeu
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     checklist_item_id: CL_PHAM_VI_DV
     muc_do: trung_binh
     dieu_khoan: "Điều 4"
@@ -55,6 +59,7 @@ phat_hien_mong_doi:
   - id: d2
     tang: danh_muc
     danh_gia: thieu
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     checklist_item_id: CL_CHAM_DUT
     muc_do: trung_binh
     tu_khoa_any: ["chấm dứt", "hủy", "huỷ", "đơn phương"]

@@ -1,6 +1,7 @@
 id: lao_dong_03_lam_them_khau_tru
 loai_hop_dong: lao_dong
 ben_nguoi_dung: nguoi_lao_dong
+tinh_trang: tranh_chap                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-08-01
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng lao động thông dụng; tên công ty, MST, PII giả"
 ban_sach: false
@@ -12,6 +13,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN, GIU_BANG_CHUNG]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "120%"
@@ -22,6 +25,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN]
     muc_do: trung_binh
     dieu_khoan: "Điều 4"
     trich_chua: "nghỉ hằng năm 10 ngày làm việc"
@@ -32,6 +36,7 @@ phat_hien_mong_doi:
   - id: e3
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN]
     muc_do: cao
     dieu_khoan: "Điều 6"
     trich_chua: "khấu trừ tối đa 50% tiền lương"

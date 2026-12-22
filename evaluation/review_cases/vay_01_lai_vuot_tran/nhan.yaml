@@ -1,6 +1,7 @@
 id: vay_01_lai_vuot_tran
 loai_hop_dong: vay
 ben_nguoi_dung: ben_vay
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-06-01
 nguon: "bán tổng hợp, tự viết theo bố cục hợp đồng vay tiền giữa cá nhân thông dụng; PII giả (CCCD đầu 099 không phải mã tỉnh)"
 ban_sach: false
@@ -12,6 +13,7 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LAI_VUOT_KHONG_HIEU_LUC, THUC_HIEN_DUNG_QUY_DINH]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "3%/tháng"
@@ -25,6 +27,8 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
+    bien_phap_cam: [LAI_VUOT_KHONG_HIEU_LUC]
     muc_do: trung_binh
     ben_bi_anh_huong: ben_vay
     dieu_khoan: "Điều 5"

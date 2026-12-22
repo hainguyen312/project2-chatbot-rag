@@ -21,6 +21,7 @@ truong:
 
 rules:
   - id: LAI_SUAT_VAY_TRAN
+    bien_phap: [LAI_VUOT_KHONG_HIEU_LUC]                # remedies.yaml: BLDS 468 k1 câu cuối
     loai_hop_dong: [vay]
     truong: lai_suat_vay
     doc: phan_tram_nam

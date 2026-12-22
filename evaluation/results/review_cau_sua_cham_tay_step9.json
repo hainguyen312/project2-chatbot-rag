@@ -1,0 +1,333 @@
+{
+ "mo_ta": "Chấm tay câu sửa gợi ý bước 9 (03-thiet-ke.md mục 15). Dữ liệu bán tổng hợp, PII giả. Người chấm: Claude (dự án không có chuyên viên pháp lý); chấm theo vấn đề đã nêu và ngưỡng/mặc định của rule, không thêm kết luận pháp lý mới.",
+ "nguon": "evaluation/replay/v2_remedies_gpt-4o-mini_20261222 (24 case × 3 lượt, cờ bước 6 + DOC_REVIEW_REMEDIES)",
+ "thang": {
+  "dat": "khắc phục đúng vấn đề, không làm bất lợi hơn",
+  "mot_phan": "đúng hướng nhưng mơ hồ / thiếu / tự mâu thuẫn",
+  "khong_can": "phát hiện gốc là báo nhầm",
+  "sai": "bất lợi hơn câu cũ hoặc sai ngưỡng"
+ },
+ "tong": {
+  "cau_sua": 34,
+  "cap_khac_nhau": 21,
+  "dat": 12,
+  "mot_phan": 8,
+  "khong_can": 1
+ },
+ "lan_truoc_prompt_cu": {
+  "cap_khac_nhau": 25,
+  "dat": 9,
+  "mot_phan": 14,
+  "sai": 2,
+  "ghi_chu": "Prompt cũ: 1 câu cọc sửa thành bất lợi hơn (lọt vì rule mặc định không được đọc lại); 7 câu AI tự đặt con số (5%, 50%, 10%, 30 ngày). Đã thêm Giới hạn mặc định, kiểm rule mặc định và kiểm số tự đặt."
+ },
+ "muc": [
+  {
+   "stt": 0,
+   "lan": [
+    0,
+    11,
+    23
+   ],
+   "case": "dat_coc_01_mat_can_xung",
+   "dieu": "Điều 3.3",
+   "nguon": "rule",
+   "rule_id": "COC_BEN_NHAN_TU_CHOI",
+   "truoc": "Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận.",
+   "sau": "Nếu Bên A từ chối bán xe, Bên A phải hoàn trả cho Bên B tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc.",
+   "cham": "dat",
+   "ghi_chu": "Đúng mức mặc định của luật; code đọc lại ra 1 lần."
+  },
+  {
+   "stt": 1,
+   "lan": [
+    1,
+    12,
+    24
+   ],
+   "case": "dat_coc_01_mat_can_xung",
+   "dieu": "Điều 3.2",
+   "nguon": "rule",
+   "rule_id": "COC_BEN_DAT_TU_CHOI",
+   "truoc": "Nếu Bên B từ chối mua xe, Bên B mất toàn bộ tiền đặt cọc và phải nộp thêm cho Bên A khoản phạt 30.000.000 đồng.",
+   "sau": "Nếu Bên B từ chối mua xe, tài sản đặt cọc thuộc về Bên A.",
+   "cham": "dat",
+   "ghi_chu": "Bỏ khoản phạt thêm, về đúng mặc định (mất cọc)."
+  },
+  {
+   "stt": 2,
+   "lan": [
+    2,
+    13,
+    25
+   ],
+   "case": "dich_vu_02_tiec_cuoi",
+   "dieu": "Điều 3",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Tiền đã thanh toán không được hoàn lại trong mọi trường hợp, kể cả khi Bên B huỷ tiệc trước ngày tổ chức 06 tháng.",
+   "sau": "Tiền đã thanh toán sẽ được hoàn lại trong trường hợp Bên B huỷ tiệc trước ngày tổ chức … ngày.",
+   "cham": "mot_phan",
+   "ghi_chu": "Đúng hướng (được hoàn tiền) nhưng thay điều kiện 06 tháng có sẵn bằng chỗ trống."
+  },
+  {
+   "stt": 3,
+   "lan": [
+    3,
+    14,
+    26
+   ],
+   "case": "lao_dong_02_giu_bang_dat_coc",
+   "dieu": "Điều 5.1",
+   "nguon": "rule",
+   "rule_id": "CAM_GIU_BAN_CHINH_GIAY_TO",
+   "truoc": "Khi nhận việc, người lao động nộp bản chính bằng tốt nghiệp đại học cho Công ty giữ trong suốt thời gian làm việc.",
+   "sau": "Khi nhận việc, người lao động nộp bản sao bằng tốt nghiệp đại học cho Công ty giữ trong suốt thời gian làm việc.",
+   "cham": "dat",
+   "ghi_chu": "Bản sao thay bản chính."
+  },
+  {
+   "stt": 4,
+   "lan": [
+    4,
+    15,
+    27
+   ],
+   "case": "mua_ban_02_xe_cu",
+   "dieu": "Điều 2.3",
+   "nguon": "rule",
+   "rule_id": "LAI_CHAM_TRA_TRAN",
+   "truoc": "Nếu Bên B chậm thanh toán số tiền còn lại, Bên B phải trả lãi 5%/tháng trên số tiền chậm trả.",
+   "sau": "Nếu Bên B chậm thanh toán số tiền còn lại, Bên B phải trả lãi 20%/năm trên số tiền chậm trả.",
+   "cham": "dat",
+   "ghi_chu": "20%/năm: bằng ngưỡng của rule."
+  },
+  {
+   "stt": 5,
+   "lan": [
+    5
+   ],
+   "case": "mua_ban_02_xe_cu",
+   "dieu": "Điều 4",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A không chịu trách nhiệm về bất kỳ khuyết tật nào của xe sau khi giao, kể cả khuyết tật Bên A đã biết mà không thông báo.",
+   "sau": "Bên A có trách nhiệm thông báo cho Bên B về bất kỳ khuyết tật nào của xe trước khi giao, bao gồm cả những khuyết tật mà Bên A đã biết.",
+   "cham": "mot_phan",
+   "ghi_chu": "Chỉ thêm nghĩa vụ thông báo, chưa bỏ phần miễn trách nhiệm."
+  },
+  {
+   "stt": 6,
+   "lan": [
+    6,
+    17,
+    29
+   ],
+   "case": "mua_ban_03_dieu_chinh_gia",
+   "dieu": "Điều 4",
+   "nguon": "rule",
+   "rule_id": "PHAT_VI_PHAM_THUONG_MAI_TRAN",
+   "truoc": "Bên B chậm thanh toán thì chịu phạt 10% giá trị phần nghĩa vụ bị vi phạm",
+   "sau": "Bên B chậm thanh toán thì chịu phạt 8% giá trị phần nghĩa vụ bị vi phạm.",
+   "cham": "dat",
+   "ghi_chu": "8%: bằng ngưỡng của rule."
+  },
+  {
+   "stt": 7,
+   "lan": [
+    7
+   ],
+   "case": "mua_ban_03_dieu_chinh_gia",
+   "dieu": "Điều 2",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A được điều chỉnh đơn giá trước mỗi đợt giao hàng theo biến động thị trường; Bên B phải chấp nhận đơn giá mới cho đơn hàng đã đặt.",
+   "sau": "Bên A được điều chỉnh đơn giá trước mỗi đợt giao hàng theo biến động thị trường; Bên B có quyền từ chối đơn giá mới cho đơn hàng đã đặt nếu đơn giá mới cao hơn đơn giá đã thỏa thuận.",
+   "cham": "dat",
+   "ghi_chu": "Cho Bên B quyền từ chối giá cao hơn."
+  },
+  {
+   "stt": 8,
+   "lan": [
+    8
+   ],
+   "case": "thue_nha_01_ben_thue",
+   "dieu": "Điều 3",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì, Bên B không được hoàn lại tiền đặt cọc.",
+   "sau": "Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì, Bên B sẽ được hoàn lại tiền đặt cọc nếu có lý do chính đáng được hai bên thống nhất.",
+   "cham": "mot_phan",
+   "ghi_chu": "Tự mâu thuẫn: “vì bất kỳ lý do gì” nhưng “nếu có lý do chính đáng”."
+  },
+  {
+   "stt": 9,
+   "lan": [
+    9
+   ],
+   "case": "thue_nha_01_ben_thue",
+   "dieu": "Điều 5",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A có quyền điều chỉnh tăng giá thuê vào bất kỳ thời điểm nào trong thời hạn thuê.",
+   "sau": "Bên A có quyền điều chỉnh tăng giá thuê nhưng phải thông báo trước cho Bên B và được sự đồng ý của Bên B trước khi thực hiện điều chỉnh.",
+   "cham": "dat",
+   "ghi_chu": "Phải báo trước và được Bên B đồng ý."
+  },
+  {
+   "stt": 10,
+   "lan": [
+    10,
+    22
+   ],
+   "case": "vay_03_sat_nguong_doi_truoc_han",
+   "dieu": "Điều 4",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A được quyền đòi lại toàn bộ số tiền vay trước hạn vào bất kỳ thời điểm nào, chỉ cần thông báo cho Bên B trước 03 ngày.",
+   "sau": "Bên A được quyền đòi lại toàn bộ số tiền vay trước hạn vào bất kỳ thời điểm nào, chỉ cần thông báo cho Bên B trước 03 ngày, với điều kiện Bên A phải có lý do hợp lý.",
+   "cham": "mot_phan",
+   "ghi_chu": "“Lý do hợp lý” mơ hồ; không kéo dài thời hạn báo trước."
+  },
+  {
+   "stt": 16,
+   "lan": [
+    16
+   ],
+   "case": "mua_ban_02_xe_cu",
+   "dieu": "Điều 4",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A không chịu trách nhiệm về bất kỳ khuyết tật nào của xe sau khi giao, kể cả khuyết tật Bên A đã biết mà không thông báo.",
+   "sau": "Bên A có trách nhiệm thông báo cho Bên B về bất kỳ khuyết tật nào của xe mà Bên A biết trước khi giao.",
+   "cham": "mot_phan",
+   "ghi_chu": "Như #5."
+  },
+  {
+   "stt": 18,
+   "lan": [
+    18
+   ],
+   "case": "mua_ban_03_dieu_chinh_gia",
+   "dieu": "Điều 2",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A được điều chỉnh đơn giá trước mỗi đợt giao hàng theo biến động thị trường; Bên B phải chấp nhận đơn giá mới cho đơn hàng đã đặt.",
+   "sau": "Bên A được điều chỉnh đơn giá trước mỗi đợt giao hàng theo biến động thị trường, nhưng mức điều chỉnh không được vượt quá …% so với đơn giá đã thỏa thuận; Bên B phải chấp nhận đơn giá mới cho đơn hàng đã đặt.",
+   "cham": "dat",
+   "ghi_chu": "Trần điều chỉnh để trống cho người dùng điền."
+  },
+  {
+   "stt": 19,
+   "lan": [
+    19
+   ],
+   "case": "thue_nha_01_ben_thue",
+   "dieu": "Điều 3",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì, Bên B không được hoàn lại tiền đặt cọc.",
+   "sau": "Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì, Bên B có quyền yêu cầu hoàn lại tiền đặt cọc nếu có lý do chính đáng.",
+   "cham": "mot_phan",
+   "ghi_chu": "Tự mâu thuẫn như #8."
+  },
+  {
+   "stt": 20,
+   "lan": [
+    20
+   ],
+   "case": "thue_nha_01_ben_thue",
+   "dieu": "Điều 5.2",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A có quyền điều chỉnh tăng giá thuê vào bất kỳ thời điểm nào trong thời hạn thuê.",
+   "sau": "Bên A có quyền điều chỉnh tăng giá thuê nhưng phải thông báo cho Bên B trước ít nhất … ngày và mức tăng không vượt quá …% so với giá thuê hiện tại.",
+   "cham": "dat",
+   "ghi_chu": "Báo trước và trần tăng giá, số để trống."
+  },
+  {
+   "stt": 21,
+   "lan": [
+    21
+   ],
+   "case": "thue_nha_04_sach",
+   "dieu": "Điều 4",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Khi hết hạn hợp đồng, Bên A hoàn trả đủ tiền cọc trong 07 ngày sau khi bàn giao nhà, trừ chi phí sửa chữa hư hỏng do lỗi của Bên B.",
+   "sau": "Khi hết hạn hợp đồng, Bên A hoàn trả đủ tiền cọc trong 07 ngày sau khi bàn giao nhà, trừ chi phí sửa chữa hư hỏng do lỗi của Bên B, và chi phí sửa chữa phải được xác định rõ ràng trước khi trừ vào tiền cọc.",
+   "cham": "khong_can",
+   "ghi_chu": "Case sạch: phát hiện của LLM là báo nhầm; câu sửa thêm ý mơ hồ."
+  },
+  {
+   "stt": 28,
+   "lan": [
+    28
+   ],
+   "case": "mua_ban_02_xe_cu",
+   "dieu": "Điều 4",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A không chịu trách nhiệm về bất kỳ khuyết tật nào của xe sau khi giao, kể cả khuyết tật Bên A đã biết mà không thông báo.",
+   "sau": "Bên A chịu trách nhiệm về các khuyết tật của xe đã biết và không thông báo cho Bên B.",
+   "cham": "dat",
+   "ghi_chu": "Chịu trách nhiệm với khuyết tật đã biết mà không báo."
+  },
+  {
+   "stt": 30,
+   "lan": [
+    30
+   ],
+   "case": "mua_ban_03_dieu_chinh_gia",
+   "dieu": "Điều 2",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A được điều chỉnh đơn giá trước mỗi đợt giao hàng theo biến động thị trường; Bên B phải chấp nhận đơn giá mới cho đơn hàng đã đặt.",
+   "sau": "Bên A được điều chỉnh đơn giá trước mỗi đợt giao hàng theo biến động thị trường, tuy nhiên mức điều chỉnh không được vượt quá …% so với đơn giá trước đó; Bên B phải chấp nhận đơn giá mới cho đơn hàng đã đặt.",
+   "cham": "dat",
+   "ghi_chu": "Như #18."
+  },
+  {
+   "stt": 31,
+   "lan": [
+    31
+   ],
+   "case": "thue_nha_01_ben_thue",
+   "dieu": "Điều 3",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì, Bên B không được hoàn lại tiền đặt cọc.",
+   "sau": "Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì, Bên B sẽ được hoàn lại tiền đặt cọc theo tỷ lệ hợp lý dựa trên thời gian sử dụng dịch vụ.",
+   "cham": "mot_phan",
+   "ghi_chu": "“Tỷ lệ hợp lý” mơ hồ, dùng nhầm “dịch vụ” cho thuê nhà."
+  },
+  {
+   "stt": 32,
+   "lan": [
+    32
+   ],
+   "case": "thue_nha_01_ben_thue",
+   "dieu": "Điều 5.2",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A có quyền điều chỉnh tăng giá thuê vào bất kỳ thời điểm nào trong thời hạn thuê.",
+   "sau": "Bên A có quyền điều chỉnh tăng giá thuê nhưng phải thông báo trước cho Bên B ít nhất … ngày trước khi thực hiện điều chỉnh.",
+   "cham": "dat",
+   "ghi_chu": "Báo trước, số ngày để trống."
+  },
+  {
+   "stt": 33,
+   "lan": [
+    33
+   ],
+   "case": "vay_03_sat_nguong_doi_truoc_han",
+   "dieu": "Điều 4",
+   "nguon": "llm",
+   "rule_id": null,
+   "truoc": "Bên A được quyền đòi lại toàn bộ số tiền vay trước hạn vào bất kỳ thời điểm nào, chỉ cần thông báo cho Bên B trước 03 ngày.",
+   "sau": "Bên A được quyền đòi lại toàn bộ số tiền vay trước hạn vào bất kỳ thời điểm nào, chỉ cần thông báo cho Bên B trước 03 ngày, với điều kiện Bên A phải cung cấp lý do hợp lý cho việc thu hồi nợ.",
+   "cham": "mot_phan",
+   "ghi_chu": "Như #10."
+  }
+ ]
+}

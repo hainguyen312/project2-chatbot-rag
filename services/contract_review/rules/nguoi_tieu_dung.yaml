@@ -14,6 +14,7 @@ truong:
 
 rules:
   - id: NTD_LOAI_TRU_QUYEN
+    bien_phap: [NTD_DE_NGHI_CO_QUAN]                    # remedies.yaml: Luật 19/2023 Điều 28 k2
     loai_hop_dong: [dich_vu, mua_ban]
     truong: loai_tru_quyen_khach_hang
     doc: co_mat
@@ -33,6 +34,7 @@ rules:
     hieu_luc_tu: "2024-07-01"
 
   - id: NTD_DON_PHUONG_THAY_DOI
+    bien_phap: [NTD_DE_NGHI_CO_QUAN]                    # remedies.yaml: Luật 19/2023 Điều 28 k2
     loai_hop_dong: [dich_vu, mua_ban]
     truong: don_phuong_thay_doi
     doc: co_mat

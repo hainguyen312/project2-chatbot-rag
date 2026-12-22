@@ -98,6 +98,7 @@ class Muc:
     tim_toan_van: bool = False
     kiem_phu_luc: bool = False
     file: str = ""
+    bien_phap: tuple[str, ...] = ()          # id trong remedies.yaml chỉ áp cho mục này (bước 9, `chi_theo_rule`)
 
     def ap_cho(self, loai: Optional[str]) -> bool:
         return TAT_CA in self.ap_dung or (loai or "") in self.ap_dung
@@ -145,7 +146,7 @@ def _muc(d: dict[str, Any], file: str, loai_hop_le: set[str]) -> Muc:
                tieu_de=_re(d["tieu_de"], f"{w}/tieu_de"), co_mat=_re(d["co_mat"], f"{w}/co_mat"),
                yeu_to=tuple(yts), muc_do_thieu=d["muc_do_thieu"], muc_do_yeu=d["muc_do_yeu"],
                can_cu=tuple(d["can_cu"]), nguon=d["nguon"], tim_toan_van=bool(d.get("tim_toan_van")),
-               kiem_phu_luc=bool(d.get("kiem_phu_luc")), file=file)
+               kiem_phu_luc=bool(d.get("kiem_phu_luc")), file=file, bien_phap=tuple(d.get("bien_phap") or ()))
 
 
 def load(directory: Path = DIR) -> dict[str, Muc]:

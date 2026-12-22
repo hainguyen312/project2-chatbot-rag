@@ -1,0 +1,163 @@
+# Danh mục hướng xử lý (03-thiet-ke.md mục 15), bước 9. Code chọn biện pháp theo tầng của phát hiện, tình trạng hợp
+# đồng, mức độ, loại hợp đồng và trường `bien_phap` của rule; LLM không viết biện pháp hay căn cứ.
+#
+# Không có người làm pháp chế duyệt: mọi `can_cu` đã mở nguyên văn trong kho Pháp Điển (bảng pddieu, đọc 22/12/2026,
+# ảnh chụp ở tests/data/phapdien_remedy_articles.json và phapdien_rule_articles.json); `trich` chép từ kho, không viết
+# từ trí nhớ. Câu `noi_dung` chỉ nói điều mà chính căn cứ nói; biện pháp không có căn cứ là việc thương lượng / thủ
+# tục thông thường, không nêu hậu quả pháp lý.
+#
+# Đã cân nhắc và để lại (lý do):
+# - "Điều khoản cấm trong hợp đồng với người tiêu dùng không có hiệu lực": Luật 19/2023/QH15 trong kho không có câu nói
+#   hậu quả đó (Điều 25 chỉ liệt kê điều khoản không được quy định); chỉ dùng Điều 28 khoản 2.
+# - Vô hiệu từng phần theo BLDS Điều 130 cho mọi phát hiện "trái luật": Điều 130 chỉ định nghĩa vô hiệu từng phần, còn
+#   phần nào vô hiệu thì tuỳ căn cứ vô hiệu (Điều 123…); rule hiện có không kết luận điều đó.
+# - Phần lãi chậm trả vượt mức (BLDS Điều 357): câu "mức lãi suất vượt quá không có hiệu lực" nằm ở Điều 468 khoản 1
+#   cho lãi suất vay; không suy ra cho lãi chậm trả.
+#
+# Trường:
+#   ap_dung: tình trạng áp dụng (chua_ky | da_ky | tranh_chap); khong_ro hiện cả chua_ky và da_ky
+#   tang: luat | bat_loi | danh_muc (tầng của phát hiện)
+#   loai / loai_tru: chỉ áp / không áp cho các loại hợp đồng này
+#   chi_theo_rule: chỉ khi rule của phát hiện ghi id này trong `bien_phap`
+#   can_cu_theo_rule: căn cứ là căn cứ của chính rule đã kích hoạt
+#   vai_tro: chỉ khi người dùng là một trong các bên này (không ghi → mọi bên, kể cả trung lập)
+#   muc_do: chỉ khi phát hiện có mức độ này
+#   noi_dung: chuỗi, hoặc {chua_ky|da_ky|tranh_chap: chuỗi}
+bien_phap:
+  - id: SUA_TRUOC_KHI_KY
+    ap_dung: [chua_ky]
+    tang: [luat, bat_loi]
+    noi_dung: "Thương lượng với bên kia để sửa điều khoản này trước khi ký; có thể dùng câu sửa gợi ý bên dưới."
+    can_cu: []
+
+  - id: BO_SUNG_TRUOC_KHI_KY
+    ap_dung: [chua_ky]
+    tang: [danh_muc]
+    noi_dung: "Đề nghị bổ sung nội dung còn thiếu này vào hợp đồng trước khi ký."
+    can_cu: []
+
+  - id: LAI_VUOT_KHONG_HIEU_LUC
+    ap_dung: [da_ky, tranh_chap]
+    tang: [luat]
+    chi_theo_rule: true
+    noi_dung: "Phần lãi suất vượt quá mức giới hạn không có hiệu lực, nên không thể đòi hoặc buộc trả lãi theo phần vượt đó."
+    can_cu:
+      - so_hieu: 91/2015/QH13
+        ten_van_ban: Bộ luật Dân sự 2015
+        dieu: 468
+        khoan: 1
+        mapc: "09001000000000003000001600000000000000000004000000000000000046800000000000000000"
+        ten: "Điều 9.1.LQ.468. Lãi suất"
+        trich: "Trường hợp lãi suất theo thỏa thuận vượt quá lãi suất giới hạn được quy định tại khoản này thì mức lãi suất vượt quá không có hiệu lực."
+
+  - id: THUC_HIEN_DUNG_QUY_DINH
+    ap_dung: [da_ky, tranh_chap]
+    tang: [luat]
+    can_cu_theo_rule: true
+    noi_dung: "Nội dung này trái quy định nêu ở căn cứ: không nên thực hiện theo nó, mà thoả thuận với bên kia để thực hiện đúng quy định đó."
+
+  - id: LD_VO_HIEU_TUNG_PHAN
+    ap_dung: [da_ky, tranh_chap]
+    tang: [luat]
+    loai: [lao_dong]
+    noi_dung: "Phần hợp đồng lao động có nội dung vi phạm pháp luật có thể bị Tòa án tuyên bố vô hiệu từng phần. Khi đó quyền, nghĩa vụ của hai bên ở phần này được giải quyết theo thoả ước lao động tập thể đang áp dụng (không có thì theo pháp luật), và hai bên sửa phần đó cho phù hợp."
+    can_cu:
+      - so_hieu: 45/2019/QH14
+        ten_van_ban: Bộ luật Lao động 2019
+        dieu: 49
+        khoan: 2
+        mapc: "200020000000000030000040000000000000000004900000000000000000"
+        ten: "Điều 20.2.LQ.49. Hợp đồng lao động vô hiệu"
+        trich: "Hợp đồng lao động vô hiệu từng phần khi nội dung của phần đó vi phạm pháp luật nhưng không ảnh hưởng đến các phần còn lại của hợp đồng."
+      - so_hieu: 45/2019/QH14
+        ten_van_ban: Bộ luật Lao động 2019
+        dieu: 50
+        mapc: "200020000000000030000040000000000000000005000000000000000000"
+        ten: "Điều 20.2.LQ.50. Thẩm quyền tuyên bố hợp đồng lao động vô hiệu"
+        trich: "Tòa án nhân dân có quyền tuyên bố hợp đồng lao động vô hiệu."
+      - so_hieu: 45/2019/QH14
+        ten_van_ban: Bộ luật Lao động 2019
+        dieu: 51
+        khoan: 1
+        mapc: "200020000000000030000040000000000000000005100000000000000000"
+        ten: "Điều 20.2.LQ.51. Xử lý hợp đồng lao động vô hiệu"
+        trich: "Quyền, nghĩa vụ và lợi ích của hai bên được giải quyết theo thỏa ước lao động tập thể đang áp dụng; trường hợp không có thỏa ước lao động tập thể thì thực hiện theo quy định của pháp luật; … Hai bên tiến hành sửa đổi, bổ sung phần của hợp đồng lao động bị tuyên bố vô hiệu để phù hợp với thỏa ước lao động tập thể hoặc pháp luật về lao động."
+
+  - id: NTD_DE_NGHI_CO_QUAN
+    ap_dung: [da_ky, tranh_chap]
+    tang: [luat]
+    chi_theo_rule: true
+    vai_tro: [ben_mua, ben_su_dung_dich_vu]
+    noi_dung: "Nếu đây là hợp đồng theo mẫu hoặc điều kiện giao dịch chung, bạn có thể đề nghị cơ quan quản lý nhà nước về bảo vệ quyền lợi người tiêu dùng yêu cầu bên kinh doanh sửa đổi hoặc huỷ bỏ hợp đồng theo mẫu, điều kiện giao dịch chung đó."
+    can_cu:
+      - so_hieu: 19/2023/QH15
+        ten_van_ban: Luật Bảo vệ quyền lợi người tiêu dùng 2023
+        dieu: 28
+        khoan: 2
+        mapc: "3400100000000000200002800000000000000000"
+        ten: "Điều 34.1.LQ.28. Kiểm soát hợp đồng theo mẫu, điều kiện giao dịch chung"
+        trich: "Cơ quan quản lý nhà nước về bảo vệ quyền lợi người tiêu dùng tự mình hoặc theo đề nghị của người tiêu dùng hoặc tổ chức xã hội tham gia bảo vệ quyền lợi người tiêu dùng trong trường hợp được người tiêu dùng ủy quyền yêu cầu tổ chức, cá nhân kinh doanh hủy bỏ hoặc sửa đổi hợp đồng theo mẫu, điều kiện giao dịch chung khi phát hiện hợp đồng theo mẫu, điều kiện giao dịch chung vi phạm quyền lợi của người tiêu dùng."
+
+  - id: PHU_LUC_SUA_DOI
+    ap_dung: [da_ky]
+    tang: [luat, bat_loi, danh_muc]
+    loai_tru: [lao_dong]
+    noi_dung: "Thoả thuận với bên kia sửa đổi, bổ sung điều khoản này bằng phụ lục hợp đồng (phụ lục có hiệu lực như hợp đồng). Văn bản sửa đổi phải theo hình thức của hợp đồng ban đầu."
+    can_cu:
+      - so_hieu: 91/2015/QH13
+        ten_van_ban: Bộ luật Dân sự 2015
+        dieu: 421
+        khoan: "1, 3"
+        mapc: "09001000000000003000001500000000000000000007000000000000000042100000000000000000"
+        ten: "Điều 9.1.LQ.421. Sửa đổi hợp đồng"
+        trich: "Các bên có thể thoả thuận sửa đổi hợp đồng. … Hợp đồng sửa đổi phải tuân theo hình thức của hợp đồng ban đầu."
+      - so_hieu: 91/2015/QH13
+        ten_van_ban: Bộ luật Dân sự 2015
+        dieu: 403
+        khoan: 1
+        mapc: "09001000000000003000001500000000000000000007000000000000000040300000000000000000"
+        ten: "Điều 9.1.LQ.403. Phụ lục hợp đồng"
+        trich: "Hợp đồng có thể có phụ lục kèm theo để quy định chi tiết một số điều khoản của hợp đồng. Phụ lục hợp đồng có hiệu lực như hợp đồng."
+
+  - id: LD_SUA_DOI_BO_SUNG
+    ap_dung: [da_ky]
+    tang: [luat, bat_loi, danh_muc]
+    loai: [lao_dong]
+    noi_dung: "Báo bên kia trước ít nhất 03 ngày làm việc nội dung muốn sửa đổi, bổ sung. Nếu hai bên thoả thuận được thì ký phụ lục hợp đồng lao động hoặc giao kết hợp đồng lao động mới (phụ lục không được sửa đổi thời hạn của hợp đồng); không thoả thuận được thì tiếp tục thực hiện hợp đồng đã giao kết."
+    can_cu:
+      - so_hieu: 45/2019/QH14
+        ten_van_ban: Bộ luật Lao động 2019
+        dieu: 33
+        khoan: "1, 2, 3"
+        mapc: "200020000000000030000020000000000000000003300000000000000000"
+        ten: "Điều 20.2.LQ.33. Sửa đổi, bổ sung hợp đồng lao động"
+        trich: "Trong quá trình thực hiện hợp đồng lao động, nếu bên nào có yêu cầu sửa đổi, bổ sung nội dung hợp đồng lao động thì phải báo cho bên kia biết trước ít nhất 03 ngày làm việc về nội dung cần sửa đổi, bổ sung. … Trường hợp hai bên thỏa thuận được thì việc sửa đổi, bổ sung nội dung hợp đồng lao động được tiến hành bằng việc ký kết phụ lục hợp đồng lao động hoặc giao kết hợp đồng lao động mới. … Trường hợp hai bên không thỏa thuận được việc sửa đổi, bổ sung nội dung hợp đồng lao động thì tiếp tục thực hiện hợp đồng lao động đã giao kết."
+      - so_hieu: 45/2019/QH14
+        ten_van_ban: Bộ luật Lao động 2019
+        dieu: 22
+        khoan: 2
+        mapc: "200020000000000030000010000000000000000002200000000000000000"
+        ten: "Điều 20.2.LQ.22. Phụ lục hợp đồng lao động"
+        trich: "Phụ lục hợp đồng lao động quy định chi tiết, sửa đổi, bổ sung một số điều, khoản của hợp đồng lao động nhưng không được sửa đổi thời hạn của hợp đồng lao động."
+
+  - id: THONG_BAO_VAN_BAN
+    ap_dung: [da_ky, tranh_chap]
+    tang: [luat, bat_loi]
+    noi_dung: "Gửi bên kia văn bản nêu rõ quan điểm của bạn về điều khoản này; giữ bản sao và bằng chứng đã gửi."
+    can_cu: []
+
+  - id: GIU_BANG_CHUNG
+    ap_dung: [tranh_chap]
+    tang: [luat, bat_loi, danh_muc]
+    noi_dung: "Giữ hợp đồng, phụ lục, biên nhận, chứng từ thanh toán và tin nhắn trao đổi liên quan đến điều khoản này."
+    can_cu: []
+
+  - id: HOI_LUAT_SU
+    ap_dung: [chua_ky, da_ky, tranh_chap]
+    tang: [luat, bat_loi, danh_muc]
+    muc_do: [cao]
+    noi_dung:
+      chua_ky: "Vấn đề ở mức cao: nên hỏi ý kiến luật sư trước khi ký."
+      da_ky: "Vấn đề ở mức cao: nên hỏi ý kiến luật sư trước khi đề nghị sửa hoặc ngừng thực hiện điều khoản này."
+      tranh_chap: "Vấn đề ở mức cao: nên hỏi ý kiến luật sư trước khi gửi yêu cầu chính thức hoặc khởi kiện."
+    can_cu: []

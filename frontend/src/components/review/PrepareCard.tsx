@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { FileSearch, LoaderCircle, ShieldCheck, X } from "lucide-react";
 import { CHU_THE, type PrepareResult, unmaskText } from "@/lib/review-v2";
 
-export type PrepareChoice = { party: string; contract_type: string; ten_loai: string; signed_on: string };
+export type PrepareChoice = { party: string; contract_type: string; ten_loai: string; signed_on: string; tinh_trang?: string };
 
 /**
  * Bước xác nhận trước khi phân tích (03-thiet-ke.md mục 1): loại hợp đồng (sửa được), "Bạn là bên nào?" (gợi ý sẵn),
@@ -17,6 +17,7 @@ export function PrepareCard({ prep, busy, onConfirm, onCancel }: {
   const [loai, setLoai] = useState(prep.loai_hop_dong.ma);
   const [tenLoai, setTenLoai] = useState(prep.loai_hop_dong.ten_goi_y ?? "");
   const [ngay, setNgay] = useState(prep.ngay_ky?.gia_tri ?? "");
+  const [tinhTrang, setTinhTrang] = useState("khong_ro");
   const daChe = useMemo(() => Object.values(prep.so_nhan).reduce((a, b) => a + b, 0), [prep.so_nhan]);
   const thap = prep.loai_hop_dong.do_tin_cay === "thap" && loai === prep.loai_hop_dong.ma;
   // Cờ DOC_REVIEW_TYPE_GATE (bước 4e): có trường ho_tro → loại chưa hỗ trợ sẽ không được rà soát
@@ -28,7 +29,7 @@ export function PrepareCard({ prep, busy, onConfirm, onCancel }: {
   return (
     <form className="anim-fade-up mt-6 rounded-xl p-4" aria-label="Xác nhận trước khi rà soát"
       style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
-      onSubmit={(e) => { e.preventDefault(); if (party) onConfirm({ party, contract_type: loai, ten_loai: tenLoai, signed_on: ngay }); }}>
+      onSubmit={(e) => { e.preventDefault(); if (party) onConfirm({ party, contract_type: loai, ten_loai: tenLoai, signed_on: ngay, ...(prep.hoi_tinh_trang ? { tinh_trang: tinhTrang } : {}) }); }}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold">Kiểm tra lại trước khi rà soát</h3>
@@ -92,6 +93,24 @@ export function PrepareCard({ prep, busy, onConfirm, onCancel }: {
           <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>Không nhận ra các bên trong văn bản.</p>
         )}
       </fieldset>
+
+      {prep.hoi_tinh_trang && prep.cac_tinh_trang?.length ? (
+        <fieldset className="mt-4">
+          <legend className="text-sm font-medium">Hợp đồng đang ở giai đoạn nào?</legend>
+          <p className="mt-0.5 text-xs" style={{ color: "var(--text-muted)" }}>Để gợi ý việc nên làm cho đúng lúc: sửa trước khi ký, lập phụ lục, hay giữ bằng chứng.</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {prep.cac_tinh_trang.map((t) => (
+              <label key={t.ma} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm"
+                style={{ border: `1px solid ${tinhTrang === t.ma ? "var(--accent)" : "var(--border)"}`,
+                  background: tinhTrang === t.ma ? "var(--accent-light)" : "transparent" }}>
+                <input type="radio" name="v2-tinh-trang" value={t.ma} checked={tinhTrang === t.ma}
+                  onChange={() => setTinhTrang(t.ma)} disabled={busy} className="h-4 w-4 accent-[var(--accent)]" />
+                <span>{t.ten}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       <label className="mt-4 block text-sm font-medium" htmlFor="v2-ngay">Ngày ký</label>
       <input id="v2-ngay" type="date" value={ngay} onChange={(e) => setNgay(e.target.value)} disabled={busy}

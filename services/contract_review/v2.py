@@ -85,6 +85,10 @@ def _prepare_masked(client: Any, masked_text: str, *, store: Any, owner: str, so
         out["loai_hop_dong"] = {**out["loai_hop_dong"], "ho_tro": T.ho_tro(out["loai_hop_dong"]["ma"])}
         out["cac_loai"] = [{**c, "ho_tro": T.ho_tro(c["ma"])} for c in out["cac_loai"]]
         out["xac_nhan_loai"] = out["loai_hop_dong"].get("do_tin_cay") != "cao"
+    if _flags.on(_flags.REMEDIES):          # bước 9 (mục 15): giao diện hỏi tình trạng hợp đồng cùng lúc chọn bên
+        from services.contract_review import remedies as _rm
+        out["hoi_tinh_trang"] = True
+        out["cac_tinh_trang"] = [{"ma": k, "ten": v} for k, v in _rm.TEN_TINH_TRANG.items()]
     return out
 
 
@@ -242,10 +246,12 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
                    owner: str, draft_id: str, party: str, contract_type: str | None = None,
                    ten_loai: str | None = None, signed_on: str | None = None,
                    on_result: Any = None, web_search: Any = None,
-                   stats: Any = None) -> Iterator[dict[str, Any]]:
+                   stats: Any = None, tinh_trang: str | None = None) -> Iterator[dict[str, Any]]:
     """`inner` là `doc_review.review_events`. Lỗi đầu vào → một sự kiện error, không gọi LLM.
     Cờ DOC_REVIEW_TYPE_GATE (bước 4e): loại chưa hỗ trợ → một result `trang_thai: chua_ho_tro`, không gọi LLM rà
-    soát, không tra cứu, không lưu lịch sử; `stats` (unsupported_stats) đếm tên loại."""
+    soát, không tra cứu, không lưu lịch sử; `stats` (unsupported_stats) đếm tên loại.
+    Cờ DOC_REVIEW_REMEDIES (bước 9): `tinh_trang` của hợp đồng → `huong_xu_ly` cho từng phát hiện (code chọn) và câu
+    sửa gợi ý khi chưa ký (một lời gọi LLM, code kiểm)."""
     draft = store.get(owner, draft_id) if draft_id else None
     if not draft:
         yield {"type": "error", "message": DRAFT_EXPIRED}
@@ -287,6 +293,13 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         dm = _cl.run(client, draft["masked_text"], meta)
         print(f"[DocReview] tầng danh mục: {dm['trang_thai']} {dm['thong_ke']}")     # chỉ số đếm
 
+    sua_cache: dict[str, Any] = {}
+    remedies_on = _flags.on(_flags.REMEDIES)
+    if remedies_on:
+        from services.contract_review import remedies as _rm
+        tt = _rm.tinh_trang(tinh_trang)
+        ben_ten = "" if meta["ben_nguoi_dung"] == "trung_lap" else meta["ben_nguoi_dung_ten"]
+
     sc_stats = None
     if _flags.on(_flags.SCOPED_SEARCH):
         from services import doc_review as _dr
@@ -311,6 +324,14 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         if dm is not None:
             from services.contract_review import checklist as _cl
             out = _cl.merge(out, dm)
+        if remedies_on:
+            out = _rm.apply(out, tt)
+            if tt in _rm.CAN_SUA:
+                sua, dem = _rm.cau_sua(client, out["canh_bao"], draft["masked_text"], ben_ten=ben_ten,
+                                       cache=sua_cache)
+                if dem:
+                    print(f"[ReviewV2] câu sửa bỏ: {dem}")       # chỉ số đếm
+                out = _rm.gan_cau_sua(out, sua)
         return out
 
     def hook(result: dict[str, Any], doc_text: str) -> dict[str, Any]:
