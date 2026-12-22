@@ -300,9 +300,10 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_IMAGES` | Nhận ảnh JPG/PNG nhiều trang |
 | `DOC_REVIEW_SCOPED_SEARCH` | Chấm lại kết quả tra cứu theo phạm vi văn bản của loại HĐ (mục 11). Tắt → tra toàn kho như hiện tại |
 | `DOC_REVIEW_CHAT_CONTEXT` | Kết quả rà soát là tin nhắn trong chat, cuộc trò chuyện gắn `review_id`; tool `contract_clause`, `review_findings`, `find_my_contract`; con trỏ bộ nhớ (mục 13). Tắt → chat như hiện tại |
-| `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Tắt → ô chat như hiện tại |
+| `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Chỉ chạy khi bật cả `DOC_REVIEW_V2` và `DOC_REVIEW_CHAT_CONTEXT`. Tắt → ô chat như hiện tại |
 | `DOC_REVIEW_TYPE_GATE` | Chỉ rà soát loại `ho_tro: true`; loại chưa hỗ trợ → `trang_thai: chua_ho_tro`, không gọi LLM rà soát (mục 12); thẻ xác nhận loại khi `do_tin_cay: thap` (mục 11, 14). Tắt → loại `khac` rà soát theo nguyên tắc chung như bước 4. Cần `DOC_REVIEW_V2` |
 | `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
+| `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` | Ô chat gửi tài liệu cho `/review/intake` thay cho nhận diện tạm ở trình duyệt của bước 2c; thẻ tài liệu trong tin nhắn, chọn bên ngay trong chat (mục 14). Cần `NEXT_PUBLIC_REVIEW_IN_CHAT` và backend `DOC_REVIEW_CHAT_INTAKE`. Tắt → như bước 2c |
 | `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện (mục 15). Tắt → chỉ `khuyen_nghi` như v1 |
 | `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Tắt → chat trả lời như chat gắn hợp đồng thường |
 | `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tình trạng hợp đồng, tô sáng câu trích, câu sửa, hướng xử lý |
@@ -570,6 +571,44 @@ soát, không bắt người dùng sang trang `/review`. Cờ `DOC_REVIEW_CHAT_I
 
 **Đo** (`05-eval.md` mục 1b): bộ văn bản nhận diện gồm hợp đồng các loại (cả `khac`), đoạn trích ngắn từ hợp đồng, và
 văn bản không phải hợp đồng.
+
+**Bản đã làm ở bước 4d** (cờ backend `DOC_REVIEW_CHAT_INTAKE`, chỉ chạy khi bật cả `DOC_REVIEW_V2` và
+`DOC_REVIEW_CHAT_CONTEXT`; giao diện cần `NEXT_PUBLIC_REVIEW_IN_CHAT` và `NEXT_PUBLIC_REVIEW_CHAT_INTAKE`).
+- `POST /review/intake` (file / link / chữ + `cau_hoi`): lấy chữ bằng `review_v2.extract_input` (cùng đường với `/review`,
+  link qua `fetch_link`) → che → `intake.xu_ly` → lưu bản nháp đã che 30 phút (`kind: intake`, cùng kho với bản nháp
+  v2) → trả `intake_id`, `ket_qua`, `loai_hop_dong`, `hanh_dong`, `cac_loai`, `anh_xa` (bảng chỉ cho trình duyệt). Gửi
+  file tới backend của hệ thống trước khi người dùng bấm (để nhận diện); không gọi dịch vụ ngoài nào, trừ LLM trên phần
+  đầu bản đã che khi `chua_chac`. Log chỉ có kết quả và số nhãn che.
+- Ngưỡng chữ dán `NGUONG_CHU = 800` ký tự (không phải 1.500 như ví dụ ở trên): hợp đồng ngắn có thật dài 900–1.500 ký tự
+  (bộ eval: thoả thuận vay 910, hợp đồng dán thiếu tiêu đề 1.088); đoạn trích một hai Điều 142–353 ký tự.
+- Tầng code (`nhan_dien`, chạy trên bản đã che): dòng tiêu đề trong 15 dòng có chữ đầu tiên (bỏ quốc hiệu): tiêu đề văn
+  bản khác viết hoa ("QUYẾT ĐỊNH", "BIÊN BẢN", "ĐƠN", "ĐIỀU LỆ", "GIẤY"…) → `khong_phai` kể cả khi có "Bên A / Bên B";
+  tiêu đề hợp đồng ("HỢP ĐỒNG …", "BẢN THOẢ THUẬN …", hoặc dòng ngắn viết thường "Hợp đồng …" không phải một câu) có
+  ≥ 2 Điều hoặc ≥ 2 dòng "Bên …:" → `hop_dong`; không tiêu đề mà có "Kính gửi" → `khong_phai`; không tiêu đề, ≥ 2 dòng
+  "Bên …:", ≥ 3 Điều và phần ký hoặc câu thoả thuận → `hop_dong`; < 2 Điều và < 2 dòng "Bên …:" → `khong_phai`; còn
+  lại `chua_chac`. Số Điều lấy từ `clauses.split_clauses` (Điều 463, 464… của đoạn trích luật không tính).
+- Loại: tiêu đề khớp từ khoá `scopes/*.yaml` → `cao`; tiêu đề hợp đồng không khớp → `khac` + tên từ tiêu đề, `thap`;
+  không tiêu đề → loại có vai trò trong YAML khớp đúng các dòng "Bên …:" (khớp nguyên cụm: "bên thuê vận chuyển" không
+  phải "bên thuê"), `thap`. LLM (khi `chua_chac`) chỉ chọn `hop_dong`/`khong_phai` và mã loại trong danh sách YAML, kèm
+  câu trích; câu trích không có trong văn bản → bỏ, giữ `chua_chac`. `chua_chac` còn lại → coi như không phải hợp
+  đồng (không tự đề nghị rà soát; người dùng vẫn vào `/review` được).
+- Ý rà soát (`muon_ra_soat`, từ khoá có test) đọc ở câu gõ kèm; với chữ dán, chỉ phần đứng trước văn bản (tối đa 300
+  ký tự), không đọc chữ "rủi ro", "bất lợi" trong điều khoản.
+- Hành động: không phải hợp đồng → `hoi_dap`; loại `thap` → `xac_nhan_loai` (kể cả khi đã gõ "rà soát"); loại `cao`
+  chưa hỗ trợ (cổng loại bước 4e bật) → `chua_ho_tro`; còn lại → `chay_luon` nếu có ý rà soát, không thì `de_nghi`.
+- [Rà soát] / [Xác nhận] → `POST /review/prepare` với `intake_id` (+ `contract_type` người dùng chọn): bóc trường như
+  `prepare` trên bản nháp, không gửi lại file; loại người dùng chọn thắng, vai trò các bên gán lại theo loại đó. Thẻ
+  "Kiểm tra lại trước khi rà soát" (`PrepareCard` của `/review`) hiện trong chat để chọn bên; xác nhận → `/review/analyze`
+  v2. Loại chọn trên thẻ chưa hỗ trợ → thẻ chuyển sang báo chưa hỗ trợ (mục 12), không gọi gì.
+- [Chỉ hỏi đáp], hoặc văn bản không phải hợp đồng → lượt chat kế tiếp gửi `intake_id`: bản đã che (tối đa 12.000 ký
+  tự) vào system prompt của lượt đó trong thẻ ngẫu nhiên (`TaiLieuChat`, cùng giao diện `ChatContract` của 4c): tắt
+  semantic cache, kiểm câu trích, giữ token tới khi kiểm xong, **không** đi qua trích fact của bộ nhớ. Câu hỏi che bằng
+  bảng ánh xạ của tài liệu ở trình duyệt. Chỉ một lượt; lượt sau là chat thường (hỏi tiếp về văn bản thì gửi lại).
+- Thẻ là tin nhắn `kind: "intake"` lưu trong cuộc trò chuyện (mã tài liệu, kết quả, loại, lựa chọn, hạn), không có
+  nội dung văn bản; chọn xong thì khoá, hết hạn 30 phút thì khoá và báo gửi lại.
+- Eval (`python evaluation/review_sets.py --intake --detector intake`, tầng code, không gọi LLM): 51 mẫu, nhận ra hợp
+  đồng 34/34 (bước 2c: 32/34, sót hợp đồng thiếu tiêu đề và "BẢN THOẢ THUẬN VAY TIỀN"), đề nghị nhầm 0/17, đúng loại
+  34/34, không mẫu nào `chua_chac` (`evaluation/results/review_intake_intake_step4d.json`). Bộ eval chưa có mẫu `link`.
 
 ## 15. Hướng xử lý theo pháp luật
 

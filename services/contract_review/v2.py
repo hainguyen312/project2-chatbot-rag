@@ -12,6 +12,7 @@ bất lợi theo bên bước 7).
 """
 from __future__ import annotations
 
+import re
 import unicodedata
 from datetime import date
 from typing import Any, Callable, Iterator, Optional
@@ -36,22 +37,31 @@ def _nfc(text: str) -> str:
 
 def prepare(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[str, Any],
             warnings: Optional[list[str]] = None) -> dict[str, Any]:
-    from services import doc_review as dr
-
-    text, truncated = dr.prepare_text(_nfc(raw_text))
-    try:
-        masked = pii.mask(text)
-    except Exception as e:                  # không để lỗi che làm lộ bản gốc
-        print(f"[ReviewV2] che dữ liệu cá nhân lỗi: {type(e).__name__}")
-        raise V2Error(GENERIC_ERROR)
+    text, truncated, masked = _mask(raw_text)
     so_nhan = masked.summary()
     print(f"[ReviewV2] prepare: che {so_nhan}")                      # chỉ số đếm
-    f = F.extract(client, masked.text)
+    return _prepare_masked(client, masked.text, store=store, owner=owner, source=source, warnings=warnings,
+                           so_nhan=so_nhan, truncated=truncated, mapping=masked.mapping, chars=len(text))
+
+
+def _prepare_masked(client: Any, masked_text: str, *, store: Any, owner: str, source: dict[str, Any],
+                    warnings: Optional[list[str]], so_nhan: dict[str, int], truncated: bool,
+                    mapping: dict[str, str], chars: int, loai_chon: tuple[str, str | None] | None = None
+                    ) -> dict[str, Any]:
+    from services import doc_review as dr
+
+    f = F.extract(client, masked_text)
+    if loai_chon:                          # loại người dùng đã chọn ở thẻ trong chat (bước 4d): thắng loại hệ thống đoán
+        ma, goi_y = loai_chon
+        f["loai_hop_dong"] = {**f["loai_hop_dong"], "ma": ma, "phu": [], "do_tin_cay": "cao", "nguon": "nguoi_dung",
+                              "ten_goi_y": goi_y, "ten": T.ten(ma, goi_y), "muc_ho_tro": T.muc_ho_tro(ma)}
+        f["cac_ben"] = P.gan_vai_tro(f["cac_ben"], ma)
+        f["ben_goi_y"] = P.ben_goi_y(f["cac_ben"], ma)
     warnings = list(warnings or [])
     if truncated:
         warnings.append(f"Văn bản dài, chỉ phân tích {dr.MAX_DOC_CHARS:,} ký tự đầu".replace(",", ".")
                         + " — các điều khoản phía sau có thể chưa được rà soát.")
-    did = store.put(owner, {"masked_text": masked.text, "fields": f, "source": source, "warnings": warnings,
+    did = store.put(owner, {"masked_text": masked_text, "fields": f, "source": source, "warnings": warnings,
                             "so_nhan": so_nhan, "truncated": truncated})
     vai_tro_chuan = [{"ma": r.ma, "ten": r.ten} for r in (T.get(f["loai_hop_dong"]["ma"]).vai_tro
                                                           if T.get(f["loai_hop_dong"]["ma"]) else ())]
@@ -65,10 +75,10 @@ def prepare(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[
         "vai_tro_chuan": vai_tro_chuan,
         "ben_goi_y": f["ben_goi_y"],
         "ngay_ky": f["ngay_ky"],
-        "anh_xa": masked.mapping,          # chỉ cho trình duyệt: không lưu, không log
+        "anh_xa": mapping,                 # chỉ cho trình duyệt: không lưu, không log
         "so_nhan": so_nhan,
         "warnings": warnings,
-        "document": {**source, "chars": len(text), "truncated": truncated},
+        "document": {**source, "chars": chars, "truncated": truncated},
     }
     from services.contract_review import flags as _flags
     if _flags.on(_flags.TYPE_GATE):         # bước 4e (mục 11, 12): loại nào được rà soát, loại đoán chưa chắc thì hỏi lại
@@ -76,6 +86,85 @@ def prepare(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[
         out["cac_loai"] = [{**c, "ho_tro": T.ho_tro(c["ma"])} for c in out["cac_loai"]]
         out["xac_nhan_loai"] = out["loai_hop_dong"].get("do_tin_cay") != "cao"
     return out
+
+
+def _mask(raw_text: str) -> tuple[str, bool, Any]:
+    from services import doc_review as dr
+
+    text, truncated = dr.prepare_text(_nfc(raw_text))
+    try:
+        return text, truncated, pii.mask(text)
+    except Exception as e:                  # không để lỗi che làm lộ bản gốc
+        print(f"[ReviewV2] che dữ liệu cá nhân lỗi: {type(e).__name__}")
+        raise V2Error(GENERIC_ERROR)
+
+
+def _cac_loai() -> list[dict[str, Any]]:
+    from services.contract_review import intake as I
+    return [{"ma": t.loai, "ten": t.ten, "ho_tro": I.ho_tro(t.loai)} for t in T.all_types()] + \
+        [{"ma": T.KHAC, "ten": "Loại khác", "ho_tro": I.ho_tro(T.KHAC)}]
+
+
+def intake(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[str, Any],
+           warnings: Optional[list[str]] = None, cau_hoi: str = "") -> dict[str, Any]:
+    """
+    Bước 4d (03-thiet-ke.md mục 14): tài liệu gửi vào ô chat → che → nhận diện (code; LLM trên bản đã che chỉ khi
+    chua_chac) → hành động cho ô chat. Lưu bản nháp đã che 30 phút (`intake_id`) cho [Rà soát] (prepare từ bản nháp,
+    không gửi lại file) hoặc làm ngữ cảnh một lượt chat. Không gọi gì khác trước khi người dùng bấm.
+    """
+    from services import doc_review as dr
+    from services.contract_review import intake as I
+
+    if source.get("type") == "text" and len(" ".join((raw_text or "").split())) < I.NGUONG_CHU:
+        return {"hanh_dong": "tin_nhan", "intake_id": None}          # chữ ngắn: tin nhắn thường, không lưu gì
+    text, truncated, masked = _mask(raw_text)
+    if source.get("type") == "text" and not cau_hoi:
+        cau_hoi = I.cau_kem_chu_dan(masked.text, I.tieu_de(masked.text))
+    r = I.xu_ly(client, masked.text, cau_hoi=cau_hoi)
+    so_nhan = masked.summary()
+    print(f"[ReviewV2] intake: {r['ket_qua']} {r['hanh_dong']} llm={r['goi_llm']} che {so_nhan}")   # không nội dung
+    warnings = list(warnings or [])          # bản nháp không giữ câu báo cắt chữ: prepare tự thêm câu đầy đủ
+    did = store.put(owner, {"kind": "intake", "masked_text": masked.text, "source": source, "warnings": warnings,
+                            "so_nhan": so_nhan, "truncated": truncated, "chars": len(text),
+                            "intake": {"ket_qua": r["ket_qua"], "loai": r["loai"]}})
+    return {
+        "intake_id": did,
+        "het_han_sau_giay": getattr(store, "ttl_s", 1800),
+        "ket_qua": r["ket_qua"],
+        "loai_hop_dong": r["loai"],
+        "hanh_dong": r["hanh_dong"],
+        "muon_ra_soat": r["muon_ra_soat"],
+        "cac_loai": _cac_loai(),
+        "anh_xa": masked.mapping,          # chỉ cho trình duyệt: không lưu, không log
+        "so_nhan": so_nhan,
+        "warnings": warnings + ([f"Văn bản dài, chỉ đọc {dr.MAX_DOC_CHARS:,} ký tự đầu".replace(",", ".")]
+                                if truncated else []),
+        "document": {**source, "chars": len(text), "truncated": truncated},
+    }
+
+
+def intake_doc(store: Any, owner: str, intake_id: str) -> dict[str, Any] | None:
+    """Bản nháp intake của chính người dùng, còn hạn; không có → None (cùng một kết quả cho mã của người khác)."""
+    if not intake_id or not re.fullmatch(r"[0-9a-f]{32}", intake_id):
+        return None
+    d = store.get(owner, intake_id)
+    return d if d and d.get("kind") == "intake" else None
+
+
+def prepare_from_intake(client: Any, *, store: Any, owner: str, intake_id: str, contract_type: str = "",
+                        ten_loai: str = "") -> dict[str, Any]:
+    """[Rà soát] trong chat: như `prepare` nhưng lấy bản đã che từ bản nháp intake (người dùng đã bấm nên được gọi LLM
+    bóc trường). Không trả `anh_xa`: trình duyệt đã giữ từ bước intake. Loại người dùng chọn ở thẻ → nguồn người dùng."""
+    d = intake_doc(store, owner, intake_id)
+    if d is None:
+        raise V2Error(DRAFT_EXPIRED)
+    chon = None
+    if contract_type and (contract_type in T.codes() or contract_type == T.KHAC):
+        chon = (contract_type, (" ".join(ten_loai.split())[:80] or None) if contract_type == T.KHAC else None)
+    return _prepare_masked(client, d["masked_text"], store=store, owner=owner, source=d["source"],
+                           warnings=d.get("warnings"), so_nhan=d.get("so_nhan") or {},
+                           truncated=bool(d.get("truncated")), mapping={},
+                           chars=int(d.get("chars") or len(d["masked_text"])), loai_chon=chon)
 
 
 def _parse_iso(s: str | None) -> date | None:

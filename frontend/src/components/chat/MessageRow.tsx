@@ -2,6 +2,7 @@
 import { Message, Passage } from "@/store/chat-store";
 import { AlertTriangle, BookOpen, Brain, Globe, ThumbsDown, ThumbsUp, Volume2, Zap } from "lucide-react";
 import { AttachmentChip, ReviewResultCard } from "@/components/chat/ReviewCard";
+import { IntakeCardView, type IntakeEvent } from "@/components/chat/IntakeCard";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -82,6 +83,7 @@ function QuietButton({
 // ── Một lượt hội thoại ───────────────────────────────────────────────────────
 export function MessageRow({
   m, idx, isSelected, onSelect, onSpeak, isSpeaking, isLoadingTTS, chatId, onSaveTtsUrl, onSaveFeedback,
+  onIntake, intakeBusy = false, now = 0,
 }: {
   m: Message;
   idx: number;
@@ -95,6 +97,11 @@ export function MessageRow({
   onSaveTtsUrl: (msgIdx: number, url: string) => void;
   isAnyTTSActive: boolean;
   onSaveFeedback?: (msgIdx: number, rating: "up" | "down") => void;
+  /** Bước 4d: người dùng bấm trên thẻ tài liệu */
+  onIntake?: (msgIdx: number, ev: IntakeEvent) => void;
+  intakeBusy?: boolean;
+  /** epoch ms để thẻ biết đã hết hạn chưa */
+  now?: number;
 }) {
   if (m.role === "user") {
     return (
@@ -113,6 +120,10 @@ export function MessageRow({
   }
 
   if (m.kind === "review_result" && m.review) return <ReviewResultCard review={m.review} />;
+  if (m.kind === "intake" && m.intake) {
+    return <IntakeCardView card={m.intake} busy={intakeBusy || !onIntake} now={now}
+      onEvent={(ev) => onIntake?.(idx, ev)} />;
+  }
 
   const passages = m.passages ?? [];
   const cited = citedPassages(m.content, passages);

@@ -258,6 +258,7 @@ services:
         NEXT_PUBLIC_OFFICE_DATA: ${NEXT_PUBLIC_OFFICE_DATA:-}
         # Cờ tính năng, đặt trong .env.prod; đổi giá trị phải build lại frontend
         NEXT_PUBLIC_REVIEW_IN_CHAT: ${NEXT_PUBLIC_REVIEW_IN_CHAT:-0}   # 1: rà soát hợp đồng ngay trong chat
+        NEXT_PUBLIC_REVIEW_CHAT_INTAKE: ${NEXT_PUBLIC_REVIEW_CHAT_INTAKE:-0}   # 1: backend nhận diện tài liệu gửi vào chat (bước 4d)
         NEXT_PUBLIC_OFFICE_3D: ${NEXT_PUBLIC_OFFICE_3D:-1}             # 0: tắt văn phòng 3D (/office)
     image: chatbot-frontend:${IMAGE_TAG:-local}
     environment:

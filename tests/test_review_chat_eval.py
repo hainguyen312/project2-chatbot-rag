@@ -105,3 +105,10 @@ def test_rescore_refuses_files_without_raw_answer(tmp_path):
                                        "turns": [{"tra_loi": "…"}]}]}), encoding="utf-8")
     with pytest.raises(SystemExit):
         E.rescore(str(f))
+
+
+def test_kieu_filter():
+    out = E.main(["--dry", "--kieu", "phap_luat_chung,hai_hop_dong,goi_lai", "--mode", "sau"])
+    assert out["so_cau"] == 12 and out["modes"] == ["sau"]
+    with pytest.raises(SystemExit):
+        E.main(["--dry", "--kieu", "khong_co_kieu_nay"])
