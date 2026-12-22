@@ -290,6 +290,7 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_TAG_KEY` | Không phải cờ: khoá bí mật để sinh thẻ bọc (mục 8). Thiếu → thẻ `uuid4` |
 | `DOC_REVIEW_PII_MASK` | Bước (2) và (11) |
 | `DOC_REVIEW_RULES` | Bước (4) |
+| `DOC_REVIEW_PARTY_RISK` | Bước (6) theo bên người dùng (bước 7): LLM ghi bên chịu thiệt theo tên gọi trong hợp đồng, prompt không đổi theo bên; code bỏ điều khoản chỉ bất lợi cho bên kia. Cần `DOC_REVIEW_V2` |
 | `DOC_REVIEW_CHECKLIST` | Bước (5) thay `thieu_sot` tự do (06-checklist.md). Mục mới thêm sau cờ riêng của mục (trường `co` trong YAML), hỏi bằng lời gọi LLM riêng |
 | `DOC_REVIEW_EFFECTIVE_DATE` | Lọc hiệu lực theo ngày ký |
 | `DOC_REVIEW_REDLINE` | Bước (9) |
