@@ -2,7 +2,8 @@
 
 Bộ đặc tả nâng cấp chức năng rà soát văn bản đang có (`services/doc_review.py`, trang `/review`) thành rà soát hợp
 đồng đáng tin hơn cho người dùng phổ thông. Luồng mục tiêu: người dùng gửi **hợp đồng bất kỳ** → hệ thống nhận loại
-hợp đồng → rà soát (loại có bộ kiểm tra riêng thì đủ các tầng, loại khác theo nguyên tắc chung) → người dùng **hỏi tiếp
+hợp đồng → rà soát (loại đang hỗ trợ thì đủ các tầng; chưa chắc loại thì hỏi người dùng xác nhận trong chat; loại chưa hỗ trợ
+thì báo "chưa hỗ trợ" và chỉ cho hỏi đáp) → người dùng **hỏi tiếp
 bot** về hợp đồng đó hoặc về pháp luật trong cùng chat. Rút kinh nghiệm từ dự án P-030 (BO-03 Legal Contract Agent, rà soát hợp
 đồng cho phòng pháp chế), **bỏ toàn bộ phần chia vai trò / duyệt / giao việc** của P-030.
 

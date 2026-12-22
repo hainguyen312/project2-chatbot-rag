@@ -100,7 +100,9 @@ services/contract_review/
   "version": 2,
   "ben_nguoi_dung": "ben_thue",            // hoặc "trung_lap"
   "loai_hop_dong": {"ma": "thue_nha", "ten": "Hợp đồng thuê nhà ở", "phu": ["dat_coc"],
-                    "muc_ho_tro": "rieng | chung", "nguon": "tu_khoa | llm | nguoi_dung"},   // mục 11, 12
+                    "muc_ho_tro": "rieng | chung", "nguon": "tu_khoa | llm | nguoi_dung",
+                    "do_tin_cay": "cao | thap"},   // mục 11, 12
+  "trang_thai": "da_ra_soat | chua_ho_tro | cho_xac_nhan_loai",   // cờ DOC_REVIEW_TYPE_GATE (mục 12); chua_ho_tro: phat_hien rỗng
   "ngay_ky": "2026-03-01", "ngay_ky_nguon": "hop_dong|nguoi_dung|mac_dinh_hom_nay",
   "tinh_trang": "chua_ky | da_ky | tranh_chap | khong_ro",   // người dùng chọn ở /review/prepare (mục 15)
   "phat_hien": [{
@@ -299,6 +301,7 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_SCOPED_SEARCH` | Chấm lại kết quả tra cứu theo phạm vi văn bản của loại HĐ (mục 11). Tắt → tra toàn kho như hiện tại |
 | `DOC_REVIEW_CHAT_CONTEXT` | Kết quả rà soát là tin nhắn trong chat, cuộc trò chuyện gắn `review_id`; tool `contract_clause`, `review_findings`, `find_my_contract`; con trỏ bộ nhớ (mục 13). Tắt → chat như hiện tại |
 | `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Tắt → ô chat như hiện tại |
+| `DOC_REVIEW_TYPE_GATE` | Chỉ rà soát loại `ho_tro: true`; loại chưa hỗ trợ → `trang_thai: chua_ho_tro`, không gọi LLM rà soát (mục 12); thẻ xác nhận loại khi `do_tin_cay: thap` (mục 11, 14). Tắt → loại `khac` rà soát theo nguyên tắc chung như bước 4. Cần `DOC_REVIEW_V2` |
 | `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
 | `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện (mục 15). Tắt → chỉ `khuyen_nghi` như v1 |
 | `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Tắt → chat trả lời như chat gắn hợp đồng thường |
@@ -321,8 +324,11 @@ tượng và nghĩa vụ; nhãn che (mục 5, có giữ loại chủ thể) khô
 - Kết quả: `loai_chinh`, `loai_phu` (0–2 mã, cho hợp đồng lai như thuê nhà có đặt cọc, mua bán kèm lắp đặt),
   `do_tin_cay` (`cao` khi tiêu đề khớp từ khoá, `thap` khi chỉ LLM suy ra), `trich_dan`.
 - Người dùng thấy và sửa được loại ở màn chọn bên; loại người dùng chọn thắng loại hệ thống đoán.
-- `khac`, hoặc `do_tin_cay: thap` mà người dùng không xác nhận → dùng phạm vi chung (`scopes/chung.yaml`: phần chung
-  về hợp đồng của BLDS) rồi toàn kho, ghi `warnings`; rà soát theo mục 12.
+- **Xác nhận loại khi phân loại chưa chắc** (chốt 22/12/2026). `do_tin_cay: thap` (chỉ LLM suy ra, hoặc từ khoá ra
+  nhiều loại mâu thuẫn) → chưa chạy rà soát; hỏi người dùng bằng **thẻ xác nhận loại** ngay trong tin nhắn của bot
+  (mục 14): loại gợi ý chọn sẵn, danh sách các loại đang hỗ trợ và "Loại khác", nút [Xác nhận]. Người dùng bấm xong mới
+  chạy. Ở trang `/review` dùng cùng thẻ ở màn chọn bên. `do_tin_cay: cao` → hiện loại kèm nút đổi, không bắt xác nhận.
+- Loại chưa hỗ trợ (`khac`, sau xác nhận hoặc tin cậy cao) → mục 12: không rà soát, chỉ báo.
 
 **Phạm vi văn bản** (`scopes/<loai>.yaml`, dữ liệu, không viết trong code):
 
@@ -359,27 +365,37 @@ thieu_trong_kho: []    # văn bản lẽ ra thuộc phạm vi nhưng kho chưa c
 **Đo** (`05-eval.md`): phân loại đúng (trên văn bản gốc và văn bản đã che), căn cứ ngoài phạm vi, số lần dự phòng; PR
 bật cờ kèm bảng trước/sau theo từng loại HĐ: căn cứ đúng, báo nhầm, recall.
 
-## 12. Hợp đồng loại bất kỳ: hai mức hỗ trợ
+## 12. Loại hợp đồng chưa hỗ trợ (chốt 22/12/2026)
 
-Người dùng gửi hợp đồng loại nào cũng được. Hệ thống không từ chối loại "lạ", nhưng phải nói rõ mình đã kiểm tới đâu.
+Người dùng gửi hợp đồng loại nào cũng được, nhưng hệ thống **chỉ rà soát loại đã hỗ trợ**. Với loại chưa hỗ trợ, hệ
+thống báo rõ và không đưa kết luận rà soát kém tin cậy. (Trước 22/12/2026 spec cho loại `khac` rà soát theo nguyên tắc
+chung; đo trên 8 case loại khác được F1 khoảng 0.67, thấp hơn rõ so với 6 loại có bộ riêng, nên chủ repo chốt bỏ.)
 
-| | Mức `rieng`: loại có bộ kiểm tra riêng | Mức `chung`: loại `khac` |
-|---|---|---|
-| Điều kiện | Có `scopes/<loai>.yaml` (đợt đầu: thue_nha, lao_dong, mua_ban, vay, dat_coc, dich_vu) | Còn lại; tên loại do LLM gợi ý, người dùng sửa được |
-| Tầng luật (mục 4) | Rule có `loai_hop_dong` chứa loại đó | Chỉ rule khai báo `loai_hop_dong: [tat_ca]` (nếu có). Rule của loại khác **không** áp sang, kể cả khi trông giống (vd trần phạt 8% của Luật Thương mại chỉ áp khi xác định được là hợp đồng thương mại) |
-| Tầng danh mục | `checklists/<loai>.yaml` + `chung.yaml` | `chung.yaml` (căn cứ BLDS 2015 Điều 398 k2, đã đối chiếu kho: hợp đồng "có thể có" các nội dung → chỉ mức thấp) |
-| Tầng bất lợi | Theo bên người dùng | Theo bên người dùng (vai trò lấy từ cách hợp đồng gọi các bên) |
-| Tra căn cứ | Phạm vi của loại (mục 11) rồi toàn kho | `scopes/chung.yaml` (phần chung về hợp đồng của BLDS) rồi toàn kho |
-| "Đã kiểm tra những gì" | Liệt kê rule và mục danh mục đã xét | Thêm câu: "Loại hợp đồng này chưa có bộ kiểm tra riêng; đã rà soát theo nguyên tắc chung về hợp đồng" |
+**Loại được hỗ trợ** = có `scopes/<loai>.yaml` với `ho_tro: true`. Chỉ bật `ho_tro` khi eval của riêng loại đó (≥ 4
+case: 3 cài lỗi + 1 sạch, 3 lượt) đạt **cổng loại**:
+- F1 tầng luật + bất lợi ≥ 0.80;
+- recall "trái luật" = 1.0;
+- 0 "trái luật" trên bản sạch.
 
-Quy tắc:
-- Mức `chung` không kết luận `trai_luat` nếu không có căn cứ cụ thể tìm được trong kho cho chính điều khoản đó (qua bước
-  đối chiếu 8); không chắc thì `can_xem_lai`.
-- **Thêm một loại mới = thêm dữ liệu**, không đổi code: `scopes/<loai>.yaml`, `checklists/<loai>.yaml`, rule (nếu có),
-  vai trò chuẩn trong `party.py` đọc từ YAML, và ít nhất 4 case eval (3 cài lỗi + 1 sạch) trước khi bật. Danh sách mã
-  loại trong prompt phân loại sinh từ các file có mặt.
-- Chọn loại nên làm tiếp: đếm theo tháng tên loại `khac` đã chuẩn hoá (chỉ tên loại và số lần, không lưu nội dung, không
-  gắn người dùng). Xem trong tab admin.
+Ngưỡng là đề xuất, chủ repo chốt. Mốc 22/12/2026 (v2 tới bước 5b, phát lại, `review_eval_gpt-4o-mini_step6a_v2_replay.json`):
+dat_coc 0.909, dich_vu 0.923, lao_dong 1.000, mua_ban 0.857, thue_nha 0.850, vay 0.968 → cả 6 loại đạt; loại khác
+0.667 → không hỗ trợ. Loại đang hỗ trợ mà PR làm tụt dưới cổng thì PR đó không qua; khi cần, tắt `ho_tro` của loại
+(một dòng YAML) thay vì để chạy kém.
+
+**Loại chưa hỗ trợ** (`khac`, hoặc có YAML mà `ho_tro: false`):
+- Không chạy rà soát: không gọi LLM rà soát, không tra căn cứ, không chạy tầng luật. Kết quả `trang_thai: chua_ho_tro`
+  kèm `ten_loai` gợi ý (LLM trên bản đã che, mục 11).
+- Tin nhắn cho người dùng: "Hệ thống chưa hỗ trợ rà soát **<tên loại>**. Chúng tôi sẽ hỗ trợ loại hợp đồng này trong
+  các bản cập nhật sắp tới." Kèm [Hỏi đáp về hợp đồng này] (mục 13: trả lời câu hỏi trên bản đã che, trích đúng Điều,
+  không gắn nhãn "trái luật"/"bất lợi" như một kết luận rà soát) và [Đổi loại hợp đồng] (khi hệ thống nhận sai loại).
+- Rule của một loại chỉ áp cho loại đó; người dùng đổi sang một loại được hỗ trợ thì rà soát theo loại đó
+  (`nguon: nguoi_dung`).
+- Chọn loại làm tiếp: đếm theo tháng tên loại chưa hỗ trợ đã chuẩn hoá (chỉ tên loại và số lần, không lưu nội dung,
+  không gắn người dùng). Xem trong tab admin.
+
+**Thêm một loại mới = thêm dữ liệu**, không đổi code: `scopes/<loai>.yaml`, `checklists/<loai>.yaml`, rule (nếu có),
+vai trò chuẩn trong `party.py` đọc từ YAML, và ít nhất 4 case eval (3 cài lỗi + 1 sạch). Bật `ho_tro: true` ở PR có
+bảng eval của loại đạt cổng. Danh sách mã loại trong prompt phân loại sinh từ các file có mặt.
 
 ## 13. Hỏi về hợp đồng trong chat
 
@@ -470,10 +486,19 @@ soát, không bắt người dùng sang trang `/review`. Cờ `DOC_REVIEW_CHAT_I
   dung (bản đã che) làm ngữ cảnh cho lượt đó.
 
 **Hỏi một chạm**
-- `hop_dong` → tin nhắn của bot: "Đây có vẻ là **<loại>**. Rà soát hợp đồng này?" [Rà soát] / [Chỉ hỏi đáp]. Loại sửa
-  được. Không tự chạy rà soát: một lượt rà soát mất khoảng 20 giây và tốn tiền; người dùng có thể chỉ muốn hỏi một câu.
+- `hop_dong`, loại tin cậy cao và được hỗ trợ → tin nhắn của bot: "Đây có vẻ là **<loại>**. Rà soát hợp đồng này?"
+  [Rà soát] / [Chỉ hỏi đáp]. Loại sửa được. Không tự chạy rà soát: một lượt rà soát mất khoảng 20 giây và tốn tiền;
+  người dùng có thể chỉ muốn hỏi một câu.
+- `hop_dong`, loại tin cậy thấp → tin nhắn của bot có **thẻ xác nhận loại** (mục 11): "Tôi chưa chắc đây là loại hợp
+  đồng nào. Bạn chọn giúp:" + danh sách loại đang hỗ trợ và "Loại khác" (loại gợi ý chọn sẵn) + [Xác nhận] /
+  [Chỉ hỏi đáp]. Chọn loại được hỗ trợ rồi bấm [Xác nhận] → rà soát luôn (người dùng đã bấm, không hỏi thêm). Chọn
+  "Loại khác" → tin nhắn chưa hỗ trợ (mục 12).
+- `hop_dong`, loại chưa hỗ trợ → tin nhắn chưa hỗ trợ (mục 12) kèm [Hỏi đáp về hợp đồng này] / [Đổi loại hợp đồng].
+- Thẻ là một phần của tin nhắn bot, lưu cùng cuộc trò chuyện: bấm xong thì khoá thẻ và hiện lựa chọn đã chọn; tải lại
+  trang vẫn thấy đúng trạng thái. Thao tác được bằng bàn phím, có nhãn cho trình đọc màn hình.
 - Người dùng gõ rõ ý rà soát ("rà soát", "kiểm tra hợp đồng", "có bất lợi gì không") cùng tài liệu → chạy luôn, không
-  hỏi lại. Nhận ý này bằng từ khoá có test, không để LLM quyết.
+  hỏi lại, **trừ khi** loại tin cậy thấp (vẫn hiện thẻ xác nhận) hoặc chưa hỗ trợ (báo theo mục 12). Nhận ý này bằng
+  từ khoá có test, không để LLM quyết.
 - [Rà soát] → luồng v2 như mục 1 (chọn bên, …); kết quả là tin nhắn của bot theo mục 13.
 - [Chỉ hỏi đáp] → trả lời câu hỏi kèm theo (nếu có) trên bản đã che, như văn bản không phải hợp đồng.
 
