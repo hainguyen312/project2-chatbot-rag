@@ -1,0 +1,36 @@
+# Loại vi phạm "bên kia không thực hiện hoặc thực hiện không đúng nghĩa vụ" (giao sai chất lượng, không sửa chữa,
+# không làm việc đã cam kết…) — trường hợp chung khi không thuộc ba loại kia (bước 9b).
+id: khong_thuc_hien
+ten: "Không thực hiện hoặc thực hiện không đúng nghĩa vụ"
+mo_ta: "Bên kia không làm, hoặc làm không đúng việc đã cam kết (sai chất lượng, sai số lượng, không sửa chữa…)"
+ap_cho: [mua_ban, thue_nha, dich_vu]
+ben_bi_vi_pham: {}
+dieu_khoan_can_doc:
+  - {nhom: nghia_vu, tu_khoa: ["nghĩa vụ", "chất lượng", "trách nhiệm", "bảo hành", "sửa chữa"]}
+  - {nhom: phat_vi_pham, tu_khoa: ["phạt"]}
+  - {nhom: cham_dut, tu_khoa: ["chấm dứt", "huỷ bỏ", "hủy bỏ", "đơn phương"]}
+  - {nhom: tranh_chap, tu_khoa: ["tranh chấp", "toà án", "tòa án", "trọng tài"]}
+phep_tinh: [gia_tri_vi_pham, tien_phat, thoi_hieu]
+can_cu:
+  dan_su: [blds_358_k1, blds_418_k2_k3, blds_360, blds_423, blds_429]
+  thuong_mai: [tm_297_k1, tm_300, tm_301, tm_302, tm_307, tm_312_k4, tm_319]
+can_cu_theo_loai:
+  dich_vu: [blds_519_k4]
+buoc:
+  - id: GIU_CHUNG_CU
+    noi_dung: "Lập biên bản hoặc chụp ảnh, quay video hiện trạng (hàng sai chất lượng, hư hỏng…), giữ hợp đồng và trao đổi với bên kia."
+  - id: VAN_BAN_YEU_CAU_THANH_TOAN
+    noi_dung: "Gửi văn bản yêu cầu bên kia thực hiện đúng nghĩa vụ (giao bù, đổi hàng, sửa chữa…) trong một thời hạn hợp lý; giữ bằng chứng đã gửi."
+    ban_nhap: true
+    can_cu: {dan_su: [blds_358_k1], thuong_mai: [tm_297_k1]}
+  - id: AP_PHAT_BOI_THUONG
+    noi_dung: "Nếu hợp đồng có điều khoản phạt vi phạm thì yêu cầu tiền phạt; yêu cầu bồi thường thiệt hại có chứng cứ (chi phí tự khắc phục, thuê người khác làm…)."
+    can_cu: {dan_su: [blds_358_k1, blds_418_k2_k3, blds_360], thuong_mai: [tm_300, tm_301, tm_302, tm_307]}
+  - id: THUONG_LUONG_HOA_GIAI
+    noi_dung: "Thương lượng cách khắc phục; vi phạm nghiêm trọng (dân sự) hoặc vi phạm cơ bản (thương mại) thì có thể huỷ bỏ hợp đồng, nhớ thông báo bằng văn bản."
+    can_cu: {dan_su: [blds_423], thuong_mai: [tm_312_k4]}
+  - id: KHOI_KIEN_HOAC_TRONG_TAI
+    noi_dung: "Không thoả thuận được: khởi kiện tại Toà án hoặc Trọng tài theo điều khoản giải quyết tranh chấp, trong thời hiệu khởi kiện."
+    can_cu: {dan_su: [blds_429], thuong_mai: [tm_319]}
+luu_y_theo_loai:
+  dich_vu: "Dịch vụ không đạt như thoả thuận: bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại (xem căn cứ)."

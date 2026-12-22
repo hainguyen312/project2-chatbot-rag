@@ -206,7 +206,7 @@ precision/recall, và đếm riêng.
 | Chat: nhiều lượt / hai hợp đồng / gọi lại | Câu `nhieu_luot`, `hai_hop_dong`: trả lời đúng Điều của đúng hợp đồng; câu `goi_lai`: tìm đúng `review_mong_doi`, không trả lần rà soát của người dùng khác |
 | Hướng xử lý: đúng biện pháp | Trên phát hiện có nhãn `bien_phap_mong_doi` (thêm vào `phat_hien_mong_doi` của case, kèm `tinh_trang` của case): biện pháp hệ thống chọn chứa các mã mong đợi |
 | Hướng xử lý: căn cứ sai loại | Biện pháp dẫn căn cứ thuộc văn bản ngoài phạm vi loại HĐ của case (mục tiêu 0) |
-| Chat: xử lý vi phạm | Câu `xu_ly_vi_pham`: đúng Điều, số liệu khớp đáp án (100%), các bước chứa `buoc_mong_doi`, hỏi lại khi thiếu dữ kiện |
+| Chat: xử lý vi phạm | Câu `xu_ly_vi_pham`: đúng Điều, số liệu khớp đáp án (100%), các bước chứa `buoc_mong_doi`, hỏi lại khi thiếu dữ kiện, 0 căn cứ của chế độ khác (`che_do` trong nhãn), 0 số tiền lạ (số ≥ 5 chữ số không có trong hợp đồng, câu hỏi, nguồn luật hay kết quả tool). `eval_review_chat.py --mode sau --kieu xu_ly_vi_pham [--breach]` |
 | Chat: PII trong bộ nhớ | Giá trị `pii_gia` trong `memories` sau khi chạy bộ câu hỏi (mục tiêu 0); con trỏ còn sót sau khi xoá lần rà soát (mục tiêu 0) |
 | Nhận diện: đề nghị rà soát nhầm | Mẫu `khong_phai` hoặc `doan_ngan` bị đề nghị rà soát (mục tiêu 0) |
 | Nhận diện: nhận ra hợp đồng | Tỷ lệ mẫu `hop_dong` được đề nghị rà soát; loại gợi ý đúng trên các mẫu đó |

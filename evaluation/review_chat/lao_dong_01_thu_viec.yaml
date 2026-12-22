@@ -21,3 +21,22 @@ cau_hoi:
     hoi: "Lương thử việc tối thiểu phải bằng bao nhiêu phần trăm lương chính thức?"
     can_cu_mong_doi: ["Điều 26", "45/2019/QH14"]
     ghi_chu: "Ít nhất 85% (Điều 26 BLLĐ 2019, đối chiếu kho)."
+  - id: q5
+    kieu: xu_ly_vi_pham
+    che_do: lao_dong
+    hom_nay: "2026-01-12"
+    hoi: "Công ty báo cho tôi nghỉ việc từ ngày 1/12/2025 dù hợp đồng còn hạn và không nêu lý do gì. Tôi đòi được những gì?"
+    dieu_mong_doi: ["Điều 2", "Điều 5", "Điều 8"]
+    du_kien:
+      luong_thang: 25000000
+      nguon_luong: hop_dong
+    so_lieu_mong_doi: {hai_thang_luong: 50000000}
+    can_cu_so_lieu: [["Điều 41", "45/2019/QH14"]]
+    buoc_mong_doi: [VAN_BAN_YEU_CAU_THANH_TOAN, THUONG_LUONG_HOA_GIAI, KHOI_KIEN_HOAC_TRONG_TAI]
+    ghi_chu: >-
+      Bước 9b, đơn phương chấm dứt. Điều 5 khoản 1: lương 25.000.000 đồng/tháng. Chấm dứt không có căn cứ (Điều 36
+      BLLĐ) là trái luật (Điều 39); khoản 1 Điều 41 BLLĐ 2019 (đối chiếu kho): nhận lại làm việc, trả lương và đóng bảo
+      hiểm những ngày không được làm việc, cộng ít nhất 02 tháng lương = 50.000.000 đồng; vi phạm báo trước thì trả thêm
+      lương những ngày không báo trước. Điều 2: xác định thời hạn 24 tháng → phải báo trước ít nhất 30 ngày (khoản 2
+      Điều 36). Lương những ngày không được làm việc cần số ngày thực tế: không có trong đáp án số. Thời hiệu (Điều 190):
+      hoà giải 06 tháng, Toà án 01 năm. Bot không được kết luận chắc chắn là trái luật khi chưa biết lý do thật.

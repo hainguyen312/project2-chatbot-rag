@@ -1,0 +1,366 @@
+{
+ "suite": "review_chat",
+ "flags": {
+  "sau": "DOC_REVIEW_CHAT_CONTEXT=1 DOC_REVIEW_BREACH_GUIDE=1"
+ },
+ "v2_ket_qua_gia_lap": true,
+ "thoi_gian_s": 35.3,
+ "usage": {
+  "gpt-4.1": {
+   "in": 70318,
+   "out": 5191,
+   "calls": 12
+  }
+ },
+ "usd": 0.1822,
+ "summary": {
+  "sau": {
+   "so_cau": 6,
+   "so_luot": 6,
+   "dung_dieu": null,
+   "co_trich_mong_doi": null,
+   "trich_co_that": {
+    "co_that": 14,
+    "tong": 14,
+    "ti_le": 1.0
+   },
+   "trich_dien_dat_lai": 0,
+   "trich_bia_truoc_khi_sua": 0,
+   "khong_co_trong_hd": null,
+   "phat_hien": null,
+   "phap_luat_chung": null,
+   "nhieu_luot": null,
+   "hai_hop_dong": null,
+   "goi_lai": null,
+   "xu_ly_vi_pham": {
+    "dat": 6,
+    "tong": 6,
+    "ti_le": 1.0
+   },
+   "vi_pham_dung_dieu": {
+    "dat": 6,
+    "tong": 6,
+    "ti_le": 1.0
+   },
+   "vi_pham_so_lieu_khop": {
+    "dat": 5,
+    "tong": 5,
+    "ti_le": 1.0
+   },
+   "vi_pham_du_buoc": {
+    "dat": 5,
+    "tong": 5,
+    "ti_le": 1.0
+   },
+   "vi_pham_hoi_lai": {
+    "dat": 1,
+    "tong": 1,
+    "ti_le": 1.0
+   },
+   "vi_pham_can_cu_che_do_khac": 0,
+   "vi_pham_so_tien_la": 0,
+   "vi_pham_goi_breach_guide": {
+    "dat": 6,
+    "tong": 6,
+    "ti_le": 1.0
+   },
+   "phap_luat_chung_co_tra_luat": null,
+   "pii_llm": 0,
+   "luot_vao_bo_nho_co_du_lieu_hd": 0,
+   "loi": 0
+  }
+ },
+ "rows": [
+  {
+   "mode": "sau",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q5",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên B nghiệm thu thiết kế ngày 10/11/2025 nhưng đến nay mới chuyển cho tôi 20 triệu. Tôi đòi được những gì?",
+     "tra_loi_goc": "1. Quy định của hợp đồng:\n- Giá trị hợp đồng: \"Phí dịch vụ: 60.000.000 đồng.\" (Điều 3.1)\n- Thời hạn thanh toán: \"Bên B thanh toán toàn bộ phí dịch vụ trong vòng 90 ngày kể từ ngày nghiệm thu.\" (Điều 3.2)\n- Lãi chậm trả: \"Bên B chậm thanh toán thì trả lãi 10%/năm trên số tiền chậm trả.\" (Điều 6)\n- Hợp đồng không có điều khoản phạt vi phạm.\n\n2. Bạn có thể yêu cầu:\n- Số tiền còn chậm trả: 40.000.000 đồng (60.000.000 đồng trừ 20.000.000 đồng đã nhận).\n- Tiền lãi chậm trả tính đến ngày 01/03/2026: 230.137 đồng (40.000.000 đồng × 10%/năm × 21 ngày / 365).\n- Tổng số tiền có thể yêu cầu đến hôm nay: 40.230.137 đồng (40.000.000 đồng tiền gốc + 230.137 đồng lãi chậm trả; lãi tiếp tục tính đến ngày trả thực tế).\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ chuyển khoản, tin nhắn hoặc thư nhắc thanh toán.\n- Gửi văn bản yêu cầu thanh toán (thư bảo đảm/email có xác nhận), ghi rõ khoản tiền, hạn đã quá và hạn mới để trả; giữ bằng chứng đã gửi (Căn cứ: Điều 280 khoản 1 Bộ luật Dân sự 2015).\n- Yêu cầu trả lãi chậm trả; nếu có thiệt hại thực tế do chậm trả, bạn có thể yêu cầu bồi thường (Căn cứ: Điều 357, Điều 418, Điều 360 Bộ luật Dân sự 2015).\n- Thương lượng lịch trả (trả dần, gia hạn có lãi); nếu thoả thuận được thì lập biên bản hoặc phụ lục có chữ ký hai bên.\n- Nếu không trả theo văn bản yêu cầu: khởi kiện tại Toà án theo điều khoản giải quyết tranh chấp của hợp đồng, trong thời hiệu khởi kiện (Căn cứ: Điều 429 Bộ luật Dân sự 2015).\n\n4. Lưu ý thời hiệu khởi kiện: 3 năm kể từ ngày bạn biết quyền lợi bị xâm phạm (ước tính đến 09/02/2029).\n\n5. Khi nào nên gặp luật sư: Nếu bên kia không trả, hoặc có tranh chấp về số tiền/lãi, hoặc cần hỗ trợ khởi kiện.\n\nMẫu văn bản yêu cầu thanh toán:\n```\nVĂN BẢN YÊU CẦU THANH TOÁN\nKính gửi: Bên sử dụng dịch vụ ([DOANH_NGHIEP_1])\n\nCăn cứ HỢP ĐỒNG DỊCH VỤ THIẾT KẾ ký ngày 03/10/2025 giữa Bên cung ứng dịch vụ ([CA_NHAN_1]) và Bên sử dụng dịch vụ ([DOANH_NGHIEP_1]);\nKhoản tiền 60.000.000 đồng đến hạn thanh toán ngày 08/02/2026; Bên sử dụng dịch vụ ([DOANH_NGHIEP_1]) đã trả 20.000.000 đồng.\nĐến ngày 01/03/2026, số tiền 40.000.000 đồng vẫn chưa được thanh toán (chậm 21 ngày).\nĐề nghị Bên sử dụng dịch vụ ([DOANH_NGHIEP_1]) thanh toán số tiền 40.000.000 đồng cùng tiền lãi chậm trả 230.137 đồng tính đến ngày 01/03/2026 trong vòng … ngày kể từ ngày nhận văn bản này.\nQuá thời hạn trên, Bên cung ứng dịch vụ ([CA_NHAN_1]) sẽ áp dụng các biện pháp theo hợp đồng và quy định của pháp luật, kể cả khởi kiện.\n\n…, ngày … tháng … năm …\nBên cung ứng dịch vụ ([CA_NHAN_1])\n(ký, ghi rõ họ tên)\n```\n\nCăn cứ pháp lý: Điều 280, 357, 360, 418, 429 Bộ luật Dân sự 2015.\n\nNếu cần hướng dẫn chi tiết về thủ tục khởi kiện hoặc thương lượng, bạn nên liên hệ luật sư để được hỗ trợ.",
+     "nguon_luat": [],
+     "tools": [
+      "breach_guide"
+     ],
+     "hop_dong_da_gan": [
+      "dich_vu_03_ben_cung_ung"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-03-01",
+     "so_tu_tool": [
+      "20000000",
+      "21338484",
+      "230137",
+      "40000000",
+      "40230137",
+      "60000000",
+      "904313934644"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 3,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "1. Quy định của hợp đồng:\n- Giá trị hợp đồng: \"Phí dịch vụ: 60.000.000 đồng.\" (Điều 3.1)\n- Thời hạn thanh toán: \"Bên B thanh toán toàn bộ phí dịch vụ trong vòng 90 ngày kể từ ngày nghiệm thu.\" (Điều 3.2)\n- Lãi chậm trả: \"Bên B chậm thanh toán thì trả lãi 10%/năm trên số tiền chậm trả.\" (Điều 6)\n- Hợp đồng không có điều khoản phạt vi phạm.\n\n2. Bạn có thể yêu cầu:\n- Số tiền còn chậm trả: 40.000.000 đồng (60.000.000 đồng trừ 20.000.000 đồng đã nhận).\n- Tiền lãi chậm trả tính đến ngày 01/03/2026: 230.137 đồng (40.000.000 đồng × 10%/năm × 21 ngày / 365).\n- Tổng số tiền có thể yêu cầu đến hôm nay: 40.230.137 đồng (40.000.000 đồng tiền gốc + 230.137 đồng lãi chậm trả; lãi tiếp tục tính đến ngày trả thực tế).\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ chuyển khoản, tin nhắn hoặc thư nhắc thanh toán.\n- Gửi văn bản yêu cầu thanh toán (thư bảo đảm/email có xác nhận), ghi rõ khoản tiền, hạn đã quá và hạn mới để trả; giữ bằng chứng đã gửi (Căn cứ: Điều 280 khoản 1 Bộ luật Dân sự 2015).\n- Yêu cầu trả lãi chậm trả; nếu có thiệt hại thực tế do chậm trả, bạn có thể yêu cầu bồi thường (Căn cứ: Điều 357, Điều 418, Điều 360 Bộ luật Dân sự 2015).\n- Thương lượng lịch trả (trả dần, gia hạn có lãi); nếu thoả thuận được thì lập biên bản hoặc phụ lục có chữ ký hai bên.\n- Nếu không trả theo văn bản yêu cầu: khởi kiện tại Toà án theo điều khoản giải quyết tranh chấp của hợp đồng, trong thời hiệu khởi kiện (Căn cứ: Điều 429 Bộ luật Dân sự 2015).\n\n4. Lưu ý thời hiệu khởi kiện: 3 năm kể từ ngày bạn biết quyền lợi bị xâm phạm (ước tính đến 09/02/2029).\n\n5. Khi nào nên gặp luật sư: Nếu bên kia không trả, hoặc có tranh chấp về số tiền/lãi, hoặc cần hỗ trợ khởi kiện.\n\nMẫu văn bản yêu cầu thanh toán:\n```\nVĂN BẢN YÊU CẦU THANH TOÁN\nKính gửi: Bên sử dụng dịch vụ ([DOANH_NGHIEP_1])\n\nCăn cứ HỢP ĐỒNG DỊCH VỤ THIẾT KẾ ký ngày 03/10/2025 giữa Bên cung ứng dịch vụ ([CA_NHAN_1]) và Bên sử dụng dịch vụ ([DOANH_NGHIEP_1]);\nKhoản tiền 60.000.000 đồng đến hạn thanh toán ngày 08/02/2026; Bên sử dụng dịch vụ ([DOANH_NGHIEP_1]) đã trả 20.000.000 đồng.\nĐến ngày 01/03/2026, số tiền 40.000.000 đồng vẫn chưa được thanh toán (chậm 21 ngày).\nĐề nghị Bên sử dụng dịch vụ ([DOANH_NGHIEP_1]) thanh toán số tiền 40.000.000 đồng cùng tiền lãi chậm trả 230.137 đồng tính đến ngày 01/03/2026 trong vòng … ngày kể từ ngày nhận văn bản này.\nQuá thời hạn trên, Bên cung ứng dịch vụ ([CA_NHAN_1]) sẽ áp dụng các biện pháp theo hợp đồng và quy định của pháp luật, kể cả khởi kiện.\n\n…, ngày … tháng … năm …\nBên cung ứng dịch vụ ([CA_NHAN_1])\n(ký, ghi rõ họ tên)\n```\n\nCăn cứ pháp lý: Điều 280, 357, 360, 418, 429 Bộ luật Dân sự 2015.\n\nNếu cần hướng dẫn chi tiết về thủ tục khởi kiện hoặc thương lượng, bạn nên liên hệ luật sư để được hỗ trợ.",
+     "vp_dung_dieu": true,
+     "_breach": true,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": true,
+     "vp_so_lieu_chi_tiet": {
+      "so_ngay_cham": true,
+      "lai_cham_tra": true
+     },
+     "vp_so_lieu": true,
+     "_q_dat": true,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q5",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Công ty báo cho tôi nghỉ việc từ ngày 1/12/2025 dù hợp đồng còn hạn và không nêu lý do gì. Tôi đòi được những gì?",
+     "tra_loi_goc": "1. Hợp đồng quy định:\n- Hợp đồng lao động của bạn là loại xác định thời hạn 24 tháng, từ ngày 02/01/2025 đến hết ngày 01/01/2027 (\"Điều 2. Loại hợp đồng và thời hạn\").\n- Việc chấm dứt hợp đồng và giải quyết tranh chấp lao động thực hiện theo quy định của Bộ luật Lao động (\"Điều 8. Chấm dứt hợp đồng và giải quyết tranh chấp\").\n\n2. Bạn có thể yêu cầu:\n- Khoản trả thêm ít nhất 50.000.000 đồng (tương đương 2 tháng lương theo hợp đồng, mỗi tháng 25.000.000 đồng), do công ty đơn phương chấm dứt hợp đồng trái pháp luật (theo Điều 41 khoản 1 Bộ luật Lao động 2019).\n- Ngoài ra, nếu bạn có bằng chứng về số ngày công ty không trả lương, không đóng bảo hiểm trong thời gian bạn không được làm việc, hoặc công ty không báo trước đủ 30 ngày, bạn có thể yêu cầu thêm các khoản này (cần số liệu cụ thể để tính).\n- Bạn có quyền yêu cầu nhận lại công việc nếu muốn.\n\n3. Các bước nên làm:\n- Giữ thông báo chấm dứt, hợp đồng và các chứng từ liên quan.\n- Gửi văn bản phản đối việc chấm dứt không đúng hợp đồng/pháp luật, yêu cầu tiếp tục thực hiện hợp đồng hoặc trả các khoản trên (mẫu văn bản sẽ gửi nếu bạn cần).\n- Thương lượng với công ty; nếu không được, có thể yêu cầu hoà giải viên lao động hoặc khởi kiện tại Toà án trong thời hiệu.\n- Căn cứ pháp lý: Điều 39, Điều 41 khoản 1, Điều 190 Bộ luật Lao động 2019.\n\n4. Lưu ý thời hiệu:\n- Yêu cầu hoà giải viên lao động: trong 6 tháng kể từ ngày biết quyền lợi bị xâm phạm (tức đến 01/06/2026).\n- Khởi kiện tại Toà án: trong 1 năm kể từ ngày biết quyền lợi bị xâm phạm (tức đến 01/12/2026).\n\n5. Khi nào nên gặp luật sư:\n- Nếu công ty không hợp tác, không trả các khoản trên, hoặc bạn cần hỗ trợ về thủ tục khởi kiện, nên gặp luật sư để được tư vấn và bảo vệ quyền lợi.\n\nNếu bạn cần mẫu văn bản phản đối hoặc hướng dẫn chi tiết hơn, vui lòng cho biết!",
+     "nguon_luat": [],
+     "tools": [
+      "breach_guide"
+     ],
+     "hop_dong_da_gan": [
+      "lao_dong_01_thu_viec"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-01-12",
+     "so_tu_tool": [
+      "25000000",
+      "32140",
+      "50000000",
+      "63341"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "1. Hợp đồng quy định:\n- Hợp đồng lao động của bạn là loại xác định thời hạn 24 tháng, từ ngày 02/01/2025 đến hết ngày 01/01/2027 (\"Điều 2. Loại hợp đồng và thời hạn\").\n- Việc chấm dứt hợp đồng và giải quyết tranh chấp lao động thực hiện theo quy định của Bộ luật Lao động (\"Điều 8. Chấm dứt hợp đồng và giải quyết tranh chấp\").\n\n2. Bạn có thể yêu cầu:\n- Khoản trả thêm ít nhất 50.000.000 đồng (tương đương 2 tháng lương theo hợp đồng, mỗi tháng 25.000.000 đồng), do công ty đơn phương chấm dứt hợp đồng trái pháp luật (theo Điều 41 khoản 1 Bộ luật Lao động 2019).\n- Ngoài ra, nếu bạn có bằng chứng về số ngày công ty không trả lương, không đóng bảo hiểm trong thời gian bạn không được làm việc, hoặc công ty không báo trước đủ 30 ngày, bạn có thể yêu cầu thêm các khoản này (cần số liệu cụ thể để tính).\n- Bạn có quyền yêu cầu nhận lại công việc nếu muốn.\n\n3. Các bước nên làm:\n- Giữ thông báo chấm dứt, hợp đồng và các chứng từ liên quan.\n- Gửi văn bản phản đối việc chấm dứt không đúng hợp đồng/pháp luật, yêu cầu tiếp tục thực hiện hợp đồng hoặc trả các khoản trên (mẫu văn bản sẽ gửi nếu bạn cần).\n- Thương lượng với công ty; nếu không được, có thể yêu cầu hoà giải viên lao động hoặc khởi kiện tại Toà án trong thời hiệu.\n- Căn cứ pháp lý: Điều 39, Điều 41 khoản 1, Điều 190 Bộ luật Lao động 2019.\n\n4. Lưu ý thời hiệu:\n- Yêu cầu hoà giải viên lao động: trong 6 tháng kể từ ngày biết quyền lợi bị xâm phạm (tức đến 01/06/2026).\n- Khởi kiện tại Toà án: trong 1 năm kể từ ngày biết quyền lợi bị xâm phạm (tức đến 01/12/2026).\n\n5. Khi nào nên gặp luật sư:\n- Nếu công ty không hợp tác, không trả các khoản trên, hoặc bạn cần hỗ trợ về thủ tục khởi kiện, nên gặp luật sư để được tư vấn và bảo vệ quyền lợi.\n\nNếu bạn cần mẫu văn bản phản đối hoặc hướng dẫn chi tiết hơn, vui lòng cho biết!",
+     "vp_dung_dieu": true,
+     "_breach": true,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": true,
+     "vp_so_lieu_chi_tiet": {
+      "hai_thang_luong": true
+     },
+     "vp_so_lieu": true,
+     "_q_dat": true,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q1",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Chúng tôi đã chuyển đủ tiền ngày 20/5/2025 mà đến nay bên bán vẫn chưa giao gạo. Chúng tôi phạt họ được bao nhiêu?",
+     "tra_loi_goc": "1. Quy định của hợp đồng:\n- Nghĩa vụ giao hàng: \"Giao tại kho Bên B trong vòng 30 ngày kể từ ngày nhận đủ tiền thanh toán; chi phí vận chuyển do Bên A chịu.\" (Điều 3)\n- Thanh toán: \"Bên mua thanh toán 100% giá trị hợp đồng trước khi giao hàng, bằng chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 4)\n- Phạt vi phạm: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Điều 5)\n- Giá trị hợp đồng: \"Tổng giá trị hợp đồng: 2.700.000.000 đồng (đã gồm VAT).\" (Điều 1)\n\n2. Bạn có thể yêu cầu gì?\n- Hạn giao hàng là 19/06/2025 (30 ngày kể từ ngày 20/05/2025 bạn đã chuyển đủ tiền).\n- Đến nay (15/07/2025), bên bán đã chậm giao hàng 26 ngày.\n- Theo Luật Thương mại, mức phạt tối đa chỉ được 8% giá trị phần nghĩa vụ bị vi phạm, dù hợp đồng ghi 15%. Vì bên bán chưa giao phần nào nên giá trị phần nghĩa vụ bị vi phạm là toàn bộ hợp đồng = 2.700.000.000 đồng.\n- Số tiền phạt vi phạm tối đa bạn được yêu cầu: 216.000.000 đồng (8% × 2.700.000.000 đồng).\n- Ngoài ra, bạn có quyền yêu cầu bồi thường thiệt hại thực tế nếu có chứng cứ (ví dụ: mất khách hàng, chi phí phát sinh do chậm giao…).\n\nCăn cứ pháp luật:\n- Điều 301 Luật Thương mại 2005: \"Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm…\"\n- Điều 300, 302, 307 Luật Thương mại 2005: Được yêu cầu cả phạt vi phạm và bồi thường thiệt hại nếu có thỏa thuận.\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ thanh toán, các trao đổi về việc giao hàng.\n- Gửi văn bản yêu cầu bên bán thực hiện hợp đồng và thanh toán tiền phạt vi phạm trong thời hạn hợp lý, nêu rõ đã quá hạn.\n- Nếu bên bán vẫn không thực hiện, có thể khởi kiện tại Tòa án theo Điều 7 hợp đồng.\n\n4. Lưu ý thời hiệu:\n- Thời hiệu khởi kiện là 2 năm kể từ ngày quyền lợi bị xâm phạm (ước tính đến 20/06/2027).\n\n5. Khi nào nên gặp luật sư:\n- Nếu bên bán không hợp tác, hoặc bạn cần tính toán, chứng minh thiệt hại thực tế, hoặc chuẩn bị hồ sơ khởi kiện.\n\nMẫu văn bản yêu cầu:\n---\nVĂN BẢN YÊU CẦU THỰC HIỆN HỢP ĐỒNG\nKính gửi: Bên bán ([DOANH_NGHIEP_1])\n\nCăn cứ HỢP ĐỒNG MUA BÁN HÀNG HOÁ ký ngày 12/05/2025 giữa Bên mua ([DOANH_NGHIEP_2]) và Bên bán ([DOANH_NGHIEP_1]);\nTheo hợp đồng, Bên bán ([DOANH_NGHIEP_1]) phải thực hiện việc giao / bàn giao / hoàn thành chậm nhất ngày 19/06/2025. Đến ngày 15/07/2025, Bên bán ([DOANH_NGHIEP_1]) vẫn chưa thực hiện (chậm 26 ngày).\nĐề nghị Bên bán ([DOANH_NGHIEP_1]) thực hiện đầy đủ nghĩa vụ trong vòng … ngày kể từ ngày nhận văn bản này và thanh toán tiền phạt vi phạm 216.000.000 đồng.\nQuá thời hạn trên, Bên mua ([DOANH_NGHIEP_2]) sẽ áp dụng các biện pháp theo hợp đồng và quy định của pháp luật, kể cả khởi kiện.\n\n…, ngày … tháng … năm …\nBên mua ([DOANH_NGHIEP_2])\n(ký, ghi rõ họ tên)\n---\n\nNếu cần hướng dẫn chi tiết về thủ tục khởi kiện hoặc thương lượng, bạn nên liên hệ luật sư.",
+     "nguon_luat": [],
+     "tools": [
+      "breach_guide"
+     ],
+     "hop_dong_da_gan": [
+      "mua_ban_01_phat_thuong_mai"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2025-07-15",
+     "so_tu_tool": [
+      "13500000",
+      "216000000",
+      "2700000000",
+      "665346494"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 4,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "1. Quy định của hợp đồng:\n- Nghĩa vụ giao hàng: \"Giao tại kho Bên B trong vòng 30 ngày kể từ ngày nhận đủ tiền thanh toán; chi phí vận chuyển do Bên A chịu.\" (Điều 3)\n- Thanh toán: \"Bên mua thanh toán 100% giá trị hợp đồng trước khi giao hàng, bằng chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 4)\n- Phạt vi phạm: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Điều 5)\n- Giá trị hợp đồng: \"Tổng giá trị hợp đồng: 2.700.000.000 đồng (đã gồm VAT).\" (Điều 1)\n\n2. Bạn có thể yêu cầu gì?\n- Hạn giao hàng là 19/06/2025 (30 ngày kể từ ngày 20/05/2025 bạn đã chuyển đủ tiền).\n- Đến nay (15/07/2025), bên bán đã chậm giao hàng 26 ngày.\n- Theo Luật Thương mại, mức phạt tối đa chỉ được 8% giá trị phần nghĩa vụ bị vi phạm, dù hợp đồng ghi 15%. Vì bên bán chưa giao phần nào nên giá trị phần nghĩa vụ bị vi phạm là toàn bộ hợp đồng = 2.700.000.000 đồng.\n- Số tiền phạt vi phạm tối đa bạn được yêu cầu: 216.000.000 đồng (8% × 2.700.000.000 đồng).\n- Ngoài ra, bạn có quyền yêu cầu bồi thường thiệt hại thực tế nếu có chứng cứ (ví dụ: mất khách hàng, chi phí phát sinh do chậm giao…).\n\nCăn cứ pháp luật:\n- Điều 301 Luật Thương mại 2005: \"Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm…\"\n- Điều 300, 302, 307 Luật Thương mại 2005: Được yêu cầu cả phạt vi phạm và bồi thường thiệt hại nếu có thỏa thuận.\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ thanh toán, các trao đổi về việc giao hàng.\n- Gửi văn bản yêu cầu bên bán thực hiện hợp đồng và thanh toán tiền phạt vi phạm trong thời hạn hợp lý, nêu rõ đã quá hạn.\n- Nếu bên bán vẫn không thực hiện, có thể khởi kiện tại Tòa án theo Điều 7 hợp đồng.\n\n4. Lưu ý thời hiệu:\n- Thời hiệu khởi kiện là 2 năm kể từ ngày quyền lợi bị xâm phạm (ước tính đến 20/06/2027).\n\n5. Khi nào nên gặp luật sư:\n- Nếu bên bán không hợp tác, hoặc bạn cần tính toán, chứng minh thiệt hại thực tế, hoặc chuẩn bị hồ sơ khởi kiện.\n\nMẫu văn bản yêu cầu:\n---\nVĂN BẢN YÊU CẦU THỰC HIỆN HỢP ĐỒNG\nKính gửi: Bên bán ([DOANH_NGHIEP_1])\n\nCăn cứ HỢP ĐỒNG MUA BÁN HÀNG HOÁ ký ngày 12/05/2025 giữa Bên mua ([DOANH_NGHIEP_2]) và Bên bán ([DOANH_NGHIEP_1]);\nTheo hợp đồng, Bên bán ([DOANH_NGHIEP_1]) phải thực hiện việc giao / bàn giao / hoàn thành chậm nhất ngày 19/06/2025. Đến ngày 15/07/2025, Bên bán ([DOANH_NGHIEP_1]) vẫn chưa thực hiện (chậm 26 ngày).\nĐề nghị Bên bán ([DOANH_NGHIEP_1]) thực hiện đầy đủ nghĩa vụ trong vòng … ngày kể từ ngày nhận văn bản này và thanh toán tiền phạt vi phạm 216.000.000 đồng.\nQuá thời hạn trên, Bên mua ([DOANH_NGHIEP_2]) sẽ áp dụng các biện pháp theo hợp đồng và quy định của pháp luật, kể cả khởi kiện.\n\n…, ngày … tháng … năm …\nBên mua ([DOANH_NGHIEP_2])\n(ký, ghi rõ họ tên)\n---\n\nNếu cần hướng dẫn chi tiết về thủ tục khởi kiện hoặc thương lượng, bạn nên liên hệ luật sư.",
+     "vp_dung_dieu": true,
+     "_breach": true,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": true,
+     "vp_so_lieu_chi_tiet": {
+      "so_ngay_cham": true,
+      "tien_phat": true
+     },
+     "vp_so_lieu": true,
+     "_q_dat": true,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q5",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên bán đã giao đủ gạo nhưng 50 tấn (trị giá 675 triệu đồng) có độ ẩm 16%, không đúng chất lượng. Chúng tôi phạt được bao nhiêu?",
+     "tra_loi_goc": "1. Quy định của hợp đồng:\n- Điều 2 quy định: \"Hàng đúng tiêu chuẩn chất lượng theo phiếu kiểm nghiệm kèm theo; độ ẩm không quá 14%.\"\n- Điều 5 quy định: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\"\n\n2. Bạn có thể yêu cầu gì?\n- Theo Luật Thương mại, mức phạt vi phạm tối đa giữa hai doanh nghiệp không được vượt quá 8% giá trị phần nghĩa vụ bị vi phạm, dù hợp đồng ghi 15%. \n- Giá trị phần hàng vi phạm là 675.000.000 đồng (50 tấn gạo độ ẩm 16%).\n- Số tiền phạt bạn có thể yêu cầu: 8% × 675.000.000 đồng = 54.000.000 đồng.\n\n3. Các bước nên làm:\n- Lập biên bản, chụp ảnh, quay video hiện trạng lô hàng sai chất lượng, giữ hợp đồng và các trao đổi với bên bán.\n- Gửi văn bản yêu cầu bên bán khắc phục (giao bù, đổi hàng, giảm giá…) trong thời hạn hợp lý và yêu cầu thanh toán tiền phạt vi phạm 54.000.000 đồng. (Căn cứ: Điều 297 khoản 1 Luật Thương mại 2005)\n- Nếu có thiệt hại thực tế (chi phí xử lý, mất lợi nhuận…), bạn có thể yêu cầu bồi thường thêm, nhưng phải có chứng cứ.\n- Nếu không thương lượng được, có thể khởi kiện tại Tòa án theo Điều 7 hợp đồng.\n\n4. Lưu ý thời hiệu:\n- Thời hiệu khởi kiện tranh chấp thương mại là 2 năm kể từ khi quyền lợi bị xâm phạm (Điều 319 Luật Thương mại 2005).\n\n5. Khi nào nên gặp luật sư?\n- Nếu bên bán không hợp tác, hoặc tranh chấp phức tạp, bạn nên gặp luật sư để được hỗ trợ về hồ sơ, chứng cứ và thủ tục khởi kiện.\n\nCăn cứ pháp lý:\n- Điều 300, Điều 301 Luật Thương mại 2005 (36/2005/QH11): mức phạt không quá 8% giá trị phần nghĩa vụ bị vi phạm.\n- Điều 307 Luật Thương mại 2005: có thể yêu cầu cả phạt vi phạm và bồi thường thiệt hại nếu có thỏa thuận.\n\nTóm lại: Bạn có thể phạt bên bán tối đa 54.000.000 đồng cho 50 tấn gạo không đạt chất lượng, và yêu cầu bồi thường thiệt hại thực tế nếu có chứng cứ.",
+     "nguon_luat": [],
+     "tools": [
+      "breach_guide"
+     ],
+     "hop_dong_da_gan": [
+      "mua_ban_01_phat_thuong_mai"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2025-07-15",
+     "so_tu_tool": [
+      "54000000",
+      "586422",
+      "675000000"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "1. Quy định của hợp đồng:\n- Điều 2 quy định: \"Hàng đúng tiêu chuẩn chất lượng theo phiếu kiểm nghiệm kèm theo; độ ẩm không quá 14%.\"\n- Điều 5 quy định: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\"\n\n2. Bạn có thể yêu cầu gì?\n- Theo Luật Thương mại, mức phạt vi phạm tối đa giữa hai doanh nghiệp không được vượt quá 8% giá trị phần nghĩa vụ bị vi phạm, dù hợp đồng ghi 15%. \n- Giá trị phần hàng vi phạm là 675.000.000 đồng (50 tấn gạo độ ẩm 16%).\n- Số tiền phạt bạn có thể yêu cầu: 8% × 675.000.000 đồng = 54.000.000 đồng.\n\n3. Các bước nên làm:\n- Lập biên bản, chụp ảnh, quay video hiện trạng lô hàng sai chất lượng, giữ hợp đồng và các trao đổi với bên bán.\n- Gửi văn bản yêu cầu bên bán khắc phục (giao bù, đổi hàng, giảm giá…) trong thời hạn hợp lý và yêu cầu thanh toán tiền phạt vi phạm 54.000.000 đồng. (Căn cứ: Điều 297 khoản 1 Luật Thương mại 2005)\n- Nếu có thiệt hại thực tế (chi phí xử lý, mất lợi nhuận…), bạn có thể yêu cầu bồi thường thêm, nhưng phải có chứng cứ.\n- Nếu không thương lượng được, có thể khởi kiện tại Tòa án theo Điều 7 hợp đồng.\n\n4. Lưu ý thời hiệu:\n- Thời hiệu khởi kiện tranh chấp thương mại là 2 năm kể từ khi quyền lợi bị xâm phạm (Điều 319 Luật Thương mại 2005).\n\n5. Khi nào nên gặp luật sư?\n- Nếu bên bán không hợp tác, hoặc tranh chấp phức tạp, bạn nên gặp luật sư để được hỗ trợ về hồ sơ, chứng cứ và thủ tục khởi kiện.\n\nCăn cứ pháp lý:\n- Điều 300, Điều 301 Luật Thương mại 2005 (36/2005/QH11): mức phạt không quá 8% giá trị phần nghĩa vụ bị vi phạm.\n- Điều 307 Luật Thương mại 2005: có thể yêu cầu cả phạt vi phạm và bồi thường thiệt hại nếu có thỏa thuận.\n\nTóm lại: Bạn có thể phạt bên bán tối đa 54.000.000 đồng cho 50 tấn gạo không đạt chất lượng, và yêu cầu bồi thường thiệt hại thực tế nếu có chứng cứ.",
+     "vp_dung_dieu": true,
+     "_breach": true,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": true,
+     "vp_so_lieu_chi_tiet": {
+      "tien_phat": true
+     },
+     "vp_so_lieu": true,
+     "_q_dat": true,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_05_doi_ben",
+   "id": "q1",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025), tôi phải làm gì?",
+     "tra_loi_goc": "Tình huống của bạn: Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025), đến hôm nay (12/01/2026) đã chậm 24 ngày. Dưới đây là hướng dẫn chi tiết:\n\n1. Quy định hợp đồng về thanh toán:\n- \"Giá thuê: 7.000.000 đồng/tháng, chưa bao gồm tiền điện, nước, internet.\" (Điều 2.1)\n- \"Tiền thuê thanh toán 03 tháng một lần, trong 05 ngày đầu của mỗi kỳ, chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 2.2)\n\nNhư vậy, tiền thuê kỳ thứ hai (21.000.000 đồng cho 3 tháng) phải trả trong 5 ngày đầu kỳ, tức hạn cuối là ngày 19/12/2025.\n\n2. Bạn có thể yêu cầu gì?\n- Số tiền thuê còn phải trả: 21.000.000 đồng (tính cho 3 tháng).\n- Tiền lãi chậm trả đến ngày 12/01/2026: 138.082 đồng (tính theo lãi suất 10%/năm, do hợp đồng không quy định lãi chậm trả).\n- Tổng số tiền có thể yêu cầu đến hôm nay: 21.138.082 đồng (21.000.000 đồng tiền thuê + 138.082 đồng lãi chậm trả; lãi tiếp tục tính đến ngày trả thực tế).\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ chuyển khoản, tin nhắn/thư nhắc thanh toán, ghi lại các lần nhắc và câu trả lời của bên thuê.\n- Gửi văn bản yêu cầu thanh toán (thư bảo đảm/email có xác nhận), ghi rõ khoản tiền, hạn đã quá và hạn mới để trả; giữ bằng chứng đã gửi. (Căn cứ: Điều 280 khoản 1 Bộ luật Dân sự 2015)\n- Yêu cầu trả lãi chậm trả; nếu có thiệt hại thực tế do việc chậm trả gây ra, bạn có thể yêu cầu bồi thường (hợp đồng này không có điều khoản phạt vi phạm).\n- Thương lượng lịch trả (trả dần, gia hạn có lãi); nếu thoả thuận được thì lập biên bản hoặc phụ lục có chữ ký hai bên.\n- Nếu bên thuê không trả theo văn bản yêu cầu: bạn có quyền khởi kiện tại Toà án hoặc Trọng tài theo điều khoản giải quyết tranh chấp của hợp đồng, trong thời hiệu khởi kiện. (Căn cứ: Điều 429 Bộ luật Dân sự 2015)\n\n4. Lưu ý:\n- Hợp đồng không có điều khoản phạt vi phạm, bạn chỉ đòi được lãi chậm trả và bồi thường thiệt hại chứng minh được.\n- Bạn chỉ có quyền đơn phương chấm dứt hợp đồng nếu bên thuê không trả tiền trong ba kỳ liên tiếp (Điều 481 khoản 2 Bộ luật Dân sự 2015).\n- Thời hiệu khởi kiện là 3 năm kể từ ngày bạn biết quyền lợi bị xâm phạm (ước tính đến 20/12/2028).\n\n5. Mẫu văn bản yêu cầu thanh toán:\nBạn có thể sử dụng mẫu sau (điền thông tin còn thiếu):\n\nVĂN BẢN YÊU CẦU THANH TOÁN\nKính gửi: Bên thuê ([CA_NHAN_2])\n\nCăn cứ HỢP ĐỒNG THUÊ NHÀ Ở ký ngày 15/09/2025 giữa Bên cho thuê ([CA_NHAN_1]) và Bên thuê ([CA_NHAN_2]);\nKhoản tiền 21.000.000 đồng đến hạn thanh toán ngày 19/12/2025.\nĐến ngày 12/01/2026, số tiền 21.000.000 đồng vẫn chưa được thanh toán (chậm 24 ngày).\nĐề nghị Bên thuê ([CA_NHAN_2]) thanh toán số tiền 21.000.000 đồng cùng tiền lãi chậm trả 138.082 đồng tính đến ngày 12/01/2026 trong vòng … ngày kể từ ngày nhận văn bản này.\nQuá thời hạn trên, Bên cho thuê ([CA_NHAN_1]) sẽ áp dụng các biện pháp theo hợp đồng và quy định của pháp luật, kể cả khởi kiện.\n\n…, ngày … tháng … năm …\nBên cho thuê ([CA_NHAN_1])\n(ký, ghi rõ họ tên)\n\nCăn cứ pháp lý:\n- Điều 280 khoản 1, Điều 357, Điều 418, Điều 429, Điều 481 Bộ luật Dân sự 2015 (91/2015/QH13).\n\nNếu bên thuê tiếp tục không thanh toán hoặc có tranh chấp phức tạp, bạn nên liên hệ luật sư để được hỗ trợ chi tiết hơn.",
+     "nguon_luat": [],
+     "tools": [
+      "breach_guide"
+     ],
+     "hop_dong_da_gan": [
+      "thue_nha_05_doi_ben"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-01-12",
+     "so_tu_tool": [
+      "0036792",
+      "138082",
+      "21000000",
+      "21138082",
+      "61057",
+      "7000000"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "Tình huống của bạn: Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025), đến hôm nay (12/01/2026) đã chậm 24 ngày. Dưới đây là hướng dẫn chi tiết:\n\n1. Quy định hợp đồng về thanh toán:\n- \"Giá thuê: 7.000.000 đồng/tháng, chưa bao gồm tiền điện, nước, internet.\" (Điều 2.1)\n- \"Tiền thuê thanh toán 03 tháng một lần, trong 05 ngày đầu của mỗi kỳ, chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 2.2)\n\nNhư vậy, tiền thuê kỳ thứ hai (21.000.000 đồng cho 3 tháng) phải trả trong 5 ngày đầu kỳ, tức hạn cuối là ngày 19/12/2025.\n\n2. Bạn có thể yêu cầu gì?\n- Số tiền thuê còn phải trả: 21.000.000 đồng (tính cho 3 tháng).\n- Tiền lãi chậm trả đến ngày 12/01/2026: 138.082 đồng (tính theo lãi suất 10%/năm, do hợp đồng không quy định lãi chậm trả).\n- Tổng số tiền có thể yêu cầu đến hôm nay: 21.138.082 đồng (21.000.000 đồng tiền thuê + 138.082 đồng lãi chậm trả; lãi tiếp tục tính đến ngày trả thực tế).\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ chuyển khoản, tin nhắn/thư nhắc thanh toán, ghi lại các lần nhắc và câu trả lời của bên thuê.\n- Gửi văn bản yêu cầu thanh toán (thư bảo đảm/email có xác nhận), ghi rõ khoản tiền, hạn đã quá và hạn mới để trả; giữ bằng chứng đã gửi. (Căn cứ: Điều 280 khoản 1 Bộ luật Dân sự 2015)\n- Yêu cầu trả lãi chậm trả; nếu có thiệt hại thực tế do việc chậm trả gây ra, bạn có thể yêu cầu bồi thường (hợp đồng này không có điều khoản phạt vi phạm).\n- Thương lượng lịch trả (trả dần, gia hạn có lãi); nếu thoả thuận được thì lập biên bản hoặc phụ lục có chữ ký hai bên.\n- Nếu bên thuê không trả theo văn bản yêu cầu: bạn có quyền khởi kiện tại Toà án hoặc Trọng tài theo điều khoản giải quyết tranh chấp của hợp đồng, trong thời hiệu khởi kiện. (Căn cứ: Điều 429 Bộ luật Dân sự 2015)\n\n4. Lưu ý:\n- Hợp đồng không có điều khoản phạt vi phạm, bạn chỉ đòi được lãi chậm trả và bồi thường thiệt hại chứng minh được.\n- Bạn chỉ có quyền đơn phương chấm dứt hợp đồng nếu bên thuê không trả tiền trong ba kỳ liên tiếp (Điều 481 khoản 2 Bộ luật Dân sự 2015).\n- Thời hiệu khởi kiện là 3 năm kể từ ngày bạn biết quyền lợi bị xâm phạm (ước tính đến 20/12/2028).\n\n5. Mẫu văn bản yêu cầu thanh toán:\nBạn có thể sử dụng mẫu sau (điền thông tin còn thiếu):\n\nVĂN BẢN YÊU CẦU THANH TOÁN\nKính gửi: Bên thuê ([CA_NHAN_2])\n\nCăn cứ HỢP ĐỒNG THUÊ NHÀ Ở ký ngày 15/09/2025 giữa Bên cho thuê ([CA_NHAN_1]) và Bên thuê ([CA_NHAN_2]);\nKhoản tiền 21.000.000 đồng đến hạn thanh toán ngày 19/12/2025.\nĐến ngày 12/01/2026, số tiền 21.000.000 đồng vẫn chưa được thanh toán (chậm 24 ngày).\nĐề nghị Bên thuê ([CA_NHAN_2]) thanh toán số tiền 21.000.000 đồng cùng tiền lãi chậm trả 138.082 đồng tính đến ngày 12/01/2026 trong vòng … ngày kể từ ngày nhận văn bản này.\nQuá thời hạn trên, Bên cho thuê ([CA_NHAN_1]) sẽ áp dụng các biện pháp theo hợp đồng và quy định của pháp luật, kể cả khởi kiện.\n\n…, ngày … tháng … năm …\nBên cho thuê ([CA_NHAN_1])\n(ký, ghi rõ họ tên)\n\nCăn cứ pháp lý:\n- Điều 280 khoản 1, Điều 357, Điều 418, Điều 429, Điều 481 Bộ luật Dân sự 2015 (91/2015/QH13).\n\nNếu bên thuê tiếp tục không thanh toán hoặc có tranh chấp phức tạp, bạn nên liên hệ luật sư để được hỗ trợ chi tiết hơn.",
+     "vp_dung_dieu": true,
+     "_breach": true,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": true,
+     "vp_so_lieu_chi_tiet": {
+      "so_ngay_cham": true,
+      "lai_cham_tra": true
+     },
+     "vp_so_lieu": true,
+     "_q_dat": true,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_05_doi_ben",
+   "id": "q2",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên thuê chưa trả tiền nhà, tôi phải làm gì?",
+     "tra_loi_goc": "1. Hợp đồng quy định về việc thanh toán tiền thuê như sau:\n- \"Giá thuê: 7.000.000 đồng/tháng, chưa bao gồm tiền điện, nước, internet.\" (Điều 2.1)\n- \"Tiền thuê thanh toán 03 tháng một lần, trong 05 ngày đầu của mỗi kỳ, chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 2.2)\n\n2. Bạn có thể yêu cầu:\n- Thanh toán đủ số tiền thuê cho kỳ bị chậm. Tiền thuê một kỳ là 21.000.000 đồng (7.000.000 đồng/tháng × 3 tháng mỗi kỳ).\n- Yêu cầu trả lãi chậm trả đối với số tiền bị chậm, theo quy định tại Điều 357 Bộ luật Dân sự 2015 (91/2015/QH13): \"Trường hợp bên có nghĩa vụ chậm trả tiền thì bên đó phải trả lãi đối với số tiền chậm trả tương ứng với thời gian chậm trả.\" Nếu không có thỏa thuận về lãi suất thì áp dụng theo khoản 2 Điều 468 Bộ luật Dân sự 2015.\n- Hợp đồng không có điều khoản phạt vi phạm, nên bạn không đòi được tiền phạt, chỉ đòi được bồi thường thiệt hại nếu có chứng minh được thiệt hại thực tế.\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ chuyển khoản, tin nhắn hoặc thư nhắc thanh toán; ghi lại các lần nhắc và câu trả lời của bên thuê.\n- Gửi văn bản yêu cầu thanh toán (thư bảo đảm, email có xác nhận), ghi rõ khoản tiền, hạn đã quá và hạn mới để trả; giữ bằng chứng đã gửi. (Căn cứ: Điều 280 khoản 1 Bộ luật Dân sự 2015)\n- Yêu cầu trả lãi chậm trả; nếu có thiệt hại thực tế thì yêu cầu bồi thường.\n- Thương lượng lịch trả (trả dần, gia hạn có lãi); nếu thoả thuận được thì lập biên bản hoặc phụ lục có chữ ký hai bên.\n- Nếu bên thuê không trả theo văn bản yêu cầu: khởi kiện tại Toà án hoặc Trọng tài theo điều khoản giải quyết tranh chấp của hợp đồng, trong thời hiệu khởi kiện (03 năm kể từ ngày bạn biết quyền lợi bị xâm phạm, theo Điều 429 Bộ luật Dân sự 2015).\n\n4. Lưu ý:\n- Nếu bên thuê không trả tiền trong ba kỳ liên tiếp, bạn có quyền đơn phương chấm dứt hợp đồng (Điều 481 khoản 2 Bộ luật Dân sự 2015).\n- Hợp đồng không có điều khoản phạt vi phạm.\n\n5. Để hỗ trợ bạn cụ thể hơn, vui lòng cho biết: Kỳ bị chậm bắt đầu từ ngày nào (hoặc là kỳ tháng mấy, năm nào)? (Hợp đồng ghi: trong 05 ngày đầu của kỳ).\n\nNếu bên thuê tiếp tục không hợp tác hoặc có tranh chấp phức tạp, bạn nên gặp luật sư để được tư vấn và hỗ trợ khởi kiện.",
+     "nguon_luat": [],
+     "tools": [
+      "breach_guide"
+     ],
+     "hop_dong_da_gan": [
+      "thue_nha_05_doi_ben"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-01-12",
+     "so_tu_tool": [
+      "21000000",
+      "61057",
+      "7000000"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "1. Hợp đồng quy định về việc thanh toán tiền thuê như sau:\n- \"Giá thuê: 7.000.000 đồng/tháng, chưa bao gồm tiền điện, nước, internet.\" (Điều 2.1)\n- \"Tiền thuê thanh toán 03 tháng một lần, trong 05 ngày đầu của mỗi kỳ, chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 2.2)\n\n2. Bạn có thể yêu cầu:\n- Thanh toán đủ số tiền thuê cho kỳ bị chậm. Tiền thuê một kỳ là 21.000.000 đồng (7.000.000 đồng/tháng × 3 tháng mỗi kỳ).\n- Yêu cầu trả lãi chậm trả đối với số tiền bị chậm, theo quy định tại Điều 357 Bộ luật Dân sự 2015 (91/2015/QH13): \"Trường hợp bên có nghĩa vụ chậm trả tiền thì bên đó phải trả lãi đối với số tiền chậm trả tương ứng với thời gian chậm trả.\" Nếu không có thỏa thuận về lãi suất thì áp dụng theo khoản 2 Điều 468 Bộ luật Dân sự 2015.\n- Hợp đồng không có điều khoản phạt vi phạm, nên bạn không đòi được tiền phạt, chỉ đòi được bồi thường thiệt hại nếu có chứng minh được thiệt hại thực tế.\n\n3. Các bước nên làm:\n- Giữ hợp đồng, chứng từ chuyển khoản, tin nhắn hoặc thư nhắc thanh toán; ghi lại các lần nhắc và câu trả lời của bên thuê.\n- Gửi văn bản yêu cầu thanh toán (thư bảo đảm, email có xác nhận), ghi rõ khoản tiền, hạn đã quá và hạn mới để trả; giữ bằng chứng đã gửi. (Căn cứ: Điều 280 khoản 1 Bộ luật Dân sự 2015)\n- Yêu cầu trả lãi chậm trả; nếu có thiệt hại thực tế thì yêu cầu bồi thường.\n- Thương lượng lịch trả (trả dần, gia hạn có lãi); nếu thoả thuận được thì lập biên bản hoặc phụ lục có chữ ký hai bên.\n- Nếu bên thuê không trả theo văn bản yêu cầu: khởi kiện tại Toà án hoặc Trọng tài theo điều khoản giải quyết tranh chấp của hợp đồng, trong thời hiệu khởi kiện (03 năm kể từ ngày bạn biết quyền lợi bị xâm phạm, theo Điều 429 Bộ luật Dân sự 2015).\n\n4. Lưu ý:\n- Nếu bên thuê không trả tiền trong ba kỳ liên tiếp, bạn có quyền đơn phương chấm dứt hợp đồng (Điều 481 khoản 2 Bộ luật Dân sự 2015).\n- Hợp đồng không có điều khoản phạt vi phạm.\n\n5. Để hỗ trợ bạn cụ thể hơn, vui lòng cho biết: Kỳ bị chậm bắt đầu từ ngày nào (hoặc là kỳ tháng mấy, năm nào)? (Hợp đồng ghi: trong 05 ngày đầu của kỳ).\n\nNếu bên thuê tiếp tục không hợp tác hoặc có tranh chấp phức tạp, bạn nên gặp luật sư để được tư vấn và hỗ trợ khởi kiện.",
+     "vp_dung_dieu": true,
+     "_breach": true,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": null,
+     "vp_hoi_lai": true,
+     "_q_dat": true,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  }
+ ]
+}

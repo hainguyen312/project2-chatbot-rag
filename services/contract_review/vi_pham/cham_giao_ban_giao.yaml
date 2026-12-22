@@ -1,0 +1,41 @@
+# Loại vi phạm "bên kia chậm giao hàng / bàn giao / hoàn thành công việc" (bước 9b). Xem cham_thanh_toan.yaml.
+# Id bước VAN_BAN_YEU_CAU_THANH_TOAN giữ theo 03-thiet-ke.md mục 16; với loại này nội dung là văn bản yêu cầu thực hiện.
+id: cham_giao_ban_giao
+ten: "Chậm giao hàng, bàn giao hoặc hoàn thành công việc"
+mo_ta: "Bên kia chưa giao hàng, chưa bàn giao nhà hoặc chưa hoàn thành công việc khi đã hết hạn"
+ap_cho: [mua_ban, thue_nha, dich_vu]
+ben_bi_vi_pham: {mua_ban: ben_mua, thue_nha: ben_thue, dich_vu: ben_su_dung_dich_vu}
+dieu_khoan_can_doc:
+  - {nhom: giao, tu_khoa: ["giao hàng", "giao nhà", "bàn giao", "giao", "thời hạn", "hoàn thành"]}
+  - {nhom: gia_tri, tu_khoa: ["giá trị hợp đồng", "phí dịch vụ", "giá thuê", "đơn giá"]}
+  - {nhom: phat_vi_pham, tu_khoa: ["phạt"]}
+  - {nhom: cham_dut, tu_khoa: ["chấm dứt", "huỷ bỏ", "hủy bỏ", "đơn phương"]}
+  - {nhom: tranh_chap, tu_khoa: ["tranh chấp", "toà án", "tòa án", "trọng tài"]}
+han_tu_nhom: giao
+phep_tinh: [han, gia_tri_vi_pham, so_ngay_cham, tien_phat, thoi_hieu]
+can_cu:
+  dan_su: [blds_353, blds_418_k2_k3, blds_360, blds_424_k1, blds_429]
+  thuong_mai: [tm_297_k1, tm_300, tm_301, tm_302, tm_307, tm_312_k4, tm_319]
+can_cu_theo_loai:
+  dich_vu: [blds_519_k4]
+can_cu_theo_che_do_loai:
+  thuong_mai:
+    mua_ban: [tm_37_k1]
+buoc:
+  - id: GIU_CHUNG_CU
+    noi_dung: "Giữ hợp đồng, chứng từ đã thanh toán, biên bản giao nhận (nếu có) và tin nhắn hoặc thư nhắc giao."
+  - id: VAN_BAN_YEU_CAU_THANH_TOAN
+    noi_dung: "Gửi văn bản yêu cầu bên kia thực hiện (giao hàng, bàn giao, hoàn thành) trong một thời hạn hợp lý, nêu rõ hạn đã quá; giữ bằng chứng đã gửi."
+    ban_nhap: true
+    can_cu: {dan_su: [blds_353, blds_424_k1], thuong_mai: [tm_297_k1]}
+  - id: AP_PHAT_BOI_THUONG
+    noi_dung: "Nếu hợp đồng có điều khoản phạt vi phạm thì yêu cầu tiền phạt; yêu cầu bồi thường thiệt hại có chứng cứ."
+    can_cu: {dan_su: [blds_418_k2_k3, blds_360], thuong_mai: [tm_300, tm_301, tm_302, tm_307]}
+  - id: THUONG_LUONG_HOA_GIAI
+    noi_dung: "Thương lượng hạn giao mới; quá hạn đã yêu cầu mà vẫn không thực hiện thì có thể huỷ bỏ hợp đồng theo căn cứ, nhớ thông báo bằng văn bản."
+    can_cu: {dan_su: [blds_424_k1], thuong_mai: [tm_312_k4]}
+  - id: KHOI_KIEN_HOAC_TRONG_TAI
+    noi_dung: "Không thoả thuận được: khởi kiện tại Toà án hoặc Trọng tài theo điều khoản giải quyết tranh chấp, trong thời hiệu khởi kiện."
+    can_cu: {dan_su: [blds_429], thuong_mai: [tm_319]}
+luu_y_theo_loai:
+  dich_vu: "Dịch vụ không hoàn thành đúng thời hạn: bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại (xem căn cứ)."

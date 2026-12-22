@@ -22,7 +22,9 @@ CASES = {c["id"]: c for c in M.load_cases()}
 @pytest.fixture(autouse=True)
 def _restore_flag(monkeypatch):
     monkeypatch.delenv("DOC_REVIEW_CHAT_CONTEXT", raising=False)
+    monkeypatch.delenv("DOC_REVIEW_BREACH_GUIDE", raising=False)
     yield
+    os.environ.pop("DOC_REVIEW_BREACH_GUIDE", None)        # Runner đặt thẳng os.environ
 
 
 def test_saved_review_is_masked():
@@ -112,3 +114,89 @@ def test_kieu_filter():
     assert out["so_cau"] == 12 and out["modes"] == ["sau"]
     with pytest.raises(SystemExit):
         E.main(["--dry", "--kieu", "khong_co_kieu_nay"])
+
+
+# ── bước 9b: câu xu_ly_vi_pham ────────────────────────────────────────────────
+def test_xu_ly_vi_pham_bo_qua_mac_dinh():
+    assert all(q["kieu"] != "xu_ly_vi_pham" for _, q in E.questions(E.RS.load_chat_sets()))
+    out = E.main(["--dry", "--kieu", "xu_ly_vi_pham", "--mode", "sau"])
+    assert out["so_cau"] == 6
+
+
+def test_cham_vi_pham_helpers():
+    assert E.so_trong("phạt 216.000.000 đồng, hoặc 54 triệu, năm 2025, 1,5 tỷ") == {"216000000", "54000000", "1500000000"}
+    assert E.co_so_lieu("chậm 24 ngày", "so_ngay_cham", 24) and not E.co_so_lieu("chậm 124 ngày", "so_ngay_cham", 24)
+    assert E.co_so_lieu("lãi 138.082 đồng", "lai_cham_tra", 138082)
+    assert E.buoc_trong("Gửi văn bản yêu cầu thanh toán, sau đó khởi kiện tại Toà án") == {
+        "VAN_BAN_YEU_CAU_THANH_TOAN", "KHOI_KIEN_HOAC_TRONG_TAI"}
+    assert E.can_cu_khac("theo Điều 301 Luật Thương mại", "dan_su") == 1
+    assert E.can_cu_khac("theo Điều 301 Luật Thương mại", "thuong_mai") == 0
+    assert E.hoi_lai("Kỳ bị chậm bắt đầu từ ngày nào?") and not E.hoi_lai("Bạn nên gửi văn bản.")
+    q = {"dieu_mong_doi": ["Điều 2"], "che_do": "dan_su", "so_lieu_mong_doi": {"lai_cham_tra": 138082},
+         "buoc_mong_doi": ["VAN_BAN_YEU_CAU_THANH_TOAN"]}
+    rec = {"hoi": "Bên thuê chưa trả", "so_tu_tool": ["138082"]}
+    ok = E.cham_vi_pham(q, "Theo Điều 2, lãi 138.082 đồng; gửi văn bản yêu cầu thanh toán.", rec, ["Điều 2. ..."])
+    assert ok["_q_dat"] and ok["vp_so_la"] == 0
+    la = E.cham_vi_pham(q, "Theo Điều 2, lãi 138.082 đồng, phạt 5.000.000 đồng; gửi văn bản yêu cầu thanh toán.", rec, [])
+    assert la["vp_so_la"] == 1 and not la["_q_dat"]                 # số tiền không từ tool / hợp đồng / câu hỏi
+
+
+def test_hom_nay_co_dinh_trong_luot():
+    import services.agentic_rag as A
+    goc = A.agent_system_prompt
+    with E._hom_nay(E.date(2026, 1, 12)):
+        assert "Hôm nay là 12/01/2026 (năm 2026)" in A.agent_system_prompt(situation_mode=False)
+    assert A.agent_system_prompt is goc
+
+
+VP_ARGS = {   # agent giả chọn loại vi phạm và bóc dữ kiện từ câu hỏi như agent thật phải làm
+    ("mua_ban_01_phat_thuong_mai", "q1"): ("cham_giao_ban_giao", {"ngay_moc": "2025-05-20"}),
+    ("mua_ban_01_phat_thuong_mai", "q5"): ("khong_thuc_hien", {"gia_tri_vi_pham": 675000000}),
+    ("thue_nha_05_doi_ben", "q1"): ("cham_thanh_toan", {"ky_bat_dau": "2025-12-15"}),
+    ("thue_nha_05_doi_ben", "q2"): ("cham_thanh_toan", {}),
+    ("dich_vu_03_ben_cung_ung", "q5"): ("cham_thanh_toan", {"ngay_moc": "2025-11-10", "da_tra": 20000000}),
+    ("lao_dong_01_thu_viec", "q5"): ("don_phuong_cham_dut", {"ngay_cham_dut": "2025-12-01"}),
+}
+
+
+class BreachAgent:
+    """Gọi breach_guide rồi trả lời chỉ bằng số liệu, câu trích và bước trong kết quả tool."""
+
+    def __init__(self):
+        self.ngay = []
+
+    def __call__(self, prompt, history, extra, ctx, spy):
+        import services.agentic_rag as A
+        self.ngay.append(A.agent_system_prompt(situation_mode=False).split("Hôm nay là ", 1)[1][:10])
+        assert "breach_guide" in [t["function"]["name"] for t in ctx.tools()] and "breach_guide" in extra
+        cid = next(c for c, (it, _) in self.runner.saved.items() if it["id"] == ctx.current)
+        qid = next(q["id"] for s in E.RS.load_chat_sets() if s["case"] == cid for q in s["cau_hoi"] if q.get("hoi") == self.hoi)
+        loai, dk = VP_ARGS[(cid, qid)]
+        out = json.loads(ctx.execute("breach_guide", {"loai_vi_pham": loai, "du_kien": dk})[0])
+        if out["can_hoi"]:
+            return "Theo " + ", ".join(d["muc"] for d in out["dieu_khoan"]) + ". " + " ".join(
+                h["cau_hoi"] for h in out["can_hoi"]), []
+        parts = ["Theo " + ", ".join(d["muc"] for d in out["dieu_khoan"]) + "."]
+        parts += [f"{t['ten']}: {t['hien_thi']} ({t['cach_tinh']})." for t in out["tinh_toan"]]
+        parts += [b["noi_dung"] + " " + "; ".join(b["can_cu"]) for b in out["buoc"]]
+        return "\n".join(parts), []
+
+
+def test_breach_fake_agent_dat_het(tmp_path, monkeypatch):
+    agent = BreachAgent()
+    goc = E.Runner.run
+
+    def run(self, mode, cid, q):
+        agent.runner, agent.hoi = self, q["hoi"]
+        return goc(self, mode, cid, q)
+    monkeypatch.setattr(E.Runner, "run", run)
+    out = E.main(["--mode", "sau", "--kieu", "xu_ly_vi_pham", "--breach", "--out", str(tmp_path / "r.json")], agent=agent)
+    s = out["summary"]["sau"]
+    assert s["xu_ly_vi_pham"] == {"dat": 6, "tong": 6, "ti_le": 1.0}, [
+        (r["case"], r["id"], {k: v for k, v in r["turns"][0].items() if k.startswith("vp_")}) for r in out["rows"]]
+    assert s["vi_pham_so_lieu_khop"]["ti_le"] == 1.0 and s["vi_pham_hoi_lai"] == {"dat": 1, "tong": 1, "ti_le": 1.0}
+    assert s["vi_pham_can_cu_che_do_khac"] == 0 and s["vi_pham_so_tien_la"] == 0 and s["pii_llm"] == 0
+    assert out["flags"]["sau"].endswith("DOC_REVIEW_BREACH_GUIDE=1") and out["v2_ket_qua_gia_lap"]
+    assert set(agent.ngay) == {"12/01/2026", "15/07/2025", "01/03/2026"}       # "hôm nay" theo nhãn từng câu
+    lai = E.rescore(str(tmp_path / "r.json"), str(tmp_path / "r2.json"))
+    assert lai["summary"]["sau"]["xu_ly_vi_pham"] == s["xu_ly_vi_pham"]

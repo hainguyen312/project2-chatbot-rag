@@ -36,7 +36,7 @@ LOAI_HOP_DONG = {"thue_nha", "lao_dong", "mua_ban", "vay", "dat_coc", "dich_vu"}
 # chỉ được dẫn các điều trong danh sách này; thêm điều mới thì đối chiếu kho trước rồi mới mở rộng.
 CAN_CU_DA_XAC_MINH: frozenset[tuple[str, int]] = frozenset(
     {("91/2015/QH13", n) for n in (357, 418, 468)}
-    | {("45/2019/QH14", n) for n in (17, 25, 26, 98, 102, 113)}
+    | {("45/2019/QH14", n) for n in (17, 25, 26, 41, 98, 102, 113)}   # 41: bước 9b, tests/data/phapdien_breach_articles.json
     | {("36/2005/QH11", 301), ("19/2023/QH15", 25)})
 KHAC = "khac"                 # loại chưa có bộ kiểm tra riêng (03-thiet-ke.md mục 12; case bước 1b)
 MUC_HO_TRO = {"rieng", "chung"}
