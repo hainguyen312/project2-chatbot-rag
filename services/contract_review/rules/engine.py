@@ -6,6 +6,9 @@ có trong văn bản). Engine đọc số bằng code (parse.py), so ngưỡng t
 - vượt ngưỡng + điều kiện áp dụng thoả → `trai_luat`;
 - thiếu trường/không đọc được số/điều kiện chủ thể không rõ → `can_xem_lai` (không kết luận);
 - trong ngưỡng → ghi vào `da_kiem_tra` (để giao diện nói rõ đã kiểm, và để hạ cảnh báo LLM trùng chỗ).
+Rule `kieu: mac_dinh` (quy định "trừ trường hợp có thoả thuận khác", vd đặt cọc Điều 328 khoản 2): so điều khoản với
+mức mặc định của luật — đúng mặc định → `da_kiem_tra` (kèm `mac_dinh`); lệch → `bat_loi` cho bên chịu thiệt theo
+chiều lệch (không bao giờ "trái luật"); không đọc được → không kết luận.
 Ngày ký ngoài khoảng hiệu lực của rule → không áp, ghi `warnings`.
 """
 from __future__ import annotations
@@ -36,6 +39,7 @@ class KetQua:
     can_xem_lai: list[dict[str, Any]] = field(default_factory=list)
     da_kiem_tra: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    bat_loi: list[dict[str, Any]] = field(default_factory=list)
 
 
 @lru_cache(maxsize=1)
@@ -164,6 +168,9 @@ def run(*, loai: str, cac_ben: list[dict], ngay_ky: Optional[str], fields: dict[
         f = fields.get(r["truong"])
         if not f:
             continue                                   # hợp đồng không có điều khoản này: không có gì để kiểm
+        if r.get("kieu") == "mac_dinh":
+            _so_mac_dinh(out, r, f)
+            continue
         ok, ly_do = _dieu_kien(r.get("dieu_kien"), cac_ben, fields)
         if ok is False:
             out.da_kiem_tra.append({"rule_id": r["id"], "ket_qua": "khong_ap_dung", "ly_do": ly_do, **_vi_tri(f)})
@@ -222,7 +229,9 @@ def _kiem_so(out: KetQua, r: dict, f: dict, so: Pa.SoDoc, ok: bool | None, ly_do
             return
         nguong = n2
     if _so(so.gia_tri, r["phep_so"], nguong):
+        md = r.get("mac_dinh")
         out.da_kiem_tra.append({"rule_id": r["id"], "ket_qua": "dat", "gia_tri": so.gia_tri, "nguong": nguong,
+                                **({"mac_dinh": True} if md is not None and so.gia_tri == float(md) else {}),
                                 **_vi_tri(f)})
         return
     if r.get("chi_xac_nhan"):
@@ -236,6 +245,24 @@ def _kiem_so(out: KetQua, r: dict, f: dict, so: Pa.SoDoc, ok: bool | None, ly_do
     out.phat_hien.append(_finding(r, f, {"hop_dong": so.nguyen_van, "quy_doi": so.quy_doi,
                                          "gia_tri": so.gia_tri, "nguong": nguong, "phep_so": r["phep_so"],
                                          "don_vi": r.get("don_vi")}, msg))
+
+
+def _so_mac_dinh(out: KetQua, r: dict, f: dict) -> None:
+    so = Pa.DOC_COC[r["doc"]](f.get("trich_dan") or "")
+    if so is None:
+        return                                         # không phải trường hợp của mặc định / không đọc được: để LLM
+    md = float(r["mac_dinh"])
+    if so.them is not None and so.them == md:
+        out.da_kiem_tra.append({"rule_id": r["id"], "ket_qua": "dat", "mac_dinh": True, "gia_tri": so.them,
+                                "nguong": md, **_vi_tri(f)})
+        return
+    thap = so.them is not None and so.them < md
+    msg = r["thong_diep_thap" if thap else "thong_diep_cao"].format(
+        gia_tri=_fmt(so.them) if so.them is not None else "", nguyen_van=so.nguyen_van)
+    out.bat_loi.append({"tang": "bat_loi", "danh_gia": "bat_loi", "muc_do": r.get("muc_do", "cao"), **_vi_tri(f),
+                        "van_de": msg, "ben": r["ben_thiet_neu_thap" if thap else "ben_thiet_neu_cao"],
+                        "so_lieu": {"hop_dong": so.nguyen_van, "gia_tri": so.them, "mac_dinh": md},
+                        "can_cu": [_can_cu(r)], "nguon": "rule", "rule_id": r["id"]})
 
 
 def _vi_tri(f: dict) -> dict:

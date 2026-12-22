@@ -44,6 +44,9 @@ def test_can_cu_trich_is_verbatim_from_phapdien_snapshot(rule):
         assert part in norm(art["noidung"]) or norm("2. " + part) in norm(art["noidung"]), part
     if rule["doc"] == "co_mat":
         return
+    if rule.get("kieu") == "mac_dinh":        # mức mặc định phải là nguyên văn của chính điều luật căn cứ
+        assert norm(rule["mac_dinh_trich"]) in norm(art["noidung"]) and "thoả thuận khác" in art["noidung"]
+        return
     nguon = SNAP["dieu"][rule.get("nguong_tu_mapc") or c["mapc"]]["noidung"]
     nguongs = [rule["nguong"]] + ([180, 60] if rule.get("nguong_theo") == "thu_viec_theo_chuc_danh" else [])
     for n in nguongs:
@@ -507,3 +510,133 @@ def test_pham_vi_rule_and_cross_type_metric():
     assert A._pham_vi_rule("LAI_CHAM_TRA_TRAN") == "chung" and A._pham_vi_rule("LAI_SUAT_VAY_TRAN") == "rieng"
     res = {"canh_bao": [{"nguon": "rule", "pham_vi_rule": "rieng"}, {"nguon": "rule", "pham_vi_rule": "chung"}, {}]}
     assert M.ap_rule_cheo(res) == 1
+
+
+# ── đặt cọc: so với mặc định của luật (BLDS Điều 328 khoản 2) ────────────────────
+@pytest.mark.parametrize("s,v", [
+    ("Nếu Bên A từ chối bán, Bên A trả lại tiền đặt cọc và một khoản tiền tương đương tiền đặt cọc.", 1),
+    ("Nếu Bên A không cho thuê, Bên A trả lại tiền đặt cọc và một khoản tiền bằng tiền đặt cọc.", 1),
+    ("Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận.", 0),
+    ("Nếu bên nhận cọc từ chối, phải trả gấp đôi tiền cọc.", 1),
+    ("Nếu Bên B từ chối bán, Bên B phải trả lại tiền đặt cọc và bồi thường thêm cho Bên A gấp 05 lần tiền đặt cọc.", 5),
+])
+def test_coc_ben_nhan(s, v):
+    assert Pa.coc_ben_nhan(s).them == v
+
+
+@pytest.mark.parametrize("s", [
+    "Nếu Bên B từ chối bán hoặc giao không đủ hàng vì bất kỳ lý do gì, kể cả thời tiết, Bên B trả lại cọc và một khoản tương đương tiền cọc.",
+    "Bên A trả lại tiền đặt cọc và một khoản tiền tương đương tiền đặt cọc.",          # không có điều kiện kích hoạt
+    "Nếu Bên A từ chối bán, Bên A trả lại cọc và phạt thêm 10.000.000 đồng.",           # khoản thêm không quy ra bội số
+    "Nếu Bên A từ chối bán, hai bên thương lượng.",
+])
+def test_coc_ben_nhan_no_guess(s):
+    assert Pa.coc_ben_nhan(s) is None
+
+
+def test_coc_ben_dat():
+    assert Pa.coc_ben_dat("Nếu Bên B từ chối mua, tiền đặt cọc thuộc về Bên A.").them == 0
+    assert Pa.coc_ben_dat("Nếu Bên A từ chối mua, Bên A mất tiền đặt cọc.").them == 0
+    x = Pa.coc_ben_dat("Nếu Bên B từ chối mua xe, Bên B mất toàn bộ tiền đặt cọc và phải nộp thêm cho Bên A khoản phạt "
+                       "30.000.000 đồng.")
+    assert x.them is None and x.nguyen_van == "30.000.000 đồng"
+    # điều kiện bị mở rộng → không còn là trường hợp "từ chối" của luật → không kết luận (để LLM)
+    assert Pa.coc_ben_dat("Nếu Bên B không ký hợp đồng thuê vì bất kỳ lý do gì, kể cả khi Bên A thay đổi giá thuê, "
+                          "Bên B mất toàn bộ tiền đặt cọc.") is None
+
+
+def _coc(nhan=None, dat=None, loai="dat_coc"):
+    f = {}
+    if nhan:
+        f["coc_ben_nhan_tu_choi"] = F(nhan, start=300)
+    if dat:
+        f["coc_ben_dat_tu_choi"] = F(dat, start=100)
+    return run(loai, f, cac_ben=[CN, CN])
+
+
+def test_coc_default_is_checked_not_flagged():
+    kq = _coc(nhan="Nếu Bên A từ chối bán, Bên A trả lại tiền đặt cọc và một khoản tiền tương đương tiền đặt cọc.",
+              dat="Nếu Bên B từ chối mua, tiền đặt cọc thuộc về Bên A.")
+    assert kq.bat_loi == [] and kq.phat_hien == [] and kq.can_xem_lai == []
+    assert sorted(d["rule_id"] for d in kq.da_kiem_tra if d.get("mac_dinh")) == ["COC_BEN_DAT_TU_CHOI",
+                                                                                    "COC_BEN_NHAN_TU_CHOI"]
+
+
+def test_coc_lower_than_default_disadvantages_depositor():
+    kq = _coc(nhan="Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận.")
+    [b] = kq.bat_loi
+    assert b["ben"] == "ben_dat_coc" and b["danh_gia"] == "bat_loi" and kq.phat_hien == []   # không bao giờ trái luật
+    assert "0 lần" in b["van_de"] and b["can_cu"][0]["dieu"] == 328
+
+
+def test_coc_higher_than_default_disadvantages_receiver_and_extra_penalty_depositor():
+    kq = _coc(nhan="Nếu Bên B từ chối bán, Bên B phải trả lại tiền đặt cọc và bồi thường thêm cho Bên A gấp 05 lần "
+                   "tiền đặt cọc.",
+              dat="Nếu Bên B từ chối mua xe, Bên B mất toàn bộ tiền đặt cọc và phải nộp thêm khoản phạt 30.000.000 đồng.")
+    assert sorted((b["rule_id"], b["ben"]) for b in kq.bat_loi) == [("COC_BEN_DAT_TU_CHOI", "ben_dat_coc"),
+                                                                     ("COC_BEN_NHAN_TU_CHOI", "ben_nhan_dat_coc")]
+    assert any("30.000.000 đồng" in b["van_de"] for b in kq.bat_loi)
+
+
+def test_coc_rules_only_for_deposit_contracts():
+    kq = _coc(nhan="Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận.", loai="mua_ban")
+    assert kq.bat_loi == [] and kq.da_kiem_tra == []
+
+
+def test_late_interest_150_marks_default():
+    kq = run("vay", {"lai_qua_han_vay": F("Nợ gốc quá hạn chịu lãi bằng 150% lãi suất tại Điều 3.")})
+    [d] = [d for d in kq.da_kiem_tra if d["rule_id"] == "LAI_QUA_HAN_VAY_MAC_DINH"]
+    assert d["mac_dinh"] is True
+    kq = run("vay", {"lai_qua_han_vay": F("Nợ gốc quá hạn chịu lãi bằng 120% lãi suất tại Điều 3.")})
+    assert "mac_dinh" not in [d for d in kq.da_kiem_tra if d["rule_id"] == "LAI_QUA_HAN_VAY_MAC_DINH"][0]
+
+
+def _res(*fs, passages=()):
+    return {"canh_bao": list(fs), "can_xem_lai": [], "passages": list(passages), "warnings": []}
+
+
+def _llm(dg, trich, dieu="Điều 3"):
+    return {"dieu_khoan": dieu, "trich_dan": trich, "danh_gia": dg, "muc_do": "cao", "van_de": "v", "can_cu": [],
+            "giai_thich": "g", "khuyen_nghi": "k"}
+
+
+TXT = ("Điều 3. Xử lý tiền đặt cọc\n1. Nếu Bên B từ chối mua, tiền đặt cọc thuộc về Bên A.\n"
+       "2. Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận.\n")
+
+
+def _tl_coc(party):
+    kq = E.run(loai="dat_coc", cac_ben=[CN, CN], ngay_ky="2025-03-01", fields={
+        "coc_ben_dat_tu_choi": F("Nếu Bên B từ chối mua, tiền đặt cọc thuộc về Bên A.", start=TXT.index("Nếu Bên B")),
+        "coc_ben_nhan_tu_choi": F("Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận.",
+                                  start=TXT.index("Nếu Bên A"))})
+    return {"phat_hien": kq.phat_hien, "can_xem_lai": kq.can_xem_lai, "da_kiem_tra": kq.da_kiem_tra,
+            "warnings": kq.warnings, "stats": {},
+            "bat_loi": [{**b, "ben_bi_bat_loi": A.ben_tuong_doi(b["ben"], party)} for b in kq.bat_loi]}
+
+
+def test_merge_drops_llm_disadvantage_on_default_clause_and_adds_rule_disadvantage(monkeypatch):
+    monkeypatch.setenv("DOC_REVIEW_PARTY_RISK", "1")
+    res = _res(_llm("rui_ro", "Nếu Bên B từ chối mua, tiền đặt cọc thuộc về Bên A."),
+               _llm("vi_pham", "Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận"))
+    out = A.merge(res, _tl_coc("ben_dat_coc"), TXT)
+    assert [(f["danh_gia"], f.get("nguon"), f.get("ben_bi_bat_loi")) for f in out["canh_bao"]] == \
+        [("rui_ro", "rule", "nguoi_dung")]                    # LLM "trái luật" trên câu đó bị thay; câu mặc định: bỏ
+    tl = out["tang_luat"]
+    assert tl["bat_loi"] == 1 and tl["bo_bat_loi_mac_dinh"] == 1 and tl["thay_llm"] == 1 and tl["phat_hien"] == 0
+    assert out["passages"][out["canh_bao"][0]["can_cu"][0]["p"]]["mapc"].endswith("32800000000000000000")
+
+
+def test_merge_rule_disadvantage_for_other_party_hidden_with_party_flag(monkeypatch):
+    monkeypatch.setenv("DOC_REVIEW_PARTY_RISK", "1")
+    llm = _llm("rui_ro", "Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận")
+    out = A.merge(_res(llm), _tl_coc("ben_nhan_dat_coc"), TXT)
+    assert out["canh_bao"] == [llm] and out["tang_luat"]["bat_loi"] == 0
+    monkeypatch.delenv("DOC_REVIEW_PARTY_RISK")
+    out = A.merge(_res(llm), _tl_coc("ben_nhan_dat_coc"), TXT)       # không lọc theo bên → hiện, ghi bên kia
+    assert [(f.get("nguon"), f.get("ben_bi_bat_loi")) for f in out["canh_bao"]] == [("rule", "ben_kia")]
+
+
+def test_ben_tuong_doi():
+    assert A.ben_tuong_doi("ben_dat_coc", "ben_dat_coc") == "nguoi_dung"
+    assert A.ben_tuong_doi("ben_dat_coc", "ben_nhan_dat_coc") == "ben_kia"
+    assert A.ben_tuong_doi("ben_dat_coc", "trung_lap") is None and A.ben_tuong_doi("ben_dat_coc", None) is None

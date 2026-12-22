@@ -95,6 +95,84 @@ def so_tien(trich: str) -> Optional[SoDoc]:
     return SoDoc(float(m.group(1).replace(".", "")), m.group(0))
 
 
+# ── đặt cọc (BLDS 2015 Điều 328 khoản 2) ──────────────────────────────────────
+# Mặc định của luật khi một bên TỪ CHỐI giao kết, thực hiện hợp đồng: bên đặt cọc mất tài sản đặt cọc; bên nhận đặt
+# cọc trả lại cọc và một khoản tương đương giá trị cọc — "trừ trường hợp có thoả thuận khác". Bộ đọc trả khoản phải
+# trả THÊM (ngoài mất/trả lại cọc) theo bội số giá trị cọc, để engine so với mặc định. Không đoán:
+# - điều kiện kích hoạt không phải "từ chối"/"không ký, không bán…", hoặc bị mở rộng ("vì bất kỳ lý do gì", "kể cả…")
+#   → None: điều khoản đó không còn là trường hợp của mặc định, để LLM đánh giá;
+# - không nhận ra cách ghi khoản thêm → None.
+_MO_RONG = ("bất kỳ lý do", "bất kì lý do", "kể cả", "mọi trường hợp", "mọi lý do", "dù vì", "dù với")
+_TU_CHOI = re.compile(r"từ chối|không\s+(?:ký|giao kết|thực hiện|mua|bán|cho thuê|thuê|nhận|giao)\b")
+_SO_CHU = {"đôi": 2, "hai": 2, "ba": 3, "bốn": 4, "năm": 5}
+_GAP = re.compile(r"gấp\s+(\d{1,2}|đôi|hai|ba|bốn|năm)(?:\s+lần)?")
+_COC = r"(?:tài sản |số tiền |tiền |khoản tiền )?(?:đặt )?cọc"
+_TUONG_DUONG = re.compile(r"khoản\s+(?:tiền\s+)?(?:tương đương|bằng)\s+(?:với\s+)?(?:giá trị\s+)?" + _COC)
+_THEM = re.compile(r"\b(?:thêm|phạt)\b")
+_CHI_TRA_LAI = re.compile(r"chỉ\s+(?:phải\s+)?(?:hoàn trả|trả lại|hoàn lại|trả)\b")
+_MAT = re.compile(r"mất\s+(?:toàn bộ\s+|hết\s+)?" + _COC + r"|" + _COC + r"\s+(?:sẽ\s+)?thuộc về"
+                  r"|không được\s+(?:hoàn|nhận|trả)\s+lại\s+" + _COC)
+
+
+@dataclass(frozen=True)
+class CocDoc:
+    them: Optional[float]     # khoản phải trả thêm theo bội số giá trị cọc; None = có khoản thêm, không quy ra bội số
+    nguyen_van: str
+
+
+def _chuan(s: str) -> str:
+    return " ".join((s or "").lower().split())
+
+
+def _kich_hoat(s: str) -> bool:
+    return bool(_TU_CHOI.search(s)) and not any(k in s for k in _MO_RONG)
+
+
+def _boi(m: re.Match) -> float:
+    v = m.group(1)
+    return float(_SO_CHU[v]) if v in _SO_CHU else float(int(v))
+
+
+def coc_ben_nhan(trich: str) -> Optional[CocDoc]:
+    """Bên NHẬN đặt cọc từ chối: phải trả thêm bao nhiêu lần giá trị cọc (mặc định luật: 1)."""
+    s = _chuan(trich)
+    if not _kich_hoat(s):
+        return None
+    gap = list(_GAP.finditer(s))
+    td = _TUONG_DUONG.search(s)
+    if td and not gap:
+        return CocDoc(1.0, td.group(0))
+    if len(gap) == 1:
+        m, truoc = gap[0], s[:gap[0].start()]
+        if re.search(r"thêm[^.;]*$", truoc):                       # "bồi thường thêm … gấp 05 lần tiền cọc"
+            return CocDoc(_boi(m), m.group(0))
+        if re.search(r"(?:trả|hoàn trả|hoàn lại|trả lại)\s+(?:cho\s+bên\s+\S+\s+)?$", truoc):
+            return CocDoc(_boi(m) - 1, m.group(0))                 # "trả gấp đôi tiền cọc" = cọc + 1 lần
+        return None
+    if gap:
+        return None
+    ct = _CHI_TRA_LAI.search(s)
+    if ct and not _THEM.search(s):
+        return CocDoc(0.0, ct.group(0))
+    return None
+
+
+def coc_ben_dat(trich: str) -> Optional[CocDoc]:
+    """Bên ĐẶT cọc từ chối: ngoài mất cọc còn phải trả thêm gì (mặc định luật: 0)."""
+    s = _chuan(trich)
+    mat = _MAT.search(s)
+    if not _kich_hoat(s) or not mat:
+        return None
+    if not _THEM.search(s):
+        return CocDoc(0.0, mat.group(0))
+    gap = list(_GAP.finditer(s))
+    if len(gap) == 1:
+        return CocDoc(_boi(gap[0]), gap[0].group(0))
+    tien = _MONEY.search(trich or "")
+    return CocDoc(None, tien.group(0) if tien else "khoản phải trả thêm")
+
+
 DOC = {"phan_tram_nam": phan_tram_nam, "phan_tram": phan_tram, "so_ngay": so_ngay, "so_ngay_nghi": so_ngay_nghi,
        "so_thang": so_thang,
        "so_tien": so_tien}
+DOC_COC = {"coc_ben_nhan": coc_ben_nhan, "coc_ben_dat": coc_ben_dat}
