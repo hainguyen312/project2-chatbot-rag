@@ -488,6 +488,8 @@ def score_case(case: dict, result: dict) -> dict:
         **({"pham_vi_khac": pham_vi_khac(result, case)} if case.get("loai_hop_dong") == KHAC
            and isinstance(result.get("loai_hop_dong"), dict) else {}),
         **({"can_cu_pham_vi": can_cu_pham_vi(result)} if isinstance(result.get("loai_hop_dong"), dict) else {}),
+        **({"hieu_luc_ngay_ky": {k: v for k, v in result["hieu_luc_ngay_ky"].items() if k != "ngay_ky"}}
+           if isinstance(result.get("hieu_luc_ngay_ky"), dict) else {}),
         "matches": matches + dm_rows,
         "n_he_thong": {"trai_luat": sum(1 for f in main if f["danh_gia"] == "trai_luat"),
                        "bat_loi": sum(1 for f in main if f["danh_gia"] == "bat_loi"),
@@ -586,6 +588,8 @@ def aggregate(rows: list[dict]) -> dict:
         **({"can_cu_ngoai_pham_vi": {"tong": sum(x["tong"] for x in cp), "ngoai": sum(x["ngoai"] for x in cp),
                                      "rate": _ratio(sum(x["ngoai"] for x in cp), sum(x["tong"] for x in cp))}}
            if (cp := [r["can_cu_pham_vi"] for r in goc if "can_cu_pham_vi" in r]) else {}),
+        **({"hieu_luc_ngay_ky": {k: sum(x.get(k, 0) for x in hl) for k in sorted({k for x in hl for k in x})}}
+           if (hl := [r["hieu_luc_ngay_ky"] for r in goc if "hieu_luc_ngay_ky" in r]) else {}),
     }
     if cap:
         summary["cap"] = {"runs": len(cap), "sai_ben": sum(r["sai_ben"] for r in cap),

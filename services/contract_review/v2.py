@@ -184,6 +184,9 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         if tl is not None:
             from services.contract_review.rules import apply as rules_apply
             out = rules_apply.merge(out, tl, doc_text)
+        if _flags.on(_flags.EFFECTIVE_DATE):
+            from services.contract_review import effective
+            out = effective.apply(out, meta["ngay_ky"])
         return out
 
     def hook(result: dict[str, Any], doc_text: str) -> dict[str, Any]:
