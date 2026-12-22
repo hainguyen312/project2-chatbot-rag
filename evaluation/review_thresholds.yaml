@@ -28,6 +28,8 @@ moc:
 moc_replay:
   thu_muc: evaluation/replay/v1_gpt-4o-mini_20261221
   file: evaluation/results/review_eval_gpt-4o-mini_20261221_replay_ghi.json
+  # Bước 6a thay nhãn danh mục: phần summary.danh_muc của `file` là số trên nhãn cũ; số trên nhãn mới ở file này
+  danh_muc_6a: evaluation/results/review_eval_gpt-4o-mini_step6a_v1_replay.json
   ghi_chu: >
     Lượt ghi v1 (cả hai cờ tắt), gpt-4o-mini, web auto, 24 case × 3 lượt, 2026-12-21, $0.119, 24 lượt Tavily.
     Đây là lượt v1 thứ ba: so với mốc (lượt A) lệch trong dao động đo ở PR bước 2
@@ -113,16 +115,18 @@ cong:
     ap_dung_tu_buoc: 4b
     chua_do: true
 
-  # Tầng danh mục (06-checklist.md): mốc đo ở bước 6a trên nhãn thieu/yeu đầy đủ; v1 chỉ đo được "thiếu".
+  # Tầng danh mục (06-checklist.md): nhãn thieu/yeu theo danh_muc.yaml từ bước 6a. Mốc 6a (chấm mềm theo từ khoá,
+  # thieu_sot chữ tự do; results/review_eval_gpt-4o-mini_step6a_{v1,v2}_replay.json): recall 0.105, precision_tu_khoa
+  # 0.188 (v1) / 0.125 (v2), bao_nham_ban_sach 3 / 5. Cổng áp từ bước 6, so với lượt đầu của tầng checklist.
   - id: danh_muc_precision_giam_toi_da
-    chi_so: danh_muc.precision        # chưa có: thêm ở bước 6a cùng nhãn danh mục và code khớp checklist_item_id
+    chi_so: danh_muc.precision        # bước 6 thêm (khớp checklist_item_id); 6a chỉ có danh_muc.precision_tu_khoa
     kieu: giam_toi_da
     nguong: 0.05
     ap_dung_tu_buoc: 6
     chua_do: true
 
   - id: danh_muc_recall_giam_toi_da
-    chi_so: danh_muc.recall           # hiện chỉ có 3 nhãn thieu, chưa có ý nghĩa; đo lại ở bước 6a
+    chi_so: danh_muc.recall           # 6a: 19 nhãn bắt buộc / 24 case gốc
     kieu: giam_toi_da
     nguong: 0.05
     ap_dung_tu_buoc: 6

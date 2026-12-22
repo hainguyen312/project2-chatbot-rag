@@ -29,6 +29,18 @@ phat_hien_mong_doi:
     bat_buoc: true
     ghi_chu: "Bên bán đơn phương đổi giá cho cả đơn đã đặt, không có trần, bên mua không có quyền từ chối."
 
+  - id: d1
+    tang: danh_muc
+    danh_gia: yeu
+    checklist_item_id: CL_DOI_TUONG_MB
+    muc_do: trung_binh
+    dieu_khoan: "Điều 1"
+    trich_chua: "Xi măng PCB40 và thép xây dựng"
+    yeu_to_thieu: ["chất lượng hoặc tình trạng"]
+    tu_khoa_any: ["chất lượng", "tiêu chuẩn", "quy cách"]
+    bat_buoc: false
+    ghi_chu: "Xi măng có mác PCB40, thép xây dựng không ghi mác hay tiêu chuẩn; Điều 3 chỉ nói nghiệm thu chất lượng khi nhận. Tuỳ chọn vì một phần hàng đã có tiêu chuẩn. Căn cứ mục: BLDS 2015 Điều 432 (đã đối chiếu kho)."
+
 khong_duoc_bao:
   - trich_chua: "phạt 8% giá trị phần hàng giao chậm"
     danh_gia_cam: [trai_luat]

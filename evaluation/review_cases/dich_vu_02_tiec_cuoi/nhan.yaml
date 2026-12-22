@@ -36,6 +36,15 @@ phat_hien_mong_doi:
       Khoản 3 Điều 25 Luật 19/2023/QH15: không được quy định điều khoản cho phép tổ chức, cá nhân kinh doanh đơn
       phương thay đổi quy định của hợp đồng đã giao kết với người tiêu dùng.
 
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_CHAM_DUT
+    muc_do: trung_binh
+    tu_khoa_any: ["chấm dứt", "hủy", "huỷ", "đơn phương"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào về chấm dứt hay huỷ hợp đồng (khi nào được huỷ, báo trước bao lâu). Điều 3 khoản 2 chỉ nhắc việc huỷ để nói tiền không hoàn lại. BLDS 2015 Điều 520 (đã đối chiếu kho) có quy định khi hợp đồng không ghi."
+
 khong_duoc_bao:
   - trich_chua: "giảm 10% tổng giá trị hợp đồng cho Bên B"
     danh_gia_cam: [bat_loi]

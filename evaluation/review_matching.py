@@ -12,7 +12,9 @@ Gồm:
 Ánh xạ kết quả v1 sang nhãn:
   canh_bao.danh_gia "vi_pham" → trai_luat ; "rui_ro" → bat_loi
   can_xem_lai                  → xem_lai (không tính vào P/R chính; có chỉ số "kể cả xem lại" riêng)
-  thieu_sot (chuỗi)            → danh_muc/thieu, khớp theo tu_khoa_any của nhãn
+  thieu_sot (chuỗi)            → danh_muc, khớp theo từ khoá (tu_khoa_any, tu_khoa_all) của nhãn thieu/yeu.
+                                 Chấm "mềm": v1 không có mã mục, câu trích hay yếu tố. Danh mục ở
+                                 review_cases/danh_muc.yaml (bước 6a).
 """
 from __future__ import annotations
 
@@ -26,7 +28,7 @@ import yaml
 
 CASES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "review_cases")
 
-TANG_DANH_GIA = {"luat": "trai_luat", "bat_loi": "bat_loi", "danh_muc": "thieu"}
+TANG_DANH_GIA = {"luat": {"trai_luat"}, "bat_loi": {"bat_loi"}, "danh_muc": {"thieu", "yeu"}}
 MUC_DO = {"cao", "trung_binh", "thap"}
 TRANG_THAI = {"nhap", "da_soat"}
 LOAI_HOP_DONG = {"thue_nha", "lao_dong", "mua_ban", "vay", "dat_coc", "dich_vu"}
@@ -40,6 +42,11 @@ KHAC = "khac"                 # loại chưa có bộ kiểm tra riêng (03-thie
 MUC_HO_TRO = {"rieng", "chung"}
 DANH_GIA_CAM = {"trai_luat", "bat_loi"}
 V1_DANH_GIA = {"vi_pham": "trai_luat", "rui_ro": "bat_loi"}
+
+# Danh mục kiểm tra đã chốt để gắn nhãn tầng danh mục (bước 6a; 06-checklist.md mục 3)
+DANH_MUC_PATH = os.path.join(CASES_DIR, "danh_muc.yaml")
+TAT_CA = "tat_ca"
+MUC_YEU_TO = {"bat_buoc", "khuyen_nghi", "toi_thieu_nghia_vu", "bo"}
 
 # Ánh xạ tên loại văn bản (chữ tự do của v1: "Hợp đồng vay tài sản"…) sang mã loại. Thứ tự quan trọng:
 # "đặt cọc thuê mặt bằng" là đặt cọc, không phải thuê; "dịch vụ" đứng sau "thuê" và "lao động".
@@ -113,6 +120,119 @@ def loc_score(trich: str, dieu_label: str, f: dict) -> float:
     if t and not q and de is not None and de == df and coverage(t, f.get("van_de") or "") >= 0.8:
         return 0.5
     return 0.0
+
+
+# ------------------------------------------------------------------ danh mục (bước 6a)
+_DM_CACHE: dict[str, dict[str, dict]] = {}
+
+
+def load_danh_muc(path: str = DANH_MUC_PATH) -> list[dict]:
+    with open(path, encoding="utf-8") as fh:
+        return list(yaml.safe_load(fh) or [])
+
+
+def danh_muc(path: str = DANH_MUC_PATH) -> dict[str, dict]:
+    """id mục → mục (đọc một lần)."""
+    if path not in _DM_CACHE:
+        _DM_CACHE[path] = {it.get("id"): it for it in load_danh_muc(path)}
+    return _DM_CACHE[path]
+
+
+def dm_ap_dung(item: dict, loai: Optional[str]) -> bool:
+    ap = item.get("ap_dung") or []
+    return TAT_CA in ap or loai in ap
+
+
+def muc_yeu_to(item: dict, ten: str, vai_tro: Optional[str]) -> Optional[str]:
+    """Mức của yếu tố `ten` với vai trò; vai trò không ghi trong muc → bat_buoc (06 mục 3). Yếu tố lạ → None."""
+    for y in item.get("yeu_to") or []:
+        if y.get("ten") == ten:
+            return (y.get("muc") or {}).get(vai_tro or "", "bat_buoc")
+    return None
+
+
+def validate_danh_muc(items: list[dict]) -> list[str]:
+    errs: list[str] = []
+    seen: set[str] = set()
+    loai_ok = LOAI_HOP_DONG | {KHAC}
+    for it in items:
+        iid = it.get("id") or "?"
+        if not re.fullmatch(r"CL_[A-Z0-9_]+", str(iid)):
+            errs.append(f"{iid}: id phải dạng CL_…")
+        if iid in seen:
+            errs.append(f"{iid}: id trùng")
+        seen.add(iid)
+        for k in ("ten", "ly_do", "nguon"):
+            if not it.get(k):
+                errs.append(f"{iid}: thiếu {k}")
+        ap = it.get("ap_dung") or []
+        if not ap or any(a not in loai_ok | {TAT_CA} for a in ap):
+            errs.append(f"{iid}: ap_dung lạ {ap}")
+        bt = it.get("bao_thieu")
+        if not isinstance(bt, list) or any(b not in loai_ok for b in bt):
+            errs.append(f"{iid}: bao_thieu phải là danh sách loại HĐ")
+        elif TAT_CA not in ap and any(b not in ap for b in bt):
+            errs.append(f"{iid}: bao_thieu có loại ngoài ap_dung")
+        for k in ("muc_do_thieu", "muc_do_yeu"):
+            if it.get(k) not in MUC_DO:
+                errs.append(f"{iid}: {k} lạ")
+        yt = it.get("yeu_to") or []
+        if not yt:
+            errs.append(f"{iid}: cần ít nhất một yếu tố")
+        names = [y.get("ten") for y in yt]
+        if len(set(names)) != len(names) or not all(names):
+            errs.append(f"{iid}: tên yếu tố trống hoặc trùng")
+        for y in yt:
+            muc = y.get("muc")
+            if not isinstance(muc, dict) or any(v not in MUC_YEU_TO for v in muc.values()):
+                errs.append(f"{iid}/{y.get('ten')}: muc phải là {{vai_tro: {sorted(MUC_YEU_TO)}}}")
+        if not isinstance(it.get("can_cu"), list) or not all(isinstance(m, str) and m.isdigit() for m in it["can_cu"]):
+            errs.append(f"{iid}: can_cu phải là danh sách mapc")
+    return errs
+
+
+def _validate_dm_label(c: dict, e: dict, w: str, seen: set[str]) -> list[str]:
+    errs: list[str] = []
+    iid, loai, dg = e.get("checklist_item_id"), c.get("loai_hop_dong"), e.get("danh_gia")
+    it = danh_muc().get(iid)
+    if it is None:
+        return [f"{w}: checklist_item_id {iid!r} không có trong danh_muc.yaml"]
+    if not dm_ap_dung(it, loai):
+        errs.append(f"{w}: mục {iid} không áp cho loại {loai}")
+    if iid in seen:
+        errs.append(f"{w}: mục {iid} gắn nhãn hai lần")
+    seen.add(iid)
+    if e.get("muc_do") != it.get(f"muc_do_{dg}"):
+        errs.append(f"{w}: muc_do phải lấy theo danh mục ({it.get(f'muc_do_{dg}')})")
+    kws = e.get("tu_khoa_any")
+    if not kws or not all(isinstance(k, str) and k.strip() for k in kws):
+        errs.append(f"{w}: danh_muc cần tu_khoa_any")
+    if "tu_khoa_all" in e and not (e["tu_khoa_all"] and all(isinstance(k, str) and k.strip() for k in e["tu_khoa_all"])):
+        errs.append(f"{w}: tu_khoa_all phải là danh sách chuỗi")
+    if dg == "thieu":
+        if loai not in (it.get("bao_thieu") or []):
+            errs.append(f"{w}: mục {iid} không báo thiếu cho loại {loai}")
+        if e.get("trich_chua") or e.get("yeu_to_thieu"):
+            errs.append(f"{w}: nhãn thieu không có trich_chua/yeu_to_thieu")
+    elif dg == "yeu":
+        if loai == KHAC:
+            errs.append(f"{w}: loại khac chỉ gắn nhãn thieu")
+        q = e.get("trich_chua") or ""
+        n = (c.get("text") or "").count(q) if q else 0
+        if n != 1:
+            errs.append(f"{w}: trich_chua {q!r} xuất hiện {n} lần (cần đúng 1)")
+        if not e.get("dieu_khoan") or dieu_so(e["dieu_khoan"]) is None:
+            errs.append(f"{w}: dieu_khoan phải có dạng 'Điều N'")
+        ytt = e.get("yeu_to_thieu") or []
+        if not ytt:
+            errs.append(f"{w}: nhãn yeu cần yeu_to_thieu")
+        for t in ytt:
+            m = muc_yeu_to(it, t, c.get("ben_nguoi_dung"))
+            if m is None:
+                errs.append(f"{w}: yếu tố {t!r} không có trong mục {iid}")
+            elif m != "bat_buoc":
+                errs.append(f"{w}: yếu tố {t!r} là {m} với vai trò {c.get('ben_nguoi_dung')}, không gắn nhãn yeu")
+    return errs
 
 
 # ------------------------------------------------------------------ đọc + kiểm tra case
@@ -203,9 +323,10 @@ def validate_case(c: dict, all_ids: Iterable[str] = ()) -> list[str]:
     if not isinstance(exp, list):
         errs.append("phat_hien_mong_doi phải là danh sách")
         exp = []
-    if c.get("ban_sach") and exp:
-        errs.append("ban_sach: true thì phat_hien_mong_doi phải rỗng")
+    if c.get("ban_sach") and any(e.get("tang") != "danh_muc" for e in exp):
+        errs.append("ban_sach: true thì phat_hien_mong_doi chỉ được có nhãn danh_muc")
     seen: set[str] = set()
+    dm_seen: set[str] = set()
     for e in exp:
         eid = e.get("id") or "?"
         w = f"{cid}/{eid}"
@@ -213,16 +334,14 @@ def validate_case(c: dict, all_ids: Iterable[str] = ()) -> list[str]:
             errs.append(f"{w}: id trùng")
         seen.add(eid)
         tang, dg = e.get("tang"), e.get("danh_gia")
-        if TANG_DANH_GIA.get(tang) != dg:
+        if dg not in TANG_DANH_GIA.get(tang, set()):
             errs.append(f"{w}: tang {tang!r} không đi với danh_gia {dg!r}")
         if e.get("muc_do") not in MUC_DO:
             errs.append(f"{w}: muc_do lạ")
         if not isinstance(e.get("bat_buoc"), bool):
             errs.append(f"{w}: bat_buoc phải là true/false")
         if tang == "danh_muc":
-            kws = e.get("tu_khoa_any")
-            if not kws or not all(isinstance(k, str) and k.strip() for k in kws):
-                errs.append(f"{w}: danh_muc cần tu_khoa_any")
+            errs.extend(_validate_dm_label(c, e, w, dm_seen))
         else:
             once(e.get("trich_chua") or "", w)
             if not e.get("dieu_khoan") or dieu_so(e["dieu_khoan"]) is None:
@@ -430,6 +549,13 @@ def _assign(expected: list[dict], findings: list[dict]) -> dict[int, int]:
     return out
 
 
+def dm_tu_khoa_khop(e: dict, text: str) -> bool:
+    """Một mục thieu_sot của v1 khớp nhãn danh mục: chứa ít nhất một từ trong tu_khoa_any và mọi từ trong tu_khoa_all."""
+    s = norm(text)
+    return (any(norm(k) in s for k in e.get("tu_khoa_any") or [])
+            and all(norm(k) in s for k in e.get("tu_khoa_all") or []))
+
+
 def score_case(case: dict, result: dict) -> dict:
     """Chấm một lượt chạy của một case. Không chứa văn bản hợp đồng (chỉ id, nhãn, đếm)."""
     findings, thieu = findings_from_result(result)
@@ -454,11 +580,15 @@ def score_case(case: dict, result: dict) -> dict:
         if f is not None and e["danh_gia"] == "trai_luat" and f["danh_gia"] == "trai_luat":
             row["can_cu_dung"] = can_cu_dung(f["can_cu_refs"], e.get("can_cu_mong_doi"))
         matches.append(row)
+    # Danh mục: mỗi mục thieu_sot (chữ tự do) khớp tối đa một nhãn (thieu hoặc yeu) theo từ khoá; nhãn bắt buộc xét trước
     dm_rows = []
-    for e in exp_dm:
-        kws = [norm(k) for k in e.get("tu_khoa_any") or []]
-        hit = any(any(k in norm(t) for k in kws) for t in thieu)
-        dm_rows.append({"id": e["id"], "danh_gia": "thieu", "bat_buoc": bool(e.get("bat_buoc")), "he_thong": "thieu" if hit else None})
+    used: set[int] = set()
+    for e in sorted(exp_dm, key=lambda e: not e.get("bat_buoc")):
+        j = next((j for j, t in enumerate(thieu) if j not in used and dm_tu_khoa_khop(e, t)), None)
+        if j is not None:
+            used.add(j)
+        dm_rows.append({"id": e["id"], "danh_gia": e.get("danh_gia") or "thieu", "checklist_item_id": e.get("checklist_item_id"),
+                        "bat_buoc": bool(e.get("bat_buoc")), "he_thong": "thieu" if j is not None else None})
 
     matched_f = set(m_main.values())
     fp = [j for j in range(len(main)) if j not in matched_f]
@@ -494,6 +624,7 @@ def score_case(case: dict, result: dict) -> dict:
         "n_he_thong": {"trai_luat": sum(1 for f in main if f["danh_gia"] == "trai_luat"),
                        "bat_loi": sum(1 for f in main if f["danh_gia"] == "bat_loi"),
                        "xem_lai": len(xem_lai), "thieu": len(thieu)},
+        "dm": {"he_thong": len(thieu), "khop": len(used)},
         "fp": [{"danh_gia": main[j]["danh_gia"], "dieu_khoan": main[j]["dieu_khoan"]} for j in fp],
         "fp_trai_luat": sum(1 for j in fp if main[j]["danh_gia"] == "trai_luat"),
         "bao_nham": nham,
@@ -552,8 +683,23 @@ def aggregate(rows: list[dict]) -> dict:
     matched_lb = count(goc, lambda m: m["danh_gia"] in ("trai_luat", "bat_loi") and m["he_thong"] in ("trai_luat", "bat_loi"))
     cc_tot = count(goc, lambda m: "can_cu_dung" in m)
     cc_ok = count(goc, lambda m: m.get("can_cu_dung") is True)
-    dm_tot = count(goc, lambda m: m["danh_gia"] == "thieu")
-    dm_hit = count(goc, lambda m: m["danh_gia"] == "thieu" and m["he_thong"] == "thieu")
+    dm_req = lambda dg: (lambda m: m["danh_gia"] == dg and m["bat_buoc"])  # noqa: E731
+    dm_t_tot = count(goc, dm_req("thieu"))
+    dm_t_hit = count(goc, lambda m: dm_req("thieu")(m) and m["he_thong"] is not None)
+    dm_y_tot = count(goc, dm_req("yeu"))
+    dm_y_hit = count(goc, lambda m: dm_req("yeu")(m) and m["he_thong"] is not None)
+    dm_sys = sum(r.get("dm", {}).get("he_thong", 0) for r in goc)
+    dm_khop = sum(r.get("dm", {}).get("khop", 0) for r in goc)
+    dm_r, dm_p = _ratio(dm_t_hit + dm_y_hit, dm_t_tot + dm_y_tot), _ratio(dm_khop, dm_sys)
+    dm_loai: dict[str, dict[str, int]] = defaultdict(lambda: {"expected": 0, "hit": 0, "he_thong": 0, "khop": 0})
+    for r in goc:
+        d = dm_loai[r.get("loai") or "?"]
+        d["he_thong"] += r.get("dm", {}).get("he_thong", 0)
+        d["khop"] += r.get("dm", {}).get("khop", 0)
+        for m in r["matches"]:
+            if m["danh_gia"] in ("thieu", "yeu") and m["bat_buoc"]:
+                d["expected"] += 1
+                d["hit"] += m["he_thong"] is not None
     sach = [r for r in goc if r["ban_sach"]]
     ph_p = _ratio(sys_tot - sys_fp, sys_tot)
     ph_r = _ratio(any_hit, any_tot)
@@ -580,7 +726,14 @@ def aggregate(rows: list[dict]) -> dict:
                                "khong_duoc_bao": sum(r["bao_nham_trai_luat"] for r in goc)},
         "ban_sach": {"runs": len(sach), "vi_pham": sum(r["vi_pham_ban_sach"] for r in sach),
                      "runs_co_vi_pham": sum(1 for r in sach if r["vi_pham_ban_sach"])},
-        "danh_muc": {"recall": _ratio(dm_hit, dm_tot), "expected": dm_tot},
+        # v1/v2 hiện tại chỉ có thieu_sot chữ tự do: khớp theo từ khoá ("mềm"), precision tính trên danh mục 6a
+        "danh_muc": {"recall": dm_r, "precision_tu_khoa": dm_p, "f1": _f1(dm_p, dm_r),
+                     "expected": dm_t_tot + dm_y_tot, "he_thong": dm_sys,
+                     "thieu": {"expected": dm_t_tot, "recall": _ratio(dm_t_hit, dm_t_tot)},
+                     "yeu": {"expected": dm_y_tot, "recall_tu_khoa": _ratio(dm_y_hit, dm_y_tot)},
+                     "bao_nham_ban_sach": sum(r.get("dm", {}).get("he_thong", 0) - r.get("dm", {}).get("khop", 0)
+                                              for r in sach),
+                     "theo_loai": {k: dict(v) for k, v in sorted(dm_loai.items())}},
         "cau_trich_co_that_rate": _ratio(sum(r.get("trich_co_that", 0) for r in goc), sum(r.get("trich_tong", 0) for r in goc)),
         "cau_trich_rut_gon": sum(r.get("trich_rut_gon", 0) for r in goc),
         "trich_kiem_chung_rate": _ratio(sum(r["trich_kiem_chung"] for r in goc), sum(r["can_cu_tong"] for r in goc)),

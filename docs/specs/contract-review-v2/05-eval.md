@@ -165,6 +165,9 @@ Một phát hiện của hệ thống khớp một phát hiện mong đợi khi:
 `rui_ro`→`bat_loi`), câu trích chứa `trich_chua` (so sau khi chuẩn hoá NFC, chữ thường, gộp khoảng trắng), và
 trong cùng Điều nếu nhãn có ghi Điều. Mỗi phát hiện mong đợi khớp tối đa một phát hiện của hệ thống.
 
+Tầng danh mục, bản chỉ có `thieu_sot` chữ tự do (v1 và v2 tới bước 5b): mỗi mục khớp tối đa một nhãn `thieu` hoặc
+`yeu` theo `tu_khoa_any` (+ `tu_khoa_all`); chỉ để làm mốc (bước 6a).
+
 Tầng danh mục (v2): khớp theo `checklist_item_id` và `danh_gia`; với `yeu` thêm cùng Điều và câu trích chứa
 `trich_chua`. Hệ thống báo `thieu` cho nhãn `yeu` (hay ngược lại) tính là sai. Phát hiện có `xem_lai` vẫn tính vào
 precision/recall, và đếm riêng.

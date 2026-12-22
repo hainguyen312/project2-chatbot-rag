@@ -49,6 +49,18 @@ phat_hien_mong_doi:
       Khoản 1 Điều 520 BLDS 2015 (Pháp Điển 9.1.LQ.520): bên sử dụng được đơn phương chấm dứt khi việc tiếp tục không có
       lợi, trả tiền công phần đã làm và bồi thường; ở đây phải trả đủ 100%.
 
+  - id: d1
+    tang: danh_muc
+    danh_gia: yeu
+    checklist_item_id: CL_PHAM_VI_DV
+    muc_do: trung_binh
+    dieu_khoan: "Điều 1"
+    trich_chua: "theo bảng khối lượng kèm theo"
+    yeu_to_thieu: ["tiêu chuẩn kết quả hoặc nghiệm thu"]
+    tu_khoa_any: ["nghiệm thu", "tiêu chuẩn", "tiêu chí"]
+    bat_buoc: false
+    ghi_chu: "Không Điều nào ghi tiêu chuẩn chất lượng hay cách nghiệm thu (Điều 4 tên 'Chất lượng' chỉ loại trừ quyền của Bên B). Tuỳ chọn: bảng khối lượng kèm theo có thể có tiêu chuẩn, hệ thống không đọc được phụ lục."
+
 khong_duoc_bao:
   - trich_chua: "bảo hành hạng mục chống thấm 24 tháng"
     danh_gia_cam: [trai_luat, bat_loi]

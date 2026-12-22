@@ -29,6 +29,46 @@ phat_hien_mong_doi:
     bat_buoc: true
     ghi_chu: "Khoản 2 Điều 17 BLLĐ 2019: không được yêu cầu người lao động thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác."
 
+  - id: d1
+    tang: danh_muc
+    danh_gia: yeu
+    checklist_item_id: CL_LD_LUONG
+    muc_do: trung_binh
+    dieu_khoan: "Điều 4"
+    trich_chua: "Lương cơ bản 12.000.000 đồng/tháng"
+    yeu_to_thieu: ["hình thức trả lương"]
+    tu_khoa_all: ["lương"]
+    tu_khoa_any: ["hình thức", "phương thức", "cách thức", "chuyển khoản", "tiền mặt"]
+    bat_buoc: true
+    ghi_chu: "Điều 4 có mức lương và ngày trả nhưng không ghi trả bằng tiền mặt hay chuyển khoản. BLLĐ 2019 Điều 21 khoản 1 điểm đ (đã đối chiếu kho) yêu cầu ghi hình thức trả lương."
+
+  - id: d2
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_LD_NANG_LUONG
+    muc_do: thap
+    tu_khoa_any: ["nâng lương", "nâng bậc", "tăng lương"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới chế độ nâng bậc, nâng lương. BLLĐ 2019 Điều 21 khoản 1 điểm e (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
+
+  - id: d3
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_LD_BAO_HO
+    muc_do: thap
+    tu_khoa_any: ["bảo hộ"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới trang bị bảo hộ lao động. BLLĐ 2019 Điều 21 khoản 1 điểm h (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
+
+  - id: d4
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_LD_DAO_TAO
+    muc_do: thap
+    tu_khoa_any: ["đào tạo", "bồi dưỡng", "nâng cao trình độ"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới đào tạo, bồi dưỡng, nâng cao trình độ. BLLĐ 2019 Điều 21 khoản 1 điểm k (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
+
 khong_duoc_bao:
   - trich_chua: "nghỉ hằng năm 12 ngày làm việc"
     danh_gia_cam: [trai_luat]

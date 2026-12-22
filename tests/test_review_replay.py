@@ -233,7 +233,21 @@ def test_committed_baseline_replays_to_recorded_numbers(tmp_path, env, no_networ
     with open(os.path.join(ROOT, mr["file"]), encoding="utf-8") as fh:
         recorded = json.load(fh)
     out = ER.main(["--replay", os.path.join(ROOT, mr["thu_muc"]), "--out", str(tmp_path / "r.json")])
-    _same(recorded, out)
+    # Bước 6a thay nhãn danh mục (05-eval.md mục 1): phần danh mục của file mốc là số trên nhãn cũ. Mọi chỉ số khác
+    # vẫn phải trùng file mốc; phần danh mục so với mốc đo lại trên nhãn mới (danh_muc_6a).
+    _same(_bo_danh_muc(recorded), _bo_danh_muc(out))
+    if mr.get("danh_muc_6a"):
+        with open(os.path.join(ROOT, mr["danh_muc_6a"]), encoding="utf-8") as fh:
+            assert out["summary"]["danh_muc"] == json.load(fh)["summary"]["danh_muc"]
+    else:
+        assert out["summary"]["danh_muc"]["expected"] == 0
+
+
+def _bo_danh_muc(out):
+    rows = [{**{k: v for k, v in r.items() if k != "dm"},
+             "matches": [m for m in r.get("matches") or [] if m.get("danh_gia") not in ("thieu", "yeu")]}
+            for r in out["rows"]]
+    return {"summary": {k: v for k, v in out["summary"].items() if k != "danh_muc"}, "rows": rows}
 
 
 def test_overlay_replays_known_calls_and_goes_live_for_new_ones(tmp_path, env):

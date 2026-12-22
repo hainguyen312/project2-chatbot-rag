@@ -113,13 +113,115 @@ def _case(**kw):
              "trich_chua": "3%/tháng", "can_cu_mong_doi": ["Điều 468", "91/2015/QH13"], "bat_buoc": True, "ghi_chu": "x"},
             {"id": "e2", "tang": "bat_loi", "danh_gia": "bat_loi", "muc_do": "thap", "ben_bi_anh_huong": "ben_vay",
              "dieu_khoan": "Điều 5", "trich_chua": "Phí trả trước hạn 5%", "bat_buoc": True, "ghi_chu": "x"},
-            {"id": "d1", "tang": "danh_muc", "danh_gia": "thieu", "muc_do": "thap", "tu_khoa_any": ["tranh chấp"],
-             "bat_buoc": False, "ghi_chu": "x"},
+            {"id": "d1", "tang": "danh_muc", "danh_gia": "thieu", "checklist_item_id": "CL_TRANH_CHAP", "muc_do": "thap",
+             "tu_khoa_any": ["tranh chấp"], "bat_buoc": False, "ghi_chu": "x"},
         ],
         "khong_duoc_bao": [{"trich_chua": "Phí trả trước hạn 5%", "danh_gia_cam": ["trai_luat"], "ly_do": "x"}],
     }
     base.update(kw)
     return base
+
+
+# ── Danh mục và nhãn tầng danh mục (bước 6a) ─────────────────────────────────
+CHECKLIST_SNAP = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data",
+                                              "phapdien_checklist_articles.json"), encoding="utf-8").read())
+
+
+def test_danh_muc_valid_and_cites_only_articles_read_from_kho():
+    items = M.load_danh_muc()
+    assert M.validate_danh_muc(items) == []
+    dieu = CHECKLIST_SNAP["dieu"]
+    for it in items:
+        for mapc in it["can_cu"]:
+            assert mapc in dieu, (it["id"], mapc)
+            # số điều trong nguon phải là điều đã đọc
+            assert f"Điều {dieu[mapc]['dieu']}" in it["nguon"] or str(dieu[mapc]["dieu"]) in it["nguon"], (it["id"], mapc)
+        assert "đã đối chiếu kho" in it["nguon"]
+    # BLLĐ Điều 21 khoản 1 "phải có" các nội dung chủ yếu: đúng chữ trong kho
+    bllđ21 = next(v for v in dieu.values() if v["so_hieu"] == "45/2019/QH14" and v["dieu"] == 21)
+    assert "phải có những nội dung chủ yếu" in bllđ21["noidung"]
+    # Điều 398 BLDS: phương thức giải quyết tranh chấp là nội dung CÓ THỂ có
+    d398 = next(v for v in dieu.values() if v["dieu"] == 398)
+    assert "Hợp đồng có thể có các nội dung sau đây" in d398["noidung"] and "giải quyết tranh chấp" in d398["noidung"]
+
+
+def test_muc_yeu_to_by_role():
+    it = M.danh_muc()["CL_TIEN_COC"]
+    assert M.muc_yeu_to(it, "thời hạn trả lại cọc", "ben_thue") == "bat_buoc"
+    assert M.muc_yeu_to(it, "thời hạn trả lại cọc", "ben_cho_thue") == "toi_thieu_nghia_vu"
+    assert M.muc_yeu_to(it, "số tiền cọc", "ben_cho_thue") == "bat_buoc"          # không ghi vai trò → bắt buộc
+    assert M.muc_yeu_to(it, "thời hạn trả lại cọc", "trung_lap") == "bat_buoc"   # chưa rõ vai trò → bắt buộc
+    assert M.muc_yeu_to(it, "không có", "ben_thue") is None
+
+
+def _dm_case(**kw):
+    text = ("Điều 3. Tiền đặt cọc\nBên B đặt cọc 14.000.000 đồng. Khi hết hạn hợp đồng, Bên A hoàn trả tiền đặt cọc.\n"
+            "Điều 4. Thời hạn thuê\n12 tháng.\nBên A: Nguyễn Văn Test.")
+    base = _case(loai_hop_dong="thue_nha", ben_nguoi_dung="ben_thue", text=text, pii_gia=["Nguyễn Văn Test"], khong_duoc_bao=[],
+                 phat_hien_mong_doi=[
+                     {"id": "d1", "tang": "danh_muc", "danh_gia": "thieu", "checklist_item_id": "CL_TRANH_CHAP",
+                      "muc_do": "thap", "tu_khoa_any": ["tranh chấp"], "bat_buoc": True, "ghi_chu": "x"},
+                     {"id": "d2", "tang": "danh_muc", "danh_gia": "yeu", "checklist_item_id": "CL_TIEN_COC",
+                      "muc_do": "trung_binh", "dieu_khoan": "Điều 3", "trich_chua": "Bên A hoàn trả tiền đặt cọc",
+                      "yeu_to_thieu": ["thời hạn trả lại cọc"], "tu_khoa_all": ["cọc"], "tu_khoa_any": ["hoàn"],
+                      "bat_buoc": True, "ghi_chu": "x"}])
+    base.update(kw)
+    return base
+
+
+def test_dm_labels_validate_role_type_and_item():
+    assert M.validate_case(_dm_case()) == []
+    # cùng văn bản, người dùng là bên cho thuê: thời hạn trả cọc là nghĩa vụ của chính họ → không được gắn "yeu"
+    errs = " | ".join(M.validate_case(_dm_case(ben_nguoi_dung="ben_cho_thue")))
+    assert "toi_thieu_nghia_vu" in errs
+    c = _dm_case()
+    c["phat_hien_mong_doi"][0]["checklist_item_id"] = "CL_KHONG_CO"
+    assert "không có trong danh_muc.yaml" in " | ".join(M.validate_case(c))
+    c = _dm_case()
+    c["phat_hien_mong_doi"][1].update(danh_gia="thieu", muc_do="thap")   # tiền cọc không báo "thiếu"
+    assert "không báo thiếu" in " | ".join(M.validate_case(c))
+    c = _dm_case()
+    c["phat_hien_mong_doi"].append(dict(c["phat_hien_mong_doi"][0], id="d3"))
+    assert "gắn nhãn hai lần" in " | ".join(M.validate_case(c))
+    c = _dm_case(loai_hop_dong="lao_dong")                              # tiền cọc thuê nhà không áp cho lao động
+    assert "không áp cho loại lao_dong" in " | ".join(M.validate_case(c))
+    c = _dm_case()
+    c["phat_hien_mong_doi"][0]["muc_do"] = "cao"
+    assert "muc_do phải lấy theo danh mục" in " | ".join(M.validate_case(c))
+    # bản sạch được có nhãn danh mục, không được có nhãn luật/bất lợi
+    assert M.validate_case(_dm_case(ban_sach=True)) == []
+
+
+def test_dm_scoring_soft_keywords_one_to_one():
+    res = _v1(thieu=["Không có điều khoản giải quyết tranh chấp",
+                     "Không quy định thời hạn hoàn trả tiền cọc",
+                     "Không có điều khoản tranh chấp về bảo hiểm",        # khớp từ khoá nhưng nhãn d1 đã dùng
+                     "Không có điều khoản bất khả kháng"])
+    r = M.score_case(_dm_case(), res)
+    by = {m["id"]: m for m in r["matches"]}
+    assert by["d1"]["he_thong"] == "thieu" and by["d2"]["he_thong"] == "thieu"
+    assert by["d2"]["danh_gia"] == "yeu" and by["d2"]["checklist_item_id"] == "CL_TIEN_COC"
+    assert r["dm"] == {"he_thong": 4, "khop": 2}
+    # "cọc" thiếu thì nhãn yeu không khớp (tu_khoa_all)
+    r2 = M.score_case(_dm_case(), _v1(thieu=["Không quy định thời hạn hoàn trả"]))
+    assert {m["id"]: m["he_thong"] for m in r2["matches"]}["d2"] is None
+    agg = M.aggregate([r, dict(r2, ban_sach=True)])["danh_muc"]
+    assert agg["expected"] == 4 and agg["recall"] == pytest.approx(2 / 4)
+    assert agg["precision_tu_khoa"] == pytest.approx(2 / 5)
+    assert agg["thieu"] == {"expected": 2, "recall": 0.5} and agg["yeu"] == {"expected": 2, "recall_tu_khoa": 0.5}
+    assert agg["bao_nham_ban_sach"] == 1 and agg["theo_loai"]["thue_nha"]["expected"] == 4
+
+
+def test_case_set_danh_muc_labels(cases):
+    """Mọi case trong 6 loại được gắn nhãn theo toàn bộ danh mục; số nhãn khớp README."""
+    dm = [(c["id"], e) for c in cases for e in c["phat_hien_mong_doi"] if e["tang"] == "danh_muc"]
+    assert all(e.get("checklist_item_id") for _, e in dm)
+    goc = [e for cid, e in dm if not next(c for c in cases if c["id"] == cid).get("hop_dong_tu")]
+    assert Counter((e["danh_gia"], e["bat_buoc"]) for e in goc) == {("thieu", True): 15, ("yeu", True): 4, ("yeu", False): 2}
+    # cặp thuê nhà: bên thuê có nhãn "yeu" tiền cọc, bên cho thuê thì không (mức yếu tố theo vai trò)
+    by = {c["id"]: c for c in cases}
+    items = lambda cid: {e["checklist_item_id"] for e in by[cid]["phat_hien_mong_doi"] if e["tang"] == "danh_muc"}  # noqa: E731
+    assert "CL_TIEN_COC" in items("thue_nha_01_ben_thue") and "CL_TIEN_COC" not in items("thue_nha_05_doi_ben")
 
 
 def test_validate_ok_and_catches_errors():
