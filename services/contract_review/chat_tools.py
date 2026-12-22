@@ -45,7 +45,9 @@ _FIND_STOP = {"hợp", "đồng", "của", "tôi", "mình", "em", "cái", "về"
               "soát", "bản", "văn", "và", "với", "cho", "công", "ty"}
 MIN_ANSWER_QUOTE = 15          # câu trong ngoặc kép ngắn hơn (vd "Bên A") không coi là trích hợp đồng
 POINTER_SOURCE = "con_tro_ra_soat"
-KHONG_QUY_DINH = "(hợp đồng không quy định đúng câu này)"
+KHONG_CO_CAU = "(hợp đồng không có câu này)"                          # câu "trích" gần như không có trong hợp đồng
+DIEN_DAT_LAI = "(diễn đạt lại, không phải nguyên văn hợp đồng)"        # nhiều từ có trong hợp đồng: giữ, bỏ ngoặc
+TI_LE_DIEN_DAT = 0.8           # ≥ tỉ lệ từ nội dung của câu có trong một đoạn hợp đồng → diễn đạt lại, không phải bịa
 
 TOOLS: list[dict[str, Any]] = [
     {"type": "function", "function": {
@@ -419,12 +421,113 @@ class ChatContract:
 
 
 # ── Kiểm câu trích trong câu trả lời ─────────────────────────────────────────
-_QUOTED = re.compile(r"“([^”\n]{%d,600})”|\"([^\"\n]{%d,600})\"" % (MIN_ANSWER_QUOTE, MIN_ANSWER_QUOTE))
+_CURLY = re.compile(r"“([^”\n]*)”")
 
 
 def cau_trich(answer: str) -> list[tuple[int, int, str]]:
-    """Các câu trong ngoặc kép đủ dài: (start, end) của cả cặp ngoặc, nội dung."""
-    return [(m.start(), m.end(), m.group(1) or m.group(2)) for m in _QUOTED.finditer(answer or "")]
+    """Các câu trong ngoặc kép đủ dài: (start, end) của cả cặp ngoặc, nội dung.
+
+    Ngoặc thẳng ghép theo thứ tự trên từng dòng (1–2, 3–4, …), không tìm bằng regex: với `"ngắn" … "dài"`, regex
+    dễ coi đoạn giữa hai câu là một câu trích."""
+    text = answer or ""
+    out = [(m.start(), m.end(), m.group(1)) for m in _CURLY.finditer(text)]
+    off = 0
+    for line in text.split("\n"):
+        idx = [i for i, ch in enumerate(line) if ch == '"']
+        for a, b in zip(idx[0::2], idx[1::2]):
+            s, e = off + a, off + b + 1
+            if not any(cs <= s < ce for cs, ce, _ in out):
+                out.append((s, e, line[a + 1:b]))
+        off += len(line) + 1
+    return sorted(x for x in out if len(x[2].strip()) >= MIN_ANSWER_QUOTE)
+
+
+# Câu trích này nói về cái gì: xét câu văn đứng trước ngoặc (dòng trước nếu ngoặc mở đầu dòng), ngoặc đơn ngay sau,
+# và khi cần thì ~500 ký tự trước đó. Chỉ câu gán cho hợp đồng mới phải có thật trong hợp đồng; câu dẫn luật, câu đề
+# xuất sửa, câu giả định / ví dụ, từ khoá, câu nhắc lại câu hỏi thì để nguyên (chat thường cũng không kiểm).
+_CUE_SKIP = re.compile(r"đề xuất|đề nghị sửa|sửa (?:lại )?(?:thành|như sau|theo hướng)|viết lại|có thể (?:ghi|viết|sửa|"
+                       r"thêm|bổ sung)|nên (?:ghi|viết|sửa|thêm|bổ sung)|bổ sung|ví dụ|câu mẫu|gợi ý|từ khoá|từ khóa|"
+                       r"từ ngữ|bạn hỏi|câu hỏi|\bnếu\b[^.]{0,40}hợp đồng[^.]{0,40}(?:có|quy định|ghi)|giả sử|chẳng hạn|"
+                       r"(?:các )?mục như|như là")
+_CUE_LAW = re.compile(r"\b(?:bộ luật|luật|nghị định|thông tư|nghị quyết|pháp lệnh|blds|blld|bllđ)\b|\d+/\d{4}/[a-zđ]")
+_CUE_HD = re.compile(r"hợp đồng (?:của bạn|này|bạn|đã ký|ghi|quy định|nêu|có câu|viết)|(?:điều|khoản) \d+[\d.]* "
+                     r"(?:của |trong )?hợp đồng|(?:theo|trong) hợp đồng|\bbên [ab]\b|^\W*hợp đồng\b")
+_CUE_DIEU = re.compile(r"\b(?:điều|khoản) \d+|điểm [a-zđ]\b|quy định|\bghi\b|\bnêu\b|trích|thoả thuận|thỏa thuận|"
+                       r"cam kết|hợp đồng")
+_BOUNDARY = re.compile(r"[!?\n]|\.(?=\s)")
+_AFTER = re.compile(r"\s*\(([^()\n]{0,80})\)")
+
+
+_DAU_DONG = re.compile(r"^\s*(?:[-*•>]|\d+[.)])?\s*$")
+
+
+def _ngu_canh_trich(text: str, s: int, e: int) -> tuple[str, str, str, bool]:
+    """(câu văn trước ngoặc, ngoặc đơn ngay sau, ~500 ký tự trước ngoặc — đã chuẩn hoá chữ thường; ngoặc mở đầu dòng
+    hay mục danh sách)."""
+    head = text[max(0, s - 200):s]
+    cut = [m.end() for m in _BOUNDARY.finditer(head)]
+    before = head[cut[-1]:] if cut else head
+    dau_dong = bool(_DAU_DONG.match(text[text.rfind("\n", 0, s) + 1:s]))
+    if not before.strip(" >-*•\t:"):                                   # ngoặc mở đầu dòng → lấy dòng trước
+        prev = text[:max(0, s - len(before))].rstrip("\n").rsplit("\n", 1)[-1]
+        before = prev[-200:] + " " + before
+    m = _AFTER.match(text, e)
+    return normalize(before), normalize(m.group(1)) if m else "", normalize(text[max(0, s - 500):s]), dau_dong
+
+
+def _cuoi(rx: re.Pattern, s: str) -> int:
+    ends = [m.end() for m in rx.finditer(s)]
+    return ends[-1] if ends else -1
+
+
+def gan_cho_hop_dong(text: str, s: int, e: int) -> bool:
+    before, after, doan, dau_dong = _ngu_canh_trich(text, s, e)
+    if _CUE_SKIP.search(before):
+        return False
+    if _CUE_LAW.search(after):
+        return False
+    law, hd = _cuoi(_CUE_LAW, before), _cuoi(_CUE_HD, before)
+    if law >= 0:
+        return hd > law                                   # dẫn luật, trừ khi "hợp đồng của bạn…" nằm gần ngoặc hơn
+    if hd >= 0:
+        return True
+    co_dau_hieu = bool(_CUE_DIEU.search(before) or _CUE_DIEU.search(after))
+    if not (co_dau_hieu or dau_dong):
+        return False                                      # không có dấu hiệu nào: câu nói chung, để nguyên
+    # Chỉ có "Điều N" / "quy định" / "trích dẫn", hoặc mục thứ hai… của một danh sách câu trích: xem đoạn trước đó
+    # đang nói về luật hay về hợp đồng
+    law, hd = _cuoi(_CUE_LAW, doan), _cuoi(re.compile(r"hợp đồng"), doan)
+    if law < 0 and hd < 0:
+        return co_dau_hieu                                # "Điều 3: "…"" mà quanh đó không nhắc luật → hợp đồng
+    return hd > law
+
+
+_STOP_TRICH = {"bên", "a", "b", "được", "trong", "của", "và", "các", "cho", "theo", "với", "là", "có", "không", "này",
+               "đó", "khi", "thì", "phải", "đã", "sẽ", "hợp", "đồng", "điều", "khoản", "một", "những", "về", "để", "từ",
+               "tại", "nếu", "hoặc", "bị", "do", "mà", "như", "trên", "đến", "ngày"}
+
+
+def _tu_noi_dung(s: str) -> set[str]:
+    return {w for w in _WORD_RE.findall(normalize(s)) if w not in _STOP_TRICH and not w.isdigit()}
+
+
+def _con_so(s: str) -> set[str]:
+    return {n.lstrip("0") or "0" for n in re.findall(r"\d+", re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", s or ""))}
+
+
+def la_dien_dat_lai(q: str, texts: Iterable[str]) -> bool:
+    """Câu không khớp nguyên văn nhưng là diễn đạt lại một đoạn (3 dòng liền nhau) của hợp đồng: ≥ TI_LE_DIEN_DAT từ
+    nội dung có trong đoạn đó VÀ mọi con số của câu đều có trong đoạn đó (số sai là bịa, vd "03 ngày" → "10 ngày")."""
+    words, nums = _tu_noi_dung(q), _con_so(q)
+    if len(words) < 3 and not nums:
+        return True                                         # quá ít chữ để kết luận là bịa
+    for t in texts:
+        lines = [ln for ln in (t or "").split("\n") if ln.strip()]
+        for i in range(len(lines)):
+            seg = " ".join(lines[i:i + 3])
+            if nums <= _con_so(seg) and len(words & _tu_noi_dung(seg)) >= TI_LE_DIEN_DAT * len(words):
+                return True
+    return False
 
 
 def _co_trong(q: str, texts: Iterable[str]) -> bool:
@@ -441,20 +544,30 @@ def _co_trong(q: str, texts: Iterable[str]) -> bool:
 
 def kiem_trich(answer: str, contract_texts: list[str], other_texts: Iterable[str] = ()) -> tuple[str, dict[str, int]]:
     """
-    Câu trích trong ngoặc kép phải có thật trong hợp đồng (hoặc trong điều luật đã tra / câu hỏi của người dùng).
-    Không có → thay cả câu trong ngoặc bằng KHONG_QUY_DINH. Trả (câu trả lời đã sửa, thống kê).
+    Câu trích gán cho hợp đồng (`gan_cho_hop_dong`) phải có thật trong hợp đồng (hoặc trong điều luật đã tra / câu hỏi
+    của người dùng). Không khớp nguyên văn:
+    - diễn đạt lại (`la_dien_dat_lai`) → bỏ ngoặc kép, giữ chữ, thêm DIEN_DAT_LAI;
+    - còn lại (bịa) → thay cả câu trong ngoặc bằng KHONG_CO_CAU.
+    Thống kê: tong = số câu đã kiểm = co_that + dien_dat + da_bo; bo_qua = câu trong ngoặc không gán cho hợp đồng.
     """
     others = list(other_texts)
-    stats = {"tong": 0, "co_that": 0, "da_bo": 0}
+    stats = {"tong": 0, "co_that": 0, "dien_dat": 0, "da_bo": 0, "bo_qua": 0}
     out, last = [], 0
     for s, e, q in cau_trich(answer):
+        if not gan_cho_hop_dong(answer, s, e):
+            stats["bo_qua"] += 1
+            continue
         stats["tong"] += 1
         if _co_trong(q, contract_texts) or _co_trong(q, others):
             stats["co_that"] += 1
             continue
-        stats["da_bo"] += 1
         out.append(answer[last:s])
-        out.append(KHONG_QUY_DINH)
+        if la_dien_dat_lai(q, contract_texts):
+            stats["dien_dat"] += 1
+            out.append(f"{q.strip()} {DIEN_DAT_LAI}")
+        else:
+            stats["da_bo"] += 1
+            out.append(KHONG_CO_CAU)
         last = e
     out.append(answer[last:])
     return "".join(out), stats

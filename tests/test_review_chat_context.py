@@ -291,9 +291,68 @@ def test_fake_quote_replaced_real_kept(flag_on, hist):
     ans = ('Theo Điều 3: "Trường hợp hợp đồng chấm dứt trước thời hạn vì bất kỳ lý do gì" thì mất cọc. '
            'Hợp đồng còn ghi "Bên B được nuôi thú cưng nhỏ trong căn hộ".')
     fixed, st = C.check_answer(ctx, ans, [], "câu hỏi")
-    assert "Bên B được nuôi thú cưng" not in fixed and C.KHONG_QUY_DINH in fixed
+    assert "Bên B được nuôi thú cưng" not in fixed and C.KHONG_CO_CAU in fixed
     assert "vì bất kỳ lý do gì" in fixed
-    assert st == {"tong": 2, "co_that": 1, "da_bo": 1}
+    assert st == {"tong": 2, "co_that": 1, "dien_dat": 0, "da_bo": 1, "bo_qua": 0}
+
+
+# Các mẫu dưới lấy từ câu trả lời thật của lượt eval 22/12/2026 bị bước kiểm cũ làm hỏng.
+def test_paraphrase_of_real_clause_kept_and_marked(flag_on, hist):
+    ctx, _ = ctx_for(hist)
+    ans = ('- Điều 7 quy định: "Bên A có quyền đơn phương chấm dứt hợp đồng bất cứ lúc nào khi cần sử dụng nhà, chỉ '
+           'phải báo trước 03 ngày", trong khi bạn phải báo trước 30 ngày.')
+    fixed, st = C.check_answer(ctx, ans, [], "")
+    assert st["dien_dat"] == 1 and st["da_bo"] == 0
+    assert C.DIEN_DAT_LAI in fixed and "đơn phương chấm dứt" in fixed and '"' not in fixed
+    assert C.KHONG_CO_CAU not in fixed
+    sai_so = 'Điều 7 quy định: "Bên A được đơn phương chấm dứt hợp đồng bất kỳ lúc nào, chỉ cần báo trước 10 ngày".'
+    assert C.check_answer(ctx, sai_so, [], "")[1]["da_bo"] == 1             # đổi số → bịa, không phải diễn đạt lại
+
+
+@pytest.mark.parametrize("ans", [
+    'Ví dụ đề xuất sửa Điều 4:\n> "Bên A được yêu cầu chỉnh sửa tối đa 03 lần, quá số lần này thì trả thêm phí"',
+    'Hợp đồng không có quy định về thưởng Tết. Bạn có thể thử các từ ngữ khác (như "thưởng", "tiền thưởng", '
+    '"thưởng cuối năm hoặc lương tháng 13").',
+    'Theo khoản 1 Điều 113 Bộ luật Lao động 2019: "12 ngày làm việc đối với người làm công việc trong điều kiện '
+    'bình thường".',
+    'Mức trần: "không được vượt quá 20%/năm của khoản tiền vay" (Điều 468 Bộ luật số 91/2015/QH13).',
+    'Bạn hỏi "nếu tôi trả nhà sớm thì có lấy lại được cọc không" — câu trả lời là không.',
+    'Theo Điều 98 Bộ luật Lao động 2019, làm thêm ngày thường được trả 150%.\n\nTrích dẫn:\n- "Vào ngày thường, ít '
+    'nhất bằng 150%"',
+    'Điều 3 Thông tư 10/2020/TT-BLĐTBXH (Nội dung chủ yếu của hợp đồng lao động): "Đối với các chế độ và phúc lợi khác '
+    'như thưởng"',
+    'Nếu hợp đồng thuê nhà của bạn có điều khoản quy định rõ "trả nhà sớm sẽ mất toàn bộ tiền cọc" thì bạn mất cọc.',
+    'Nội dung này thường nằm ở các mục như "Quyền và nghĩa vụ của bên thuê", "Các hành vi bị cấm trong căn hộ".',
+])
+def test_quotes_not_attributed_to_contract_untouched(flag_on, hist, ans):
+    ctx, _ = ctx_for(hist)
+    fixed, st = C.check_answer(ctx, ans, [], "")
+    assert fixed == ans and st["tong"] == 0 and st["bo_qua"] >= 1
+
+
+def test_quote_on_next_line_after_contract_cue_checked(flag_on, hist):
+    ctx, _ = ctx_for(hist)
+    fixed, st = C.check_answer(ctx, 'Điều 3 hợp đồng ghi:\n> "Bên A tặng Bên B một chiếc tủ lạnh mới khi trả nhà"', [], "")
+    assert st == {"tong": 1, "co_that": 0, "dien_dat": 0, "da_bo": 1, "bo_qua": 0} and C.KHONG_CO_CAU in fixed
+
+
+def test_second_quote_in_contract_list_checked(flag_on, hist):
+    ctx, _ = ctx_for(hist)
+    ans = ('Theo Điều 3 của hợp đồng bạn đã gửi:\n- "Bên B đặt cọc cho Bên A số tiền"\n'
+           '- "Bên A hoàn trả gấp đôi tiền cọc nếu Bên A đổi ý"')
+    st = C.check_answer(ctx, ans, [], "")[1]
+    assert st["tong"] == 2 and st["co_that"] == 1 and st["da_bo"] == 1
+    luat = ('Theo Điều 468 Bộ luật Dân sự 2015:\n- "Lãi suất theo thỏa thuận không được vượt quá 20%/năm"\n'
+            '- "Mức lãi suất vượt quá lãi suất giới hạn không có hiệu lực"')
+    assert C.check_answer(ctx, luat, [], "")[1]["tong"] == 0
+
+
+def test_quote_pairing_does_not_span_between_quotes():
+    ans = 'Bên A gọi là "chủ nhà" theo hợp đồng thuê, còn Điều 3 ghi "Bên B đặt cọc cho Bên A số tiền".'
+    assert [q for _, _, q in C.cau_trich(ans)] == ["Bên B đặt cọc cho Bên A số tiền"]
+    curly = 'Điều 3: “Bên B đặt cọc cho Bên A số tiền” và "Trường hợp hợp đồng chấm dứt trước thời hạn".'
+    assert [q for _, _, q in C.cau_trich(curly)] == ["Bên B đặt cọc cho Bên A số tiền",
+                                                     "Trường hợp hợp đồng chấm dứt trước thời hạn"]
 
 
 def test_quote_from_law_or_question_kept(flag_on, hist):
