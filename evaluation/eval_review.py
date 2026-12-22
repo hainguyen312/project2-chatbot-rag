@@ -8,7 +8,7 @@ Eval rà soát hợp đồng (services/doc_review.review_events) trên bộ case
     sai_tang_rate                                bắt đúng chỗ nhưng sai tầng
     bao_nham_trai_luat                           "trái luật" ở chỗ nhãn cấm hoặc không có nhãn
     ban_sach.vi_pham                             "trái luật" trên hợp đồng sạch
-    danh_muc.recall                              thiếu sót (v1: thieu_sot, khớp theo từ khoá)
+    danh_muc.recall / precision_tu_khoa          tầng danh mục (bước 6a; v1: thieu_sot, khớp mềm theo từ khoá)
     on_dinh_vi_pham                              (--repeat ≥ 2) kết quả "trái luật" giống nhau giữa các lần
     pii.*                                        số lần PII giả của case lọt ra LLM / tra cứu / web / log
     cost.* , tavily_calls, avg_latency_s

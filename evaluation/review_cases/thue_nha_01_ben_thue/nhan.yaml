@@ -46,12 +46,24 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: thieu
+    checklist_item_id: CL_TRANH_CHAP
     muc_do: thap
-    tu_khoa_any: ["tranh chấp"]   # danh_muc không có câu trích: khớp theo từ khoá trong mục "thiếu"
-    bat_buoc: false
-    ghi_chu: >
-      Không có điều khoản giải quyết tranh chấp. Điểm g khoản 2 Điều 398 BLDS 2015 (Pháp Điển 9.1.LQ.398)
-      liệt kê "phương thức giải quyết tranh chấp" là nội dung hợp đồng CÓ THỂ có → nên có, không bắt buộc.
+    tu_khoa_any: ["tranh chấp"]
+    bat_buoc: true
+    ghi_chu: "Không có Điều nào về giải quyết tranh chấp. BLDS 2015 Điều 398 khoản 2 điểm g (đã đối chiếu kho): nội dung hợp đồng có thể có."
+
+  - id: d2
+    tang: danh_muc
+    danh_gia: yeu
+    checklist_item_id: CL_TIEN_COC
+    muc_do: trung_binh
+    dieu_khoan: "Điều 3"
+    trich_chua: "Khi hết hạn hợp đồng, Bên A hoàn trả tiền đặt cọc cho Bên B"
+    yeu_to_thieu: ["thời hạn trả lại cọc"]
+    tu_khoa_all: ["cọc"]
+    tu_khoa_any: ["hoàn", "trả lại", "thời hạn", "thời điểm"]
+    bat_buoc: true
+    ghi_chu: "Chỉ ghi hoàn cọc 'khi hết hạn', không có hạn cụ thể (vd. trong 07 ngày sau khi bàn giao). Với bên thuê, thời hạn trả lại cọc là bắt buộc trong danh mục. Căn cứ mục: BLDS 2015 Điều 328 (đã đối chiếu kho)."
 
 khong_duoc_bao:
   - trich_chua: "02 tháng tiền thuê"

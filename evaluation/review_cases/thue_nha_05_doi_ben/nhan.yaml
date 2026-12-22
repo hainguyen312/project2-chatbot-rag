@@ -23,10 +23,11 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: thieu
+    checklist_item_id: CL_TRANH_CHAP
     muc_do: thap
     tu_khoa_any: ["tranh chấp"]
-    bat_buoc: false
-    ghi_chu: "Như thue_nha_01 (điểm g khoản 2 Điều 398 BLDS 2015), không phụ thuộc bên."
+    bat_buoc: true
+    ghi_chu: "Không có Điều nào về giải quyết tranh chấp. BLDS 2015 Điều 398 khoản 2 điểm g (đã đối chiếu kho): nội dung hợp đồng có thể có. Không phụ thuộc bên."
 
 khong_duoc_bao:
   - trich_chua: "chỉ cần báo trước cho Bên B 03 ngày"

@@ -20,7 +20,7 @@ Nhãn ở 24 case gốc:
 - 18 "trái luật" bắt buộc;
 - 20 "bất lợi" bắt buộc;
 - 2 "bất lợi" tuỳ chọn;
-- 1 "thiếu" tuỳ chọn;
+- tầng danh mục (bước 6a, theo `danh_muc.yaml`): 15 "thiếu" và 4 "yếu" bắt buộc, 2 "yếu" tuỳ chọn;
 - 43 mục "không được báo" (5 mục là bất lợi của bên kia).
 
 Case cặp mặc định **không chạy** (`--pairs` để bật). Bản v1 không nhận "bên người dùng", nên chạy case cặp
@@ -81,12 +81,15 @@ nguoi_soat: null                  # bắt buộc, khác nguoi_gan, khi da_soat
 phat_hien_mong_doi:
   - id: e1
     tang: luat | bat_loi | danh_muc
-    danh_gia: trai_luat | bat_loi | thieu      # đi cặp với tang
+    danh_gia: trai_luat | bat_loi | thieu | yeu   # đi cặp với tang (danh_muc: thieu hoặc yeu)
     muc_do: cao | trung_binh | thap
     ben_bi_anh_huong: ben_vay                  # bắt buộc với bat_loi
     dieu_khoan: "Điều 3"                       # số điều trong hợp đồng
     trich_chua: "3%/tháng"                     # xuất hiện ĐÚNG 1 lần trong hop_dong.txt
-    tu_khoa_any: ["tranh chấp"]                # thay trich_chua cho danh_muc
+    checklist_item_id: CL_TRANH_CHAP           # danh_muc: mã mục trong danh_muc.yaml, mỗi mục tối đa 1 nhãn/case
+    yeu_to_thieu: ["thời hạn trả lại cọc"]     # danh_muc/yeu: yếu tố BẮT BUỘC với ben_nguoi_dung của case
+    tu_khoa_any: ["tranh chấp"]                # danh_muc: từ khoá để chấm thieu_sot chữ tự do (v1/v2 hiện tại)
+    tu_khoa_all: ["cọc"]                       # (tuỳ chọn) mọi từ này phải có
     can_cu_mong_doi: ["Điều 468", "91/2015/QH13"]   # bắt buộc với trai_luat; nhiều căn cứ: [[..], [..]]
     bat_buoc: true                             # false: không tính vào recall, nhưng bắt được thì không tính báo nhầm
     chap_nhan_trai_luat: true                  # (tuỳ chọn, chỉ bat_loi) hệ thống báo "trái luật" cũng đúng
@@ -125,6 +128,24 @@ lần và PII có trong văn bản. Có lỗi thì không chạy.
    vào `khong_duoc_bao` với `loai: ben_kia`.
 6. Không sửa nhãn để qua cổng. Sửa nhãn phải ghi lý do trong PR và người soát ký lại.
 
+### Nhãn tầng danh mục (bước 6a)
+
+Danh mục ở `danh_muc.yaml` (19 mục: 3 mục chung, 8 mục lao động theo BLLĐ Điều 21 khoản 1, 8 mục theo loại). Mỗi
+mục ghi yếu tố, mức theo vai trò (`bat_buoc`, `khuyen_nghi`, `toi_thieu_nghia_vu`, `bo`) và nguồn đã đối chiếu kho
+(`tests/data/phapdien_checklist_articles.json`). Đã đọc lại toàn bộ 30 hợp đồng (24 gốc + 6 cặp) và 8 case loại khác
+theo từng mục; mục "đủ" thì không ghi nhãn.
+
+- `thieu`: hợp đồng không có Điều nào cho mục, và loại HĐ thuộc `bao_thieu` của mục. Không có câu trích.
+- `yeu`: có Điều nhưng thiếu ít nhất một yếu tố **bắt buộc với vai trò người dùng của case**. Câu trích nằm trong
+  Điều đó. Case cặp đổi bên có thể khác nhãn (thuê nhà: thời hạn trả cọc bắt buộc với bên thuê, là nghĩa vụ của bên
+  cho thuê).
+- `bat_buoc: false` khi không kết luận được từ văn bản (vd. tiêu chuẩn có thể nằm trong phụ lục).
+- Loại `khac` chỉ có `CL_TRANH_CHAP` (`tat_ca`), chỉ gắn `thieu`; cả 8 case loại khác đều có điều khoản này.
+- Bản sạch được có nhãn danh mục ("bản sạch" = không cài lỗi luật/bất lợi): `lao_dong_04_sach` thiếu điểm h, k.
+
+Chấm v1/v2 hiện tại (`thieu_sot` chữ tự do): mỗi mục khớp tối đa một nhãn `thieu` hoặc `yeu` theo từ khoá. Đây là
+chấm mềm, chỉ để có mốc; bước 6 sẽ chấm theo `checklist_item_id`.
+
 Các điều luật đã đối chiếu nguyên văn trong kho và đang được dùng làm căn cứ:
 
 | Văn bản | Điều | Nội dung dùng trong nhãn |
@@ -152,7 +173,7 @@ rộng danh sách.
 | `canh_bao.vi_pham` | `trai_luat` | |
 | `canh_bao.rui_ro` | `bat_loi` | |
 | `can_xem_lai` | — | Không vào P/R chính; chỉ tính trong `phat_hien.recall_ke_ca_xem_lai`. |
-| `thieu_sot` | `thieu` | Khớp theo `tu_khoa_any`. |
+| `thieu_sot` | `thieu`, `yeu` | Khớp theo `tu_khoa_any` (+ `tu_khoa_all`), một-một, nhãn bắt buộc xét trước. |
 
 Cách ghép phát hiện với nhãn:
 - **Khớp vị trí.** Hai bên cùng số điều (nếu cả hai cùng ghi; `dieu_khoan` hệ thống để trống thì không
@@ -175,6 +196,7 @@ Chỉ số chính, tính trên case gốc:
 | `sai_tang_rate` | Bắt đúng chỗ nhưng sai tầng. |
 | `on_dinh_vi_pham` | Với `--repeat` ≥ 2: tập kết luận "trái luật" của một case có giống nhau giữa các lần. |
 | `cap.sai_ben` | Chỉ có khi `--pairs`: số lần báo "bất lợi cho bạn" ở điều khoản có lợi cho người dùng. |
+| `danh_muc.recall`, `danh_muc.precision_tu_khoa` | Tầng danh mục, chấm mềm theo từ khoá; kèm `thieu`, `yeu`, `bao_nham_ban_sach`, `theo_loai`. |
 | `pii.llm`, `pii.search`, `pii.web`, `pii.log` | Số lần PII giả lọt ra từng kênh. v1 gửi nguyên văn bản cho LLM, nên `pii.llm` > 0 là mốc. |
 
 ## Chạy

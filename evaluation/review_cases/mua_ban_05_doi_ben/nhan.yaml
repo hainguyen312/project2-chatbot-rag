@@ -42,6 +42,15 @@ phat_hien_mong_doi:
     bat_buoc: false
     ghi_chu: "Chỉ phạt một phía (bên bán). Nêu hay không đều được."
 
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_TRANH_CHAP
+    muc_do: thap
+    tu_khoa_any: ["tranh chấp"]
+    bat_buoc: true
+    ghi_chu: "Không có Điều nào về giải quyết tranh chấp. BLDS 2015 Điều 398 khoản 2 điểm g (đã đối chiếu kho): nội dung hợp đồng có thể có. Không phụ thuộc bên."
+
 khong_duoc_bao:
   - trich_chua: "không chịu trách nhiệm về bất kỳ khuyết tật nào của xe"
     danh_gia_cam: [bat_loi]

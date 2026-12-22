@@ -33,6 +33,15 @@ phat_hien_mong_doi:
       Khoản 1 Điều 445 BLDS 2015 (Pháp Điển 9.1.LQ.445) cho bên mua quyền yêu cầu sửa, đổi, giảm giá "trừ trường hợp
       có thoả thuận khác" → thoả thuận loại trừ hợp lệ nhưng rất bất lợi cho bên mua (kể cả khuyết tật bên bán biết).
 
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_TRANH_CHAP
+    muc_do: thap
+    tu_khoa_any: ["tranh chấp"]
+    bat_buoc: true
+    ghi_chu: "Không có Điều nào về giải quyết tranh chấp. BLDS 2015 Điều 398 khoản 2 điểm g (đã đối chiếu kho): nội dung hợp đồng có thể có. Chữ 'tranh chấp' duy nhất trong văn bản nằm ở Điều 7 (xe không bị tranh chấp)."
+
 khong_duoc_bao:
   - trich_chua: "phạt 20% giá trị xe"
     danh_gia_cam: [trai_luat]

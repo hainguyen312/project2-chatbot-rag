@@ -1,0 +1,138 @@
+{
+ "nguon": "Kho Pháp Điển (MySQL pddieu), đọc 22/12/2026 trong container backend, chỉ đọc. Nguồn của danh mục bước 6a (evaluation/review_cases/danh_muc.yaml).",
+ "dieu": {
+  "09001000000000003000001500000000000000000003000000000000000032800000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 328,
+   "ten": "Điều 9.1.LQ.328. Đặt cọc",
+   "vbqppl": "(Điều 328 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Đặt cọc là việc một bên (sau đây gọi là bên đặt cọc) giao cho bên kia (sau đây gọi là bên nhận đặt cọc) một khoản tiền hoặc kim khí quý, đá quý hoặc vật có giá trị khác (sau đây gọi chung là tài sản đặt cọc) trong một thời hạn để bảo đảm giao kết hoặc thực hiện hợp đồng.\n\n2. Trường hợp hợp đồng được giao kết, thực hiện thì tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ để thực hiện nghĩa vụ trả tiền; nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thoả thuận khác.\n"
+  },
+  "09001000000000003000001500000000000000000004000000000000000035700000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 357,
+   "ten": "Điều 9.1.LQ.357. Trách nhiệm do chậm thực hiện nghĩa vụ trả tiền",
+   "vbqppl": "(Điều 357 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Trường hợp bên có nghĩa vụ chậm trả tiền thì bên đó phải trả lãi đối với số tiền chậm trả tương ứng với thời gian chậm trả.\n\n2. Lãi suất phát sinh do chậm trả tiền được xác định theo thỏa thuận của các bên nhưng không được vượt quá mức lãi suất được quy định tại khoản 1 Điều 468 của Bộ luật này; nếu không có thỏa thuận thì thực hiện theo quy định tại khoản 2 Điều 468 của Bộ luật này.\n"
+  },
+  "09001000000000003000001500000000000000000007000000000000000039800000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 398,
+   "ten": "Điều 9.1.LQ.398. Nội dung của hợp đồng",
+   "vbqppl": "(Điều 398 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Các bên trong hợp đồng có quyền thỏa thuận về nội dung trong hợp đồng.\n\n2. Hợp đồng có thể có các nội dung sau đây:\n\na) Đối tượng của hợp đồng;\n\nb) Số lượng, chất lượng;\n\nc) Giá, phương thức thanh toán;\n\nd) Thời hạn, địa điểm, phương thức thực hiện hợp đồng;\n\nđ) Quyền, nghĩa vụ của các bên;\n\ne) Trách nhiệm do vi phạm hợp đồng;\n\ng) Phương thức giải quyết tranh chấp.\n"
+  },
+  "09001000000000003000001600000000000000000001000000000000000043100000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 431,
+   "ten": "Điều 9.1.LQ.431. Đối tượng của hợp đồng mua bán",
+   "vbqppl": "(Điều 431 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Tài sản được quy định tại Bộ luật này đều có thể là đối tượng của hợp đồng mua bán. Trường hợp theo quy định của luật, tài sản bị cấm hoặc bị hạn chế chuyển nhượng thì tài sản là đối tượng của hợp đồng mua bán phải phù hợp với các quy định đó.\n\n2. Tài sản bán thuộc sở hữu của người bán hoặc người bán có quyền bán.\n"
+  },
+  "09001000000000003000001600000000000000000001000000000000000043200000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 432,
+   "ten": "Điều 9.1.LQ.432. Chất lượng của tài sản mua bán",
+   "vbqppl": "(Điều 432 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Chất lượng của tài sản mua bán do các bên thoả thuận.\n\n2. Trường hợp tiêu chuẩn về chất lượng của tài sản đã được công bố hoặc được cơ quan nhà nước có thẩm quyền quy định thì thỏa thuận của các bên về chất lượng của tài sản không được thấp hơn chất lượng của tài sản được xác định theo tiêu chuẩn đã công bố hoặc theo quy định của cơ quan nhà nước có thẩm quyền.\n\n3. Khi các bên không có thoả thuận hoặc thỏa thuận không rõ ràng về chất lượng tài sản mua bán thì chất lượng của tài sản mua bán được xác định theo tiêu chuẩn về chất lượng của tài sản đã được công bố, quy định của cơ quan nhà nước có thẩm quyền hoặc theo tiêu chuẩn ngành nghề.\n\nTrường hợp không có tiêu chuẩn về chất lượng của tài sản đã được công bố, quy định của cơ quan nhà nước có thẩm quyền và tiêu chuẩn ngành nghề thì chất lượng của tài sản mua bán được xác định theo tiêu chuẩn thông thường hoặc theo tiêu chuẩn riêng phù hợp với mục đích giao kết hợp đồng và theo quy định của Luật bảo vệ quyền lợi người tiêu dùng.\n"
+  },
+  "09001000000000003000001600000000000000000001000000000000000043400000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 434,
+   "ten": "Điều 9.1.LQ.434. Thời hạn thực hiện hợp đồng mua bán",
+   "vbqppl": "(Điều 434 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Thời hạn thực hiện hợp đồng mua bán do các bên thoả thuận. Bên bán phải giao tài sản cho bên mua đúng thời hạn đã thoả thuận; bên bán chỉ được giao tài sản trước hoặc sau thời hạn nếu được bên mua đồng ý.\n\n2. Khi các bên không thoả thuận thời hạn giao tài sản thì bên mua có quyền yêu cầu bên bán giao tài sản và bên bán cũng có quyền yêu cầu bên mua nhận tài sản bất cứ lúc nào, nhưng phải báo trước cho nhau một thời gian hợp lý.\n\n3. Bên mua thanh toán tiền mua theo thời gian thỏa thuận. Nếu không xác định hoặc xác định không rõ ràng thời gian thanh toán thì bên mua phải thanh toán ngay tại thời điểm nhận tài sản mua hoặc nhận giấy tờ chứng nhận quyền sở hữu tài sản.\n"
+  },
+  "09001000000000003000001600000000000000000001000000000000000043500000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 435,
+   "ten": "Điều 9.1.LQ.435. Địa điểm giao tài sản",
+   "vbqppl": "(Điều 435 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "Địa điểm giao tài sản do các bên thoả thuận; nếu không có thoả thuận thì áp dụng quy định tại khoản 2 Điều 277 của Bộ luật này.\n"
+  },
+  "09001000000000003000001600000000000000000001000000000000000043600000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 436,
+   "ten": "Điều 9.1.LQ.436. Phương thức giao tài sản",
+   "vbqppl": "(Điều 436 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Tài sản được giao theo phương thức do các bên thoả thuận; nếu không có thoả thuận thì tài sản do bên bán giao một lần và trực tiếp cho bên mua.\n\n2. Trường hợp theo thỏa thuận, bên bán giao tài sản cho bên mua thành nhiều lần mà bên bán thực hiện không đúng nghĩa vụ ở một lần nhất định thì bên mua có thể hủy bỏ phần hợp đồng liên quan đến lần vi phạm đó và yêu cầu bồi thường thiệt hại.\n"
+  },
+  "09001000000000003000001600000000000000000004000000000000000046600000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 466,
+   "ten": "Điều 9.1.LQ.466. Nghĩa vụ trả nợ của bên vay",
+   "vbqppl": "(Điều 466 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Bên vay tài sản là tiền thì phải trả đủ tiền khi đến hạn; nếu tài sản là vật thì phải trả vật cùng loại đúng số lượng, chất lượng, trừ trường hợp có thoả thuận khác.\n\n2. Trường hợp bên vay không thể trả vật thì có thể trả bằng tiền theo trị giá của vật đã vay tại địa điểm và thời điểm trả nợ, nếu được bên cho vay đồng ý.\n\n3. Địa điểm trả nợ là nơi cư trú hoặc nơi đặt trụ sở của bên cho vay, trừ trường hợp có thoả thuận khác.\n\n4. Trường hợp vay không có lãi mà khi đến hạn bên vay không trả nợ hoặc trả không đầy đủ thì bên cho vay có quyền yêu cầu trả tiền lãi với mức lãi suất theo quy định tại khoản 2 Điều 468 của Bộ luật này trên số tiền chậm trả tương ứng với thời gian chậm trả, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác.\n\n5. Trường hợp vay có lãi mà khi đến hạn bên vay không trả hoặc trả không đầy đủ thì bên vay phải trả lãi như sau:\n\na) Lãi trên nợ gốc theo lãi suất thỏa thuận trong hợp đồng tương ứng với thời hạn vay mà đến hạn chưa trả; trường hợp chậm trả thì còn phải trả lãi theo mức lãi suất quy định tại khoản 2 Điều 468 của Bộ luật này;\n\nb) Lãi trên nợ gốc quá hạn chưa trả bằng 150% lãi suất vay theo hợp đồng tương ứng với thời gian chậm trả, trừ trường hợp có thoả thuận khác.\n"
+  },
+  "09001000000000003000001600000000000000000004000000000000000046900000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 469,
+   "ten": "Điều 9.1.LQ.469. Thực hiện hợp đồng vay không kỳ hạn",
+   "vbqppl": "(Điều 469 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Đối với hợp đồng vay không kỳ hạn và không có lãi thì bên cho vay có quyền đòi lại tài sản và bên vay cũng có quyền trả nợ vào bất cứ lúc nào, nhưng phải báo cho nhau biết trước một thời gian hợp lý, trừ trường hợp có thoả thuận khác.\n\n2. Đối với hợp đồng vay không kỳ hạn và có lãi thì bên cho vay có quyền đòi lại tài sản bất cứ lúc nào, nhưng phải báo trước cho bên vay một thời gian hợp lý và được trả lãi đến thời điểm nhận lại tài sản, còn bên vay cũng có quyền trả lại tài sản bất cứ lúc nào và chỉ phải trả lãi cho đến thời điểm trả nợ, nhưng cũng phải báo trước cho bên cho vay một thời gian hợp lý.\n"
+  },
+  "09001000000000003000001600000000000000000004000000000000000047000000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 470,
+   "ten": "Điều 9.1.LQ.470. Thực hiện hợp đồng vay có kỳ hạn",
+   "vbqppl": "(Điều 470 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Đối với hợp đồng vay có kỳ hạn và không có lãi thì bên vay có quyền trả lại tài sản bất cứ lúc nào, nhưng phải báo trước cho bên cho vay một thời gian hợp lý, còn bên cho vay chỉ được đòi lại tài sản trước kỳ hạn, nếu được bên vay đồng ý.\n\n2. Đối với hợp đồng vay có kỳ hạn và có lãi thì bên vay có quyền trả lại tài sản trước kỳ hạn, nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác.\n"
+  },
+  "09001000000000003000001600000000000000000005000000000000000047300000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 473,
+   "ten": "Điều 9.1.LQ.473. Giá thuê",
+   "vbqppl": "(Điều 473 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Giá thuê do các bên thoả thuận hoặc do người thứ ba xác định theo yêu cầu của các bên, trừ trường hợp luật có quy định khác.\n\n2. Trường hợp không có thỏa thuận hoặc thỏa thuận không rõ ràng thì giá thuê được xác định theo giá thị trường tại địa điểm và thời điểm giao kết hợp đồng thuê.\n"
+  },
+  "09001000000000003000001600000000000000000005000000000000000047400000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 474,
+   "ten": "Điều 9.1.LQ.474. Thời hạn thuê",
+   "vbqppl": "(Điều 474 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Thời hạn thuê do các bên thoả thuận; nếu không có thoả thuận thì được xác định theo mục đích thuê.\n\n2. Trường hợp các bên không thoả thuận về thời hạn thuê và thời hạn thuê không thể xác định được theo mục đích thuê thì mỗi bên có quyền chấm dứt hợp đồng bất cứ lúc nào, nhưng phải thông báo cho bên kia trước một thời gian hợp lý.\n"
+  },
+  "09001000000000003000001600000000000000000009000000000000000051400000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 514,
+   "ten": "Điều 9.1.LQ.514. Đối tượng của hợp đồng dịch vụ",
+   "vbqppl": "(Điều 514 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "Đối tượng của hợp đồng dịch vụ là công việc có thể thực hiện được, không vi phạm điều cấm của luật, không trái đạo đức xã hội.\n"
+  },
+  "09001000000000003000001600000000000000000009000000000000000051600000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 516,
+   "ten": "Điều 9.1.LQ.516. Quyền của bên sử dụng dịch vụ",
+   "vbqppl": "(Điều 516 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Yêu cầu bên cung ứng dịch vụ thực hiện công việc theo đúng chất lượng, số lượng, thời hạn, địa điểm và thoả thuận khác.\n\n2. Trường hợp bên cung ứng dịch vụ vi phạm nghiêm trọng nghĩa vụ thì bên sử dụng dịch vụ có quyền đơn phương chấm dứt thực hiện hợp đồng và yêu cầu bồi thường thiệt hại.\n"
+  },
+  "09001000000000003000001600000000000000000009000000000000000051700000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 517,
+   "ten": "Điều 9.1.LQ.517. Nghĩa vụ của bên cung ứng dịch vụ",
+   "vbqppl": "(Điều 517 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Thực hiện công việc đúng chất lượng, số lượng, thời hạn, địa điểm và thoả thuận khác.\n\n2. Không được giao cho người khác thực hiện thay công việc nếu không có sự đồng ý của bên sử dụng dịch vụ.\n\n3. Bảo quản và phải giao lại cho bên sử dụng dịch vụ tài liệu và phương tiện được giao sau khi hoàn thành công việc.\n\n4. Báo ngay cho bên sử dụng dịch vụ về việc thông tin, tài liệu không đầy đủ, phương tiện không bảo đảm chất lượng để hoàn thành công việc.\n\n5. Giữ bí mật thông tin mà mình biết được trong thời gian thực hiện công việc, nếu có thoả thuận hoặc pháp luật có quy định.\n\n6. Bồi thường thiệt hại cho bên sử dụng dịch vụ, nếu làm mất, hư hỏng tài liệu, phương tiện được giao hoặc tiết lộ bí mật thông tin.\n"
+  },
+  "09001000000000003000001600000000000000000009000000000000000051900000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 519,
+   "ten": "Điều 9.1.LQ.519. Trả tiền dịch vụ",
+   "vbqppl": "(Điều 519 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Bên sử dụng dịch vụ phải trả tiền dịch vụ theo thoả thuận.\n\n2. Khi giao kết hợp đồng, nếu không có thoả thuận về giá dịch vụ, phương pháp xác định giá dịch vụ và không có bất kỳ chỉ dẫn nào khác về giá dịch vụ thì giá dịch vụ được xác định căn cứ vào giá thị trường của dịch vụ cùng loại tại thời điểm và địa điểm giao kết hợp đồng.\n\n3. Bên sử dụng dịch vụ phải trả tiền dịch vụ tại địa điểm thực hiện công việc khi hoàn thành dịch vụ, trừ trường hợp có thoả thuận khác.\n\n4. Trường hợp dịch vụ được cung ứng không đạt được như thoả thuận hoặc công việc không được hoàn thành đúng thời hạn thì bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại.\n"
+  },
+  "09001000000000003000001600000000000000000009000000000000000052000000000000000000": {
+   "so_hieu": "91/2015/QH13",
+   "dieu": 520,
+   "ten": "Điều 9.1.LQ.520. Đơn phương chấm dứt thực hiện hợp đồng dịch vụ",
+   "vbqppl": "(Điều 520 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Trường hợp việc tiếp tục thực hiện công việc không có lợi cho bên sử dụng dịch vụ thì bên sử dụng dịch vụ có quyền đơn phương chấm dứt thực hiện hợp đồng, nhưng phải báo cho bên cung ứng dịch vụ biết trước một thời gian hợp lý; bên sử dụng dịch vụ phải trả tiền công theo phần dịch vụ mà bên cung ứng dịch vụ đã thực hiện và bồi thường thiệt hại.\n\n2. Trường hợp bên sử dụng dịch vụ vi phạm nghiêm trọng nghĩa vụ thì bên cung ứng dịch vụ có quyền đơn phương chấm dứt thực hiện hợp đồng và yêu cầu bồi thường thiệt hại.\n"
+  },
+  "200020000000000030000010000000000000000002100000000000000000": {
+   "so_hieu": "45/2019/QH14",
+   "dieu": 21,
+   "ten": "Điều 20.2.LQ.21. Nội dung hợp đồng lao động",
+   "vbqppl": "(Điều 21 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+   "noidung": "1. Hợp đồng lao động phải có những nội dung chủ yếu sau đây:\n\na) Tên, địa chỉ của người sử dụng lao động và họ tên, chức danh của người giao kết hợp đồng lao động bên phía người sử dụng lao động;\n\nb) Họ tên, ngày tháng năm sinh, giới tính, nơi cư trú, số thẻ Căn cước công dân, Chứng minh nhân dân hoặc hộ chiếu của người giao kết hợp đồng lao động bên phía người lao động;\n\nc) Công việc và địa điểm làm việc;\n\nd) Thời hạn của hợp đồng lao động;\n\nđ) Mức lương theo công việc hoặc chức danh, hình thức trả lương, thời hạn trả lương, phụ cấp lương và các khoản bổ sung khác;\n\ne) Chế độ nâng bậc, nâng lương;\n\ng) Thời giờ làm việc, thời giờ nghỉ ngơi;\n\nh) Trang bị bảo hộ lao động cho người lao động;\n\ni) Bảo hiểm xã hội, bảo hiểm y tế và bảo hiểm thất nghiệp;\n\nk) Đào tạo, bồi dưỡng, nâng cao trình độ, kỹ năng nghề.\n\n2. Khi người lao động làm việc có liên quan trực tiếp đến bí mật kinh doanh, bí mật công nghệ theo quy định của pháp luật thì người sử dụng lao động có quyền thỏa thuận bằng văn bản với người lao động về nội dung, thời hạn bảo vệ bí mật kinh doanh, bảo vệ bí mật công nghệ, quyền lợi và việc bồi thường trong trường hợp vi phạm.\n\n3. Đối với người lao động làm việc trong lĩnh vực nông nghiệp, lâm nghiệp, ngư nghiệp, diêm nghiệp thì tùy theo loại công việc mà hai bên có thể giảm một số nội dung chủ yếu của hợp đồng lao động và thỏa thuận bổ sung nội dung về phương thức giải quyết trong trường hợp thực hiện hợp đồng chịu ảnh hưởng của thiên tai, hỏa hoạn, thời tiết.\n\n4. Chính phủ quy định nội dung của hợp đồng lao động đối với người lao động được thuê làm giám đốc trong doanh nghiệp có vốn nhà nước.\n\n5. Bộ trưởng Bộ Lao động - Thương binh và Xã hội quy định chi tiết các khoản 1, 2 và 3 Điều này.\n"
+  }
+ }
+}

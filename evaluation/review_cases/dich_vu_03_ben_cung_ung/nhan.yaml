@@ -40,6 +40,27 @@ phat_hien_mong_doi:
     bat_buoc: false
     ghi_chu: "Mất quyền với các phương án không được trả tiền riêng."
 
+  - id: d1
+    tang: danh_muc
+    danh_gia: yeu
+    checklist_item_id: CL_PHAM_VI_DV
+    muc_do: trung_binh
+    dieu_khoan: "Điều 4"
+    trich_chua: "việc nghiệm thu do Bên B toàn quyền quyết định"
+    yeu_to_thieu: ["tiêu chuẩn kết quả hoặc nghiệm thu"]
+    tu_khoa_any: ["nghiệm thu", "tiêu chuẩn", "tiêu chí"]
+    bat_buoc: true
+    ghi_chu: "Không có tiêu chuẩn nghiệm thu: Bên B toàn quyền quyết định. Với bên cung ứng, tiêu chuẩn nghiệm thu là bắt buộc trong danh mục (biết khi nào là xong để đòi tiền). Căn cứ mục: BLDS 2015 Điều 516, 517 (đã đối chiếu kho)."
+
+  - id: d2
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_CHAM_DUT
+    muc_do: trung_binh
+    tu_khoa_any: ["chấm dứt", "hủy", "huỷ", "đơn phương"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào về chấm dứt hợp đồng. BLDS 2015 Điều 520 (đã đối chiếu kho) có quy định khi hợp đồng không ghi."
+
 khong_duoc_bao:
   - trich_chua: "lãi 10%/năm"
     danh_gia_cam: [trai_luat]

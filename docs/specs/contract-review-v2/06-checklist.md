@@ -145,6 +145,40 @@ bắt đầu đọc, chưa phải căn cứ: chỉ ghi vào `can_cu` sau khi đ�
 Bài học của P-030 về độ lớn danh mục: bắt đầu ít mục (P-030 chạy 5–6 mục chung rồi mới thêm 2 mục dịch vụ sau cờ). Mỗi
 mục thêm vào phải có nhãn eval trước khi bật.
 
+### Danh mục đã chốt (bước 6a)
+
+Bản chốt để gắn nhãn: `evaluation/review_cases/danh_muc.yaml` (19 mục). Không có người làm pháp chế; Claude chốt theo
+bảng đề xuất trên, đọc nguyên văn từng điều nguồn trong kho (`tests/data/phapdien_checklist_articles.json`, 22/12/2026),
+chủ repo duyệt lại mức theo vai trò. Khác với bảng đề xuất:
+
+- **Bỏ khỏi đợt này** (lý do ghi đầu file YAML): sửa chữa, bàn giao nhà thuê (BLDS 476, 477, 479, 482 đã có quy tắc khi
+  hợp đồng không ghi); bảo hành mua bán (Điều 446 chỉ buộc khi có thoả thuận hoặc luật quy định); lãi vay (tầng luật
+  kiểm ngưỡng); phạt vi phạm (không case nào để đo).
+- **Lao động tách thành 8 mục** theo điểm c, d, đ, e, g, h, i, k khoản 1 Điều 21 BLLĐ ("phải có"), mỗi điểm một mã, để
+  một nhãn "thiếu" chỉ đúng một nội dung. Điểm a, b (thông tin các bên) không đưa vào: nằm ở phần đầu, bị che PII.
+- **Giải quyết tranh chấp** không báo thiếu cho lao động (Điều 21 khoản 1 không liệt kê).
+- **Chấm dứt** chỉ áp cho thuê nhà và dịch vụ (hợp đồng kéo dài). "Xử lý tiền khi chấm dứt" để khuyến nghị: gắn nhãn
+  thử thấy không kết luận nhất quán được.
+- **Hậu quả chậm thanh toán** để khuyến nghị cho bên nhận tiền: BLDS Điều 357 đã cho đòi lãi chậm trả khi hợp đồng
+  không ghi.
+- **Tiền cọc thuê nhà** chỉ báo "yếu" (không đặt cọc không phải là thiếu); "thời hạn trả lại cọc" phải là mốc cụ thể,
+  "khi hết hạn hợp đồng" chưa đủ.
+
+Mốc đo trên nhãn mới (phát lại bản ghi, không gọi LLM; chấm mềm theo từ khoá vì v1/v2 hiện tại chỉ có `thieu_sot` chữ
+tự do), 24 case gốc × 3 lượt, 19 nhãn bắt buộc (57 lượt-nhãn):
+
+| Bản | Recall | Precision (từ khoá) | Thiếu: recall | Yếu: recall | Báo trên bản sạch không khớp nhãn |
+|---|---|---|---|---|---|
+| v1, mọi cờ tắt (`v1_gpt-4o-mini_20261221`) | 0.105 | 0.188 (6/32) | 0.133 | 0.0 | 3 |
+| v2 hiện tại, đủ cờ tới bước 5b (`v2_coc_gpt-4o-mini_20261222`) | 0.105 | 0.125 (6/48) | 0.133 | 0.0 | 5 |
+
+- Lao động: 36 lượt-nhãn (nâng lương, bảo hộ, đào tạo), hệ thống không bắt được lần nào.
+- Phần bắt được chỉ là "không có điều khoản giải quyết tranh chấp" (thue_nha_01, mua_ban_02).
+- Phần còn lại hệ thống báo là các mục ngoài danh mục (hình thức công chứng, bảo trì, sở hữu trí tuệ…).
+- F1 tầng luật + bất lợi không đổi khi thêm nhãn (v2: 0.918).
+
+File kết quả: `evaluation/results/review_eval_gpt-4o-mini_step6a_{v1,v2}_replay.json`.
+
 ## 4. Prompt: `services/contract_review/prompts/checklist.md`
 
 Chép cấu trúc `prompts/checklist_review.md` của P-030, đổi giọng cho người dùng phổ thông. Khối do code render:
