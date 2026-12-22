@@ -1,0 +1,1380 @@
+{
+ "nguon": "P-030 origin/develop 341ce26580fc: eval/ocr/forms/pNN.yaml + eval/ocr/forms.py (seed 287); logic load_fields/printed_lines của eval/ocr/bench.py",
+ "ghi_chu": "Bán tổng hợp: mẫu và giá trị đều bịa, không có thông tin thật của ai.",
+ "trang": {
+  "p01": {
+   "writer": "W1",
+   "template": "dich_vu",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "ngày 16 tháng 5 năm 2025",
+     "label": "Hôm nay,",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Vận tải Mỹ Ấn",
+     "label": "Bên A: Công ty TNHH",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "5704195131",
+     "label": "Mã số thuế:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Đặng Thế Hưởng",
+     "label": "Đại diện: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "Dương Trọng Kiều",
+     "label": "Bên B: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "656145485935",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "Bà Rịa - Vũng Tàu",
+     "label": "Địa chỉ thường trú: tỉnh/thành",
+     "type": "chu"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "147.100.000 đồng",
+     "label": "2.1. Giá trị trước thuế (bằng số):",
+     "type": "so"
+    },
+    {
+     "id": 9,
+     "kind": "fill",
+     "truth": "Một trăm bốn mươi bảy triệu một trăm nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "10%",
+     "label": "2.2. Thuế GTGT:",
+     "type": "so"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "04/6/2025",
+     "label": "2.3. Đợt 1 thanh toán trước ngày",
+     "type": "so"
+    },
+    {
+     "id": 12,
+     "kind": "edit",
+     "truth": "8%",
+     "label": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "type": "so",
+     "struck": "12%"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "0,9%",
+     "label": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "fill",
+     "truth": "16-5-26",
+     "label": "Thời hạn hợp đồng đến",
+     "type": "so"
+    },
+    {
+     "id": 15,
+     "kind": "margin",
+     "truth": "Đợt 2 thanh toán trước ngày 15/7",
+     "label": "Điều 5. Phạt vi phạm",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p01 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+    "Điều 2. Giá trị hợp đồng và thanh toán",
+    "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ]
+  },
+  "p02": {
+   "writer": "W1",
+   "template": "lao_dong",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "Vận tải Mỹ Ấn",
+     "label": "Người sử dụng lao động: Công ty",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Phan Minh Nhẫn",
+     "label": "Người lao động: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "17/5/1993",
+     "label": "Sinh ngày:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Hà Tĩnh",
+     "label": "Quê quán:",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "074734219273",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "0697946611",
+     "label": "Số điện thoại:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "24",
+     "label": "2.1. Thời hạn hợp đồng (tháng):",
+     "type": "so"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "ngày 16 tháng 8 năm 2026",
+     "label": "2.2. Bắt đầu làm việc từ",
+     "type": "chu"
+    },
+    {
+     "id": 9,
+     "kind": "edit",
+     "truth": "30",
+     "label": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "type": "so",
+     "struck": "75"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "14.090.000 đồng/tháng",
+     "label": "3.1. Mức lương (bằng số):",
+     "type": "chu"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "Mười bốn triệu không trăm chín mươi nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 12,
+     "kind": "fill",
+     "truth": "100%",
+     "label": "3.2. Lương thử việc bằng (% mức lương):",
+     "type": "so"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "15",
+     "label": "3.3. Trả lương vào ngày (hằng tháng):",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "margin",
+     "truth": "Thời hạn bảo hành tăng thêm 06 tháng",
+     "label": "Điều 3. Tiền lương",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p02 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+    "Điều 2. Thời hạn và công việc",
+    "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ]
+  },
+  "p03": {
+   "writer": "W1",
+   "template": "dich_vu",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "ngày 20 tháng 7 năm 2026",
+     "label": "Hôm nay,",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Xây dựng Quốc Việt",
+     "label": "Bên A: Công ty TNHH",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "4159471053",
+     "label": "Mã số thuế:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Trần Thế Thắm",
+     "label": "Đại diện: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "Đỗ Minh Dũng",
+     "label": "Bên B: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "295744592640",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "Thủ Đức",
+     "label": "Địa chỉ thường trú: tỉnh/thành",
+     "type": "chu"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "701.100.000 đồng",
+     "label": "2.1. Giá trị trước thuế (bằng số):",
+     "type": "so"
+    },
+    {
+     "id": 9,
+     "kind": "fill",
+     "truth": "Bảy trăm linh một triệu một trăm nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "10%",
+     "label": "2.2. Thuế GTGT:",
+     "type": "so"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "18/4/2025",
+     "label": "2.3. Đợt 1 thanh toán trước ngày",
+     "type": "so"
+    },
+    {
+     "id": 12,
+     "kind": "edit",
+     "truth": "8%",
+     "label": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "type": "so",
+     "struck": "12%"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "0,9%",
+     "label": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "fill",
+     "truth": "20-7-27",
+     "label": "Thời hạn hợp đồng đến",
+     "type": "so"
+    },
+    {
+     "id": 15,
+     "kind": "margin",
+     "truth": "Thời hạn bảo hành tăng thêm 06 tháng",
+     "label": "Điều 5. Phạt vi phạm",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p03 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+    "Điều 2. Giá trị hợp đồng và thanh toán",
+    "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ]
+  },
+  "p04": {
+   "writer": "W2",
+   "template": "lao_dong",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "Vận tải Ấn Mỹ",
+     "label": "Người sử dụng lao động: Công ty",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Vũ Văn Phượng",
+     "label": "Người lao động: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "17/5/1995",
+     "label": "Sinh ngày:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Hải Dương",
+     "label": "Quê quán:",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "474045909578",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "0664035100",
+     "label": "Số điện thoại:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "36",
+     "label": "2.1. Thời hạn hợp đồng (tháng):",
+     "type": "so"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "ngày 03 tháng 4 năm 2026",
+     "label": "2.2. Bắt đầu làm việc từ",
+     "type": "chu"
+    },
+    {
+     "id": 9,
+     "kind": "edit",
+     "truth": "60",
+     "label": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "type": "so",
+     "struck": "90"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "96.570.000 đồng/tháng",
+     "label": "3.1. Mức lương (bằng số):",
+     "type": "chu"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "Chín mươi sáu triệu năm trăm bảy mươi nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 12,
+     "kind": "fill",
+     "truth": "85%",
+     "label": "3.2. Lương thử việc bằng (% mức lương):",
+     "type": "so"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "10",
+     "label": "3.3. Trả lương vào ngày (hằng tháng):",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "margin",
+     "truth": "Thời hạn bảo hành tăng thêm 06 tháng",
+     "label": "Điều 3. Tiền lương",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p04 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+    "Điều 2. Thời hạn và công việc",
+    "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ]
+  },
+  "p05": {
+   "writer": "W2",
+   "template": "dich_vu",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "ngày 21 tháng 8 năm 2025",
+     "label": "Hôm nay,",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Thảo Nguyên",
+     "label": "Bên A: Công ty TNHH",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "9018967174",
+     "label": "Mã số thuế:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Huỳnh Minh Việt",
+     "label": "Đại diện: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "Hoàng Thùy Nhẫn",
+     "label": "Bên B: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "147700481738",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "Kiên Giang",
+     "label": "Địa chỉ thường trú: tỉnh/thành",
+     "type": "chu"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "67.700.000 đồng",
+     "label": "2.1. Giá trị trước thuế (bằng số):",
+     "type": "so"
+    },
+    {
+     "id": 9,
+     "kind": "fill",
+     "truth": "Sáu mươi bảy triệu bảy trăm nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "10%",
+     "label": "2.2. Thuế GTGT:",
+     "type": "so"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "25/8/2025",
+     "label": "2.3. Đợt 1 thanh toán trước ngày",
+     "type": "so"
+    },
+    {
+     "id": 12,
+     "kind": "edit",
+     "truth": "8%",
+     "label": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "type": "so",
+     "struck": "15%"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "0,9%",
+     "label": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "fill",
+     "truth": "21-8-26",
+     "label": "Thời hạn hợp đồng đến",
+     "type": "so"
+    },
+    {
+     "id": 15,
+     "kind": "margin",
+     "truth": "Không áp dụng điều khoản tạm ứng",
+     "label": "Điều 5. Phạt vi phạm",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p05 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+    "Điều 2. Giá trị hợp đồng và thanh toán",
+    "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ]
+  },
+  "p06": {
+   "writer": "W2",
+   "template": "lao_dong",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "Dịch vụ Đức Phát",
+     "label": "Người sử dụng lao động: Công ty",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Bùi Minh Hường",
+     "label": "Người lao động: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "17/5/1978",
+     "label": "Sinh ngày:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Thừa Thiên Huế",
+     "label": "Quê quán:",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "569412117756",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "0866712748",
+     "label": "Số điện thoại:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "71",
+     "label": "2.1. Thời hạn hợp đồng (tháng):",
+     "type": "so"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "ngày 08 tháng 5 năm 2025",
+     "label": "2.2. Bắt đầu làm việc từ",
+     "type": "chu"
+    },
+    {
+     "id": 9,
+     "kind": "edit",
+     "truth": "30",
+     "label": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "type": "so",
+     "struck": "75"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "1.960.000 đồng/tháng",
+     "label": "3.1. Mức lương (bằng số):",
+     "type": "chu"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "Một triệu chín trăm sáu mươi nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 12,
+     "kind": "fill",
+     "truth": "100%",
+     "label": "3.2. Lương thử việc bằng (% mức lương):",
+     "type": "so"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "7",
+     "label": "3.3. Trả lương vào ngày (hằng tháng):",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "margin",
+     "truth": "Bổ sung: phạt chậm thanh toán 0,05%/ngày",
+     "label": "Điều 3. Tiền lương",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p06 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+    "Điều 2. Thời hạn và công việc",
+    "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ]
+  },
+  "p07": {
+   "writer": "W3",
+   "template": "dich_vu",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "ngày 15 tháng 7 năm 2026",
+     "label": "Hôm nay,",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Thương mại Hưng Thịnh",
+     "label": "Bên A: Công ty TNHH",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "3195175494",
+     "label": "Mã số thuế:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Lê Ngọc Dũng",
+     "label": "Đại diện: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "Nguyễn Thị Uyển",
+     "label": "Bên B: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "666730179360",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "Kiên Giang",
+     "label": "Địa chỉ thường trú: tỉnh/thành",
+     "type": "chu"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "77.000.000 đồng",
+     "label": "2.1. Giá trị trước thuế (bằng số):",
+     "type": "so"
+    },
+    {
+     "id": 9,
+     "kind": "fill",
+     "truth": "Bảy mươi bảy triệu đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "10%",
+     "label": "2.2. Thuế GTGT:",
+     "type": "so"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "06/10/2025",
+     "label": "2.3. Đợt 1 thanh toán trước ngày",
+     "type": "so"
+    },
+    {
+     "id": 12,
+     "kind": "edit",
+     "truth": "6%",
+     "label": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "type": "so",
+     "struck": "10%"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "0,6%",
+     "label": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "fill",
+     "truth": "15-7-27",
+     "label": "Thời hạn hợp đồng đến",
+     "type": "so"
+    },
+    {
+     "id": 15,
+     "kind": "margin",
+     "truth": "Hai bên đã thống nhất sửa Điều 3",
+     "label": "Điều 5. Phạt vi phạm",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p07 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+    "Điều 2. Giá trị hợp đồng và thanh toán",
+    "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ]
+  },
+  "p08": {
+   "writer": "W3",
+   "template": "lao_dong",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "Thương mại Tịnh Hưng",
+     "label": "Người sử dụng lao động: Công ty",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Trần Thùy Hưởng",
+     "label": "Người lao động: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "17/5/2001",
+     "label": "Sinh ngày:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Bắc Kạn",
+     "label": "Quê quán:",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "142209589010",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "0260797664",
+     "label": "Số điện thoại:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "36",
+     "label": "2.1. Thời hạn hợp đồng (tháng):",
+     "type": "so"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "ngày 30 tháng 5 năm 2026",
+     "label": "2.2. Bắt đầu làm việc từ",
+     "type": "chu"
+    },
+    {
+     "id": 9,
+     "kind": "edit",
+     "truth": "60",
+     "label": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "type": "so",
+     "struck": "75"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "4.740.000 đồng/tháng",
+     "label": "3.1. Mức lương (bằng số):",
+     "type": "chu"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "Bốn triệu bảy trăm bốn mươi nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 12,
+     "kind": "fill",
+     "truth": "100%",
+     "label": "3.2. Lương thử việc bằng (% mức lương):",
+     "type": "so"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "15",
+     "label": "3.3. Trả lương vào ngày (hằng tháng):",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "margin",
+     "truth": "Bổ sung: phạt chậm thanh toán 0,05%/ngày",
+     "label": "Điều 3. Tiền lương",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p08 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+    "Điều 2. Thời hạn và công việc",
+    "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ]
+  },
+  "p09": {
+   "writer": "W4",
+   "template": "dich_vu",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "Ngay 05 thang 09 năm 2026",
+     "label": "Hôm nay,",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Dịch vụ Phát Lộc",
+     "label": "Bên A: Công ty TNHH",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "4797016177",
+     "label": "Mã số thuế:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Võ Thế Đạt",
+     "label": "Đại diện: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "Nguyễn Hoài Oanh",
+     "label": "Bên B: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "076159178879",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "Đắk Lắk",
+     "label": "Địa chỉ thường trú: tỉnh/thành",
+     "type": "chu"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "761.100.000 đồng",
+     "label": "2.1. Giá trị trước thuế (bằng số):",
+     "type": "so"
+    },
+    {
+     "id": 9,
+     "kind": "fill",
+     "truth": "Bảy trăm sáu mươi mốt triệu một trăm nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "8%",
+     "label": "2.2. Thuế GTGT:",
+     "type": "so"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "20/3/2026",
+     "label": "2.3. Đợt 1 thanh toán trước ngày",
+     "type": "so"
+    },
+    {
+     "id": 12,
+     "kind": "edit",
+     "truth": "7%",
+     "label": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "type": "so",
+     "struck": "14%"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "0,6%",
+     "label": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "fill",
+     "truth": "5-9-27",
+     "label": "Thời hạn hợp đồng đến",
+     "type": "so"
+    },
+    {
+     "id": 15,
+     "kind": "margin",
+     "truth": "Thời hạn bảo hành tăng thêm 06 tháng",
+     "label": "Điều 5. Phạt vi phạm",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p09 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+    "Điều 2. Giá trị hợp đồng và thanh toán",
+    "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ]
+  },
+  "p10": {
+   "writer": "W4",
+   "template": "lao_dong",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "Vận tải Tấn Phát",
+     "label": "Người sử dụng lao động: Công ty",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Bùi Thùy Kiều",
+     "label": "Người lao động: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "17/5/1977",
+     "label": "Sinh ngày:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Kiên Giang",
+     "label": "Quê quán:",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "256630496116",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "0909011745",
+     "label": "Số điện thoại:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "36",
+     "label": "2.1. Thời hạn hợp đồng (tháng):",
+     "type": "so"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "ngày 25 tháng 5 năm 2026",
+     "label": "2.2. Bắt đầu làm việc từ",
+     "type": "chu"
+    },
+    {
+     "id": 9,
+     "kind": "edit",
+     "truth": "60",
+     "label": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "type": "so",
+     "struck": "75"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "76.670.000 đồng/tháng",
+     "label": "3.1. Mức lương (bằng số):",
+     "type": "chu"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "Bảy mươi sáu triệu sáu trăm bảy mươi nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 12,
+     "kind": "fill",
+     "truth": "90%",
+     "label": "3.2. Lương thử việc bằng (% mức lương):",
+     "type": "so"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "15",
+     "label": "3.3. Trả lương vào ngày (hằng tháng):",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "margin",
+     "truth": "Không áp dụng điều khoản tạm ứng",
+     "label": "Điều 3. Tiền lương",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p10 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+    "Điều 2. Thời hạn và công việc",
+    "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ]
+  },
+  "p11": {
+   "writer": "W5",
+   "template": "dich_vu",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "ngày 03 tháng 10 năm 2025",
+     "label": "Hôm nay,",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Dịch vụ Đức Phát",
+     "label": "Bên A: Công ty TNHH",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "5174384776",
+     "label": "Mã số thuế:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Lê Thùy Thủy",
+     "label": "Đại diện: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "Trần Trọng Tuyết",
+     "label": "Bên B: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "075547594717",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "Hà Tĩnh",
+     "label": "Địa chỉ thường trú: tỉnh/thành",
+     "type": "chu"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "555.500.000 đồng",
+     "label": "2.1. Giá trị trước thuế (bằng số):",
+     "type": "so"
+    },
+    {
+     "id": 9,
+     "kind": "fill",
+     "truth": "Năm trăm năm mươi lăm triệu năm trăm nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "8%",
+     "label": "2.2. Thuế GTGT:",
+     "type": "so"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "15/4/2025",
+     "label": "2.3. Đợt 1 thanh toán trước ngày",
+     "type": "so"
+    },
+    {
+     "id": 12,
+     "kind": "edit",
+     "truth": "8%",
+     "label": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "type": "so",
+     "struck": "11%"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "0,6%",
+     "label": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "fill",
+     "truth": "3-10-26",
+     "label": "Thời hạn hợp đồng đến",
+     "type": "so"
+    },
+    {
+     "id": 15,
+     "kind": "margin",
+     "truth": "Bổ sung: phạt chậm thanh toán 0,05%/ngày",
+     "label": "Điều 5. Phạt vi phạm",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p11 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+    "Điều 2. Giá trị hợp đồng và thanh toán",
+    "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ]
+  },
+  "p12": {
+   "writer": "W5",
+   "template": "lao_dong",
+   "fields": [
+    {
+     "id": 1,
+     "kind": "fill",
+     "truth": "Xây dựng Quốc Việt",
+     "label": "Người sử dụng lao động: Công ty",
+     "type": "chu"
+    },
+    {
+     "id": 2,
+     "kind": "fill",
+     "truth": "Phạm Diệu Tuyết",
+     "label": "Người lao động: Ông/Bà",
+     "type": "chu"
+    },
+    {
+     "id": 3,
+     "kind": "fill",
+     "truth": "17/5/1974",
+     "label": "Sinh ngày:",
+     "type": "so"
+    },
+    {
+     "id": 4,
+     "kind": "fill",
+     "truth": "Kiên Giang",
+     "label": "Quê quán:",
+     "type": "chu"
+    },
+    {
+     "id": 5,
+     "kind": "fill",
+     "truth": "457416511692",
+     "label": "Số CCCD:",
+     "type": "so"
+    },
+    {
+     "id": 6,
+     "kind": "fill",
+     "truth": "0478151457",
+     "label": "Số điện thoại:",
+     "type": "so"
+    },
+    {
+     "id": 7,
+     "kind": "fill",
+     "truth": "12",
+     "label": "2.1. Thời hạn hợp đồng (tháng):",
+     "type": "so"
+    },
+    {
+     "id": 8,
+     "kind": "fill",
+     "truth": "ngày 21 tháng 12 năm 2025",
+     "label": "2.2. Bắt đầu làm việc từ",
+     "type": "chu"
+    },
+    {
+     "id": 9,
+     "kind": "edit",
+     "truth": "60",
+     "label": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "type": "so",
+     "struck": "90"
+    },
+    {
+     "id": 10,
+     "kind": "fill",
+     "truth": "6.170.000 đồng/tháng",
+     "label": "3.1. Mức lương (bằng số):",
+     "type": "chu"
+    },
+    {
+     "id": 11,
+     "kind": "fill",
+     "truth": "Sáu triệu một trăm bảy mươi nghìn đồng",
+     "label": "Bằng chữ:",
+     "type": "chu"
+    },
+    {
+     "id": 12,
+     "kind": "fill",
+     "truth": "100%",
+     "label": "3.2. Lương thử việc bằng (% mức lương):",
+     "type": "so"
+    },
+    {
+     "id": 13,
+     "kind": "fill",
+     "truth": "15",
+     "label": "3.3. Trả lương vào ngày (hằng tháng):",
+     "type": "so"
+    },
+    {
+     "id": 14,
+     "kind": "margin",
+     "truth": "Không áp dụng điều khoản tạm ứng",
+     "label": "Điều 3. Tiền lương",
+     "type": "chu"
+    }
+   ],
+   "printed": [
+    "Trang mẫu p12 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+    "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+    "Điều 2. Thời hạn và công việc",
+    "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ]
+  }
+ }
+}
