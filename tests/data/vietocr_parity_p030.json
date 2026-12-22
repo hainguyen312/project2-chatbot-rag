@@ -1,0 +1,177 @@
+{
+ "nguon": "P-030 origin/develop 341ce26580fc eval/ocr/vietocr_onnx.py (preprocess, greedy_scored, decode_ids, char_probs), onnxruntime 1.32.0, encoder/decoder.fp16.onnx (mã băm ở services/contract_review/vietocr.py)",
+ "ca": [
+  {
+   "seed": 1,
+   "shape": [
+    1,
+    3,
+    32,
+    180
+   ],
+   "input_sha256": "d1463c02e8cf0a809dd3bbdc026a6557ce89dc4ba543b0a570c35a53aff217b6",
+   "ids": [
+    1,
+    191,
+    232,
+    191,
+    191,
+    232,
+    173,
+    99,
+    2
+   ],
+   "text": "1 11 WN",
+   "char_probs": [
+    0.9577,
+    0.5686,
+    0.9158,
+    0.9359,
+    0.9321,
+    0.4466,
+    0.5564
+   ]
+  },
+  {
+   "seed": 2,
+   "shape": [
+    1,
+    3,
+    32,
+    180
+   ],
+   "input_sha256": "15e2baa3d5360d352c09f76bd78fa39a8b6b524e61778869e29ea0b2a37b20b4",
+   "ids": [
+    1,
+    170,
+    78,
+    232,
+    171,
+    191,
+    170,
+    174,
+    2
+   ],
+   "text": "vi V1vx",
+   "char_probs": [
+    0.4611,
+    0.267,
+    0.9047,
+    0.8887,
+    0.3686,
+    0.7297,
+    0.4279
+   ]
+  },
+  {
+   "seed": 3,
+   "shape": [
+    1,
+    3,
+    32,
+    180
+   ],
+   "input_sha256": "b987022e8c417c36daee83bcc0f3a8bf7d76dbccddbe34f1f8adf4777be65e2b",
+   "ids": [
+    1,
+    171,
+    99,
+    232,
+    5,
+    2
+   ],
+   "text": "VN A",
+   "char_probs": [
+    0.8409,
+    0.9549,
+    0.7787,
+    0.8224
+   ]
+  },
+  {
+   "seed": 5,
+   "shape": [
+    1,
+    3,
+    32,
+    180
+   ],
+   "input_sha256": "0685c4a2d90ce3eefb85a6c99fd0cd6e902ae3db0a48d6d4364b2445e3434603",
+   "ids": [
+    1,
+    97,
+    212,
+    232,
+    171,
+    4,
+    98,
+    98,
+    2
+   ],
+   "text": "M- Vann",
+   "char_probs": [
+    0.9398,
+    0.8457,
+    0.8918,
+    0.2776,
+    0.3392,
+    0.9336,
+    0.7652
+   ]
+  },
+  {
+   "seed": 8,
+   "shape": [
+    1,
+    3,
+    32,
+    180
+   ],
+   "input_sha256": "5be31686e2875df41f179f5518a6297ffa872513eef2c43ce8db96705a9e95ec",
+   "ids": [
+    1,
+    170,
+    4,
+    191,
+    191,
+    195,
+    2
+   ],
+   "text": "va115",
+   "char_probs": [
+    0.3138,
+    0.5794,
+    0.7383,
+    0.8967,
+    0.9051
+   ]
+  },
+  {
+   "seed": 13,
+   "shape": [
+    1,
+    3,
+    32,
+    180
+   ],
+   "input_sha256": "70e3f109272f927b926fdb52a2ab3253e437e34938d227c8070080bdb6d51194",
+   "ids": [
+    1,
+    5,
+    171,
+    97,
+    212,
+    171,
+    2
+   ],
+   "text": "AVM-V",
+   "char_probs": [
+    0.9007,
+    0.9165,
+    0.8742,
+    0.2141,
+    0.2463
+   ]
+  }
+ ]
+}

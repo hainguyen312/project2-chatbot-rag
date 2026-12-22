@@ -30,3 +30,6 @@ firebase-credentials.json
 # Lần chạy eval từ trang admin (trạng thái + log; kết quả vẫn ghi vào evaluation/results/)
 evaluation/runs/
 evaluation/pricing.json
+
+# Model VietOCR tinh chỉnh (bước 4b): không commit, quá lớn; kiểm SHA-256 trong services/contract_review/vietocr.py
+models/vietocr/

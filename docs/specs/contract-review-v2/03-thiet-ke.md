@@ -270,8 +270,14 @@ Quy tắc kèm theo:
   khung từ OCR nào → vùng `[không đọc được]` ở đúng dòng (Tesseract bỏ hẳn dòng gần như toàn chữ tay; recall tổng mọi ô
   78,2% → 90,5%, `..._2b_20261222.md`). **Nét gạch xoá chồng chữ**: có bộ phát hiện nhưng mặc định tắt vì đo không đạt
   (không thêm ô nào, báo nhầm tăng). Ngưỡng và quy tắc là cấu hình (`NguongVung`), có test với ảnh mẫu.
-- Phân loại ô: `so` (có chữ số, %, "đồng", "ngày/tháng/năm" ngay cạnh) hoặc `chu`. Ô số chỉ điền sẵn khi mọi ký tự
-  đạt độ tin cậy ≥ 0,9; còn lại để trống.
+- Phân loại ô: `so` hoặc `chu`, như P-030 `suggest.ts`: ô số khi chữ máy đọc có chữ số, hoặc chữ số cộng chữ cái dễ
+  nhầm với số (`DOoIlSBZ`) không ít hơn các chữ cái còn lại, xét cả chữ VietOCR lẫn chữ Tesseract của vùng.
+  ~~Ô số chỉ điền sẵn khi mọi ký tự đạt độ tin cậy ≥ 0,9; còn lại để trống.~~ **Ô số không bao giờ điền sẵn**: chữ máy
+  đọc chỉ hiện cạnh ô để người dùng đối chiếu ảnh rồi tự gõ. Lý do (P-030 `eval/ocr/results/finetune.md`): model tinh
+  chỉnh tự tin như nhau khi đúng và sai (label smoothing dồn xác suất về ~0,93; trên W3, W4 số đúng có `min` 0,72–0,93,
+  số sai 0,90–0,93), không ngưỡng nào tách được; với ngưỡng 0,9 cũ vẫn có số sai cùng dạng được điền sẵn
+  (`9018967419` thay cho `9018967174`). Ô chữ điền sẵn khi xác suất ký tự thấp nhất ≥ 0,15 (dưới đó 46 ô chữ trên
+  24 PDF chỉ 1 ô gần đúng, P-030 `browser_suggest.md`), dưới 0,5 ghi "đọc kém". Điền sẵn không phải xác nhận.
 - Vùng gắn với khoảng offset trong văn bản ghép, để biết phát hiện nào dựa vào vùng nào.
 
 **Ghép và trạng thái:**
@@ -290,6 +296,11 @@ Quy tắc kèm theo:
 tay tốt hơn nhưng đưa ảnh có CCCD, chữ ký ra ngoài; nếu chủ repo muốn, phải là quyết định riêng có ghi lý do, sau cờ
 riêng, và người dùng đồng ý từng lần. Gợi ý chữ bằng một model nhận dạng chữ tay chạy local (vd VietOCR) là tuỳ chọn
 P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mục 05.
+**Đã làm ở bước 4b mục 3**: VietOCR tinh chỉnh của P-030 (ONNX fp16, onnxruntime CPU trên server,
+`services/contract_review/vietocr.py`), sau cờ `DOC_REVIEW_HANDWRITING_OCR`. Model không nằm trong repo (`models/vietocr/`
+hoặc `VIETOCR_MODEL_DIR`, Docker mount thư mục), ghim SHA-256, thiếu/sai thì không có gợi ý. Gợi ý không vào bản nháp, lịch
+sử hay log. **Giấy phép**: trọng số gốc VietOCR không ghi giấy phép, bản tinh chỉnh huấn luyện thêm trên UIT-HWDB (chỉ cho
+nghiên cứu): chỉ dùng học thuật, phi thương mại (P-030 ADR 006).
 
 ## 10. Cờ bật/tắt (biến môi trường, mặc định tắt)
 
@@ -306,6 +317,7 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_EFFECTIVE_DATE` | Lọc hiệu lực theo ngày ký (bước 8, `effective.py`): căn cứ Pháp Điển chưa có hiệu lực hoặc đã hết hiệu lực vào ngày ký thì ghi chú; "vi phạm" của LLM không còn căn cứ đang có hiệu lực vào ngày ký → "cần xem lại". Ngày ký mặc định hôm nay thì cảnh báo. Không đụng phát hiện của tầng luật và kết quả web. Cần `DOC_REVIEW_V2` |
 | `DOC_REVIEW_REDLINE` | Bước (9) |
 | `DOC_REVIEW_HANDWRITING` | Bước (0b), endpoint vùng, ràng buộc giá trị chưa xác nhận (mục 9) |
+| `DOC_REVIEW_HANDWRITING_OCR` | Gợi ý chữ cho vùng viết tay bằng VietOCR local (mục 9). Cần `DOC_REVIEW_HANDWRITING` và model đúng mã băm. Tắt → ô nhập trống như cũ |
 | `DOC_REVIEW_IMAGES` | Nhận ảnh JPG/PNG nhiều trang |
 | `DOC_REVIEW_SCOPED_SEARCH` | Chấm lại kết quả tra cứu theo phạm vi văn bản của loại HĐ (mục 11). Tắt → tra toàn kho như hiện tại |
 | `DOC_REVIEW_CHAT_CONTEXT` | Kết quả rà soát là tin nhắn trong chat, cuộc trò chuyện gắn `review_id`; tool `contract_clause`, `review_findings`, `find_my_contract`; con trỏ bộ nhớ (mục 13). Tắt → chat như hiện tại |
