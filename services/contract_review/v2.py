@@ -166,8 +166,21 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         tl = rules_apply.run(client, draft["masked_text"], meta)
         print(f"[DocReview] tầng luật: {rules_apply.dumps_stats(tl)}")     # chỉ số lượng
 
+    sc_stats = None
+    if _flags.on(_flags.SCOPED_SEARCH):
+        from services import doc_review as _dr
+        from services.contract_review import scope as _scope
+        sc_stats = _scope.Stats()
+        search = _scope.search_fn(search, meta["loai_hop_dong"]["ma"], meta["cac_ben_v2"],
+                                  top_k=_dr.ARTICLES_PER_RISK, stats=sc_stats)
+
     def full(result: dict[str, Any], doc_text: str) -> dict[str, Any]:
         out = _merge(result, meta, draft)
+        if sc_stats is not None:
+            from services.contract_review import scope as _scope
+            vbs, thieu = _scope.pham_vi(meta["loai_hop_dong"]["ma"])
+            out["tra_cuu_pham_vi"] = {**sc_stats.as_dict(), "thieu_trong_kho": list(thieu),
+                                      "van_ban": list(dict.fromkeys(v.ten for v in vbs if v.ten))}
         if tl is not None:
             from services.contract_review.rules import apply as rules_apply
             out = rules_apply.merge(out, tl, doc_text)

@@ -9,6 +9,7 @@ PII_MASK = "DOC_REVIEW_PII_MASK"           # che dữ liệu cá nhân trước 
 V2 = "DOC_REVIEW_V2"                       # /review/prepare, chọn bên, result v2 (bước 4)
 RULES = "DOC_REVIEW_RULES"                 # tầng luật bằng code, cần V2 (bước 5)
 PARTY_RISK = "DOC_REVIEW_PARTY_RISK"       # tầng bất lợi theo bên người dùng, cần V2 (bước 7)
+SCOPED_SEARCH = "DOC_REVIEW_SCOPED_SEARCH" # chấm lại kết quả tra cứu theo phạm vi loại HĐ, cần V2 (bước 7b)
 
 
 def on(name: str) -> bool:

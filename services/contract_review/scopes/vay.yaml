@@ -7,3 +7,8 @@ vai_tro:
   - {ma: ben_cho_vay, ten: Bên cho vay, tu_khoa: ["bên cho vay"]}
   - {ma: ben_vay, ten: Bên vay, tu_khoa: ["bên vay"]}
 ben_goi_y: ben_vay
+
+van_ban:                          # đã đối chiếu kho 22/12/2026
+  - {so_hieu: "91/2015/QH13", vai_tro: chinh, dieu: ["463-471"], ten: "BLDS 2015 — hợp đồng vay tài sản"}
+thieu_trong_kho:
+  - {ten: "Luật Các tổ chức tín dụng (47/2010/QH12, 32/2024/QH15)", ly_do: "kho Pháp Điển chưa có văn bản này (truy vấn 22/12/2026); khoản vay của tổ chức tín dụng chỉ được rà theo BLDS"}

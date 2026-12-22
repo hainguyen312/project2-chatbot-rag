@@ -1016,9 +1016,10 @@ from fastapi import Form  # noqa: E402
 from urllib.parse import urlparse as _urlparse  # noqa: E402
 
 
-def _review_search(query: str) -> List[Dict[str, Any]]:
+def _review_search(query: str, top_k: Optional[int] = None) -> List[Dict[str, Any]]:
+    # top_k: bước 7b (DOC_REVIEW_SCOPED_SEARCH) lấy pool rộng rồi chấm lại theo phạm vi loại hợp đồng
     _, hits = execute_agent_tool(
-        "vector_search", {"query": query, "top_k": doc_review.ARTICLES_PER_RISK},
+        "vector_search", {"query": query, "top_k": top_k or doc_review.ARTICLES_PER_RISK},
         retriever=two_stage_retriever, neo4j_driver=neo4j_driver, rerank_query=query,
     )
     return hits

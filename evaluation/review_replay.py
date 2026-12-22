@@ -37,6 +37,11 @@ def llm_key(kwargs: dict) -> str:
                           .encode("utf-8")).hexdigest()
 
 
+def _tool_arg(q: Any, kw: dict) -> Any:
+    """Khoá của lời gọi tra cứu: chỉ câu truy vấn (như bản ghi cũ); có tham số phụ (vd top_k của bước 7b) → gộp vào."""
+    return {"q": q, **kw} if kw else q
+
+
 def tool_key(channel: str, query: Any) -> str:
     return hashlib.sha256(json.dumps([channel, query], ensure_ascii=False, default=str)
                           .encode("utf-8")).hexdigest()
@@ -82,6 +87,22 @@ class _Base:
         self.case_id: Optional[str] = None
         self.rep: Optional[int] = None
         self.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=self._llm)))
+        self._memo: dict[str, dict] = {}
+        self._key_locks: dict[str, threading.Lock] = {}
+
+    def _reset_memo(self) -> None:
+        self._memo, self._key_locks = {}, {}
+
+    def _once(self, key: str, produce: Callable[[], dict]) -> dict:
+        """Cùng một lời gọi tra cứu (cùng khoá) trong một lượt → chỉ gọi/phát lại một lần, các lần sau dùng lại kết quả.
+        Nếu không: hai rủi ro cùng câu tra chạy song song, web trả thứ tự khác nhau mỗi lần, và lúc phát lại hai luồng
+        có thể lấy hai bản ghi đảo thứ tự → ứng viên đổi → lời gọi đối chiếu không còn khớp khoá."""
+        with self._lock:
+            lk = self._key_locks.setdefault(key, threading.Lock())
+        with lk:
+            if key not in self._memo:
+                self._memo[key] = produce()
+            return self._memo[key]
 
     def tool(self, channel: str, fn: Optional[Callable] = None) -> Optional[Callable]:
         raise NotImplementedError
@@ -99,6 +120,7 @@ class Recorder(_Base):
 
     def begin(self, case_id: str, rep: int) -> None:
         self.case_id, self.rep, self._calls = case_id, rep, []
+        self._reset_memo()
 
     def _add(self, kind: str, key: str, out: dict) -> dict:
         with self._lock:
@@ -118,15 +140,19 @@ class Recorder(_Base):
         if fn is None:
             return None
 
-        def wrapped(q):
-            key = tool_key(channel, q)
-            try:
-                hits = _jsonable(fn(q))
-            except Exception as e:                               # noqa: BLE001
-                self._add(channel, key, {"error": f"{type(e).__name__}: {e}"})
-                raise
-            return self._add(channel, key, {"hits": hits})["hits"]
+        def wrapped(q, **kw):
+            key = tool_key(channel, _tool_arg(q, kw))
+            out = self._once(f"{channel}:{key}", lambda: self._live_tool(channel, key, fn, q, kw))
+            return _raise(out) if "error" in out else _jsonable(out["hits"])
         return wrapped
+
+    def _live_tool(self, channel: str, key: str, fn: Callable, q: Any, kw: dict) -> dict:
+        try:
+            hits = _jsonable(fn(q, **kw))
+        except Exception as e:                                   # noqa: BLE001 — ghi lỗi, ném lại lỗi gốc (không nhớ)
+            self._add(channel, key, {"error": f"{type(e).__name__}: {e}"})
+            raise
+        return self._add(channel, key, {"hits": hits})
 
     def end(self, keep: bool = True) -> None:
         if keep:
@@ -149,6 +175,7 @@ class Replayer(_Base):
     def begin(self, case_id: str, rep: int) -> None:
         self.case_id, self.rep = case_id, rep
         self._q = defaultdict(deque)
+        self._reset_memo()
         path = run_path(self.root, case_id, rep)
         if not os.path.exists(path):
             self.missing.append({"case": case_id, "rep": rep, "kind": "luot", "key": os.path.basename(path)})
@@ -171,8 +198,9 @@ class Replayer(_Base):
         return _raise(out) if "error" in out else _llm_resp(out)
 
     def tool(self, channel: str, fn: Optional[Callable] = None) -> Optional[Callable]:
-        def wrapped(q):
-            out = self._take(channel, tool_key(channel, q))
+        def wrapped(q, **kw):
+            key = tool_key(channel, _tool_arg(q, kw))
+            out = self._once(f"{channel}:{key}", lambda: self._take(channel, key))
             return _raise(out) if "error" in out else _jsonable(out["hits"])
         return wrapped
 
@@ -229,12 +257,13 @@ class Overlay(Recorder):
         if live is None:
             return None
 
-        def wrapped(q):
-            key = tool_key(channel, q)
+        def produce(key: str, q: Any, kw: dict) -> dict:
             out = self._old(channel, key)
-            if out is None:
-                return live(q)
-            self._add(channel, key, out)
+            return self._live_tool(channel, key, fn, q, kw) if out is None else self._add(channel, key, out)
+
+        def wrapped(q, **kw):
+            key = tool_key(channel, _tool_arg(q, kw))
+            out = self._once(f"{channel}:{key}", lambda: produce(key, q, kw))
             return _raise(out) if "error" in out else _jsonable(out["hits"])
         return wrapped
 

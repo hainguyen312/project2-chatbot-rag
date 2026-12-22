@@ -7,3 +7,8 @@ vai_tro:
   - {ma: nguoi_su_dung_lao_dong, ten: Người sử dụng lao động, tu_khoa: ["người sử dụng lao động", "bên sử dụng lao động"]}
   - {ma: nguoi_lao_dong, ten: Người lao động, tu_khoa: ["người lao động"]}
 ben_goi_y: nguoi_lao_dong
+
+van_ban:                          # đã đối chiếu kho 22/12/2026
+  - {so_hieu: "45/2019/QH14", vai_tro: chinh, ten: "Bộ luật Lao động 2019"}
+  - {so_hieu: "145/2020/NĐ-CP", vai_tro: chinh, ten: "Nghị định 145/2020/NĐ-CP hướng dẫn BLLĐ về điều kiện lao động và quan hệ lao động"}
+thieu_trong_kho: []

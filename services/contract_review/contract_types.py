@@ -42,6 +42,8 @@ def norm(s: str) -> str:
 def all_types() -> tuple[LoaiHopDong, ...]:
     out = []
     for p in sorted(SCOPES_DIR.glob("*.yaml")):
+        if p.stem == "chung":              # phạm vi chung về hợp đồng (bước 7b, scope.py), không phải một loại
+            continue
         d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
         if d.get("loai") != p.stem:
             raise ValueError(f"{p.name}: loai phải trùng tên file")
