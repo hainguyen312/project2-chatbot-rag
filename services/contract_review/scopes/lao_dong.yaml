@@ -1,0 +1,9 @@
+# Xem thue_nha.yaml.
+loai: lao_dong
+ten: Hợp đồng lao động
+uu_tien: 20
+tu_khoa: ["lao động", "thử việc"]
+vai_tro:
+  - {ma: nguoi_su_dung_lao_dong, ten: Người sử dụng lao động, tu_khoa: ["người sử dụng lao động", "bên sử dụng lao động"]}
+  - {ma: nguoi_lao_dong, ten: Người lao động, tu_khoa: ["người lao động"]}
+ben_goi_y: nguoi_lao_dong

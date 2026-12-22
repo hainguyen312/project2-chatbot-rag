@@ -12,6 +12,9 @@ import type { Passage } from "@/store/chat-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { getOrCreateAnonId } from "@/lib/anon-id";
+import { REVIEW_V2 } from "@/lib/flags";
+import { type PrepareResult, type V2Meta, recallMap, rememberMap, unmaskDeep } from "@/lib/review-v2";
+import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
 
 // ── Kiểu dữ liệu trả về từ /review/analyze ──────────────────────────────────
 /** Điều luật đã tra — cùng khuôn passages của chat (thêm ghi chú hiệu lực nếu có). */
@@ -29,7 +32,9 @@ type Finding = {
   ngoai_can_cu: string[];
 };
 type ReviewItem = { dieu_khoan: string; trich_dan: string; van_de: string; muc_do: Finding["muc_do"]; tai_lieu: number[] };
-type ReviewResult = {
+type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
+  /** v2 (bước 4): {ma, ten, …}; bản cũ không có */
+  loai_hop_dong?: V2Meta["loai_hop_dong"];
   document: { type: "file" | "url" | "text"; name?: string; url?: string; chars: number; truncated: boolean };
   loai_van_ban: string; tieu_de: string;
   cac_ben: { vai_tro: string; ten: string }[];
@@ -313,7 +318,13 @@ function Result({ r, onOpen }: { r: ReviewResult; onOpen: OpenPassages }) {
     <div className="pb-16">
       <div className="mt-8 rounded-xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
         <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--text-muted)" }}>
-          {r.loai_van_ban && <Pill tone="muted">{r.loai_van_ban}</Pill>}
+          {r.version === 2 && typeof r.loai_hop_dong === "object"
+            ? <Pill tone="muted">{r.loai_hop_dong.ten}</Pill>
+            : r.loai_van_ban && <Pill tone="muted">{r.loai_van_ban}</Pill>}
+          {r.version === 2 && r.ben_nguoi_dung_ten && <Pill tone="muted">Bạn: {r.ben_nguoi_dung_ten}</Pill>}
+          {r.version === 2 && r.ngay_ky && (
+            <Pill tone="muted">Ký ngày {r.ngay_ky.split("-").reverse().join("/")}{r.ngay_ky_nguon === "mac_dinh_hom_nay" ? " (tạm tính)" : ""}</Pill>
+          )}
           <span className="min-w-0 truncate">{src}</span>
         </div>
         <h2 className="mt-2 text-lg font-semibold leading-snug">{r.tieu_de || "Văn bản"}</h2>
@@ -545,6 +556,8 @@ export default function ReviewPage() {
   const [stage, setStage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ReviewResult | null>(null);
+  /** v2: gợi ý từ /review/prepare, chờ người dùng xác nhận loại hợp đồng, bên và ngày ký */
+  const [prep, setPrep] = useState<PrepareResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [items, setItems] = useState<HistoryItem[]>([]);
@@ -578,7 +591,8 @@ export default function ReviewPage() {
     setOpeningId(id); setError(null);
     try {
       const data: HistoryDetail = await (await historyApi(`/${encodeURIComponent(id)}`)).json();
-      setSaved(data); setResult(normalizeResult(data.result)); setPanel(null); setUrlId(id);
+      const map = recallMap(id);          // v2: bảng ánh xạ của tab này (nếu chính tab này vừa rà soát)
+      setSaved(data); setResult(normalizeResult(map ? unmaskDeep(data.result, map) : data.result)); setPanel(null); setUrlId(id);
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không mở được lượt rà soát");
@@ -597,6 +611,7 @@ export default function ReviewPage() {
   }, [userId, refreshList, openSaved]);
 
   const startNew = () => {
+    setPrep(null);
     setSaved(null); setResult(null); setError(null); setDrawer(false); setPanel(null); setUrlId(null);
   };
 
@@ -618,8 +633,31 @@ export default function ReviewPage() {
     if (mode === "text") fd.append("text", text);
     fd.append("save", save ? "true" : "false");
     if (userId) fd.append("user_id", userId);
-    setBusy(true); setError(null); setResult(null); setSaved(null); setPanel(null); setUrlId(null);
+    setBusy(true); setError(null); setResult(null); setSaved(null); setPanel(null); setUrlId(null); setPrep(null);
+    if (REVIEW_V2) {
+      setStage("extract");
+      try {
+        const token = await getIdToken();
+        const res = await fetch("/api/review/prepare", {
+          method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) setError(typeof data.detail === "string" ? data.detail : "Không đọc được văn bản, vui lòng thử lại");
+        else setPrep(data as PrepareResult);
+      } catch {
+        setError("Mất kết nối khi đọc văn bản, vui lòng thử lại");
+      } finally {
+        setBusy(false); setStage(null);
+      }
+      return;
+    }
     setStage(mode === "text" ? "analyze" : "extract");
+    await runAnalyze(fd, null);
+  }
+
+  /** Gọi /review/analyze (SSE). `map` ≠ null: kết quả v2 đã che → thay nhãn ở trình duyệt, nhớ bảng theo history_id. */
+  async function runAnalyze(fd: FormData, map: Record<string, string> | null) {
+    setBusy(true);
     try {
       const token = await getIdToken();
       const res = await fetch("/api/review", {
@@ -628,21 +666,38 @@ export default function ReviewPage() {
       let got: ReviewResult | null = null;
       await readSSE(res, (ev) => {
         if (ev.type === "status") setStage(String(ev.stage));
-        else if (ev.type === "result") { got = normalizeResult(ev as unknown as ReviewResult); setResult(got); }
+        else if (ev.type === "result") {
+          const raw = ev as unknown as ReviewResult;
+          got = normalizeResult(map ? unmaskDeep(raw, map) : raw); setResult(got);
+        }
         else if (ev.type === "error") setError(String(ev.message));
       });
       const done = got as ReviewResult | null;
       if (!done) setError((prev) => prev ?? "Không nhận được kết quả, vui lòng thử lại");
       else if (done.history_id) {
-        setFile(null); setUrl(""); setText("");
+        if (map) rememberMap(done.history_id, map);
+        setFile(null); setUrl(""); setText(""); setPrep(null);
         await refreshList();
         await openSaved(done.history_id);
-      }
+      } else if (map) setPrep(null);
     } catch {
       setError("Mất kết nối khi phân tích, vui lòng thử lại");
     } finally {
       setBusy(false); setStage(null);
     }
+  }
+
+  async function confirmPrepare(c: PrepareChoice) {
+    if (!prep || busy) return;
+    const fd = new FormData();
+    fd.append("draft_id", prep.draft_id);
+    fd.append("party", c.party);
+    fd.append("contract_type", c.contract_type);
+    if (c.contract_type === "khac" && c.ten_loai.trim()) fd.append("ten_loai", c.ten_loai.trim());
+    if (c.signed_on) fd.append("signed_on", c.signed_on);
+    fd.append("save", save ? "true" : "false");
+    setError(null); setResult(null); setStage("analyze");
+    await runAnalyze(fd, prep.anh_xa);
   }
 
   async function downloadFile() {
@@ -736,7 +791,7 @@ export default function ReviewPage() {
               </p>
             )}
 
-            {!saved && !openingId && (
+            {!saved && !openingId && !prep && (
               <>
                 <div className="pt-8">
                   <h2 className="text-xl font-semibold">Kiểm tra hợp đồng trước khi ký</h2>
@@ -834,6 +889,10 @@ export default function ReviewPage() {
                   </p>
                 </form>
               </>
+            )}
+
+            {prep && !saved && !openingId && (
+              <PrepareCard prep={prep} busy={busy} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
             )}
 
             {busy && (

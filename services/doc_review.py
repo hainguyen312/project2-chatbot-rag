@@ -693,8 +693,10 @@ ResultHook = Callable[[dict[str, Any], str], dict[str, Any]]
 def review_events(client: Any, search: SearchFn, raw_text: str, *,
                   source: dict[str, Any], warnings: list[str] | None = None,
                   on_result: ResultHook | None = None,
-                  web_search: SearchFn | None = None) -> Iterator[dict[str, Any]]:
+                  web_search: SearchFn | None = None,
+                  chu_the: str | None = None) -> Iterator[dict[str, Any]]:
     """
+    chu_the: loại chủ thể các bên do người gọi đã biết (v2: từ /review/prepare); None → như bước 3.
     on_result(result, text) → các trường bổ sung vào sự kiện result (vd. history_id).
     Lỗi trong on_result không làm mất kết quả phân tích: chỉ thêm history_error.
     """
@@ -717,8 +719,8 @@ def review_events(client: Any, search: SearchFn, raw_text: str, *,
             yield _status("verify", "Đang đối chiếu điều khoản với quy định pháp luật…")
             from services.contract_review import flags as _flags, v1_pii
             # Văn bản đã che (bước 3): loại chủ thể các bên đọc bằng code từ nhãn tên; tắt cờ thì như cũ.
-            chu_the = (v1_pii.party_kinds(analysis.get("cac_ben") or [], text)
-                       if _flags.on(_flags.PII_MASK) else None)
+            if chu_the is None and _flags.on(_flags.PII_MASK):
+                chu_the = v1_pii.party_kinds(analysis.get("cac_ben") or [], text)
             verified = verify_risks(client, analysis["loai_van_ban"], risks, candidates, chu_the=chu_the)
         extra: dict[str, Any] = {}
         from services.contract_review import flags

@@ -1,0 +1,9 @@
+# Xem thue_nha.yaml.
+loai: vay
+ten: Hợp đồng vay
+uu_tien: 30
+tu_khoa: ["vay"]
+vai_tro:
+  - {ma: ben_cho_vay, ten: Bên cho vay, tu_khoa: ["bên cho vay"]}
+  - {ma: ben_vay, ten: Bên vay, tu_khoa: ["bên vay"]}
+ben_goi_y: ben_vay
