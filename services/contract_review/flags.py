@@ -11,6 +11,7 @@ RULES = "DOC_REVIEW_RULES"                 # tầng luật bằng code, cần V2
 PARTY_RISK = "DOC_REVIEW_PARTY_RISK"       # tầng bất lợi theo bên người dùng, cần V2 (bước 7)
 SCOPED_SEARCH = "DOC_REVIEW_SCOPED_SEARCH" # chấm lại kết quả tra cứu theo phạm vi loại HĐ, cần V2 (bước 7b)
 EFFECTIVE_DATE = "DOC_REVIEW_EFFECTIVE_DATE"  # hiệu lực căn cứ theo ngày ký, cần V2 (bước 8)
+CHECKLIST = "DOC_REVIEW_CHECKLIST"         # tầng danh mục thiếu/yếu thay thieu_sot tự do, cần V2 (bước 6)
 
 
 def on(name: str) -> bool:

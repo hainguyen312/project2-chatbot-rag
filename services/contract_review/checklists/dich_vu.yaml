@@ -1,0 +1,34 @@
+# Dịch vụ (06-checklist.md mục 3). Xem README.md cùng thư mục.
+
+- id: CL_PHAM_VI_DV
+  ten: "Phạm vi và kết quả dịch vụ"
+  ly_do: "Ghi rõ làm việc gì, kết quả đạt tiêu chuẩn nào (để nghiệm thu) và xong khi nào."
+  ap_dung: [dich_vu]
+  bao_thieu: [dich_vu]
+  tieu_de: 'công việc|nội dung|phạm vi|dịch vụ'
+  co_mat: 'công việc|nội dung dịch vụ|phạm vi|hạng mục|bên a (?:thực hiện|cung cấp|tổ chức|sửa|thiết kế|dạy|vệ sinh|phun|làm)'
+  tim_toan_van: true
+  kiem_phu_luc: true
+  yeu_to:
+    - ten: "mô tả công việc"
+      regex: null             # không kiểm được bằng regex: coi là luôn có
+      muc: {}
+    - ten: "tiêu chuẩn kết quả hoặc nghiệm thu"   # cả hai bên: bên cung ứng cần biết khi nào là xong
+      regex: 'tiêu chuẩn|tiêu chí|thông số|đúng mẫu|đạt (?:yêu cầu|chất lượng)|chưa đạt|làm lại|kiểm tra lại|biên bản nghiệm thu|nghiệm thu theo'
+      muc: {}
+      vi_du:
+        khop: ["Hạng mục chưa đạt theo danh mục thì Bên A làm lại trong 01 ngày"]
+        khong_khop: ["Bên A phải chỉnh sửa theo yêu cầu của Bên B không giới hạn số lần cho đến khi Bên B nghiệm thu; việc nghiệm thu do Bên B toàn quyền quyết định."]
+    - ten: "thời hạn hoàn thành"
+      regex: 'trong (?:vòng )?\d+ (?:ngày|tuần|tháng)|\d+ (?:ngày|tháng|tuần|buổi)|từ ngày|đến ngày|ngày \d+/\d+|chậm nhất|trong ngày'
+      muc: {ben_su_dung_dich_vu: bat_buoc, ben_cung_ung_dich_vu: toi_thieu_nghia_vu}
+      vi_du:
+        khop: ["Thi công trong 30 ngày, từ ngày 01/5/2025 đến ngày 30/5/2025."]
+        khong_khop: ["Bên A thiết kế bộ nhận diện thương hiệu cho dòng sản phẩm mới của Bên B"]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu:
+    - "09001000000000003000001600000000000000000009000000000000000051400000000000000000"
+    - "09001000000000003000001600000000000000000009000000000000000051600000000000000000"
+    - "09001000000000003000001600000000000000000009000000000000000051700000000000000000"
+  nguon: "BLDS 2015 Điều 514, 516 khoản 1, 517 khoản 1 (đã đối chiếu kho)"

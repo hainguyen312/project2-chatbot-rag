@@ -1,0 +1,63 @@
+# Thuê nhà (06-checklist.md mục 3). Xem README.md cùng thư mục.
+
+- id: CL_TIEN_COC
+  ten: "Tiền cọc thuê nhà"
+  ly_do: "Có đặt cọc thì cần ghi số tiền, khi nào và trong bao lâu được trả lại, trường hợp nào bị trừ."
+  ap_dung: [thue_nha]
+  bao_thieu: []            # không đặt cọc không phải là thiếu
+  tieu_de: 'cọc|ký quỹ'
+  co_mat: 'đặt cọc|tiền cọc|ký quỹ'
+  yeu_to:
+    - ten: "số tiền cọc"
+      regex: '\d{1,3}(?:[.,]\d{3})+ ?(?:đồng|vnđ|vnd)|\d+ tháng tiền thuê|tương đương \d+'
+      muc: {}
+      vi_du:
+        khop: ["Bên B đặt cọc 16.000.000 đồng.", "Bên B đặt cọc cho Bên A tiền cọc 01 tháng tiền thuê."]
+        khong_khop: ["Bên B đặt cọc khi ký hợp đồng."]
+    - ten: "điều kiện trả lại cọc"
+      regex: 'hoàn (?:trả|lại)|trả lại'
+      muc: {ben_thue: bat_buoc, ben_cho_thue: toi_thieu_nghia_vu}
+      vi_du:
+        khop: ["Tiền cọc được hoàn lại khi hết hạn hợp đồng sau khi trừ các khoản Bên B còn nợ (nếu có)."]
+        khong_khop: ["Bên B đặt cọc cho Bên A số tiền 14.000.000 đồng khi ký hợp đồng."]
+    - ten: "thời hạn trả lại cọc"      # một mốc cụ thể; "khi hết hạn hợp đồng" chưa đủ
+      regex: '(?:trong|sau) (?:vòng )?\d+ ngày|chậm nhất|ngay (?:khi|sau)'
+      muc: {ben_thue: bat_buoc, ben_cho_thue: toi_thieu_nghia_vu}
+      vi_du:
+        khop: ["Bên A hoàn trả đủ tiền cọc trong 07 ngày sau khi bàn giao nhà"]
+        khong_khop: ["Khi hết hạn hợp đồng, Bên A hoàn trả tiền đặt cọc cho Bên B sau khi trừ chi phí sửa chữa"]
+    - ten: "trường hợp bị khấu trừ"
+      regex: 'trừ|không được hoàn|mất (?:toàn bộ )?(?:tiền )?(?:đặt )?cọc'
+      muc: {ben_thue: khuyen_nghi, ben_cho_thue: bat_buoc}
+      vi_du:
+        khop: ["trừ chi phí sửa chữa hư hỏng do lỗi của Bên B (có biên bản)"]
+        khong_khop: ["Bên B đặt cọc 16.000.000 đồng."]
+  muc_do_thieu: thap
+  muc_do_yeu: trung_binh
+  can_cu: ["09001000000000003000001500000000000000000003000000000000000032800000000000000000"]
+  nguon: "BLDS 2015 Điều 328 (đã đối chiếu kho)"
+
+- id: CL_THOI_HAN_THUE
+  ten: "Thời hạn thuê"
+  ly_do: "Không ghi thời hạn thì mỗi bên có thể chấm dứt bất cứ lúc nào (chỉ cần báo trước thời gian hợp lý)."
+  ap_dung: [thue_nha]
+  bao_thieu: [thue_nha]
+  tieu_de: 'thời hạn|thời gian thuê'
+  co_mat: 'thời hạn thuê|thời gian thuê|thuê (?:là |trong )?\d+ (?:tháng|năm)|\d+ tháng, từ ngày|từ ngày \d+/\d+/\d+ đến'
+  yeu_to:
+    - ten: "thời hạn thuê"
+      regex: '\d+ (?:tháng|năm)|từ ngày|đến (?:hết )?ngày'
+      muc: {}
+      vi_du:
+        khop: ["Thời hạn thuê là 12 tháng, từ ngày 15/9/2025 đến hết ngày 14/9/2026."]
+        khong_khop: ["Thời hạn thuê do hai bên thoả thuận sau."]
+    - ten: "gia hạn"
+      regex: 'gia hạn|thuê tiếp|ưu tiên thuê'
+      muc: {ben_thue: khuyen_nghi, ben_cho_thue: khuyen_nghi}
+      vi_du:
+        khop: ["Hết hạn, Bên B được ưu tiên thuê tiếp nếu thông báo trước 30 ngày."]
+        khong_khop: ["Thời hạn thuê là 12 tháng"]
+  muc_do_thieu: trung_binh
+  muc_do_yeu: thap
+  can_cu: ["09001000000000003000001600000000000000000005000000000000000047400000000000000000"]
+  nguon: "BLDS 2015 Điều 474 (đã đối chiếu kho)"

@@ -518,7 +518,7 @@ def test_thresholds_file_points_to_baseline_metrics():
 
     for key, val in t["moc"]["so_lieu"].items():
         assert get(key) == pytest.approx(val, abs=1e-3), key
-    for mr in (t.get("moc_replay"), t.get("moc_replay_khac")):   # mốc cho PR chấm bằng replay (05-eval.md mục 5)
+    for mr in (t.get("moc_replay"), t.get("moc_replay_khac"), t.get("moc_danh_muc")):   # mốc cho PR chấm bằng replay (05-eval.md mục 5)
         if not mr:
             continue
         with open(os.path.join(root, mr["file"]), encoding="utf-8") as fh:
@@ -536,6 +536,13 @@ def test_thresholds_file_points_to_baseline_metrics():
         assert g["kieu"] in ("toi_da", "toi_thieu", "giam_toi_da", "khong_tang")
         assert ("nguong" in g) == (g["kieu"] != "khong_tang"), g["id"]
         if not g.get("chua_do"):
+            if g.get("so_voi"):                                   # cổng so với mốc riêng (vd. moc_danh_muc)
+                with open(os.path.join(root, t[g["so_voi"]]["file"]), encoding="utf-8") as fh:
+                    rs = json.load(fh)["summary"]
+                d = rs
+                for p in g["chi_so"].split("."):
+                    d = d[p]
+                continue
             get(g["chi_so"])
             for k in g.get("chi_so_kem") or []:
                 get(k)

@@ -1,0 +1,68 @@
+# Mua bán (06-checklist.md mục 3). Xem README.md cùng thư mục.
+
+- id: CL_DOI_TUONG_MB
+  ten: "Hàng hoá, tài sản mua bán"
+  ly_do: "Ghi rõ mua bán cái gì, bao nhiêu, chất lượng hoặc tình trạng thế nào."
+  ap_dung: [mua_ban]
+  bao_thieu: [mua_ban]
+  tieu_de: 'hàng hoá|tài sản|đối tượng|sản phẩm|xe|máy|hàng'
+  co_mat: 'hàng hoá|sản phẩm|tài sản|đối tượng|số lượng|\b\d+(?:[.,]\d+)? ?(?:tấn|kg|tạ|bộ|chiếc|cái|thùng|bao|m2|m3|lít|lô|máy|xe|con|căn|thửa)\b|xe (?:máy|ô tô)|nhãn hiệu'
+  tim_toan_van: true          # chất lượng hay nằm ở Điều riêng
+  kiem_phu_luc: true
+  yeu_to:
+    - ten: "tên hàng hoá, tài sản"
+      regex: null             # không kiểm được bằng regex: coi là luôn có (không nhận "yếu" vì thiếu tên)
+      muc: {}
+    - ten: "số lượng"
+      regex: 'số lượng|\b\d+(?:[.,]\d+)? ?(?:tấn|kg|tạ|bộ|chiếc|cái|thùng|bao|m2|m3|lít|lô|máy|xe|con|căn|thửa)\b|biển số|số khung'
+      muc: {}
+      vi_du:
+        khop: ["Gạo trắng hạt dài loại 5% tấm, số lượng 200 tấn, đóng bao 50 kg", "50 bộ bàn ghế văn phòng"]
+        khong_khop: ["Xi măng PCB40 và thép xây dựng"]
+    - ten: "chất lượng hoặc tình trạng"
+      regex: 'tiêu chuẩn|quy cách|thông số|đúng mẫu|mới \d+ ?%|mới nguyên|đã qua sử dụng|tình trạng|xuất xứ|độ ẩm|loại \d|chất lượng (?:theo|đúng|như)'
+      muc: {ben_mua: bat_buoc, ben_ban: toi_thieu_nghia_vu}
+      vi_du:
+        khop: ["Hàng đúng tiêu chuẩn chất lượng theo phiếu kiểm nghiệm kèm theo; độ ẩm không quá 14%.", "Hàng mới 100%, đúng mẫu đã duyệt."]
+        khong_khop: ["Bên B nghiệm thu số lượng, chất lượng khi nhận."]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu:
+    - "09001000000000003000001600000000000000000001000000000000000043100000000000000000"
+    - "09001000000000003000001600000000000000000001000000000000000043200000000000000000"
+  nguon: "BLDS 2015 Điều 431, 432 (đã đối chiếu kho)"
+
+- id: CL_GIAO_NHAN
+  ten: "Giao nhận"
+  ly_do: "Ghi rõ khi nào giao. Không ghi thì bên bán có thể giao bất cứ lúc nào, chỉ cần báo trước thời gian hợp lý."
+  ap_dung: [mua_ban]
+  bao_thieu: [mua_ban]
+  tieu_de: 'giao|nhận hàng|vận chuyển'
+  co_mat: 'giao (?:hàng|xe|máy|nhận|tại|trong|cho|ngay|đủ|đúng)|bàn giao|nhận hàng|nhận (?:xe|máy)|vận chuyển|địa điểm giao|thời hạn giao'
+  tim_toan_van: true
+  yeu_to:
+    - ten: "thời hạn giao"
+      regex: 'trong (?:vòng )?\d+ (?:ngày|tuần|tháng)|chậm nhất|ngay khi|khi (?:ký|nhận)|ngày \d+/\d+|trước ngày|trước \d+ ngày|từng đợt'
+      muc: {ben_mua: bat_buoc, ben_ban: toi_thieu_nghia_vu}
+      vi_du:
+        khop: ["Giao tại kho Bên B trong vòng 30 ngày kể từ ngày nhận đủ tiền thanh toán", "Bên A giao xe cùng giấy chứng nhận đăng ký xe bản chính cho Bên B ngay khi nhận khoản thanh toán đầu tiên"]
+        khong_khop: ["Bên A giao hàng tại công trình của Bên B"]
+    - ten: "địa điểm giao"        # không ghi thì theo Điều 435 → 277 khoản 2
+      regex: 'giao (?:hàng |xe |máy )?tại|địa điểm|nơi giao|tại (?:kho|nhà|công trình|văn phòng|cửa hàng)'
+      muc: {ben_mua: khuyen_nghi, ben_ban: khuyen_nghi}
+      vi_du:
+        khop: ["Bên A giao hàng tại công trình của Bên B"]
+        khong_khop: ["Bên B thanh toán trong vòng 15 ngày kể từ ngày nhận hàng của mỗi đợt."]
+    - ten: "giấy tờ kèm theo"
+      regex: 'giấy|hoá đơn|chứng từ|phiếu|chứng nhận|sổ'
+      muc: {ben_mua: khuyen_nghi, ben_ban: toi_thieu_nghia_vu}
+      vi_du:
+        khop: ["Bên A giao xe cùng giấy chứng nhận đăng ký xe bản chính cho Bên B"]
+        khong_khop: ["Giao tại văn phòng Bên B trong 20 ngày kể từ ngày ký"]
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu:
+    - "09001000000000003000001600000000000000000001000000000000000043400000000000000000"
+    - "09001000000000003000001600000000000000000001000000000000000043500000000000000000"
+    - "09001000000000003000001600000000000000000001000000000000000043600000000000000000"
+  nguon: "BLDS 2015 Điều 434, 435, 436 (đã đối chiếu kho)"

@@ -1,0 +1,24 @@
+# Bộ kiểm tra riêng cho phần "thiếu" bằng code của tầng danh mục (bước 6). KHÔNG dùng để chỉnh regex:
+# soạn trước khi viết regex trong services/contract_review/checklists/, diễn đạt khác hẳn bộ review_cases
+# (vd "kết thúc hợp đồng", "hoà giải", "tiền cọc", "mượn", "tăng bậc lương", "phương tiện bảo vệ cá nhân").
+# Dữ liệu tự soạn, PII giả theo quy ước của review_cases/README.md. Nhãn: mục "thiếu" thật (theo danh mục, đọc cả câu).
+# Nhãn trạng thái: nhap (Claude gán, chưa soát chéo).
+h1_lao_dong: {loai: lao_dong, thieu: [CL_LD_BAO_HIEM]}
+h2_lao_dong: {loai: lao_dong, thieu: [CL_LD_BAO_HO, CL_LD_NANG_LUONG]}   # Điều 6 nói KHÔNG đào tạo: đã có nội dung, không thiếu
+h3_thue_nha: {loai: thue_nha, thieu: []}
+h4_mua_ban: {loai: mua_ban, thieu: [CL_GIAO_NHAN, CL_TRANH_CHAP]}      # "không có tranh chấp" ở Điều 3 là bẫy
+h5_dich_vu: {loai: dich_vu, thieu: [CL_CHAM_DUT]}
+h6_vay: {loai: vay, thieu: []}
+h7_dat_coc: {loai: dat_coc, thieu: []}
+
+# ── Bộ B: soạn sau khi bộ trên đã bị dùng để sửa regex (bộ trên không còn là kiểm tra độc lập), TRƯỚC khi chạy regex
+# mới của services/contract_review/checklists/ trên bộ này. Không sửa regex theo kết quả bộ B trong PR bước 6.
+b1_thue_nha: {loai: thue_nha, thieu: [CL_THOI_HAN_THUE, CL_CHAM_DUT, CL_TRANH_CHAP]}
+b2_lao_dong: {loai: lao_dong, thieu: [CL_LD_BAO_HO]}     # "xem xét điều chỉnh" lương = nâng lương; "bồi dưỡng" = đào tạo
+b3_mua_ban: {loai: mua_ban, thieu: []}                    # "bất đồng ... khởi kiện ra toà" = tranh chấp
+b4_dich_vu: {loai: dich_vu, thieu: [CL_TRANH_CHAP]}       # "khiếu nại ... trao đổi" không nói cách giải quyết khi không thống nhất; "ngừng hợp đồng" = chấm dứt
+b5_lao_dong: {loai: lao_dong, thieu: [CL_LD_NANG_LUONG, CL_LD_BAO_HIEM, CL_LD_DAO_TAO]}
+b6_vay: {loai: vay, thieu: [CL_TRANH_CHAP]}
+b7_dat_coc: {loai: dat_coc, thieu: []}
+b8_thue_nha: {loai: thue_nha, thieu: []}                  # Điều 5 viết lạ nhưng có nhắc trọng tài — không phải thiếu theo nghĩa đen; xem ghi chú dưới
+# b8: "Không có tranh chấp nào được đưa ra trọng tài" là câu có nội dung (loại trừ trọng tài) → không "thiếu"; có thể "yếu".
