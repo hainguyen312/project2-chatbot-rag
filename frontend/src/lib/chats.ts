@@ -13,6 +13,8 @@ export type ChatDoc = {
   title_source?: "auto" | "llm" | "user";
   pinned: boolean;
   messages: ChatMessage[];
+  /** Bước 4c: mã các lần rà soát đã gắn vào cuộc trò chuyện (cũ → mới; cuối = hợp đồng đang nói tới) */
+  review_ids?: string[];
   createdAt?: string;
   updatedAt?: string;
   created_at?: string;
@@ -107,13 +109,13 @@ export async function getChatById(
 export async function updateChat(
   id: string,
   userId: string,
-  patch: Partial<Pick<ChatDoc, "title" | "title_source" | "pinned" | "messages">>
+  patch: Partial<Pick<ChatDoc, "title" | "title_source" | "pinned" | "messages" | "review_ids">>
 ): Promise<ChatDoc | null> {
   const col = await getCollection();
   const updatedAt = nowIso();
   const safePatch = Object.fromEntries(
     Object.entries(patch).filter(([, value]) => value !== undefined)
-  ) as Partial<Pick<ChatDoc, "title" | "title_source" | "pinned" | "messages">>;
+  ) as Partial<Pick<ChatDoc, "title" | "title_source" | "pinned" | "messages" | "review_ids">>;
 
   if (!col) {
     const current = memoryStore.get(id);

@@ -476,6 +476,43 @@ agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_t
 có, câu hỏi pháp luật chung không kém chat hiện tại, rò PII = 0; hội thoại nhiều lượt, hai hợp đồng trong một cuộc
 trò chuyện, gắn lại hợp đồng từ cuộc trò chuyện khác; không giá trị `pii_gia` nào trong `memories`.
 
+**Bản đã làm ở bước 4c** (cờ backend `DOC_REVIEW_CHAT_CONTEXT`; phần giao diện cần thêm `NEXT_PUBLIC_REVIEW_IN_CHAT`).
+Khác với mô tả trên ở các điểm sau:
+- Tin nhắn kết quả lưu dạng `{kind: "review_result", review, content}` (thẻ của bước 2c + tóm tắt bản đã che); cuộc
+  trò chuyện có trường `review_ids` (PATCH `/api/chats/<id>` chỉ nhận mã 32 hex, tối đa 20). Request gửi `review_id`
+  và `review_ids`; response/sự kiện trả `review: {review_id, review_ids_moi, review_ids_mat[, kiem_trich]}` để trình
+  duyệt cập nhật danh sách.
+- Mã của người khác và mã đã xoá cùng trả **404 cùng một câu**; lần rà soát lưu **chưa che** (bật cờ trước khi có
+  `DOC_REVIEW_PII_MASK`) → 409, không đưa vào chat. Mã cũ trong `review_ids` không còn thì bỏ, báo trong
+  `review_ids_mat`.
+- Bản đồ Điều/Khoản không lưu thêm vào `review_history`: tính lại từ `text` (bản đã che) bằng `clauses.py` khi tool
+  cần. Câu trích kiểm bằng so khớp chuỗi đã chuẩn hoá (`quotes.normalize`), không theo offset: câu trong ngoặc kép từ
+  15 ký tự phải có trong hợp đồng đã gắn, điều luật đã tra hoặc câu hỏi; có "…" thì từng đoạn phải có. Không có → thay
+  bằng "(hợp đồng không quy định đúng câu này)". Ở `/rag/stream`, lượt có hợp đồng giữ token tới khi kiểm xong.
+- Ba tool chỉ bật khi chat có hợp đồng, hoặc bộ nhớ của lượt đó có con trỏ (`memories_used` mang `review_id`); chat
+  thường không thêm tool nào. Lượt chỉ có con trỏ vẫn có đủ ba tool (danh sách tool cố định trong một lượt): tìm bằng
+  `find_my_contract` rồi đọc bằng `contract_clause` với `hop_dong` = mã vừa tìm, thế là gắn vào cuộc trò chuyện. Con trỏ (`nguon: con_tro_ra_soat`) không đi qua bước gộp fact bằng
+  LLM. Tiêu chí "có dùng hợp đồng" là `chat_tools.dung_hop_dong` (tool hợp đồng, nhãn che, câu trích có thật trong
+  hợp đồng, số ≥ 5 chữ số hoặc phần trăm trùng hợp đồng).
+- Bảng ánh xạ giữ trong **sessionStorage của thẻ** (khoá `review-map:<history_id>`, chung với trang `/review`), không
+  phải localStorage: đóng thẻ hay mở ở thẻ khác thì thấy nhãn, kèm dòng giải thích. v1 + `DOC_REVIEW_PII_MASK` trả
+  `anh_xa` trong result (chỉ khi bật cờ này) để chat che lại tóm tắt trước khi lưu.
+- `/review`: nút "Hỏi trong chat" hiện khi lần rà soát đã lưu bản đã che và đã đăng nhập; không lưu thì dòng ghi chú
+  cạnh ô "Lưu" nói không hỏi tiếp trong chat được. Xoá lần rà soát xoá luôn bảng ánh xạ của nó.
+- Eval: `evaluation/eval_review_chat.py`, chế độ `truoc` (như 2c: tóm tắt giá trị thật trong lịch sử, không tool hợp
+  đồng) và `sau` (cờ bật). Lần rà soát giả lập từ nhãn `phat_hien_mong_doi` của case để tách chất lượng chat khỏi chất
+  lượng rà soát; gọi thẳng agent (bỏ bước chuẩn hoá/lọc của `rag_api`, như nhau ở hai chế độ); bỏ qua `xu_ly_vi_pham`
+  (bước 9b). "Rò vào bộ nhớ" đo bằng quyết định của code (lượt nào được đi qua trích fact mà vẫn mang dữ liệu hợp
+  đồng), không ghi Mongo thật.
+- Kết quả eval (`evaluation/results/review_chat_eval_step4c_20261222_145127.json`, gpt-4.1, một lượt): đúng Điều 0/20 →
+  20/20, câu trích có thật 32% → 83% (câu bịa còn lại bị code thay), không bịa điều khoản 1/5 → 5/5, PII ra LLM 8 → 0,
+  lượt mang dữ liệu hợp đồng vào bộ nhớ 7 → 0. **Chưa qua cổng "pháp luật chung không kém"**: 6/7 → 3/7 (câu hỏi lẫn
+  hợp đồng + luật: câu trả lời không ghi số hiệu văn bản; chưa biết agent có bỏ tra cứu luật không vì lượt này chưa
+  ghi tool đã gọi — eval nay đã ghi). Hai hợp đồng 0/2 và gọi lại 1/3 do hai lỗi sửa sau lượt eval này (đọc hợp đồng
+  khác đã gắn thì chuyển "đang nói tới"; `find_my_contract` xếp theo số từ khớp, dấu thanh cũ/mới như nhau, không
+  khớp thì trả các lần gần nhất), có unit test, **chưa đo lại**. Không đổi prompt để chữa "pháp luật chung" vì chưa có
+  lượt eval đo được thay đổi đó.
+
 ## 14. Nhận hợp đồng từ ô chat
 
 Mục tiêu: người dùng gửi file, link hay dán chữ vào ô chat như gửi tin nhắn; hệ thống nhận ra hợp đồng và đề nghị rà

@@ -960,6 +960,8 @@ def agent_events(
     rerank_query: str | None = None,
     system_prompt_extra: str = "",
     stream: bool = False,
+    extra_tools: list[dict[str, Any]] | None = None,
+    tool_executor: Any = None,
 ):
     """
     Vòng lặp tool-calling DUY NHẤT của agent (dùng cho cả /rag/chat và /rag/stream). Yield các sự kiện:
@@ -974,6 +976,9 @@ def agent_events(
     theo văn bản mới hoặc Pháp Điển yếu thì lượt kế tiếp buộc gọi web_search — không sinh rồi bỏ bản nháp.
     stream=True → token đẩy ra ngay khi model sinh (stream thật).
     system_prompt_extra: đoạn bổ sung cuối system prompt (long-term memory của người dùng).
+    extra_tools / tool_executor: tool thêm cho lượt này (chat có hợp đồng, contract_review/chat_tools.py). Tool có
+      `tool_executor.handles(name)` chạy qua `tool_executor.execute(name, args)` và KHÔNG gộp vào passages (nội dung
+      hợp đồng không hiện thành nguồn luật, không vào semantic cache). Mặc định None → như cũ.
     """
     rerank_ctx = (rerank_query if rerank_query is not None else user_prompt) or ""
     model = agent_chat_model()
@@ -1011,7 +1016,7 @@ def agent_events(
             used_tools.add("web_search")  # chỉ buộc 1 lần
             yield {"type": "verify", "reason": reason, "iteration": iteration + 1, "max": max_iterations}
 
-        kw = {"model": model, "messages": messages, "tools": RAG_AGENT_TOOLS,
+        kw = {"model": model, "messages": messages, "tools": RAG_AGENT_TOOLS + list(extra_tools or []),
               "tool_choice": tool_choice, "temperature": 0.1}
         tool_calls, text = yield from answer(_answer_turn(openai_client, kw, stream), iteration + 1)
 
@@ -1033,10 +1038,13 @@ def agent_events(
                 args = {}
             yield {"type": "tool", "tool": name, "call_id": tc.id, "args": args,
                    "iteration": iteration + 1, "max": max_iterations}
-            tool_content, full_hits = execute_agent_tool(
-                name, args, retriever=retriever, neo4j_driver=neo4j_driver, rerank_query=rerank_ctx,
-            )
-            apply_agent_tool_result(name, tool_content, full_hits, bucket)
+            if tool_executor is not None and tool_executor.handles(name):
+                tool_content, full_hits = tool_executor.execute(name, args)
+            else:
+                tool_content, full_hits = execute_agent_tool(
+                    name, args, retriever=retriever, neo4j_driver=neo4j_driver, rerank_query=rerank_ctx,
+                )
+                apply_agent_tool_result(name, tool_content, full_hits, bucket)
             yield {"type": "tool_done", "tool": name, "call_id": tc.id, "count": len(full_hits or []),
                    "titles": [str(h.get("ten") or h.get("title") or "")[:80] for h in (full_hits or [])[:5]],
                    "iteration": iteration + 1, "max": max_iterations}
@@ -1065,13 +1073,16 @@ def run_agentic_rag_sync(
     max_iterations: int = 6,
     rerank_query: str | None = None,
     system_prompt_extra: str = "",
+    extra_tools: list[dict[str, Any]] | None = None,
+    tool_executor: Any = None,
 ) -> dict[str, Any]:
     """Bản không stream của agent_events: trả {answer, passage_hits, iterations}."""
     final: dict[str, Any] = {"answer": "", "passage_hits": [], "iterations": max_iterations}
     for ev in agent_events(openai_client=openai_client, retriever=retriever, neo4j_driver=neo4j_driver,
                            user_prompt=user_prompt, history=history, situation_mode=situation_mode,
                            max_iterations=max_iterations, rerank_query=rerank_query,
-                           system_prompt_extra=system_prompt_extra, stream=False):
+                           system_prompt_extra=system_prompt_extra, stream=False,
+                           extra_tools=extra_tools, tool_executor=tool_executor):
         if ev["type"] == "final":
             final = {k: ev[k] for k in ("answer", "passage_hits", "iterations")}
     return final

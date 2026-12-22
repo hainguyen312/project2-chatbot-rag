@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteChatById, getChatById, updateChat } from "@/lib/chats";
 import { requireUser } from "@/lib/server-auth";
+import { validIds } from "@/lib/review-chat";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -35,6 +36,7 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
     title_source?: string;
     pinned?: boolean;
     messages?: { role: "user" | "assistant"; content: string }[];
+    review_ids?: unknown;
   };
 
   const patch: {
@@ -42,6 +44,7 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
     title_source?: "auto" | "llm" | "user";
     pinned?: boolean;
     messages?: { role: "user" | "assistant"; content: string }[];
+    review_ids?: string[];
   } = {};
 
   if ("title" in body) patch.title = body.title;
@@ -50,6 +53,8 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
   }
   if ("pinned" in body) patch.pinned = body.pinned;
   if ("messages" in body) patch.messages = body.messages;
+  // Bước 4c: chỉ nhận mã đúng định dạng; quyền sở hữu do backend kiểm lại mỗi lượt chat
+  if ("review_ids" in body) patch.review_ids = validIds(body.review_ids);
 
   const chat = await updateChat(id, uid, patch);
 

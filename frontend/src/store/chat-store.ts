@@ -50,6 +50,8 @@ export type Chat = {
   title_source?: "auto" | "llm" | "user";
   pinned: boolean;
   messages: Message[];
+  /** Bước 4c: mã các lần rà soát đã gắn (cũ → mới) */
+  review_ids?: string[];
   updatedAt?: string;
   createdAt?: string;
   updated_at?: string;

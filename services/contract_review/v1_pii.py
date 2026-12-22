@@ -27,8 +27,12 @@ def _nfc(text: str) -> str:
 
 
 def review_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, search: Any, raw_text: str,
-                  **kwargs: Any) -> Iterator[dict[str, Any]]:
-    """`inner` là `doc_review.review_events`; tham số còn lại giữ nguyên chữ ký của nó."""
+                  *, tra_anh_xa: bool = False, **kwargs: Any) -> Iterator[dict[str, Any]]:
+    """`inner` là `doc_review.review_events`; tham số còn lại giữ nguyên chữ ký của nó.
+
+    tra_anh_xa (cờ DOC_REVIEW_CHAT_CONTEXT, bước 4c): sự kiện `result` kèm `anh_xa` (nhãn → giá trị thật) cho trình duyệt
+    giữ, như /review/prepare của v2: trình duyệt che lại bản tóm tắt lưu trong chat và che câu hỏi về hợp đồng.
+    Backend vẫn không lưu, không ghi log bảng này."""
     try:
         masked = pii.mask(_nfc(raw_text))
     except Exception as e:                       # không để lỗi che làm lộ bản gốc
@@ -41,6 +45,8 @@ def review_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, s
         if ev.get("type") == "result":
             ev = pii.unmask_obj(ev, masked.mapping)
             ev["che_du_lieu"] = {"so_nhan": so_nhan, "vi_tri_tren": "ban_da_che"}
+            if tra_anh_xa:
+                ev["anh_xa"] = dict(masked.mapping)
         yield ev
 
 

@@ -25,6 +25,10 @@ import {
   detectContract, wantsReview, singleUrl, readSSE, summarizeResult, summaryText,
   type Detection, type ReviewSource,
 } from "@/lib/review-in-chat";
+import {
+  NOTE_NO_MAPPING, hasLabels, mapStrings, maskWith, mergedMapping, nextReviewIds, saveMapping, unmaskWith, validIds,
+  type AnhXa,
+} from "@/lib/review-chat";
 import { OFFICE_3D } from "@/lib/flags";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
@@ -213,6 +217,27 @@ export default function ChatPage() {
   useFlip(composerRef, isEmpty, isEmpty);
   const freshFrom = useFreshFrom(activeChat?._id ?? null, activeChat?.messages?.length ?? 0);
 
+  // Bước 4c: chỉ hiện giá trị thật ở trình duyệt có bảng ánh xạ; server và LLM chỉ thấy nhãn
+  const chatMap = useMemo(() => mergedMapping(activeChat?.review_ids), [activeChat?.review_ids]);
+  const shown = (s: string) => unmaskWith(s, chatMap.anhXa);
+  const showMsg = (m: Message): Message => (activeChat?.review_ids?.length
+    ? { ...m, content: shown(m.content), review: m.review ? mapStrings(m.review, shown) : m.review } : m);
+  const missingMapNote = !!activeChat?.review_ids?.length && chatMap.thieu
+    && activeChat.messages.some((m) => hasLabels(m.content));
+
+  // Từ /review "Hỏi trong chat": /chat?id=… → mở đúng cuộc trò chuyện khi danh sách đã tải
+  const openIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) return;
+    openIdRef.current = id;
+    window.history.replaceState(null, "", "/chat");
+  }, []);
+  useEffect(() => {
+    const id = openIdRef.current;
+    if (id && chats.some((c) => c._id === id)) { chatActions.setActiveChat(id); openIdRef.current = null; }
+  }, [chats]);
+
   // Từ landing: /chat?q=… → điền sẵn câu hỏi (không tự gửi — có thể cần đăng nhập trước)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
@@ -351,9 +376,12 @@ export default function ChatPage() {
     }
 
     const chatId = chat._id;
+    // Bước 4c: cuộc trò chuyện có hợp đồng → che giá trị có trong bảng ánh xạ trước khi lưu và gửi đi
+    const reviewIds = validIds(chat.review_ids);
+    const promptOut = reviewIds.length ? maskWith(promptSent, mergedMapping(reviewIds).anhXa) : promptSent;
     const nextMessages: Message[] = [
       ...chat.messages,
-      { role: "user", content: promptSent },
+      { role: "user", content: promptOut },
     ];
 
     try {
@@ -377,6 +405,7 @@ export default function ChatPage() {
     let metaHallucination = false;
     let metaCacheHit = false;
     let metaMemoriesUsed: MemoryUsed[] = [];
+    let reviewMeta: { review_ids_moi?: string[]; review_ids_mat?: string[] } | null = null;
 
     const persistAssistant = async (content: string) => {
       await patchChat(chatId, {
@@ -401,16 +430,22 @@ export default function ChatPage() {
         method: "POST",
         headers,
         body: JSON.stringify({
-          prompt: promptSent,
+          prompt: promptOut,
           history: nextMessages,
           query_mode: queryMode,
           user_id: userId,
           chat_id: chatId,
+          ...(reviewIds.length ? { review_id: reviewIds[reviewIds.length - 1], review_ids: reviewIds } : {}),
         }),
       });
       if (!res.ok || !res.body) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         if (res.status === 401) throw new UserFacingError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        // Hợp đồng đang nói tới đã bị xoá (hoặc không còn truy cập được) → gỡ khỏi cuộc trò chuyện, báo người dùng
+        if ((res.status === 404 || res.status === 409) && reviewIds.length && data.error) {
+          if (res.status === 404) await patchChat(chatId, { review_ids: reviewIds.slice(0, -1) }).catch(() => {});
+          throw new UserFacingError(data.error);
+        }
         if (res.status === 429 && data.error) throw new UserFacingError(data.error);
         throw new Error(`HTTP ${res.status}`);
       }
@@ -431,12 +466,14 @@ export default function ChatPage() {
           if (!raw) continue;
           try {
             const evt = JSON.parse(raw) as {
-              type: "meta" | "token" | "done" | "error" | "status";
+              type: "meta" | "token" | "done" | "error" | "status" | "review";
               text?: string; passages?: Passage[]; message?: string;
               iteration?: number; max?: number;
               confidence_score?: number; hallucination_warning?: boolean; cache_hit?: boolean;
               memories_used?: MemoryUsed[];
+              review?: { review_ids_moi?: string[]; review_ids_mat?: string[] };
             };
+            if (evt.review) reviewMeta = evt.review;
             if (evt.type === "status") {
               setPendingStatus(evt.text ?? "");
               if (evt.iteration != null && evt.max != null)
@@ -469,9 +506,14 @@ export default function ChatPage() {
 
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
       await persistAssistant(answer);
+      // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
+      const rm = reviewMeta as { review_ids_moi?: string[]; review_ids_mat?: string[] } | null;
+      if (rm && (rm.review_ids_moi?.length || rm.review_ids_mat?.length)) {
+        await patchChat(chatId, { review_ids: nextReviewIds(reviewIds, rm.review_ids_moi, rm.review_ids_mat) }).catch(() => {});
+      }
       // Lượt hỏi đầu tiên → nhờ LLM đặt lại tên đoạn chat (chạy nền, không chặn giao diện)
       if (nextMessages.filter((m) => m.role === "user").length === 1) {
-        void chatActions.nameChatWithLLM(chatId, promptSent, answer);
+        void chatActions.nameChatWithLLM(chatId, promptOut, answer);
       }
 
       setStreamingChatId(chatId);
@@ -620,8 +662,17 @@ export default function ChatPage() {
     } catch {
       errMsg = "Mất kết nối khi rà soát, vui lòng thử lại.";
     }
-    const got = result as Record<string, unknown> | null;
+    let got = result as Record<string, unknown> | null;
     const firstTurn = nextMessages.filter((m) => m.role === "user").length === 1;
+    // Bước 4c (backend bật DOC_REVIEW_CHAT_CONTEXT): kết quả kèm bảng ánh xạ → giữ bảng ở trình duyệt, che lại bản
+    // tóm tắt trước khi lưu vào chat, gắn mã lần rà soát vào cuộc trò chuyện để hỏi tiếp
+    let attachId: string | null = null;
+    if (got && got.anh_xa && typeof got.history_id === "string") {
+      const { anh_xa, ...rest } = got as Record<string, unknown> & { anh_xa: AnhXa };
+      saveMapping(got.history_id, anh_xa);
+      got = mapStrings(rest, (s) => maskWith(s, anh_xa));
+      attachId = got.history_id as string;
+    }
     try {
       if (got) {
         const review = summarizeResult(got, (p) => {
@@ -635,6 +686,7 @@ export default function ChatPage() {
         const name = review.tieu_de || review.loai_van_ban;
         await patchChat(chatId, {
           messages: [...nextMessages, { role: "assistant", kind: "review_result", review, content: summaryText(review) }],
+          ...(attachId ? { review_ids: nextReviewIds(chat.review_ids, [attachId]) } : {}),
           ...(firstTurn && name && (!chat.title_source || chat.title_source === "auto")
             ? { title: `Rà soát: ${name.length > 40 ? `${name.slice(0, 40)}…` : name}`, title_source: "auto" as const } : {}),
         });
@@ -1042,11 +1094,15 @@ export default function ChatPage() {
               <div className="flex-1 overflow-y-auto">
                 <div key={activeChat._id} className="anim-fade mx-auto w-full px-4 py-6 md:py-10" style={{ maxWidth: "var(--reading-width)" }}>
                   <div className="space-y-8">
+                    {missingMapNote && (
+                      <p className="rounded-lg px-3 py-2 text-[13px]"
+                        style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>{NOTE_NO_MAPPING}</p>
+                    )}
                     {activeChat.messages.map((m, idx) => {
                       if (idx === revealHideIdx) return null;
                       const row = (
                       <MessageRow
-                        m={m} idx={idx} chatId={activeChat._id}
+                        m={showMsg(m)} idx={idx} chatId={activeChat._id}
                         isSelected={selectedMsgIdx === idx}
                         onSelect={(passages, focusIndex) => {
                           if (focusIndex != null && focusIndex >= 0) {
@@ -1073,7 +1129,7 @@ export default function ChatPage() {
                         : <Fragment key={idx}>{row}</Fragment>;
                     })}
                     {streamingChatId === activeChat._id && (postStreamReveal || revealedStreamText.length > 0) && (
-                      <div className="anim-fade-up"><BotBubble content={revealedStreamText || " "} /></div>
+                      <div className="anim-fade-up"><BotBubble content={shown(revealedStreamText) || " "} /></div>
                     )}
                     {reviewing?.chatId === activeChat._id && (
                       <div className="anim-fade-up"><ReviewProgressCard stage={reviewing.stage} /></div>

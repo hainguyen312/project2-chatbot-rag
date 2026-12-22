@@ -35,7 +35,7 @@ export type V2Meta = {
   thong_bao?: string;
   ngay_ky?: string; ngay_ky_nguon?: "hop_dong" | "nguoi_dung" | "mac_dinh_hom_nay";
   pham_vi?: string[];
-  che_du_lieu?: { so_nhan: Record<string, number>; thay_nhan?: string };
+  che_du_lieu?: { so_nhan: Record<string, number>; thay_nhan?: string; vi_tri_tren?: string };
 };
 
 export const CHU_THE: Record<PrepareParty["loai_chu_the"], string> = {

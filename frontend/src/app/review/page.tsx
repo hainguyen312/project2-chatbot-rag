@@ -3,8 +3,12 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, BookOpen, CircleAlert, Globe, CircleCheck, ClipboardPaste, Download, FileSearch, FileText,
-  History, Link2, LoaderCircle, Moon, Plus, ScrollText, SearchX, Sun, Trash2, TriangleAlert, Upload, X,
+  History, Link2, LoaderCircle, MessageSquareText, Moon, Plus, ScrollText, SearchX, Sun, Trash2, TriangleAlert, Upload, X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { chatActions } from "@/store/chat-store";
+import { REVIEW_IN_CHAT, summarizeResult, summaryText } from "@/lib/review-in-chat";
+import { removeMapping } from "@/lib/review-chat";
 import { citationOf } from "@/components/chat/MessageRow";
 import { PassagePanel } from "@/components/chat/PassagePanel";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
@@ -528,8 +532,8 @@ function HistoryList({ items, activeId, loading, error, onOpen, onNew }: {
   );
 }
 
-function SavedBar({ item, onDownload, onDelete, busy }: {
-  item: HistoryDetail; onDownload: () => void; onDelete: () => void; busy: boolean;
+function SavedBar({ item, onDownload, onDelete, onAskInChat, busy }: {
+  item: HistoryDetail; onDownload: () => void; onDelete: () => void; onAskInChat?: () => void; busy: boolean;
 }) {
   const [showText, setShowText] = useState(false);
   return (
@@ -548,6 +552,13 @@ function SavedBar({ item, onDownload, onDelete, busy }: {
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
             style={{ border: "1px solid var(--border-strong)" }}>
             <ScrollText size={14} aria-hidden />{showText ? "Ẩn văn bản" : "Xem văn bản"}
+          </button>
+        )}
+        {onAskInChat && (
+          <button type="button" onClick={onAskInChat} disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-50"
+            style={{ border: "1px solid var(--border-strong)", color: "var(--accent-text)" }}>
+            <MessageSquareText size={14} aria-hidden />Hỏi trong chat
           </button>
         )}
         <button type="button" onClick={onDelete} disabled={busy}
@@ -575,6 +586,7 @@ function setUrlId(id: string | null) {
 export default function ReviewPage() {
   const [dark, toggleDark] = useThemeMode();
   const { user, loading: authLoading, getIdToken } = useAuth();
+  const router = useRouter();
   const [anonId, setAnonId] = useState("");
   useEffect(() => { setAnonId(getOrCreateAnonId()); }, []);
   const userId = authLoading ? "" : (user?.uid || anonId);
@@ -709,7 +721,9 @@ export default function ReviewPage() {
       const done = got as ReviewResult | null;
       if (!done) setError((prev) => prev ?? "Không nhận được kết quả, vui lòng thử lại");
       else if (done.history_id) {
+        const v1Map = (done as ReviewResult & { anh_xa?: Record<string, string> }).anh_xa;
         if (map) rememberMap(done.history_id, map);
+        else if (v1Map) rememberMap(done.history_id, v1Map);     // bước 4c: v1 + che dữ liệu trả bảng ánh xạ
         setFile(null); setUrl(""); setText(""); setPrep(null);
         await refreshList();
         await openSaved(done.history_id);
@@ -755,11 +769,39 @@ export default function ReviewPage() {
     setActionBusy(true);
     try {
       await historyApi(`/${encodeURIComponent(saved.id)}`, { method: "DELETE" });
+      removeMapping(saved.id);
       setItems((xs) => xs.filter((x) => x.id !== saved.id));
       startNew();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không xoá được");
     } finally {
+      setActionBusy(false);
+    }
+  }
+
+  /**
+   * Bước 4c: mở cuộc trò chuyện mới có sẵn tin nhắn kết quả (bản đã che từ lịch sử) và gắn mã lần rà soát để hỏi tiếp.
+   * Chỉ khi lần rà soát đã lưu bản đã che và người dùng đã đăng nhập (chat cần đăng nhập).
+   */
+  const canAskInChat = REVIEW_IN_CHAT && !!user && !!saved
+    && saved.result?.che_du_lieu?.vi_tri_tren === "ban_da_che" && saved.result?.trang_thai !== "chua_ho_tro";
+  async function askInChat() {
+    if (!saved) return;
+    setActionBusy(true);
+    try {
+      const review = summarizeResult({ ...(saved.result as Parameters<typeof summarizeResult>[0]), history_id: saved.id },
+        (p) => (p.source === "web" || p.source === "web_realtime") ? "bài viết web"
+          : citationOf({ mapc: p.mapc ?? "", ten: p.ten ?? "", noidung: "", vbqppl: p.vbqppl, source: p.source }).label);
+      const name = review.tieu_de || review.loai_van_ban;
+      const chat = await chatActions.createChat();
+      await chatActions.patchChat(chat._id, {
+        title: `Rà soát: ${name.length > 40 ? `${name.slice(0, 40)}…` : name || "hợp đồng"}`, title_source: "auto",
+        messages: [{ role: "assistant", kind: "review_result", review, content: summaryText(review) }],
+        review_ids: [saved.id],
+      });
+      router.push(`/chat?id=${encodeURIComponent(chat._id)}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Không mở được cuộc trò chuyện");
       setActionBusy(false);
     }
   }
@@ -919,7 +961,8 @@ export default function ReviewPage() {
                     {save
                       ? (user ? "Lịch sử gắn với tài khoản của bạn" : "Chưa đăng nhập: lịch sử chỉ gắn với trình duyệt này, đăng nhập để giữ lâu dài")
                         + " — bạn có thể xoá bất cứ lúc nào."
-                      : "Không lưu: file và kết quả chỉ hiển thị lần này."}
+                      : "Không lưu: file và kết quả chỉ hiển thị lần này."
+                        + (REVIEW_IN_CHAT ? " Không lưu thì không hỏi tiếp về hợp đồng này trong chat được." : "")}
                   </p>
                 </form>
               </>
@@ -958,7 +1001,8 @@ export default function ReviewPage() {
               <p className="mt-4 text-xs" style={{ color: "var(--danger-text)" }}>{result.history_error} — kết quả bên dưới chưa được lưu.</p>
             )}
 
-            {saved && !openingId && <SavedBar item={saved} onDownload={downloadFile} onDelete={deleteSaved} busy={actionBusy} />}
+            {saved && !openingId && <SavedBar item={saved} onDownload={downloadFile} onDelete={deleteSaved}
+              onAskInChat={canAskInChat ? askInChat : undefined} busy={actionBusy} />}
             {result && !openingId && (result.trang_thai === "chua_ho_tro"
               ? <UnsupportedCard r={result} canChange={!!prep} onChange={() => setResult(null)}
                   onNew={() => { setResult(null); setPrep(null); }} />

@@ -13,6 +13,7 @@ SCOPED_SEARCH = "DOC_REVIEW_SCOPED_SEARCH" # chấm lại kết quả tra cứu 
 EFFECTIVE_DATE = "DOC_REVIEW_EFFECTIVE_DATE"  # hiệu lực căn cứ theo ngày ký, cần V2 (bước 8)
 CHECKLIST = "DOC_REVIEW_CHECKLIST"         # tầng danh mục thiếu/yếu thay thieu_sot tự do, cần V2 (bước 6)
 TYPE_GATE = "DOC_REVIEW_TYPE_GATE"         # chỉ rà soát loại ho_tro: true; loại khác → chua_ho_tro, cần V2 (bước 4e)
+CHAT_CONTEXT = "DOC_REVIEW_CHAT_CONTEXT"   # hỏi về hợp đồng trong chat: review_id, tool hợp đồng, con trỏ bộ nhớ (bước 4c)
 
 
 def on(name: str) -> bool:
