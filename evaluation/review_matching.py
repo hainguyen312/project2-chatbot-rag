@@ -21,7 +21,7 @@ from __future__ import annotations
 import os
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Any, Iterable, Optional
 
 import yaml
@@ -556,6 +556,34 @@ def dm_tu_khoa_khop(e: dict, text: str) -> bool:
             and all(norm(k) in s for k in e.get("tu_khoa_all") or []))
 
 
+def _dm_tang(goc: list[dict]) -> dict:
+    """Số riêng của tầng danh mục (bước 6): precision theo thiếu/yếu, trạng thái tầng, lý do verifier loại (đếm)."""
+    out: dict[str, Any] = {"cach_khop": sorted({r.get("dm", {}).get("cach_khop", "tu_khoa") for r in goc}),
+                           "xem_lai": sum(r["dm"].get("xem_lai", 0) for r in goc if "dm" in r)}
+    for dg in ("thieu", "yeu"):
+        ht = sum(r["dm"].get("theo_danh_gia", {}).get(dg, {}).get("he_thong", 0) for r in goc if "dm" in r)
+        kh = sum(r["dm"].get("theo_danh_gia", {}).get(dg, {}).get("khop", 0) for r in goc if "dm" in r)
+        out[f"precision_{dg}"] = _ratio(kh, ht)
+        out[f"he_thong_{dg}"] = ht
+    out["trang_thai"] = dict(Counter(r["dm"].get("trang_thai", "khong_co") for r in goc if "dm" in r))
+    tk: Counter = Counter()
+    for r in goc:
+        tk.update(r.get("dm", {}).get("thong_ke") or {})
+    out["verifier"] = dict(sorted(tk.items()))
+    return {"tang": out}
+
+
+def dm_ma_khop(e: dict, f: dict) -> bool:
+    """Phát hiện của tầng danh mục khớp nhãn: cùng mã mục, cùng thiếu/yếu; "yếu" còn phải cùng Điều."""
+    if f.get("checklist_item_id") != e.get("checklist_item_id") or f.get("danh_gia") != (e.get("danh_gia") or "thieu"):
+        return False
+    if f.get("danh_gia") != "yeu":
+        return True
+    d = dieu_so(f.get("dieu_khoan"))
+    return (d is not None and d == dieu_so(e.get("dieu_khoan"))
+            and bool(norm(e.get("trich_chua"))) and norm(e.get("trich_chua")) in norm(f.get("trich_dan")))
+
+
 def score_case(case: dict, result: dict) -> dict:
     """Chấm một lượt chạy của một case. Không chứa văn bản hợp đồng (chỉ id, nhãn, đếm)."""
     findings, thieu = findings_from_result(result)
@@ -580,15 +608,24 @@ def score_case(case: dict, result: dict) -> dict:
         if f is not None and e["danh_gia"] == "trai_luat" and f["danh_gia"] == "trai_luat":
             row["can_cu_dung"] = can_cu_dung(f["can_cu_refs"], e.get("can_cu_mong_doi"))
         matches.append(row)
-    # Danh mục: mỗi mục thieu_sot (chữ tự do) khớp tối đa một nhãn (thieu hoặc yeu) theo từ khoá; nhãn bắt buộc xét trước
+    # Danh mục. Có tầng danh mục (bước 6, result["danh_muc"] trạng thái ok): khớp theo mã mục + thiếu/yếu (+ Điều với
+    # "yếu"). Không có: mỗi mục thieu_sot (chữ tự do) khớp tối đa một nhãn theo từ khoá. Nhãn bắt buộc xét trước.
     dm_rows = []
     used: set[int] = set()
+    tang_dm = result.get("danh_muc") if isinstance(result.get("danh_muc"), dict) else None
+    co_tang = bool(tang_dm) and tang_dm.get("trang_thai") == "ok"
+    ph_dm = list(tang_dm.get("phat_hien") or []) if co_tang else []
     for e in sorted(exp_dm, key=lambda e: not e.get("bat_buoc")):
-        j = next((j for j, t in enumerate(thieu) if j not in used and dm_tu_khoa_khop(e, t)), None)
+        dg = e.get("danh_gia") or "thieu"
+        if co_tang:
+            j = next((j for j, f in enumerate(ph_dm) if j not in used and dm_ma_khop(e, f)), None)
+        else:
+            j = next((j for j, t in enumerate(thieu) if j not in used and dm_tu_khoa_khop(e, t)), None)
         if j is not None:
             used.add(j)
-        dm_rows.append({"id": e["id"], "danh_gia": e.get("danh_gia") or "thieu", "checklist_item_id": e.get("checklist_item_id"),
-                        "bat_buoc": bool(e.get("bat_buoc")), "he_thong": "thieu" if j is not None else None})
+        dm_rows.append({"id": e["id"], "danh_gia": dg, "checklist_item_id": e.get("checklist_item_id"),
+                        "bat_buoc": bool(e.get("bat_buoc")),
+                        "he_thong": (dg if co_tang else "thieu") if j is not None else None})
 
     matched_f = set(m_main.values())
     fp = [j for j in range(len(main)) if j not in matched_f]
@@ -624,7 +661,14 @@ def score_case(case: dict, result: dict) -> dict:
         "n_he_thong": {"trai_luat": sum(1 for f in main if f["danh_gia"] == "trai_luat"),
                        "bat_loi": sum(1 for f in main if f["danh_gia"] == "bat_loi"),
                        "xem_lai": len(xem_lai), "thieu": len(thieu)},
-        "dm": {"he_thong": len(thieu), "khop": len(used)},
+        "dm": {"he_thong": len(ph_dm) if co_tang else len(thieu), "khop": len(used),
+               **({"cach_khop": "ma_muc", "xem_lai": sum(1 for f in ph_dm if f.get("xem_lai"))} if co_tang else {}),
+               **({"theo_danh_gia": {dg: {"he_thong": sum(1 for f in ph_dm if f.get("danh_gia") == dg),
+                                          "khop": sum(1 for r in dm_rows if r["he_thong"] == dg)}
+                                     for dg in ("thieu", "yeu")}} if co_tang else {}),
+               **({"trang_thai": tang_dm.get("trang_thai")} if tang_dm else {}),
+               **({"thong_ke": {k: v for k, v in (tang_dm.get("thong_ke") or {}).items() if isinstance(v, int)}}
+                  if co_tang else {})},
         "fp": [{"danh_gia": main[j]["danh_gia"], "dieu_khoan": main[j]["dieu_khoan"]} for j in fp],
         "fp_trai_luat": sum(1 for j in fp if main[j]["danh_gia"] == "trai_luat"),
         "bao_nham": nham,
@@ -733,7 +777,9 @@ def aggregate(rows: list[dict]) -> dict:
                      "yeu": {"expected": dm_y_tot, "recall_tu_khoa": _ratio(dm_y_hit, dm_y_tot)},
                      "bao_nham_ban_sach": sum(r.get("dm", {}).get("he_thong", 0) - r.get("dm", {}).get("khop", 0)
                                               for r in sach),
-                     "theo_loai": {k: dict(v) for k, v in sorted(dm_loai.items())}},
+                     "theo_loai": {k: dict(v) for k, v in sorted(dm_loai.items())},
+                     **({"precision": dm_p, **_dm_tang(goc)}
+                        if any(r.get("dm", {}).get("cach_khop") == "ma_muc" for r in goc) else {})},
         "cau_trich_co_that_rate": _ratio(sum(r.get("trich_co_that", 0) for r in goc), sum(r.get("trich_tong", 0) for r in goc)),
         "cau_trich_rut_gon": sum(r.get("trich_rut_gon", 0) for r in goc),
         "trich_kiem_chung_rate": _ratio(sum(r["trich_kiem_chung"] for r in goc), sum(r["can_cu_tong"] for r in goc)),

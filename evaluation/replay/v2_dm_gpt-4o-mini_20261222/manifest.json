@@ -1,0 +1,28 @@
+{
+ "cases": 24,
+ "commit": null,
+ "doc_review_dirty": false,
+ "flags": {
+  "DOC_REVIEW_CHECKLIST": "1",
+  "DOC_REVIEW_EFFECTIVE_DATE": "1",
+  "DOC_REVIEW_PARTY_RISK": "1",
+  "DOC_REVIEW_PII_MASK": "1",
+  "DOC_REVIEW_QUOTE_CHECK": "1",
+  "DOC_REVIEW_RANDOM_TAG": "1",
+  "DOC_REVIEW_RULES": "1",
+  "DOC_REVIEW_SCOPED_SEARCH": "1",
+  "DOC_REVIEW_V2": "1"
+ },
+ "format": 1,
+ "ids": null,
+ "ket_qua": "review_eval_gpt-4o-mini_step6_dm_20261222_103238.json",
+ "khac": false,
+ "limit": null,
+ "model": "gpt-4o-mini",
+ "ngay": "2026-12-22",
+ "only": null,
+ "pairs": false,
+ "repeat": 3,
+ "replay_base": "evaluation/replay/v2_coc_gpt-4o-mini_20261222",
+ "web": "auto"
+}

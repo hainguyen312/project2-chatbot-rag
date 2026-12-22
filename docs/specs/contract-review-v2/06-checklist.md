@@ -330,3 +330,39 @@ Chi tiết ở `05-eval.md` (nhãn `thieu`/`yeu`, chỉ số, ngưỡng). Ba vi�
   LLM lần nào).
 - **Khi đổi nhãn và đổi code cùng đợt, báo hai bảng**: số trên nhãn cũ và trên nhãn mới, như P-030 đã làm, để biết
   phần nào do code.
+
+## 10. Bản đã làm ở bước 6 (khác đề xuất ở mục 4–6)
+
+Code: `services/contract_review/checklist.py`, dữ liệu `services/contract_review/checklists/*.yaml` (cùng mục, tên,
+yếu tố, mức với `evaluation/review_cases/danh_muc.yaml`; test giữ hai nơi trùng nhau). Cờ `DOC_REVIEW_CHECKLIST`.
+
+- **"Thiếu" do code chọn trước, LLM chỉ xác nhận.** Mục là ứng viên "thiếu" khi loại HĐ thuộc `bao_thieu`, không Điều
+  nào có tên khớp `tieu_de`, và phần thân (từ Điều đầu tiên) không khớp regex `co_mat`. Code đã thấy nội dung thì mục
+  không bao giờ bị báo "thiếu" (thay cho bước 3–4 mục 6). LLM trả lời từng ứng viên `co_noi_dung` true/false; true
+  kèm câu trích định vị được → bỏ; true mà không chứng minh được, hoặc LLM bỏ qua ứng viên → vẫn báo, gắn `xem_lai`.
+- **Hai phần trong một lời gọi**: phần A (xác nhận ứng viên thiếu), phần B (chưa đủ). Phần B chỉ liệt kê mục có yếu
+  tố bắt buộc với bên người dùng mà regex kiểm được, và chỉ liệt kê các yếu tố đó. JSON đọc tay, mục sai dạng bị bỏ và
+  đếm (`sai_dang`); JSON hỏng → tầng `loi`, giữ `thieu_sot` tự do kèm cảnh báo.
+- **Căn cứ** lấy cả `can_cu` của mục trong YAML; LLM không chọn căn cứ (bỏ bước 13 mục 6).
+- **Yếu tố không kiểm được bằng regex** (`regex: null`: tên hàng hoá, mô tả công việc) coi là luôn có: không nhận
+  "yếu" chỉ vì thiếu chúng.
+- **Offset** là offset trên bản đã che, như các tầng khác (`che_du_lieu.vi_tri_tren: ban_da_che`); trình duyệt thay nhãn.
+- **Chưa làm**: `bao_khi_thieu_ca`, `bat_buoc_khi_mot_chieu`, `trich_phai_dung_dieu` (chưa mục nào cần); mục sau cờ
+  riêng (`co`); vùng viết tay mới có tham số `vung_chua_xac_nhan`, chưa có nguồn (bước 4b).
+- **Giao diện**: `thieu_sot` được thay bằng chuỗi do code soạn từ phát hiện ("Thiếu điều khoản về …", "… chưa đủ: chưa
+  có …"); kết quả đầy đủ ở `result.danh_muc` (`trang_thai`, `phat_hien`, `da_kiem_tra`, `thong_ke`). Tách nhóm
+  "Thiếu"/"Chưa đủ" trên giao diện làm sau.
+
+### Bộ kiểm tra riêng cho phần "thiếu" bằng code
+
+`evaluation/review_checklist_holdout/`: hợp đồng tự soạn, diễn đạt khác bộ case, chỉ dùng để đo regex `co_mat`/`tieu_de`.
+
+| Bộ | Ứng viên đúng | Ứng viên thừa (LLM phải gạt) | Sót (không cứu được) |
+|---|---|---|---|
+| 24 case gốc (đã dùng để viết regex) | 15 | 0 | 0 |
+| Bộ A, 7 HĐ (soạn trước, nhưng đã nhìn kết quả khi sửa regex) | 6 | 0 | 0 |
+| Bộ B, 8 HĐ (chạy một lần, không sửa regex theo nó) | 8 | 1 | 1 |
+
+Regex nguyên mẫu (viết trên 24 case) chạy trên bộ A lần đầu: 6 đúng, **15 thừa**, 0 sót — regex khớp bộ đã thấy không
+nói gì về văn bản mới. Bộ B: thừa "ngừng hợp đồng" (chấm dứt), sót "Khiếu nại" (Điều tên "Khiếu nại" bị coi là có điều
+khoản tranh chấp; nhãn này còn bàn được).

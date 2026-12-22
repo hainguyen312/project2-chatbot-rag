@@ -64,6 +64,25 @@ moc_replay_khac:
     cau_trich_co_that_rate: 1.0
     on_dinh_vi_pham: 0.75
 
+# Mốc tầng danh mục (bước 6, 06-checklist.md mục 10). Cổng danh_muc_* có `so_voi: moc_danh_muc` so với file này,
+# không so với `moc.file` (v1 không có danh_muc.precision theo mã mục).
+moc_danh_muc:
+  thu_muc: evaluation/replay/v2_dm_gpt-4o-mini_20261222
+  file: evaluation/results/review_eval_gpt-4o-mini_step6_dm_20261222_103238.json
+  ghi_chu: >
+    Lượt ghi chồng lên v2_coc (phát lại 411 lời gọi, 72 lời gọi thật của tầng danh mục), gpt-4o-mini, đủ cờ v2 +
+    DOC_REVIEW_CHECKLIST, 24 case × 3 lượt, 2026-12-22, container production. Các chỉ số ngoài danh_muc trùng mốc
+    step5b_coc (tầng danh mục không đổi phát hiện khác).
+  so_lieu:
+    danh_muc.recall: 0.842
+    danh_muc.precision: 0.72
+    danh_muc.bao_nham_ban_sach: 0
+    danh_muc.tang.precision_thieu: 1.0
+    danh_muc.tang.precision_yeu: 0.3
+    phat_hien.f1: 0.918
+    ban_sach.vi_pham: 0
+    cau_trich_co_that_rate: 1.0
+
 # Mỗi cổng: `chi_so` là khoá trong summary của file kết quả (dạng a.b); `ap_dung_tu_buoc` theo 04-ke-hoach.md.
 cong:
   - id: f1_giam_toi_da
@@ -123,21 +142,21 @@ cong:
     kieu: giam_toi_da
     nguong: 0.05
     ap_dung_tu_buoc: 6
-    chua_do: true
+    so_voi: moc_danh_muc
 
   - id: danh_muc_recall_giam_toi_da
     chi_so: danh_muc.recall           # 6a: 19 nhãn bắt buộc / 24 case gốc
     kieu: giam_toi_da
     nguong: 0.05
     ap_dung_tu_buoc: 6
-    chua_do: true
+    so_voi: moc_danh_muc
 
   - id: bao_nham_danh_muc_ban_sach_toi_da
     chi_so: danh_muc.bao_nham_ban_sach
     kieu: toi_da
     nguong: 0
     ap_dung_tu_buoc: 6
-    chua_do: true
+    so_voi: moc_danh_muc
 
   # Hợp đồng loại khác (03-thiet-ke.md mục 12; case thêm ở bước 1b).
   - id: ap_rule_cheo_loai_khac_toi_da

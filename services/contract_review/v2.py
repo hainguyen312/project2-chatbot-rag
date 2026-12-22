@@ -166,6 +166,13 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         tl = rules_apply.run(client, draft["masked_text"], meta)
         print(f"[DocReview] tầng luật: {rules_apply.dumps_stats(tl)}")     # chỉ số lượng
 
+    dm = None
+    if _flags.on(_flags.CHECKLIST):
+        from services.contract_review import checklist as _cl
+        yield {"type": "status", "stage": "checklist", "text": "Đang kiểm danh mục điều khoản cần có…"}
+        dm = _cl.run(client, draft["masked_text"], meta)
+        print(f"[DocReview] tầng danh mục: {dm['trang_thai']} {dm['thong_ke']}")     # chỉ số đếm
+
     sc_stats = None
     if _flags.on(_flags.SCOPED_SEARCH):
         from services import doc_review as _dr
@@ -187,6 +194,9 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         if _flags.on(_flags.EFFECTIVE_DATE):
             from services.contract_review import effective
             out = effective.apply(out, meta["ngay_ky"])
+        if dm is not None:
+            from services.contract_review import checklist as _cl
+            out = _cl.merge(out, dm)
         return out
 
     def hook(result: dict[str, Any], doc_text: str) -> dict[str, Any]:

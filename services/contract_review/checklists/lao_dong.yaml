@@ -1,0 +1,186 @@
+# Lao động: BLLĐ 2019 Điều 21 khoản 1 (đã đối chiếu kho) ghi các nội dung hợp đồng lao động "phải có".
+# Xem README.md cùng thư mục.
+
+- id: CL_LD_CONG_VIEC
+  ten: "Công việc và địa điểm làm việc"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm c BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'công việc|chức danh|nhiệm vụ|vị trí|địa điểm'
+  co_mat: 'công việc|chức danh|nhiệm vụ|vị trí (?:công việc|làm việc)|địa điểm làm việc|nơi làm việc'
+  yeu_to:
+    - ten: "công việc"
+      regex: 'chức danh|công việc|nhiệm vụ|vị trí|nhân viên|kỹ sư|thợ|kế toán'
+      muc: {}
+      vi_du:
+        khop: ["Chức danh: Nhân viên kinh doanh. Công việc: tìm kiếm khách hàng"]
+        khong_khop: ["Địa điểm làm việc: trụ sở Công ty."]
+    - ten: "địa điểm làm việc"
+      regex: 'địa điểm|nơi làm việc|làm việc tại|tại (?:trụ sở|văn phòng|xưởng|cửa hàng|tiệm|quán|chi nhánh)|trụ sở'
+      muc: {}
+      vi_du:
+        khop: ["4. Địa điểm làm việc: trụ sở Công ty nêu trên.", "Làm việc tại văn phòng Công ty, điều kiện làm việc bình thường."]
+        khong_khop: ["Chức danh: Kỹ sư phần mềm."]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm c (đã đối chiếu kho)"
+
+- id: CL_LD_THOI_HAN
+  ten: "Loại và thời hạn hợp đồng lao động"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm d BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'thời hạn|loại hợp đồng|kỳ hạn|hiệu lực'
+  co_mat: 'thời hạn|kỳ hạn|mùa vụ'
+  yeu_to:
+    - ten: "thời hạn hợp đồng"
+      regex: 'không xác định thời hạn|\d+ (?:tháng|năm)|từ ngày|đến (?:hết )?ngày|mùa vụ'
+      muc: {}
+      vi_du:
+        khop: ["Hợp đồng lao động xác định thời hạn 24 tháng, từ ngày 02/01/2025 đến hết ngày 01/01/2027.", "Hợp đồng lao động không xác định thời hạn, bắt đầu từ ngày 15/4/2025."]
+        khong_khop: ["Hợp đồng lao động xác định thời hạn."]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm d (đã đối chiếu kho)"
+
+- id: CL_LD_LUONG
+  ten: "Tiền lương"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm đ BLLĐ): mức lương, hình thức và thời hạn trả lương."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'lương|tiền công|thu nhập|thù lao'
+  co_mat: 'lương|tiền công|thu nhập|thù lao'
+  tim_toan_van: true          # hình thức, kỳ trả lương hay nằm ở Điều khác (vd "Quyền và nghĩa vụ")
+  yeu_to:
+    - ten: "mức lương"
+      regex: '\d{1,3}(?:[.,]\d{3})+ ?(?:đồng|vnđ|vnd)|\d+ ?triệu đồng'
+      muc: {}
+      vi_du:
+        khop: ["1. Mức lương: 25.000.000 đồng/tháng."]
+        khong_khop: ["Tiền lương được trả vào ngày 10 hằng tháng bằng chuyển khoản"]
+    - ten: "hình thức trả lương"
+      regex: 'chuyển khoản|tiền mặt|tài khoản|ngân hàng'
+      muc: {}
+      vi_du:
+        khop: ["Tiền lương được trả vào ngày 10 hằng tháng bằng chuyển khoản vào tài khoản số 0071000123456"]
+        khong_khop: ["Lương cơ bản 12.000.000 đồng/tháng cộng hoa hồng theo doanh số theo quy chế của Công ty; trả vào ngày 05 hằng tháng."]
+    - ten: "thời hạn trả lương"
+      regex: 'ngày \d+ (?:hằng|hàng|mỗi|của) tháng|(?:vào|trước) ngày \d+|ngày cuối (?:cùng )?(?:của )?tháng|hằng tháng|hàng tháng|mỗi tháng|hằng tuần|mỗi tuần|kỳ trả lương'
+      muc: {}
+      vi_du:
+        khop: ["trả vào ngày 05 hằng tháng", "Mức lương: 9.500.000 đồng/tháng, trả vào ngày cuối tháng bằng chuyển khoản"]
+        khong_khop: ["Lương cơ bản 12.000.000 đồng/tháng."]
+    - ten: "phụ cấp và khoản bổ sung"     # nhiều công việc không có phụ cấp; không báo khi hợp đồng không nhắc
+      regex: 'phụ cấp|trợ cấp|thưởng|hoa hồng|bổ sung'
+      muc: {nguoi_lao_dong: khuyen_nghi, nguoi_su_dung_lao_dong: khuyen_nghi}
+      vi_du:
+        khop: ["Lương cơ bản 12.000.000 đồng/tháng cộng hoa hồng theo doanh số"]
+        khong_khop: ["1. Mức lương: 25.000.000 đồng/tháng."]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm đ (đã đối chiếu kho)"
+
+- id: CL_LD_NANG_LUONG
+  ten: "Chế độ nâng bậc, nâng lương"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm e BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'nâng (?:bậc|lương)|tăng lương'
+  co_mat: 'nâng (?:bậc|ngạch|lương|mức lương)|tăng (?:bậc |mức )?lương|tăng bậc|điều chỉnh (?:tăng )?(?:mức )?lương|(?:mức )?lương [^.;]{0,30}điều chỉnh|xét (?:tăng|nâng)'
+  yeu_to:
+    - ten: "chế độ nâng bậc, nâng lương"
+      regex: 'nâng (?:bậc|ngạch|lương|mức lương)|tăng (?:bậc |mức )?lương|tăng bậc|điều chỉnh (?:tăng )?(?:mức )?lương|xét (?:tăng|nâng)'
+      muc: {}
+      vi_du:
+        khop: ["Xét nâng lương mỗi năm một lần."]
+        khong_khop: ["Mức lương: 11.000.000 đồng/tháng, trả vào ngày 05 hằng tháng"]
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm e (đã đối chiếu kho)"
+
+- id: CL_LD_THOI_GIO
+  ten: "Thời giờ làm việc, thời giờ nghỉ ngơi"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm g BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'thời giờ|giờ làm|thời gian làm việc|nghỉ ngơi|ca làm|chế độ làm việc'
+  co_mat: 'thời giờ|giờ làm|thời gian làm việc|giờ ?/ ?(?:ngày|tuần)|giờ (?:mỗi|một|trong) (?:ngày|tuần)|tiếng (?:mỗi|một) ngày|ca làm|mỗi ca|nghỉ (?:hằng năm|phép|lễ|ngơi|hằng tuần)|ngày nghỉ|được nghỉ'
+  tim_toan_van: true
+  yeu_to:
+    - ten: "thời giờ làm việc"
+      regex: 'giờ ?/ ?(?:ngày|tuần)|\d+ (?:giờ|tiếng) (?:mỗi|một|trong|/) ?(?:ngày|tuần|ca)|mỗi ca|ca làm|từ \d+ giờ|ngày ?/ ?tuần|từ thứ'
+      muc: {}
+      vi_du:
+        khop: ["1. Thời giờ làm việc: 08 giờ/ngày, 05 ngày/tuần."]
+        khong_khop: ["2. Người lao động được nghỉ hằng năm 12 ngày làm việc, hưởng nguyên lương."]
+    - ten: "thời giờ nghỉ ngơi"
+      regex: 'nghỉ'
+      muc: {}
+      vi_du:
+        khop: ["Nghỉ hằng năm, nghỉ lễ, Tết theo quy định của pháp luật lao động."]
+        khong_khop: ["1. Thời giờ làm việc: 08 giờ/ngày, từ thứ Hai đến thứ Sáu."]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm g (đã đối chiếu kho)"
+
+- id: CL_LD_BAO_HO
+  ten: "Trang bị bảo hộ lao động"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm h BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'bảo hộ|an toàn|bảo vệ'
+  co_mat: 'bảo hộ|(?:phương tiện|đồ|trang bị) bảo vệ|bảo vệ cá nhân|an toàn(?:,| và)? vệ sinh lao động|an toàn lao động'
+  yeu_to:
+    - ten: "trang bị bảo hộ lao động"
+      regex: 'bảo hộ|bảo vệ cá nhân|cấp (?:phát )?[^.;]{0,40}(?:găng|mũ|giày|khẩu trang|quần áo|kính|tạp dề)|trang bị'
+      muc: {}
+      vi_du:
+        khop: ["Công ty cấp phát quần áo bảo hộ cho người lao động."]
+        khong_khop: ["Làm việc tại văn phòng Công ty, điều kiện làm việc bình thường."]
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm h (đã đối chiếu kho)"
+
+- id: CL_LD_BAO_HIEM
+  ten: "Bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm i BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'bảo hiểm'
+  co_mat: 'bảo hiểm|bhxh|bhyt|bhtn'
+  yeu_to:
+    - ten: "chế độ bảo hiểm"
+      regex: 'bảo hiểm xã hội|bảo hiểm y tế|bảo hiểm thất nghiệp|bhxh|bhyt|bhtn'
+      muc: {}
+      vi_du:
+        khop: ["Công ty và người lao động đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp theo quy định của pháp luật."]
+        khong_khop: ["Điều 7. Bảo hiểm và các chế độ khác"]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm i (đã đối chiếu kho)"
+
+- id: CL_LD_DAO_TAO
+  ten: "Đào tạo, bồi dưỡng, nâng cao trình độ"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm k BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  tieu_de: 'đào tạo|bồi dưỡng|huấn luyện|nâng cao trình độ'
+  co_mat: 'đào tạo|bồi dưỡng|huấn luyện|nâng cao trình độ|tập huấn'
+  yeu_to:
+    - ten: "đào tạo, bồi dưỡng"
+      regex: 'đào tạo|bồi dưỡng|huấn luyện|nâng cao trình độ|tập huấn|khoá học|lớp học'
+      muc: {}
+      vi_du:
+        khop: ["Công ty cử người lao động tham gia khoá đào tạo nghiệp vụ hằng năm."]
+        khong_khop: ["Yêu cầu trình độ: tốt nghiệp đại học chuyên ngành Công nghệ thông tin hoặc tương đương."]
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm k (đã đối chiếu kho)"

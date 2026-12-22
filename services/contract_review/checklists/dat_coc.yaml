@@ -1,0 +1,45 @@
+# Đặt cọc (06-checklist.md mục 3). Xem README.md cùng thư mục.
+
+- id: CL_MUC_DICH_COC
+  ten: "Mục đích và thời hạn đặt cọc"
+  ly_do: "Ghi rõ cọc bao nhiêu, để bảo đảm việc gì và hạn giao kết hoặc thực hiện; không có hạn thì khó xác định bên nào từ chối."
+  ap_dung: [dat_coc]
+  bao_thieu: [dat_coc]
+  tieu_de: 'cọc|mục đích|thời hạn'
+  co_mat: 'đặt cọc|tiền cọc|nhận cọc'
+  tim_toan_van: true
+  yeu_to:
+    - ten: "số tiền cọc"
+      regex: '\d{1,3}(?:[.,]\d{3})+ ?(?:đồng|vnđ|vnd)|\d+ ?(?:triệu|tỷ) đồng|\d+ (?:chỉ|lượng|cây) vàng'
+      muc: {}
+      vi_du:
+        khop: ["Bên B đặt cọc 30.000.000 đồng để bảo đảm việc ký hợp đồng thuê mặt bằng"]
+        khong_khop: ["Các bên ký hợp đồng thuê trong vòng 20 ngày kể từ ngày đặt cọc."]
+    - ten: "việc được bảo đảm"
+      regex: 'bảo đảm|mục đích|để (?:ký|mua|bán|thuê|giao kết|chuyển nhượng)'
+      muc: {}
+      vi_du:
+        khop: ["2. Mục đích: bảo đảm việc giao kết hợp đồng mua bán xe ô tô"]
+        khong_khop: ["1. Bên B đặt cọc cho Bên A số tiền 50.000.000 đồng (Năm mươi triệu đồng) bằng tiền mặt."]
+    - ten: "thời hạn giao kết hoặc thực hiện"
+      regex: 'trong (?:vòng )?\d+ (?:ngày|tuần|tháng)|chậm nhất|trước ngày|ngày \d+/\d+|thời hạn'
+      muc: {}
+      vi_du:
+        khop: ["Các bên ký hợp đồng mua bán xe và làm thủ tục sang tên trong vòng 15 ngày kể từ ngày ký hợp đồng này."]
+        khong_khop: ["Mục đích: bảo đảm việc giao kết hợp đồng mua bán xe ô tô"]
+    - ten: "xử lý khi bên đặt cọc từ chối"     # không ghi thì theo Điều 328 khoản 2
+      regex: 'mất (?:toàn bộ )?(?:tiền )?(?:đặt )?cọc|(?:tiền )?(?:đặt )?cọc thuộc về'
+      muc: {ben_dat_coc: khuyen_nghi, ben_nhan_dat_coc: khuyen_nghi}
+      vi_du:
+        khop: ["Nếu Bên B từ chối mua, tiền đặt cọc thuộc về Bên A."]
+        khong_khop: ["Nếu Bên A từ chối bán, Bên A trả lại tiền đặt cọc và một khoản tiền tương đương tiền đặt cọc."]
+    - ten: "xử lý khi bên nhận cọc từ chối"
+      regex: 'trả lại (?:tiền )?(?:đặt )?cọc|hoàn trả [^.;]{0,30}cọc|phạt cọc|(?:khoản|số) tiền (?:bằng|tương đương)'
+      muc: {ben_dat_coc: khuyen_nghi, ben_nhan_dat_coc: khuyen_nghi}
+      vi_du:
+        khop: ["Nếu Bên A không cho thuê, Bên A trả lại tiền đặt cọc và một khoản tiền bằng tiền đặt cọc."]
+        khong_khop: ["Nếu Bên A từ chối mua, Bên A mất tiền đặt cọc."]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["09001000000000003000001500000000000000000003000000000000000032800000000000000000"]
+  nguon: "BLDS 2015 Điều 328 (đã đối chiếu kho)"
