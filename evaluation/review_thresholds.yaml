@@ -83,6 +83,16 @@ moc_danh_muc:
     ban_sach.vi_pham: 0
     cau_trich_co_that_rate: 1.0
 
+# Cổng loại (03-thiet-ke.md mục 12, bước 4e): loại có `ho_tro: true` trong scopes/<loai>.yaml phải đạt các ngưỡng này
+# trên nhóm của chính loại đó (`groups.<loai>`) ở file `file`. Ngưỡng là đề xuất trong spec; không nới để qua cổng —
+# loại tụt dưới cổng thì tắt `ho_tro` của loại (một dòng YAML).
+cong_loai:
+  file: evaluation/results/review_eval_gpt-4o-mini_step6_dm_20261222_103238.json
+  so_case_toi_thieu: 4
+  phat_hien_f1_toi_thieu: 0.80
+  trai_luat_recall_toi_thieu: 1.0
+  ban_sach_vi_pham_toi_da: 0
+
 # Mỗi cổng: `chi_so` là khoá trong summary của file kết quả (dạng a.b); `ap_dung_tu_buoc` theo 04-ke-hoach.md.
 cong:
   - id: f1_giam_toi_da

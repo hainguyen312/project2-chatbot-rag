@@ -50,6 +50,39 @@ type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
   history_error?: string;
 };
 
+/** Bước 4e (03-thiet-ke.md mục 12): loại hợp đồng chưa hỗ trợ → chỉ thông báo, không có kết luận rà soát. */
+function UnsupportedCard({ r, canChange, onChange, onNew }: {
+  r: ReviewResult; canChange: boolean; onChange: () => void; onNew: () => void;
+}) {
+  return (
+    <section role="status" aria-live="polite" className="anim-fade-up mt-6 rounded-xl p-4"
+      style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+      <h3 className="flex items-center gap-2 text-base font-semibold">
+        <CircleAlert size={18} aria-hidden style={{ color: "var(--warn-text, var(--text-secondary))" }} />
+        Chưa hỗ trợ loại hợp đồng này
+      </h3>
+      <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{r.thong_bao}</p>
+      <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+        Hệ thống không đưa ra kết luận rà soát cho loại này để tránh kết quả thiếu tin cậy. Nếu hệ thống nhận sai loại,
+        bạn có thể đổi loại hợp đồng.
+      </p>
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={onNew}
+          className="rounded-lg px-3 py-2 text-sm hover:bg-[var(--bg-hover)]" style={{ border: "1px solid var(--border-strong)" }}>
+          Gửi văn bản khác
+        </button>
+        {canChange && (
+          <button type="button" onClick={onChange}
+            className="rounded-lg px-3 py-2 text-sm font-medium transition-opacity hover:opacity-90"
+            style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}>
+            Đổi loại hợp đồng
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /** Kết quả lưu từ phiên bản trước (căn cứ nhúng thẳng trong cảnh báo) → khuôn hiện tại. */
 type LegacyCitation = { mapc: string; ma_phap_dien?: string; ten?: string; vbqppl?: string; noidung?: string; tenchude?: string; hieu_luc?: string };
 type LegacyFinding = Omit<Finding, "danh_gia" | "can_cu" | "tai_lieu" | "ngoai_can_cu"> & {
@@ -680,7 +713,7 @@ export default function ReviewPage() {
         setFile(null); setUrl(""); setText(""); setPrep(null);
         await refreshList();
         await openSaved(done.history_id);
-      } else if (map) setPrep(null);
+      } else if (map && done.trang_thai !== "chua_ho_tro") setPrep(null);   // chưa hỗ trợ: giữ bản nháp để đổi loại
     } catch {
       setError("Mất kết nối khi phân tích, vui lòng thử lại");
     } finally {
@@ -892,7 +925,7 @@ export default function ReviewPage() {
               </>
             )}
 
-            {prep && !saved && !openingId && (
+            {prep && !saved && !openingId && result?.trang_thai !== "chua_ho_tro" && (
               <PrepareCard prep={prep} busy={busy} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
             )}
 
@@ -926,7 +959,10 @@ export default function ReviewPage() {
             )}
 
             {saved && !openingId && <SavedBar item={saved} onDownload={downloadFile} onDelete={deleteSaved} busy={actionBusy} />}
-            {result && !openingId && <Result r={result} onOpen={openPassages} />}
+            {result && !openingId && (result.trang_thai === "chua_ho_tro"
+              ? <UnsupportedCard r={result} canChange={!!prep} onChange={() => setResult(null)}
+                  onNew={() => { setResult(null); setPrep(null); }} />
+              : <Result r={result} onOpen={openPassages} />)}
             {!result && <div className="pb-16" />}
           </div>
         </main>

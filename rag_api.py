@@ -1080,6 +1080,30 @@ def _review_drafts():
     return _review_drafts_store
 
 
+_review_unsupported_store = None
+
+
+def _review_unsupported_stats():
+    """Đếm tên loại HĐ chưa hỗ trợ theo tháng (bước 4e, unsupported_stats.py): chỉ tên loại + số lần."""
+    global _review_unsupported_store
+    if _review_unsupported_store is None:
+        from services.contract_review import unsupported_stats
+        try:
+            _review_unsupported_store = unsupported_stats.MongoStats.from_env() or unsupported_stats.MemoryStats()
+        except Exception as e:
+            print(f"[ReviewUnsupported] Mongo lỗi ({type(e).__name__}) → dùng bộ nhớ tiến trình")
+            _review_unsupported_store = unsupported_stats.MemoryStats()
+    return _review_unsupported_store
+
+
+@app.get("/admin/review/unsupported-types")
+def admin_review_unsupported_types(months: int = 6, admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    """Tên loại hợp đồng chưa hỗ trợ mà người dùng đã gửi, đếm theo tháng (03-thiet-ke.md mục 12)."""
+    if not review_flags.on(review_flags.TYPE_GATE):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return {"items": _review_unsupported_stats().list(max(1, min(months, 24)))}
+
+
 @app.post("/review/prepare")
 async def review_prepare(
     request: Request,
@@ -1208,7 +1232,7 @@ def _review_analyze_v2(uid: str, owner: Optional[str], draft_id: str, party: str
                 doc_review.review_events, oai_client, _review_search, store=_review_drafts(), owner=uid,
                 draft_id=draft_id.strip(), party=party.strip(), contract_type=contract_type.strip() or None,
                 ten_loai=ten_loai.strip() or None, signed_on=signed_on.strip() or None,
-                on_result=on_result, web_search=_review_web_search):
+                on_result=on_result, web_search=_review_web_search, stats=_review_unsupported_stats()):
             yield f"data: {_json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
 
     return StreamingResponse(with_heartbeat(event_stream(), SSE_HEARTBEAT_S), media_type="text/event-stream",

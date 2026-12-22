@@ -146,8 +146,11 @@ def _v2_events(case: dict, doc_review, client, search, web_search):
     party = next((b["nhan"] for b in p["cac_ben"] if b["ma"] == want), None)
     if party is None:                            # hệ thống không nhận ra bên này: như người dùng chọn "trung lập"
         party = "trung_lap"
+    xac_nhan = {}
+    if p.get("xac_nhan_loai"):                   # bước 4e: thẻ xác nhận loại — người dùng giữ loại hệ thống gợi ý
+        xac_nhan = {"contract_type": p["loai_hop_dong"]["ma"], "ten_loai": p["loai_hop_dong"].get("ten_goi_y")}
     for ev in v2.analyze_events(doc_review.review_events, client, search, store=store, owner="eval",
-                                draft_id=p["draft_id"], party=party, web_search=web_search):
+                                draft_id=p["draft_id"], party=party, web_search=web_search, **xac_nhan):
         if ev.get("type") == "result":
             ev = pii.unmask_obj(ev, p["anh_xa"])
             ev["prepare"] = {"loai": p["loai_hop_dong"]["ma"], "ben_khop": party != "trung_lap",

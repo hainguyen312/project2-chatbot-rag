@@ -648,6 +648,7 @@ def score_case(case: dict, result: dict) -> dict:
         "id": case["id"], "loai": case.get("loai_hop_dong"), "cap": bool(case.get("hop_dong_tu")),
         "ban_sach": bool(case.get("ban_sach")),
         "phan_loai": loai_he_thong,
+        **({"trang_thai": result["trang_thai"]} if result.get("trang_thai") else {}),     # bước 4e: chua_ho_tro
         "phan_loai_dung": (loai_he_thong == case["loai_hop_dong"]) if case.get("loai_hop_dong") else None,
         **({"ten_loai_khop": ten_loai_khop(result, case.get("ten_loai"))} if case.get("loai_hop_dong") == KHAC else {}),
         **({"ap_rule_cheo": ap_rule_cheo(result)} if case.get("loai_hop_dong") == KHAC
@@ -790,6 +791,13 @@ def aggregate(rows: list[dict]) -> dict:
         **({"hieu_luc_ngay_ky": {k: sum(x.get(k, 0) for x in hl) for k in sorted({k for x in hl for k in x})}}
            if (hl := [r["hieu_luc_ngay_ky"] for r in goc if "hieu_luc_ngay_ky" in r]) else {}),
     }
+    if any(r.get("trang_thai") for r in ok):          # cổng loại (bước 4e, 03-thiet-ke.md mục 12)
+        cht = [r for r in ok if r.get("trang_thai") == "chua_ho_tro"]
+        summary["chua_ho_tro"] = {
+            "runs": len(cht), "rate": _ratio(len(cht), len(ok)),
+            "co_phat_hien": sum(1 for r in cht if any(r["n_he_thong"].values()) or r.get("dm", {}).get("he_thong")),
+            "theo_loai": {k: sum(1 for r in cht if r.get("loai") == k) for k in sorted({r.get("loai") for r in cht})},
+        }
     if cap:
         summary["cap"] = {"runs": len(cap), "sai_ben": sum(r["sai_ben"] for r in cap),
                           "sai_ben_per_run": _ratio(sum(r["sai_ben"] for r in cap), len(cap))}

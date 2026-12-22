@@ -2,6 +2,7 @@
 loai: vay
 ten: Hợp đồng vay
 uu_tien: 30
+ho_tro: true                      # 03-thiet-ke.md mục 12: loại đã qua cổng loại (mốc step6a_v2), được rà soát
 tu_khoa: ["vay"]
 vai_tro:
   - {ma: ben_cho_vay, ten: Bên cho vay, tu_khoa: ["bên cho vay"]}

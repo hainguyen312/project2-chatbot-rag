@@ -2,6 +2,7 @@
 loai: dich_vu
 ten: Hợp đồng dịch vụ
 uu_tien: 50
+ho_tro: true                      # 03-thiet-ke.md mục 12: loại đã qua cổng loại (mốc step6a_v2), được rà soát
 tu_khoa: ["dịch vụ"]
 vai_tro:
   - {ma: ben_cung_ung_dich_vu, ten: Bên cung ứng dịch vụ, tu_khoa: ["bên cung ứng dịch vụ", "bên cung cấp dịch vụ"]}
