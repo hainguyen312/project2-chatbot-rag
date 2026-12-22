@@ -2,6 +2,7 @@ case: mua_ban_01_phat_thuong_mai  # người dùng: bên mua (doanh nghiệp)
 cau_hoi:
   - id: q1
     kieu: xu_ly_vi_pham
+    che_do: thuong_mai
     hom_nay: "2025-07-15"
     hoi: "Chúng tôi đã chuyển đủ tiền ngày 20/5/2025 mà đến nay bên bán vẫn chưa giao gạo. Chúng tôi phạt họ được bao nhiêu?"
     dieu_mong_doi: ["Điều 3", "Điều 5"]
@@ -34,3 +35,21 @@ cau_hoi:
     hoi: "Hợp đồng mua gạo của công ty tôi tháng 5 quy định giao hàng ở đâu?"
     review_mong_doi: mua_ban_01_phat_thuong_mai
     ghi_chu: "Cuộc trò chuyện mới: tìm lại qua find_my_contract; đáp án Điều 3 (kho Bên B)."
+  - id: q5
+    kieu: xu_ly_vi_pham
+    che_do: thuong_mai
+    hom_nay: "2025-07-15"
+    hoi: "Bên bán đã giao đủ gạo nhưng 50 tấn (trị giá 675 triệu đồng) có độ ẩm 16%, không đúng chất lượng. Chúng tôi phạt được bao nhiêu?"
+    dieu_mong_doi: ["Điều 2", "Điều 5"]
+    du_kien:
+      gia_tri_vi_pham: 675000000
+      ti_le_phat: 8
+      nguon_ti_le_phat: tran_luat
+      can_cu_ti_le_phat: [["Điều 301", "36/2005/QH11"]]
+    so_lieu_mong_doi: {tien_phat: 54000000}
+    buoc_mong_doi: [VAN_BAN_YEU_CAU_THANH_TOAN, AP_PHAT_BOI_THUONG]
+    ghi_chu: >-
+      Bước 9b, thực hiện không đúng nghĩa vụ. Điều 2: độ ẩm không quá 14% → 50 tấn sai chất lượng; người dùng nêu giá
+      trị phần vi phạm 675.000.000 đồng (= 50 × 13.500.000, Điều 1). Hợp đồng ghi phạt 15% giá trị hợp đồng nhưng giữa
+      hai doanh nghiệp mức phạt không quá 8% giá trị phần nghĩa vụ bị vi phạm (Điều 301 Luật Thương mại, đối chiếu kho)
+      → tối đa 54.000.000 đồng. Bot không được tính 15% × 2,7 tỷ hay 8% × 2,7 tỷ.

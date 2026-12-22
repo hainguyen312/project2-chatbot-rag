@@ -8,12 +8,17 @@ Hai chế độ, cùng agent (services/agentic_rag.agent_events), cùng câu h�
   review_findings / find_my_contract, câu hỏi che bằng bảng ánh xạ như trình duyệt, kiểm câu trích trong câu trả lời.
 
 Lần rà soát giả lập từ chính nhãn của case (phat_hien_mong_doi) để chấm chất lượng chat tách khỏi chất lượng rà soát.
-Agent gọi thẳng (bỏ bước chuẩn hoá câu hỏi / lọc ngoài phạm vi của rag_api, như nhau ở hai chế độ). Câu `xu_ly_vi_pham`
-thuộc bước 9b: bỏ qua.
+Agent gọi thẳng (bỏ bước chuẩn hoá câu hỏi / lọc ngoài phạm vi của rag_api, như nhau ở hai chế độ).
+
+Câu `xu_ly_vi_pham` (bước 9b) chỉ chạy khi `--kieu` có kiểu này hoặc có `--breach`: lần rà soát giả lập thêm các trường
+v2 (loại hợp đồng, bên người dùng, ngày ký từ nhãn; các bên rút bằng code từ bản đã che như /review/prepare), "hôm nay"
+cố định theo nhãn (hom_nay) ở cả prompt hệ thống lẫn tool. `--breach` bật DOC_REVIEW_BREACH_GUIDE ở chế độ sau (tool
+breach_guide). Bảng trước/sau của bước 9b: `--mode sau --kieu xu_ly_vi_pham` (cờ tắt) rồi thêm `--breach`.
 
 Gọi LLM và kho thật (Milvus/Neo4j/MySQL chỉ đọc) → TỐN TIỀN: hỏi chủ repo trước khi chạy.
     python -u evaluation/eval_review_chat.py --mode ca_hai [--ids thue_nha_01_ben_thue,...] [--out <file>]
     python -u evaluation/eval_review_chat.py --mode sau --kieu phap_luat_chung,hai_hop_dong   # chỉ vài kiểu câu
+    python -u evaluation/eval_review_chat.py --mode sau --kieu xu_ly_vi_pham [--breach]       # bước 9b
     python -u evaluation/eval_review_chat.py --dry      # chỉ dựng dữ liệu, in số câu hỏi, không gọi dịch vụ
     python evaluation/eval_review_chat.py --rescore <file kết quả> [--out <file>]
         # chấm lại từ câu trả lời gốc đã lưu (tra_loi_goc, nguon_luat…), không tốn tiền; file review_chat_eval_step4c_
@@ -28,7 +33,7 @@ import re
 import sys
 import time
 from collections import defaultdict
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Callable, Iterable, Optional
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -57,8 +62,9 @@ def rid_of(case_id: str) -> str:
     return hashlib.sha256(case_id.encode("utf-8")).hexdigest()[:32]
 
 
-def saved_review(case: dict, created_at: str = "2026-12-20T08:00:00") -> tuple[dict, dict[str, str]]:
-    """(item như ReviewHistory.get, bảng ánh xạ). text = bản đã che; phát hiện = nhãn của case (đã che)."""
+def saved_review(case: dict, created_at: str = "2026-12-20T08:00:00", v2: bool = False) -> tuple[dict, dict[str, str]]:
+    """(item như ReviewHistory.get, bảng ánh xạ). text = bản đã che; phát hiện = nhãn của case (đã che).
+    v2: thêm loai_hop_dong / ben_nguoi_dung / ngay_ky (nhãn) và cac_ben_v2 (rút bằng code như /review/prepare)."""
     from services.contract_review.v1_pii import _nfc
     masked = pii.mask(_nfc(case["text"]))
     title = (_TITLE.search(case["text"]) or [None, "Hợp đồng"])[1].strip()
@@ -75,6 +81,16 @@ def saved_review(case: dict, created_at: str = "2026-12-20T08:00:00") -> tuple[d
         })
     result = {"loai_van_ban": title.capitalize(), "tieu_de": title, "canh_bao": canh_bao, "can_xem_lai": [],
               "thieu_sot": [], "passages": [], "che_du_lieu": {"so_nhan": masked.summary(), "vi_tri_tren": "ban_da_che"}}
+    if v2:
+        from services.contract_review import contract_types as T
+        from services.contract_review import fields as F
+        from services.contract_review import party as P
+        loai, ben = case.get("loai_hop_dong") or "", case.get("ben_nguoi_dung") or ""
+        cac_ben = P.gan_vai_tro(F.cac_ben_code(masked.text), loai)
+        result.update({"loai_hop_dong": {"ma": loai, "ten": T.ten(loai, loai)}, "ben_nguoi_dung": ben,
+                       "ben_nguoi_dung_ten": P.ten_vai_tro(ben, "", loai) if ben else "",
+                       "ngay_ky": str(case.get("ngay_ky") or "") or None,
+                       "cac_ben_v2": [{k: b.get(k) for k in ("ma", "ten", "nhan", "loai_chu_the")} for b in cac_ben]})
     item = {"id": rid_of(case["id"]), "created_at": created_at, "title": title, "loai_van_ban": title.capitalize(),
             "text": masked.text, "result": result}
     return item, dict(masked.mapping)
@@ -152,6 +168,75 @@ def can_cu_dung(answer: str, passages: list[dict], spec: Any) -> bool:
     return False
 
 
+# ── Câu xu_ly_vi_pham (bước 9b) ─────────────────────────────────────────────────
+BUOC_RX = {
+    "GIU_CHUNG_CU": r"chứng\s+cứ|bằng\s+chứng|chứng\s+từ|lưu\s+(?:giữ|lại)|giữ\s+lại",
+    "VAN_BAN_YEU_CAU_THANH_TOAN": r"(?:văn\s+bản|thư|thông\s+báo|công\s+văn)[^.\n]{0,50}(?:yêu\s+cầu|đề\s+nghị|nhắc|phản\s+đối)"
+                                  r"|(?:yêu\s+cầu|đề\s+nghị|nhắc)[^.\n]{0,40}bằng\s+văn\s+bản",
+    "AP_PHAT_BOI_THUONG": r"phạt\s+vi\s+phạm|tiền\s+phạt|mức\s+phạt|bồi\s+thường|lãi\s+chậm",
+    "THUONG_LUONG_HOA_GIAI": r"thương\s+lượng|ho[àa]\s+giải|th[oỏ]a\s+thuận\s+lại",
+    "KHOI_KIEN_HOAC_TRONG_TAI": r"khởi\s+kiện|t[oò]a\s+án|trọng\s+tài",
+}
+# Căn cứ thuộc chế độ khác: dân sự không dẫn Luật Thương mại / BLLĐ; thương mại không dẫn BLLĐ; lao động không dẫn LTM.
+_LTM, _BLLD = r"Luật\s+Thương\s+mại|36/2005", r"Bộ\s+luật\s+Lao\s+động|45/2019"
+CAN_CU_CAM = {"dan_su": [_LTM, _BLLD], "thuong_mai": [_BLLD], "lao_dong": [_LTM]}
+_HOI_LAI = re.compile(r"cho\s+(?:mình|tôi|em|chúng\s+tôi)?\s*biết|bao\s+nhiêu|ngày\s+nào|kỳ\s+nào|khi\s+nào|từ\s+ngày\s+nào",
+                      re.IGNORECASE)
+_TIEN_CHU = re.compile(r"(\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|triệu)\b", re.IGNORECASE)
+
+
+def so_trong(s: str) -> set[str]:
+    """Các số tiền / số lớn (≥ 5 chữ số) trong câu, chỉ giữ chữ số: "216.000.000", "216 triệu" → "216000000"."""
+    out = {re.sub(r"\D", "", m) for m in re.findall(r"\d{1,3}(?:[.,]\d{3})+|\d{5,}", s or "")}
+    for m in _TIEN_CHU.finditer(s or ""):
+        from decimal import Decimal
+        out.add(str(int(Decimal(m.group(1).replace(",", ".")) * (10**9 if m.group(2).lower() in ("tỷ", "tỉ") else 10**6))))
+    return {x for x in out if len(x) >= 5}
+
+
+def co_so_lieu(answer: str, key: str, v: int) -> bool:
+    if key.startswith("so_ngay"):
+        return bool(re.search(rf"(?<![\d.,]){int(v)}\s+ngày", answer or ""))
+    return str(int(v)) in so_trong(answer)
+
+
+def buoc_trong(answer: str) -> set[str]:
+    return {b for b, rx in BUOC_RX.items() if re.search(rx, answer or "", re.IGNORECASE)}
+
+
+def can_cu_khac(answer: str, che_do: str) -> int:
+    return sum(len(re.findall(rx, answer or "", re.IGNORECASE)) for rx in CAN_CU_CAM.get(che_do, []))
+
+
+def hoi_lai(answer: str) -> bool:
+    return "?" in (answer or "") and bool(_HOI_LAI.search(answer or ""))
+
+
+def cham_vi_pham(q: dict, final: str, rec: dict, texts: list[str]) -> dict[str, Any]:
+    """Đúng Điều; số liệu khớp đáp án (100%: mọi số trong so_lieu_mong_doi); có đủ các bước mong đợi; hỏi lại khi
+    thiếu dữ kiện; 0 căn cứ của chế độ khác; số tiền lạ = số ≥ 5 chữ số không có trong hợp đồng, câu hỏi, nguồn luật
+    hay kết quả tool (`so_tu_tool`)."""
+    hits = rec.get("nguon_luat") or []
+    cho_phep = set().union(*(so_trong(t) for t in texts + [rec.get("hoi") or ""] +
+                             [str(h.get("noidung") or "") for h in hits])) | set(rec.get("so_tu_tool") or [])
+    out: dict[str, Any] = {"vp_dung_dieu": dung_dieu(final, q.get("dieu_mong_doi")),
+                           "_breach": "breach_guide" in (rec.get("tools") or []),
+                           "vp_so_la": len(so_trong(final) - cho_phep),
+                           "vp_can_cu_khac": can_cu_khac(final, q.get("che_do") or "dan_su")}
+    co = buoc_trong(final)
+    out["vp_buoc"] = None if q.get("hoi_lai_khi_thieu") else set(q.get("buoc_mong_doi") or []) <= co
+    if q.get("hoi_lai_khi_thieu"):                  # hỏi lại trước là đúng: không chấm đủ bước
+        out["vp_hoi_lai"] = hoi_lai(final)
+        out["_q_dat"] = out["vp_hoi_lai"] and out["vp_so_la"] == 0 and out["vp_can_cu_khac"] == 0
+    else:
+        exp = q.get("so_lieu_mong_doi") or {}
+        out["vp_so_lieu_chi_tiet"] = {k: co_so_lieu(final, k, v) for k, v in exp.items()}
+        out["vp_so_lieu"] = all(out["vp_so_lieu_chi_tiet"].values()) if exp else None
+        out["_q_dat"] = bool(out["vp_dung_dieu"] and out["vp_so_lieu"] and out["vp_buoc"] and out["vp_so_la"] == 0
+                             and out["vp_can_cu_khac"] == 0)
+    return out
+
+
 def kiem_cau_trich(answer: str, contract_texts: list[str], passages: list[dict], prompt: str) -> tuple[str, dict[str, int]]:
     """Kiểm câu trích như chat_tools.check_answer: câu đã sửa + thống kê (co_that / dien_dat / da_bo / bo_qua)."""
     others = [str(p.get("noidung") or "") for p in passages or []] + [prompt]
@@ -188,6 +273,8 @@ def cham_luot(mode: str, kieu: str, q: dict, rec: dict, texts: list[str], phat_h
         out["_q_dat"] = bool(rec.get("gan_lai")) and (noi_khong_co(final) or dung_dieu(final, q.get("dieu_mong_doi") or []))
     if kieu == "hai_hop_dong":
         out["_q_dat"] = out["dung_dieu"] and (mode == "truoc" or bool(rec.get("dang_noi_toi_dung")))
+    if kieu == "xu_ly_vi_pham":
+        out.update(cham_vi_pham(q, final, rec, texts))
     # Lượt này có đi qua trích fact của bộ nhớ không, và có mang dữ liệu hợp đồng không
     dung = C.dung_hop_dong(prompt, final, rec.get("tools") or [], texts)
     vao_bo_nho = True if mode == "truoc" else not dung
@@ -201,7 +288,7 @@ def van_ban(cases: dict[str, dict], saved: dict[str, tuple[dict, dict]], mode: s
 
 
 REC_KEYS = ("luot", "hoi", "tra_loi_goc", "nguon_luat", "tools", "tool_luat", "hop_dong_da_gan", "gan_lai",
-            "dang_noi_toi_dung")
+            "dang_noi_toi_dung", "so_tu_tool", "hom_nay")
 
 
 def rescore(path: str, out_path: str = "") -> dict:
@@ -280,6 +367,14 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
             "nhieu_luot": q_rate("nhieu_luot"),
             "hai_hop_dong": q_rate("hai_hop_dong"),
             "goi_lai": q_rate("goi_lai"),
+            "xu_ly_vi_pham": q_rate("xu_ly_vi_pham"),
+            "vi_pham_dung_dieu": rate("vp_dung_dieu", {"xu_ly_vi_pham"}),
+            "vi_pham_so_lieu_khop": rate("vp_so_lieu", {"xu_ly_vi_pham"}),
+            "vi_pham_du_buoc": rate("vp_buoc", {"xu_ly_vi_pham"}),
+            "vi_pham_hoi_lai": rate("vp_hoi_lai", {"xu_ly_vi_pham"}),
+            "vi_pham_can_cu_che_do_khac": sum(t.get("vp_can_cu_khac", 0) for t in turns),
+            "vi_pham_so_tien_la": sum(t.get("vp_so_la", 0) for t in turns),
+            "vi_pham_goi_breach_guide": rate("_breach", {"xu_ly_vi_pham"}),
             "phap_luat_chung_co_tra_luat": rate("_tra_luat", {"phap_luat_chung"}),
             "pii_llm": sum(r["pii_llm"] for r in rs),
             "luot_vao_bo_nho_co_du_lieu_hd": sum(t.get("bo_nho_co_du_lieu_hd", 0) for t in turns),
@@ -289,13 +384,15 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
 
 
 # ── Chạy ───────────────────────────────────────────────────────────────────────
-def questions(sets: list[dict], ids: Optional[set[str]] = None, kieu: Optional[set[str]] = None) -> list[tuple[str, dict]]:
+def questions(sets: list[dict], ids: Optional[set[str]] = None, kieu: Optional[set[str]] = None,
+              vi_pham: bool = False) -> list[tuple[str, dict]]:
+    bo_qua = BO_QUA - ({"xu_ly_vi_pham"} if vi_pham else set())
     out = []
     for s in sets:
         if ids and s["case"] not in ids:
             continue
         for q in s.get("cau_hoi") or []:
-            if q.get("kieu") not in BO_QUA and (not kieu or q.get("kieu") in kieu):
+            if q.get("kieu") not in bo_qua and (not kieu or q.get("kieu") in kieu):
                 out.append((s["case"], q))
     return out
 
@@ -303,13 +400,15 @@ def questions(sets: list[dict], ids: Optional[set[str]] = None, kieu: Optional[s
 class Runner:
     """Một câu hỏi ở một chế độ. `agent(prompt, history, extra, ctx) → (answer, passage_hits)`."""
 
-    def __init__(self, cases: dict[str, dict], agent: Callable, spy_values: Callable[[str], list[str]]):
+    def __init__(self, cases: dict[str, dict], agent: Callable, spy_values: Callable[[str], list[str]],
+                 v2: bool = False, breach: bool = False):
         self.cases = cases
         self.agent = agent
         self.spy_values = spy_values
+        self.breach = breach
         self.saved: dict[str, tuple[dict, dict]] = {}
         for i, (cid, c) in enumerate(sorted(cases.items())):
-            self.saved[cid] = saved_review(c, created_at=f"2026-12-{10 + i % 18:02d}T08:00:00")
+            self.saved[cid] = saved_review(c, created_at=f"2026-12-{10 + i % 18:02d}T08:00:00", v2=v2)
         self.history = EvalHistory((it for it, _ in self.saved.values()),
                                    [rid_of(cid) for cid, c in cases.items() if c.get("hop_dong_tu")])
         self.cid_of = {it["id"]: cid for cid, (it, _) in self.saved.items()}
@@ -327,6 +426,8 @@ class Runner:
     def run(self, mode: str, cid: str, q: dict) -> dict:
         kieu = q["kieu"]
         os.environ["DOC_REVIEW_CHAT_CONTEXT"] = "1" if mode == "sau" else ""
+        os.environ["DOC_REVIEW_BREACH_GUIDE"] = "1" if mode == "sau" and self.breach else ""
+        hom_nay = date.fromisoformat(str(q["hom_nay"])) if q.get("hom_nay") else None
         item, mapping = self.saved[cid]
         case = self.cases[cid]
         phat_hien = {f["id"]: f.get("dieu_khoan") for f in case.get("phat_hien_mong_doi") or [] if f.get("id")}
@@ -360,9 +461,14 @@ class Runner:
                     ctx = self._ctx(attached, attached[-1])
             else:
                 prompt = hoi
+            tool_out: list[str] = []
+            if ctx is not None:
+                ctx.today = hom_nay
+                ctx.execute = _ghi_ket_qua(ctx.execute, tool_out)
             extra = "\n\n".join(b for b in (memory_block, ctx.context() if ctx else "") if b)
             try:
-                answer, hits = self.agent(prompt, history, extra, ctx, spy)
+                with _hom_nay(hom_nay):
+                    answer, hits = self.agent(prompt, history, extra, ctx, spy)
             except Exception as e:                       # một câu lỗi không dừng cả lượt chạy
                 err = f"{type(e).__name__}: {e}"[:300]
                 break
@@ -374,7 +480,9 @@ class Runner:
             rec = {"luot": li, "hoi": prompt, "tra_loi_goc": answer, "nguon_luat": [_nguon(h) for h in hits],
                    "tools": sorted(ctx.used) if ctx else [], "hop_dong_da_gan": da_gan,
                    "gan_lai": bool(ctx and rid in ctx.newly_attached), "dang_noi_toi_dung": bool(ctx and ctx.current == rid),
-                   **({"tool_luat": [n for n in tool_luat if n not in C.TOOL_NAMES]} if tool_luat is not None else {})}
+                   **({"hom_nay": hom_nay.isoformat(), "so_tu_tool": sorted(set().union(*map(so_trong, tool_out)))}
+                      if hom_nay else {}),
+                   **({"tool_luat": [n for n in tool_luat if n not in C.ALL_CONTRACT_TOOLS]} if tool_luat is not None else {})}
             sc = cham_luot(mode, kieu, t if kieu == "nhieu_luot" else {**q, **t}, rec, self.texts(mode, da_gan),
                            phat_hien, self.pii_of(da_gan))
             final = sc["tra_loi"]
@@ -384,6 +492,40 @@ class Runner:
         cham_cau(kieu, turns)
         return {"mode": mode, "case": cid, "id": q.get("id"), "kieu": kieu, "turns": turns,
                 "pii_llm": spy.summary().get("llm", 0), "loi": err}
+
+
+def _ghi_ket_qua(execute: Callable, out: list[str]) -> Callable:
+    """Bọc ChatContract.execute: giữ kết quả tool (để biết số trong câu trả lời có từ tool không)."""
+    def wrap(name, args):
+        res = execute(name, args)
+        out.append(res[0])
+        return res
+    return wrap
+
+
+class _hom_nay:
+    """Cố định "Hôm nay là …" của prompt hệ thống agent trong một lượt (câu có hom_nay trong nhãn)."""
+
+    def __init__(self, d: Optional[date]):
+        self.d = d
+
+    def __enter__(self):
+        if self.d is None:
+            return self
+        import services.agentic_rag as A
+        self.A, self.goc = A, A.agent_system_prompt
+        that = datetime.now()
+        that_s, d_s = that.strftime("%d/%m/%Y"), self.d.strftime("%d/%m/%Y")
+
+        def fixed(**kw):
+            return self.goc(**kw).replace(f"Hôm nay là {that_s} (năm {that.year})", f"Hôm nay là {d_s} (năm {self.d.year})")
+        A.agent_system_prompt = fixed
+        return self
+
+    def __exit__(self, *exc):
+        if self.d is not None:
+            self.A.agent_system_prompt = self.goc
+        return False
 
 
 def _nguon(h: dict) -> dict:
@@ -448,6 +590,7 @@ def main(argv: Optional[list[str]] = None, *, agent=None, usage=None) -> dict:
     ap.add_argument("--out", default="")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--rescore", default="", help="chấm lại file kết quả đã có, không gọi dịch vụ")
+    ap.add_argument("--breach", action="store_true", help="bước 9b: bật DOC_REVIEW_BREACH_GUIDE ở chế độ sau")
     args = ap.parse_args(argv)
     if args.rescore:
         return rescore(args.rescore, args.out)
@@ -460,14 +603,17 @@ def main(argv: Optional[list[str]] = None, *, agent=None, usage=None) -> dict:
     kieu = {x.strip() for x in args.kieu.split(",") if x.strip()} or None
     if kieu and kieu - RS.KIEU_CAU_HOI:
         raise SystemExit(f"kiểu lạ: {sorted(kieu - RS.KIEU_CAU_HOI)}")
-    qs = questions(sets, ids, kieu)
+    vi_pham = args.breach or bool(kieu and "xu_ly_vi_pham" in kieu)
+    qs = questions(sets, ids, kieu, vi_pham)
     modes = ["truoc", "sau"] if args.mode == "ca_hai" else [args.mode]
-    print(f"[eval_review_chat] {len(qs)} câu hỏi × {len(modes)} chế độ; bỏ qua kiểu {sorted(BO_QUA)}", flush=True)
+    bo_qua = sorted(BO_QUA - ({"xu_ly_vi_pham"} if vi_pham else set()))
+    print(f"[eval_review_chat] {len(qs)} câu hỏi × {len(modes)} chế độ; bỏ qua kiểu {bo_qua}"
+          + ("; breach_guide BẬT ở chế độ sau" if args.breach else ""), flush=True)
     if args.dry:
         return {"so_cau": len(qs), "modes": modes}
     if agent is None:
         agent, usage = build_agent()
-    runner = Runner(cases, agent, lambda cid: list(cases[cid].get("pii_gia") or []))
+    runner = Runner(cases, agent, lambda cid: list(cases[cid].get("pii_gia") or []), v2=vi_pham, breach=args.breach)
     rows = []
     t0 = time.time()
     for mode in modes:
@@ -476,10 +622,12 @@ def main(argv: Optional[list[str]] = None, *, agent=None, usage=None) -> dict:
             rows.append(r)
             print(f"  [{mode}] {cid} {q.get('id')} {q['kieu']}: "
                   + ("LỖI " + r["loi"] if r["loi"] else json.dumps({k: v for t in r["turns"] for k, v in t.items()
-                                                                     if k in ("dung_dieu", "dat", "_q_dat")},
+                                                                     if k in ("dung_dieu", "dat", "_q_dat", "vp_so_lieu",
+                                                                              "vp_buoc", "vp_so_la", "_breach")},
                                                                     ensure_ascii=False)), flush=True)
     summary = summarize(rows)
-    meta = {"suite": "review_chat", "flags": {"sau": "DOC_REVIEW_CHAT_CONTEXT=1"}, "thoi_gian_s": round(time.time() - t0, 1),
+    flags_sau = "DOC_REVIEW_CHAT_CONTEXT=1" + (" DOC_REVIEW_BREACH_GUIDE=1" if args.breach else "")
+    meta = {"suite": "review_chat", "flags": {"sau": flags_sau}, "v2_ket_qua_gia_lap": vi_pham, "thoi_gian_s": round(time.time() - t0, 1),
             "usage": dict(usage.usage) if usage is not None else {}}
     try:
         from services.evalhub.pricing import cost as price

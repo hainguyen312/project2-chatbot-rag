@@ -22,7 +22,7 @@ import json
 import re
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Callable, Iterable, Optional
 
 from services.contract_review import pii
@@ -32,6 +32,8 @@ from services.contract_review.quotes import QuoteIndex, _find_all, normalize
 from services.contract_review.unsupported_stats import KHAC, chuan_ten
 
 TOOL_NAMES = ("contract_clause", "review_findings", "find_my_contract")
+BREACH_TOOL = "breach_guide"                         # bước 9b, chỉ khi cờ DOC_REVIEW_BREACH_GUIDE bật
+ALL_CONTRACT_TOOLS = TOOL_NAMES + (BREACH_TOOL,)     # mọi tool của hợp đồng (chặn ghi bộ nhớ, lọc tool luật)
 CONTRACT_TOOLS = ("contract_clause", "review_findings")     # đọc nội dung hợp đồng
 REVIEW_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 MAX_REVIEW_IDS = 20
@@ -83,6 +85,11 @@ TOOLS: list[dict[str, Any]] = [
         }},
     }},
 ]
+
+
+def _breach():
+    from services.contract_review import breach
+    return breach
 
 
 def hash_id(rid: str) -> str:
@@ -261,7 +268,8 @@ class ChatContract:
 
     def __init__(self, *, get_review: Callable[[str], Optional[dict[str, Any]]],
                  list_reviews: Callable[[], list[dict[str, Any]]], docs: list[ReviewDoc],
-                 current: Optional[str] = None, log: Callable[[str], None] = print):
+                 current: Optional[str] = None, log: Callable[[str], None] = print,
+                 today: Optional[date] = None):
         self.get_review = get_review
         self.list_reviews = list_reviews
         self.docs = {d.id: d for d in docs}
@@ -271,6 +279,7 @@ class ChatContract:
         self.used: set[str] = set()
         self.newly_attached: list[str] = []
         self.log = log
+        self.today = today                   # bước 9b: "hôm nay" của server (eval cố định để có đáp án)
 
     @property
     def has_contract(self) -> bool:
@@ -280,13 +289,23 @@ class ChatContract:
         # Luôn đủ ba tool: danh sách tool của agent cố định trong một lượt, nên lượt chỉ có con trỏ bộ nhớ cần
         # contract_clause / review_findings để đọc hợp đồng vừa tìm bằng find_my_contract (truyền hop_dong).
         # Chưa gắn hợp đồng mà gọi không có hop_dong → lỗi "dùng find_my_contract để tìm".
-        return list(TOOLS)
+        return list(TOOLS) + ([_breach().tool_schema()] if self.breach_on() else [])
+
+    def breach_on(self) -> bool:
+        """Bước 9b: tool breach_guide chỉ có khi cờ bật và cuộc trò chuyện đã gắn hợp đồng."""
+        from services.contract_review import flags
+        return self.has_contract and flags.on(flags.BREACH_GUIDE)
 
     def handles(self, name: str) -> bool:
-        return name in TOOL_NAMES
+        return name in TOOL_NAMES or (name == BREACH_TOOL and self.breach_on())
 
     def context(self) -> str:
-        return khoi_ngu_canh([self.docs[i] for i in self.order], self.current, self.tag)
+        s = khoi_ngu_canh([self.docs[i] for i in self.order], self.current, self.tag)
+        if s and self.breach_on():
+            s += ("\nNgười dùng nói BÊN KIA vi phạm hợp đồng (chậm trả tiền, chậm giao / bàn giao, tự ý chấm dứt, không "
+                  "làm đúng cam kết) và hỏi phải làm gì / đòi được bao nhiêu: gọi breach_guide, trả lời theo huong_dan "
+                  "trong kết quả; mọi con số lấy từ tinh_toan, thiếu dữ kiện thì hỏi lại.")
+        return s
 
     def texts(self) -> list[str]:
         return [d.text for d in self.docs.values()]
@@ -323,11 +342,14 @@ class ChatContract:
                 out = self._findings(args)
             elif name == "find_my_contract":
                 out = self._find(args)
+            elif name == BREACH_TOOL and self.breach_on():
+                out = self._breach(args)
             else:
                 out = {"loi": f"Không có tool {name}"}
         except Exception as e:                       # lỗi tool không làm hỏng lượt chat
             out = {"loi": f"Lỗi khi đọc hợp đồng ({type(e).__name__})"}
-        n = len(out.get("doan") or out.get("phat_hien") or out.get("hop_dong") or [])
+        n = len(out.get("tinh_toan") or []) if name == BREACH_TOOL else \
+            len(out.get("doan") or out.get("phat_hien") or out.get("hop_dong") or [])
         self.log(f"[ChatContract] tool={name} rid={hash_id(self.current or '')} n={n}")
         return json.dumps(out, ensure_ascii=False), []
 
@@ -362,10 +384,12 @@ class ChatContract:
         return {"muc": c.nhan, "start": c.start, "end": c.end,
                 "noi_dung": self._wrap(s[:MAX_CLAUSE_CHARS] + ("…" if cut else "")), **({"cat_bot": True} if cut else {})}
 
-    def _search(self, doc: ReviewDoc, tu_khoa: str) -> list[dict[str, Any]]:
+    def _search(self, doc: ReviewDoc, tu_khoa: str, exact: bool = False) -> list[dict[str, Any]]:
         qi = doc.qi
         q = normalize(tu_khoa).strip(" \"'.,")
         hits = [qi.idx[h] for h in _find_all(qi.norm, q)] if len(q) >= 2 else []
+        if not hits and exact:
+            return []
         if not hits:                                     # không có nguyên cụm → mục chứa nhiều từ nhất (≥ 2 từ, từ ≥ 3 ký tự)
             words = [w for w in q.split() if len(w) >= 3]
             if len(words) < 2:
@@ -393,6 +417,21 @@ class ChatContract:
             if len(out) == MAX_KEYWORD_HITS:
                 break
         return out
+
+    def _breach(self, args: dict[str, Any]) -> dict[str, Any]:
+        doc, err = self._doc(args.get("hop_dong"))
+        if doc is None:
+            return {"loi": err}
+
+        def search(kw: str) -> list[tuple[str, int, int]]:
+            return [(d["muc"], d["start"], d["end"]) for d in self._search(doc, kw, exact=True)]
+
+        dk = args.get("du_kien") if isinstance(args.get("du_kien"), dict) else {}
+        out = _breach().guide(loai_vi_pham=str(args.get("loai_vi_pham") or ""), du_kien=dk, text=doc.text,
+                              search=search, result=doc.result, hom_nay=self.today or date.today())
+        for d in out.get("dieu_khoan") or []:
+            d["noi_dung"] = self._wrap(d["noi_dung"])
+        return {"hop_dong": doc.id, **out}
 
     def _findings(self, args: dict[str, Any]) -> dict[str, Any]:
         doc, err = self._doc(args.get("hop_dong"))
@@ -599,12 +638,12 @@ def _so(text: str) -> set[str]:
 def dung_hop_dong(prompt: str, answer: str, used_tools: Iterable[str], contract_texts: list[str]) -> bool:
     """
     True khi lượt chat dùng nội dung hợp đồng → không cho LLM trích fact vào bộ nhớ dài hạn (03-thiet-ke.md mục 13):
-    - có gọi contract_clause / review_findings / find_my_contract;
+    - có gọi contract_clause / review_findings / find_my_contract / breach_guide;
     - câu hỏi hoặc câu trả lời có nhãn che "[CA_NHAN_1]"…;
     - câu trả lời có câu trích (ngoặc kép) có thật trong hợp đồng;
     - câu trả lời có con số (≥ 5 chữ số, hoặc phần trăm) cũng có trong hợp đồng (vd số tiền thuê lấy từ ngữ cảnh).
     """
-    if set(used_tools) & set(TOOL_NAMES):
+    if set(used_tools) & set(ALL_CONTRACT_TOOLS):
         return True
     if pii._LABEL_RE.search(prompt or "") or pii._LABEL_RE.search(answer or ""):
         return True

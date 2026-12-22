@@ -1,0 +1,38 @@
+# Loại vi phạm "bên kia chậm thanh toán" (bước 9b, 03-thiet-ke.md mục 16). Căn cứ: khoá trong _can_cu.yaml (đã đối
+# chiếu kho). Phép tính do code làm (breach.py), YAML chỉ khai báo. Câu chữ bước xử lý không nêu con số: con số chỉ
+# có trong phần tính toán của code.
+id: cham_thanh_toan
+ten: "Chậm thanh toán"
+mo_ta: "Bên kia chưa trả hoặc trả thiếu khoản tiền đã đến hạn (tiền thuê, tiền hàng, phí dịch vụ)"
+ap_cho: [thue_nha, mua_ban, dich_vu]
+ben_bi_vi_pham: {thue_nha: ben_cho_thue, mua_ban: ben_ban, dich_vu: ben_cung_ung_dich_vu}
+dieu_khoan_can_doc:
+  - {nhom: thanh_toan, tu_khoa: ["thanh toán", "trả tiền", "giá thuê", "tiền thuê", "phí dịch vụ", "giá trị hợp đồng"]}
+  - {nhom: phat_vi_pham, tu_khoa: ["phạt"]}
+  - {nhom: lai_cham_tra, tu_khoa: ["chậm thanh toán", "chậm trả", "lãi"]}
+  - {nhom: cham_dut, tu_khoa: ["chấm dứt", "đơn phương"]}
+  - {nhom: tranh_chap, tu_khoa: ["tranh chấp", "toà án", "tòa án", "trọng tài"]}
+han_tu_nhom: thanh_toan
+phep_tinh: [han, so_tien, so_ngay_cham, lai_cham_tra, tien_phat, thoi_hieu]
+can_cu:
+  dan_su: [blds_280_k1, blds_357, blds_468_k2, blds_418_k2_k3, blds_360, blds_429]
+  thuong_mai: [blds_280_k1, tm_306, tm_300, tm_301, tm_307, tm_319]
+can_cu_theo_loai:
+  thue_nha: [blds_481_k2]
+buoc:
+  - id: GIU_CHUNG_CU
+    noi_dung: "Giữ hợp đồng, chứng từ chuyển khoản, tin nhắn hoặc thư nhắc thanh toán; ghi lại các lần nhắc và câu trả lời của bên kia."
+  - id: VAN_BAN_YEU_CAU_THANH_TOAN
+    noi_dung: "Gửi văn bản yêu cầu thanh toán (thư bảo đảm, email có xác nhận), ghi rõ khoản tiền, hạn đã quá và hạn mới để trả; giữ bằng chứng đã gửi."
+    ban_nhap: true
+    can_cu: {dan_su: [blds_280_k1], thuong_mai: [blds_280_k1]}
+  - id: AP_PHAT_BOI_THUONG
+    noi_dung: "Yêu cầu trả lãi chậm trả; nếu hợp đồng có điều khoản phạt vi phạm thì yêu cầu tiền phạt, và bồi thường thiệt hại nếu có thiệt hại chứng minh được."
+    can_cu: {dan_su: [blds_357, blds_418_k2_k3, blds_360], thuong_mai: [tm_306, tm_300, tm_301, tm_307]}
+  - id: THUONG_LUONG_HOA_GIAI
+    noi_dung: "Thương lượng lịch trả (trả dần, gia hạn có lãi); thoả thuận được thì lập biên bản hoặc phụ lục có chữ ký hai bên."
+  - id: KHOI_KIEN_HOAC_TRONG_TAI
+    noi_dung: "Không trả theo văn bản yêu cầu: khởi kiện tại Toà án hoặc Trọng tài theo điều khoản giải quyết tranh chấp của hợp đồng, trong thời hiệu khởi kiện."
+    can_cu: {dan_su: [blds_429], thuong_mai: [tm_319]}
+luu_y_theo_loai:
+  thue_nha: "Hợp đồng trả tiền thuê theo kỳ: bên cho thuê có quyền đơn phương chấm dứt nếu bên thuê không trả tiền trong ba kỳ liên tiếp, trừ khi có thoả thuận khác (xem căn cứ)."

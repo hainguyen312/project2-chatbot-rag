@@ -16,6 +16,7 @@ TYPE_GATE = "DOC_REVIEW_TYPE_GATE"         # chỉ rà soát loại ho_tro: true
 CHAT_CONTEXT = "DOC_REVIEW_CHAT_CONTEXT"   # hỏi về hợp đồng trong chat: review_id, tool hợp đồng, con trỏ bộ nhớ (bước 4c)
 CHAT_INTAKE = "DOC_REVIEW_CHAT_INTAKE"     # ô chat nhận file/link/chữ dài, nhận diện hợp đồng (bước 4d); cần V2 và CHAT_CONTEXT
 REMEDIES = "DOC_REVIEW_REMEDIES"           # hướng xử lý theo tình trạng HĐ + câu sửa gợi ý, cần V2 (bước 9)
+BREACH_GUIDE = "DOC_REVIEW_BREACH_GUIDE"   # tool breach_guide khi bên kia vi phạm, cần CHAT_CONTEXT (bước 9b)
 
 
 def on(name: str) -> bool:

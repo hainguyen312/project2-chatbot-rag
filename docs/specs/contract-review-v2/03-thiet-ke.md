@@ -305,7 +305,7 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
 | `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` | Ô chat gửi tài liệu cho `/review/intake` thay cho nhận diện tạm ở trình duyệt của bước 2c; thẻ tài liệu trong tin nhắn, chọn bên ngay trong chat (mục 14). Cần `NEXT_PUBLIC_REVIEW_IN_CHAT` và backend `DOC_REVIEW_CHAT_INTAKE`. Tắt → như bước 2c |
 | `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện, tình trạng hợp đồng ở bước chọn bên, câu sửa gợi ý khi chưa ký (mục 15). Cần `DOC_REVIEW_V2`. Tắt → chỉ `khuyen_nghi` như v1 |
-| `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Tắt → chat trả lời như chat gắn hợp đồng thường |
+| `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Cần `DOC_REVIEW_CHAT_CONTEXT` (tool chỉ có khi cuộc trò chuyện đã gắn hợp đồng). Tắt → chat trả lời như chat gắn hợp đồng thường |
 | `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tình trạng hợp đồng, tô sáng câu trích, câu sửa, hướng xử lý |
 
 Liệt kê cờ trong README mục biến môi trường; khi một cờ đã ổn định và bật ở production, mở PR xoá cờ và đường cũ.
@@ -748,3 +748,34 @@ buoc:                                # thứ tự gợi ý; mỗi bước id tro
 
 **Đo** (`05-eval.md`): câu hỏi `xu_ly_vi_pham` trên hợp đồng mẫu: đúng điều khoản trích, số liệu khớp đáp án tính tay,
 không dùng căn cứ của loại khác, hỏi lại khi thiếu dữ kiện.
+
+**Bản đã làm ở bước 9b** (cờ `DOC_REVIEW_BREACH_GUIDE`, cần `DOC_REVIEW_CHAT_CONTEXT`).
+
+- `vi_pham/_can_cu.yaml`: 26 căn cứ (BLDS 91/2015/QH13, Luật Thương mại 36/2005/QH11 bản mapc 34.13.*, BLLĐ
+  45/2019/QH14) sinh từ kho Pháp Điển bằng truy vấn chỉ đọc; câu trích nguyên văn, ảnh chụp
+  `tests/data/phapdien_breach_articles.json`, test đối chiếu từng đoạn. Bốn file loại vi phạm như trên; mỗi file khai
+  căn cứ theo chế độ `dan_su` / `thuong_mai` / `lao_dong` và theo loại hợp đồng (vd khoản 2 Điều 481 BLDS chỉ cho thuê
+  nhà); bước xử lý đủ 5 id, đúng thứ tự, căn cứ của bước phải thuộc chế độ đó (loader và test chặn).
+- Chế độ: lao động → BLLĐ; mua bán / dịch vụ giữa hai thương nhân (điều kiện `ca_hai_thuong_nhan` của rule
+  `PHAT_VI_PHAM_THUONG_MAI_TRAN`) và ký trước `hieu_luc_den` của rule đó → Luật Thương mại; chỉ một bên là thương nhân
+  → BLDS kèm lý do; chưa rõ loại chủ thể → hỏi lại. Thuê nhà luôn BLDS (kho không có Luật Nhà ở 27/2023 phù hợp).
+- Phép tính (`breach.py`, mọi số có unit test `tests/test_review_breach.py`): hạn từ câu hợp đồng ("trong N ngày đầu
+  của kỳ" tính cả ngày đầu; "trong N ngày kể từ …" không tính ngày đầu; "ngày N hằng tháng" về ngày cuối tháng ngắn;
+  "chậm nhất ngày …"; ngày làm việc thì hỏi lại), số tiền (tiền thuê × số tháng mỗi kỳ, giá trị hợp đồng, trừ phần đã
+  trả), số ngày chậm, lãi chậm trả (dân sự: lãi hợp đồng, trần 20%/năm của rule `LAI_CHAM_TRA_TRAN`; không thoả thuận →
+  50% × 20% theo khoản 2 Điều 357 dẫn khoản 2 Điều 468; thương mại không thoả thuận → không tự tính, nêu Điều 306), tiền
+  phạt (đọc điều khoản phạt; thương mại trần 8% giá trị phần nghĩa vụ bị vi phạm theo rule; hợp đồng không có điều
+  phạt → nói rõ không đòi được tiền phạt), thời hiệu (3 năm / 2 năm, cộng năm theo lịch, 29/02 → 28/02), lao động
+  (ít nhất 02 tháng lương, số ngày báo trước tối thiểu theo loại hợp đồng, hạn hoà giải 06 tháng / Toà án 01 năm).
+  Khoản cần số ngày công thực tế (lương những ngày không được làm việc) không tự tính.
+- Kết quả tool: điều khoản (bản đã che, bọc thẻ ngẫu nhiên, tối đa 3 mục mỗi nhóm, ưu tiên mục đã dùng để tính),
+  nhóm hợp đồng không có, `can_hoi`, `tinh_toan` (giá trị, hiển thị, cách tính, nguồn), `luu_y`, `buoc` kèm căn cứ,
+  `can_cu` nguyên văn, `huong_dan` (khuôn trả lời) và `ban_nhap` (khuôn của code, nhãn bên theo vai trò; chỉ khi không
+  còn câu phải hỏi). "Hôm nay" lấy từ server (`ChatContract.today`, eval cố định theo nhãn).
+- Người dùng không phải bên thường bị vi phạm kiểu đó (vd bên thuê hỏi "chậm trả tiền thuê") → `luu_y_ben`: hỏi lại ai
+  vi phạm. Loại hợp đồng chưa có trong `ap_cho` → `chua_ho_tro`, không tính.
+- `breach_guide` tính là tool đọc hợp đồng khi chặn ghi bộ nhớ dài hạn (`dung_hop_dong`). Cờ tắt: không có trong danh
+  sách tool, ngữ cảnh không nhắc tới, gọi thẳng bị từ chối.
+- Chưa làm: người lao động tự nghỉ trái luật (cần nguyên văn Điều 40 BLLĐ), thời hiệu tính theo ngày làm việc / ngày
+  nghỉ lễ, tính lãi thương mại theo lãi suất thị trường, hiển thị bản nháp riêng ở giao diện (hiện nằm trong câu trả
+  lời chat, đã thay nhãn ở trình duyệt).
