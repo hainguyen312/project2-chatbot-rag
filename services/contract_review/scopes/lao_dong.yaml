@@ -2,6 +2,7 @@
 loai: lao_dong
 ten: Hợp đồng lao động
 uu_tien: 20
+ho_tro: true                      # 03-thiet-ke.md mục 12: loại đã qua cổng loại (mốc step6a_v2), được rà soát
 tu_khoa: ["lao động", "thử việc"]
 vai_tro:
   - {ma: nguoi_su_dung_lao_dong, ten: Người sử dụng lao động, tu_khoa: ["người sử dụng lao động", "bên sử dụng lao động"]}

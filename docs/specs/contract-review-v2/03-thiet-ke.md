@@ -397,6 +397,18 @@ dat_coc 0.909, dich_vu 0.923, lao_dong 1.000, mua_ban 0.857, thue_nha 0.850, vay
 vai trò chuẩn trong `party.py` đọc từ YAML, và ít nhất 4 case eval (3 cài lỗi + 1 sạch). Bật `ho_tro: true` ở PR có
 bảng eval của loại đạt cổng. Danh sách mã loại trong prompt phân loại sinh từ các file có mặt.
 
+**Bản đã làm ở bước 4e** (cờ `DOC_REVIEW_TYPE_GATE`, cần `DOC_REVIEW_V2`; phần `/review`, phần chat chờ 4c/4d):
+- `ho_tro: true|false` trong `scopes/<loai>.yaml` (thiếu dòng = chưa hỗ trợ); `contract_types.ho_tro()`. Cả 6 loại hiện
+  có đặt `true`; `tests/test_review_type_gate.py` đọc `cong_loai` trong `evaluation/review_thresholds.yaml` và kiểm
+  từng loại `ho_tro: true` trên nhóm của chính loại đó ở file eval mốc.
+- `/review/prepare` thêm `ho_tro` cho loại gợi ý và từng mục `cac_loai`, `xac_nhan_loai` (= `do_tin_cay` khác `cao`).
+- `/review/analyze`: `xac_nhan_loai` mà không gửi `contract_type` → lỗi "hãy xác nhận loại", không gọi LLM. Loại
+  chưa hỗ trợ → một result `trang_thai: chua_ho_tro` + `thong_bao`, không gọi LLM rà soát, không tra cứu, không lưu
+  lịch sử; đếm tên loại đã chuẩn hoá theo tháng (`unsupported_stats.py`, `GET /admin/review/unsupported-types`).
+- `/review`: thẻ chọn bên có ghi chú xác nhận loại, nhãn "(chưa hỗ trợ)"; kết quả chưa hỗ trợ hiện thẻ thông báo
+  với [Đổi loại hợp đồng] (dùng lại bản nháp) và [Gửi văn bản khác]. [Hỏi đáp về hợp đồng này] làm ở 4c.
+- Eval: khi `xac_nhan_loai`, người dùng giả lập giữ loại hệ thống gợi ý; `summary.chua_ho_tro` đếm lượt chưa hỗ trợ.
+
 ## 13. Hỏi về hợp đồng trong chat
 
 Mục tiêu: sau khi rà soát, người dùng hỏi tiếp về hợp đồng đó, hoặc hỏi pháp luật bất kỳ, trong cùng một chat. Dùng lại

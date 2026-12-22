@@ -12,8 +12,12 @@ export type PrepareResult = {
   loai_hop_dong: {
     ma: string; ten: string; phu: string[]; do_tin_cay: "cao" | "thap"; nguon: string;
     trich_dan: string | null; muc_ho_tro: "rieng" | "chung"; ten_goi_y: string | null;
+    /** Cờ DOC_REVIEW_TYPE_GATE (bước 4e): loại này có được rà soát không */
+    ho_tro?: boolean;
   };
-  cac_loai: { ma: string; ten: string }[];
+  cac_loai: { ma: string; ten: string; ho_tro?: boolean }[];
+  /** Cờ DOC_REVIEW_TYPE_GATE: hệ thống chưa chắc loại → người dùng phải xác nhận loại trước khi rà soát */
+  xac_nhan_loai?: boolean;
   cac_ben: PrepareParty[];
   vai_tro_chuan: { ma: string; ten: string }[];
   ben_goi_y: string | null;
@@ -25,7 +29,10 @@ export type PrepareResult = {
 export type V2Meta = {
   version?: number;
   ben_nguoi_dung?: string; ben_nguoi_dung_ten?: string;
-  loai_hop_dong?: { ma: string; ten: string; phu: string[]; muc_ho_tro: "rieng" | "chung"; nguon: string } | string;
+  loai_hop_dong?: { ma: string; ten: string; phu: string[]; muc_ho_tro: "rieng" | "chung"; nguon: string; ho_tro?: boolean } | string;
+  /** Bước 4e: loại chưa hỗ trợ → không có kết luận rà soát, chỉ `thong_bao` */
+  trang_thai?: "chua_ho_tro";
+  thong_bao?: string;
   ngay_ky?: string; ngay_ky_nguon?: "hop_dong" | "nguoi_dung" | "mac_dinh_hom_nay";
   pham_vi?: string[];
   che_du_lieu?: { so_nhan: Record<string, number>; thay_nhan?: string };

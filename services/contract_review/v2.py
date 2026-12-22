@@ -23,6 +23,7 @@ from services.contract_review import pii
 
 DRAFT_EXPIRED = "Bản nháp rà soát đã hết hạn hoặc không tồn tại. Vui lòng gửi lại văn bản."
 GENERIC_ERROR = "Có lỗi khi phân tích văn bản, vui lòng thử lại sau."
+CAN_XAC_NHAN_LOAI = "Hệ thống chưa chắc về loại hợp đồng. Hãy xác nhận loại hợp đồng trước khi rà soát."
 
 
 class V2Error(Exception):
@@ -54,7 +55,7 @@ def prepare(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[
                             "so_nhan": so_nhan, "truncated": truncated})
     vai_tro_chuan = [{"ma": r.ma, "ten": r.ten} for r in (T.get(f["loai_hop_dong"]["ma"]).vai_tro
                                                           if T.get(f["loai_hop_dong"]["ma"]) else ())]
-    return {
+    out = {
         "draft_id": did,
         "het_han_sau_giay": getattr(store, "ttl_s", 1800),
         "loai_hop_dong": f["loai_hop_dong"],
@@ -69,6 +70,12 @@ def prepare(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[
         "warnings": warnings,
         "document": {**source, "chars": len(text), "truncated": truncated},
     }
+    from services.contract_review import flags as _flags
+    if _flags.on(_flags.TYPE_GATE):         # bước 4e (mục 11, 12): loại nào được rà soát, loại đoán chưa chắc thì hỏi lại
+        out["loai_hop_dong"] = {**out["loai_hop_dong"], "ho_tro": T.ho_tro(out["loai_hop_dong"]["ma"])}
+        out["cac_loai"] = [{**c, "ho_tro": T.ho_tro(c["ma"])} for c in out["cac_loai"]]
+        out["xac_nhan_loai"] = out["loai_hop_dong"].get("do_tin_cay") != "cao"
+    return out
 
 
 def _parse_iso(s: str | None) -> date | None:
@@ -145,8 +152,11 @@ def ten_goi_ben(cac_ben: list[dict[str, Any]], party: str, ten_ben: str) -> dict
 def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, search: Any, *, store: Any,
                    owner: str, draft_id: str, party: str, contract_type: str | None = None,
                    ten_loai: str | None = None, signed_on: str | None = None,
-                   on_result: Any = None, web_search: Any = None) -> Iterator[dict[str, Any]]:
-    """`inner` là `doc_review.review_events`. Lỗi đầu vào → một sự kiện error, không gọi LLM."""
+                   on_result: Any = None, web_search: Any = None,
+                   stats: Any = None) -> Iterator[dict[str, Any]]:
+    """`inner` là `doc_review.review_events`. Lỗi đầu vào → một sự kiện error, không gọi LLM.
+    Cờ DOC_REVIEW_TYPE_GATE (bước 4e): loại chưa hỗ trợ → một result `trang_thai: chua_ho_tro`, không gọi LLM rà
+    soát, không tra cứu, không lưu lịch sử; `stats` (unsupported_stats) đếm tên loại."""
     draft = store.get(owner, draft_id) if draft_id else None
     if not draft:
         yield {"type": "error", "message": DRAFT_EXPIRED}
@@ -160,6 +170,21 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
     ben_goi = meta.pop("ben_goi")
     tl = None
     from services.contract_review import flags as _flags
+    if _flags.on(_flags.TYPE_GATE):
+        goi_y = draft["fields"]["loai_hop_dong"]
+        if goi_y.get("do_tin_cay") != "cao" and not contract_type:
+            yield {"type": "error", "message": CAN_XAC_NHAN_LOAI}
+            return
+        meta["loai_hop_dong"]["ho_tro"] = T.ho_tro(meta["loai_hop_dong"]["ma"])
+        if not meta["loai_hop_dong"]["ho_tro"]:
+            if stats is not None:
+                try:
+                    stats.record(meta["loai_hop_dong"]["ten"])
+                except Exception as e:      # thống kê lỗi không làm hỏng lượt của người dùng
+                    print(f"[ReviewV2] đếm loại chưa hỗ trợ lỗi: {type(e).__name__}")
+            print("[ReviewV2] loại chưa hỗ trợ: không rà soát")
+            yield chua_ho_tro_result(meta, draft)
+            return
     if _flags.on(_flags.RULES):
         from services.contract_review.rules import apply as rules_apply
         yield {"type": "status", "stage": "rules", "text": "Đang kiểm các mức luật định bằng phép tính…"}
@@ -210,6 +235,26 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         if ev.get("type") == "result":
             ev = full(ev, draft["masked_text"])
         yield ev
+
+
+def chua_ho_tro_result(meta: dict[str, Any], draft: dict[str, Any]) -> dict[str, Any]:
+    """Result của loại chưa hỗ trợ (mục 12): không có kết luận rà soát nào, chỉ thông báo + thông tin đã nhận."""
+    from services import doc_review as dr
+
+    src = dict(draft.get("source") or {})
+    ten_loai = meta["loai_hop_dong"]["ten"]
+    base = {
+        "type": "result",
+        "trang_thai": "chua_ho_tro",
+        "thong_bao": T.thong_bao_chua_ho_tro(ten_loai),
+        "document": {**src, "chars": len(draft.get("masked_text") or ""), "truncated": bool(draft.get("truncated"))},
+        "loai_van_ban": ten_loai, "tieu_de": "", "tom_tat": "", "cac_ben": [], "y_chinh": [], "rui_ro": [],
+        "thieu_sot": [], "canh_bao": [], "can_xem_lai": [], "passages": [],
+        "warnings": list(draft.get("warnings") or []),
+        "disclaimer": dr.DISCLAIMER,
+    }
+    out = _merge(base, {**meta, "pham_vi": []}, draft)
+    return out
 
 
 def _merge(result: dict[str, Any], meta: dict[str, Any], draft: dict[str, Any]) -> dict[str, Any]:

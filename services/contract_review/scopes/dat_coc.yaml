@@ -2,6 +2,7 @@
 loai: dat_coc
 ten: Hợp đồng đặt cọc
 uu_tien: 10
+ho_tro: true                      # 03-thiet-ke.md mục 12: loại đã qua cổng loại (mốc step6a_v2), được rà soát
 tu_khoa: ["đặt cọc"]
 vai_tro:
   - {ma: ben_nhan_dat_coc, ten: Bên nhận đặt cọc, tu_khoa: ["bên nhận đặt cọc", "bên nhận cọc"]}
