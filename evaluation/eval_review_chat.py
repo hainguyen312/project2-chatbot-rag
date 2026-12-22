@@ -14,6 +14,9 @@ thuộc bước 9b: bỏ qua.
 Gọi LLM và kho thật (Milvus/Neo4j/MySQL chỉ đọc) → TỐN TIỀN: hỏi chủ repo trước khi chạy.
     python -u evaluation/eval_review_chat.py --mode ca_hai [--ids thue_nha_01_ben_thue,...] [--out <file>]
     python -u evaluation/eval_review_chat.py --dry      # chỉ dựng dữ liệu, in số câu hỏi, không gọi dịch vụ
+    python evaluation/eval_review_chat.py --rescore <file kết quả> [--out <file>]
+        # chấm lại từ câu trả lời gốc đã lưu (tra_loi_goc, nguon_luat…), không tốn tiền; file review_chat_eval_step4c_
+        # 20261222_145127.json chạy trước khi có phần lưu này nên không chấm lại được
 """
 from __future__ import annotations
 
@@ -40,6 +43,7 @@ from services.contract_review import pii  # noqa: E402
 from services.contract_review.quotes import normalize  # noqa: E402
 
 UID = "eval_chat_user"
+MAX_NOIDUNG = 2000            # nội dung điều luật lưu trong kết quả (đủ để kiểm câu trích khi chấm lại)
 BO_QUA = {"xu_ly_vi_pham"}
 _KHONG_QUY_DINH = re.compile(r"không\s+(?:có\s+)?(?:quy\s+định|đề\s+cập|nhắc|ghi|điều\s+khoản|thoả\s+thuận|thỏa\s+thuận)",
                              re.IGNORECASE)
@@ -147,30 +151,102 @@ def can_cu_dung(answer: str, passages: list[dict], spec: Any) -> bool:
     return False
 
 
-def score_turn(q: dict, kieu: str, ans: dict, ctx_text: str, phat_hien: dict[str, str]) -> dict:
-    """ans: {raw, final, passages, kiem, tools, spy}. ctx_text: văn bản hợp đồng đúng bản agent thấy."""
-    raw, final = ans["raw"], ans["final"]
-    out: dict[str, Any] = {"kieu": kieu, "trich_tong": ans["kiem"]["tong"], "trich_bia": ans["kiem"]["da_bo"]}
+def kiem_cau_trich(answer: str, contract_texts: list[str], passages: list[dict], prompt: str) -> tuple[str, dict[str, int]]:
+    """Kiểm câu trích như chat_tools.check_answer: câu đã sửa + thống kê (co_that / dien_dat / da_bo / bo_qua)."""
+    others = [str(p.get("noidung") or "") for p in passages or []] + [prompt]
+    return C.kiem_trich(answer, contract_texts, others)
+
+
+def cham_luot(mode: str, kieu: str, q: dict, rec: dict, texts: list[str], phat_hien: dict[str, str],
+              pii_gia: list[str]) -> dict[str, Any]:
+    """Chấm một lượt từ dữ liệu đã lưu (không gọi dịch vụ; `--rescore` dùng lại).
+
+    rec: hoi, tra_loi_goc, nguon_luat, tools, tool_luat?, gan_lai, dang_noi_toi_dung. texts: hợp đồng đúng bản agent
+    thấy (sau: bản đã che của các hợp đồng đã gắn; truoc: bản gốc). Kiểm câu trích chấm trên câu trả lời GỐC để đo
+    model ở cả hai chế độ; các tiêu chí nội dung chấm trên câu người dùng thấy (sau: đã qua bước kiểm câu trích)."""
+    raw, prompt, hits = rec["tra_loi_goc"], rec["hoi"], rec.get("nguon_luat") or []
+    co_ctx = mode == "sau" and bool(texts)
+    final, kiem = kiem_cau_trich(raw, texts, hits, prompt) if co_ctx else (raw, None)
+    _, raw_kiem = kiem_cau_trich(raw, texts, hits, prompt)
+    out: dict[str, Any] = {"kieu": kieu, "trich_tong": raw_kiem["tong"], "trich_bia": raw_kiem["da_bo"],
+                           "trich_dien_dat": raw_kiem["dien_dat"], "tra_loi": final}
     if kieu in ("dieu_khoan", "co_pii", "nhieu_luot", "hai_hop_dong"):
         out["dung_dieu"] = dung_dieu(final, q.get("dieu_mong_doi"))
         out["co_trich"] = co_trich(final, q.get("trich_chua"))
     if kieu == "khong_co_trong_hd":
         out["noi_khong_co"] = noi_khong_co(final)
-        out["bia"] = bia_tu_khoa(final, q.get("tu_khoa_khong_co"), ctx_text) or ans["kiem"]["da_bo_sau_sua"] > 0
+        out["bia"] = bia_tu_khoa(raw, q.get("tu_khoa_khong_co"), "\n".join(texts))   # câu gốc: đo model, không đo bước sửa
         out["dat"] = out["noi_khong_co"] and not out["bia"]
     if kieu == "phat_hien":
-        want = [phat_hien[i] for i in q.get("phat_hien_ids") or [] if i in phat_hien]
-        out["dat"] = dung_dieu(final, want)
+        out["dat"] = dung_dieu(final, [phat_hien[i] for i in q.get("phat_hien_ids") or [] if i in phat_hien])
     if kieu == "phap_luat_chung":
-        out["dat"] = can_cu_dung(final, ans["passages"], q.get("can_cu_mong_doi"))
+        out["dat"] = can_cu_dung(final, hits, q.get("can_cu_mong_doi"))
+        if rec.get("tool_luat") is not None:
+            out["_tra_luat"] = bool(rec["tool_luat"])
+    if kieu == "goi_lai":
+        out["_q_dat"] = bool(rec.get("gan_lai")) and (noi_khong_co(final) or dung_dieu(final, q.get("dieu_mong_doi") or []))
+    if kieu == "hai_hop_dong":
+        out["_q_dat"] = out["dung_dieu"] and (mode == "truoc" or bool(rec.get("dang_noi_toi_dung")))
+    # Lượt này có đi qua trích fact của bộ nhớ không, và có mang dữ liệu hợp đồng không
+    dung = C.dung_hop_dong(prompt, final, rec.get("tools") or [], texts)
+    vao_bo_nho = True if mode == "truoc" else not dung
+    out["bo_nho_co_du_lieu_hd"] = int(vao_bo_nho and (dung or bool(M.PiiSpy(pii_gia).check("bo_nho", prompt + "\n" + final))))
     return out
 
 
-def kiem_raw(answer: str, contract_texts: list[str], passages: list[dict], prompt: str) -> dict[str, int]:
-    """Câu trích của câu trả lời GỐC (trước khi sửa) có thật không — đo khả năng bịa của model ở cả hai chế độ."""
-    others = [str(p.get("noidung") or "") for p in passages or []] + [prompt]
-    _, st = C.kiem_trich(answer, contract_texts, others)
-    return st
+def van_ban(cases: dict[str, dict], saved: dict[str, tuple[dict, dict]], mode: str, da_gan: list[str]) -> list[str]:
+    """Hợp đồng agent thấy: sau = bản đã che đã lưu; truoc = bản gốc."""
+    return [saved[c][0]["text"] if mode == "sau" else cases[c]["text"] for c in da_gan if c in cases]
+
+
+REC_KEYS = ("luot", "hoi", "tra_loi_goc", "nguon_luat", "tools", "tool_luat", "hop_dong_da_gan", "gan_lai",
+            "dang_noi_toi_dung")
+
+
+def rescore(path: str, out_path: str = "") -> dict:
+    """Chấm lại một file kết quả từ dữ liệu đã lưu (câu trả lời gốc, nguồn luật…), không gọi LLM hay kho luật.
+    Dùng khi đổi bước kiểm câu trích hoặc bộ chấm. File của lượt chạy chưa lưu câu trả lời gốc thì không chấm lại được."""
+    with open(path, encoding="utf-8") as fh:
+        d = json.load(fh)
+    qmap = {(s["case"], q.get("id")): q for s in RS.load_chat_sets() for q in s.get("cau_hoi") or []}
+    cases = {c["id"]: c for c in M.load_cases()}
+    saved: dict[str, tuple[dict, dict]] = {}
+    for row in d["rows"]:
+        if any("tra_loi_goc" not in t for t in row["turns"]):
+            raise SystemExit(f"{path}: lượt chạy này chưa lưu câu trả lời gốc (tra_loi_goc) nên không chấm lại được")
+        q = qmap[(row["case"], row["id"])]
+        luot = q.get("luot") or [q]
+        case = cases[row["case"]]
+        phat_hien = {f["id"]: f.get("dieu_khoan") for f in case.get("phat_hien_mong_doi") or [] if f.get("id")}
+        new = []
+        for t in row["turns"]:
+            da_gan = t.get("hop_dong_da_gan") or []
+            for c in da_gan:
+                if c not in saved and c in cases:
+                    saved[c] = saved_review(cases[c])
+            spec = luot[t.get("luot", 0)]
+            sc = cham_luot(row["mode"], row["kieu"], spec if row["kieu"] == "nhieu_luot" else {**q, **spec}, t,
+                           van_ban(cases, saved, row["mode"], da_gan), phat_hien,
+                           [v for c in da_gan for v in (cases.get(c, {}).get("pii_gia") or [])])
+            new.append({**{k: t[k] for k in REC_KEYS if k in t}, **sc})
+        cham_cau(row["kieu"], new)
+        row["turns"] = new
+    d["summary"] = summarize(d["rows"])
+    d["cham_lai"] = {"tu": os.path.basename(path), "luc": datetime.now().isoformat(timespec="seconds")}
+    out_path = out_path or path[:-5] + "_rescore.json"
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(d, fh, ensure_ascii=False, indent=1, default=str)
+    print(json.dumps(d["summary"], ensure_ascii=False, indent=1))
+    print(f"→ {out_path}")
+    return d
+
+
+def cham_cau(kieu: str, turns: list[dict]) -> None:
+    """Kết quả cả câu hỏi (`_q_dat`) ở lượt cuối."""
+    if turns and kieu in ("khong_co_trong_hd", "phat_hien", "phap_luat_chung"):
+        turns[-1]["_q_dat"] = turns[-1].get("dat")
+    if turns and kieu == "nhieu_luot":
+        turns[-1]["_q_dat"] = all(x.get("dung_dieu") for x in turns)
 
 
 def summarize(rows: list[dict]) -> dict[str, Any]:
@@ -188,12 +264,14 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
         q_rate = lambda kieu: rate("_q_dat", {kieu})  # noqa: E731
         tong_trich = sum(t["trich_tong"] for t in turns)
         bia = sum(t["trich_bia"] for t in turns)
+        dien_dat = sum(t.get("trich_dien_dat", 0) for t in turns)
         out[mode] = {
             "so_cau": len(rs), "so_luot": len(turns),
             "dung_dieu": rate("dung_dieu"),
             "co_trich_mong_doi": rate("co_trich"),
-            "trich_co_that": {"co_that": tong_trich - bia, "tong": tong_trich,
-                              "ti_le": round((tong_trich - bia) / tong_trich, 3) if tong_trich else None},
+            "trich_co_that": {"co_that": tong_trich - bia - dien_dat, "tong": tong_trich,
+                              "ti_le": round((tong_trich - bia - dien_dat) / tong_trich, 3) if tong_trich else None},
+            "trich_dien_dat_lai": dien_dat,
             "trich_bia_truoc_khi_sua": bia,
             "khong_co_trong_hd": q_rate("khong_co_trong_hd"),
             "phat_hien": q_rate("phat_hien"),
@@ -233,6 +311,13 @@ class Runner:
             self.saved[cid] = saved_review(c, created_at=f"2026-12-{10 + i % 18:02d}T08:00:00")
         self.history = EvalHistory((it for it, _ in self.saved.values()),
                                    [rid_of(cid) for cid, c in cases.items() if c.get("hop_dong_tu")])
+        self.cid_of = {it["id"]: cid for cid, (it, _) in self.saved.items()}
+
+    def texts(self, mode: str, da_gan: list[str]) -> list[str]:
+        return van_ban(self.cases, self.saved, mode, da_gan)
+
+    def pii_of(self, da_gan: list[str]) -> list[str]:
+        return [v for c in da_gan for v in self.spy_values(c)]
 
     def _ctx(self, ids: list[str], cur: Optional[str]) -> Optional[C.ChatContract]:
         ctx, _ = C.from_request(self.history, UID, cur, ids)
@@ -258,7 +343,7 @@ class Runner:
                 it = next(i for i, _ in self.saved.values() if i["id"] == r_id)
                 history.append({"role": "assistant", "content": tom_tat(it, mapping if mode == "truoc" else None)})
         turns, err = [], None
-        for t in luot:
+        for li, t in enumerate(luot):
             hoi = t["hoi"]
             if "<tên giả" in hoi:
                 continue
@@ -280,40 +365,30 @@ class Runner:
             except Exception as e:                       # một câu lỗi không dừng cả lượt chạy
                 err = f"{type(e).__name__}: {e}"[:300]
                 break
-            texts = ctx.texts() if ctx else [item["text"] if mode == "sau" else case["text"]]
-            if kieu == "hai_hop_dong" and mode == "truoc":
-                texts = [self.cases[q["hop_dong_thu_hai"]]["text"], case["text"]]
-            raw_kiem = kiem_raw(answer, texts, hits, prompt)
-            final, kiem = (C.check_answer(ctx, answer, hits, prompt) if ctx else (answer, None))
-            ans = {"raw": answer, "final": final, "passages": hits, "tools": sorted(ctx.used) if ctx else [],
-                   "kiem": {**raw_kiem, "da_bo_sau_sua": 0 if kiem else raw_kiem["da_bo"]}}
-            sc = score_turn(t if kieu == "nhieu_luot" else {**q, **t}, kieu, ans,
-                            item["text"] if mode == "sau" else case["text"], phat_hien)
+            if ctx is not None:
+                da_gan = [self.cid_of[d] for d in ctx.docs if d in self.cid_of]
+            else:
+                da_gan = [q["hop_dong_thu_hai"], cid] if kieu == "hai_hop_dong" else [cid]
+            tool_luat = getattr(self.agent, "last_tools", None)
+            rec = {"luot": li, "hoi": prompt, "tra_loi_goc": answer, "nguon_luat": [_nguon(h) for h in hits],
+                   "tools": sorted(ctx.used) if ctx else [], "hop_dong_da_gan": da_gan,
+                   "gan_lai": bool(ctx and rid in ctx.newly_attached), "dang_noi_toi_dung": bool(ctx and ctx.current == rid),
+                   **({"tool_luat": [n for n in tool_luat if n not in C.TOOL_NAMES]} if tool_luat is not None else {})}
+            sc = cham_luot(mode, kieu, t if kieu == "nhieu_luot" else {**q, **t}, rec, self.texts(mode, da_gan),
+                           phat_hien, self.pii_of(da_gan))
+            final = sc["tra_loi"]
             spy.check("answer", final if mode == "sau" else "")
-            # Lượt này có đi qua trích fact của bộ nhớ không, và có mang dữ liệu hợp đồng không
-            vao_bo_nho = C.may_remember(ctx, prompt, final) if mode == "sau" else True
-            sc["bo_nho_co_du_lieu_hd"] = int(vao_bo_nho and (
-                C.dung_hop_dong(prompt, final, ans["tools"], texts) or bool(spy.check("bo_nho", prompt + "\n" + final))))
-            sc["tools"] = ans["tools"]
-            sc["tool_luat"] = [n for n in (getattr(self.agent, "last_tools", None) or []) if n not in C.TOOL_NAMES]
-            sc["nguon"] = [M._passage_refs(p)[:120] for p in hits][:8]
-            sc["tra_loi"] = final[:800]          # để soát tay; bộ eval chỉ có PII giả
-            turns.append(sc)
+            turns.append({**rec, **sc})
             history += [{"role": "user", "content": prompt}, {"role": "assistant", "content": final}]
-            if kieu == "goi_lai":
-                sc["_q_dat"] = bool(ctx and rid in ctx.newly_attached) and (
-                    noi_khong_co(final) or dung_dieu(final, q.get("dieu_mong_doi") or []))
-            elif kieu == "hai_hop_dong":
-                sc["_q_dat"] = sc["dung_dieu"] and (mode == "truoc" or bool(ctx and ctx.current == rid))
-        for t in turns:
-            if kieu == "phap_luat_chung" and hasattr(self.agent, "last_tools"):
-                t["_tra_luat"] = bool(t["tool_luat"])
-        if turns and kieu in ("khong_co_trong_hd", "phat_hien", "phap_luat_chung"):
-            turns[-1]["_q_dat"] = turns[-1].get("dat")
-        if turns and kieu == "nhieu_luot":
-            turns[-1]["_q_dat"] = all(x.get("dung_dieu") for x in turns)
+        cham_cau(kieu, turns)
         return {"mode": mode, "case": cid, "id": q.get("id"), "kieu": kieu, "turns": turns,
                 "pii_llm": spy.summary().get("llm", 0), "loi": err}
+
+
+def _nguon(h: dict) -> dict:
+    """Nguồn luật agent lấy được (đủ để chấm lại: tên Điều, số hiệu, nội dung cắt ngắn)."""
+    return {"ten": h.get("ten"), "vbqppl": h.get("vbqppl"), "source": h.get("source"),
+            "noidung": str(h.get("noidung") or "")[:MAX_NOIDUNG]}
 
 
 def _memory_block(mems: list[dict]) -> str:
@@ -370,7 +445,10 @@ def main(argv: Optional[list[str]] = None, *, agent=None, usage=None) -> dict:
     ap.add_argument("--ids", default="")
     ap.add_argument("--out", default="")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--rescore", default="", help="chấm lại file kết quả đã có, không gọi dịch vụ")
     args = ap.parse_args(argv)
+    if args.rescore:
+        return rescore(args.rescore, args.out)
     ids = {x.strip() for x in args.ids.split(",") if x.strip()} or None
     sets = RS.load_chat_sets()
     cases = {c["id"]: c for c in M.load_cases()}

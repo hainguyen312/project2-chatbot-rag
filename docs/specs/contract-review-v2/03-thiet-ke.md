@@ -486,9 +486,23 @@ Khác với mô tả trên ở các điểm sau:
   `DOC_REVIEW_PII_MASK`) → 409, không đưa vào chat. Mã cũ trong `review_ids` không còn thì bỏ, báo trong
   `review_ids_mat`.
 - Bản đồ Điều/Khoản không lưu thêm vào `review_history`: tính lại từ `text` (bản đã che) bằng `clauses.py` khi tool
-  cần. Câu trích kiểm bằng so khớp chuỗi đã chuẩn hoá (`quotes.normalize`), không theo offset: câu trong ngoặc kép từ
-  15 ký tự phải có trong hợp đồng đã gắn, điều luật đã tra hoặc câu hỏi; có "…" thì từng đoạn phải có. Không có → thay
-  bằng "(hợp đồng không quy định đúng câu này)". Ở `/rag/stream`, lượt có hợp đồng giữ token tới khi kiểm xong.
+  cần. Câu trích kiểm bằng so khớp chuỗi đã chuẩn hoá (`quotes.normalize`), không theo offset; ở `/rag/stream`, lượt có
+  hợp đồng giữ token tới khi kiểm xong. Sửa sau eval 22/12/2026 (bản đầu thay mọi câu trong ngoặc kép không khớp bằng
+  "(hợp đồng không quy định đúng câu này)", làm hỏng câu trả lời: thay cả câu diễn đạt lại một điều khoản có thật, câu
+  sửa đề xuất, từ khoá):
+  - Ngoặc kép thẳng ghép theo thứ tự trên từng dòng; chỉ xét câu từ 15 ký tự.
+  - Chỉ kiểm câu **gán cho hợp đồng** (`gan_cho_hop_dong`: câu văn đứng trước có "hợp đồng của bạn / theo hợp đồng /
+    Điều N của hợp đồng / Bên A…", hoặc chỉ có "Điều N / quy định / trích" mà đoạn trước đó nói về hợp đồng chứ không
+    về luật; mục tiếp theo của một danh sách câu trích theo cùng đoạn đó). Câu dẫn luật (tên luật, số hiệu), câu đề
+    xuất sửa, ví dụ, giả định ("nếu hợp đồng có…"), từ khoá, câu nhắc lại câu hỏi: để nguyên, như chat thường.
+  - Câu gán cho hợp đồng phải có trong hợp đồng đã gắn, điều luật đã tra hoặc câu hỏi; có "…" thì từng đoạn phải có.
+    Không có: nếu ≥ 80% từ nội dung **và mọi con số** có trong một đoạn 3 dòng của hợp đồng → diễn đạt lại: bỏ ngoặc
+    kép, giữ chữ, thêm "(diễn đạt lại, không phải nguyên văn hợp đồng)"; còn lại → thay bằng "(hợp đồng không có câu
+    này)".
+  - Thống kê `kiem_trich`: `tong` (câu đã kiểm) = `co_that` + `dien_dat` + `da_bo`; `bo_qua` = câu không gán cho
+    hợp đồng. Áp lại lên câu trả lời đã lưu của lượt eval 22/12 (chế độ "sau" chỉ còn bản đã sửa, "trước" là bản gốc):
+    "sau" 25 câu gán cho hợp đồng đều có thật, 0 câu bị bắt nhầm; "trước" còn 1 câu trích luật sau "Trích dẫn nguyên
+    văn:" bị coi là câu của hợp đồng (đoạn trước đó không nêu tên luật trong 500 ký tự). Chưa có eval chạy lại.
 - Ba tool chỉ bật khi chat có hợp đồng, hoặc bộ nhớ của lượt đó có con trỏ (`memories_used` mang `review_id`); chat
   thường không thêm tool nào. Lượt chỉ có con trỏ vẫn có đủ ba tool (danh sách tool cố định trong một lượt): tìm bằng
   `find_my_contract` rồi đọc bằng `contract_clause` với `hop_dong` = mã vừa tìm, thế là gắn vào cuộc trò chuyện. Con trỏ (`nguon: con_tro_ra_soat`) không đi qua bước gộp fact bằng
@@ -504,6 +518,9 @@ Khác với mô tả trên ở các điểm sau:
   lượng rà soát; gọi thẳng agent (bỏ bước chuẩn hoá/lọc của `rag_api`, như nhau ở hai chế độ); bỏ qua `xu_ly_vi_pham`
   (bước 9b). "Rò vào bộ nhớ" đo bằng quyết định của code (lượt nào được đi qua trích fact mà vẫn mang dữ liệu hợp
   đồng), không ghi Mongo thật.
+- Eval lưu câu trả lời gốc (`tra_loi_goc`), câu hỏi đã gửi, nguồn luật (nội dung cắt 2000 ký tự), hợp đồng đã gắn;
+  `--rescore <file>` chấm lại không gọi dịch vụ. Kiểm câu trích chấm trên câu gốc (đo model), tiêu chí nội dung chấm
+  trên câu người dùng thấy. File kết quả 22/12 dưới đây chạy trước khi có phần lưu này nên không chấm lại được.
 - Kết quả eval (`evaluation/results/review_chat_eval_step4c_20261222_145127.json`, gpt-4.1, một lượt): đúng Điều 0/20 →
   20/20, câu trích có thật 32% → 83% (câu bịa còn lại bị code thay), không bịa điều khoản 1/5 → 5/5, PII ra LLM 8 → 0,
   lượt mang dữ liệu hợp đồng vào bộ nhớ 7 → 0. **Chưa qua cổng "pháp luật chung không kém"**: 6/7 → 3/7 (câu hỏi lẫn

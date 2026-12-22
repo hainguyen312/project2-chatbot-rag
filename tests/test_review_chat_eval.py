@@ -86,3 +86,22 @@ def test_main_with_fake_agent(tmp_path):
     assert s["truoc"]["goi_lai"]["dat"] == 0
     assert all(r["loi"] is None for r in out["rows"])
     assert json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))["summary"] == json.loads(json.dumps(s))
+
+
+def test_rows_keep_raw_answer_and_rescore_offline(tmp_path):
+    out = E.main(["--mode", "ca_hai", "--ids", "thue_nha_01_ben_thue", "--out", str(tmp_path / "r.json")], agent=FakeAgent())
+    t = out["rows"][0]["turns"][0]
+    assert {"hoi", "tra_loi_goc", "tra_loi", "nguon_luat", "hop_dong_da_gan"} <= set(t)
+    sau = [t for r in out["rows"] if r["mode"] == "sau" for t in r["turns"]]
+    assert all(t["tra_loi"] == t["tra_loi_goc"] for r in out["rows"] if r["mode"] == "truoc" for t in r["turns"])
+    lai = E.rescore(str(tmp_path / "r.json"), str(tmp_path / "r2.json"))          # không gọi agent
+    assert json.loads(json.dumps(lai["summary"])) == json.loads(json.dumps(out["summary"]))
+    assert lai["cham_lai"]["tu"] == "r.json" and len(sau) > 0
+
+
+def test_rescore_refuses_files_without_raw_answer(tmp_path):
+    f = tmp_path / "cu.json"
+    f.write_text(json.dumps({"rows": [{"mode": "sau", "case": "thue_nha_01_ben_thue", "id": "q1", "kieu": "dieu_khoan",
+                                       "turns": [{"tra_loi": "…"}]}]}), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        E.rescore(str(f))
