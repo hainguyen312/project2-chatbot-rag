@@ -24,3 +24,4 @@ neo4j
 tavily-python
 pytest
 pdfplumber==0.11.10
+onnxruntime==1.32.0   # bước 4b: VietOCR gợi ý chữ viết tay (cờ DOC_REVIEW_HANDWRITING_OCR); model mount ngoài image

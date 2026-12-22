@@ -145,6 +145,9 @@ services:
       MILVUS_HOST: milvus
       MILVUS_PORT: "19530"
       FIREBASE_CRED_PATH: /run/secrets/firebase-credentials.json
+      # Model VietOCR (bước 4b, cờ DOC_REVIEW_HANDWRITING_OCR mặc định tắt): mount chỉ đọc, không bake vào image.
+      # Thiếu file hoặc sai SHA-256 (services/contract_review/vietocr.py) → không có gợi ý chữ, luồng vẫn chạy.
+      VIETOCR_MODEL_DIR: /models/vietocr
       # Chỉ frontend gọi được backend (services/internal_secret.py)
       BACKEND_SHARED_SECRET: ${BACKEND_SHARED_SECRET:?thiếu BACKEND_SHARED_SECRET trong .env.prod}
       # Bắt buộc
@@ -225,6 +228,8 @@ services:
       - bm25_cache:/data/bm25
       - lawdata:/data/lawdata
       - eval_data:/data/eval        # tab "Đánh giá": bảng giá model, lần chạy mới
+      # encoder.fp16.onnx + decoder.fp16.onnx; chỉ dùng học thuật, phi thương mại (P-030 ADR 006)
+      - ${VIETOCR_MODEL_HOST_DIR:-./models/vietocr}:/models/vietocr:ro
       # deploy.sh đặt FIREBASE_CRED_FILE = đường dẫn tuyệt đối (repo deploy là bản clone riêng).
       - ${FIREBASE_CRED_FILE:-./firebase-credentials.json}:/run/secrets/firebase-credentials.json:ro
     # firebase-credentials.json: chủ deploy, mode 640 → user app (uid 10001) đọc qua group.

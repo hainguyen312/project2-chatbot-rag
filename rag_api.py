@@ -1297,10 +1297,66 @@ async def review_prepare(
         data = await file.read(doc_review.MAX_UPLOAD_BYTES + 1)
         filename, content_type = file.filename, file.content_type or ""
     try:
+        # Bước 4b (cờ DOC_REVIEW_HANDWRITING): PDF scan / ảnh → OCR trên máy chủ, vùng viết tay cần xác nhận
+        tl = await asyncio.to_thread(review_v2.doc_scan, data, filename, content_type)
+        if tl is not None:
+            return await asyncio.to_thread(review_v2.prepare_scan, oai_client, tl, store=_review_drafts(), owner=uid,
+                                           source={"type": "file", "name": filename})
         raw, warnings, source = await asyncio.to_thread(
             review_v2.extract_input, data, filename, content_type, url.strip(), text.strip())
         return await asyncio.to_thread(review_v2.prepare, oai_client, raw, store=_review_drafts(), owner=uid,
                                        source=source, warnings=warnings)
+    except (doc_review.ReviewError, review_v2.V2Error) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ── Vùng viết tay của bản scan (bước 4b, 03-thiet-ke.md mục 1, 9) — logic ở services/contract_review/v2.py ──
+_DRAFT_ID = re.compile(r"[0-9a-f]{32}")
+
+
+def _review_handwriting_on(draft_id: str) -> str:
+    if not (review_flags.on(review_flags.V2) and review_flags.on(review_flags.HANDWRITING)):
+        raise HTTPException(status_code=404, detail="Not Found")
+    did = (draft_id or "").strip().lower()
+    if not _DRAFT_ID.fullmatch(did):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return did
+
+
+@app.get("/review/drafts/{draft_id}/regions/{rid}.jpg")
+def review_region_image(draft_id: str, rid: int, uid: str = Depends(require_login)) -> Response:
+    """Ảnh cắt một vùng (chỉ chủ bản nháp, hết hạn cùng bản nháp). Không lưu ở đâu ngoài bộ nhớ tiến trình."""
+    data = review_v2.anh_vung(uid, _review_handwriting_on(draft_id), rid)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+@app.get("/review/drafts/{draft_id}/regions/suggestions")
+async def review_region_suggestions(draft_id: str, uid: str = Depends(require_login)) -> Dict[str, Any]:
+    """Cờ DOC_REVIEW_HANDWRITING_OCR: gợi ý chữ (VietOCR chạy trên máy chủ) cho vùng chưa xác nhận; tắt → rỗng.
+    Gợi ý không phải xác nhận, không lưu vào bản nháp hay lịch sử."""
+    did = _review_handwriting_on(draft_id)
+    try:
+        return await asyncio.to_thread(review_v2.goi_y_vung, uid, did)
+    except review_v2.V2Error as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/review/drafts/{draft_id}/regions")
+async def review_region_confirm(draft_id: str, request: Request, uid: str = Depends(require_login)) -> Dict[str, Any]:
+    """Body `{"vung": [{"id", "trang_thai": xac_nhan|sua|bo_qua, "chu"?}]}` → ghép, che lại, bóc trường như
+    /review/prepare → bản nháp MỚI (`draft_id`, `anh_xa` mới)."""
+    did = _review_handwriting_on(draft_id)
+    _rate_check("question", uid, request)          # có thể gọi LLM bóc trường: tính vào rate limit
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Dữ liệu gửi lên không hợp lệ")
+    items = body.get("vung") if isinstance(body, dict) else None
+    try:
+        return await asyncio.to_thread(review_v2.xac_nhan_vung, oai_client, store=_review_drafts(), owner=uid,
+                                       draft_id=did, items=items)
     except (doc_review.ReviewError, review_v2.V2Error) as e:
         raise HTTPException(status_code=400, detail=str(e))
 

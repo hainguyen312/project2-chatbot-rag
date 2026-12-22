@@ -16,7 +16,9 @@ import type { Passage } from "@/store/chat-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { getOrCreateAnonId } from "@/lib/anon-id";
-import { REVIEW_V2 } from "@/lib/flags";
+import { REVIEW_IMAGES, REVIEW_V2 } from "@/lib/flags";
+import type { PrepareCoVung } from "@/lib/handwriting";
+import { RegionsCard } from "@/components/review/RegionsCard";
 import { type PrepareResult, type V2Meta, recallMap, rememberMap, unmaskDeep } from "@/lib/review-v2";
 import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
 import { RemedyBlock } from "@/components/review/RemedyBlock";
@@ -39,8 +41,14 @@ type Finding = {
   /** Bước 9: biện pháp do code chọn theo tình trạng hợp đồng; câu sửa gợi ý khi chưa ký */
   huong_xu_ly?: HuongXuLy[];
   de_xuat_sua?: DeXuatSua;
+  /** Bước 4b: điều khoản chạm chỗ chữ viết tay của bản scan */
+  viet_tay?: boolean;
 };
-type ReviewItem = { dieu_khoan: string; trich_dan: string; van_de: string; muc_do: Finding["muc_do"]; tai_lieu: number[] };
+type ReviewItem = {
+  dieu_khoan: string; trich_dan: string; van_de: string; muc_do: Finding["muc_do"]; tai_lieu: number[];
+  /** Lý do chưa kết luận (tầng luật, chữ viết tay chưa xác nhận…) */
+  ly_do_xem_lai?: string; viet_tay?: boolean;
+};
 type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
   /** v2 (bước 4): {ma, ten, …}; bản cũ không có */
   loai_hop_dong?: V2Meta["loai_hop_dong"];
@@ -57,6 +65,8 @@ type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
   disclaimer: string;
   history_id?: string;
   history_error?: string;
+  /** Bước 4b: số chỗ viết tay theo trạng thái (không có chữ) */
+  vung_viet_tay?: { so_vung: number; chua_xac_nhan: number; xac_nhan: number; sua: number; bo_qua: number };
 };
 
 /** Bước 4e (03-thiet-ke.md mục 12): loại hợp đồng chưa hỗ trợ → chỉ thông báo, không có kết luận rà soát. */
@@ -141,7 +151,7 @@ const STAGES = [
   { id: "search", label: "Tra cứu Pháp Điển và web" },
   { id: "verify", label: "Đối chiếu quy định" },
 ];
-const ACCEPT = ".pdf,.docx,.txt,.md";
+const ACCEPT = REVIEW_IMAGES ? ".pdf,.docx,.txt,.md,.jpg,.jpeg,.png" : ".pdf,.docx,.txt,.md";
 const MAX_BYTES = 15 * 1024 * 1024;
 
 const VERDICT: Record<Finding["danh_gia"], { label: string; tone: Tone }> = {
@@ -268,6 +278,7 @@ function FindingCard({ f, passages, onOpen }: { f: Finding; passages: LawPassage
         <h3 className="text-sm font-semibold">{f.dieu_khoan || "Điều khoản"}</h3>
         <Pill tone={v.tone}>{v.label}</Pill>
         <Pill tone="muted">{SEVERITY[f.muc_do]}</Pill>
+        {f.viet_tay && <Pill tone="muted">Chữ viết tay</Pill>}
       </header>
 
       {/* Đối chiếu: hợp đồng ↔ quy định (nguyên văn điều luật đã tra) */}
@@ -337,12 +348,15 @@ function ReviewCard({ item, onOpen }: { item: ReviewItem; onOpen: OpenPassages }
       <header className="flex flex-wrap items-center gap-2">
         <SearchX size={16} style={{ color: "var(--text-muted)" }} aria-hidden />
         <h3 className="text-sm font-semibold">{item.dieu_khoan || "Điều khoản"}</h3>
-        <Pill tone="muted">Chưa tìm thấy căn cứ</Pill>
+        <Pill tone="muted">{item.viet_tay ? "Chữ viết tay" : "Chưa tìm thấy căn cứ"}</Pill>
       </header>
       {item.trich_dan && (
         <p className="mt-2 text-[13px] italic" style={{ color: "var(--text-secondary)" }}>“{item.trich_dan}”</p>
       )}
       <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{item.van_de}</p>
+      {item.ly_do_xem_lai && (
+        <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>{item.ly_do_xem_lai}</p>
+      )}
       {item.tai_lieu.length > 0 && (
         <button type="button" onClick={() => onOpen(item.tai_lieu)}
           className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs transition-colors hover:bg-[var(--bg-hover)]"
@@ -391,6 +405,9 @@ function Result({ r, onOpen }: { r: ReviewResult; onOpen: OpenPassages }) {
                 <Pill tone="muted">{r.canh_bao.length} cảnh báo</Pill>
               </>}
           {r.can_xem_lai.length > 0 && <Pill tone="muted">{r.can_xem_lai.length} điều khoản nên xem lại</Pill>}
+          {r.vung_viet_tay && r.vung_viet_tay.chua_xac_nhan + r.vung_viet_tay.bo_qua > 0 && (
+            <Pill tone="muted">{r.vung_viet_tay.chua_xac_nhan + r.vung_viet_tay.bo_qua} chỗ viết tay chưa đọc được</Pill>
+          )}
           {r.passages.length > 0 && (
             <button type="button" onClick={() => onOpen(allIdx)}
               className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs transition-colors hover:bg-[var(--bg-hover)]"
@@ -975,8 +992,11 @@ export default function ReviewPage() {
               </>
             )}
 
+            {prep && !saved && !openingId && result?.trang_thai !== "chua_ho_tro" && (prep as PrepareCoVung).vung_can_xac_nhan?.length ? (
+              <RegionsCard prep={prep as PrepareCoVung} busy={busy} getToken={getIdToken} onApplied={(next) => { setError(null); setPrep(next); }} />
+            ) : null}
             {prep && !saved && !openingId && result?.trang_thai !== "chua_ho_tro" && (
-              <PrepareCard prep={prep} busy={busy} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
+              <PrepareCard key={prep.draft_id} prep={prep} busy={busy} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
             )}
 
             {busy && (

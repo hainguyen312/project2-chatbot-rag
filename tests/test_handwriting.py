@@ -272,6 +272,8 @@ def test_prepare_confirm_analyze_flow(tai_lieu, capsys):
     assert all(d1["masked_text"][v["start"]:v["end"]] == R.CHO_TRONG for v in vs)
     assert d1["vung"] == [{k: v[k] for k in ("id", "trang", "loai", "trang_thai", "start", "end")} for v in vs]
     assert out["ngay_ky"] is None                         # ngày ký nằm ở vùng chưa xác nhận
+    assert [v["chu_ocr"] for v in vs] == ["12", "Nguyễn Văn An", "50.000.000"]   # chỉ trong response
+    assert "chu_ocr" not in json.dumps(d1["vung"])
     assert out["goi_y_chu"] is False
     assert not any(s in x for x in client.sent + [json.dumps(d1, ensure_ascii=False)] for s in BI_MAT[:2])
     assert v2.anh_vung("u1", out["draft_id"], vs[0]["id"], kho=kho)[:3] == b"\xff\xd8\xff"
@@ -287,6 +289,7 @@ def test_prepare_confirm_analyze_flow(tai_lieu, capsys):
     d2 = store.get("u1", out2["draft_id"])
     vs2 = {v["id"]: v for v in out2["vung_can_xac_nhan"]}
     assert [vs2[i]["trang_thai"] for i in (ngay, ten, tien)] == [H.XAC_NHAN, H.SUA, H.BO_QUA]
+    assert vs2[ten]["chu"] == "Nguyễn Văn An" and "chu" not in vs2[ngay]
     assert d2["masked_text"][vs2[ten]["start"]:vs2[ten]["end"]].startswith("[CA_NHAN_")     # che SAU khi ghép
     assert "Nguyễn Văn An" in out2["anh_xa"].values() and "Nguyễn Văn An" not in d2["masked_text"]
     assert out2["ngay_ky"]["gia_tri"] == "2025-03-12"
@@ -355,3 +358,31 @@ def test_suggestions_only_in_memory(tai_lieu, monkeypatch):
     assert v2.goi_y_vung("u1", out["draft_id"], kho=kho)["goi_y"] == g             # nhớ trong bộ nhớ, không đọc lại
     with pytest.raises(v2.V2Error):
         v2.goi_y_vung("u2", out["draft_id"], kho=kho)
+
+
+# ---------- Nối dây trong rag_api.py (AST: import rag_api sẽ kết nối DB) ----------
+
+def _rag_api_fn(name: str) -> str:
+    import ast
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "rag_api.py").read_text(encoding="utf-8")
+    n = next(n for n in ast.walk(ast.parse(src))
+             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name)
+    return ast.get_source_segment(src, n)
+
+
+def test_rag_api_region_endpoints_behind_flags():
+    gate = _rag_api_fn("_review_handwriting_on")
+    assert "review_flags.V2" in gate and "review_flags.HANDWRITING" in gate and "_DRAFT_ID.fullmatch" in gate
+    for name in ("review_region_image", "review_region_suggestions", "review_region_confirm"):
+        s = _rag_api_fn(name)
+        assert "_review_handwriting_on(draft_id)" in s and "Depends(require_login)" in s
+    assert '"Cache-Control": "private, no-store"' in _rag_api_fn("review_region_image")
+    c = _rag_api_fn("review_region_confirm")
+    assert c.index("_review_handwriting_on") < c.index("_rate_check(") < c.index("xac_nhan_vung")
+
+
+def test_rag_api_prepare_tries_scan_before_old_path():
+    s = _rag_api_fn("review_prepare")
+    assert s.index("review_v2.doc_scan") < s.index("review_v2.prepare_scan") < s.index("review_v2.extract_input")

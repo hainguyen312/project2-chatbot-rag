@@ -11,6 +11,7 @@
 # Phần còn lại ghim bằng requirements.lock.txt (sinh từ image này, xem đầu file lock).
 # Model HF (~2.1 GB) KHÔNG nằm trong image: tải lần đầu vào HF_HOME (volume) khi khởi động.
 # Bí mật (.env, firebase-credentials.json) KHÔNG nằm trong image: compose truyền lúc chạy.
+# Model VietOCR (bước 4b, ~77 MB, chỉ dùng học thuật/phi thương mại) KHÔNG nằm trong image: compose mount thư mục.
 
 ARG PYTHON_IMAGE=python:3.12.16-slim-trixie
 FROM ${PYTHON_IMAGE}
@@ -35,6 +36,14 @@ RUN groupadd --gid ${APP_UID} app \
  && useradd --uid ${APP_UID} --gid app --create-home --home-dir /home/app --shell /usr/sbin/nologin app
 
 WORKDIR /app
+
+# Tesseract `vie` (bước 4b, OCR bản scan/ảnh trên máy chủ, cờ DOC_REVIEW_HANDWRITING), ~25 MB. Gói của Debian
+# trixie (đo 22/12/2026: tesseract 5.5.0-1+b1, tesseract-ocr-vie 1:4.1.0-2). Không ghim phiên bản apt (bản vá bảo
+# mật của Debian làm bản cũ biến mất khỏi mirror → build hỏng); ocr_regions.py tự kiểm tesseract 5.x và SHA-256 của
+# vie.traineddata lúc chạy, sai thì không OCR (luồng rà soát đi đường cũ, báo trang scan như trước).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie \
+ && rm -rf /var/lib/apt/lists/*
 
 # torch riêng một layer (nặng nhất, ~3 GB với cu128) để đổi requirements không phải tải lại.
 # CHỈ dùng index PyTorch (đã có đủ phụ thuộc của torch): gói nvidia-* lấy từ CDN NVIDIA.

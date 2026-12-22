@@ -451,6 +451,7 @@ def _prepare_vung(client: Any, hw: dict[str, Any], *, store: Any, owner: str, kh
     """Ghép trạng thái vùng → che → bóc trường (như prepare) → draft mới; dữ liệu thô sang draft mới ở `kho`."""
     from services.contract_review import flags as _flags
     from services.contract_review import handwriting as H
+    from services.contract_review.ocr_regions import CHO_TRONG as R_CHO
 
     merged, ds = H.ghep(hw["text"], hw["vung"], hw["trang_thai"])
     text, truncated, masked = _mask(merged)
@@ -464,7 +465,13 @@ def _prepare_vung(client: Any, hw: dict[str, Any], *, store: Any, owner: str, kh
                           warnings=hw["warnings"], so_nhan=so_nhan, truncated=truncated, mapping=masked.mapping,
                           chars=len(text), vung=H.cong_khai(ds_m) or None)
     kho.put(out["draft_id"], owner, {**hw, "vung_ghep": ds})
-    out["vung_can_xac_nhan"] = H.cong_khai(ds_m, hw["vung"])
+    chu = {v.id: H.chuan_chu(v.chu_ocr).strip(H._DAU) for v in hw["vung"]}
+    # Chữ Tesseract đọc ở vùng: chỉ trả cho trình duyệt của chính người dùng để đối chiếu với ảnh (không điền sẵn,
+    # không vào bản nháp/lịch sử/log). Mực chưa đọc → "".
+    out["vung_can_xac_nhan"] = [{**v, "chu_ocr": "" if R_CHO in chu.get(v["id"], "") else chu.get(v["id"], ""),
+                                 **({"chu": hw["trang_thai"][v["id"]][1]} if v["trang_thai"] == "sua"
+                                    and v["id"] in hw["trang_thai"] else {})}
+                                for v in H.cong_khai(ds_m, hw["vung"])]
     out["goi_y_chu"] = _flags.on(_flags.HANDWRITING_OCR)
     return out
 
