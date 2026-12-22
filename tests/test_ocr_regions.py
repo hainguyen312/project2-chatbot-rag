@@ -143,3 +143,148 @@ def test_colored_ink_ratio():
     assert R.ty_le_muc_mau(img, (20, 0, 34, 20)) == 1.0
     assert R.ty_le_muc_mau(img, (0, 0, 40, 20)) == pytest.approx(0.5)
     assert R.ty_le_muc_mau(img, (50, 50, 60, 60)) == 0.0
+
+
+# ---------- Điểm ảnh (bản server): ảnh mẫu tự vẽ ----------
+
+from PIL import Image, ImageDraw  # noqa: E402
+
+H = 30  # chiều cao "chữ in" trên ảnh mẫu
+
+
+def _printed(draw: ImageDraw.ImageDraw, x: int, y: int, n: int) -> R.Tu:
+    """Một "từ in": n khối chữ cái đen cách nhau (khe giữa chữ), trả về từ OCR tương ứng."""
+    for i in range(n):
+        draw.rectangle([x + i * 22, y + 6, x + i * 22 + 15, y + H], fill=(15, 15, 15))
+    return R.Tu("chu" * n, (x, y, x + n * 22 - 7, y + H), 0.95)
+
+
+def _page(width=1200, height=700):
+    img = Image.new("RGB", (width, height), (250, 250, 248))
+    return img, ImageDraw.Draw(img)
+
+
+def test_ink_mask_ignores_paper_shadow_and_faint_bleed():
+    img, d = _page()
+    for x in range(1200):   # bóng đổ: nền tối dần sang phải
+        d.line([(x, 0), (x, 699)], fill=(250 - x // 10, 250 - x // 10, 248 - x // 10))
+    d.rectangle([100, 100, 300, 130], fill=(215, 215, 215))   # chữ mặt sau in mờ
+    d.rectangle([100, 300, 300, 330], fill=(30, 40, 160))     # mực xanh thật
+    ink = R.mat_na_muc(np.asarray(img))
+    assert ink[100:131, 100:301].mean() < 0.05
+    assert ink[300:331, 100:301].mean() > 0.9
+    assert ink[500:600, 900:1100].mean() < 0.01
+
+
+def test_unread_ink_found_and_inserted_on_its_line():
+    img, d = _page()
+    line1 = [_printed(d, 60, 100, 4), _printed(d, 160, 100, 3)]
+    line2 = [_printed(d, 60, 300, 5)]
+    # Chữ tay OCR bỏ sót: nét xanh ngoằn ngoèo sau nhãn dòng 1, và một dòng chữ tay riêng giữa hai dòng
+    d.line([(320, 125), (360, 100), (400, 128), (440, 102), (480, 126)], fill=(30, 50, 170), width=5)
+    d.line([(80, 215), (140, 190), (200, 218), (260, 192)], fill=(30, 50, 170), width=5)
+    for x in range(520, 900, 12):   # dải chấm chấm in sẵn: không phải vùng
+        d.ellipse([x, 124, x + 4, 128], fill=(20, 20, 20))
+    d.rectangle([0, 600, 1199, 699], fill=(40, 40, 40))   # nền ngoài tờ giấy chạm mép ảnh: không phải vùng
+    rgb = np.asarray(img)
+    boxes = R.vung_muc_chua_doc(R.mat_na_muc(rgb), [line1, line2])
+    assert len(boxes) == 2
+    assert sorted(round(b[0], -1) for b in boxes) == [80, 320]
+    dong = R.chen_vung_muc([line1, line2], boxes)
+    assert [[w.nguon for w in ln] for ln in dong] == [["ocr", "ocr", "muc"], ["muc"], ["ocr"]]
+    text, rs = R.detect([R.TrangOCR(dong, 1200, 700)])
+    assert text.splitlines()[0].endswith(R.CHO_TRONG) and text.splitlines()[1] == R.CHO_TRONG
+    assert [r.ly_do for r in rs] == [["khong_doc_duoc"], ["khong_doc_duoc"]]
+    assert all(text[r.start:r.end] == R.CHO_TRONG for r in rs)
+
+
+def test_no_unread_ink_on_clean_printed_page():
+    img, d = _page()
+    dong = [[_printed(d, 60, 100 + 60 * k, 4), _printed(d, 160, 100 + 60 * k, 6)] for k in range(6)]
+    assert R.vung_muc_chua_doc(R.mat_na_muc(np.asarray(img)), dong) == []
+
+
+def test_strike_detector_and_default_off():
+    img, d = _page()
+    plain = _printed(d, 60, 100, 4)
+    struck = _printed(d, 60, 300, 4)
+    d.line([(55, 320), (60 + 4 * 22, 318)], fill=(30, 50, 170), width=4)
+    ink = R.mat_na_muc(np.asarray(img))
+    assert not R.co_gach(ink, plain.box)
+    assert R.co_gach(ink, struck.box)
+    # Cờ gạch mặc định tắt (đo không đạt ở 4b mục 2b); bật thì vùng loại "edit"
+    assert R.NguongVung().bat_gach is False
+    struck.gach = True
+    rs = regions(R.TrangOCR([[plain], [struck]], 1200, 700))
+    assert [(r.loai, r.ly_do) for r in rs] == [("edit", ["gach_xoa"])]
+
+
+def test_phan_tich_anh_with_fake_ocr():
+    img, d = _page()
+    holder: list = []
+
+    def fake_ocr(im):
+        holder.clear()
+        holder.append([_printed(ImageDraw.Draw(im), 60, 100, 4)])
+        return [list(holder[0])]
+
+    d.line([(200, 125), (260, 100), (320, 128)], fill=(30, 50, 170), width=5)
+    page = R.phan_tich_anh(img, ocr=fake_ocr)
+    assert [w.nguon for w in page.dong[0]] == ["ocr", "muc"]
+    assert R.thong_ke([page]) == {"trang": 1, "tu": 1, "ty_le_tin_cay_thap": 0.0, "muc_chua_doc": 1}
+
+
+def test_parse_tsv():
+    tsv = ("level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+           "4\t1\t1\t1\t1\t0\t10\t10\t200\t30\t-1\t\n"
+           "5\t1\t1\t1\t1\t1\t10\t10\t50\t30\t96.5\tĐiều\n"
+           "5\t1\t1\t1\t1\t2\t70\t10\t20\t30\t-1\t \n"
+           "5\t1\t1\t1\t2\t1\t10\t50\t60\t30\t41\t12%\n")
+    dong = R.parse_tsv(tsv)
+    assert [[(w.text, w.box, w.conf) for w in ln] for ln in dong] == [
+        [("Điều", (10, 10, 60, 40), 0.965)], [("12%", (10, 50, 70, 80), 0.41)]]
+
+
+def test_tesseract_hash_pinned(monkeypatch, tmp_path):
+    import subprocess
+
+    (tmp_path / "vie.traineddata").write_bytes(b"khong phai model that")
+    monkeypatch.setattr(R, "_TESS_OK", None)
+    monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/tesseract")
+
+    def fake_run(cmd, **kw):
+        out = "tesseract 5.5.0\n" if "--version" in cmd else f'List of available languages in "{tmp_path}/" (1):\nvie\n'
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    with pytest.raises(R.OCRKhongSanSang, match="sai mã băm"):
+        R.tesseract_san_sang()
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    with pytest.raises(R.OCRKhongSanSang, match="chưa cài"):
+        R.tesseract_san_sang()
+
+
+def test_image_inputs_resized_and_exif_rotated():
+    import io
+
+    img = Image.new("RGB", (600, 300), "white")
+    exif = Image.Exif()
+    exif[0x0112] = 6   # xoay 90°
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", exif=exif)
+    out = R.anh_tu_file(buf.getvalue(), rong=1000)
+    assert out.size == (1000, 2000)
+
+
+def test_pdf_pages_rendered_at_width():
+    pytest.importorskip("pypdfium2")
+    from tests.test_pdf_extract import make_pdf, text_page
+
+    pages = R.anh_tu_pdf(make_pdf([text_page("Dieu 1"), {"image": True}]), rong=800)
+    assert len(pages) == 2   # pdfium làm tròn lên: lệch tối đa 1 px
+    assert all(abs(p.width - 800) <= 1 and abs(p.height - 842 * 800 / 595) <= 1 for p in pages)
+
+
+@pytest.mark.skipif(__import__("shutil").which("tesseract") is None, reason="máy không cài tesseract")
+def test_real_tesseract_smoke():
+    R.tesseract_san_sang()

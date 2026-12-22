@@ -118,6 +118,88 @@
     "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
     "Điều 2. Giá trị hợp đồng và thanh toán",
     "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p01 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐDV",
+     "field": null
+    },
+    {
+     "text": "Hôm nay,",
+     "field": 1
+    },
+    {
+     "text": "Bên A: Công ty TNHH",
+     "field": 2
+    },
+    {
+     "text": "Mã số thuế:",
+     "field": 3
+    },
+    {
+     "text": "Đại diện: Ông/Bà",
+     "field": 4
+    },
+    {
+     "text": "Bên B: Ông/Bà",
+     "field": 5
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 6
+    },
+    {
+     "text": "Địa chỉ thường trú: tỉnh/thành",
+     "field": 7
+    },
+    {
+     "text": "Điều 2. Giá trị hợp đồng và thanh toán",
+     "field": null
+    },
+    {
+     "text": "2.1. Giá trị trước thuế (bằng số):",
+     "field": 8
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 9
+    },
+    {
+     "text": "2.2. Thuế GTGT:",
+     "field": 10
+    },
+    {
+     "text": "2.3. Đợt 1 thanh toán trước ngày",
+     "field": 11
+    },
+    {
+     "text": "Điều 5. Phạt vi phạm",
+     "field": null
+    },
+    {
+     "text": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "field": 12
+    },
+    {
+     "text": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "field": 13
+    },
+    {
+     "text": "Thời hạn hợp đồng đến",
+     "field": 14
+    },
+    {
+     "text": "(15) Ghi chú tay ở lề phải, ngang Điều 5.",
+     "field": null
+    }
    ]
   },
   "p02": {
@@ -229,6 +311,84 @@
     "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
     "Điều 2. Thời hạn và công việc",
     "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p02 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐLĐ",
+     "field": null
+    },
+    {
+     "text": "Người sử dụng lao động: Công ty",
+     "field": 1
+    },
+    {
+     "text": "Người lao động: Ông/Bà",
+     "field": 2
+    },
+    {
+     "text": "Sinh ngày:",
+     "field": 3
+    },
+    {
+     "text": "Quê quán:",
+     "field": 4
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 5
+    },
+    {
+     "text": "Số điện thoại:",
+     "field": 6
+    },
+    {
+     "text": "Điều 2. Thời hạn và công việc",
+     "field": null
+    },
+    {
+     "text": "2.1. Thời hạn hợp đồng (tháng):",
+     "field": 7
+    },
+    {
+     "text": "2.2. Bắt đầu làm việc từ",
+     "field": 8
+    },
+    {
+     "text": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "field": 9
+    },
+    {
+     "text": "Điều 3. Tiền lương",
+     "field": null
+    },
+    {
+     "text": "3.1. Mức lương (bằng số):",
+     "field": 10
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 11
+    },
+    {
+     "text": "3.2. Lương thử việc bằng (% mức lương):",
+     "field": 12
+    },
+    {
+     "text": "3.3. Trả lương vào ngày (hằng tháng):",
+     "field": 13
+    },
+    {
+     "text": "(14) Ghi chú tay ở lề phải, ngang Điều 3.",
+     "field": null
+    }
    ]
   },
   "p03": {
@@ -347,6 +507,88 @@
     "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
     "Điều 2. Giá trị hợp đồng và thanh toán",
     "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p03 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐDV",
+     "field": null
+    },
+    {
+     "text": "Hôm nay,",
+     "field": 1
+    },
+    {
+     "text": "Bên A: Công ty TNHH",
+     "field": 2
+    },
+    {
+     "text": "Mã số thuế:",
+     "field": 3
+    },
+    {
+     "text": "Đại diện: Ông/Bà",
+     "field": 4
+    },
+    {
+     "text": "Bên B: Ông/Bà",
+     "field": 5
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 6
+    },
+    {
+     "text": "Địa chỉ thường trú: tỉnh/thành",
+     "field": 7
+    },
+    {
+     "text": "Điều 2. Giá trị hợp đồng và thanh toán",
+     "field": null
+    },
+    {
+     "text": "2.1. Giá trị trước thuế (bằng số):",
+     "field": 8
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 9
+    },
+    {
+     "text": "2.2. Thuế GTGT:",
+     "field": 10
+    },
+    {
+     "text": "2.3. Đợt 1 thanh toán trước ngày",
+     "field": 11
+    },
+    {
+     "text": "Điều 5. Phạt vi phạm",
+     "field": null
+    },
+    {
+     "text": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "field": 12
+    },
+    {
+     "text": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "field": 13
+    },
+    {
+     "text": "Thời hạn hợp đồng đến",
+     "field": 14
+    },
+    {
+     "text": "(15) Ghi chú tay ở lề phải, ngang Điều 5.",
+     "field": null
+    }
    ]
   },
   "p04": {
@@ -458,6 +700,84 @@
     "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
     "Điều 2. Thời hạn và công việc",
     "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p04 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐLĐ",
+     "field": null
+    },
+    {
+     "text": "Người sử dụng lao động: Công ty",
+     "field": 1
+    },
+    {
+     "text": "Người lao động: Ông/Bà",
+     "field": 2
+    },
+    {
+     "text": "Sinh ngày:",
+     "field": 3
+    },
+    {
+     "text": "Quê quán:",
+     "field": 4
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 5
+    },
+    {
+     "text": "Số điện thoại:",
+     "field": 6
+    },
+    {
+     "text": "Điều 2. Thời hạn và công việc",
+     "field": null
+    },
+    {
+     "text": "2.1. Thời hạn hợp đồng (tháng):",
+     "field": 7
+    },
+    {
+     "text": "2.2. Bắt đầu làm việc từ",
+     "field": 8
+    },
+    {
+     "text": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "field": 9
+    },
+    {
+     "text": "Điều 3. Tiền lương",
+     "field": null
+    },
+    {
+     "text": "3.1. Mức lương (bằng số):",
+     "field": 10
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 11
+    },
+    {
+     "text": "3.2. Lương thử việc bằng (% mức lương):",
+     "field": 12
+    },
+    {
+     "text": "3.3. Trả lương vào ngày (hằng tháng):",
+     "field": 13
+    },
+    {
+     "text": "(14) Ghi chú tay ở lề phải, ngang Điều 3.",
+     "field": null
+    }
    ]
   },
   "p05": {
@@ -576,6 +896,88 @@
     "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
     "Điều 2. Giá trị hợp đồng và thanh toán",
     "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p05 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐDV",
+     "field": null
+    },
+    {
+     "text": "Hôm nay,",
+     "field": 1
+    },
+    {
+     "text": "Bên A: Công ty TNHH",
+     "field": 2
+    },
+    {
+     "text": "Mã số thuế:",
+     "field": 3
+    },
+    {
+     "text": "Đại diện: Ông/Bà",
+     "field": 4
+    },
+    {
+     "text": "Bên B: Ông/Bà",
+     "field": 5
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 6
+    },
+    {
+     "text": "Địa chỉ thường trú: tỉnh/thành",
+     "field": 7
+    },
+    {
+     "text": "Điều 2. Giá trị hợp đồng và thanh toán",
+     "field": null
+    },
+    {
+     "text": "2.1. Giá trị trước thuế (bằng số):",
+     "field": 8
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 9
+    },
+    {
+     "text": "2.2. Thuế GTGT:",
+     "field": 10
+    },
+    {
+     "text": "2.3. Đợt 1 thanh toán trước ngày",
+     "field": 11
+    },
+    {
+     "text": "Điều 5. Phạt vi phạm",
+     "field": null
+    },
+    {
+     "text": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "field": 12
+    },
+    {
+     "text": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "field": 13
+    },
+    {
+     "text": "Thời hạn hợp đồng đến",
+     "field": 14
+    },
+    {
+     "text": "(15) Ghi chú tay ở lề phải, ngang Điều 5.",
+     "field": null
+    }
    ]
   },
   "p06": {
@@ -687,6 +1089,84 @@
     "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
     "Điều 2. Thời hạn và công việc",
     "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p06 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐLĐ",
+     "field": null
+    },
+    {
+     "text": "Người sử dụng lao động: Công ty",
+     "field": 1
+    },
+    {
+     "text": "Người lao động: Ông/Bà",
+     "field": 2
+    },
+    {
+     "text": "Sinh ngày:",
+     "field": 3
+    },
+    {
+     "text": "Quê quán:",
+     "field": 4
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 5
+    },
+    {
+     "text": "Số điện thoại:",
+     "field": 6
+    },
+    {
+     "text": "Điều 2. Thời hạn và công việc",
+     "field": null
+    },
+    {
+     "text": "2.1. Thời hạn hợp đồng (tháng):",
+     "field": 7
+    },
+    {
+     "text": "2.2. Bắt đầu làm việc từ",
+     "field": 8
+    },
+    {
+     "text": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "field": 9
+    },
+    {
+     "text": "Điều 3. Tiền lương",
+     "field": null
+    },
+    {
+     "text": "3.1. Mức lương (bằng số):",
+     "field": 10
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 11
+    },
+    {
+     "text": "3.2. Lương thử việc bằng (% mức lương):",
+     "field": 12
+    },
+    {
+     "text": "3.3. Trả lương vào ngày (hằng tháng):",
+     "field": 13
+    },
+    {
+     "text": "(14) Ghi chú tay ở lề phải, ngang Điều 3.",
+     "field": null
+    }
    ]
   },
   "p07": {
@@ -805,6 +1285,88 @@
     "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
     "Điều 2. Giá trị hợp đồng và thanh toán",
     "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p07 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐDV",
+     "field": null
+    },
+    {
+     "text": "Hôm nay,",
+     "field": 1
+    },
+    {
+     "text": "Bên A: Công ty TNHH",
+     "field": 2
+    },
+    {
+     "text": "Mã số thuế:",
+     "field": 3
+    },
+    {
+     "text": "Đại diện: Ông/Bà",
+     "field": 4
+    },
+    {
+     "text": "Bên B: Ông/Bà",
+     "field": 5
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 6
+    },
+    {
+     "text": "Địa chỉ thường trú: tỉnh/thành",
+     "field": 7
+    },
+    {
+     "text": "Điều 2. Giá trị hợp đồng và thanh toán",
+     "field": null
+    },
+    {
+     "text": "2.1. Giá trị trước thuế (bằng số):",
+     "field": 8
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 9
+    },
+    {
+     "text": "2.2. Thuế GTGT:",
+     "field": 10
+    },
+    {
+     "text": "2.3. Đợt 1 thanh toán trước ngày",
+     "field": 11
+    },
+    {
+     "text": "Điều 5. Phạt vi phạm",
+     "field": null
+    },
+    {
+     "text": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "field": 12
+    },
+    {
+     "text": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "field": 13
+    },
+    {
+     "text": "Thời hạn hợp đồng đến",
+     "field": 14
+    },
+    {
+     "text": "(15) Ghi chú tay ở lề phải, ngang Điều 5.",
+     "field": null
+    }
    ]
   },
   "p08": {
@@ -916,6 +1478,84 @@
     "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
     "Điều 2. Thời hạn và công việc",
     "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p08 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐLĐ",
+     "field": null
+    },
+    {
+     "text": "Người sử dụng lao động: Công ty",
+     "field": 1
+    },
+    {
+     "text": "Người lao động: Ông/Bà",
+     "field": 2
+    },
+    {
+     "text": "Sinh ngày:",
+     "field": 3
+    },
+    {
+     "text": "Quê quán:",
+     "field": 4
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 5
+    },
+    {
+     "text": "Số điện thoại:",
+     "field": 6
+    },
+    {
+     "text": "Điều 2. Thời hạn và công việc",
+     "field": null
+    },
+    {
+     "text": "2.1. Thời hạn hợp đồng (tháng):",
+     "field": 7
+    },
+    {
+     "text": "2.2. Bắt đầu làm việc từ",
+     "field": 8
+    },
+    {
+     "text": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "field": 9
+    },
+    {
+     "text": "Điều 3. Tiền lương",
+     "field": null
+    },
+    {
+     "text": "3.1. Mức lương (bằng số):",
+     "field": 10
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 11
+    },
+    {
+     "text": "3.2. Lương thử việc bằng (% mức lương):",
+     "field": 12
+    },
+    {
+     "text": "3.3. Trả lương vào ngày (hằng tháng):",
+     "field": 13
+    },
+    {
+     "text": "(14) Ghi chú tay ở lề phải, ngang Điều 3.",
+     "field": null
+    }
    ]
   },
   "p09": {
@@ -1034,6 +1674,88 @@
     "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
     "Điều 2. Giá trị hợp đồng và thanh toán",
     "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p09 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐDV",
+     "field": null
+    },
+    {
+     "text": "Hôm nay,",
+     "field": 1
+    },
+    {
+     "text": "Bên A: Công ty TNHH",
+     "field": 2
+    },
+    {
+     "text": "Mã số thuế:",
+     "field": 3
+    },
+    {
+     "text": "Đại diện: Ông/Bà",
+     "field": 4
+    },
+    {
+     "text": "Bên B: Ông/Bà",
+     "field": 5
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 6
+    },
+    {
+     "text": "Địa chỉ thường trú: tỉnh/thành",
+     "field": 7
+    },
+    {
+     "text": "Điều 2. Giá trị hợp đồng và thanh toán",
+     "field": null
+    },
+    {
+     "text": "2.1. Giá trị trước thuế (bằng số):",
+     "field": 8
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 9
+    },
+    {
+     "text": "2.2. Thuế GTGT:",
+     "field": 10
+    },
+    {
+     "text": "2.3. Đợt 1 thanh toán trước ngày",
+     "field": 11
+    },
+    {
+     "text": "Điều 5. Phạt vi phạm",
+     "field": null
+    },
+    {
+     "text": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "field": 12
+    },
+    {
+     "text": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "field": 13
+    },
+    {
+     "text": "Thời hạn hợp đồng đến",
+     "field": 14
+    },
+    {
+     "text": "(15) Ghi chú tay ở lề phải, ngang Điều 5.",
+     "field": null
+    }
    ]
   },
   "p10": {
@@ -1145,6 +1867,84 @@
     "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
     "Điều 2. Thời hạn và công việc",
     "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p10 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐLĐ",
+     "field": null
+    },
+    {
+     "text": "Người sử dụng lao động: Công ty",
+     "field": 1
+    },
+    {
+     "text": "Người lao động: Ông/Bà",
+     "field": 2
+    },
+    {
+     "text": "Sinh ngày:",
+     "field": 3
+    },
+    {
+     "text": "Quê quán:",
+     "field": 4
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 5
+    },
+    {
+     "text": "Số điện thoại:",
+     "field": 6
+    },
+    {
+     "text": "Điều 2. Thời hạn và công việc",
+     "field": null
+    },
+    {
+     "text": "2.1. Thời hạn hợp đồng (tháng):",
+     "field": 7
+    },
+    {
+     "text": "2.2. Bắt đầu làm việc từ",
+     "field": 8
+    },
+    {
+     "text": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "field": 9
+    },
+    {
+     "text": "Điều 3. Tiền lương",
+     "field": null
+    },
+    {
+     "text": "3.1. Mức lương (bằng số):",
+     "field": 10
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 11
+    },
+    {
+     "text": "3.2. Lương thử việc bằng (% mức lương):",
+     "field": 12
+    },
+    {
+     "text": "3.3. Trả lương vào ngày (hằng tháng):",
+     "field": 13
+    },
+    {
+     "text": "(14) Ghi chú tay ở lề phải, ngang Điều 3.",
+     "field": null
+    }
    ]
   },
   "p11": {
@@ -1263,6 +2063,88 @@
     "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
     "Điều 2. Giá trị hợp đồng và thanh toán",
     "(15) Ghi chú tay ở lề phải, ngang Điều 5."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p11 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG DỊCH VỤ (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐDV",
+     "field": null
+    },
+    {
+     "text": "Hôm nay,",
+     "field": 1
+    },
+    {
+     "text": "Bên A: Công ty TNHH",
+     "field": 2
+    },
+    {
+     "text": "Mã số thuế:",
+     "field": 3
+    },
+    {
+     "text": "Đại diện: Ông/Bà",
+     "field": 4
+    },
+    {
+     "text": "Bên B: Ông/Bà",
+     "field": 5
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 6
+    },
+    {
+     "text": "Địa chỉ thường trú: tỉnh/thành",
+     "field": 7
+    },
+    {
+     "text": "Điều 2. Giá trị hợp đồng và thanh toán",
+     "field": null
+    },
+    {
+     "text": "2.1. Giá trị trước thuế (bằng số):",
+     "field": 8
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 9
+    },
+    {
+     "text": "2.2. Thuế GTGT:",
+     "field": 10
+    },
+    {
+     "text": "2.3. Đợt 1 thanh toán trước ngày",
+     "field": 11
+    },
+    {
+     "text": "Điều 5. Phạt vi phạm",
+     "field": null
+    },
+    {
+     "text": "5.1. Mức phạt vi phạm, tính trên giá trị phần nghĩa vụ bị vi phạm (sửa tay):",
+     "field": 12
+    },
+    {
+     "text": "5.2. Lãi chậm thanh toán mỗi ngày:",
+     "field": 13
+    },
+    {
+     "text": "Thời hạn hợp đồng đến",
+     "field": 14
+    },
+    {
+     "text": "(15) Ghi chú tay ở lề phải, ngang Điều 5.",
+     "field": null
+    }
    ]
   },
   "p12": {
@@ -1374,6 +2256,84 @@
     "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
     "Điều 2. Thời hạn và công việc",
     "(14) Ghi chú tay ở lề phải, ngang Điều 3."
+   ],
+   "dong_mau": [
+    {
+     "text": "Trang mẫu p12 (bán tổng hợp, #287). Mọi giá trị điền vào là bịa.",
+     "field": null
+    },
+    {
+     "text": "HỢP ĐỒNG LAO ĐỘNG (MẪU ĐIỀN TAY)",
+     "field": null
+    },
+    {
+     "text": "Số: ...... /HĐLĐ",
+     "field": null
+    },
+    {
+     "text": "Người sử dụng lao động: Công ty",
+     "field": 1
+    },
+    {
+     "text": "Người lao động: Ông/Bà",
+     "field": 2
+    },
+    {
+     "text": "Sinh ngày:",
+     "field": 3
+    },
+    {
+     "text": "Quê quán:",
+     "field": 4
+    },
+    {
+     "text": "Số CCCD:",
+     "field": 5
+    },
+    {
+     "text": "Số điện thoại:",
+     "field": 6
+    },
+    {
+     "text": "Điều 2. Thời hạn và công việc",
+     "field": null
+    },
+    {
+     "text": "2.1. Thời hạn hợp đồng (tháng):",
+     "field": 7
+    },
+    {
+     "text": "2.2. Bắt đầu làm việc từ",
+     "field": 8
+    },
+    {
+     "text": "2.3. Thời gian thử việc (ngày, sửa tay):",
+     "field": 9
+    },
+    {
+     "text": "Điều 3. Tiền lương",
+     "field": null
+    },
+    {
+     "text": "3.1. Mức lương (bằng số):",
+     "field": 10
+    },
+    {
+     "text": "Bằng chữ:",
+     "field": 11
+    },
+    {
+     "text": "3.2. Lương thử việc bằng (% mức lương):",
+     "field": 12
+    },
+    {
+     "text": "3.3. Trả lương vào ngày (hằng tháng):",
+     "field": 13
+    },
+    {
+     "text": "(14) Ghi chú tay ở lề phải, ngang Điều 3.",
+     "field": null
+    }
    ]
   }
  }

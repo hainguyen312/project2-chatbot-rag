@@ -207,18 +207,51 @@ def ocr_all(pdfs: Path, engine: str, width: int) -> list[dict]:
         t0 = time.perf_counter()
         dong = fn(img)
         dt = time.perf_counter() - t0
+        t1 = time.perf_counter()
+        ng = R.NguongVung()
         rgb = __import__("numpy").asarray(img)
+        ink = R.mat_na_muc(rgb, ng)
         for line in dong:
             for w in line:
-                w.colored = R.ty_le_muc_mau(rgb, w.box) >= R.NguongVung().ty_le_muc_mau
+                w.colored = R.ty_le_muc_mau(rgb, w.box) >= ng.ty_le_muc_mau
+                w.gach = not R.is_leader(R.clean_line(w.text)) and R.co_gach(ink, w.box, ng)
+        muc = R.vung_muc_chua_doc(ink, dong, ng)
+        dt_px = time.perf_counter() - t1
         pid, source = page_id(pdf.stem)
-        pages.append({"name": f"{pid}_{source}", "page": pid, "source": source, "seconds": dt,
-                      "width": img.width, "height": img.height, "dong": dong})
-        print(f"  {pdf.name}: {dt:.1f}s, {len(dong)} dòng", flush=True)
+        pages.append({"name": f"{pid}_{source}", "page": pid, "source": source, "seconds": dt, "seconds_px": dt_px,
+                      "width": img.width, "height": img.height, "dong": dong, "muc": muc})
+        print(f"  {pdf.name}: OCR {dt:.1f}s, điểm ảnh {dt_px:.1f}s, {len(dong)} dòng, {len(muc)} cụm mực chưa đọc", flush=True)
     return pages
 
 
-def measure(pages: list[dict], forms: dict, ng: R.NguongVung, ink: bool) -> dict:
+def _line_boxes(trang: R.TrangOCR) -> list[R.Box]:
+    _, runs = R.page_lines(trang)
+    out = []
+    for ln in runs:
+        b = ln[0].box if ln else (0, 0, 0, 0)
+        for r in ln[1:]:
+            b = R._union(b, r.box)
+        out.append(b)
+    return out
+
+
+def anchors(lines: Sequence[str], spec: dict, fields: list[dict]) -> dict[int, int]:
+    """Chỉ số dòng mẫu → chỉ số dòng OCR, cho mọi dòng mẫu tìm thấy (ô đã định vị + dòng chữ in khớp nhãn)."""
+    lowered = [c.lower() for c in lines]
+    by_field = {f["id"]: f["line"] for f in fields}
+    out = {}
+    for t, item in enumerate(spec["dong_mau"]):
+        if item["field"] is not None:
+            if item["field"] in by_field:
+                out[t] = by_field[item["field"]]
+            continue
+        m = best_match(lowered, R.clean_line(item["text"]).lower())
+        if m is not None and m[0] <= MAX_LABEL_COST:
+            out[t] = m[1]
+    return out
+
+
+def measure(pages: list[dict], forms: dict, ng: R.NguongVung, ink: bool, gach: bool = False, muc: bool = False) -> dict:
     rows, false_alarms = [], []
     tally = {"total": 0, "in_field": 0, "in_label": 0, "on_printed": 0, "other": 0}
     printed_found = printed_hit = 0
@@ -227,8 +260,11 @@ def measure(pages: list[dict], forms: dict, ng: R.NguongVung, ink: bool) -> dict
     for pg in pages:
         spec = forms["trang"][pg["page"]]
         writer = spec["writer"]
-        dong = [[R.Tu(w.text, w.box, w.conf, w.colored and ink) for w in ln] for ln in pg["dong"]]
+        dong = [[R.Tu(w.text, w.box, w.conf, w.colored and ink, w.gach and gach) for w in ln] for ln in pg["dong"]]
+        if muc:
+            dong = R.chen_vung_muc(dong, pg.get("muc", []))
         trang = R.TrangOCR(dong, pg["width"], pg["height"])
+        line_boxes = _line_boxes(trang)
         lines, _ = R.page_lines(trang)
         _, regions = R.detect([trang], ng)
         starts, off = [], 0
@@ -250,16 +286,34 @@ def measure(pages: list[dict], forms: dict, ng: R.NguongVung, ink: bool) -> dict
                          "type": f["type"], "detected": bool(hits),
                          "reasons": sorted({x for r in hits for x in r["reasons"]})})
         got = {f["id"] for f in fields}
+        anc = anchors(lines, spec, fields)
+        order = {item["field"]: t for t, item in enumerate(spec["dong_mau"]) if item["field"] is not None}
         for f in spec["fields"]:
-            if f["id"] not in got:   # không tìm được dòng nhãn: recall bảo thủ tính là sót
-                rows.append({"page": pg["page"], "source": pg["source"], "writer": writer, "id": f["id"],
-                             "kind": f["kind"], "type": f["type"], "detected": False, "reasons": [], "located": False})
+            if f["id"] in got:
+                continue
+            # Không tìm được dòng nhãn. Ghi chú lề: neo theo dòng Điều. Còn lại: neo theo vị trí trong mẫu.
+            # "Phát hiện theo vị trí" = có vùng nằm (theo y) giữa hai dòng mẫu lân cận đã tìm thấy, không nằm trên chúng.
+            t = order.get(f["id"])
+            pos_hit = False
+            if t is not None:
+                prev = [anc[u] for u in range(t - 1, -1, -1) if u in anc][:1]
+                nxt = [anc[u] for u in range(t + 1, len(spec["dong_mau"])) if u in anc][:1]
+                lo = line_boxes[prev[0]][3] if prev else -1
+                hi = line_boxes[nxt[0]][1] if nxt else math.inf
+                anchor_lines = set(anc.values())
+                pos_hit = any(lo <= (r.box[1] + r.box[3]) / 2 <= hi and fk["k"] not in anchor_lines
+                              for r, fk in zip(regions, found))
+            rows.append({"page": pg["page"], "source": pg["source"], "writer": writer, "id": f["id"],
+                         "kind": f["kind"], "type": f["type"], "detected": False, "reasons": [], "located": False,
+                         "pos_hit": pos_hit})
         printed_lines = {p["line"] for p in printed}
         printed_cost += [p["cost"] for p in printed]
         printed_found += len(printed)
         printed_hit += sum(1 for k in printed_lines if any(r["k"] == k for r in found))
         tally["total"] += len(found)
         for r in found:
+            for x in r["reasons"]:
+                tally[f"ly_do:{x}"] = tally.get(f"ly_do:{x}", 0) + 1
             fs = field_lines.get(r["k"])
             if fs and any(r["e"] > f["end"] for f in fs):
                 tally["in_field"] += 1
@@ -271,13 +325,17 @@ def measure(pages: list[dict], forms: dict, ng: R.NguongVung, ink: bool) -> dict
                 false_alarms.append({"page": pg["name"], "where": "dòng chỉ có chữ in", "text": r["text"], "reasons": r["reasons"]})
             else:
                 tally["other"] += 1
+                if "khong_doc_duoc" in r["reasons"]:
+                    tally["other_khong_doc_duoc"] = tally.get("other_khong_doc_duoc", 0) + 1
 
     def grp(pred) -> dict:
         allr = [r for r in rows if pred(r)]
         sub = [r for r in allr if r.get("located", True)]
         k = sum(r["detected"] for r in sub)
+        kp = k + sum(1 for r in allr if r.get("pos_hit"))
         return {"n": len(sub), "detected": k, "rate": k / len(sub) if sub else None, "ci95": wilson(k, len(sub)),
-                "n_all": len(allr), "rate_bao_thu": k / len(allr) if allr else None, "ci95_bao_thu": wilson(k, len(allr))}
+                "n_all": len(allr), "rate_bao_thu": k / len(allr) if allr else None, "ci95_bao_thu": wilson(k, len(allr)),
+                "detected_all": kp, "rate_tong": kp / len(allr) if allr else None, "ci95_tong": wilson(kp, len(allr))}
 
     groups = {
         "tất cả": grp(lambda r: True),
@@ -331,7 +389,9 @@ def main() -> None:
             m = meta.get(name, {})
             pages.append({"name": name, "page": pid, "source": source, "seconds": m.get("seconds"),
                           "width": m.get("width", old["width"]), "height": m.get("height", 0),
-                          "dong": [[R.Tu(w["t"], tuple(w["b"]), w["c"], w["ink"]) for w in ln] for ln in lines]})
+                          "dong": [[R.Tu(w["t"], tuple(w["b"]), w["c"], w["ink"], w.get("g", False)) for w in ln]
+                                   for ln in lines],
+                          "muc": [tuple(b) for b in old.get("muc", {}).get(name, [])]})
         result: dict[str, Any] = {k: old[k] for k in ("engine", "width", "pages", "seconds_per_page")}
         result["runs"] = {}
     else:
@@ -348,15 +408,19 @@ def main() -> None:
     result["page_meta"] = {p["name"]: {"seconds": p["seconds"], "width": p["width"], "height": p["height"]} for p in pages}
     for conf in [0.6] + [c for c in (args.conf or []) if c != 0.6]:
         ng = R.NguongVung(nguong_tin_cay=conf)
-        for ink in (True, False):
-            result["runs"][f"conf={conf} ink={'co' if ink else 'khong'}"] = measure(pages, forms, ng, ink)
-    result["ocr"] = {p["name"]: [[{"t": w.text, "b": [round(v, 1) for v in w.box], "c": w.conf, "ink": w.colored}
-                                  for w in ln] for ln in p["dong"]] for p in pages}
+        for name, gach, muc in (("goc", False, False), ("+gach", True, False), ("+muc", False, True), ("day_du", True, True)):
+            result["runs"][f"conf={conf} {name}"] = measure(pages, forms, ng, True, gach, muc)
+    result["ocr"] = {p["name"]: [[{"t": w.text, "b": [round(v, 1) for v in w.box], "c": w.conf, "ink": w.colored,
+                                   "g": w.gach} for w in ln] for ln in p["dong"]] for p in pages}
+    result["muc"] = {p["name"]: [[round(v, 1) for v in b] for b in p.get("muc", [])] for p in pages}
+    px = [p.get("seconds_px") for p in pages if p.get("seconds_px") is not None]
+    if px:
+        result["seconds_px_per_page"] = {"mean": statistics.mean(px), "max": max(px)}
     args.out.write_text(json.dumps(result, ensure_ascii=False, default=float), encoding="utf-8")
     for key, run in result["runs"].items():
         g = run["groups"]
         print(f"{key}: recall tất cả {g['tất cả']['detected']}/{g['tất cả']['n']} (bảo thủ /{g['tất cả']['n_all']}), "
-              f"fill {g['fill']['rate']:.3f} (bảo thủ {g['fill']['rate_bao_thu']:.3f}), "
+              f"fill {g['fill']['rate']:.3f} (bảo thủ {g['fill']['rate_bao_thu']:.3f}, tổng {g['fill']['rate_tong']:.3f}), "
               f"báo nhầm/trang {run['false_alarms_per_page']:.2f}, dòng in bị đánh dấu {run['printed_only_lines']['rate']:.3f}")
 
 

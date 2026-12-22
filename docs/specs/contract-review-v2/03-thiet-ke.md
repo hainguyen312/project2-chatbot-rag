@@ -247,8 +247,14 @@ Quy tắc kèm theo:
 - Không đổi hành vi `extract_pdf`/`_ocr_page` mà luồng nạp luật đang dùng; viết hàm mới (`ocr_regions.py`). Trước khi
   chạm vào `pdf_extract.py`, thêm test khoá hành vi hiện tại (PDF có lớp chữ, lọc chú thích, trang scan khi có/không có
   OCR).
-- Ghim phiên bản PaddleOCR trong `requirements.txt` và kiểm cách gọi trong `_ocr_page` (tham số khởi tạo, `.ocr(...,
-  cls=True)`) có khớp bản cài không; nếu không khớp thì sửa ở PR riêng, kèm test.
+- ~~Ghim phiên bản PaddleOCR trong `requirements.txt`~~ (22/12/2026, bước 4b mục 2a): đo trên 24 PDF thật của P-030,
+  **chọn Tesseract `vie`**, không dùng PaddleOCR. PaddleOCR 3.8 (PP-OCRv6) đọc chữ in tiếng Việt sai 15,8% ("DÖNG",
+  "DIËN"), đánh dấu 57–72% dòng chỉ có chữ in, chậm 9–25 lần; số đo ở
+  `evaluation/results/handwriting_regions_step4b_2a_20261222.md`. Tesseract là gói hệ thống (`tesseract-ocr`,
+  `tesseract-ocr-vie`), không cài qua pip nên không làm `pdf_extract._ocr_page` (PaddleOCR) đổi hành vi; `ocr_regions.py`
+  ghim tesseract 5.x và SHA-256 của `vie.traineddata`, sai thì không OCR. Cách gọi PaddleOCR 2.x trong `_ocr_page` đã khoá
+  bằng test (`tests/test_pdf_extract.py`); bản 3.x không khớp (bỏ `show_log`, `.ocr(cls=)`), để nguyên vì kho luật chưa
+  cài PaddleOCR.
 - Log không ghi chữ OCR hay ảnh; chỉ ghi số trang, thời gian, tỷ lệ dòng tin cậy thấp.
 
 **Nguyên tắc:** OCR chữ tay tiếng Việt không đủ tin cậy (số đo P-030 ở `01-hien-trang.md`), và lỗi nguy hiểm nhất là
@@ -256,11 +262,14 @@ Quy tắc kèm theo:
 ảnh cho người dùng xác nhận, và không để giá trị chưa xác nhận làm căn cứ kết luận.
 
 **Phát hiện vùng** (`ocr_regions.py`, trên từng trang ảnh/scan):
-- Giữ độ tin cậy và toạ độ từng dòng mà PaddleOCR trả về (hiện `pdf_extract._ocr_page` đang bỏ đi; thêm hàm mới,
-  không đổi hàm cũ mà kho luật đang dùng).
-- Vùng cần xác nhận khi có một trong các dấu hiệu: độ tin cậy dòng < ngưỡng (đặt sau khi đo, bắt đầu 0,85); dòng có
-  đường chấm chấm/gạch chân in sẵn ("……", "____") và phần chữ cạnh đó; nét gạch xoá chồng chữ; chữ nằm ngoài lề
-  chính của trang. Ngưỡng và quy tắc là cấu hình, có test với ảnh mẫu.
+- Giữ độ tin cậy và toạ độ từng **từ** mà Tesseract trả về (TSV), ảnh rộng 2380 px (~288 dpi A4); thêm hàm mới,
+  không đổi hàm cũ mà kho luật đang dùng.
+- Vùng cần xác nhận: port quy tắc `detect.ts` của P-030 (độ tin cậy từ < ngưỡng, mực màu, chữ lạ, chữ cao bất thường,
+  ngoài cột chữ chính; dải chấm/gạch chân in sẵn là trung tính, không cắt vùng). Ngưỡng tin cậy **0,6** (không phải
+  0,85: đo ở 4b mục 2a, 0,85 chỉ thêm 1 ô mà báo nhầm 0,67 → 1,12/trang). Thêm **mực chưa đọc**: cụm mực không nằm trong
+  khung từ OCR nào → vùng `[không đọc được]` ở đúng dòng (Tesseract bỏ hẳn dòng gần như toàn chữ tay; recall tổng mọi ô
+  78,2% → 90,5%, `..._2b_20261222.md`). **Nét gạch xoá chồng chữ**: có bộ phát hiện nhưng mặc định tắt vì đo không đạt
+  (không thêm ô nào, báo nhầm tăng). Ngưỡng và quy tắc là cấu hình (`NguongVung`), có test với ảnh mẫu.
 - Phân loại ô: `so` (có chữ số, %, "đồng", "ngày/tháng/năm" ngay cạnh) hoặc `chu`. Ô số chỉ điền sẵn khi mọi ký tự
   đạt độ tin cậy ≥ 0,9; còn lại để trống.
 - Vùng gắn với khoảng offset trong văn bản ghép, để biết phát hiện nào dựa vào vùng nào.
