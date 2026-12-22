@@ -47,8 +47,9 @@ Hai lượt gọi API thay vì một, để người dùng chọn bên **trướ
 | Endpoint | Việc | Trả về |
 |---|---|---|
 | `POST /review/prepare` | (0)–(3) | `draft_id`, loại HĐ gợi ý (chính, phụ, độ tin cậy, câu trích), các bên (vai trò + nhãn che), ngày ký + câu trích, cảnh báo đọc file, `vung_can_xac_nhan` (nếu có bản scan/ảnh) |
-| `GET /review/drafts/{draft_id}/regions/{rid}.png` | ảnh cắt một vùng (chỉ chủ draft, hết hạn cùng draft) | PNG |
-| `POST /review/drafts/{draft_id}/regions` | nhận trạng thái từng vùng: `xac_nhan` / `sua` (kèm chữ) / `bo_qua` | văn bản sau ghép, chạy lại (1)–(3) |
+| `GET /review/drafts/{draft_id}/regions/{rid}.jpg` | ảnh cắt một vùng (chỉ chủ draft, hết hạn cùng draft). ~~PNG~~: JPEG vì PNG của ảnh chụp nặng 5–11 MB/trang và nén chậm (đo 22/12/2026 trên 24 PDF P-030, JPEG 0,4–0,9 MB/trang) | JPEG |
+| `GET /review/drafts/{draft_id}/regions/suggestions` | cờ `DOC_REVIEW_HANDWRITING_OCR`: gợi ý chữ VietOCR cho vùng chưa xác nhận (gọi sau khi hiện màn xác nhận, không chặn `prepare`) | `{goi_y: {id: {chu_may_doc, o_so, dien_san, doc_kem}}}` |
+| `POST /review/drafts/{draft_id}/regions` | nhận trạng thái từng vùng: `xac_nhan` / `sua` (kèm chữ) / `bo_qua` | văn bản sau ghép, chạy lại (1)–(3): như `prepare` với `draft_id` **mới** và `anh_xa` mới (che lại sau ghép) |
 | `POST /review/analyze` | nhận `draft_id`, `party`, `contract_type?` (loại người dùng chọn/sửa), `signed_on?`, `save`, `save_original` → (4)–(11), SSE như hiện tại | `result` v2 |
 
 Khi còn vùng ô số chưa xử lý (chưa xác nhận, chưa sửa, chưa bỏ qua), `analyze` vẫn chạy nhưng giao diện nhắc trước;
@@ -285,6 +286,16 @@ Quy tắc kèm theo:
   `[không đọc được]`, không để chữ OCR rác lọt vào LLM.
 - Trạng thái vùng lưu trong draft và trong lịch sử (chỉ id vùng, loại, trạng thái, offset; ảnh cắt không lưu trừ khi
   người dùng chọn lưu file gốc).
+- **Đã làm ở bước 4b mục 4** (`services/contract_review/handwriting.py`, `v2.prepare_scan` / `xac_nhan_vung`):
+  - Trước khi người dùng xác nhận, mọi vùng là `[không đọc được]` trong văn bản gửi LLM (cả bóc loại/bên/ngày ký):
+    chữ OCR của vùng viết tay không ra khỏi máy chủ dưới bất kỳ dạng nào.
+  - Chữ OCR gốc (có dữ liệu cá nhân) và ảnh cắt chỉ ở bộ nhớ tiến trình (`KhoVung`, TTL 30 phút, ≤ 50 bản, ≤ 200 MB;
+    backend chạy 1 worker), không vào Mongo, lịch sử hay log; restart thì người dùng tải lại file.
+  - Trang scan: < 40 ký tự lớp chữ như `extract_pdf`, **hoặc ảnh phủ ≥ 80% trang** (lớp chữ do app scan tạo có cả chữ
+    tay OCR sai, không tin). PDF toàn lớp chữ đi đường cũ. Tối đa 20 trang scan mỗi file.
+  - Dấu câu ở hai đầu vùng ("An,") giữ ngoài phần thay: người dùng gõ "An" không làm mất dấu phẩy in sẵn (mất dấu phẩy
+    thì bộ che nuốt chữ in phía sau vào tên).
+  - Sau ghép, offset vùng đổi sang bản đã che; nhãn che chạm vùng thì vùng phủ cả nhãn.
 
 **Ràng buộc với các tầng:**
 - Tầng luật: trường (`lai_suat_nam`, `muc_phat`, `ngay_ky`…) lấy từ vùng `chua_xac_nhan` hoặc `bo_qua` → không

@@ -13,6 +13,7 @@ bất lợi theo bên bước 7).
 from __future__ import annotations
 
 import re
+import time
 import unicodedata
 from datetime import date
 from typing import Any, Callable, Iterator, Optional
@@ -46,11 +47,14 @@ def prepare(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[
 
 def _prepare_masked(client: Any, masked_text: str, *, store: Any, owner: str, source: dict[str, Any],
                     warnings: Optional[list[str]], so_nhan: dict[str, int], truncated: bool,
-                    mapping: dict[str, str], chars: int, loai_chon: tuple[str, str | None] | None = None
-                    ) -> dict[str, Any]:
+                    mapping: dict[str, str], chars: int, loai_chon: tuple[str, str | None] | None = None,
+                    vung: Optional[list[dict[str, Any]]] = None) -> dict[str, Any]:
     from services import doc_review as dr
 
     f = F.extract(client, masked_text)
+    if vung:                               # bước 4b: ngày ký chạm vùng viết tay chưa xác nhận → coi như không có
+        from services.contract_review import handwriting as H
+        f["ngay_ky"] = H.ngay_ky_hop_le(f.get("ngay_ky"), masked_text, H.khoang_chua(vung))
     if loai_chon:                          # loại người dùng đã chọn ở thẻ trong chat (bước 4d): thắng loại hệ thống đoán
         ma, goi_y = loai_chon
         f["loai_hop_dong"] = {**f["loai_hop_dong"], "ma": ma, "phu": [], "do_tin_cay": "cao", "nguon": "nguoi_dung",
@@ -62,7 +66,7 @@ def _prepare_masked(client: Any, masked_text: str, *, store: Any, owner: str, so
         warnings.append(f"Văn bản dài, chỉ phân tích {dr.MAX_DOC_CHARS:,} ký tự đầu".replace(",", ".")
                         + " — các điều khoản phía sau có thể chưa được rà soát.")
     did = store.put(owner, {"masked_text": masked_text, "fields": f, "source": source, "warnings": warnings,
-                            "so_nhan": so_nhan, "truncated": truncated})
+                            "so_nhan": so_nhan, "truncated": truncated, **({"vung": vung} if vung else {})})
     vai_tro_chuan = [{"ma": r.ma, "ten": r.ten} for r in (T.get(f["loai_hop_dong"]["ma"]).vai_tro
                                                           if T.get(f["loai_hop_dong"]["ma"]) else ())]
     out = {
@@ -280,17 +284,23 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
             print("[ReviewV2] loại chưa hỗ trợ: không rà soát")
             yield chua_ho_tro_result(meta, draft)
             return
+    vung = list(draft.get("vung") or [])       # bước 4b: vùng viết tay (offset trên bản đã che, không có chữ)
+    if vung:
+        from services.contract_review import handwriting as H
+    ks = H.khoang_chua(vung) if vung else []
     if _flags.on(_flags.RULES):
         from services.contract_review.rules import apply as rules_apply
         yield {"type": "status", "stage": "rules", "text": "Đang kiểm các mức luật định bằng phép tính…"}
         tl = rules_apply.run(client, draft["masked_text"], meta)
+        if ks:
+            tl = H.chan_rule(tl, ks)
         print(f"[DocReview] tầng luật: {rules_apply.dumps_stats(tl)}")     # chỉ số lượng
 
     dm = None
     if _flags.on(_flags.CHECKLIST):
         from services.contract_review import checklist as _cl
         yield {"type": "status", "stage": "checklist", "text": "Đang kiểm danh mục điều khoản cần có…"}
-        dm = _cl.run(client, draft["masked_text"], meta)
+        dm = _cl.run(client, draft["masked_text"], meta, vung_chua_xac_nhan=ks or None)
         print(f"[DocReview] tầng danh mục: {dm['trang_thai']} {dm['thong_ke']}")     # chỉ số đếm
 
     sua_cache: dict[str, Any] = {}
@@ -324,6 +334,8 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         if dm is not None:
             from services.contract_review import checklist as _cl
             out = _cl.merge(out, dm)
+        if vung:
+            out = H.danh_dau(out, vung, doc_text)
         if remedies_on:
             out = _rm.apply(out, tt)
             if tt in _rm.CAN_SUA:
@@ -395,3 +407,110 @@ def extract_input(data: bytes | None, filename: str, content_type: str, url: str
     if text:
         return text, [], {"type": "text"}
     raise dr.ReviewError("Hãy chọn file, dán link hoặc dán nội dung văn bản")
+
+
+# ── Bước 4b: bản scan / ảnh, vùng viết tay cần xác nhận (03-thiet-ke.md mục 9) ──────────────────────────────────
+ANH_CHUA_DOC = ("Máy chủ chưa đọc được ảnh (chưa có bộ nhận dạng chữ). Hãy gửi bản PDF có lớp chữ, file Word, "
+                "hoặc dán nội dung văn bản.")
+
+
+def doc_scan(data: Optional[bytes], filename: str, content_type: str) -> Any:
+    """Cờ DOC_REVIEW_HANDWRITING (+ V2): file là PDF có trang scan hoặc ảnh (cờ IMAGES) → TaiLieu; còn lại → None (đi
+    đường cũ). Ảnh mà máy chủ chưa OCR được → ReviewError rõ ràng; PDF scan khi chưa có Tesseract → None (đường cũ báo
+    trang scan như trước)."""
+    from services import doc_review as dr
+    from services.contract_review import flags as _flags
+    from services.contract_review import handwriting as H
+    from services.contract_review import ocr_regions as R
+
+    if data is None or not (_flags.on(_flags.HANDWRITING) and _flags.on(_flags.V2)):
+        return None
+    if len(data) > dr.MAX_UPLOAD_BYTES:
+        raise dr.ReviewError("File lớn hơn 15MB")
+    anh = H.la_anh(data, filename, content_type) and not H.la_pdf(data, filename, content_type)
+    try:
+        t0 = time.monotonic()
+        tl = H.doc_tai_lieu(data, filename, content_type)
+        if tl is not None:
+            print(f"[ReviewV2] OCR {tl.trang_ocr} trang, {len(tl.vung)} vùng, {tl.thong_ke}, "
+                  f"{time.monotonic() - t0:.1f}s")      # chỉ số đếm
+        return tl
+    except R.OCRKhongSanSang as e:
+        print(f"[ReviewV2] OCR không sẵn sàng: {e}")
+        if anh:
+            raise dr.ReviewError(ANH_CHUA_DOC)
+        return None
+    except dr.ReviewError:
+        raise
+    except Exception as e:                  # file hỏng: báo chung, không log nội dung
+        print(f"[ReviewV2] đọc bản scan lỗi: {type(e).__name__}")
+        raise dr.ReviewError("Không đọc được bản scan/ảnh này.")
+
+
+def _prepare_vung(client: Any, hw: dict[str, Any], *, store: Any, owner: str, kho: Any) -> dict[str, Any]:
+    """Ghép trạng thái vùng → che → bóc trường (như prepare) → draft mới; dữ liệu thô sang draft mới ở `kho`."""
+    from services.contract_review import flags as _flags
+    from services.contract_review import handwriting as H
+
+    merged, ds = H.ghep(hw["text"], hw["vung"], hw["trang_thai"])
+    text, truncated, masked = _mask(merged)
+    if not merged.startswith(text):         # offset vùng dựa trên văn bản đã chuẩn hoá sẵn: lệch là lỗi lập trình
+        print("[ReviewV2] chuẩn hoá làm lệch offset vùng viết tay")
+        raise V2Error(GENERIC_ERROR)
+    ds_m = H.doi_offset(ds, masked, len(masked.text))
+    so_nhan = masked.summary()
+    print(f"[ReviewV2] prepare (scan): che {so_nhan}, vùng {len(ds_m)}")      # chỉ số đếm
+    out = _prepare_masked(client, masked.text, store=store, owner=owner, source=hw["source"],
+                          warnings=hw["warnings"], so_nhan=so_nhan, truncated=truncated, mapping=masked.mapping,
+                          chars=len(text), vung=H.cong_khai(ds_m) or None)
+    kho.put(out["draft_id"], owner, {**hw, "vung_ghep": ds})
+    out["vung_can_xac_nhan"] = H.cong_khai(ds_m, hw["vung"])
+    out["goi_y_chu"] = _flags.on(_flags.HANDWRITING_OCR)
+    return out
+
+
+def prepare_scan(client: Any, tl: Any, *, store: Any, owner: str, source: dict[str, Any],
+                 warnings: Optional[list[str]] = None, kho: Any = None) -> dict[str, Any]:
+    """`prepare` cho bản scan/ảnh: mọi vùng viết tay bắt đầu `chua_xac_nhan` (chỗ trống trong văn bản gửi LLM)."""
+    from services.contract_review import handwriting as H
+
+    hw = {"text": tl.text, "vung": tl.vung, "anh": tl.anh, "khung": tl.khung_vietocr, "trang_thai": {},
+          "source": source, "warnings": list(warnings or []) + list(tl.warnings)}
+    return _prepare_vung(client, hw, store=store, owner=owner, kho=kho or H.KHO)
+
+
+def xac_nhan_vung(client: Any, *, store: Any, owner: str, draft_id: str, items: Any,
+                  kho: Any = None) -> dict[str, Any]:
+    """`POST /review/drafts/{id}/regions`: trạng thái từng vùng (xac_nhan / sua + chữ / bo_qua) → văn bản ghép mới, chạy
+    lại bóc trường như prepare → draft mới (draft cũ hết dùng). Trả kèm `anh_xa` mới cho trình duyệt."""
+    from services.contract_review import handwriting as H
+
+    kho = kho or H.KHO
+    hw = kho.get(draft_id, owner) if draft_id and store.get(owner, draft_id) else None
+    if hw is None:
+        raise V2Error(DRAFT_EXPIRED)
+    moi = H.doc_trang_thai(items, {v.id for v in hw["vung"]})
+    hw = {**hw, "trang_thai": {**hw["trang_thai"], **moi}}
+    out = _prepare_vung(client, hw, store=store, owner=owner, kho=kho)
+    kho.pop(draft_id, owner)
+    print(f"[ReviewV2] xác nhận vùng: {len(moi)} mục")                     # chỉ số đếm
+    return out
+
+
+def anh_vung(owner: str, draft_id: str, rid: int, kho: Any = None) -> Optional[bytes]:
+    """JPEG ảnh cắt một vùng; chỉ chủ draft, hết hạn cùng draft. Không có → None."""
+    from services.contract_review import handwriting as H
+
+    hw = (kho or H.KHO).get(draft_id, owner) if draft_id else None
+    return (hw or {}).get("anh", {}).get(rid)
+
+
+def goi_y_vung(owner: str, draft_id: str, kho: Any = None) -> dict[str, Any]:
+    """Cờ DOC_REVIEW_HANDWRITING_OCR: gợi ý chữ (VietOCR local) cho vùng chưa xác nhận. Không lưu, không log chữ."""
+    from services.contract_review import handwriting as H
+
+    hw = (kho or H.KHO).get(draft_id, owner) if draft_id else None
+    if hw is None:
+        raise V2Error(DRAFT_EXPIRED)
+    g = H.goi_y(hw)
+    return {"goi_y": {str(k): v for k, v in g.items()}}
