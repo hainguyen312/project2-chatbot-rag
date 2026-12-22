@@ -381,11 +381,16 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
                     help="gọi thật và ghi mọi lời gọi LLM/tra cứu vào DIR (05-eval.md mục 4)")
     ap.add_argument("--replay", default=None, metavar="DIR",
                     help="phát lại bản ghi trong DIR, không gọi mạng; thiếu khoá thì dừng và liệt kê")
+    ap.add_argument("--replay-base", default=None, metavar="DIR",
+                    help="với --record: lời gọi có trong bản ghi DIR thì phát lại, lời gọi mới thì gọi thật "
+                         "(đo một thay đổi chỉ thêm lời gọi, vd. tầng luật bước 5)")
     ap.add_argument("--resume", action="store_true",
                     help="với --record: lượt đã ghi sạch thì phát lại, chỉ gọi thật lượt thiếu/hỏng vì hết credit")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
+    if args.replay_base and not args.record:
+        raise SystemExit("--replay-base chỉ dùng với --record")
     if args.resume and not args.record:
         raise SystemExit("--resume chỉ dùng với --record")
     if args.record and args.replay:
@@ -440,7 +445,10 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
         client, search, web_search = rr.client, rr.tool("search"), rr.tool("web")
     else:
         client, search, web_search = services if services is not None else build_services(args.web)
-        if args.record:
+        if args.record and args.replay_base:
+            rr = R.Overlay(args.record, client, args.replay_base)
+            client, search, web_search = rr.client, rr.tool("search", search), rr.tool("web", web_search)
+        elif args.record:
             rr = R.Recorder(args.record, client)
             client, search, web_search = rr.client, rr.tool("search", search), rr.tool("web", web_search)
     if args.web == "off":
@@ -507,12 +515,18 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
         meta["config"]["replay"] = {"mode": "record" if args.record else "replay",
                                     "dir": os.path.relpath(d, ROOT).replace(os.sep, "/"),
                                     "ket_qua_luot_ghi": manifest.get("ket_qua")}
+        if args.replay_base:
+            meta["config"]["replay"]["base"] = os.path.relpath(args.replay_base, ROOT).replace(os.sep, "/")
+            meta["config"]["replay"]["phat_lai"] = rr.replayed
+            meta["config"]["replay"]["goi_that"] = rr.live
+            print(f"  overlay: phát lại {rr.replayed} lời gọi, gọi thật {rr.live}")
     path = args.out or os.path.join(BASE, "results", f"review_eval_{model}_{time.strftime('%Y%m%d_%H%M%S')}.json")
     out = _finish(rows, meta, path)
     if args.record:
         R.write_manifest(args.record, {
             "model": model, "web": args.web, "repeat": args.repeat, "ids": args.ids, "only": args.only,
             "limit": args.limit, "pairs": args.pairs, "khac": args.khac, "flags": flags, "cases": len(picked),
+            **({"replay_base": args.replay_base} if args.replay_base else {}),
             "ket_qua": os.path.basename(path), "ngay": time.strftime("%Y-%m-%d"), **git_info()})
     return out
 

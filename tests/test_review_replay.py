@@ -234,3 +234,23 @@ def test_committed_baseline_replays_to_recorded_numbers(tmp_path, env, no_networ
         recorded = json.load(fh)
     out = ER.main(["--replay", os.path.join(ROOT, mr["thu_muc"]), "--out", str(tmp_path / "r.json")])
     _same(recorded, out)
+
+
+def test_overlay_replays_known_calls_and_goes_live_for_new_ones(tmp_path, env):
+    rec, live = _record(tmp_path)
+    os.remove(rec / f"{CASE}__r1.json.gz")             # lượt r1 "mới": phải gọi thật
+    fresh = ScriptedChatClient([_resp(_analysis(), 1000, 200), _resp(_verify("rui_ro"), 1500, 300)])
+    new = tmp_path / "new"
+    out = ER.main(["--ids", CASE, "--web", "off", "--model", "gpt-4o-mini", "--repeat", "2", "--record", str(new),
+                   "--replay-base", str(rec), "--out", str(tmp_path / "ov.json")],
+                  services=(fresh, lambda q: [HIT], None))
+    _same(live, out)
+    assert out["config"]["replay"]["phat_lai"] == 4 and out["config"]["replay"]["goi_that"] == 4
+    # bản ghi mới đủ để phát lại thuần, không mạng
+    rep = ER.main(["--replay", str(new), "--out", str(tmp_path / "rep.json")])
+    _same(live, rep)
+
+
+def test_replay_base_requires_record():
+    with pytest.raises(SystemExit):
+        ER.main(["--replay-base", "x"])

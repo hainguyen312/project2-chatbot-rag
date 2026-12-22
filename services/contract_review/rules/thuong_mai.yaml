@@ -1,0 +1,38 @@
+# Xem dan_su.yaml. Luật Thương mại 36/2005/QH11: bản còn hiệu lực trong kho là mapc 34.13.* (34.11.* đã đánh dấu hết
+# hiệu lực). Phạm vi: Điều 1 (hoạt động thương mại), Điều 2 (đối tượng: thương nhân…), Điều 6 (thương nhân gồm tổ chức
+# kinh tế, cá nhân có đăng ký kinh doanh) — nên chỉ kết luận khi các bên đều là thương nhân.
+truong:
+  - key: muc_phat_vi_pham
+    loai_hop_dong: [tat_ca]
+    khong_ap_cho: [lao_dong]
+    mo_ta: "câu ghi mức phạt vi phạm hợp đồng tính theo phần trăm (vd phạt X% giá trị …); không phải lãi chậm trả, không phải bồi thường"
+
+rules:
+  - id: PHAT_VI_PHAM_THUONG_MAI_TRAN
+    loai_hop_dong: [tat_ca]
+    khong_ap_cho: [lao_dong]
+    # Chỉ mua bán hàng hoá, dịch vụ giữa thương nhân mới kết luận; loại khác (vay, thuê, đặt cọc, khác) giữa thương
+    # nhân thì chưa chắc là hoạt động thương mại → chỉ xem lại. Giữa các bên không phải thương nhân → "không áp dụng"
+    # (để hạ kết luận LLM viện Điều 301 cho hợp đồng dân sự).
+    chi_xem_lai_cho: [khac, vay, thue_nha, dat_coc]
+    truong: muc_phat_vi_pham
+    doc: phan_tram
+    phep_so: "<="
+    nguong: 8
+    don_vi: "%"
+    dieu_kien: ca_hai_thuong_nhan
+    muc_do: cao
+    thong_diep: "Mức phạt {gia_tri}% vượt mức tối đa {nguong}% giá trị phần nghĩa vụ bị vi phạm áp dụng cho hợp đồng giữa các thương nhân."
+    can_cu:
+      so_hieu: 36/2005/QH11
+      ten_van_ban: Luật Thương mại 2005
+      dieu: 301
+      khoan: null
+      mapc: "340130000000000070000010000000000000000030100000000000000000"
+      ten: "Điều 34.13.LQ.301. Mức phạt vi phạm"
+      trich: "Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp quy định tại Điều 266 của Luật này."
+    hieu_luc_tu: "2006-01-01"
+    # Nguồn thứ cấp (luatsu.net, tra 22/12/2026): khoản 11 Điều 1 Luật 27/2026/QH16 bãi bỏ Chương VII (có Điều 301)
+    # từ 01/01/2028. Kho chưa có Luật 27/2026/QH16 nên chưa đối chiếu được nguyên văn; chọn hướng an toàn: HĐ ký từ
+    # 2028 không kết luận theo rule này. Kiểm lại khi kho nạp văn bản đó.
+    hieu_luc_den: "2027-12-31"

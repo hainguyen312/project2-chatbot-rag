@@ -140,16 +140,30 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
         yield {"type": "error", "message": str(e)}
         return
     chu_the = meta.pop("chu_the")
+    tl = None
+    from services.contract_review import flags as _flags
+    if _flags.on(_flags.RULES):
+        from services.contract_review.rules import apply as rules_apply
+        yield {"type": "status", "stage": "rules", "text": "Đang kiểm các mức luật định bằng phép tính…"}
+        tl = rules_apply.run(client, draft["masked_text"], meta)
+        print(f"[DocReview] tầng luật: {rules_apply.dumps_stats(tl)}")     # chỉ số lượng
+
+    def full(result: dict[str, Any], doc_text: str) -> dict[str, Any]:
+        out = _merge(result, meta, draft)
+        if tl is not None:
+            from services.contract_review.rules import apply as rules_apply
+            out = rules_apply.merge(out, tl, doc_text)
+        return out
 
     def hook(result: dict[str, Any], doc_text: str) -> dict[str, Any]:
-        merged = _merge(result, meta, draft)
+        merged = full(result, doc_text)
         return on_result(merged, doc_text) if on_result else {}
 
     for ev in inner(client, search, draft["masked_text"], source=dict(draft.get("source") or {}),
                     warnings=list(draft.get("warnings") or []), on_result=hook if on_result else None,
                     web_search=web_search, chu_the=chu_the):
         if ev.get("type") == "result":
-            ev = _merge(ev, meta, draft)
+            ev = full(ev, draft["masked_text"])
         yield ev
 
 

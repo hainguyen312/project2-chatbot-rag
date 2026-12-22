@@ -94,6 +94,7 @@ type Mode = "file" | "url" | "text";
 
 const STAGES = [
   { id: "extract", label: "Đọc văn bản" },
+  ...(REVIEW_V2 ? [{ id: "rules", label: "Kiểm mức luật định" }] : []),
   { id: "analyze", label: "Tóm tắt, tìm điều khoản rủi ro" },
   { id: "search", label: "Tra cứu Pháp Điển và web" },
   { id: "verify", label: "Đối chiếu quy định" },
