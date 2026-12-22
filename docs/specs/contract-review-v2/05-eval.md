@@ -93,6 +93,9 @@ khong_duoc_bao:
   `trai_luat`.
 - Chấm: phân loại ra `khac` (không bị ép vào 6 loại), `muc_ho_tro = chung`, câu "chưa có bộ kiểm tra riêng" có trong
   kết quả, không có `trai_luat` từ rule của loại khác (`khong_duoc_bao`), recall tầng bất lợi.
+- Bật `DOC_REVIEW_TYPE_GATE` (bước 4e, `03-thiet-ke.md` mục 12): chấm `trang_thai = chua_ho_tro`, không phát hiện nào,
+  không lời gọi LLM rà soát. Nhãn bất lợi của case loại khác giữ lại để đo khi tắt cờ (quyết định bật `ho_tro` cho
+  một loại mới).
 
 **Bộ câu hỏi chat** (`evaluation/review_chat/<case_id>.yaml`, dùng hợp đồng của chính bộ case):
 
@@ -193,6 +196,8 @@ precision/recall, và đếm riêng.
 | Dự phòng toàn kho | Số lần `scope.py` phải quay về thứ hạng toàn kho (từ bước 7b) |
 | Loại khác: đúng `khac` | Tỷ lệ case `loai_hop_dong: khac` được hệ thống xếp `khac` (không ép vào loại có bộ riêng) |
 | Loại khác: áp rule chéo | Số phát hiện `trai_luat` từ rule của loại khác trên case `khac` (mục tiêu 0) |
+| Cổng loại | Theo từng loại HĐ: F1 tầng luật + bất lợi, recall "trái luật", "trái luật" trên bản sạch; loại chỉ được `ho_tro: true` khi đạt (F1 ≥ 0.80, recall 1.0, 0) |
+| Loại chưa hỗ trợ | Với cờ `DOC_REVIEW_TYPE_GATE`: tỷ lệ case `khac` ra `chua_ho_tro` (mục tiêu 1.0), số phát hiện và lời gọi LLM rà soát trên các case đó (mục tiêu 0) |
 | Chat: đúng Điều | Câu `dieu_khoan`/`phat_hien`: câu trả lời trích ít nhất một Điều trong `dieu_mong_doi`, câu trích chứa `trich_chua` |
 | Chat: trích có thật | Mọi câu trích từ hợp đồng trong câu trả lời có trong bản đã che (mục tiêu 100%) |
 | Chat: bịa điều khoản | Câu `khong_co_trong_hd` mà bot khẳng định hợp đồng có quy định (mục tiêu 0) |
@@ -256,6 +261,8 @@ danh_muc_precision_giam_toi_da: 0.05   # áp dụng từ bước 6, so với m�
 danh_muc_recall_giam_toi_da: 0.05
 bao_nham_danh_muc_ban_sach_toi_da: 0
 ap_rule_cheo_loai_khac_toi_da: 0       # áp dụng từ bước 4 (case bước 1b)
+cong_loai_f1_toi_thieu: 0.80           # bật ho_tro cho một loại (03-thiet-ke.md mục 12); kèm recall trái luật 1.0, 0 trên bản sạch
+loai_chua_ho_tro_dung_toi_thieu: 1.0   # áp dụng từ bước 4e
 chat_trich_co_that_toi_thieu: 1.0      # áp dụng từ bước 4c
 chat_bia_dieu_khoan_toi_da: 0
 chat_phap_luat_chung_giam_toi_da: 0.05 # so với chat không gắn hợp đồng trên cùng câu hỏi
