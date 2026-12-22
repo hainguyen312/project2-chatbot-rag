@@ -1318,6 +1318,7 @@ async def review_analyze(
     contract_type: str = Form(default=""),
     ten_loai: str = Form(default=""),
     signed_on: str = Form(default=""),
+    tinh_trang: str = Form(default=""),
     uid: str = Depends(question_quota),
 ):
     """
@@ -1335,7 +1336,7 @@ async def review_analyze(
     url, text = url.strip(), text.strip()
     owner = uid if save else None  # user_id trong form bị bỏ qua — chỉ tin token
     if draft_id and review_flags.on(review_flags.V2):
-        return _review_analyze_v2(uid, owner, draft_id, party, contract_type, ten_loai, signed_on)
+        return _review_analyze_v2(uid, owner, draft_id, party, contract_type, ten_loai, signed_on, tinh_trang)
 
     def event_stream():
         def sse(ev: Dict[str, Any]) -> str:
@@ -1394,7 +1395,7 @@ async def review_analyze(
 
 
 def _review_analyze_v2(uid: str, owner: Optional[str], draft_id: str, party: str, contract_type: str,
-                       ten_loai: str, signed_on: str) -> StreamingResponse:
+                       ten_loai: str, signed_on: str, tinh_trang: str = "") -> StreamingResponse:
     """Bước 4: phân tích bản nháp đã che theo bên người dùng chọn; kết quả vẫn đã che (trình duyệt thay nhãn)."""
     history = _get_review_history() if owner else None
     on_result = None
@@ -1409,7 +1410,8 @@ def _review_analyze_v2(uid: str, owner: Optional[str], draft_id: str, party: str
                 doc_review.review_events, oai_client, _review_search, store=_review_drafts(), owner=uid,
                 draft_id=draft_id.strip(), party=party.strip(), contract_type=contract_type.strip() or None,
                 ten_loai=ten_loai.strip() or None, signed_on=signed_on.strip() or None,
-                on_result=on_result, web_search=_review_web_search, stats=_review_unsupported_stats()):
+                on_result=on_result, web_search=_review_web_search, stats=_review_unsupported_stats(),
+                **({"tinh_trang": tinh_trang.strip() or None} if review_flags.on(review_flags.REMEDIES) else {})):
             yield f"data: {_json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
 
     return StreamingResponse(with_heartbeat(event_stream(), SSE_HEARTBEAT_S), media_type="text/event-stream",

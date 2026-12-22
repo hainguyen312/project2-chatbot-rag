@@ -1,6 +1,7 @@
 id: thue_nha_04_sach
 loai_hop_dong: thue_nha
 ben_nguoi_dung: ben_thue
+tinh_trang: khong_ro                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2026-01-10
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê nhà ở cân bằng; PII giả"
 ban_sach: true

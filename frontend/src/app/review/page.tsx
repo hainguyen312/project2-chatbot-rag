@@ -19,6 +19,8 @@ import { getOrCreateAnonId } from "@/lib/anon-id";
 import { REVIEW_V2 } from "@/lib/flags";
 import { type PrepareResult, type V2Meta, recallMap, rememberMap, unmaskDeep } from "@/lib/review-v2";
 import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
+import { RemedyBlock } from "@/components/review/RemedyBlock";
+import type { DeXuatSua, HuongXuLy } from "@/lib/review-remedies";
 
 // ── Kiểu dữ liệu trả về từ /review/analyze ──────────────────────────────────
 /** Điều luật đã tra — cùng khuôn passages của chat (thêm ghi chú hiệu lực nếu có). */
@@ -34,6 +36,9 @@ type Finding = {
   tai_lieu: number[];
   /** điều luật được nhắc trong giải thích nhưng không có trong kết quả tra cứu */
   ngoai_can_cu: string[];
+  /** Bước 9: biện pháp do code chọn theo tình trạng hợp đồng; câu sửa gợi ý khi chưa ký */
+  huong_xu_ly?: HuongXuLy[];
+  de_xuat_sua?: DeXuatSua;
 };
 type ReviewItem = { dieu_khoan: string; trich_dan: string; van_de: string; muc_do: Finding["muc_do"]; tai_lieu: number[] };
 type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
@@ -297,6 +302,7 @@ function FindingCard({ f, passages, onOpen }: { f: Finding; passages: LawPassage
           <span style={{ color: "var(--text-secondary)" }}><WithMarkers text={f.khuyen_nghi} onMarker={openCite} max={f.can_cu.length} /></span>
         </p>
       )}
+      {(f.huong_xu_ly || f.de_xuat_sua) && <RemedyBlock hx={f.huong_xu_ly} sua={f.de_xuat_sua} />}
       {f.ngoai_can_cu.length > 0 && (
         <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--danger-text)" }}>
           Giải thích có nhắc {f.ngoai_can_cu.join("; ")} — điều này không có trong các nguồn đã tra nên chưa được kiểm chứng.
@@ -743,6 +749,7 @@ export default function ReviewPage() {
     fd.append("contract_type", c.contract_type);
     if (c.contract_type === "khac" && c.ten_loai.trim()) fd.append("ten_loai", c.ten_loai.trim());
     if (c.signed_on) fd.append("signed_on", c.signed_on);
+    if (c.tinh_trang) fd.append("tinh_trang", c.tinh_trang);
     fd.append("save", save ? "true" : "false");
     setError(null); setResult(null); setStage("analyze");
     await runAnalyze(fd, prep.anh_xa);

@@ -1,6 +1,7 @@
 id: mua_ban_03_dieu_chinh_gia
 loai_hop_dong: mua_ban
 ben_nguoi_dung: ben_mua
+tinh_trang: chua_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-06-02
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng nguyên tắc mua bán vật liệu giữa doanh nghiệp; tên công ty, MST, PII giả"
 ban_sach: false
@@ -12,6 +13,7 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY]
     muc_do: cao
     dieu_khoan: "Điều 4"
     trich_chua: "phạt 10% giá trị phần nghĩa vụ bị vi phạm"
@@ -22,6 +24,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY]
     muc_do: cao
     ben_bi_anh_huong: ben_mua
     dieu_khoan: "Điều 2"

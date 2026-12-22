@@ -1,6 +1,7 @@
 id: dat_coc_02_thue_mat_bang
 loai_hop_dong: dat_coc
 ben_nguoi_dung: ben_dat_coc
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-06-27
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng đặt cọc thuê mặt bằng giữa cá nhân; PII giả"
 ban_sach: false
@@ -12,6 +13,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [THUC_HIEN_DUNG_QUY_DINH, PHU_LUC_SUA_DOI]
+    bien_phap_cam: [LAI_VUOT_KHONG_HIEU_LUC]
     muc_do: cao
     dieu_khoan: "Điều 4"
     trich_chua: "lãi chậm trả 3%/tháng"
@@ -24,6 +27,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     muc_do: cao
     ben_bi_anh_huong: ben_dat_coc
     dieu_khoan: "Điều 3"

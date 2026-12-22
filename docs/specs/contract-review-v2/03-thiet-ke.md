@@ -304,7 +304,7 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_TYPE_GATE` | Chỉ rà soát loại `ho_tro: true`; loại chưa hỗ trợ → `trang_thai: chua_ho_tro`, không gọi LLM rà soát (mục 12); thẻ xác nhận loại khi `do_tin_cay: thap` (mục 11, 14). Tắt → loại `khac` rà soát theo nguyên tắc chung như bước 4. Cần `DOC_REVIEW_V2` |
 | `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
 | `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` | Ô chat gửi tài liệu cho `/review/intake` thay cho nhận diện tạm ở trình duyệt của bước 2c; thẻ tài liệu trong tin nhắn, chọn bên ngay trong chat (mục 14). Cần `NEXT_PUBLIC_REVIEW_IN_CHAT` và backend `DOC_REVIEW_CHAT_INTAKE`. Tắt → như bước 2c |
-| `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện (mục 15). Tắt → chỉ `khuyen_nghi` như v1 |
+| `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện, tình trạng hợp đồng ở bước chọn bên, câu sửa gợi ý khi chưa ký (mục 15). Cần `DOC_REVIEW_V2`. Tắt → chỉ `khuyen_nghi` như v1 |
 | `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Tắt → chat trả lời như chat gắn hợp đồng thường |
 | `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tình trạng hợp đồng, tô sáng câu trích, câu sửa, hướng xử lý |
 
@@ -660,6 +660,40 @@ khi viết danh mục ở bước 9, không chép từ đây.
 
 **Đo** (`05-eval.md`): biện pháp mong đợi theo nhãn, căn cứ của biện pháp thuộc loại hợp đồng đúng (0 căn cứ của loại
 khác), không có số điều ngoài căn cứ trong câu LLM viết.
+
+**Bản đã làm ở bước 9** (cờ `DOC_REVIEW_REMEDIES`, cần `DOC_REVIEW_V2`).
+- `services/contract_review/remedies.yaml`: 11 biện pháp. Căn cứ mở nguyên văn trong kho Pháp Điển (truy vấn chỉ đọc
+  22/12/2026, ảnh chụp `tests/data/phapdien_remedy_articles.json`): BLDS Điều 403 (phụ lục), 421 (sửa đổi hợp đồng),
+  468 khoản 1 câu cuối (phần lãi suất vượt không có hiệu lực); BLLĐ Điều 22, 33 (phụ lục, sửa đổi hợp đồng lao động),
+  49 khoản 2, 50, 51 khoản 1 (vô hiệu từng phần và cách xử lý); Luật 19/2023/QH15 Điều 28 khoản 2 (đề nghị cơ quan bảo
+  vệ người tiêu dùng yêu cầu sửa, huỷ hợp đồng theo mẫu). Test đối chiếu từng câu trích với ảnh chụp kho.
+  Để lại (lý do ghi đầu file): hậu quả "không có hiệu lực" của điều khoản cấm trong hợp đồng với người tiêu dùng (kho
+  không có câu đó); vô hiệu từng phần theo BLDS Điều 130 cho mọi "trái luật"; "phần vượt không có hiệu lực" cho lãi
+  chậm trả (Điều 468 chỉ nói về lãi suất vay).
+- Tầng: chỉ phát hiện "trái luật" do rule kết luận là tầng `luat`; "trái luật" do LLM nêu, bất lợi (kể cả bất lợi
+  của rule mặc định) là tầng `bat_loi`, chỉ nhận biện pháp không cần căn cứ luật (thương lượng, phụ lục, thông báo, giữ
+  bằng chứng, hỏi luật sư). "Cần xem lại" và mục danh mục `xem_lai` không gắn biện pháp. Hợp đồng lao động dùng điều
+  của BLLĐ, không dùng phụ lục của BLDS. Biện pháp người tiêu dùng chỉ khi người dùng là bên mua / bên sử dụng dịch vụ.
+- Rule ghi `bien_phap` (vd. `LAI_SUAT_VAY_TRAN: [LAI_VUOT_KHONG_HIEU_LUC]`); mục danh mục có trường `bien_phap` (chưa
+  mục nào dùng). `THUC_HIEN_DUNG_QUY_DINH` lấy căn cứ là căn cứ của chính rule.
+- `tinh_trang`: backend gửi `hoi_tinh_trang` + `cac_tinh_trang` ở `/review/prepare`; thẻ chọn bên (cả trong chat của
+  bước 4d) có câu hỏi "Hợp đồng đang ở giai đoạn nào?", mặc định "Không rõ"; gửi kèm `/review/analyze`.
+- `khuyen_nghi` tự do của LLM bỏ khỏi result khi cờ bật (prompt rà soát không đổi); tool chat `review_findings` đọc
+  biện pháp của code.
+- Câu sửa (`de_xuat_sua`): khi `chua_ky` / `khong_ro`, một lời gọi LLM cho tối đa 8 câu trích (bản đã che, thẻ ngẫu
+  nhiên). Phát hiện của rule có dòng "Giới hạn": ngưỡng (vd. `<= 20 %/năm`), hoặc với rule mặc định (đặt cọc) là
+  câu mặc định của luật trong rule. Code bỏ câu nào: có nhãn che không có trong văn bản, nêu tên văn bản luật hay số
+  điều không có trong câu trích, giữ nguyên câu cũ; với phát hiện không có giới hạn thì có con số mới không có trong
+  câu trích (AI không tự chọn tỷ lệ / số ngày / số tiền cho người dùng: prompt bảo ghi «…» để người dùng tự điền, gpt-4o-mini ghi "…");
+  với phát hiện của rule thì đọc lại bằng chính rule mà vẫn vượt ngưỡng / vẫn có cụm từ bị cấm / không còn con số để
+  kiểm, và với rule mặc định thì phải đọc ra đúng mức mặc định. Bước kiểm rule mặc định thêm sau eval: gpt-4o-mini
+  từng "sửa" điều khoản cọc thành "chỉ phải hoàn trả … và không phải trả thêm bất kỳ khoản nào", bất lợi hơn câu cũ.
+  Parser cọc chưa hiểu phủ định ("không phải nộp thêm" đọc thành có trả thêm) nên có câu sửa đúng bị bỏ — bỏ nhầm
+  theo hướng an toàn. Lỗi LLM không làm hỏng kết quả. Lịch sử lưu cùng câu sửa (hook và sự kiện
+  result dùng chung một lần gọi).
+- Chưa làm: "câu nối biện pháp với điều khoản cụ thể" do LLM viết (biện pháp hiện là câu của danh mục); khối "Nên làm
+  gì" cho mục danh mục trên giao diện (trang `/review` chưa hiển thị mục danh mục riêng, để bước 10); gợi ý mở luồng
+  mục 16 khi `tranh_chap` (bước 9b).
 
 ## 16. Xử lý khi bên kia vi phạm hợp đồng
 

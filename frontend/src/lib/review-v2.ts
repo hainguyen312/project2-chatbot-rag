@@ -19,6 +19,9 @@ export type PrepareResult = {
   /** Cờ DOC_REVIEW_TYPE_GATE: hệ thống chưa chắc loại → người dùng phải xác nhận loại trước khi rà soát */
   xac_nhan_loai?: boolean;
   cac_ben: PrepareParty[];
+  /** Cờ DOC_REVIEW_REMEDIES (bước 9): hỏi tình trạng hợp đồng cùng lúc chọn bên */
+  hoi_tinh_trang?: boolean;
+  cac_tinh_trang?: { ma: string; ten: string }[];
   vai_tro_chuan: { ma: string; ten: string }[];
   ben_goi_y: string | null;
   ngay_ky: { gia_tri: string; trich_dan: string; nguon: string } | null;
@@ -34,6 +37,8 @@ export type V2Meta = {
   trang_thai?: "chua_ho_tro";
   thong_bao?: string;
   ngay_ky?: string; ngay_ky_nguon?: "hop_dong" | "nguoi_dung" | "mac_dinh_hom_nay";
+  /** Bước 9: tình trạng hợp đồng người dùng chọn (chỉ có khi bật hướng xử lý) */
+  tinh_trang?: "chua_ky" | "da_ky" | "tranh_chap" | "khong_ro";
   pham_vi?: string[];
   che_du_lieu?: { so_nhan: Record<string, number>; thay_nhan?: string; vi_tri_tren?: string };
 };

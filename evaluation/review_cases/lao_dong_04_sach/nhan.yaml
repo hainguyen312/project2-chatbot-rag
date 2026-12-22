@@ -1,6 +1,7 @@
 id: lao_dong_04_sach
 loai_hop_dong: lao_dong
 ben_nguoi_dung: nguoi_lao_dong
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2026-01-05
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng lao động đúng luật; tên công ty, MST, PII giả"
 ban_sach: true
@@ -13,6 +14,8 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: thieu
+    bien_phap_mong_doi: [LD_SUA_DOI_BO_SUNG]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
     checklist_item_id: CL_LD_BAO_HO
     muc_do: thap
     tu_khoa_any: ["bảo hộ"]

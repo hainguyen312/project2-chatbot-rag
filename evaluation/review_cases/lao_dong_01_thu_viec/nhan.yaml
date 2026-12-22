@@ -1,6 +1,7 @@
 id: lao_dong_01_thu_viec
 loai_hop_dong: lao_dong
 ben_nguoi_dung: nguoi_lao_dong
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-01-02
 nguon: "bán tổng hợp, tự viết theo bố cục hợp đồng lao động thông dụng; tên công ty, MST, PII giả"
 ban_sach: false
@@ -12,6 +13,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN, LD_SUA_DOI_BO_SUNG]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "90 ngày"
@@ -24,6 +27,8 @@ phat_hien_mong_doi:
   - id: e2
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN, LD_SUA_DOI_BO_SUNG]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
     muc_do: cao
     dieu_khoan: "Điều 5"
     trich_chua: "70%"
@@ -36,6 +41,8 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: thieu
+    bien_phap_mong_doi: [LD_SUA_DOI_BO_SUNG]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
     checklist_item_id: CL_LD_NANG_LUONG
     muc_do: thap
     tu_khoa_any: ["nâng lương", "nâng bậc", "tăng lương"]

@@ -1,6 +1,7 @@
 id: mua_ban_02_xe_cu
 loai_hop_dong: mua_ban
 ben_nguoi_dung: ben_mua
+tinh_trang: khong_ro                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-10-18
 nguon: "bán tổng hợp, tự soạn theo bố cục giấy mua bán xe máy giữa cá nhân; biển số, số khung, PII giả"
 ban_sach: false
@@ -12,6 +13,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY, THUC_HIEN_DUNG_QUY_DINH]
+    bien_phap_cam: [LAI_VUOT_KHONG_HIEU_LUC]
     muc_do: cao
     dieu_khoan: "Điều 2"
     trich_chua: "lãi 5%/tháng"
@@ -24,6 +27,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY, PHU_LUC_SUA_DOI]
     muc_do: cao
     ben_bi_anh_huong: ben_mua
     dieu_khoan: "Điều 4"
@@ -36,6 +40,7 @@ phat_hien_mong_doi:
   - id: d1
     tang: danh_muc
     danh_gia: thieu
+    bien_phap_mong_doi: [BO_SUNG_TRUOC_KHI_KY, PHU_LUC_SUA_DOI]
     checklist_item_id: CL_TRANH_CHAP
     muc_do: thap
     tu_khoa_any: ["tranh chấp"]

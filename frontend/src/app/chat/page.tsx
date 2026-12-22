@@ -818,6 +818,7 @@ export default function ChatPage() {
       fd.append("contract_type", c.contract_type);
       if (c.contract_type === "khac" && c.ten_loai.trim()) fd.append("ten_loai", c.ten_loai.trim());
       if (c.signed_on) fd.append("signed_on", c.signed_on);
+      if (c.tinh_trang) fd.append("tinh_trang", c.tinh_trang);
       fd.append("save", "true");
       const token = await getIdToken();
       const res = await fetch("/api/review", { method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} });

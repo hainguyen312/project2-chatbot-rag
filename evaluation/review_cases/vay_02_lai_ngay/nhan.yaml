@@ -1,6 +1,7 @@
 id: vay_02_lai_ngay
 loai_hop_dong: vay
 ben_nguoi_dung: ben_vay
+tinh_trang: tranh_chap                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-08-25
 nguon: "bán tổng hợp, tự soạn theo bố cục giấy vay tiền giữa cá nhân; biển số, PII giả"
 ban_sach: false
@@ -12,6 +13,7 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LAI_VUOT_KHONG_HIEU_LUC, GIU_BANG_CHUNG]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "0,1%/ngày"

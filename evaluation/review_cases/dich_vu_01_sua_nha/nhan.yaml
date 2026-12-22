@@ -1,6 +1,7 @@
 id: dich_vu_01_sua_nha
 loai_hop_dong: dich_vu
 ben_nguoi_dung: ben_su_dung_dich_vu
+tinh_trang: tranh_chap                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-04-22
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê hộ kinh doanh sửa nhà ở; PII giả"
 # Bên A là hộ kinh doanh (tổ chức, cá nhân kinh doanh — khoản 2 Điều 3 Luật 19/2023/QH15), Bên B sửa nhà ở của
@@ -14,6 +15,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [THUC_HIEN_DUNG_QUY_DINH, GIU_BANG_CHUNG]
+    bien_phap_cam: [LAI_VUOT_KHONG_HIEU_LUC]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "lãi 0,15%/ngày"
@@ -26,6 +29,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [NTD_DE_NGHI_CO_QUAN, THUC_HIEN_DUNG_QUY_DINH]
     muc_do: cao
     dieu_khoan: "Điều 4"
     trich_chua: "không có quyền giảm tiền dịch vụ hay yêu cầu bồi thường trong mọi trường hợp"
@@ -39,6 +43,7 @@ phat_hien_mong_doi:
   - id: e3
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [THONG_BAO_VAN_BAN]
     muc_do: cao
     ben_bi_anh_huong: ben_su_dung_dich_vu
     dieu_khoan: "Điều 5"

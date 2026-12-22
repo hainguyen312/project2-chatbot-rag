@@ -1,6 +1,7 @@
 id: dat_coc_04_sach
 loai_hop_dong: dat_coc
 ben_nguoi_dung: ben_dat_coc
+tinh_trang: khong_ro                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2026-01-15
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng đặt cọc cân bằng; PII giả"
 ban_sach: true
