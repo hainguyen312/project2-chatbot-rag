@@ -13,6 +13,7 @@ thuộc bước 9b: bỏ qua.
 
 Gọi LLM và kho thật (Milvus/Neo4j/MySQL chỉ đọc) → TỐN TIỀN: hỏi chủ repo trước khi chạy.
     python -u evaluation/eval_review_chat.py --mode ca_hai [--ids thue_nha_01_ben_thue,...] [--out <file>]
+    python -u evaluation/eval_review_chat.py --mode sau --kieu phap_luat_chung,hai_hop_dong   # chỉ vài kiểu câu
     python -u evaluation/eval_review_chat.py --dry      # chỉ dựng dữ liệu, in số câu hỏi, không gọi dịch vụ
     python evaluation/eval_review_chat.py --rescore <file kết quả> [--out <file>]
         # chấm lại từ câu trả lời gốc đã lưu (tra_loi_goc, nguon_luat…), không tốn tiền; file review_chat_eval_step4c_
@@ -288,13 +289,13 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
 
 
 # ── Chạy ───────────────────────────────────────────────────────────────────────
-def questions(sets: list[dict], ids: Optional[set[str]] = None) -> list[tuple[str, dict]]:
+def questions(sets: list[dict], ids: Optional[set[str]] = None, kieu: Optional[set[str]] = None) -> list[tuple[str, dict]]:
     out = []
     for s in sets:
         if ids and s["case"] not in ids:
             continue
         for q in s.get("cau_hoi") or []:
-            if q.get("kieu") not in BO_QUA:
+            if q.get("kieu") not in BO_QUA and (not kieu or q.get("kieu") in kieu):
                 out.append((s["case"], q))
     return out
 
@@ -443,6 +444,7 @@ def main(argv: Optional[list[str]] = None, *, agent=None, usage=None) -> dict:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["truoc", "sau", "ca_hai"], default="ca_hai")
     ap.add_argument("--ids", default="")
+    ap.add_argument("--kieu", default="", help="chỉ các kiểu câu hỏi này, vd phap_luat_chung,hai_hop_dong")
     ap.add_argument("--out", default="")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--rescore", default="", help="chấm lại file kết quả đã có, không gọi dịch vụ")
@@ -455,7 +457,10 @@ def main(argv: Optional[list[str]] = None, *, agent=None, usage=None) -> dict:
     need = {s["case"] for s in sets} | {q["hop_dong_thu_hai"] for s in sets for q in s.get("cau_hoi") or []
                                          if q.get("hop_dong_thu_hai")}
     cases = {k: v for k, v in cases.items() if k in need}
-    qs = questions(sets, ids)
+    kieu = {x.strip() for x in args.kieu.split(",") if x.strip()} or None
+    if kieu and kieu - RS.KIEU_CAU_HOI:
+        raise SystemExit(f"kiểu lạ: {sorted(kieu - RS.KIEU_CAU_HOI)}")
+    qs = questions(sets, ids, kieu)
     modes = ["truoc", "sau"] if args.mode == "ca_hai" else [args.mode]
     print(f"[eval_review_chat] {len(qs)} câu hỏi × {len(modes)} chế độ; bỏ qua kiểu {sorted(BO_QUA)}", flush=True)
     if args.dry:

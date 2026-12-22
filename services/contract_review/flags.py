@@ -14,7 +14,13 @@ EFFECTIVE_DATE = "DOC_REVIEW_EFFECTIVE_DATE"  # hiệu lực căn cứ theo ngà
 CHECKLIST = "DOC_REVIEW_CHECKLIST"         # tầng danh mục thiếu/yếu thay thieu_sot tự do, cần V2 (bước 6)
 TYPE_GATE = "DOC_REVIEW_TYPE_GATE"         # chỉ rà soát loại ho_tro: true; loại khác → chua_ho_tro, cần V2 (bước 4e)
 CHAT_CONTEXT = "DOC_REVIEW_CHAT_CONTEXT"   # hỏi về hợp đồng trong chat: review_id, tool hợp đồng, con trỏ bộ nhớ (bước 4c)
+CHAT_INTAKE = "DOC_REVIEW_CHAT_INTAKE"     # ô chat nhận file/link/chữ dài, nhận diện hợp đồng (bước 4d); cần V2 và CHAT_CONTEXT
 
 
 def on(name: str) -> bool:
     return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def chat_intake() -> bool:
+    """Bước 4d chạy khi bật cả ba: luồng rà soát v2 (bản nháp, chọn bên) và các chốt chat của bước 4c."""
+    return on(CHAT_INTAKE) and on(V2) and on(CHAT_CONTEXT)

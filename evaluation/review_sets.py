@@ -336,8 +336,29 @@ def fe_detections(samples: list[dict]) -> dict[str, tuple[bool, Optional[str]]]:
     return {k: (bool(v[0]), v[1]) for k, v in json.loads(p.stdout.decode("utf-8")).items()}
 
 
+def intake_detections(samples: list[dict]) -> dict[str, tuple[bool, Optional[str]]]:
+    """services/contract_review/intake.py (bước 4d), tầng code trên bản đã che như endpoint; không gọi LLM (mẫu
+    chua_chac tính là không nhận ra và được đếm riêng ở `chua_chac`)."""
+    from services.contract_review import intake, pii
+
+    out = {}
+    for x in samples:
+        out[x["id"]] = intake.de_nghi_ra_soat(pii.mask(x["text"]).text, nguon=x["nguon"])
+    return out
+
+
+def intake_chua_chac(samples: list[dict]) -> list[str]:
+    from services.contract_review import intake, pii
+
+    return sorted(x["id"] for x in samples
+                  if not (x["nguon"] == "chu" and len(x["text"]) < intake.NGUONG_CHU)
+                  and intake.nhan_dien(pii.mask(x["text"]).text)["ket_qua"] == intake.CHUA_CHAC)
+
+
 DETECTORS = {"fe": ("frontend/src/lib/review-in-chat.ts (bước 2c, tạm ở trình duyệt): dán chữ ≥ PASTE_MIN_CHARS "
-                    "và detectContract().hopDong", fe_detections)}
+                    "và detectContract().hopDong", fe_detections),
+             "intake": ("services/contract_review/intake.py (bước 4d): tầng code trên bản đã che, chữ dán ≥ NGUONG_CHU; "
+                        "không gọi LLM", intake_detections)}
 
 
 def run_intake(detector: str, out: Optional[str]) -> dict:
@@ -359,6 +380,7 @@ def run_intake(detector: str, out: Optional[str]) -> dict:
         "ghi_chu": "Cổng nhan_dien_hop_dong ≥ 0.95 và rasoat_nham = 0 áp dụng từ bước 4d (intake.py).",
         "summary": {k: summary[k] for k in ("mau", "hop_dong", "nhan_dien_hop_dong", "rasoat_nham", "loai_dung")},
         "bo_sot": summary["bo_sot"], "nham": summary["nham"], "sai_loai": summary["sai_loai"],
+        **({"chua_chac": intake_chua_chac(samples)} if detector == "intake" else {}),
         "chi_tiet": [{"id": k, "nhan": by_id[k]["nhan"], "loai_mong_doi": by_id[k].get("loai_mong_doi"),
                       "de_nghi": v[0], "loai": v[1], "so_ky_tu": len(by_id[k]["text"])} for k, v in sorted(det.items())],
     }

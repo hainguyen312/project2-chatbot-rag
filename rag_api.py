@@ -194,6 +194,9 @@ class RagChatRequest(BaseModel):
     # Mỗi lượt backend kiểm lại chủ sở hữu; cờ tắt → bỏ qua.
     review_id: Optional[str] = None
     review_ids: List[str] = Field(default_factory=list)
+    # Cờ DOC_REVIEW_CHAT_INTAKE (bước 4d): tài liệu gửi từ ô chat (bản nháp đã che của /review/intake) làm ngữ cảnh
+    # cho lượt này. Mã của người khác hoặc đã hết hạn → 404.
+    intake_id: Optional[str] = None
 
 
 class RagChatResponse(BaseModel):
@@ -1078,10 +1081,15 @@ def _get_review_history() -> Optional[ReviewHistory]:
 
 # ── Hỏi về hợp đồng trong chat (bước 4c, 03-thiet-ke.md mục 13) — logic ở services/contract_review/chat_tools.py ──
 from services.contract_review import chat_tools as review_chat  # noqa: E402
+from services.contract_review import intake as review_intake  # noqa: E402
+
+
+INTAKE_GONE = "Tài liệu đã hết hạn hoặc không tồn tại. Vui lòng gửi lại văn bản."
 
 
 def _chat_contract(req: "RagChatRequest", uid: str):
-    """(ChatContract | None, các mã đã mất); hợp đồng đang nói tới không dùng được → 404/409, không nói lý do."""
+    """(ChatContract | None, các mã đã mất); hợp đồng đang nói tới không dùng được → 404/409, không nói lý do.
+    Bước 4d: có `intake_id` → bọc thêm tài liệu gửi từ ô chat (TaiLieuChat)."""
     if not review_flags.on(review_flags.CHAT_CONTEXT):
         return None, []
     try:
@@ -1091,6 +1099,14 @@ def _chat_contract(req: "RagChatRequest", uid: str):
         raise HTTPException(status_code=e.status, detail=e.detail)
     if ctx is not None:
         print(f"[ChatContract] hop_dong={len(ctx.order)} rid={review_chat.hash_id(ctx.current or '')}")
+    if req.intake_id and review_flags.chat_intake():
+        d = review_v2.intake_doc(_review_drafts(), uid, req.intake_id.strip().lower())
+        if d is None:
+            raise HTTPException(status_code=404, detail=INTAKE_GONE)
+        loai = (d.get("intake") or {}).get("loai") or {}
+        ctx = review_intake.TaiLieuChat(d["masked_text"], ket_qua=(d.get("intake") or {}).get("ket_qua", ""),
+                                        ten_loai=loai.get("ten"), inner=ctx)
+        print(f"[ChatIntake] tai_lieu={len(ctx.full)} ky_tu")
     return ctx, mat
 
 
@@ -1101,6 +1117,8 @@ def _chat_contract_from_pointer(uid: str, memories_used: List[Dict[str, Any]]):
 
 
 def _chat_has_contract_marks(req: "RagChatRequest") -> bool:
+    if req.intake_id and review_flags.chat_intake():
+        return True
     return review_chat.has_marks(req.review_id, req.review_ids, req.prompt)
 
 
@@ -1113,6 +1131,8 @@ def _chat_contract_check(ctx, answer: str, passages: List[Dict[str, Any]], promp
 
 
 def _chat_may_remember(ctx, req: "RagChatRequest", prompt: str, answer: str) -> bool:
+    if getattr(ctx, "tai_lieu", False):        # bước 4d: lượt kèm tài liệu từ ô chat không đi qua trích fact
+        return False
     return review_chat.may_remember(ctx, prompt, answer)
 
 
@@ -1212,21 +1232,65 @@ def admin_review_unsupported_types(months: int = 6, admin: Dict[str, Any] = Depe
     return {"items": _review_unsupported_stats().list(max(1, min(months, 24)))}
 
 
+@app.post("/review/intake")
+async def review_intake_endpoint(
+    request: Request,
+    file: Optional[UploadFile] = File(default=None),
+    url: str = Form(default=""),
+    text: str = Form(default=""),
+    cau_hoi: str = Form(default=""),
+    uid: str = Depends(require_login),
+) -> Dict[str, Any]:
+    """
+    Cờ DOC_REVIEW_CHAT_INTAKE (bước 4d, 03-thiet-ke.md mục 14): tài liệu gửi vào ô chat → lấy chữ (như /review) →
+    che → nhận diện hợp đồng (code; LLM trên phần đầu bản đã che chỉ khi chưa chắc) → hành động cho ô chat
+    (de_nghi | xac_nhan_loai | chua_ho_tro | chay_luon | hoi_dap). Lưu bản nháp đã che 30 phút (`intake_id`);
+    trả `anh_xa` cho trình duyệt giữ. Không rà soát, không tra cứu.
+    """
+    if not review_flags.chat_intake():
+        raise HTTPException(status_code=404, detail="Not Found")
+    _rate_check("question", uid, request)          # có thể gọi LLM: tính vào rate limit, không trừ trần/ngày
+    data: Optional[bytes] = None
+    filename = content_type = ""
+    if file is not None and file.filename:
+        data = await file.read(doc_review.MAX_UPLOAD_BYTES + 1)
+        filename, content_type = file.filename, file.content_type or ""
+    try:
+        raw, warnings, source = await asyncio.to_thread(
+            review_v2.extract_input, data, filename, content_type, url.strip(), text.strip())
+        return await asyncio.to_thread(review_v2.intake, oai_client, raw, store=_review_drafts(), owner=uid,
+                                       source=source, warnings=warnings, cau_hoi=cau_hoi.strip()[:500])
+    except (doc_review.ReviewError, review_v2.V2Error) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @app.post("/review/prepare")
 async def review_prepare(
     request: Request,
     file: Optional[UploadFile] = File(default=None),
     url: str = Form(default=""),
     text: str = Form(default=""),
+    intake_id: str = Form(default=""),
+    contract_type: str = Form(default=""),
+    ten_loai: str = Form(default=""),
     uid: str = Depends(require_login),
 ) -> Dict[str, Any]:
     """
     Cờ DOC_REVIEW_V2 (bước 4): lấy chữ → che dữ liệu cá nhân → gợi ý loại HĐ, các bên, ngày ký; lưu bản nháp đã che
     30 phút. Trả `anh_xa` (nhãn → giá trị thật) cho trình duyệt giữ; backend không lưu bảng này.
+    Bước 4d: `intake_id` (bản nháp của /review/intake) thay cho file/link/chữ; `contract_type` là loại người dùng đã
+    chọn ở thẻ trong chat. Không trả `anh_xa` (trình duyệt đã giữ từ bước intake).
     """
     if not review_flags.on(review_flags.V2):
         raise HTTPException(status_code=404, detail="Not Found")
     _rate_check("question", uid, request)          # có thể gọi LLM: tính vào rate limit, không trừ trần/ngày
+    if intake_id.strip() and review_flags.chat_intake():
+        try:
+            return await asyncio.to_thread(review_v2.prepare_from_intake, oai_client, store=_review_drafts(), owner=uid,
+                                           intake_id=intake_id.strip().lower(), contract_type=contract_type.strip(),
+                                           ten_loai=ten_loai)
+        except review_v2.V2Error as e:
+            raise HTTPException(status_code=400, detail=str(e))
     data: Optional[bytes] = None
     filename = content_type = ""
     if file is not None and file.filename:
