@@ -1,0 +1,856 @@
+{
+ "ma": "vay",
+ "ten": "hợp đồng vay tiền",
+ "phien_ban": 1,
+ "muc": "nhap",
+ "vai_tro": [
+  {
+   "ma": "ben_cho_vay",
+   "ten": "Bên cho vay"
+  },
+  {
+   "ma": "ben_vay",
+   "ten": "Bên vay"
+  }
+ ],
+ "ghi_chu_the": [
+  "Mẫu này dùng khi cả hai bên là cá nhân, vay bằng tiền Việt Nam và không có tài sản bảo đảm."
+ ],
+ "truong": [
+  {
+   "id": "so_tien",
+   "ten": "Số tiền vay",
+   "kieu": "tien",
+   "nhom": "Khoản vay",
+   "bat_buoc": true,
+   "goi_nhap": "50.000.000"
+  },
+  {
+   "id": "ngay_giao",
+   "ten": "Ngày giao tiền",
+   "kieu": "ngay",
+   "bat_buoc": true,
+   "nhac_qua_khu": "Nếu tiền đã đưa rồi thì nên dùng giấy xác nhận nợ, loại này mình chưa soạn được."
+  },
+  {
+   "id": "hinh_thuc_giao",
+   "ten": "Cách giao tiền",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "chuyen_khoan",
+     "ten": "Chuyển khoản"
+    },
+    {
+     "ma": "tien_mat",
+     "ten": "Tiền mặt",
+     "nhac": "Trả tiền mặt thì nên có giấy nhận tiền do bên vay ký, để sau này có bằng chứng."
+    }
+   ]
+  },
+  {
+   "id": "so_tai_khoan",
+   "ten": "Số tài khoản của bên vay",
+   "kieu": "so_tai_khoan",
+   "khi": {
+    "bang": {
+     "hinh_thuc_giao": "chuyen_khoan"
+    }
+   },
+   "nhac_trong": "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay."
+  },
+  {
+   "id": "ngan_hang",
+   "ten": "Ngân hàng",
+   "kieu": "chu",
+   "khi": {
+    "bang": {
+     "hinh_thuc_giao": "chuyen_khoan"
+    }
+   }
+  },
+  {
+   "id": "thoi_han_kieu",
+   "ten": "Thời hạn vay",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "suy_tu": {
+    "thoi_han_thang": "theo_thang"
+   },
+   "lua_chon": [
+    {
+     "ma": "theo_thang",
+     "ten": "Theo số tháng"
+    },
+    {
+     "ma": "den_ngay",
+     "ten": "Đến một ngày"
+    },
+    {
+     "ma": "khong_ky_han",
+     "ten": "Không kỳ hạn",
+     "giai_thich": "Bên cho vay đòi lúc nào cũng được, bên vay trả lúc nào cũng được, chỉ cần báo trước."
+    }
+   ]
+  },
+  {
+   "id": "thoi_han_thang",
+   "ten": "Thời hạn (tháng)",
+   "kieu": "thang",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "thoi_han_kieu": "theo_thang"
+    }
+   },
+   "tu_ngay": "ngay_giao"
+  },
+  {
+   "id": "ngay_tra",
+   "ten": "Ngày trả",
+   "kieu": "ngay",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "thoi_han_kieu": "den_ngay"
+    }
+   },
+   "sau_ngay": "ngay_giao"
+  },
+  {
+   "id": "cach_tra",
+   "ten": "Cách trả nợ gốc",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "thoi_han_kieu": "theo_thang"
+    }
+   },
+   "lua_chon": [
+    {
+     "ma": "mot_lan",
+     "ten": "Một lần khi hết hạn"
+    },
+    {
+     "ma": "hang_thang",
+     "ten": "Chia đều hằng tháng",
+     "giai_thich": "Mẫu chưa có điều khoản đòi cả khoản khi bên vay chậm một kỳ. Bên cho vay cần biết điều này."
+    }
+   ]
+  },
+  {
+   "id": "co_lai",
+   "ten": "Có tính lãi không?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "suy_tu": {
+    "lai_suat": "co"
+   },
+   "lua_chon": [
+    {
+     "ma": "khong",
+     "ten": "Không tính lãi"
+    },
+    {
+     "ma": "co",
+     "ten": "Có tính lãi"
+    }
+   ]
+  },
+  {
+   "id": "lai_suat",
+   "ten": "Lãi suất",
+   "kieu": "phan_tram",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "co_lai": "co"
+    }
+   },
+   "tran": {
+    "nguong": 20,
+    "don_vi": "%/năm",
+    "can_cu": "Điều 468 khoản 1 Bộ luật Dân sự 2015"
+   }
+  },
+  {
+   "id": "tra_lai",
+   "ten": "Khi nào trả lãi",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "co_lai": "co"
+    },
+    "khac": {
+     "cach_tra": "hang_thang"
+    }
+   },
+   "lua_chon": [
+    {
+     "ma": "cung_goc",
+     "ten": "Một lần cùng nợ gốc"
+    },
+    {
+     "ma": "hang_thang",
+     "ten": "Hằng tháng"
+    }
+   ]
+  },
+  {
+   "id": "lai_cham_tra",
+   "ten": "Trả chậm có phải trả lãi không?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "co_lai": "khong"
+    }
+   },
+   "mac_dinh_gia_tri": "theo_luat",
+   "lua_chon": [
+    {
+     "ma": "theo_luat",
+     "ten": "Có",
+     "giai_thich": "Bên vay trả chậm thì phải trả thêm lãi trên số tiền chậm trả, theo mức luật quy định."
+    },
+    {
+     "ma": "khong_tinh",
+     "ten": "Không",
+     "giai_thich": "Bên vay trả chậm vẫn chỉ trả đủ số tiền còn nợ. Bên cho vay không được nhận thêm lãi."
+    }
+   ]
+  },
+  {
+   "id": "tra_truoc_han",
+   "ten": "Trả nợ sớm thì tính lãi thế nào?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "co_lai": "co"
+    },
+    "khac": {
+     "thoi_han_kieu": "khong_ky_han"
+    }
+   },
+   "mac_dinh_gia_tri": "theo_luat",
+   "lua_chon": [
+    {
+     "ma": "theo_luat",
+     "ten": "Vẫn trả đủ lãi cả kỳ",
+     "giai_thich": "Bên vay trả sớm vẫn phải trả hết tiền lãi của cả thời hạn vay. Bên cho vay nhận đủ lãi."
+    },
+    {
+     "ma": "den_ngay_tra",
+     "ten": "Chỉ trả lãi đến ngày trả",
+     "giai_thich": "Bên vay chỉ trả lãi đến ngày trả hết nợ. Bên cho vay không nhận được phần lãi của thời gian còn lại."
+    }
+   ]
+  },
+  {
+   "id": "bao_truoc_ngay",
+   "ten": "Báo trước mấy ngày",
+   "kieu": "so",
+   "khi": {
+    "co": [
+     "thoi_han_kieu"
+    ],
+    "khac": {
+     "tra_truoc_han": "theo_luat"
+    }
+   },
+   "goi_nhap": "15",
+   "in_ra": {
+    "co": "ít nhất {gia_tri} ngày",
+    "trong": "một thời gian hợp lý"
+   },
+   "nhac_trong": "Để trống thì văn bản ghi “một thời gian hợp lý”, như luật."
+  },
+  {
+   "id": "muc_dich",
+   "ten": "Mục đích vay",
+   "kieu": "chu",
+   "nhac_trong": "Không bắt buộc. Có ghi thì bên vay phải dùng tiền đúng mục đích này."
+  },
+  {
+   "id": "cho_vay_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_cho_vay",
+   "bat_buoc": true,
+   "goi_nhap": "Ghi đúng như trên giấy tờ",
+   "tu_bo_nho": "ho_ten"
+  },
+  {
+   "id": "cho_vay_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_cho_vay",
+   "tu_bo_nho": "nam_sinh"
+  },
+  {
+   "id": "cho_vay_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_cho_vay",
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."
+  },
+  {
+   "id": "cho_vay_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_cho_vay",
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …"
+  },
+  {
+   "id": "cho_vay_dien_thoai",
+   "ten": "Điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_cho_vay"
+  },
+  {
+   "id": "vay_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_vay",
+   "bat_buoc": true,
+   "goi_nhap": "Ghi đúng như trên giấy tờ",
+   "tu_bo_nho": "ho_ten"
+  },
+  {
+   "id": "vay_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_vay",
+   "tu_bo_nho": "nam_sinh"
+  },
+  {
+   "id": "vay_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_vay",
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."
+  },
+  {
+   "id": "vay_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_vay",
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …"
+  },
+  {
+   "id": "vay_dien_thoai",
+   "ten": "Điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_vay"
+  },
+  {
+   "id": "ngay_ky",
+   "ten": "Ngày ký",
+   "kieu": "ngay",
+   "nhom": "Ký kết",
+   "mac_dinh_gia_tri": "hom_nay"
+  },
+  {
+   "id": "noi_ky",
+   "ten": "Nơi ký",
+   "kieu": "chu",
+   "goi_nhap": "phường/xã …, tỉnh/thành phố …"
+  }
+ ],
+ "van_ban": {
+  "quoc_hieu": [
+   "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+   "Độc lập - Tự do - Hạnh phúc"
+  ],
+  "tieu_de": "HỢP ĐỒNG VAY TIỀN",
+  "mo_dau": "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:",
+  "sau_cac_ben": "Hai bên tự nguyện thoả thuận như sau:"
+ },
+ "dieu_khoan": [
+  {
+   "tieu_de": "Khoản vay",
+   "khoan": [
+    {
+     "id": "1a",
+     "noi_dung": "Bên cho vay đồng ý cho Bên vay vay số tiền {so_tien} đồng (bằng chữ: {so_tien|bang_chu})."
+    },
+    {
+     "id": "1b",
+     "khi": {
+      "co": [
+       "muc_dich"
+      ],
+      "khac": {
+       "thoi_han_kieu": "khong_ky_han"
+      }
+     },
+     "noi_dung": "Mục đích vay: {muc_dich}. Bên vay phải sử dụng tiền vay đúng mục đích này. Bên cho vay có quyền kiểm tra việc sử dụng tiền vay và có quyền đòi lại tiền vay trước thời hạn nếu đã nhắc nhở mà Bên vay vẫn sử dụng trái mục đích."
+    },
+    {
+     "id": "1b_khong_ky_han",
+     "khi": {
+      "co": [
+       "muc_dich"
+      ],
+      "bang": {
+       "thoi_han_kieu": "khong_ky_han"
+      }
+     },
+     "noi_dung": "Mục đích vay: {muc_dich}. Bên vay phải sử dụng tiền vay đúng mục đích này. Bên cho vay có quyền kiểm tra việc sử dụng tiền vay."
+    },
+    {
+     "id": "1c",
+     "noi_dung": "Khoản vay này không có tài sản bảo đảm."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Giao tiền",
+   "khoan": [
+    {
+     "id": "2a",
+     "noi_dung": "Bên cho vay giao đủ số tiền vay cho Bên vay vào ngày {ngay_giao}."
+    },
+    {
+     "id": "2b",
+     "khi": {
+      "bang": {
+       "hinh_thuc_giao": "tien_mat"
+      }
+     },
+     "noi_dung": "Tiền được giao bằng tiền mặt tại địa điểm hai bên thống nhất. Khi nhận đủ tiền, Bên vay viết và ký giấy nhận tiền giao cho Bên cho vay."
+    },
+    {
+     "id": "2c",
+     "khi": {
+      "bang": {
+       "hinh_thuc_giao": "chuyen_khoan"
+      }
+     },
+     "noi_dung": "Tiền được chuyển vào tài khoản sau của Bên vay:\nSố tài khoản: {so_tai_khoan}\nNgân hàng: {ngan_hang}\nChứng từ chuyển khoản thành công là căn cứ xác nhận Bên vay đã nhận tiền."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Thời hạn vay và cách trả nợ",
+   "khoan": [
+    {
+     "id": "3a",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "theo_thang"
+      }
+     },
+     "noi_dung": "Thời hạn vay là {thoi_han_thang} tháng, tính từ ngày Bên vay nhận đủ tiền."
+    },
+    {
+     "id": "3b",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "den_ngay"
+      }
+     },
+     "noi_dung": "Thời hạn vay tính từ ngày Bên vay nhận đủ tiền đến hết ngày {ngay_tra}."
+    },
+    {
+     "id": "3c",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "khong_ky_han"
+      }
+     },
+     "noi_dung": "Khoản vay này không có kỳ hạn. Bên cho vay có quyền đòi lại tiền vay và Bên vay có quyền trả nợ bất cứ lúc nào, nhưng phải báo trước cho bên kia {bao_truoc_ngay}. Ngày đến hạn là ngày phải trả ghi trong thông báo đòi nợ, sau khi đã báo trước như trên."
+    },
+    {
+     "id": "3d",
+     "khi": {
+      "co": [
+       "thoi_han_kieu"
+      ],
+      "khac": {
+       "thoi_han_kieu": "khong_ky_han",
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Bên vay trả toàn bộ nợ gốc một lần vào ngày hết thời hạn vay. Đó là ngày đến hạn."
+    },
+    {
+     "id": "3đ",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "theo_thang",
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Bên vay trả nợ gốc hằng tháng, chia thành {thoi_han_thang} kỳ. Mỗi kỳ trả số tiền bằng số tiền vay chia đều cho số kỳ, làm tròn xuống đến nghìn đồng; phần còn lại trả vào kỳ cuối. Ngày đến hạn của mỗi kỳ là ngày trong tháng trùng với ngày Bên vay nhận đủ tiền, bắt đầu từ tháng liền sau; tháng không có ngày đó thì là ngày cuối tháng."
+    },
+    {
+     "id": "3e",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "khong_ky_han"
+      }
+     },
+     "noi_dung": "Khi đến hạn, Bên vay trả toàn bộ nợ gốc một lần."
+    },
+    {
+     "id": "3g",
+     "noi_dung": "Nếu ngày đến hạn là ngày nghỉ cuối tuần hoặc ngày nghỉ lễ thì ngày đến hạn chuyển sang ngày làm việc tiếp theo."
+    },
+    {
+     "id": "3h",
+     "noi_dung": "Bên vay trả bằng tiền mặt tại nơi cư trú của Bên cho vay, hoặc chuyển khoản vào tài khoản do Bên cho vay thông báo theo cách nêu tại Điều 7."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Lãi",
+   "khoan": [
+    {
+     "id": "4a",
+     "khi": {
+      "bang": {
+       "co_lai": "khong"
+      }
+     },
+     "noi_dung": "Khoản vay này không tính lãi. Trường hợp Bên vay chậm trả thì áp dụng Điều 5."
+    },
+    {
+     "id": "4b",
+     "khi": {
+      "bang": {
+       "co_lai": "co"
+      },
+      "khac": {
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Lãi suất vay là {lai_suat}%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền. Từ ngày đến hạn, phần nợ gốc quá hạn tính lãi theo Điều 5, không tính thêm lãi tại Điều này."
+    },
+    {
+     "id": "4b_tra_gop",
+     "khi": {
+      "bang": {
+       "co_lai": "co",
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Lãi suất vay là {lai_suat}%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền. Từ ngày đến hạn của mỗi kỳ, phần nợ gốc quá hạn của kỳ đó tính lãi theo Điều 5, không tính thêm lãi tại Điều này; phần nợ gốc chưa đến hạn vẫn tính lãi tại Điều này."
+    },
+    {
+     "id": "4c",
+     "khi": {
+      "bang": {
+       "co_lai": "co"
+      }
+     },
+     "noi_dung": "Tiền lãi một tháng bằng nợ gốc còn lại nhân lãi suất năm rồi chia 12. Khoảng thời gian không đủ một tháng thì tính theo số ngày thực tế, mỗi ngày bằng tiền lãi một năm chia 365."
+    },
+    {
+     "id": "4d",
+     "khi": {
+      "bang": {
+       "co_lai": "co",
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Tiền lãi trả hằng tháng, cùng kỳ trả nợ gốc."
+    },
+    {
+     "id": "4đ",
+     "khi": {
+      "bang": {
+       "co_lai": "co",
+       "tra_lai": "hang_thang"
+      }
+     },
+     "noi_dung": "Tiền lãi trả hằng tháng, vào ngày trong tháng trùng với ngày Bên vay nhận đủ tiền; tháng không có ngày đó thì trả vào ngày cuối tháng. Tiền lãi còn lại trả cùng nợ gốc."
+    },
+    {
+     "id": "4e",
+     "khi": {
+      "bang": {
+       "co_lai": "co",
+       "tra_lai": "cung_goc"
+      }
+     },
+     "noi_dung": "Tiền lãi trả một lần cùng nợ gốc."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Chậm trả",
+   "khoan": [
+    {
+     "id": "5a",
+     "khi": {
+      "bang": {
+       "co_lai": "khong",
+       "lai_cham_tra": "theo_luat"
+      }
+     },
+     "noi_dung": "Khi đến hạn mà Bên vay không trả hoặc trả không đầy đủ, Bên vay phải trả lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."
+    },
+    {
+     "id": "5b",
+     "khi": {
+      "bang": {
+       "co_lai": "khong",
+       "lai_cham_tra": "khong_tinh"
+      }
+     },
+     "noi_dung": "Khi đến hạn mà Bên vay không trả hoặc trả không đầy đủ, Bên cho vay không tính lãi trên số tiền chậm trả. Bên vay vẫn phải trả đủ số tiền còn nợ."
+    },
+    {
+     "id": "5c",
+     "khi": {
+      "bang": {
+       "co_lai": "co"
+      }
+     },
+     "noi_dung": "Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4, tương ứng với thời gian chậm trả."
+    },
+    {
+     "id": "5d",
+     "khi": {
+      "bang": {
+       "co_lai": "co"
+      }
+     },
+     "noi_dung": "Tiền lãi tính theo Điều 4 mà đến hạn chưa trả thì Bên vay phải trả đủ, và phải trả thêm lãi trên số tiền lãi chậm trả theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."
+    },
+    {
+     "id": "5đ_goc",
+     "khi": {
+      "bang": {
+       "co_lai": "co",
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Mỗi kỳ chậm trả được tính lãi chậm trả riêng theo Điều này, trên số tiền chậm trả của kỳ đó, kể từ ngày đến hạn của kỳ đó."
+    },
+    {
+     "id": "5đ_lai",
+     "khi": {
+      "bang": {
+       "co_lai": "co",
+       "tra_lai": "hang_thang"
+      }
+     },
+     "noi_dung": "Kỳ trả lãi nào chậm thì lãi trên số tiền lãi chậm trả tính riêng cho kỳ đó, kể từ ngày phải trả của kỳ đó."
+    },
+    {
+     "id": "5đ_khong_lai",
+     "khi": {
+      "bang": {
+       "co_lai": "khong",
+       "lai_cham_tra": "theo_luat",
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Mỗi kỳ chậm trả được tính lãi chậm trả riêng theo Điều này, trên số tiền chậm trả của kỳ đó, kể từ ngày đến hạn của kỳ đó."
+    },
+    {
+     "id": "5e",
+     "khi": {
+      "bang": {
+       "co_lai": "co"
+      }
+     },
+     "noi_dung": "Lãi chậm trả tính theo số ngày chậm trả, mỗi ngày bằng tiền lãi một năm chia 365."
+    },
+    {
+     "id": "5e_khong_lai",
+     "khi": {
+      "bang": {
+       "co_lai": "khong",
+       "lai_cham_tra": "theo_luat"
+      }
+     },
+     "noi_dung": "Lãi chậm trả tính theo số ngày chậm trả, mỗi ngày bằng tiền lãi một năm chia 365."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Trả nợ trước hạn",
+   "khoan": [
+    {
+     "id": "6a",
+     "khi": {
+      "co": [
+       "thoi_han_kieu"
+      ],
+      "bang": {
+       "co_lai": "khong"
+      },
+      "khac": {
+       "thoi_han_kieu": "khong_ky_han"
+      }
+     },
+     "noi_dung": "Bên vay được trả nợ trước hạn bất cứ lúc nào, nhưng phải báo trước cho Bên cho vay {bao_truoc_ngay}."
+    },
+    {
+     "id": "6b",
+     "khi": {
+      "bang": {
+       "tra_truoc_han": "theo_luat"
+      },
+      "khac": {
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Bên vay được trả nợ trước hạn, nhưng phải trả toàn bộ tiền lãi theo thời hạn vay. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản."
+    },
+    {
+     "id": "6b_tra_gop",
+     "khi": {
+      "bang": {
+       "tra_truoc_han": "theo_luat",
+       "cach_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Bên vay được trả nợ trước hạn, nhưng phải trả đủ tổng tiền lãi theo lịch trả ban đầu. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản."
+    },
+    {
+     "id": "6c",
+     "khi": {
+      "bang": {
+       "tra_truoc_han": "den_ngay_tra"
+      }
+     },
+     "noi_dung": "Bên vay được trả nợ trước hạn và chỉ phải trả lãi đến ngày trả hết nợ, nhưng phải báo trước cho Bên cho vay {bao_truoc_ngay}. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản."
+    },
+    {
+     "id": "6d",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "khong_ky_han",
+       "co_lai": "khong"
+      }
+     },
+     "noi_dung": "Bên vay trả nợ bất cứ lúc nào theo Điều 3."
+    },
+    {
+     "id": "6đ",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "khong_ky_han",
+       "co_lai": "co"
+      }
+     },
+     "noi_dung": "Bên vay trả nợ bất cứ lúc nào theo Điều 3 và chỉ phải trả lãi đến thời điểm trả nợ."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Quyền và nghĩa vụ của các bên",
+   "khoan": [
+    {
+     "id": "7a",
+     "noi_dung": "Bên cho vay giao đủ tiền, đúng ngày theo Điều 2."
+    },
+    {
+     "id": "7b",
+     "khi": {
+      "co": [
+       "thoi_han_kieu"
+      ],
+      "trong": [
+       "muc_dich"
+      ],
+      "khac": {
+       "thoi_han_kieu": "khong_ky_han"
+      }
+     },
+     "noi_dung": "Bên cho vay không được yêu cầu Bên vay trả tiền trước thời hạn, trừ trường hợp Bên vay đồng ý hoặc pháp luật quy định khác."
+    },
+    {
+     "id": "7b_muc_dich",
+     "khi": {
+      "co": [
+       "thoi_han_kieu",
+       "muc_dich"
+      ],
+      "khac": {
+       "thoi_han_kieu": "khong_ky_han"
+      }
+     },
+     "noi_dung": "Bên cho vay không được yêu cầu Bên vay trả tiền trước thời hạn, trừ trường hợp Bên vay đồng ý, Bên vay sử dụng tiền vay trái mục đích như nêu tại Điều 1, hoặc pháp luật quy định khác."
+    },
+    {
+     "id": "7c",
+     "noi_dung": "Bên vay trả đủ nợ gốc và tiền lãi (nếu có), đúng hạn theo hợp đồng này."
+    },
+    {
+     "id": "7d",
+     "noi_dung": "Khi trả nợ, Bên vay có quyền yêu cầu Bên cho vay ký giấy xác nhận số tiền đã nhận."
+    },
+    {
+     "id": "7đ",
+     "noi_dung": "Bên nào thay đổi nơi cư trú hoặc số điện thoại thì báo ngay cho bên kia."
+    },
+    {
+     "id": "7e",
+     "khi": {
+      "co": [
+       "cho_vay_dien_thoai",
+       "vay_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu hợp đồng."
+    },
+    {
+     "id": "7e_trong_1",
+     "khi": {
+      "trong": [
+       "cho_vay_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+    },
+    {
+     "id": "7e_trong_2",
+     "khi": {
+      "co": [
+       "cho_vay_dien_thoai"
+      ],
+      "trong": [
+       "vay_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Giải quyết tranh chấp",
+   "khoan": [
+    {
+     "id": "8a",
+     "noi_dung": "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Hiệu lực",
+   "khoan": [
+    {
+     "id": "9a",
+     "noi_dung": "Hợp đồng có hiệu lực từ thời điểm bên sau cùng ký."
+    },
+    {
+     "id": "9b",
+     "noi_dung": "Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên."
+    },
+    {
+     "id": "9c",
+     "noi_dung": "Hợp đồng lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản."
+    }
+   ]
+  }
+ ]
+}

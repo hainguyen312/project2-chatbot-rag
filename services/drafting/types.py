@@ -10,11 +10,15 @@ from typing import Any, Optional
 
 import yaml
 
+from . import mau
 from .chuan import Mau
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THU_TU = ("vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha", "dat_coc", "mua_ban", "ban_xe", "dich_vu")
-KIEU = {"tien", "phan_tram", "thang", "ngay", "chu"}
+KIEU = {"tien", "phan_tram", "thang", "ngay", "chu", "chon", "so", "nam", "can_cuoc", "dien_thoai", "so_tai_khoan"}
+_NHAN_DIEN = {"id", "ten", "kieu", "dinh_danh", "mac_dinh", "theo_thang", "ten_goi", "dong_tu_goi"}      # khoá mà bước nhận diện đọc
+_THE = {"bat_buoc", "nhom", "ben", "khi", "goi_nhap", "in_ra", "lua_chon", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong", "nhac_qua_khu",
+        "tran_tu_rule"}                      # khoá của thẻ điền, xem mau.py
 
 
 class KhaiBaoLoi(ValueError):
@@ -61,6 +65,15 @@ class Loai:
     truong: tuple[Truong, ...] = ()
     phien_ban: int = 1
     muc: str = "nhap"
+    khai_bao: dict = field(default_factory=dict, repr=False, compare=False)      # YAML gốc
+
+    @property
+    def co_mau(self) -> bool:
+        """Có đủ điều khoản để mở thẻ điền."""
+        return bool(self.khai_bao.get("dieu_khoan"))
+
+    def xuat(self) -> dict[str, Any]:
+        return mau.xuat(self.khai_bao, self.vai_tro, self.muc)
 
     def o(self, id_: str) -> Truong:
         return next(t for t in self.truong if t.id == id_)
@@ -91,18 +104,21 @@ def doc_loai(d: dict, scope: Optional[dict] = None) -> Loai:
     vai_tro = {v["ma"]: v["ten"] for v in d["vai_tro"]}
     if scope is not None:
         can(set(vai_tro) == {v["ma"] for v in scope["vai_tro"]}, "vai_tro không khớp scopes")
-    truong = tuple(Truong(**{**t, "ten_goi": tuple(t.get("ten_goi") or ()), "dong_tu_goi": tuple(t.get("dong_tu_goi") or ())})
+    for t in d.get("truong") or []:
+        can(set(t) <= _NHAN_DIEN | _THE, f"trường {t.get('id')}: khoá lạ {sorted(set(t) - _NHAN_DIEN - _THE)}")
+    truong = tuple(Truong(**{**{k: v for k, v in t.items() if k in _NHAN_DIEN}, "ten_goi": tuple(t.get("ten_goi") or ()), "dong_tu_goi": tuple(t.get("dong_tu_goi") or ())})
                    for t in d.get("truong") or [])
     can(len({t.id for t in truong}) == len(truong), "trùng mã trường")
     for t in truong:
         can(t.kieu in KIEU, f"trường {t.id}: kieu lạ")
     for k in KIEU:
         can(sum(1 for t in truong if t.kieu == k and t.mac_dinh) <= 1, f"hai trường mặc định cùng kiểu {k}")
+    mau.kiem(d, vai_tro, can)
     h = d.get("hoi")
     hoi = Hoi(h["cau_hoi"], tuple(LuaChon(x["nhan"], x["loai"], Mau.tu_yaml(x["tra_loi"])) for x in h["lua_chon"]), _mau(h.get("ro_khi"))) if h else None
     return Loai(ma=ma, ten=d["ten"], ten_van_ban=_mau(d.get("ten_van_ban")), tu_khoa=_mau(d["tu_khoa"]), loai_tru=_mau(d.get("loai_tru")),
                 thang=frozenset(d.get("thang") or ()), thang_tu_khoa=frozenset(d.get("thang_tu_khoa") or ()), hoi=hoi, vai_tro=vai_tro,
-                truong=truong, phien_ban=int(d.get("phien_ban") or 1), muc=muc)
+                truong=truong, phien_ban=int(d.get("phien_ban") or 1), muc=muc, khai_bao=d)
 
 
 def _yaml(*p: str) -> Any:

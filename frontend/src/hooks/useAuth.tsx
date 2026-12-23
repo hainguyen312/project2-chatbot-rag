@@ -29,6 +29,7 @@ import {
   signOut as fbSignOut,
 } from "firebase/auth";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { donBanNhap } from "@/lib/draft-form";
 
 type AuthCtx = {
   user: User | null;
@@ -75,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!configured) return;
     const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (u) => {
+      donBanNhap(u?.uid ?? null);          // đăng xuất hoặc đổi tài khoản: người sau không thấy bản đang soạn của người trước
       setUser(u);
       setLoading(false);
       if (u) {
@@ -103,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await fbSignOut(getFirebaseAuth());
+    donBanNhap(null);
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(CLAIM_FLAG);
     }

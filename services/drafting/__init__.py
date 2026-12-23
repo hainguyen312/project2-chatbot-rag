@@ -10,6 +10,7 @@ from services import chat_safety
 
 from . import flags, intent, llm, su_kien
 from .intent import KetQua  # noqa: F401
+from .types import LOAI
 
 CHAT = ("khong", "hoi_dap")            # hai nhánh đi tiếp như chat hiện tại
 
@@ -48,3 +49,10 @@ def meta(kq: Optional[KetQua]) -> dict[str, str]:
 
 def the_draft(kq: KetQua) -> dict[str, Any]:
     return su_kien.dung(kq, flags.loai_bat())
+
+
+def khai_bao(ma: str) -> Optional[dict[str, Any]]:
+    """Khai báo trường và điều khoản của một loại đang bật, cho thẻ điền ở trình duyệt. None: tắt cờ, loại chưa bật hoặc chưa có mẫu."""
+    if not flags.on() or ma not in flags.loai_bat() or not LOAI[ma].co_mau:
+        return None
+    return LOAI[ma].xuat()

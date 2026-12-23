@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+/**
+ * Test spy (docs/specs/drafting-v1/05-eval.md mục 4): chạy đúng trang chat, điền mọi ô bằng giá trị giả có dấu riêng, rồi gửi tiếp tin nhắn, đóng, mở lại.
+ * Không giá trị nào trong thẻ được có trong request (địa chỉ, header, body), bản lưu chat hay log trình duyệt. Chỗ duy nhất được có là sessionStorage.
+ */
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MauVanBan } from "@/lib/draft-form";
+import KHAI_BAO from "./fixtures/draft-vay.json";
+
+vi.hoisted(() => { process.env.NEXT_PUBLIC_DRAFTING = "1"; });
+
+const user = { uid: "u1" };
+// ViewTransition chỉ có trong bản React của Next
+vi.mock("react", async (goc) => ({ ...(await goc<typeof import("react")>()), ViewTransition: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user, loading: false, configured: true, getIdToken: async () => "tok", signOut: async () => {} }) }));
+vi.mock("@/components/auth/AuthButton", () => ({ AuthButton: () => null }));
+vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, preloadLottie: () => {} }));
+vi.mock("@/components/motion/Mascot", () => ({ Mascot: ({ answers }: { answers: number }) => <i data-testid="mascot" data-answers={answers} /> }));
+
+const VAY = KHAI_BAO as unknown as MauVanBan;
+/** Giá trị giả, mỗi ô một dấu riêng, không trùng thứ gì trong giao diện hay tin nhắn. */
+const GIA: Record<string, string> = {
+  so_tien: "73519264", ngay_giao: "2031-08-27", so_tai_khoan: "918273645546372", ngan_hang: "NGANHANGZQ", thoi_han_thang: "37", bao_truoc_ngay: "43", lai_suat: "17,31",
+  muc_dich: "MUCDICHZQ", cho_vay_ho_ten: "Tên ZQChoVay", cho_vay_nam_sinh: "1957", cho_vay_can_cuoc: "010203040507", cho_vay_dia_chi: "DIACHIZQMOT", cho_vay_dien_thoai: "0918273641",
+  vay_ho_ten: "Tên ZQVay", vay_nam_sinh: "1963", vay_can_cuoc: "070605040301", vay_dia_chi: "DIACHIZQHAI", vay_dien_thoai: "0987612345", ngay_ky: "2031-08-19", noi_ky: "NOIKYZQ",
+};
+const CHON: Record<string, string> = { hinh_thuc_giao: "chuyen_khoan", thoi_han_kieu: "theo_thang", cach_tra: "hang_thang", co_lai: "co", tra_truoc_han: "den_ngay_tra" };
+const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("-").reverse().join("/"), encodeURIComponent(g), g.normalize("NFD")];
+/** "37", "43" quá ngắn để tìm trong mọi chuỗi: soi chúng ở các ô JSON riêng. */
+const DAU = Object.values(GIA).filter((g) => g.length > 3).flatMap(dang);
+const MA_O = [...Object.keys(GIA), ...Object.keys(CHON)];
+
+type Goi = { url: string; method: string; toan: string; body: unknown };
+let goi: Goi[] = [], log: string[] = [], luu: { messages: unknown[] }, suKien: object[] = [];
+const ok = (d: unknown) => new Response(JSON.stringify(d), { status: 200, headers: { "Content-Type": "application/json" } });
+
+async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const url = String(input), method = init?.method ?? "GET", raw = typeof init?.body === "string" ? init.body : init?.body ? "KHÔNG PHẢI CHUỖI" : "";
+  goi.push({ url, method, toan: `${method} ${url} ${JSON.stringify(init?.headers ?? {})} ${raw}`, body: raw ? JSON.parse(raw) : null });
+  const chat = () => ({ _id: "c1", title: "Cuộc trò chuyện 1", title_source: "auto", pinned: false, ...luu });
+  if (url === "/api/chats" && method === "GET") return ok({ chats: [chat()] });
+  if (url === "/api/chats/c1") { Object.assign(luu, JSON.parse(raw)); return ok({ chat: chat() }); }
+  if (url === "/api/drafting/types/vay") return ok(VAY);
+  if (url.endsWith("/settings")) return ok({ mode: "off" });
+  if (url === "/api/stream") return new Response(suKien.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), { status: 200 });
+  return ok({});
+}
+
+const DIEN = { type: "draft", the: "dien", loai: "vay", ten: "hợp đồng vay tiền", loi: "Bạn muốn soạn hợp đồng vay tiền.", vai_tro: null, goi_y: {} };
+const TRA_LOI = [{ type: "meta", action: "proceed", passages: [] }, { type: "token", text: "Theo quy định thì được." }, { type: "done" }];
+
+beforeEach(async () => {
+  goi = []; log = []; luu = { messages: [] };
+  sessionStorage.clear(); localStorage.clear();
+  vi.stubGlobal("fetch", vi.fn(mayChu));
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+  Element.prototype.scrollIntoView = () => {};
+  for (const k of ["log", "info", "warn", "error", "debug"] as const) vi.spyOn(console, k).mockImplementation((...a) => { log.push(a.map(String).join(" ")); });
+  navigator.sendBeacon = vi.fn((u, d) => { goi.push({ url: String(u), method: "BEACON", toan: `${u} ${d}`, body: null }); return true; });
+});
+afterEach(async () => {
+  cleanup();
+  const { chatActions } = await import("@/store/chat-store");
+  await chatActions.setUserId(null);
+  vi.unstubAllGlobals(); vi.restoreAllMocks();
+});
+
+async function moTrang() {
+  const { default: ChatPage } = await import("@/app/chat/page");
+  render(<ChatPage />);
+  await waitFor(() => expect(goi.some((g) => g.url === "/api/chats")).toBe(true));
+}
+async function gui(cau: string, ra: object[]) {
+  suKien = ra;
+  const truoc = goi.filter((g) => g.url === "/api/stream").length;
+  fireEvent.change(document.querySelector("form textarea")!, { target: { value: cau } });
+  await act(async () => { fireEvent.submit(document.querySelector("form textarea")!.closest("form")!); });
+  await waitFor(() => expect(goi.filter((g) => g.url === "/api/stream").length).toBe(truoc + 1));
+  return goi.filter((g) => g.url === "/api/stream").at(-1)!.body as Record<string, unknown>;
+}
+const o = (id: string) => document.querySelector<HTMLInputElement>(`[data-truong="${id}"] input:not([type=radio])`);
+async function dienHet() {
+  fireEvent.click(await screen.findByRole("radio", { name: "Bên cho vay" }));
+  for (const [id, ma] of Object.entries(CHON)) fireEvent.click(document.querySelector(`[data-truong="${id}"] input[value="${ma}"]`)!);
+  for (const [id, g] of Object.entries(GIA)) {
+    expect(o(id), `không có ô ${id}`).toBeTruthy();
+    fireEvent.change(o(id)!, { target: { value: g } });
+    fireEvent.blur(o(id)!);
+  }
+}
+
+/** Mọi khoá trong JSON (đệ quy), để bắt cả ô có giá trị quá ngắn. */
+function khoaJson(x: unknown): string[] {
+  return x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => [k, ...khoaJson(v)]) : [];
+}
+function sach() {
+  const khongMayChu = goi.filter((g) => g.url !== "/api/drafting/types/vay");
+  expect(khongMayChu.length).toBeGreaterThan(3);
+  for (const g of goi) for (const d of DAU) expect(g.toan.includes(d), `${d} lọt vào ${g.method} ${g.url}`).toBe(false);
+  for (const g of goi) for (const k of khoaJson(g.body)) expect(MA_O.includes(k), `khoá ô ${k} trong ${g.url}`).toBe(false);
+  for (const d of DAU) expect(JSON.stringify(luu).includes(d), `${d} trong bản lưu chat`).toBe(false);
+  for (const d of DAU) expect(log.join("\n").includes(d), `${d} trong log`).toBe(false);
+  for (const d of DAU) expect(JSON.stringify({ ...localStorage }).includes(d), `${d} trong localStorage`).toBe(false);
+}
+
+describe("giá trị trong thẻ không rời trình duyệt", () => {
+  it("điền mọi ô, bấm tạo, hỏi tiếp, nói đóng, bấm đóng, hoàn tác", async () => {
+    await moTrang();
+    await gui("soạn hợp đồng vay tiền", [DIEN, { type: "done" }]);
+    await dienHet();
+    fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
+    await screen.findByText(/Phần xem trước và tải văn bản đang được làm/);
+    // Phép thử có tác dụng: giá trị thật sự đã được nhận và cất ở chỗ duy nhất được phép
+    const cat = JSON.stringify({ ...sessionStorage });
+    for (const g of Object.values(GIA)) expect(cat.includes(g) || cat.includes(g.replace(/\B(?=(\d{3})+$)/g, ".")), g).toBe(true);
+    sach();
+
+    const body = await gui("Vay tiền không trả thì sao?", TRA_LOI);
+    expect(body.the_dang_mo).toEqual({ id: expect.any(String), the: "dien", loai: "vay", luot: 1, ung_vien: [] });
+    await waitFor(() => expect(JSON.stringify(luu)).toContain("Theo quy định thì được."), { timeout: 4000 });
+    sach();
+
+    await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
+    await gui("thôi khỏi", [{ ...DIEN, the: "huy", loi: "x" }, { type: "done" }]);
+    fireEvent.click(await screen.findByRole("button", { name: "Điền tiếp" }));
+    expect(o("vay_ho_ten")!.value).toBe(GIA.vay_ho_ten);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Đóng thẻ" })); });
+    await waitFor(() => expect(JSON.stringify(luu)).toContain('"huy"'));
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain(GIA.vay_ho_ten);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" })); });
+    await waitFor(() => expect(o("vay_ho_ten")?.value).toBe(GIA.vay_ho_ten));
+    sach();
+  }, 30_000);
+
+  it("giá trị bóc từ tin nhắn vào ô nhưng không vào tin nhắn của trợ lý; đăng xuất thì xoá", async () => {
+    await moTrang();
+    await gui("soạn hợp đồng vay tiền", [{ ...DIEN, vai_tro: "ben_vay", goi_y: { so_tien: "73519264", lai_suat: "17.31" } }, { type: "done" }]);
+    await waitFor(() => expect(o("so_tien")?.value).toBe("73.519.264"));
+    expect(o("lai_suat")!.value).toBe("17,31");
+    expect(within(document.querySelector<HTMLElement>('[data-truong="so_tien"]')!).getByText("Từ tin nhắn của bạn")).toBeTruthy();
+    sach();
+    const { donBanNhap } = await import("@/lib/draft-form");
+    expect(Object.keys(sessionStorage).some((k) => k.startsWith("draft:u1:"))).toBe(true);
+    donBanNhap("u1");
+    expect(Object.keys(sessionStorage).some((k) => k.startsWith("draft:u1:"))).toBe(true);
+    donBanNhap("u2");
+    expect(Object.keys(sessionStorage).filter((k) => k.startsWith("draft:"))).toEqual([]);
+  }, 20_000);
+
+  it("hiện thẻ điền không bật bóng đèn; câu trả lời thường vẫn bật", async () => {
+    await moTrang();
+    await gui("soạn hợp đồng vay tiền", [DIEN, { type: "done" }]);
+    await screen.findByRole("button", { name: "Tạo văn bản" });
+    for (const m of screen.getAllByTestId("mascot")) expect(m.dataset.answers).toBe("0");
+    await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false));
+    await gui("Vay tiền không trả thì sao?", TRA_LOI);
+    await waitFor(() => { for (const m of screen.getAllByTestId("mascot")) expect(m.dataset.answers).toBe("1"); });
+  }, 20_000);
+});

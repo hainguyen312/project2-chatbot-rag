@@ -32,6 +32,8 @@ def _lua_chon(c: LuaChon, bat: list[str]) -> dict[str, Any]:
         d["loi"] = NGOAI_PHAM_VI
     elif c.loai not in bat:
         d["loi"] = chua_bat(bat)                          # bấm thì trình duyệt hiện câu này, không mở thẻ điền
+    else:
+        d["ten"] = LOAI[c.loai].ten                       # bấm thì mở thẻ điền ngay, không hỏi lại máy chủ
     return d
 
 

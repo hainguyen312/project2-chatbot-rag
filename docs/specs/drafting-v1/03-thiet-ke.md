@@ -210,12 +210,22 @@ với câu hỏi đè giá trị cũ.
 `tu_choi` không kèm `goi_y`; thẻ đang mở giữ nguyên.
 `cap_nhat` chỉ trả giá trị mới; trình duyệt mới biết ô đã có giá trị khác hay chưa và hỏi trước khi đè.
 
+**Đang làm tới đâu (bước 3):** chưa sửa ô bằng tin nhắn được. Nhận `cap_nhat` thì trình duyệt nói thật là chưa làm được và mời sửa trong thẻ;
+hỏi [Đổi] / [Không] làm ở bước 6. Bấm [Tạo văn bản] mới kiểm ô, chưa ra văn bản (bước 4).
+
 Tin nhắn lưu trong chat:
 
 ```ts
 { role: "assistant", kind: "draft", content: "<một câu, không có giá trị>",
-  draft: { id, the, loai, vai_tro, trang_thai: "dang_dien"|"da_tao"|"huy", luot, chon?, phien_ban_mau } }
+  draft: { id, the: "lam_ro"|"dien"|"huy", loai, ten, trang_thai: "dang_dien"|"da_tao"|"huy", luot, lua_chon?, chon?, cho? } }
 ```
+
+- Vai trò và `goi_y` **không** nằm trong tin nhắn, chỉ ở `sessionStorage` (`draft:<uid>:<id>`), vì tin nhắn được gửi lên máy chủ để lưu.
+- `cho: "bo_ban_cu"`: thẻ mới đang chờ người dùng trả lời câu hỏi bỏ bản cũ, chưa hiện ô nào.
+- Nút X đóng thẻ bằng một cú bấm, kể cả khi đã nhập, không hỏi lại; có [Hoàn tác] cho tới khi rời trang. Đóng bằng lời thì hỏi nếu đã nhập.
+- Chọn một loại ở thẻ làm rõ thì mở thẻ điền ngay trên trình duyệt (lựa chọn mang `ten`), không gọi lại máy chủ; giá trị nói trong tin nhắn
+  trước đó không được điền sẵn. Chọn "tìm hiểu quy định" thì gửi một câu hỏi luật viết sẵn theo tên loại.
+- Khai báo mẫu tải từ `GET /drafting/types/{ma}` (cần đăng nhập, không gọi LLM, không trừ lượt). 404 khi tắt cờ, loại chưa bật hoặc chưa có điều khoản.
 
 - `content` là thứ gửi làm `history` cho LLM: chỉ gồm tên loại và trạng thái.
 - Mỗi cuộc trò chuyện tối đa **một** thẻ `dang_dien`. Yêu cầu soạn mới, cùng hay khác loại → trình duyệt hỏi
@@ -287,33 +297,39 @@ Tin nhắn lưu trong chat:
 
 ## 6. Khai báo loại (`types/<ma>.yaml`)
 
+Bản đầy đủ: `services/drafting/types/vay.yaml`. Rút gọn:
+
 ```yaml
 ma: vay
-ten: Hợp đồng vay tiền
+ten: hợp đồng vay tiền
 phien_ban: 1
-ai_doi_chieu: null           # {ngay, nguon: [url hoặc mapc]}: AI đã so từng điều khoản với nguyên văn luật
-chu_du_an_duyet: null        # {ten: Nguyễn Đức Hải, ngay}: chủ dự án đã đọc mẫu và bảng đối chiếu, đồng ý cho dùng thử
-nguoi_duyet: null            # {ten, chuyen_mon, ngay}: người có chuyên môn luật; không ghi tên AI
-tu_khoa: ["hợp đồng vay", "hợp đồng cho vay", "vay tiền", "cho vay"]
-loai_tru: ["ngân hàng", "công ty tài chính"]
+ai_doi_chieu: {ngay: …, nguon: […]}      # AI đã so từng điều khoản với nguyên văn luật, bảng ở doi-chieu/<ma>.md
+chu_du_an_duyet: null                    # {ten: Nguyễn Đức Hải, ngay}: chủ dự án đã đọc mẫu và bảng đối chiếu, đồng ý cho dùng thử
+nguoi_duyet: null                        # {ten, chuyen_mon, ngay}: người có chuyên môn luật; không ghi tên AI
 scope: vay                               # có → vai_tro lấy từ scopes/vay.yaml; loại chưa có scope thì khai vai_tro tại đây
-vai_tro: [ben_cho_vay, ben_vay]
+can_cu: [{so_hieu: 91/2015/QH13, dieu: 463, mapc: "…"}]
+hinh_thuc: {cong_chung: chua_xac_minh, tu_ngay: null, den_ngay: null}
+ghi_chu_the: ["…"]                       # câu hiện ở đầu thẻ
 truong:
-  - {id: so_tien, ten: Số tiền, kieu: tien, bat_buoc: true, dinh_danh: false}
-  - {id: lai_suat, ten: "Lãi suất (%/năm)", kieu: phan_tram, dinh_danh: false, tran_tu_rule: LAI_SUAT_VAY_TRAN}
-  - {id: a_ho_ten, ten: Họ và tên, kieu: chu, bat_buoc: true, dinh_danh: true, ben: ben_cho_vay, tu_bo_nho: ho_ten}
-dieu_khoan:
-  - {id: khoan_vay, tieu_de: Khoản vay, noi_dung: "Bên A cho Bên B vay {so_tien} đồng (bằng chữ: {so_tien|bang_chu})."}
-  - {id: khong_lai, khi: {trong: lai_suat}, tieu_de: Lãi suất, noi_dung: "Khoản vay không tính lãi."}
-  - {id: co_lai, khi: {co: lai_suat}, tieu_de: Lãi suất, noi_dung: "Lãi suất {lai_suat}%/năm, tính trên nợ gốc còn lại."}
-can_cu: [{so_hieu: "91/2015/QH13", dieu: 463}]
-hinh_thuc: {cong_chung: khong_bat_buoc, tu_ngay: null, den_ngay: null, ghi_chu: "…"}
+  - {id: so_tien, ten: Số tiền vay, kieu: tien, nhom: Khoản vay, bat_buoc: true, dinh_danh: false}
+  - {id: co_lai, kieu: chon, suy_tu: {co: lai_suat}, lua_chon: [{ma: khong, ten: Không tính lãi}, {ma: co, ten: Có tính lãi, giai_thich: "…"}]}
+  - {id: lai_suat, ten: Lãi suất, kieu: phan_tram, khi: {bang: {co_lai: co}}, tran_tu_rule: LAI_SUAT_VAY_TRAN}
+  - {id: bao_truoc_ngay, kieu: so, in_ra: {co: "ít nhất {gia_tri} ngày", trong: "một thời gian hợp lý"}}
+  - {id: vay_ho_ten, ten: Họ và tên, kieu: chu, bat_buoc: true, dinh_danh: true, ben: ben_vay, tu_bo_nho: ho_ten}
+van_ban: {quoc_hieu: ["…"], tieu_de: HỢP ĐỒNG VAY TIỀN, mo_dau: "…", sau_cac_ben: "…"}
+dieu_khoan:                              # một điều có nhiều khoản; `khi` đặt ở từng khoản
+  - tieu_de: Lãi
+    khoan:
+      - {id: 4a, khi: {bang: {co_lai: khong}}, noi_dung: "Khoản vay này không tính lãi."}
+      - {id: 4b, khi: {bang: {co_lai: co}, khac: {cach_tra: hang_thang}}, noi_dung: "Lãi suất vay là {lai_suat}%/năm…"}
 ```
 
-- `khi` chỉ có `co`, `trong`, `bang`, `va`. Không có biểu thức tự do, không `eval`.
-- `noi_dung` chỉ có `{truong}` và bộ định dạng `bang_chu`, `ngay`, `tien`. Giá trị chèn vào là **chữ thuần**: không diễn
-  giải `{…}`, HTML hay Markdown có trong giá trị.
-- Trường trống → `……………`. Đánh số Điều sau khi lọc điều kiện.
+- `khi` chỉ có `co`, `trong`, `bang`, `khac`; nhiều phép trong một `khi` là "và". Không có biểu thức tự do, không `eval`. Ô đang ẩn coi như trống.
+- Ô: `khi` để ẩn hiện, `suy_tu` chọn sẵn theo ô khác, `mac_dinh_gia_tri` là gợi ý, `nhac_trong`/`nhac_qua_khu` chỉ nhắc chứ không chặn,
+  `tu_ngay` để hiện ngày đến hạn dự kiến, `in_ra` là chữ thay thế khi có giá trị hoặc khi trống.
+- `noi_dung` chỉ có `{truong}` và `{truong|bang_chu}`. Giá trị chèn vào là **chữ thuần**: không diễn giải `{…}`, HTML hay Markdown có trong giá trị.
+- Trường trống → `……………`. Mẫu `vay` luôn đủ 9 điều nên chỗ dẫn "Điều 4" không lệch; số khoản đánh sau khi lọc điều kiện.
+- `frontend/tests/draft-template.test.ts` dựng mọi tổ hợp: không điều rỗng, dẫn đúng điều, không khoản mâu thuẫn, ô nào đang hiện cũng có tác dụng.
 - `hinh_thuc` có ngày hiệu lực vì yêu cầu công chứng đổi từ 01/01/2027 (Luật 04/2026/QH16).
 - Loader từ chối: trường dùng mà không khai, vai trò không có trong `scopes` (khi có khai `scope`), `tran_tu_rule` không tồn tại, thiếu
   `can_cu`.
