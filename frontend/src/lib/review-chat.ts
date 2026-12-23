@@ -15,7 +15,7 @@ export type AnhXa = Record<string, string>;
 export const REVIEW_ID_RE = /^[0-9a-f]{32}$/;
 export const MAX_REVIEW_IDS = 20;
 const KEY = (rid: string) => `review-map:${rid}`;      // cùng khoá với lib/review-v2.ts
-const LABEL_RE = /\[(CA_NHAN|HO_KINH_DOANH|DOANH_NGHIEP|TO_CHUC|BEN|CCCD|CMND|HO_CHIEU|SDT|EMAIL|STK|MST|DKKD|BIEN_SO|DIA_CHI)_(\d{1,3})\]/g;
+const LABEL_RE = /\[(CA_NHAN|HO_KINH_DOANH|DOANH_NGHIEP|TO_CHUC|BEN|CCCD|CMND|HO_CHIEU|SDT|EMAIL|STK|MST|DKKD|BIEN_SO|DIA_CHI|NAM_SINH|NGAN_HANG|NOI_KY)_(\d{1,3})\]/g;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

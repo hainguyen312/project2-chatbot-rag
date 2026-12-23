@@ -112,6 +112,7 @@ def main() -> None:
     ap.add_argument("--max-usd", type=float, default=0.45)
     ap.add_argument("--cache", required=True, help="thư mục NGOÀI repo cho chỉ mục và kết quả thô")
     ap.add_argument("--ids", default=None)
+    ap.add_argument("--model", default=None, help="mặc định như máy đang chạy; production đặt OPENAI_AGENT_MODEL riêng nên phải nói rõ khi so")
     ap.add_argument("--lai", type=int, default=None, help="bản cố ý sai: thay lãi suất trong Điều 4 bằng số này, bộ rà soát PHẢI bắt được")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -119,6 +120,8 @@ def main() -> None:
     load_dotenv(ROOT / ".env")
     _, env = E.flag_env(None, mac_dinh_production=True)
     os.environ.update(env, DOC_REVIEW_WEB=a.web, DOC_REVIEW_TAG_KEY=E.EVAL_TAG_KEY, USAGE_METER="0")
+    if a.model:
+        os.environ["DOC_REVIEW_MODEL"] = a.model
     from services import doc_review
     from services.evalhub.pricing import cost as gia
     doc_review.WEB_MODE = a.web
@@ -157,7 +160,7 @@ def main() -> None:
             cache.mkdir(parents=True, exist_ok=True)
             (cache / f"tho_{c['id']}_{rep}.json").write_text(json.dumps(r, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     emb = kho.emb_tokens if kho else 0
-    out = {"suite": "drafting_review", "loai": a.loai, "kho": a.kho, "web": a.web, "luc": time.strftime("%Y-%m-%d %H:%M:%S"), "usd": round(usd + emb * USD_EMB, 4), "emb_tokens": emb, "rows": rows}
+    out = {"suite": "drafting_review", "loai": a.loai, "kho": a.kho, "web": a.web, "model": sorted({m for r in rows for m in r["usage"]}), "luc": time.strftime("%Y-%m-%d %H:%M:%S"), "usd": round(usd + emb * USD_EMB, 4), "emb_tokens": emb, "rows": rows}
     p = Path(a.out or ROOT / f"evaluation/results/drafting_review_{a.loai}_{a.kho}_{time.strftime('%Y%m%d_%H%M%S')}.json")
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
     print(f"Tổng {len(rows)} lượt, {out['usd']} USD → {p}")

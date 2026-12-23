@@ -47,7 +47,7 @@ export const CHU_THE: Record<PrepareParty["loai_chu_the"], string> = {
   ca_nhan: "cá nhân", ho_kinh_doanh: "hộ kinh doanh", doanh_nghiep: "doanh nghiệp", to_chuc: "tổ chức", khong_ro: "",
 };
 
-const LABEL = /\[?\b(CA_NHAN|HO_KINH_DOANH|DOANH_NGHIEP|TO_CHUC|BEN|CCCD|CMND|HO_CHIEU|SDT|EMAIL|STK|MST|DKKD|BIEN_SO|DIA_CHI)_(\d{1,3})\b\]?/g;
+const LABEL = /\[?\b(CA_NHAN|HO_KINH_DOANH|DOANH_NGHIEP|TO_CHUC|BEN|CCCD|CMND|HO_CHIEU|SDT|EMAIL|STK|MST|DKKD|BIEN_SO|DIA_CHI|NAM_SINH|NGAN_HANG|NOI_KY)_(\d{1,3})\b\]?/g;
 
 /** Thay nhãn (kể cả khi mô hình bỏ ngoặc vuông) bằng giá trị thật; nhãn không có trong bảng thì giữ nguyên. */
 export function unmaskText(s: string, map: Record<string, string>): string {

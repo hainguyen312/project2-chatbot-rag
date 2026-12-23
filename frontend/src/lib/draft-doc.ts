@@ -3,7 +3,7 @@
  * Mỗi phiên bản giữ nguyên khối đã dựng: xem lại hay tải Word đều đọc khối đã lưu, không dựng lại theo mẫu mới.
  */
 import { useMemo, useSyncExternalStore } from "react";
-import type { Khoi } from "@/lib/draft-build";
+import type { BanGui, Khoi } from "@/lib/draft-build";
 import type { GiaTri, Nguon } from "@/lib/draft-form";
 
 export type Ban = {
@@ -12,6 +12,8 @@ export type Ban = {
   v: GiaTri; nguon: Record<string, Nguon>; vai_tro: string | null;
   /** Tên các ô có giá trị: mẫu mới bỏ ô nào thì còn gọi được tên nó. */
   nhan: Record<string, string>;
+  /** Bản đã thay nhãn để gửi rà soát, dựng cùng lúc với `khoi`. Bản tạo trước khi có phần này thì không rà soát được. */
+  gui?: BanGui;
 };
 /** `ra_soat`: mã loại bên bộ rà soát, null thì không có nút [Rà soát bản này]. */
 export type VanBan = { id: string; loai: string; ten: string; ra_soat?: string | null; ban: Ban[] };

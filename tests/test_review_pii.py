@@ -290,3 +290,37 @@ def test_lowercase_name_after_label_is_masked_everywhere():
     assert "Điều 1. Vay tiền." in m.text and "sinh năm 1980" in m.text
     for t in ("Họ và tên: ghi rõ", "Họ và tên: người đại diện"):
         assert pii.mask(t).text == t
+
+
+# ── Căn hộ, phòng, toà nhà sau chữ "Địa chỉ"; tên có dấu nháy; nhãn trình duyệt đã đặt ──
+@pytest.mark.parametrize("goc, che", [
+    ("Địa chỉ: căn hộ 1205 toà A chung cư Mẫu, phường Yên Hoà", "Địa chỉ: [DIA_CHI_1], phường Yên Hoà"),
+    ("Địa chỉ: P. 301, nhà B2, khu tập thể Mẫu Sơn, phường Thử", "Địa chỉ: [DIA_CHI_1], phường Thử"),
+    ("Địa chỉ thường trú: Phòng 1203, Tòa nhà CT5, KĐT Mẫu Mới, phường Thử", "Địa chỉ thường trú: [DIA_CHI_1], phường Thử"),
+    ("có địa chỉ tại căn hộ A12.05 chung cư Mẫu phường Thử", "có địa chỉ tại [DIA_CHI_1] phường Thử"),
+    ("Địa chỉ: Căn hộ số 5, tầng 3, tháp B, 12 Nguyễn Trãi, quận 1", "Địa chỉ: [DIA_CHI_1], quận 1"),
+    ("Họ và tên: H'Hen Niê", "Họ và tên: [CA_NHAN_1]"),
+    ("Họ và tên: h'hen niê", "Họ và tên: [CA_NHAN_1]"),
+    ("Bà H’Hen Niê ký thay. Bà H'Hen Niê đã đọc.", "Bà [CA_NHAN_1] ký thay. Bà [CA_NHAN_1] đã đọc."),
+    ("Ông K'Brôi nhận tiền", "Ông [CA_NHAN_1] nhận tiền"),
+])
+def test_flats_and_apostrophe_names_are_masked(goc, che):
+    assert pii.mask(goc).text == che
+
+
+@pytest.mark.parametrize("cau", [
+    "Địa chỉ: P. 5, Q. 3, TP. Hồ Chí Minh", "Địa chỉ: Phòng Tài chính - Kế hoạch, UBND huyện Mẫu", "Địa chỉ: Toà án nhân dân quận 1", "Địa chỉ: Nhà văn hoá xã Mẫu",
+    "Bên A cho Bên B thuê căn hộ 1205 toà A chung cư Mẫu", "Địa chỉ nhận thông báo do hai bên thoả thuận", "Địa chỉ là nơi nhận thông báo. Tầng 1 dùng để kinh doanh.",
+    "Phòng 5 dùng để ở, phòng 6 để kho", "Sau đây gọi là 'Bên Cho Vay' và 'Khoản Vay'", "Ban quản lý nhà chung cư thông báo giá dịch vụ",
+])
+def test_flat_rule_leaves_other_text_alone(cau):
+    assert pii.mask(cau).text == cau
+
+
+def test_labels_set_by_the_browser_are_kept_and_numbering_continues():
+    goc = "Họ và tên: [CA_NHAN_1]\nNăm sinh: [NAM_SINH_1]\nHọ và tên: [CA_NHAN_2]\nNgân hàng: [NGAN_HANG_1]\nMục đích vay: trả nợ cho ông Nguyễn Văn Bưởi, CCCD 001180000001, ở [NOI_KY_1]\nÔng/Bà [CA_NHAN_2]"
+    m = pii.mask(goc)
+    assert m.text == goc.replace("Nguyễn Văn Bưởi", "[CA_NHAN_3]").replace("001180000001", "[CCCD_1]")
+    assert m.mapping == {"[CA_NHAN_3]": "Nguyễn Văn Bưởi", "[CCCD_1]": "001180000001"}
+    assert m.unmask(m.text) == goc and pii.mask(m.text).text == m.text
+    assert m.summary() == {"CA_NHAN": 3, "NAM_SINH": 1, "NGAN_HANG": 1, "NOI_KY": 1, "CCCD": 1}

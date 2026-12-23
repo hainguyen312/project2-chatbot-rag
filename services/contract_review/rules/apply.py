@@ -8,6 +8,8 @@ Nối tầng luật bằng code vào luồng v2 (cờ DOC_REVIEW_RULES, bước 
    - phát hiện rule thay cảnh báo "trái luật" của LLM trùng vị trí;
    - cảnh báo "trái luật" của LLM trùng vị trí với chỗ code đã kiểm là ĐẠT và viện cùng điều luật → chuyển "cần xem
      lại" kèm kết quả kiểm của code (không giữ kết luận trái luật mâu thuẫn với phép so bằng code);
+   - code đọc chắc được mức lãi vay và thấy không vượt trần → bỏ phát hiện của LLM nói lãi suất vay có thể vượt trần (không đụng lãi chậm
+     trả, phạt, phí);
    - rule chưa kết luận được → "cần xem lại", trừ khi LLM đã cảnh báo đúng chỗ đó;
    - rule `mac_dinh`: điều khoản đúng mức mặc định của luật → bỏ cảnh báo "bất lợi" của LLM cùng câu; lệch mặc định
      → phát hiện "bất lợi" bằng code thay cảnh báo LLM cùng câu, ghi bên chịu thiệt (cờ DOC_REVIEW_PARTY_RISK: bất lợi
@@ -22,6 +24,7 @@ from typing import Any, Optional
 from services.contract_review import quotes as Q
 from services.contract_review.clauses import split_clauses
 from services.contract_review.rules import engine as E
+from services.contract_review.rules import parse as Pa
 
 LLM_CHARS = 24000
 MAX_TRICH = 400
@@ -187,6 +190,44 @@ def _ly_do_kiem(d: dict, rule: dict) -> str:
             ).replace("  ", " ")
 
 
+# ── báo thừa về trần lãi ──────────────────────────────────────────────────────
+_KY = r"(?:/|\s*(?:một|mỗi|trên|theo|hằng|hàng)\s+|\s+)\s*(?:năm|tháng|ngày|tuần|quý)"
+_MUC_LAI = re.compile(r"\d+(?:[.,]\d+)?\s*(?:%|phần trăm)" + _KY, re.IGNORECASE)
+_NOI_VUOT_TRAN = re.compile(r"(?:vượt|cao hơn|lớn hơn|quá)(?:[^.;\n]{0,40}?)(?:mức|trần|giới hạn|quy định|tối đa|cho phép|pháp luật|20\s*%)", re.IGNORECASE)
+# Chuyện khác lãi suất vay, hoặc phát hiện nói thêm việc khác: không được bỏ
+_CHUYEN_KHAC = re.compile(r"(?<!\w)(?:chậm|quá hạn|trễ|phạt|phí|phụ thu|hoa hồng|bồi thường|lãi kép|lãi chồng|nhập (?:vào )?gốc|trước hạn|trước thời hạn|150|không rõ|chưa rõ|"
+                          r"không (?:ghi|nêu|quy định)|ngoài ra|đồng thời|bên cạnh đó)(?!\w)", re.IGNORECASE)
+_THU_THEM = re.compile(r"(?<!\w)(?:phí|phụ thu|hoa hồng|tiền công|tiền dịch vụ|bồi dưỡng|cảm ơn)(?!\w)[^\n]{0,80}?\d|\d[^\n]{0,30}?(?<!\w)(?:tiền phí|phí|phụ thu|hoa hồng)(?!\w)", re.IGNORECASE)
+_LAI_BANG_TIEN = re.compile(r"(?<!\w)lãi(?!\w)[^.;\n]{0,80}?\d[\d.,]*\s*(?:đồng|đ(?!\w)|vnđ|vnd|triệu|nghìn|ngàn|k(?!\w))", re.IGNORECASE)
+
+
+def _lai_vay_chac(tl: dict[str, Any], text: str) -> Optional[dict[str, Any]]:
+    """
+    Kết quả "đạt" của rule trần lãi suất vay, chỉ khi chắc rằng con số đã đọc là toàn bộ tiền lãi của khoản vay: bên cho vay là cá nhân, văn bản
+    không có mức lãi vay nào khác, không có phí hay tiền lãi ấn định bằng số tiền. Không chắc → None, mọi phát hiện của LLM giữ nguyên.
+    """
+    ds = [d for d in tl.get("da_kiem_tra") or [] if d.get("rule_id") == "LAI_SUAT_VAY_TRAN"]
+    if len(ds) != 1 or ds[0].get("ket_qua") != "dat" or not ds[0].get("chac") or ds[0].get("start") is None:
+        return None
+    if _THU_THEM.search(text) or _LAI_BANG_TIEN.search(text):
+        return None
+    for m in _MUC_LAI.finditer(text):
+        so = Pa.phan_tram_nam(re.sub(r"phần trăm", "%", m.group(), flags=re.IGNORECASE))
+        if so is not None and so.gia_tri == ds[0]["gia_tri"]:
+            continue
+        dau = max(text.rfind(c, 0, m.start()) for c in ".;\n") + 1
+        if not re.search(r"chậm|quá hạn|trễ|phạt", text[dau:m.start()], re.IGNORECASE):
+            return None                                      # còn một mức khác mà không phải lãi chậm trả
+    return ds[0]
+
+
+def _bao_thua_tran_lai(f: dict, d: dict[str, Any], qi: Q.QuoteIndex) -> bool:
+    """LLM nói lãi suất VAY có thể vượt trần, ở đúng câu mà code đã đọc được và thấy không vượt."""
+    vd = str(f.get("van_de") or "")
+    return (f.get("nguon") != "rule" and _overlap(_span(f, qi), (d["start"], d["end"])) and re.search(r"(?<!\w)lãi(?!\w)", vd, re.IGNORECASE) is not None
+            and _NOI_VUOT_TRAN.search(vd) is not None and not _CHUYEN_KHAC.search(vd))
+
+
 def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, Any]:
     """Thuần code, chạy lại nhiều lần cho cùng đầu vào vẫn ra cùng kết quả (hook lịch sử và sự kiện result)."""
     if not tl or (not tl.get("phat_hien") and not tl.get("can_xem_lai") and not tl.get("da_kiem_tra")
@@ -205,6 +246,12 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
         return pidx[c["mapc"]]
 
     thay, ha, bo_md = 0, 0, 0
+    # 0. code đã đọc chắc mức lãi vay và không vượt trần → bỏ phát hiện của LLM nói lãi suất vay có thể vượt trần
+    lai = _lai_vay_chac(tl, text)
+    truoc = len(canh_bao) + len(xem_lai)
+    if lai:
+        canh_bao, xem_lai = ([f for f in ds if not _bao_thua_tran_lai(f, lai, qi)] for ds in (canh_bao, xem_lai))
+    bo_lai = truoc - len(canh_bao) - len(xem_lai)
     # 1. code đã kiểm (ĐẠT, hoặc quy định KHÔNG ÁP cho chủ thể này) + LLM "trái luật" cùng chỗ, viện cùng điều
     #    luật → cần xem lại, kèm kết quả kiểm của code
     for d in tl.get("da_kiem_tra") or []:
@@ -297,7 +344,7 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
                           "da_kiem_tra": [{**{k: d.get(k) for k in ("rule_id", "ket_qua", "gia_tri", "nguong", "ly_do")},
                                            "ten": ten_rule(d["rule_id"])}
                                           for d in tl.get("da_kiem_tra") or []],
-                          "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md,
+                          "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md, "bo_bao_thua_lai": bo_lai,
                           **(tl.get("stats") or {})}}
 
 

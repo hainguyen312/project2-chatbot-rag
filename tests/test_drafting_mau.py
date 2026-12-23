@@ -130,8 +130,36 @@ def test_review_code_only_when_review_is_on(monkeypatch):
     assert drafting.khai_bao("vay")["ra_soat"] == "vay"
 
 
+def test_template_tells_browser_which_fields_are_identity():
+    """Trình duyệt chỉ gửi rà soát khi mọi ô đều nói rõ: định danh thì có nhãn, còn lại là False."""
+    t = {x["id"]: x for x in json.loads(FIXTURE.read_text(encoding="utf-8"))["truong"]}
+    assert all(isinstance(x["dinh_danh"], bool) and x["dinh_danh"] == ("nhan_che" in x) for x in t.values())
+    assert {i for i, x in t.items() if x.get("nhan_che") == "quy_tac"} == {"muc_dich"}
+
+
+def test_server_keeps_browser_labels_and_masks_the_purpose():
+    """Đúng bản mà trình duyệt gửi (draft-review.test.ts sinh): nhãn giữ nguyên, lớp thứ hai che nốt tên và số trong mục đích vay."""
+    from pathlib import Path
+
+    from services import doc_review
+    from services.contract_review import fields, pii
+    chu = (Path(__file__).resolve().parents[1] / "frontend/tests/fixtures/draft-vay-da-thay-nhan.txt").read_text(encoding="utf-8")
+    m = pii.mask(doc_review.prepare_text(chu)[0])
+    assert m.mapping == {"[CA_NHAN_3]": "Nguyễn Văn Quýt", "[SDT_3]": "0911111111"}
+    assert m.text.strip() == chu.strip().replace("Nguyễn Văn Quýt", "[CA_NHAN_3]").replace("0911111111", "[SDT_3]")
+    assert fields.ngay_ky_code(m.text)["gia_tri"] == "2027-01-02"
+
+
+def test_identity_field_without_label_fails_at_load():
+    for sua in (lambda t: t.pop("nhan_che"), lambda t: t.update(nhan_che="LA_LUNG")):
+        d = copy.deepcopy(GOC)
+        sua(_truong(d, "cho_vay_ho_ten"))
+        with pytest.raises(T.KhaiBaoLoi, match="nhan_che"):
+            T.doc_loai(d)
+
+
 def test_drafted_loan_is_fully_masked_before_ai():
-    """Đúng bản chữ mà trình duyệt gửi đi rà soát (frontend/tests/draft-review.test.ts sinh và đối chiếu file này)."""
+    """Bản chữ có đủ thông tin thật (người dùng tải file Word đã soạn lên rà soát) cũng phải che hết."""
     from pathlib import Path
 
     from services import doc_review

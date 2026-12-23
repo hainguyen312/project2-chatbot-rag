@@ -170,6 +170,8 @@ Quy tắc của engine:
 - Thiếu trường hoặc câu trích không kiểm được → không kết luận, đưa vào `can_xem_lai` kèm lý do.
 - Ngày ký ngoài khoảng hiệu lực của rule → không áp; ghi vào `warnings`.
 - Phát hiện tầng luật thắng phát hiện LLM trùng Điều/khoản và cùng chủ đề (khử trùng ở bước 10).
+- Khi `LAI_SUAT_VAY_TRAN` đọc chắc mức lãi và kết luận không vượt trần, bỏ phát hiện của LLM nói lãi suất **vay** có thể vượt trần (đếm ở
+  `bo_bao_thua_lai`). Không bỏ phát hiện về lãi chậm trả, phạt, phí. Đọc không chắc thì giữ nguyên.
 - Mỗi rule có ít nhất 3 unit test: vượt ngưỡng, đúng ngưỡng, không áp dụng.
 
 ## 5. Che dữ liệu cá nhân

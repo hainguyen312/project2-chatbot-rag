@@ -230,7 +230,7 @@ def _kiem_so(out: KetQua, r: dict, f: dict, so: Pa.SoDoc, ok: bool | None, ly_do
         nguong = n2
     if _so(so.gia_tri, r["phep_so"], nguong):
         md = r.get("mac_dinh")
-        out.da_kiem_tra.append({"rule_id": r["id"], "ket_qua": "dat", "gia_tri": so.gia_tri, "nguong": nguong,
+        out.da_kiem_tra.append({"rule_id": r["id"], "ket_qua": "dat", "chac": ok is True, "gia_tri": so.gia_tri, "nguong": nguong,
                                 **({"mac_dinh": True} if md is not None and so.gia_tri == float(md) else {}),
                                 **_vi_tri(f)})
         return

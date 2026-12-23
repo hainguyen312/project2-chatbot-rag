@@ -1,6 +1,6 @@
 /** Biến thể của mẫu vay cho vòng khép kín soạn → rà soát (evaluation/eval_drafting_review.py). Dựng bằng đúng bộ dựng của trình duyệt, dữ liệu giả. */
 import { expect, it } from "vitest";
-import { chuThuan, dungVanBan } from "@/lib/draft-build";
+import { banGui, chuThuan, dungVanBan } from "@/lib/draft-build";
 import type { GiaTri, MauVanBan } from "@/lib/draft-form";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 
@@ -25,8 +25,8 @@ const BIEN_THE: [string, string, string, GiaTri][] = [
 
 it("file biến thể khớp mẫu hiện tại", async () => {
   const ra = BIEN_THE.map(([id, ben, mo_ta, v]) => {
-    const text = chuThuan(dungVanBan(VAY, { ...CHUNG, ...v }));
-    return { id, ben_nguoi_dung: ben, mo_ta, pii_gia: PII.filter((p) => text.includes(p)), text };
+    const that = chuThuan(dungVanBan(VAY, { ...CHUNG, ...v })), text = banGui(VAY, { ...CHUNG, ...v })!.chu;      // `text` là đúng bản trình duyệt gửi
+    return { id, ben_nguoi_dung: ben, mo_ta, pii_gia: PII.filter((p) => that.includes(p)), text };
   });
   await expect(`${JSON.stringify(ra, null, 1)}\n`).toMatchFileSnapshot("../../evaluation/drafting_review/vay.json");
 });

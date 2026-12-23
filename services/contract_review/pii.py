@@ -8,7 +8,8 @@ Chỉ dùng quy tắc, không gọi mạng. `mask(text)` trả `Masked`:
 
 Che: họ tên người, tên tổ chức của các bên, CCCD/CMND/hộ chiếu, số điện thoại, email, số tài khoản, mã số thuế/mã số
 doanh nghiệp, số đăng ký hộ kinh doanh, biển số xe, địa chỉ có số nhà (phần "số … đường/phố/ngõ…"; phường, quận, tỉnh
-giữ lại), địa chỉ không có số nhà (phần "thôn/ấp/xóm/tổ dân phố/khu phố …"; xã, huyện, tỉnh giữ lại). Giữ nguyên: số tiền, %, ngày, thời hạn, số Điều — tầng luật cần những con số này.
+giữ lại), địa chỉ không có số nhà (phần "thôn/ấp/xóm/tổ dân phố/khu phố …"; xã, huyện, tỉnh giữ lại), căn hộ/phòng/toà nhà/chung cư sau
+chữ "Địa chỉ". Nhãn có sẵn trong văn bản (trình duyệt đã thay) giữ nguyên, nhãn mới đánh số tiếp. Giữ nguyên: số tiền, %, ngày, thời hạn, số Điều — tầng luật cần những con số này.
 
 Nhãn tên giữ loại chủ thể: CA_NHAN (sau "Ông/Bà/Anh/Chị", "Họ và tên"), HO_KINH_DOANH, DOANH_NGHIEP (Công ty,
 Doanh nghiệp tư nhân), TO_CHUC (Hợp tác xã, …), BEN (tên đứng sau "BÊN A:" mà không rõ loại).
@@ -24,9 +25,13 @@ from typing import Any, Iterable
 # ── Nhãn ──────────────────────────────────────────────────────────────────────
 LOAI_TEN = ("CA_NHAN", "HO_KINH_DOANH", "DOANH_NGHIEP", "TO_CHUC", "BEN")
 LOAI_SO = ("CCCD", "CMND", "HO_CHIEU", "SDT", "EMAIL", "STK", "MST", "DKKD", "BIEN_SO", "DIA_CHI")
-LOAI = LOAI_TEN + LOAI_SO
+# Chỉ trình duyệt đặt (văn bản do ứng dụng soạn, biết chắc ô nào là gì); quy tắc ở đây không tự nhận ra các loại này.
+LOAI_TRINH_DUYET = ("NAM_SINH", "NGAN_HANG", "NOI_KY")
+LOAI = LOAI_TEN + LOAI_SO + LOAI_TRINH_DUYET
 # Nhãn trong chữ do LLM viết lại: chấp nhận cả khi LLM bỏ ngoặc vuông.
 _LABEL_RE = re.compile(r"\[?\b(" + "|".join(LOAI) + r")_(\d{1,3})\b\]?")
+# Nhãn đã có sẵn trong văn bản gửi lên (trình duyệt thay trước): giữ nguyên, nhãn mới đánh số tiếp theo.
+_NHAN_CO_SAN = re.compile(r"\[(" + "|".join(LOAI) + r")_(\d{1,3})\]")
 
 # ── Số ────────────────────────────────────────────────────────────────────────
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -77,6 +82,16 @@ _CO_QUAN = re.compile(
     r"(?:(?!\s(?:tại|ở|trú)\s)[^,;:.()\n]){0,60}$", re.IGNORECASE)
 # Sau "Địa chỉ:" mà mở đầu bằng số nhà nhưng thiếu chữ "đường": "12 Nguyễn Trãi", "số 5B ngõ 10 Láng"
 _SO_NHA = re.compile(r"(?:số nhà|nhà số|số)?\s*\d+[A-Za-z]?(?:[/-]\d+[A-Za-z]?)*\s+(?=[^\W\d_])(?:(?! [-–] )[^,;:\n(]){2,50}", re.IGNORECASE)
+# Căn hộ, phòng, toà nhà, chung cư ngay sau chữ "Địa chỉ": "căn hộ 1205 toà A chung cư Mẫu", "P. 301, nhà B2". Dừng trước phường/xã/quận…
+# "Phòng Tài chính", "Toà án", "Nhà văn hoá", "P. 5" (phường 5) không phải số phòng.
+_DAN_CAN_HO = re.compile(r"(?<![\w])(?:địa chỉ|nơi ở|chỗ ở|nơi cư trú|thường trú|tạm trú|hộ khẩu)(?: (?:thường trú|tạm trú|cư trú|hiện tại|hiện nay|liên hệ|liên lạc|nhận thư))?\s*"
+                         r"(?::|(?=\s)(?:\s(?:là|tại|ở))?)\s*(?:(?:là|tại|ở|số)\s+)?", re.IGNORECASE)
+_MA_PHONG = r"(?:số\s+)?(?:[A-Za-z]{0,3}[.-]?\d[\w.-]*|[A-Za-z]\b)"
+_PHAN_CAN_HO = (r"(?:(?:căn hộ|căn|phòng|toà nhà|tòa nhà|toà|tòa|tháp|block|lô|tầng|lầu|nhà|số nhà|đơn nguyên|cầu thang)\s+" + _MA_PHONG +
+                r"|P\.?\s?[A-Za-z]?\d{3,}[A-Za-z]?|CH\.?\s?[A-Za-z]?\d[\w.-]*"
+                r"|(?:toà nhà|tòa nhà|chung cư|khu chung cư|nhà chung cư|cao ốc|khu tập thể|tập thể|ktx|ký túc xá|khu đô thị|kđt|kđtm)\s+"
+                r"(?:(?!" + _HANH_CHINH + r"\s)[\w&'’.-]+(?:[ \t]+(?=\S)|(?=[,;\n]|$))){1,7})")
+_CAN_HO = re.compile(_PHAN_CAN_HO + r"(?:\s*[,–-]?\s*" + _PHAN_CAN_HO + r")*(?:\s*,\s*" + _SO_NHA.pattern + r")?(?=\s*(?:[,;.\n(–-]|$|" + _HANH_CHINH + r"\s))", re.IGNORECASE)
 # "tổ", "bản", "làng" còn nhiều nghĩa khác ("tổ chức", "02 bản"): chỉ nhận khi đứng đầu một phần của địa chỉ
 _NHIEU_NGHIA = {"tổ", "bản", "làng", "sóc"}
 _DAU_PHAN = re.compile(r"(?:^|[,:;(–-]|(?<![\w])(?:tại|ở|trú|chỉ))\s*$", re.IGNORECASE)
@@ -84,7 +99,8 @@ _TU_THUONG = re.compile(r"[^\W\d_]+(?:[ \t]+[^\W\d_]+){0,3}")
 
 # ── Tên ───────────────────────────────────────────────────────────────────────
 # Tên gõ chữ thường sau "Họ và tên:" ("lê văn cam"): lấy trọn phần tới dấu ngắt, chỉ khi là 2 đến 6 từ thuần chữ
-_TEN_THUONG = re.compile(r"[^\W\d_]+(?:[ \t][^\W\d_]+){1,5}(?=[ \t]*(?:[,;.(\n]|$))")
+_TT = r"[^\W\d_]+(?:['’ʼ‘`][^\W\d_]+)*"
+_TEN_THUONG = re.compile(_TT + r"(?:[ \t]" + _TT + r"){1,5}(?=[ \t]*(?:[,;.(\n]|$))")
 _KHONG_PHAI_TEN = re.compile(r"(?<![\w])(?:sinh|năm|ngày|số|ký|ghi|rõ|chức|địa|chỉ|bên|đại|diện|người)(?![\w])", re.IGNORECASE)
 _TITLE = re.compile(r"(?<![\w])(Ông|Bà|Anh|Chị|ÔNG|BÀ|ông|bà|anh|chị)\s+(?=\S)")
 _HO_TEN = re.compile(r"(?<![\w])(?:Họ và tên|Họ tên|HỌ VÀ TÊN|HỌ TÊN)\s*:\s*(?:(?:Ông|Bà|Anh|Chị)\s+)?", re.UNICODE)
@@ -96,8 +112,10 @@ _ORG_TYPE = {"công ty": "DOANH_NGHIEP", "doanh nghiệp tư nhân": "DOANH_NGHI
 _ORG_LOWER_OK = {"một", "thành", "viên", "trách", "nhiệm", "hữu", "hạn", "cổ", "phần", "và", "&", "-", "tư", "nhân",
                  "hai", "mtv"}
 _BEN_HEAD = re.compile(r"^[ \t]*BÊN\b[^:\n]{0,80}:\s*", re.MULTILINE)
-_WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)?|&|-")
-_WORD_OR_NUM = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)?|\d+(?:/\d+)?")
+_NHAY = "'’ʼ‘`"                                       # "H'Hen Niê", "K’Brôi": dấu nháy nằm giữa hai chữ cái là một phần của tên
+_TU = r"[^\W\d_]+(?:[" + _NHAY + r"-][^\W\d_]+)*"
+_WORD = re.compile(_TU + r"|&|-")
+_WORD_OR_NUM = re.compile(_TU + r"|\d+(?:/\d+)?")
 
 
 def _is_cap(w: str) -> bool:
@@ -109,6 +127,7 @@ class Masked:
     text: str
     spans: list[tuple[int, int, int, int, str]] = field(default_factory=list)
     mapping: dict[str, str] = field(default_factory=dict)
+    co_san: tuple[str, ...] = ()               # nhãn trình duyệt đã đặt; máy chủ không biết giá trị thật
 
     # ── đổi offset ──
     def to_original(self, m: int) -> int:
@@ -150,7 +169,7 @@ class Masked:
     def summary(self) -> dict[str, int]:
         """Số nhãn theo loại — chỉ số đếm, an toàn để ghi log."""
         out: dict[str, int] = {}
-        for lab in self.mapping:
+        for lab in (*self.co_san, *self.mapping):
             k = lab.strip("[]").rsplit("_", 1)[0]
             out[k] = out.get(k, 0) + 1
         return out
@@ -169,7 +188,7 @@ class _Hit:
 def _norm_key(kind: str, value: str) -> str:
     v = unicodedata.normalize("NFC", value).strip()
     if kind in LOAI_TEN or kind == "DIA_CHI":
-        return " ".join(v.casefold().split())
+        return " ".join(re.sub(f"[{_NHAY}]", "'", v.casefold()).split())
     if kind in ("EMAIL",):
         return v.casefold()
     return re.sub(r"[\s.\-]", "", v).upper()
@@ -229,6 +248,11 @@ def _dia_chi_khac(text: str) -> list[_Hit]:
         if n:
             v = n.group().rstrip(" .")
             hits.append(_Hit(n.start(), n.start() + len(v), "DIA_CHI", v, 4))
+    for m in _DAN_CAN_HO.finditer(text):
+        c = _CAN_HO.match(text, m.end())
+        if c:
+            v = c.group().rstrip(" .,-–")
+            hits.append(_Hit(c.start(), c.start() + len(v), "DIA_CHI", v, 6))
     for m in _THON.finditer(text):
         dong = text.rfind("\n", 0, m.start()) + 1
         truoc = text[max(dong, m.start() - 200):m.start()]
@@ -287,6 +311,12 @@ def _take_name(text: str, pos: int, *, max_words: int = 5, org: bool = False, mi
     return words[0][0], words[-1][1]
 
 
+def _ten_mot_tu(text: str, pos: int) -> tuple[int, int] | None:
+    """Tên một từ chỉ nhận khi có dấu nháy ("K'Brôi"); tên thường phải từ hai từ."""
+    span = _take_name(text, pos, min_words=1)
+    return span if span and re.search(f"[{_NHAY}]", text[span[0]:span[1]]) else None
+
+
 def _names(text: str) -> list[_Hit]:
     hits: list[_Hit] = []
     for m in _ORG_PREFIX.finditer(text):
@@ -296,12 +326,12 @@ def _names(text: str) -> list[_Hit]:
         kind = _ORG_TYPE.get(m.group("p").casefold(), "TO_CHUC")
         hits.append(_Hit(m.start(), span[1], kind, text[m.start():span[1]], 4))
     for m in _TITLE.finditer(text):
-        span = _take_name(text, m.end())
+        span = _take_name(text, m.end()) or _ten_mot_tu(text, m.end())
         if span is not None:
             hits.append(_Hit(span[0], span[1], "CA_NHAN", text[span[0]:span[1]], 3))
     for m in _HO_TEN.finditer(text):
         t = _TEN_THUONG.match(text, m.end())
-        span = t.span() if t and not _KHONG_PHAI_TEN.search(t.group()) else _take_name(text, m.end())
+        span = t.span() if t and not _KHONG_PHAI_TEN.search(t.group()) else _take_name(text, m.end()) or _ten_mot_tu(text, m.end())
         if span is not None:
             hits.append(_Hit(span[0], span[1], "CA_NHAN", text[span[0]:span[1]], 3))
     for m in _BEN_HEAD.finditer(text):
@@ -348,7 +378,7 @@ def _name_occurrences(text: str, names: dict[str, tuple[str, str]]) -> list[_Hit
             g = value.split()[-1].casefold()
             given_count[g] = given_count.get(g, 0) + 1
     for key, (kind, value) in names.items():
-        pat = r"\s+".join(re.escape(w) for w in value.split())
+        pat = re.sub(f"[{_NHAY}]", f"[{_NHAY}]", r"\s+".join(re.escape(w) for w in value.split()))
         for m in re.finditer(r"(?<![\w])" + pat + r"(?![\w])", text, re.IGNORECASE):
             hits.append(_Hit(m.start(), m.end(), kind, value, 10))
         given = value.split()[-1]
@@ -370,10 +400,13 @@ def _resolve(hits: list[_Hit]) -> list[_Hit]:
 
 def mask(text: str) -> Masked:
     """Che `text`; nhãn đánh số theo thứ tự xuất hiện trong từng loại."""
+    san = [(m.start(), m.end(), m.group(1), int(m.group(2))) for m in _NHAN_CO_SAN.finditer(text)]
     names = _dedupe_names(_names(text))
-    hits = _resolve(_numbers(text) + _name_occurrences(text, names))
+    hits = _resolve([h for h in _numbers(text) + _name_occurrences(text, names) if not any(h.start < e and s < h.end for s, e, _, _ in san)])
     labels: dict[tuple[str, str], str] = {}
     counters: dict[str, int] = {}
+    for _, _, kind, n in san:
+        counters[kind] = max(counters.get(kind, 0), n)
     mapping: dict[str, str] = {}
     out: list[str] = []
     spans: list[tuple[int, int, int, int, str]] = []
@@ -393,7 +426,7 @@ def mask(text: str) -> Masked:
         mpos += len(lab)
         pos = h.end
     out.append(text[pos:])
-    return Masked("".join(out), spans, mapping)
+    return Masked("".join(out), spans, mapping, tuple(dict.fromkeys(text[s:e] for s, e, _, _ in san)))
 
 
 # ── Thay ngược ────────────────────────────────────────────────────────────────

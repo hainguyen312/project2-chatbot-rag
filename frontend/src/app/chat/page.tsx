@@ -52,7 +52,6 @@ import { catBan, daNhap, xoaBan } from "@/lib/draft-form";
 import { docVanBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
-import { chuThuan } from "@/lib/draft-build";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -468,11 +467,11 @@ export default function ChatPage() {
     requestAnimationFrame(() => { toiThe(id); document.getElementById(`draft-${id}`)?.focus({ preventScroll: true }); });
   }
 
-  /** Người dùng đã đồng ý gửi: gửi đúng phiên bản đang xem tới /review/prepare (máy chủ che ngay), rồi hiện thẻ xác nhận dưới thẻ file. */
+  /** Người dùng đã đồng ý gửi: gửi đúng phiên bản đang xem, đã thay nhãn, tới /review/prepare, rồi hiện thẻ xác nhận dưới thẻ file. */
   async function raSoatVanBan(chatId: string, id: string, so: number, dongKhung: boolean) {
     if (sendingRef.current) return;
     const vb = docVanBan(userId, id), b = vb?.ban.find((x) => x.so === so);
-    if (!vb?.ra_soat || !b) return;
+    if (!vb?.ra_soat || !b?.gui) return;
     sendingRef.current = true;
     setSending(true);
     setChatPrep(null);
@@ -481,7 +480,7 @@ export default function ChatPage() {
     setPendingStatus("Đang che thông tin cá nhân và đọc các bên…");
     try {
       const fd = new FormData();
-      fd.append("text", chuThuan(b.khoi));
+      fd.append("text", b.gui.chu);
       const token = await getIdToken();
       const res = await fetch("/api/review/prepare", { method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} });
       const data = await res.json().catch(() => ({}));
@@ -489,7 +488,7 @@ export default function ChatPage() {
         chatActions.setError(typeof data.detail === "string" && res.status !== 404 ? data.detail : "Chưa rà soát được văn bản này, bạn thử lại sau nhé.");
         return;
       }
-      setChatPrep({ chatId, msgIdx: -1, vanBan: id, prep: chonSan(data as PrepareResult, vb.ra_soat, b.vai_tro) });
+      setChatPrep({ chatId, msgIdx: -1, vanBan: id, prep: chonSan({ ...data, anh_xa: { ...data.anh_xa, ...b.gui.anh_xa } } as PrepareResult, vb.ra_soat, b.vai_tro) });
       requestAnimationFrame(() => document.getElementById(`ra-soat-${id}`)?.focus());
     } catch {
       chatActions.setError("Mất kết nối khi gửi văn bản, vui lòng thử lại.");

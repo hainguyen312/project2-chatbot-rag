@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from typing import Any, Callable
 
+from services.contract_review import pii
+
 PHEP = {"co", "trong", "bang", "khac"}
 DINH_DANG = {"bang_chu"}
 MAC_DINH = {"hom_nay"}                                     # mặc định tính ở trình duyệt; còn lại phải là mã của một lựa chọn
@@ -15,7 +17,8 @@ TU_BO_NHO = {"ho_ten", "nam_sinh"}
 _CHO = re.compile(r"\{([^{}]*)\}")
 _DAN = re.compile(r"Điều (\d+)\b(?! Bộ luật| Luật)")
 _CO_TRUONG = ("id", "ten", "kieu", "ben", "nhom", "bat_buoc", "khi", "goi_nhap", "in_ra", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong",
-              "nhac_qua_khu", "lua_chon")
+              "nhac_qua_khu", "lua_chon", "nhan_che")
+QUY_TAC = "quy_tac"                                        # nhan_che: ô vẫn gửi nguyên chữ khi rà soát, chỉ máy chủ che theo quy tắc
 
 
 def _rule_tran(ma: str) -> dict:
@@ -58,6 +61,8 @@ def kiem(d: dict, vai_tro: dict[str, str], can: Callable[[Any, str], None]) -> N
         can((t["kieu"] == "chon") == bool(t.get("lua_chon")), f"{noi}: chỉ kieu chon có lua_chon")
         if t.get("khi"):
             _kiem_khi(t["khi"], truoc, noi, can)            # chỉ dựa vào ô đứng trước, nên không vòng
+        # Ô định danh quên khai cách che thì không nạp được, để giá trị không lặng lẽ rời trình duyệt lúc rà soát
+        can(t.get("nhan_che") in ({QUY_TAC, *pii.LOAI} if t.get("dinh_danh") else {None}), f"{noi}: ô định danh phải có nhan_che, ô khác thì không")
         md = t.get("mac_dinh_gia_tri")
         can(md is None or md in MAC_DINH or md in {c["ma"] for c in t.get("lua_chon") or []}, f"{noi}: mac_dinh_gia_tri lạ")
         can(t.get("tu_bo_nho") is None or t["tu_bo_nho"] in TU_BO_NHO, f"{noi}: tu_bo_nho lạ")
@@ -87,6 +92,7 @@ def xuat(d: dict, vai_tro: dict[str, str], muc: str) -> dict[str, Any]:
     truong = []
     for t in d["truong"]:
         x = {k: t[k] for k in _CO_TRUONG if t.get(k) not in (None, False)}
+        x["dinh_danh"] = bool(t.get("dinh_danh"))        # luôn có: trình duyệt không gửi rà soát khi không rõ ô nào phải che
         if t.get("tran_tu_rule"):
             r = _rule_tran(t["tran_tu_rule"])
             cc = r["can_cu"]

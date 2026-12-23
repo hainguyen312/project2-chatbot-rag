@@ -283,14 +283,21 @@ Tin nhắn lưu trong chat:
   Từ PR 4.2 `pii.mask` che cả địa chỉ không có số nhà ("thôn …", "xóm …", "ấp …", "buôn …", "tổ dân phố …", "khu phố …"), "Địa chỉ: 12 Nguyễn
   Trãi" (thiếu chữ "đường") và tên gõ chữ thường sau "Họ và tên:". Chỉ che phần nhỏ nhất; xã, phường, huyện, tỉnh giữ lại. Phải có dấu hiệu đang
   ghi địa chỉ thì mới che, nên tên toà án, cơ quan và điều khoản về "thôn, xã" không bị đụng (thử trên toàn bộ kho Pháp Điển HTML ngày 23/12/2026).
-  Không che: mục đích vay, tên ngân hàng.
+  Cũng che căn hộ, phòng, toà nhà, chung cư sau chữ "Địa chỉ", và tên có dấu nháy ("H'Hen Niê").
+  `pii.mask` không che mục đích vay và tên ngân hàng trong hợp đồng người dùng tự tải lên.
   Test: dựng mỗi loại bằng giá trị giả rồi `pii.mask`, `leaked()` phải rỗng với tên và các loại số.
 - **Rà soát bản này:**
-  1. Bấm nút thì hỏi trước, chưa gửi gì: "Nội dung Bản n, gồm thông tin của hai bên (họ tên, số giấy tờ, địa chỉ, điện thoại, tài khoản), sẽ
-     được gửi lên máy chủ và được che trước khi đưa cho AI", kèm giới hạn của bộ che. Bấm [Đồng ý, gửi rà soát] mới gửi, mỗi lần gửi đều hỏi: trình
-     duyệt gọi `POST /review/prepare` với `text` là đúng các dòng của bản đang xem (trừ dòng "Mẫu nháp"). Máy chủ của mình nhận bản đầy đủ, che ngay, chỉ lưu bản
-     đã che 30 phút; không dùng `/review/intake` (ngưỡng 800 ký tự, ba cờ). `/review/prepare` luôn che, không phụ thuộc
-     `DOC_REVIEW_PII_MASK`.
+  1. **Che ngay trên trình duyệt:** mọi ô `dinh_danh: true` có `nhan_che` (họ tên, năm sinh, căn cước, địa chỉ, điện thoại, số tài khoản, ngân
+     hàng, nơi ký) được thay bằng nhãn (`[CA_NHAN_1]`, `[NAM_SINH_1]`…) khi dựng bản gửi (`banGui`). Mỗi ô một nhãn, hai bên trùng họ tên vẫn là hai
+     nhãn. Bảng nhãn chỉ ở trình duyệt, dùng để hiện lại giá trị thật trong kết quả.
+     Mục đích vay (`nhan_che: quy_tac`) vẫn gửi nguyên chữ vì cần để rà soát; chỗ nào trong đó trùng giá trị của ô định danh thì cũng thành nhãn.
+     Bấm nút thì hỏi trước, chưa gửi gì; câu báo kể các ô được thay, nói giá trị thật ở lại trình duyệt, và nói rõ ô Mục đích vay vẫn được gửi.
+     Bấm [Đồng ý, gửi rà soát] mới gửi, mỗi lần gửi đều hỏi: `POST /review/prepare` với `text` là các dòng của bản đang xem đã thay nhãn (trừ dòng
+     "Mẫu nháp"). Không dùng `/review/intake` (ngưỡng 800 ký tự, ba cờ).
+     **Lớp thứ hai:** `/review/prepare` vẫn luôn chạy `pii.mask`, không phụ thuộc `DOC_REVIEW_PII_MASK`; nhãn có sẵn được giữ nguyên và nhãn mới
+     đánh số tiếp theo. Máy chủ chỉ lưu bản đã che 30 phút.
+     Mẫu không nói rõ ô nào phải che (vd backend cũ hơn frontend) thì không dựng bản gửi, không hiện nút.
+     Bản lưu trong tab từ trước khi có cách này không có bản gửi, nên không hiện nút; bấm [Sửa thông tin] rồi tạo lại.
   2. **Ở lại trang chat:** hiện `PrepareCard` có sẵn ngay dưới thẻ file của văn bản đó. Người dùng xác nhận **loại hợp đồng, "Bạn là
      bên nào?", ngày ký** (và giai đoạn hợp đồng nếu bật `DOC_REVIEW_REMEDIES`). Loại và bên chọn sẵn theo thẻ soạn, sửa
      được. Bấm [Rà soát] mới chạy; [Huỷ] thì tiêu điểm về thẻ file.
@@ -324,7 +331,7 @@ truong:
   - {id: co_lai, kieu: chon, suy_tu: {co: lai_suat}, lua_chon: [{ma: khong, ten: Không tính lãi}, {ma: co, ten: Có tính lãi, giai_thich: "…"}]}
   - {id: lai_suat, ten: Lãi suất, kieu: phan_tram, khi: {bang: {co_lai: co}}, tran_tu_rule: LAI_SUAT_VAY_TRAN}
   - {id: bao_truoc_ngay, kieu: so, in_ra: {co: "ít nhất {gia_tri} ngày", trong: "một thời gian hợp lý"}}
-  - {id: vay_ho_ten, ten: Họ và tên, kieu: chu, bat_buoc: true, dinh_danh: true, ben: ben_vay, tu_bo_nho: ho_ten}
+  - {id: vay_ho_ten, ten: Họ và tên, kieu: chu, bat_buoc: true, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_vay, tu_bo_nho: ho_ten}   # ô định danh thiếu nhan_che thì không nạp được
 van_ban: {quoc_hieu: ["…"], tieu_de: HỢP ĐỒNG VAY TIỀN, mo_dau: "…", sau_cac_ben: "…"}
 dieu_khoan:                              # một điều có nhiều khoản; `khi` đặt ở từng khoản
   - tieu_de: Lãi
