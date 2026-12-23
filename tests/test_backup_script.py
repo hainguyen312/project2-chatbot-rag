@@ -126,6 +126,13 @@ def test_missing_mongo_uri_fails(env):
     assert env.run().returncode == 1 and env.snapshots() == []
 
 
+def test_missing_db_name_fails(env):
+    """Không biết tên cơ sở dữ liệu thì không loại được bảng văn bản người dùng: dừng, không chép tất cả."""
+    (env.tmp / "env").write_text("MONGODB_URI=mongodb://u:p@h/x\n")
+    r = env.run()
+    assert r.returncode == 1 and "MONGODB_DB" in r.stdout and env.snapshots() == []
+
+
 def test_skip_mongo(env):
     r = env.run(SKIP_MONGO="1")
     assert r.returncode == 0

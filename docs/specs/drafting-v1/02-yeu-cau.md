@@ -48,11 +48,11 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
   phiên bản mới, bản cũ còn nguyên) hoặc tải Word → [Rà soát bản này] → xác nhận loại, vai trò, ngày ký ngay trong chat →
   kết quả là thẻ rà soát trong cùng cuộc trò chuyện, có "Xem đầy đủ" (`03-thiet-ke.md` mục 5).
 - **D11 Mở lại.** Tải lại trang: thẻ và giá trị còn (cùng thẻ trình duyệt). Máy khác / đã đóng thẻ: phần đang điền dở và
-  văn bản "Chỉ giữ trên trình duyệt này" thì mất, thẻ hiện "dữ liệu đã điền chỉ có ở trình duyệt đã soạn" và [Điền lại]. Văn
-  bản đã lưu vào tài khoản thì mở lại được ở mọi máy sau khi đăng nhập.
-- **D12 Chọn nơi lưu.** Lần đầu tạo văn bản → hỏi [Lưu vào tài khoản] / [Chỉ giữ trên trình duyệt này], nói rõ bản lưu có cả
-  thông tin của bên kia. Chưa chọn thì chưa gửi gì. Lần sau không hỏi lại, đổi được ở trang "Văn bản của tôi".
-- **D13 Văn bản của tôi.** Mục ở thanh bên trái → danh sách theo ngày (loại, ngày, tên tự đặt) → mở, đổi tên, tải Word, xoá một,
+  văn bản chưa lưu vào tài khoản thì mất, thẻ hiện "dữ liệu đã điền chỉ có ở trình duyệt đã soạn" và [Điền lại]. Văn
+  bản đã lưu vào tài khoản thì mở lại được ở mọi máy sau khi đăng nhập, phần của bên kia để trống để điền lại.
+- **D12 Lưu theo từng văn bản.** Mặc định chỉ ở trình duyệt. Bấm [Lưu vào tài khoản] → đọc câu đồng ý → lưu. Không lưu thông tin nhận dạng của bên kia, mục
+  đích vay, nơi ký. Chưa bấm đồng ý thì chưa gửi gì.
+- **D13 Văn bản của tôi.** Mục ở thanh bên trái → danh sách theo ngày (loại, số tiền, ngày; không có tên người) → mở, sửa, tải Word, xoá một,
   xoá tất cả. Xoá đoạn chat có văn bản đã lưu → hỏi có xoá luôn văn bản không.
 
 ## 3. Tiêu chí chấp nhận
@@ -60,8 +60,8 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
 1. Câu rõ → thẻ điền ở **ngay lượt đầu**. Câu nhập nhằng → **không bao giờ** hiện thẻ điền khi người dùng chưa chọn.
 2. Tối đa **2 lượt** làm rõ; sau đó hiện danh sách văn bản hỗ trợ.
 3. Không giá trị nào trong thẻ xuất hiện ở bản lưu chat, log, history, bộ nhớ, cache, hay lời gọi LLM. Request tới máy chủ chỉ mang
-   giá trị khi người dùng bấm rà soát, hoặc đã chọn "Lưu vào tài khoản" và bấm tạo/cập nhật văn bản. Chọn "Chỉ giữ trên trình
-   duyệt này" thì không request nào mang giá trị, trừ rà soát (test spy).
+   giá trị khi người dùng bấm rà soát, hoặc bấm [Lưu vào tài khoản] / [Lưu bản mới] sau khi đã đồng ý; khi lưu, request không có
+   thông tin nhận dạng của bên kia. Chưa đồng ý lưu thì không request nào mang giá trị, trừ rà soát (test spy).
 4. Không phần nào của văn bản do LLM viết; trường trống in dòng chấm.
 5. Giá trị trái luật kiểm được bằng code (vd lãi > trần) → báo ngay ở ô, nêu điều luật, không cho tạo bản nháp.
 6. Bản nháp của mọi loại đợt 1 mà bộ rà soát hỗ trợ (`vay`, `thue_nha`), điền đủ, đi qua bộ rà soát: **0 phát hiện "trái

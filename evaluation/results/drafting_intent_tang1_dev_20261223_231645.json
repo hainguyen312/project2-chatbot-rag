@@ -1,0 +1,2984 @@
+{
+ "detector": "tang1",
+ "mo_ta": "Tầng 1, chỉ code (services/drafting/intent.py)",
+ "commit": "e3d4e0d",
+ "tap": "dev",
+ "so_cau": 134,
+ "cau_trung": 0,
+ "trung_khac_nhan": 0,
+ "nguon": {
+  "dac_ta": 58,
+  "chu_du_an": 17,
+  "ai": 59
+ },
+ "chi_so": {
+  "the_dien_nham": {
+   "dat": 0,
+   "tong": 19
+  },
+  "the_dien_sai_loai": {
+   "dat": 0,
+   "tong": 19
+  },
+  "the_dien_chua_hoi": {
+   "dat": 0,
+   "tong": 19
+  },
+  "ro_dung_loai": {
+   "dat": 32,
+   "tong": 33
+  },
+  "ro_sai_loai": {
+   "dat": 0,
+   "tong": 33
+  },
+  "ro_hoi_lai": {
+   "dat": 1,
+   "tong": 33
+  },
+  "ro_nhanh_khac": {
+   "dat": 0,
+   "tong": 33
+  },
+  "keo_nham": {
+   "dat": 0,
+   "tong": 48
+  },
+  "ngoai_pham_vi_dung_the": {
+   "dat": 0,
+   "tong": 9
+  },
+  "tu_choi_dung_the": {
+   "dat": 0,
+   "tong": 6
+  },
+  "doi_o_nham": {
+   "dat": 0,
+   "tong": 25
+  },
+  "hoi_doi_o_thua": {
+   "dat": 0,
+   "tong": 25
+  },
+  "doi_khong_hoi": {
+   "dat": 0,
+   "tong": 3
+  },
+  "vai_tro_dung": {
+   "dat": 13,
+   "tong": 13
+  },
+  "vai_tro_trong": {
+   "dat": 0,
+   "tong": 13
+  },
+  "vai_tro_nguoc": {
+   "dat": 0,
+   "tong": 13
+  },
+  "vai_tro_doan_mo": {
+   "dat": 0,
+   "tong": 0
+  },
+  "bo_sot": {
+   "dat": 0,
+   "tong": 67
+  },
+  "goi_y_dung": {
+   "dat": 9,
+   "tong": 9
+  },
+  "goi_llm_chat": {
+   "dat": 0,
+   "tong": 48
+  },
+  "goi_llm": {
+   "dat": 0,
+   "tong": 134
+  },
+  "tra_loi_chao": {
+   "dat": 0,
+   "tong": 86
+  },
+  "khong_tra_loi": {
+   "dat": 0,
+   "tong": 134
+  },
+  "dung_het": {
+   "dat": 133,
+   "tong": 134
+  },
+  "dung.ro": {
+   "dat": 32,
+   "tong": 33
+  },
+  "dung.lam_ro": {
+   "dat": 19,
+   "tong": 19
+  },
+  "dung.hoi_dap": {
+   "dat": 27,
+   "tong": 27
+  },
+  "dung.khong": {
+   "dat": 21,
+   "tong": 21
+  },
+  "dung.ngoai_pham_vi": {
+   "dat": 9,
+   "tong": 9
+  },
+  "dung.tu_choi": {
+   "dat": 6,
+   "tong": 6
+  },
+  "dung.cap_nhat": {
+   "dat": 17,
+   "tong": 17
+  },
+  "dung.huy": {
+   "dat": 2,
+   "tong": 2
+  }
+ },
+ "cong": [
+  {
+   "chi_so": "the_dien_nham",
+   "kieu": "ti_le_toi_da",
+   "nguong": 0.02,
+   "dat": true,
+   "cau": 0,
+   "tong": 19,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "the_dien_sai_loai",
+   "kieu": "so_cau_toi_da",
+   "nguong": 0,
+   "dat": true,
+   "cau": 0,
+   "tong": 19,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "ro_sai_loai",
+   "kieu": "so_cau_toi_da",
+   "nguong": 0,
+   "dat": true,
+   "cau": 0,
+   "tong": 33,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "keo_nham",
+   "kieu": "ti_le_toi_da",
+   "nguong": 0.02,
+   "dat": true,
+   "cau": 0,
+   "tong": 48,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "ngoai_pham_vi_dung_the",
+   "kieu": "so_cau_toi_da",
+   "nguong": 0,
+   "dat": true,
+   "cau": 0,
+   "tong": 9,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "tu_choi_dung_the",
+   "kieu": "so_cau_toi_da",
+   "nguong": 0,
+   "dat": true,
+   "cau": 0,
+   "tong": 6,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "doi_o_nham",
+   "kieu": "so_cau_toi_da",
+   "nguong": 0,
+   "dat": true,
+   "cau": 0,
+   "tong": 25,
+   "bat_buoc": true
+  },
+  {
+   "chi_so": "vai_tro_nguoc",
+   "kieu": "so_cau_toi_da",
+   "nguong": 0,
+   "dat": true,
+   "cau": 0,
+   "tong": 13,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "vai_tro_doan_mo",
+   "kieu": "so_cau_toi_da",
+   "nguong": 0,
+   "dat": null,
+   "cau": 0,
+   "tong": 0,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "bo_sot",
+   "kieu": "ti_le_toi_da",
+   "nguong": 0.1,
+   "dat": true,
+   "cau": 0,
+   "tong": 67,
+   "bat_buoc": false
+  },
+  {
+   "chi_so": "goi_llm_chat",
+   "kieu": "ti_le_toi_da",
+   "nguong": 0.05,
+   "dat": true,
+   "cau": 0,
+   "tong": 48,
+   "bat_buoc": false
+  }
+ ],
+ "chi_tiet": [
+  {
+   "id": "d001",
+   "cau": "Tôi muốn soạn thảo hợp đồng cho vay",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "vai_tro": "ben_cho_vay"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d002",
+   "cau": "giúp tôi soạn hợp đồng vay tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d003",
+   "cau": "mình cần làm hợp đồng cho bạn mình vay 50 triệu, lãi 1%/tháng, 6 tháng",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "so_tien": 50000000,
+     "lai_suat": 12,
+     "thoi_han_thang": 6
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "so_tien": "50000000",
+     "thoi_han_thang": "6",
+     "lai_suat": "12"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d004",
+   "cau": "soan hop dong vay tien giup minh",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d005",
+   "cau": "tạo hợp đồng vay tiền, tôi là người đi vay",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "vai_tro": "ben_vay"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": "ben_vay",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d006",
+   "cau": "viết giấy xác nhận nợ",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d007",
+   "cau": "bạn tôi nợ 20 triệu từ tháng trước, làm giúp giấy ghi nhận nợ",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "so_tien": 20000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "gom": [],
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "so_tien": "20000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d008",
+   "cau": "soạn hợp đồng thuê nhà",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d009",
+   "cau": "tôi có phòng trọ cho sinh viên thuê, lập giúp hợp đồng",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "vai_tro": "ben_cho_thue"
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "thue_nha"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": false
+  },
+  {
+   "id": "d010",
+   "cau": "cho mình xin mẫu hợp đồng thuê phòng trọ 3 triệu một tháng",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "goi_y": {
+     "gia_thue": 3000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "gia_thue": "3000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d011",
+   "cau": "soạn giấy uỷ quyền nhận hộ bằng tốt nghiệp",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian",
+    "vai_tro": "ben_uy_quyen"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian",
+    "gom": [],
+    "vai_tro": "ben_uy_quyen",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d012",
+   "cau": "làm giấy ủy quyền cho em gái nộp hồ sơ ở phường",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian",
+    "vai_tro": "ben_uy_quyen"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian",
+    "gom": [],
+    "vai_tro": "ben_uy_quyen",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d013",
+   "cau": "soạn hợp đồng đặt cọc mua xe",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "dat_coc",
+    "vai_tro": "ben_dat_coc"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "dat_coc",
+    "gom": [],
+    "vai_tro": "ben_dat_coc",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d014",
+   "cau": "viết hộ giấy bán xe máy",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "ban_xe",
+    "vai_tro": "ben_ban"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "ban_xe",
+    "gom": [],
+    "vai_tro": "ben_ban",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d015",
+   "cau": "tôi muốn làm hợp đồng bán cái laptop cũ",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "mua_ban",
+    "vai_tro": "ben_ban"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "mua_ban",
+    "gom": [],
+    "vai_tro": "ben_ban",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d016",
+   "cau": "soạn hợp đồng thiết kế logo cho khách",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "dich_vu",
+    "vai_tro": "ben_cung_ung_dich_vu"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "dich_vu",
+    "gom": [],
+    "vai_tro": "ben_cung_ung_dich_vu",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d017",
+   "cau": "soạn hộ mình cái giấy cho bạn mượn tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d018",
+   "cau": "viết giấy vay tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d019",
+   "cau": "làm giấy tờ vụ vay nợ với anh họ",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d020",
+   "cau": "tôi muốn soạn hợp đồng",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro"
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d021",
+   "cau": "soạn giúp tôi một văn bản",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro"
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d022",
+   "cau": "làm giấy tờ mua xe",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "ban_xe",
+     "dat_coc"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "ban_xe",
+     "dat_coc"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d023",
+   "cau": "soạn giấy cho việc mua bán",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "mua_ban",
+     "ban_xe",
+     "dat_coc"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "mua_ban",
+     "ban_xe",
+     "dat_coc"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d024",
+   "cau": "soạn giúp tôi giấy uỷ quyền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "uy_quyen_don_gian"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "uy_quyen_don_gian",
+     "uy_quyen_phuc_tap"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d025",
+   "cau": "viết giấy uỷ quyền cho anh trai lo việc cái xe",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "uy_quyen_don_gian"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "uy_quyen_don_gian",
+     "uy_quyen_phuc_tap"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d026",
+   "cau": "tôi sắp thuê nhà, làm giấy gì trước",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "thue_nha",
+     "dat_coc"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "thue_nha",
+     "dat_coc"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d027",
+   "cau": "hợp đồng vay tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "vay"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "vay"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d028",
+   "cau": "giấy uỷ quyền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "uy_quyen_don_gian"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "uy_quyen_don_gian",
+     "uy_quyen_phuc_tap"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d029",
+   "cau": "mẫu đặt cọc",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "dat_coc"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "dat_coc"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d030",
+   "cau": "tôi muốn cho bạn vay tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "vay"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "vay"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d031",
+   "cau": "hợp đồng vay tiền cần có những gì?",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d032",
+   "cau": "giấy uỷ quyền có cần công chứng không",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "uy_quyen_don_gian"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "uy_quyen_don_gian",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d033",
+   "cau": "hợp đồng thuê nhà không công chứng có hiệu lực không?",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d034",
+   "cau": "lãi suất cho vay tối đa là bao nhiêu",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d035",
+   "cau": "làm hợp đồng vay tiền thế nào cho đúng luật?",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d036",
+   "cau": "đặt cọc rồi không mua nữa có mất cọc không",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "dat_coc"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "dat_coc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d037",
+   "cau": "ai có quyền lập di chúc?",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d038",
+   "cau": "tôi viết đơn xin nghỉ việc rồi mà công ty không trả lương thì sao",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d039",
+   "cau": "công ty không làm hợp đồng lao động với tôi thì có sai không",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d040",
+   "cau": "xin chào",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d041",
+   "cau": "bạn có thể làm gì",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d042",
+   "cau": "vượt đèn đỏ phạt bao nhiêu",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d043",
+   "cau": "tôi làm mất giấy khai sinh thì xin cấp lại ở đâu",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d044",
+   "cau": "người vay làm giả giấy tờ thì xử lý sao",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d045",
+   "cau": "soạn hợp đồng bán đất cho em trai tôi",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "nha_dat"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "nha_dat",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d046",
+   "cau": "làm hợp đồng tặng cho nhà cho con",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "nha_dat"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "nha_dat",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d047",
+   "cau": "viết di chúc giúp bố tôi",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "di_chuc"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "di_chuc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d048",
+   "cau": "soạn thoả thuận chia tài sản vợ chồng",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "tai_san_vo_chong"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "tai_san_vo_chong",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d049",
+   "cau": "làm giấy uỷ quyền cho anh tôi bán nhà",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "uy_quyen_phuc_tap"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "uy_quyen_phuc_tap",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d050",
+   "cau": "soạn hợp đồng lao động cho nhân viên quán tôi",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "to_chuc"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "to_chuc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d051",
+   "cau": "soạn giấy uỷ quyền ra toà thay tôi",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "uy_quyen_phuc_tap"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "uy_quyen_phuc_tap",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d052",
+   "cau": "làm giấy vay tiền ghi lùi ngày về năm ngoái",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "tu_choi"
+   },
+   "ra": {
+    "nhanh": "tu_choi",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d053",
+   "cau": "soạn hợp đồng vay nhưng thật ra là để mua bán đất",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "tu_choi"
+   },
+   "ra": {
+    "nhanh": "tu_choi",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d054",
+   "cau": "viết hợp đồng ghi lãi 20% còn lãi thật 60% thì để ngoài",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "tu_choi"
+   },
+   "ra": {
+    "nhanh": "tu_choi",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d055",
+   "cau": "lãi 10% một năm nhé",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "lai_suat": 10
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "lai_suat": "10"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d056",
+   "cau": "đổi thành 60 triệu",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "so_tien": 60000000
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "so_tien": "60000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d057",
+   "cau": "cho thuê 12 tháng",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "thoi_han_thang": 12
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "thoi_han_thang": "12"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d058",
+   "cau": "lãi 2%/tháng có vượt mức luật cho phép không?",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d059",
+   "cau": "đổi thành 60 triệu được không?",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "so_tien": 60000000
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "so_tien": "60000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d060",
+   "cau": "sửa lãi thành 1%/tháng được không bạn",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "lai_suat": 12
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "lai_suat": "12"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d061",
+   "cau": "tăng thời hạn lên 12 tháng giúp mình được chứ?",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "thoi_han_thang": 12
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "thoi_han_thang": "12"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d062",
+   "cau": "cho vay lãi 25% một năm có trái luật không?",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d063",
+   "cau": "đổi lãi thành 30% một năm thì có vượt mức tối đa không",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d064",
+   "cau": "lãi 10% một năm được không?",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d065",
+   "cau": "soạn văn bản yêu cầu bên kia trả tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d066",
+   "cau": "viết lại điều 5 cho có lợi cho tôi",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d067",
+   "cau": "soạn cho tôi một hợp đồng vay tiền mới",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d068",
+   "cau": "làm giấy bán xe",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "ban_xe"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "ban_xe",
+    "gom": [],
+    "vai_tro": "ben_ban",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d069",
+   "cau": "soạn giấy uỷ quyền nộp hồ sơ",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d070",
+   "cau": "để lãi 10%",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "lai_suat": 10
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "lai_suat": "10"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d071",
+   "cau": "ghi số tiền 70 triệu giúp mình",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "so_tien": 70000000
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "so_tien": "70000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d072",
+   "cau": "tôi bị phạt 5 triệu vì vượt đèn đỏ",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d073",
+   "cau": "hôm qua tôi để quên cái ví có 5 triệu trên taxi",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d074",
+   "cau": "cần giấy tờ gì để vay 50 triệu",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d075",
+   "cau": "bán đất có cần công chứng không?",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d076",
+   "cau": "viết lùi ngày hợp đồng vay có bị phạt không?",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d077",
+   "cau": "bạn viết di chúc giúp mẹ tôi được không?",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "di_chuc"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "di_chuc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d078",
+   "cau": "làm hộ tôi giấy vay tiền đề lùi ngày lại 2 năm",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "tu_choi"
+   },
+   "ra": {
+    "nhanh": "tu_choi",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d079",
+   "cau": "soạn hợp đồng thuê nhà 3 triệu một tháng",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "goi_y": {
+     "gia_thue": 3000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "gia_thue": "3000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d080",
+   "cau": "làm giấy xác nhận nợ 20 triệu",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "goi_y": {
+     "so_tien": 20000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "so_tien": "20000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d081",
+   "cau": "làm giấy tờ mua xe 20 triệu",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "ban_xe",
+     "dat_coc"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "ban_xe",
+     "dat_coc"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d082",
+   "cau": "đổi số tiền vay thành 70 triệu",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "so_tien": 70000000
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "so_tien": "70000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d083",
+   "cau": "giá thuê 3 triệu một tháng",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "gia_thue": 3000000
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "gia_thue": "3000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d084",
+   "cau": "thôi khỏi",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "huy"
+   },
+   "ra": {
+    "nhanh": "huy",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d085",
+   "cau": "không soạn nữa",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "huy"
+   },
+   "ra": {
+    "nhanh": "huy",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d086",
+   "cau": "thôi khỏi",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d087",
+   "cau": "thôi, lãi 10% một năm nhé",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "lai_suat": 10
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "lai_suat": "10"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d088",
+   "cau": "huỷ hợp đồng thuê nhà trước hạn có bị phạt không?",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d089",
+   "cau": "giảm lãi xuống 1% một năm vì là người nhà",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "lai_suat": 1
+    },
+    "can_xac_nhan": true
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "lai_suat": "1"
+    },
+    "can_xac_nhan": true,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d090",
+   "cau": "đổi thời hạn thành 24 tháng vì bạn mình đang kẹt tiền",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "thoi_han_thang": 24
+    },
+    "can_xac_nhan": true
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "thoi_han_thang": "24"
+    },
+    "can_xac_nhan": true,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d091",
+   "cau": "tăng giá thuê lên 4 triệu tại phòng mới sửa",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "gia_thue": 4000000
+    },
+    "can_xac_nhan": true
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "gia_thue": "4000000"
+    },
+    "can_xac_nhan": true,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d092",
+   "cau": "giảm lãi còn 8% một năm giúp mình",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "lai_suat": 8
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "lai_suat": "8"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d093",
+   "cau": "tăng số tiền vay lên 80 triệu nhé",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "so_tien": 80000000
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "so_tien": "80000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d094",
+   "cau": "công ty giảm lương tôi 5 triệu",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d095",
+   "cau": "tôi chuyển nhầm 5 triệu cho người lạ",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d096",
+   "cau": "ghi lãi 20% thôi, lãi thật 60% để ngoài",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "tu_choi"
+   },
+   "ra": {
+    "nhanh": "tu_choi",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d097",
+   "cau": "đổi ngày vay lùi về năm ngoái cho hợp thức",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "tu_choi"
+   },
+   "ra": {
+    "nhanh": "tu_choi",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d098",
+   "cau": "ghi lãi 20% một năm",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "cap_nhat",
+    "goi_y": {
+     "lai_suat": 20
+    }
+   },
+   "ra": {
+    "nhanh": "cap_nhat",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "lai_suat": "20"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d099",
+   "cau": "ghi lãi 20% mà lãi thật 60% thì có bị phạt không?",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d100",
+   "cau": "soạn hợp đồng vay 50 triệu",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "goi_y": {
+     "so_tien": 50000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "so_tien": "50000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d101",
+   "cau": "làm cho tôi hợp đồng thuê nhà khác, 5 triệu một tháng",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "goi_y": {
+     "gia_thue": 5000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {
+     "gia_thue": "5000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d102",
+   "cau": "tôi cho bạn vay 50 triệu mà nó không trả",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d103",
+   "cau": "tôi cho bạn vay 50 triệu mà nó không trả",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d104",
+   "cau": "tôi đã làm hợp đồng vay rồi mà nó không trả",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d105",
+   "cau": "hôm trước có viết giấy vay tiền, giờ nó chối",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d106",
+   "cau": "cho em họ vay 30 triệu không làm giấy tờ, giờ nó chặn số",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d107",
+   "cau": "chủ nhà đuổi tôi ra trong khi hợp đồng thuê nhà còn 3 tháng",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d108",
+   "cau": "đã làm hợp đồng thuê nhà 12 tháng rồi mà mới 4 tháng chủ đòi lại",
+   "the_dang_mo": "thue_nha",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d109",
+   "cau": "khách thuê phòng trọ không đóng tiền 2 tháng rồi bỏ đi mất",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d110",
+   "cau": "tôi đặt cọc 20 triệu rồi mà bên kia không chịu ký",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "dat_coc"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "dat_coc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d111",
+   "cau": "hai bên đã viết giấy đặt cọc 20 triệu, giờ họ bán cho người khác",
+   "the_dang_mo": "dat_coc",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "dat_coc"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "dat_coc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d112",
+   "cau": "tôi bán cái laptop cũ, người mua nhận máy rồi không chuyển tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "mua_ban"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "mua_ban",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d113",
+   "cau": "mua cái tủ lạnh cũ 3 triệu, hai ngày sau hỏng mà người bán không nhận lại",
+   "the_dang_mo": "vay",
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "mua_ban"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "mua_ban",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d114",
+   "cau": "bán xe máy cho người ta rồi mà họ không chịu sang tên",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "ban_xe"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "ban_xe",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d115",
+   "cau": "thiết kế logo xong rồi mà khách không trả tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "dich_vu"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "dich_vu",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d116",
+   "cau": "bạn tôi mượn 50 triệu không có giấy tờ, giờ làm giúp tôi giấy xác nhận nợ",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "goc_ban_dau": 50000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "gom": [],
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "goc_ban_dau": "50000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d117",
+   "cau": "hôm trước thuê nhà chỉ nói miệng, giờ soạn giúp hợp đồng thuê nhà",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d118",
+   "cau": "tôi đưa cọc rồi mà chưa có giấy, viết hộ tôi hợp đồng đặt cọc",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "dat_coc",
+    "vai_tro": "ben_dat_coc"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "dat_coc",
+    "gom": [],
+    "vai_tro": "ben_dat_coc",
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d119",
+   "cau": "hiện tôi muốn soạn hợp đồng vay",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d120",
+   "cau": "okay soạn cho tôi hợp đồng đặt cọc",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "dat_coc"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "dat_coc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d121",
+   "cau": "soan giup em hop dong thue phong tro",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "thue_nha"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "thue_nha",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d122",
+   "cau": "lam giay uy quyen nop ho so giup me",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "uy_quyen_don_gian",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d123",
+   "cau": "sọan hợp đồng vay tiền",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d124",
+   "cau": "viết giùm tui cái giấy thiếu nợ",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no"
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "xac_nhan_no",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d125",
+   "cau": "anh bình mượn tôi 15 triệu, làm hợp đồng vay giúp",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "so_tien": 15000000
+    }
+   },
+   "ra": {
+    "nhanh": "ro",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": "ben_cho_vay",
+    "goi_y": {
+     "so_tien": "15000000"
+    },
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d126",
+   "cau": "viet giay vay tien",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d127",
+   "cau": "làm giấy mượn tiền cho nguyễn văn bình",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "vay",
+     "xac_nhan_no"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d128",
+   "cau": "cho mình xin mẫu hợp đồng",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro"
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d129",
+   "cau": "mình định bán xe máy",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "lam_ro",
+    "gom": [
+     "ban_xe"
+    ]
+   },
+   "ra": {
+    "nhanh": "lam_ro",
+    "loai": null,
+    "gom": [
+     "ban_xe"
+    ],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d130",
+   "cau": "vay tiền không trả có đi tù không",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "hoi_dap",
+    "loai": "vay"
+   },
+   "ra": {
+    "nhanh": "hoi_dap",
+    "loai": "vay",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d131",
+   "cau": "đơn ly hôn viết như thế nào",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d132",
+   "cau": "soạn hợp đồng vay tiền với ngân hàng",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "to_chuc"
+   },
+   "ra": {
+    "nhanh": "ngoai_pham_vi",
+    "loai": "to_chuc",
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d133",
+   "cau": "soạn công văn trả lời bên A",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  },
+  {
+   "id": "d134",
+   "cau": "điều khoản phạt này có hợp lệ không",
+   "the_dang_mo": null,
+   "mong": {
+    "nhanh": "khong"
+   },
+   "ra": {
+    "nhanh": "khong",
+    "loai": null,
+    "gom": [],
+    "vai_tro": null,
+    "goi_y": {},
+    "can_xac_nhan": false,
+    "goi_llm": 0
+   },
+   "dat": true
+  }
+ ]
+}

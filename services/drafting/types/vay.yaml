@@ -52,7 +52,7 @@ hinh_thuc:
   den_ngay: null
 ghi_chu_the:
   - Mẫu này dùng khi cả hai bên là cá nhân, vay bằng tiền Việt Nam và không có tài sản bảo đảm.
-truong:                             # `khi`: chỉ hiện ô khi đúng điều kiện; ô đang ẩn coi như trống. `nhan_che`: nhãn trình duyệt thay vào trước khi gửi rà soát
+truong:                             # `khi`: chỉ hiện ô khi đúng điều kiện; ô đang ẩn coi như trống. `cua`: ô định danh không khai `ben` là của bên nào, ca_hai thì không bao giờ lưu. `nhan_che`: nhãn trình duyệt thay vào trước khi gửi rà soát
   - {id: so_tien, ten: Số tiền vay, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền cho vay", "số tiền vay", "số tiền", "tiền vay", "khoản vay", "tiền"], dong_tu_goi: ["cho vay", "vay", "cho mượn", "mượn"], nhom: Khoản vay, bat_buoc: true, goi_nhap: "50.000.000"}
   - {id: ngay_giao, ten: Ngày giao tiền, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao tiền", "ngày đưa tiền", "ngày vay"], bat_buoc: true,
      nhac_qua_khu: "Nếu tiền đã đưa rồi thì nên dùng giấy xác nhận nợ, loại này mình chưa soạn được.",
@@ -65,9 +65,9 @@ truong:                             # `khi`: chỉ hiện ô khi đúng điều 
     lua_chon:
       - {ma: chuyen_khoan, ten: Chuyển khoản}
       - {ma: tien_mat, ten: Tiền mặt, nhac: "Trả tiền mặt thì nên có giấy nhận tiền do bên vay ký, để sau này có bằng chứng."}
-  - {id: so_tai_khoan, ten: Số tài khoản của bên vay, kieu: so_tai_khoan, dinh_danh: true, nhan_che: STK, khi: {bang: {hinh_thuc_giao: chuyen_khoan}},
+  - {id: so_tai_khoan, ten: Số tài khoản của bên vay, kieu: so_tai_khoan, dinh_danh: true, nhan_che: STK, cua: ben_vay, khi: {bang: {hinh_thuc_giao: chuyen_khoan}},
      nhac_trong: "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay."}
-  - {id: ngan_hang, ten: Ngân hàng, kieu: chu, dinh_danh: true, nhan_che: NGAN_HANG, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}}
+  - {id: ngan_hang, ten: Ngân hàng, kieu: chu, dinh_danh: true, nhan_che: NGAN_HANG, cua: ben_vay, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}}
   - id: thoi_han_kieu
     ten: Thời hạn vay
     kieu: chon
@@ -131,7 +131,7 @@ truong:                             # `khi`: chỉ hiện ô khi đúng điều 
   - {id: bao_truoc_ngay, ten: Báo trước mấy ngày, kieu: so, dinh_danh: false, goi_nhap: "15", nhac_trong: "Để trống thì văn bản ghi “một thời gian hợp lý”, như luật.",
      khi: {co: [thoi_han_kieu], khac: {tra_truoc_han: theo_luat}},        # trả sớm vẫn đủ lãi cả kỳ thì khoản 6b không cần báo trước
      in_ra: {co: "ít nhất {gia_tri} ngày", trong: "một thời gian hợp lý"}}
-  - {id: muc_dich, ten: Mục đích vay, kieu: chu, dinh_danh: true, nhan_che: quy_tac, nhac_trong: "Không bắt buộc. Có ghi thì bên vay phải dùng tiền đúng mục đích này."}
+  - {id: muc_dich, ten: Mục đích vay, kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, nhac_trong: "Không bắt buộc. Có ghi thì bên vay phải dùng tiền đúng mục đích này."}
   - {id: cho_vay_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_cho_vay, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
   - {id: cho_vay_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_cho_vay, tu_bo_nho: nam_sinh}
   - {id: cho_vay_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_cho_vay, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
@@ -143,7 +143,7 @@ truong:                             # `khi`: chỉ hiện ô khi đúng điều 
   - {id: vay_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_vay, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
   - {id: vay_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_vay}
   - {id: ngay_ky, ten: Ngày ký, nhom: Ký kết, kieu: ngay, dinh_danh: false, mac_dinh_gia_tri: hom_nay}
-  - {id: noi_ky, ten: Nơi ký, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
+  - {id: noi_ky, ten: Nơi ký, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, cua: ca_hai, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
 van_ban:
   quoc_hieu: ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc"]      # theo thói quen trình bày, không phải luật buộc
   tieu_de: HỢP ĐỒNG VAY TIỀN

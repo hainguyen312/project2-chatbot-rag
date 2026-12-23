@@ -220,6 +220,12 @@ services:
       # rỗng thì chỉ loại đã được người có chuyên môn duyệt. Mẫu chưa đối chiếu không bật được ở đây.
       DRAFTING: ${DRAFTING:-0}
       DRAFTING_TYPES: ${DRAFTING_TYPES:-}
+      # Lưu văn bản vào tài khoản (03-thiet-ke.md mục 12). Mặc định tắt; thiếu một biến dưới đây thì không lưu gì, tên biến thiếu ghi ở log lúc khởi động.
+      DRAFTING_STORAGE: ${DRAFTING_STORAGE:-0}
+      DRAFTING_STORAGE_USERS: ${DRAFTING_STORAGE_USERS:-}          # uid Firebase được phép lưu
+      DRAFTING_STORAGE_KEYS: ${DRAFTING_STORAGE_KEYS:-}            # bí mật; mất khoá là mất mọi văn bản đã lưu
+      DRAFTING_STORAGE_CONTACT_NAME: ${DRAFTING_STORAGE_CONTACT_NAME:-}
+      DRAFTING_STORAGE_CONTACT_EMAIL: ${DRAFTING_STORAGE_CONTACT_EMAIL:-}
       MEMORY_ENABLED:
       MEMORY_LOG_CONTENT:
       MEMORY_DEFAULT_MODE:

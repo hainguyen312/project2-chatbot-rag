@@ -1126,6 +1126,16 @@ def drafting_type(ma: str, uid: str = Depends(require_login)) -> Dict[str, Any]:
     return d
 
 
+# Lưu văn bản vào tài khoản (cờ DRAFTING_STORAGE) — services/drafting/luu.py. Kết nối riêng, chỉ router này giữ: chat và agent không có
+# đường tới bảng này.
+from services.drafting import luu as _luu_van_ban, luu_api as _luu_api  # noqa: E402
+from functools import lru_cache as _lru_cache  # noqa: E402
+
+app.include_router(_luu_api.build_router(require_login, _lru_cache(maxsize=1)(_luu_van_ban.Kho.from_env)))
+if _luu_van_ban.thieu():
+    print(f"[LuuVanBan] Chưa lưu được, thiếu hoặc sai: {', '.join(_luu_van_ban.thieu())}")
+
+
 @app.get("/memory/{user_id}")
 def list_memories(user_id: str, authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
     """Liệt kê toàn bộ memory chưa xoá của user_id (sắp xếp mới → cũ)."""

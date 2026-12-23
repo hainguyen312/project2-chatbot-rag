@@ -5,7 +5,7 @@
 | Dữ liệu | Cách | File |
 |---|---|---|
 | MySQL `law` (pháp điển, `usage_daily`, `usage_calls`) | `mysqldump --single-transaction --set-gtid-purged=OFF` trong container | `mysql-law.sql.gz` |
-| MongoDB Atlas `chatbot_rag` (chat, memory, vai trò, rà soát) | `mongodump --archive --gzip` (image `mongo:8.0.34`) | `mongo.archive.gz` |
+| MongoDB Atlas `chatbot_rag` (chat, memory, vai trò, rà soát), **trừ các bảng `drafting_*`** | `mongodump --archive --gzip` (image `mongo:8.0.34`) | `mongo.archive.gz` |
 | Neo4j | **không** — dựng lại từ MySQL (~1 phút, miễn phí) | — |
 | Milvus | **không** — nhúng lại từ MySQL (~4 phút, ~0,05 USD) | — |
 | Bí mật (`.env.prod`, `firebase-credentials.json`) | **không** — tự giữ trong trình quản lý mật khẩu | — |
@@ -89,4 +89,30 @@ docker exec rst-mongo sh -c 'mongorestore --archive=/tmp/m.gz --gzip --quiet && 
 docker rm -f rst-mysql rst-mongo; docker network rm rst
 ```
 
-Test tự động của script: `tests/test_backup_script.py`.
+Test tự động của script: `tests/test_backup_script.py`, `tests/test_drafting_backup.py`.
+
+## Văn bản của tôi (bảng `drafting_docs`, `drafting_deleted`)
+
+Người dùng được hứa bản sao lưu văn bản của họ giữ tối đa 14 ngày, nên hai bảng này **không** nằm trong `mongo.archive.gz` mà sao lưu riêng vào
+`/home/deploy/backups-drafting/`, bằng `scripts/backup_drafting.sh`. Nội dung đã mã hoá; khoá `DRAFTING_STORAGE_KEYS` không nằm trong bản sao lưu nào. Không chép
+thư mục này sang OneDrive hay ổ khác: bản chép không tự xoá theo hạn.
+
+Cài một lần (root), **trước khi** bật `DRAFTING_STORAGE`:
+
+```bash
+cp /home/deploy/deploy/repo/scripts/systemd/chatbot-backup-drafting.{service,timer} /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now chatbot-backup-drafting.timer
+systemctl start chatbot-backup-drafting.service && journalctl -u chatbot-backup-drafting -n 5 --no-pager
+```
+
+Chạy 03:40 hằng ngày; máy tắt lúc đó thì chạy bù khi bật lại. Mỗi lần chạy xoá bản từ 13 ngày tuổi trước rồi mới tạo bản mới. Máy tắt lâu thì bản cũ vẫn nằm
+trên ổ cho tới lúc bật lại.
+
+Khôi phục (user `deploy`). Không dùng `mongorestore` trực tiếp cho hai bảng này: văn bản đã xoá sẽ sống lại.
+
+```bash
+/home/deploy/deploy/bin/restore_drafting.sh          # xem sẽ dùng bản nào, không ghi gì
+/home/deploy/deploy/bin/restore_drafting.sh --ghi    # đưa về văn bản bị mất; văn bản đã xoá và văn bản đang có giữ nguyên
+```
+
+Mất cả cơ sở dữ liệu thì những lần xoá sau bản sao lưu mới nhất không còn dấu vết: báo người dùng kiểm lại danh sách.

@@ -20,7 +20,9 @@ KHOAN = "khoan:"                                           # {khoan:2b} in số 
 _CHO = re.compile(r"\{([^{}]*)\}")
 _DAN = re.compile(r"Điều (\d+)\b(?! Bộ luật| Luật)")
 _CO_TRUONG = ("id", "ten", "kieu", "ben", "nhom", "bat_buoc", "khi", "goi_nhap", "in_ra", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong",
-              "nhac_qua_khu", "lua_chon", "nhan_che", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu")
+              "nhac_qua_khu", "lua_chon", "nhan_che", "cua", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu")
+CHU_TU_DO = {"chu", "nam", "can_cuoc", "dien_thoai", "so_tai_khoan"}
+CA_HAI = "ca_hai"                                          # cua: ô có thể nhắc tới cả hai bên, không bao giờ lưu vào tài khoản
 QUY_TAC = "quy_tac"                                        # nhan_che: ô vẫn gửi nguyên chữ khi rà soát, chỉ máy chủ che theo quy tắc
 
 
@@ -95,6 +97,7 @@ def kiem(d: dict, vai_tro: dict[str, str], can: Callable[[Any, str], None]) -> N
             _kiem_khi(t["khi"], truoc, noi, can)            # chỉ dựa vào ô đứng trước, nên không vòng
         # Ô định danh quên khai cách che thì không nạp được, để giá trị không lặng lẽ rời trình duyệt lúc rà soát
         can(t.get("nhan_che") in ({QUY_TAC, *pii.LOAI} if t.get("dinh_danh") else {None}), f"{noi}: ô định danh phải có nhan_che, ô khác thì không")
+        can(t["kieu"] not in CHU_TU_DO or t.get("dinh_danh"), f"{noi}: ô gõ chữ tự do hoặc số giấy tờ phải là dinh_danh")
         md = t.get("mac_dinh_gia_tri")
         can(md is None or md in MAC_DINH or md in {c["ma"] for c in t.get("lua_chon") or []}, f"{noi}: mac_dinh_gia_tri lạ")
         can(t.get("tu_bo_nho") is None or t["tu_bo_nho"] in TU_BO_NHO, f"{noi}: tu_bo_nho lạ")

@@ -46,6 +46,8 @@ jobs:
         run: pip install -r requirements.txt -c requirements.lock.txt
       - name: pytest
         run: python -m pytest -rs
+        env:
+          DRAFTING_MONGO_TEST: "1"     # test sao lưu/khôi phục văn bản người dùng với container Mongo tạm
 
   frontend:
     name: frontend · lint + test + build

@@ -1,0 +1,16 @@
+# Cài (root): xem docs/deploy/BACKUP.md mục "Văn bản của tôi"
+[Unit]
+Description=Chatbot — sao lưu văn bản người dùng, giữ tối đa 14 ngày
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+SupplementaryGroups=docker
+Environment=HOME=/home/deploy
+ExecStart=/home/deploy/deploy/bin/backup_drafting.sh
+TimeoutStartSec=900
+Nice=10
