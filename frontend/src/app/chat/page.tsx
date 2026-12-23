@@ -441,6 +441,7 @@ export default function ChatPage() {
     let fullText = "";
     let metaPassages: Passage[] = [];
     let metaAction = "";
+    let streamDone = false; // thiếu "done": luồng đứt giữa chừng, câu trả lời có thể bị cụt
     let metaConfidence: number | null = null;
     let metaHallucination = false;
     let metaCacheHit = false;
@@ -541,18 +542,18 @@ export default function ChatPage() {
                 if (!law && (s.doan || evt.action === "proceed"))
                   setSafetyNow({ chatId, text: safetyText, waiting: evt.action === "proceed" });
               }
-              // Câu trả lời chỉ hiện khi đã nhận đủ → giữ dòng trạng thái tới lúc đó. Lượt có đoạn an toàn có dòng chờ riêng.
+              // Câu trả lời chỉ hiện khi đã nhận đủ → giữ dòng trạng thái tới khi lưu xong. Lượt có đoạn an toàn có dòng chờ riêng.
               if (safety) { setPendingStatus(null); setPendingChatId(null); }
               else setPendingStatus(composeText(metaPassages.length));
             } else if (evt.type === "token") {
               fullText += evt.text ?? "";
             } else if (evt.type === "error") {
-              setPendingStatus(null); setPendingChatId(null);
               setStreamingChatId(chatId);
               failed = true;
               fullText += `\n\n⚠️ ${evt.message}`;
               break;
             } else if (evt.type === "done") {
+              streamDone = true;
               break;
             }
           } catch { /* ignore */ }
@@ -565,9 +566,9 @@ export default function ChatPage() {
         "Mình chưa thể tạo câu trả lời. Vui lòng thử lại.";
 
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
-      setPendingStatus(null); setPendingChatId(null);
       await persistAssistant(answer);
-      if (metaAction === "proceed" && fullText.trim() && !failed && !safety && !law) setAnswers((n) => n + 1);
+      setPendingStatus(null); setPendingChatId(null);
+      if (metaAction === "proceed" && fullText.trim() && streamDone && !failed && !safety && !law) setAnswers((n) => n + 1);
       setSafetyNow(null);
       if (law) { setSelectedPassages(null); setSelectedMsgIdx(null); setPassageFocus(null); }      // vị trí các tin phía sau đã dịch
       // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
@@ -602,8 +603,8 @@ export default function ChatPage() {
       }
       const errMsg = keepSafety(safetyText, err instanceof UserFacingError ? err.message : "Mình gặp lỗi kết nối. Vui lòng thử lại sau.");
       metaPassages = [];
-      setPendingStatus(null); setPendingChatId(null);
       await persistAssistant(errMsg);
+      setPendingStatus(null); setPendingChatId(null);
       setSafetyNow(null);
       if (safety) {
         const t = neutralTitle(chatActions.getChat(chatId), firstTurn);
