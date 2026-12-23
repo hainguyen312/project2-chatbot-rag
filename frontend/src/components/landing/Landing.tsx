@@ -188,7 +188,11 @@ export function Landing() {
             style={{ maskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)" }}
             aria-hidden />
           <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-10 text-center md:pb-28 md:pt-14">
-            <MascotHello height={168} className="mx-auto mb-3" />
+            {/* Trang luật → dòng căn cứ được tô → dấu đỏ son (Lottie, dựng bằng LottieFiles Creator) */}
+            <LottiePlayer src="/lottie/hero-seal.json" width={176} height={132} delay={250} className="mx-auto -mb-1" />
+            {/* Linh vật đứng ở khoảng trống bên phải trang luật; khung hẹp thì nhỏ lại, lời chào ở trên đầu */}
+            <div className="absolute left-[calc(50%_+_200px)] top-6 hidden lg:block"><MascotHello height={168} /></div>
+            <div className="absolute left-[min(calc(50%_+_92px),calc(100%_-_90px))] top-[84px] lg:hidden"><MascotHello height={80} bubble="top" /></div>
             <p className="anim-fade-up mx-auto inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px]"
               style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
               <Scale size={14} aria-hidden /> Trợ lý pháp luật Việt Nam · có dẫn căn cứ
