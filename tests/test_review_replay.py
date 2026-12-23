@@ -233,4 +233,75 @@ def test_committed_baseline_replays_to_recorded_numbers(tmp_path, env, no_networ
     with open(os.path.join(ROOT, mr["file"]), encoding="utf-8") as fh:
         recorded = json.load(fh)
     out = ER.main(["--replay", os.path.join(ROOT, mr["thu_muc"]), "--out", str(tmp_path / "r.json")])
-    _same(recorded, out)
+    # Bước 6a thay nhãn danh mục (05-eval.md mục 1): phần danh mục của file mốc là số trên nhãn cũ. Mọi chỉ số khác
+    # vẫn phải trùng file mốc; phần danh mục so với mốc đo lại trên nhãn mới (danh_muc_6a).
+    _same(_bo_danh_muc(recorded), _bo_danh_muc(out))
+    if mr.get("danh_muc_6a"):
+        with open(os.path.join(ROOT, mr["danh_muc_6a"]), encoding="utf-8") as fh:
+            assert out["summary"]["danh_muc"] == json.load(fh)["summary"]["danh_muc"]
+    else:
+        assert out["summary"]["danh_muc"]["expected"] == 0
+
+
+def _bo_danh_muc(out):
+    rows = [{**{k: v for k, v in r.items() if k != "dm"},
+             "matches": [m for m in r.get("matches") or [] if m.get("danh_gia") not in ("thieu", "yeu")]}
+            for r in out["rows"]]
+    return {"summary": {k: v for k, v in out["summary"].items() if k != "danh_muc"}, "rows": rows}
+
+
+def test_overlay_replays_known_calls_and_goes_live_for_new_ones(tmp_path, env):
+    rec, live = _record(tmp_path)
+    os.remove(rec / f"{CASE}__r1.json.gz")             # lượt r1 "mới": phải gọi thật
+    fresh = ScriptedChatClient([_resp(_analysis(), 1000, 200), _resp(_verify("rui_ro"), 1500, 300)])
+    new = tmp_path / "new"
+    out = ER.main(["--ids", CASE, "--web", "off", "--model", "gpt-4o-mini", "--repeat", "2", "--record", str(new),
+                   "--replay-base", str(rec), "--out", str(tmp_path / "ov.json")],
+                  services=(fresh, lambda q: [HIT], None))
+    _same(live, out)
+    assert out["config"]["replay"]["phat_lai"] == 4 and out["config"]["replay"]["goi_that"] == 4
+    # bản ghi mới đủ để phát lại thuần, không mạng
+    rep = ER.main(["--replay", str(new), "--out", str(tmp_path / "rep.json")])
+    _same(live, rep)
+
+
+def test_replay_base_requires_record():
+    with pytest.raises(SystemExit):
+        ER.main(["--replay-base", "x"])
+
+
+def test_tool_kwargs_are_part_of_key_and_old_keys_unchanged(tmp_path):
+    """Bước 7b gọi search(q, top_k=30): khoá gồm cả top_k; lời gọi không tham số phụ giữ khoá cũ (bản ghi cũ đọc được)."""
+    assert R.tool_key("search", R._tool_arg("lãi", {})) == R.tool_key("search", "lãi")
+    rec = R.Recorder(str(tmp_path), client=None)
+    rec.begin("c", 0)
+    search = lambda q, top_k=5: [{"mapc": f"{q}-{top_k}"}]
+    assert rec.tool("search", search)("lãi", top_k=30) == [{"mapc": "lãi-30"}]
+    assert rec.tool("search", search)("lãi") == [{"mapc": "lãi-5"}]
+    rec.end()
+    rp = R.Replayer(str(tmp_path))
+    rp.begin("c", 0)
+    assert rp.tool("search")("lãi") == [{"mapc": "lãi-5"}]
+    assert rp.tool("search")("lãi", top_k=30) == [{"mapc": "lãi-30"}]
+    assert rp.missing == []
+
+
+def test_duplicate_tool_calls_in_one_run_share_one_result(tmp_path):
+    """Hai rủi ro cùng câu tra web chạy song song: chỉ gọi một lần, lần sau dùng lại → phát lại không phụ thuộc thứ tự."""
+    import itertools
+    import threading
+    n = itertools.count()
+    live = lambda q: [{"mapc": f"web-{next(n)}"}]               # mỗi lần gọi thật trả khác nhau (như Tavily)
+    rec = R.Recorder(str(tmp_path), client=None)
+    rec.begin("c", 0)
+    w = rec.tool("web", live)
+    out = []
+    ts = [threading.Thread(target=lambda: out.append(w("lãi suất"))) for _ in range(4)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert all(o == out[0] for o in out) and next(n) == 1         # chỉ một lời gọi thật
+    rec.end()
+    rp = R.Replayer(str(tmp_path))
+    rp.begin("c", 0)
+    assert rp.tool("web")("lãi suất") == out[0] and rp.tool("web")("lãi suất") == out[0]
+    assert rp.missing == []

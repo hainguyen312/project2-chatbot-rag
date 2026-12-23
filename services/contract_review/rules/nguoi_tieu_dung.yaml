@@ -1,0 +1,54 @@
+# Luật Bảo vệ quyền lợi người tiêu dùng 19/2023/QH15 (mapc 34.1.*), đối chiếu kho 22/12/2026, hiệu lực 01/07/2024.
+# Điều 3 khoản 1: người tiêu dùng = người mua, sử dụng … cho mục đích tiêu dùng, sinh hoạt … không vì mục đích thương
+# mại; khoản 2: tổ chức, cá nhân kinh doanh gồm thương nhân và cá nhân hoạt động thương mại độc lập, thường xuyên.
+# Điều kiện code: bên cung ứng/bán là doanh nghiệp hoặc hộ kinh doanh VÀ bên kia là cá nhân → áp; bên cung ứng là cá
+# nhân hoặc bên kia là tổ chức → không chắc → cần xem lại; hai bên đều là thương nhân → không áp.
+# LLM chỉ chỉ ra câu; code chỉ kết luận khi câu có cụm từ loại trừ/đơn phương (tu_khoa).
+truong:
+  - key: loai_tru_quyen_khach_hang
+    loai_hop_dong: [dich_vu, mua_ban]
+    mo_ta: "câu tước bỏ hoặc hạn chế quyền của bên mua/bên sử dụng dịch vụ được khiếu nại, khởi kiện, đòi bồi thường, đòi giảm giá; hoặc loại trừ trách nhiệm của bên bán/bên cung ứng (vd 'không có quyền …', 'không chịu trách nhiệm …')"
+  - key: don_phuong_thay_doi
+    loai_hop_dong: [dich_vu, mua_ban]
+    mo_ta: "câu cho phép bên bán/bên cung ứng tự thay đổi nội dung hợp đồng đã ký (hàng hoá, dịch vụ, món, địa điểm, giá…) mà không cần bên kia đồng ý"
+
+rules:
+  - id: NTD_LOAI_TRU_QUYEN
+    bien_phap: [NTD_DE_NGHI_CO_QUAN]                    # remedies.yaml: Luật 19/2023 Điều 28 k2
+    loai_hop_dong: [dich_vu, mua_ban]
+    truong: loai_tru_quyen_khach_hang
+    doc: co_mat
+    tu_khoa: ["không có quyền", "không được quyền", "không được khiếu nại", "không được yêu cầu", "không được đòi",
+              "không chịu trách nhiệm", "miễn trách nhiệm", "miễn trừ trách nhiệm", "từ bỏ quyền"]
+    dieu_kien: kinh_doanh_voi_nguoi_tieu_dung
+    muc_do: cao
+    thong_diep: "Điều khoản hạn chế, loại trừ quyền của người tiêu dùng hoặc trách nhiệm của bên kinh doanh — loại điều khoản không được phép quy định trong hợp đồng với người tiêu dùng."
+    can_cu:
+      so_hieu: 19/2023/QH15
+      ten_van_ban: Luật Bảo vệ quyền lợi người tiêu dùng 2023
+      dieu: 25
+      khoan: "1, 2"
+      mapc: "3400100000000000200002500000000000000000"
+      ten: "Điều 34.1.LQ.25. Điều khoản không được phép quy định trong hợp đồng giao kết với người tiêu dùng, hợp đồng theo mẫu, điều kiện giao dịch chung"
+      trich: "1. Hạn chế, loại trừ trách nhiệm được pháp luật quy định của tổ chức, cá nhân kinh doanh đối với người tiêu dùng, trừ trường hợp pháp luật liên quan quy định trách nhiệm đó được hạn chế, loại trừ; 2. Hạn chế, loại trừ quyền khiếu nại, khởi kiện của người tiêu dùng;"
+    hieu_luc_tu: "2024-07-01"
+
+  - id: NTD_DON_PHUONG_THAY_DOI
+    bien_phap: [NTD_DE_NGHI_CO_QUAN]                    # remedies.yaml: Luật 19/2023 Điều 28 k2
+    loai_hop_dong: [dich_vu, mua_ban]
+    truong: don_phuong_thay_doi
+    doc: co_mat
+    tu_khoa: ["mà không cần", "không cần sự đồng ý", "không cần báo", "đơn phương", "có quyền thay đổi", "được quyền thay đổi",
+              "tự thay đổi", "tự ý thay đổi"]
+    dieu_kien: kinh_doanh_voi_nguoi_tieu_dung
+    muc_do: cao
+    thong_diep: "Điều khoản cho phép bên kinh doanh đơn phương thay đổi nội dung hợp đồng đã giao kết với người tiêu dùng — loại điều khoản không được phép quy định."
+    can_cu:
+      so_hieu: 19/2023/QH15
+      ten_van_ban: Luật Bảo vệ quyền lợi người tiêu dùng 2023
+      dieu: 25
+      khoan: 3
+      mapc: "3400100000000000200002500000000000000000"
+      ten: "Điều 34.1.LQ.25. Điều khoản không được phép quy định trong hợp đồng giao kết với người tiêu dùng, hợp đồng theo mẫu, điều kiện giao dịch chung"
+      trich: "3. Cho phép tổ chức, cá nhân kinh doanh đơn phương thay đổi quy định của hợp đồng đã giao kết với người tiêu dùng;"
+    hieu_luc_tu: "2024-07-01"

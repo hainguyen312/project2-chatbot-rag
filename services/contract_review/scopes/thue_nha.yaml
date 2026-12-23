@@ -1,10 +1,17 @@
 # Loại hợp đồng có bộ kiểm tra riêng (03-thiet-ke.md mục 11, 12). Bước 4 chỉ dùng: tên, từ khoá tiêu đề, vai trò.
-# `van_ban` (phạm vi văn bản luật, xác minh trong kho) thêm ở bước 7b.
+# `van_ban`: phạm vi văn bản luật (bước 7b, scope.py), mọi so_hieu và khoảng Điều đã mở kho Pháp Điển đối chiếu.
 loai: thue_nha
 ten: Hợp đồng thuê nhà
 uu_tien: 40                       # nhỏ hơn thắng khi tiêu đề khớp nhiều loại (loại còn lại thành loai_phu)
+ho_tro: true                      # 03-thiet-ke.md mục 12: loại đã qua cổng loại (mốc step6a_v2), được rà soát
 tu_khoa: ["thuê nhà", "thuê phòng", "thuê căn hộ"]   # tìm trong dòng tiêu đề "HỢP ĐỒNG …"
 vai_tro:
   - {ma: ben_cho_thue, ten: Bên cho thuê, tu_khoa: ["bên cho thuê"]}
   - {ma: ben_thue, ten: Bên thuê, tu_khoa: ["bên thuê"]}
 ben_goi_y: ben_thue               # gợi ý sẵn ở màn chọn bên; người dùng đổi được
+
+van_ban:                          # đã đối chiếu kho 22/12/2026
+  - {so_hieu: "91/2015/QH13", vai_tro: chinh, dieu: ["472-482"], ten: "BLDS 2015 — hợp đồng thuê tài sản"}
+  - {so_hieu: "91/2015/QH13", vai_tro: chinh, dieu: [328], ten: "BLDS 2015 — đặt cọc"}
+thieu_trong_kho:
+  - {ten: "Luật Nhà ở (65/2014/QH13, 27/2023/QH15)", ly_do: "kho Pháp Điển chưa có văn bản này (truy vấn 22/12/2026)"}

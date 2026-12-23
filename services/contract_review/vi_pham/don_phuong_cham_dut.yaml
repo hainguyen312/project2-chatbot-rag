@@ -1,0 +1,35 @@
+# Loại vi phạm "bên kia tự ý (đơn phương) chấm dứt hợp đồng" (bước 9b). Lao động: chỉ trường hợp người sử dụng lao
+# động chấm dứt; việc chấm dứt có trái luật hay không phụ thuộc Điều 35–37 BLLĐ: tool không kết luận, chỉ nêu hệ quả
+# NẾU trái luật. Trường hợp người lao động tự nghỉ chưa làm (cần nguyên văn Điều 40 BLLĐ).
+id: don_phuong_cham_dut
+ten: "Bên kia tự ý chấm dứt hợp đồng"
+mo_ta: "Bên kia đơn phương chấm dứt hợp đồng trước thời hạn (cho thôi việc, đòi lại nhà, ngừng dịch vụ, huỷ đơn hàng)"
+ap_cho: [lao_dong, thue_nha, mua_ban, dich_vu]
+ben_bi_vi_pham: {lao_dong: nguoi_lao_dong}
+dieu_khoan_can_doc:
+  - {nhom: cham_dut, tu_khoa: ["chấm dứt", "đơn phương", "báo trước", "thôi việc"]}
+  - {nhom: thoi_han, tu_khoa: ["thời hạn", "xác định thời hạn", "không xác định thời hạn"]}
+  - {nhom: luong, tu_khoa: ["mức lương", "tiền lương", "lương"]}
+  - {nhom: phat_vi_pham, tu_khoa: ["phạt"]}
+  - {nhom: tranh_chap, tu_khoa: ["tranh chấp", "toà án", "tòa án", "trọng tài", "hoà giải", "hòa giải"]}
+phep_tinh: [bao_truoc, tien_phat, lao_dong, thoi_hieu]
+can_cu:
+  dan_su: [blds_428, blds_418_k2_k3, blds_360, blds_429]
+  thuong_mai: [blds_428, tm_300, tm_301, tm_302, tm_307, tm_319]
+  lao_dong: [blld_39, blld_36_k2, blld_41_k1, blld_190]
+buoc:
+  - id: GIU_CHUNG_CU
+    noi_dung: "Giữ thông báo chấm dứt (văn bản, tin nhắn, email), hợp đồng và chứng từ liên quan; ghi lại ngày nhận thông báo."
+  - id: VAN_BAN_YEU_CAU_THANH_TOAN
+    noi_dung: "Gửi văn bản phản đối việc chấm dứt không đúng hợp đồng / pháp luật, yêu cầu tiếp tục thực hiện hoặc trả các khoản theo tính toán; giữ bằng chứng đã gửi."
+    ban_nhap: true
+    can_cu: {dan_su: [blds_428], thuong_mai: [blds_428], lao_dong: [blld_39, blld_41_k1]}
+  - id: AP_PHAT_BOI_THUONG
+    noi_dung: "Yêu cầu bồi thường thiệt hại; nếu hợp đồng có điều khoản phạt vi phạm thì yêu cầu tiền phạt. Với hợp đồng lao động: yêu cầu các khoản người sử dụng lao động phải trả khi chấm dứt trái luật."
+    can_cu: {dan_su: [blds_428, blds_418_k2_k3, blds_360], thuong_mai: [tm_300, tm_301, tm_302, tm_307], lao_dong: [blld_41_k1]}
+  - id: THUONG_LUONG_HOA_GIAI
+    noi_dung: "Thương lượng; với tranh chấp lao động cá nhân có thể yêu cầu hoà giải viên lao động trong thời hiệu."
+    can_cu: {lao_dong: [blld_190]}
+  - id: KHOI_KIEN_HOAC_TRONG_TAI
+    noi_dung: "Không thoả thuận được: khởi kiện tại Toà án (hoặc Trọng tài / Hội đồng trọng tài lao động) trong thời hiệu."
+    can_cu: {dan_su: [blds_429], thuong_mai: [tm_319], lao_dong: [blld_190]}

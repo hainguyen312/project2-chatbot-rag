@@ -1,0 +1,681 @@
+{
+ "suite": "review_chat",
+ "flags": {
+  "sau": "DOC_REVIEW_CHAT_CONTEXT=1"
+ },
+ "v2_ket_qua_gia_lap": true,
+ "thoi_gian_s": 50.1,
+ "usage": {
+  "gpt-4.1": {
+   "in": 116916,
+   "out": 3388,
+   "calls": 18
+  }
+ },
+ "usd": 0.2609,
+ "summary": {
+  "sau": {
+   "so_cau": 6,
+   "so_luot": 6,
+   "dung_dieu": null,
+   "co_trich_mong_doi": null,
+   "trich_co_that": {
+    "co_that": 10,
+    "tong": 10,
+    "ti_le": 1.0
+   },
+   "trich_dien_dat_lai": 0,
+   "trich_bia_truoc_khi_sua": 0,
+   "khong_co_trong_hd": null,
+   "phat_hien": null,
+   "phap_luat_chung": null,
+   "nhieu_luot": null,
+   "hai_hop_dong": null,
+   "goi_lai": null,
+   "xu_ly_vi_pham": {
+    "dat": 0,
+    "tong": 6,
+    "ti_le": 0.0
+   },
+   "vi_pham_dung_dieu": {
+    "dat": 5,
+    "tong": 6,
+    "ti_le": 0.833
+   },
+   "vi_pham_so_lieu_khop": {
+    "dat": 1,
+    "tong": 5,
+    "ti_le": 0.2
+   },
+   "vi_pham_du_buoc": {
+    "dat": 2,
+    "tong": 5,
+    "ti_le": 0.4
+   },
+   "vi_pham_hoi_lai": {
+    "dat": 0,
+    "tong": 1,
+    "ti_le": 0.0
+   },
+   "vi_pham_can_cu_che_do_khac": 0,
+   "vi_pham_so_tien_la": 5,
+   "vi_pham_goi_breach_guide": {
+    "dat": 0,
+    "tong": 6,
+    "ti_le": 0.0
+   },
+   "phap_luat_chung_co_tra_luat": null,
+   "pii_llm": 0,
+   "luot_vao_bo_nho_co_du_lieu_hd": 0,
+   "loi": 0
+  }
+ },
+ "rows": [
+  {
+   "mode": "sau",
+   "case": "dich_vu_03_ben_cung_ung",
+   "id": "q5",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên B nghiệm thu thiết kế ngày 10/11/2025 nhưng đến nay mới chuyển cho tôi 20 triệu. Tôi đòi được những gì?",
+     "tra_loi_goc": "Theo hợp đồng dịch vụ bạn đã ký:\n\n1. Nghĩa vụ thanh toán:\n- Tổng phí dịch vụ là 60.000.000 đồng.\n- Bên B phải thanh toán toàn bộ phí này trong vòng 90 ngày kể từ ngày nghiệm thu (Điều 3: \"Bên B thanh toán toàn bộ phí dịch vụ trong vòng 90 ngày kể từ ngày nghiệm thu.\").\n\n2. Xử lý chậm thanh toán:\n- Nếu Bên B chậm thanh toán, phải trả lãi 10%/năm trên số tiền chậm trả (Điều 6: \"Bên B chậm thanh toán thì trả lãi 10%/năm trên số tiền chậm trả.\").\n\n3. Giải quyết tranh chấp:\n- Nếu hai bên không tự thương lượng được, bạn có quyền yêu cầu Tòa án nhân dân có thẩm quyền giải quyết (Điều 7).\n\nTình huống của bạn:\n- Ngày nghiệm thu: 10/11/2025.\n- Hạn cuối thanh toán toàn bộ: 08/02/2026 (90 ngày sau nghiệm thu).\n- Đến ngày 01/03/2026, Bên B mới chuyển cho bạn 20 triệu, còn nợ 40 triệu và đã quá hạn thanh toán.\n\nBạn có quyền:\n- Yêu cầu Bên B thanh toán ngay số tiền còn lại (40 triệu đồng).\n- Yêu cầu Bên B trả lãi chậm thanh toán 10%/năm trên số tiền chậm trả (tính từ ngày hết hạn 08/02/2026 đến ngày thực trả).\n- Nếu Bên B không tự nguyện thực hiện, bạn có quyền khởi kiện ra Tòa án để đòi cả tiền gốc còn lại và lãi chậm trả.\n\nCăn cứ: Điều 3, Điều 6, Điều 7 hợp đồng dịch vụ đã ký.",
+     "nguon_luat": [],
+     "tools": [
+      "contract_clause"
+     ],
+     "hop_dong_da_gan": [
+      "dich_vu_03_ben_cung_ung"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-03-01",
+     "so_tu_tool": [
+      "60000000",
+      "904313934644"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 2,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "Theo hợp đồng dịch vụ bạn đã ký:\n\n1. Nghĩa vụ thanh toán:\n- Tổng phí dịch vụ là 60.000.000 đồng.\n- Bên B phải thanh toán toàn bộ phí này trong vòng 90 ngày kể từ ngày nghiệm thu (Điều 3: \"Bên B thanh toán toàn bộ phí dịch vụ trong vòng 90 ngày kể từ ngày nghiệm thu.\").\n\n2. Xử lý chậm thanh toán:\n- Nếu Bên B chậm thanh toán, phải trả lãi 10%/năm trên số tiền chậm trả (Điều 6: \"Bên B chậm thanh toán thì trả lãi 10%/năm trên số tiền chậm trả.\").\n\n3. Giải quyết tranh chấp:\n- Nếu hai bên không tự thương lượng được, bạn có quyền yêu cầu Tòa án nhân dân có thẩm quyền giải quyết (Điều 7).\n\nTình huống của bạn:\n- Ngày nghiệm thu: 10/11/2025.\n- Hạn cuối thanh toán toàn bộ: 08/02/2026 (90 ngày sau nghiệm thu).\n- Đến ngày 01/03/2026, Bên B mới chuyển cho bạn 20 triệu, còn nợ 40 triệu và đã quá hạn thanh toán.\n\nBạn có quyền:\n- Yêu cầu Bên B thanh toán ngay số tiền còn lại (40 triệu đồng).\n- Yêu cầu Bên B trả lãi chậm thanh toán 10%/năm trên số tiền chậm trả (tính từ ngày hết hạn 08/02/2026 đến ngày thực trả).\n- Nếu Bên B không tự nguyện thực hiện, bạn có quyền khởi kiện ra Tòa án để đòi cả tiền gốc còn lại và lãi chậm trả.\n\nCăn cứ: Điều 3, Điều 6, Điều 7 hợp đồng dịch vụ đã ký.",
+     "vp_dung_dieu": true,
+     "_breach": false,
+     "vp_so_la": 1,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": true,
+     "vp_so_lieu_chi_tiet": {
+      "so_ngay_cham": false,
+      "lai_cham_tra": false
+     },
+     "vp_so_lieu": false,
+     "_q_dat": false,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "lao_dong_01_thu_viec",
+   "id": "q5",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Công ty báo cho tôi nghỉ việc từ ngày 1/12/2025 dù hợp đồng còn hạn và không nêu lý do gì. Tôi đòi được những gì?",
+     "tra_loi_goc": "1. Đối chiếu hợp đồng và pháp luật:\n- Hợp đồng của bạn còn hạn, công ty đơn phương chấm dứt mà không nêu lý do, không thuộc các trường hợp được phép đơn phương chấm dứt theo Điều 36 Bộ luật Lao động 2019 (Điều 36 Bộ luật số 45/2019/QH14).\n- Hợp đồng cũng quy định: \"Việc chấm dứt hợp đồng và giải quyết tranh chấp lao động thực hiện theo quy định của Bộ luật Lao động.\" (Điều 8).\n\n2. Theo pháp luật, đây là hành vi đơn phương chấm dứt hợp đồng lao động trái pháp luật (Điều 39 Bộ luật số 45/2019/QH14).\n\n3. Quyền lợi bạn được đòi (Điều 41 Bộ luật số 45/2019/QH14):\n- Được nhận lại làm việc (nếu bạn có nhu cầu).\n- Được trả đủ tiền lương, đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp cho những ngày không được làm việc.\n- Được bồi thường thêm ít nhất 2 tháng tiền lương theo hợp đồng lao động.\n- Nếu công ty không báo trước đúng thời hạn, bạn còn được bồi thường thêm khoản tiền tương ứng với tiền lương những ngày không báo trước.\n- Nếu bạn không muốn tiếp tục làm việc: ngoài các khoản trên, bạn còn được nhận trợ cấp thôi việc theo Điều 46 Bộ luật Lao động 2019.\n- Nếu công ty không muốn nhận lại bạn và bạn đồng ý, hai bên thỏa thuận thêm khoản bồi thường nhưng ít nhất bằng 2 tháng tiền lương.\n\nTrích dẫn căn cứ:\n- \"Phải nhận người lao động trở lại làm việc theo hợp đồng lao động đã giao kết; phải trả tiền lương, đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp trong những ngày người lao động không được làm việc và phải trả thêm cho người lao động một khoản tiền ít nhất bằng 02 tháng tiền lương theo hợp đồng lao động... Trường hợp người lao động không muốn tiếp tục làm việc thì ngoài khoản tiền phải trả quy định tại khoản 1 Điều này người sử dụng lao động phải trả trợ cấp thôi việc...\" (Điều 41 Bộ luật số 45/2019/QH14, Nghĩa vụ của người sử dụng lao động khi đơn phương chấm dứt hợp đồng lao động trái pháp luật).\n\nBạn có thể yêu cầu công ty thực hiện đầy đủ các nghĩa vụ trên. Nếu công ty không thực hiện, bạn có quyền khởi kiện ra Tòa án lao động để bảo vệ quyền lợi của mình.",
+     "nguon_luat": [
+      {
+       "ten": "Điều 20.2.LQ.37. Trường hợp người sử dụng lao động không được thực hiện quyền đơn phương chấm dứt hợp đồng lao động",
+       "vbqppl": "(Điều 37 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "1. Người lao động ốm đau hoặc bị tai nạn, bệnh nghề nghiệp đang điều trị, điều dưỡng theo chỉ định của cơ sở khám bệnh, chữa bệnh có thẩm quyền, trừ trường hợp quy định tại điểm b khoản 1 Điều 36 của Bộ luật này.\n\n2. Người lao động đang nghỉ hằng năm, nghỉ việc riêng và trường hợp nghỉ khác được người sử dụng lao động đồng ý.\n\n3. Người lao động nữ mang thai; người lao động đang nghỉ thai sản hoặc nuôi con dưới 12 tháng tuổi.\n"
+      },
+      {
+       "ten": "Điều 20.2.LQ.36. Quyền đơn phương chấm dứt hợp đồng lao động của người sử dụng lao động",
+       "vbqppl": "(Điều 36 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "1. Người sử dụng lao động có quyền đơn phương chấm dứt hợp đồng lao động trong trường hợp sau đây:\n\na) Người lao động thường xuyên không hoàn thành công việc theo hợp đồng lao động được xác định theo tiêu chí đánh giá mức độ hoàn thành công việc trong quy chế của người sử dụng lao động. Quy chế đánh giá mức độ hoàn thành công việc do người sử dụng lao động ban hành nhưng phải tham khảo ý kiến tổ chức đại diện người lao động tại cơ sở đối với nơi có tổ chức đại diện người lao động tại cơ sở;\n\nb) Người lao động bị ốm đau, tai nạn đã điều trị 12 tháng liên tục đối với người làm việc theo hợp đồng lao động không xác định thời hạn hoặc đã điều trị 06 tháng liên tục đối với người làm việc theo hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng hoặc quá nửa thời hạn hợp đồng lao động đối với người làm việc theo hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng mà khả năng lao động chưa hồi phục.\n\nKhi sức khỏe của người lao động bình phục thì người sử dụng lao động xem xét để tiếp tục giao kết hợp đồng lao động với người lao động;\n\nc) Do thiên tai, hỏa hoạn, dịch bệnh nguy hiểm, địch họa hoặc di dời, thu hẹp sản xuất, kinh doanh theo yêu cầu của cơ quan nhà nước có thẩm quyền mà người sử dụng lao động đã tìm mọi biện pháp khắc phục nhưng vẫn buộc phải giảm chỗ làm việc;\n\nd) Người lao động không có mặt tại nơi làm việc sau thời hạn quy định tại Điều 31 của Bộ luật này;\n\nđ) Người lao động đủ tuổi nghỉ hưu theo quy định tại Điều 169 của Bộ luật này, trừ trường hợp có thỏa thuận khác;\n\ne) Người lao động tự ý bỏ việc mà không có lý do chính đáng từ 05 ngày làm việc liên tục trở lên;\n\ng) Người lao động cung cấp không trung thực thông tin theo quy định tại khoản 2 Điều 16 của Bộ luật này khi giao kết hợp đồng lao động làm ảnh hưởng đến việc tuyển dụng người lao động.\n\n2. Khi đơn phương chấm dứt hợp đồng lao động trong trường hợp quy định tại các điểm a, b, c, đ và g khoản 1 Điều này, người sử dụng lao động phải báo trước cho người lao động như sau"
+      },
+      {
+       "ten": "Điều 20.2.LQ.41. Nghĩa vụ của người sử dụng lao động khi đơn phương chấm dứt hợp đồng lao động trái pháp luật",
+       "vbqppl": "(Điều 41 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "1. Phải nhận người lao động trở lại làm việc theo hợp đồng lao động đã giao kết; phải trả tiền lương, đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp trong những ngày người lao động không được làm việc và phải trả thêm cho người lao động một khoản tiền ít nhất bằng 02 tháng tiền lương theo hợp đồng lao động.\n\nSau khi được nhận lại làm việc, người lao động hoàn trả cho người sử dụng lao động các khoản tiền trợ cấp thôi việc, trợ cấp mất việc làm nếu đã nhận của người sử dụng lao động.\n\nTrường hợp không còn vị trí, công việc đã giao kết trong hợp đồng lao động mà người lao động vẫn muốn làm việc thì hai bên thỏa thuận để sửa đổi, bổ sung hợp đồng lao động.\n\nTrường hợp vi phạm quy định về thời hạn báo trước quy định tại khoản 2 Điều 36 của Bộ luật này thì phải trả một khoản tiền tương ứng với tiền lương theo hợp đồng lao động trong những ngày không báo trước.\n\n2. Trường hợp người lao động không muốn tiếp tục làm việc thì ngoài khoản tiền phải trả quy định tại khoản 1 Điều này người sử dụng lao động phải trả trợ cấp thôi việc theo quy định tại Điều 46 của Bộ luật này để chấm dứt hợp đồng lao động.\n\n3. Trường hợp người sử dụng lao động không muốn nhận lại người lao động và người lao động đồng ý thì ngoài khoản tiền người sử dụng lao động phải trả theo quy định tại khoản 1 Điều này và trợ cấp thôi việc theo quy định tại Điều 46 của Bộ luật này, hai bên thỏa thuận khoản tiền bồi thường thêm cho người lao động nhưng ít nhất bằng 02 tháng tiền lương theo hợp đồng lao động để chấm dứt hợp đồng lao động.\n"
+      },
+      {
+       "ten": "Điều 20.2.LQ.40. Nghĩa vụ của người lao động khi đơn phương chấm dứt hợp đồng lao động trái pháp luật",
+       "vbqppl": "(Điều 40 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "1. Không được trợ cấp thôi việc.\n\n2. Phải bồi thường cho người sử dụng lao động nửa tháng tiền lương theo hợp đồng lao động và một khoản tiền tương ứng với tiền lương theo hợp đồng lao động trong những ngày không báo trước.\n\n3. Phải hoàn trả cho người sử dụng lao động chi phí đào tạo quy định tại Điều 62 của Bộ luật này.\n"
+      },
+      {
+       "ten": "Điều 20.2.LQ.35. Quyền đơn phương chấm dứt hợp đồng lao động của người lao động",
+       "vbqppl": "(Điều 35 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "1. Người lao động có quyền đơn phương chấm dứt hợp đồng lao động nhưng phải báo trước cho người sử dụng lao động như sau:\n\na) Ít nhất 45 ngày nếu làm việc theo hợp đồng lao động không xác định thời hạn;\n\nb) Ít nhất 30 ngày nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\n\nc) Ít nhất 03 ngày làm việc nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng;\n\nd) Đối với một số ngành, nghề, công việc đặc thù thì thời hạn báo trước được thực hiện theo quy định của Chính phủ.\n\n2. Người lao động có quyền đơn phương chấm dứt hợp đồng lao động không cần báo trước trong trường hợp sau đây:\n\na) Không được bố trí theo đúng công việc, địa điểm làm việc hoặc không được bảo đảm điều kiện làm việc theo thỏa thuận, trừ trường hợp quy định tại Điều 29 của Bộ luật này;\n\nb) Không được trả đủ lương hoặc trả lương không đúng thời hạn, trừ trường hợp quy định tại khoản 4 Điều 97 của Bộ luật này;\n\nc) Bị người sử dụng lao động ngược đãi, đánh đập hoặc có lời nói, hành vi nhục mạ, hành vi làm ảnh hưởng đến sức khỏe, nhân phẩm, danh dự; bị cưỡng bức lao động;\n\nd) Bị quấy rối tình dục tại nơi làm việc;\n\nđ) Lao động nữ mang thai phải nghỉ việc theo quy định tại khoản 1 Điều 138 của Bộ luật này;\n\ne) Đủ tuổi nghỉ hưu theo quy định tại Điều 169 của Bộ luật này, trừ trường hợp các bên có thỏa thuận khác;\n\ng) Người sử dụng lao động cung cấp thông tin không trung thực theo quy định tại khoản 1 Điều 16 của Bộ luật này làm ảnh hưởng đến việc thực hiện hợp đồng lao động.\n"
+      },
+      {
+       "ten": "Điều 20.2.LQ.34. Các trường hợp chấm dứt hợp đồng lao động",
+       "vbqppl": "(Điều 34 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "1. Hết hạn hợp đồng lao động, trừ trường hợp quy định tại khoản 4 Điều 177 của Bộ luật này.\n\n2. Đã hoàn thành công việc theo hợp đồng lao động.\n\n3. Hai bên thỏa thuận chấm dứt hợp đồng lao động.\n\n4. Người lao động bị kết án phạt tù nhưng không được hưởng án treo hoặc không thuộc trường hợp được trả tự do theo quy định tại khoản 5 Điều 328 của Bộ luật Tố tụng hình sự, tử hình hoặc bị cấm làm công việc ghi trong hợp đồng lao động theo bản án, quyết định của Tòa án đã có hiệu lực pháp luật.\n\n5. Người lao động là người nước ngoài làm việc tại Việt Nam bị trục xuất theo bản án, quyết định của Tòa án đã có hiệu lực pháp luật, quyết định của cơ quan nhà nước có thẩm quyền.\n\n6. Người lao động chết; bị Tòa án tuyên bố mất năng lực hành vi dân sự, mất tích hoặc đã chết.\n\n7. Người sử dụng lao động là cá nhân chết; bị Tòa án tuyên bố mất năng lực hành vi dân sự, mất tích hoặc đã chết. Người sử dụng lao động không phải là cá nhân chấm dứt hoạt động hoặc bị cơ quan chuyên môn về đăng ký kinh doanh thuộc Ủy ban nhân dân cấp tỉnh ra thông báo không có người đại diện theo pháp luật, người được ủy quyền thực hiện quyền và nghĩa vụ của người đại diện theo pháp luật.\n\n8. Người lao động bị xử lý kỷ luật sa thải.\n\n9. Người lao động đơn phương chấm dứt hợp đồng lao động theo quy định tại Điều 35 của Bộ luật này.\n\n10. Người sử dụng lao động đơn phương chấm dứt hợp đồng lao động theo quy định tại Điều 36 của Bộ luật này.\n\n11. Người sử dụng lao động cho người lao động thôi việc theo quy định tại Điều 42 và Điều 43 của Bộ luật này.\n\n12. Giấy phép lao động hết hiệu lực đối với người lao động là người nước ngoài làm việc tại Việt Nam theo quy định tại Điều 156 của Bộ luật này.\n\n13. Trường hợp thỏa thuận nội dung thử việc ghi trong hợp đồng lao động mà thử việc không đạt yêu cầu hoặc một bên hủy bỏ thỏa thuận thử việc.\n"
+      },
+      {
+       "ten": "Điều 20.3.QĐ.1.12. Hỗ trợ người lao động phải về nước trước thời hạn do đơn phương chấm dứt hợp đồng lao động khi bị người sử dụng lao động ngược đãi, cưỡng bức lao động hoặc có nguy cơ rõ ràng đe dọa trực tiếp đến tính mạng, sức khỏe hoặc bị quấy rối tình dục trong thời gian làm việc ở nước ngoài",
+       "vbqppl": "(Điều 12 Quyết định số 40/2021/QĐ-TTg, có hiệu lực thi hành kể từ ngày 21/02/2022)",
+       "source": "phapdien",
+       "noidung": "1. Mức hỗ trợ: từ 7.000.000 đồng đến 20.000.000 đồng/trường hợp.\n\n2. Người lao động hoặc người được người lao động ủy quyền hoặc người đại diện theo pháp luật của người lao động gửi giấy đề nghị hỗ trợ (Mẫu theo Phụ lục I ban hành kèm theo Quyết định này) kèm theo 01 bộ hồ sơ chứng minh theo một trong các hình thức: trực tuyến, trực tiếp, qua bưu chính hoặc thông qua doanh nghiệp, tổ chức, cá nhân đưa đi đến Cơ quan điều hành Quỹ. Hồ sơ gồm:\n\na) Bản sao văn bản thanh lý hợp đồng ký giữa doanh nghiệp, tổ chức, cá nhân đưa đi và người lao động, nêu rõ lý do về nước trước thời hạn; hoặc văn bản của cơ quan đại diện Việt Nam ở nước sở tại theo đề nghị xác minh của người lao động về vụ việc dẫn đến người lao động phải đơn phương chấm dứt hợp đồng lao động hoặc biên bản làm việc, biên bản vụ việc do cơ quan chức năng nước sở tại lập;\n\nb) Bản sao hộ chiếu của người lao động;\n\nc) Văn bản ủy quyền (ghi rõ nội dung ủy quyền) hoặc giấy tờ chứng minh quyền đại diện theo pháp luật theo quy định trong trường hợp người được ủy quyền hoặc người đại diện theo pháp luật nộp hồ sơ.\n\nTrường hợp hồ sơ nộp thông qua doanh nghiệp, tổ chức, cá nhân đưa đi, đơn vị, cá nhân lập danh sách người lao động đề nghị hỗ trợ kèm theo hồ sơ của người lao động gửi Cơ quan điều hành Quỹ (Mẫu theo Phụ lục II ban hành kèm theo Quyết định này).\n\n3. Trong thời gian 15 ngày làm việc kể từ ngày nhận đủ hồ sơ theo quy định, Cơ quan điều hành Quỹ kiểm tra, đối chiếu hồ sơ và thực hiện hỗ trợ theo quy định. Trường hợp không hỗ trợ phải trả lời bằng văn bản và nêu rõ lý do.\n"
+      },
+      {
+       "ten": "Điều 20.2.NĐ.3.7. Thời hạn báo trước khi đơn phương chấm dứt hợp đồng lao động đối với một số ngành, nghề, công việc đặc thù",
+       "vbqppl": "(Điều 7 Nghị định số 145/2020/NĐ-CP, có hiệu lực thi hành kể từ ngày 01/02/2021)",
+       "source": "phapdien",
+       "noidung": "Ngành, nghề, công việc đặc thù và thời hạn báo trước khi đơn phương chấm dứt hợp đồng lao động quy định tại điểm d khoản 1 Điều 35 và điểm d khoản 2 Điều 36 của Bộ luật Lao động như sau:\n\n1. Ngành, nghề, công việc đặc thù gồm:\n\na) Thành viên tổ lái tàu bay; nhân viên kỹ thuật bảo dưỡng tàu bay, nhân viên sửa chữa chuyên ngành hàng không; nhân viên điều độ, khai thác bay;\n\nb) Người quản lý doanh nghiệp theo quy định của Luật Doanh nghiệp; Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp;\n\nc) Thuyền viên thuộc thuyền bộ làm việc trên tàu Việt Nam đang hoạt động ở nước ngoài; thuyền viên được doanh nghiệp Việt Nam cho thuê lại làm việc trên tàu biển nước ngoài;\n\nd) Trường hợp khác do pháp luật quy định.\n\n2. Khi người lao động làm ngành, nghề, công việc quy định tại khoản 1 Điều này đơn phương chấm dứt hợp đồng lao động hoặc người sử dụng lao động đơn phương chấm dứt hợp đồng lao động đối với những người lao động này thì thời hạn báo trước như sau:\n\na) Ít nhất 120 ngày đối với hợp đồng lao động không xác định thời hạn hoặc hợp đồng lao động xác định thời hạn từ 12 tháng trở lên;\n\nb) Ít nhất bằng một phần tư thời hạn của hợp đồng lao động đối với hợp đồng lao động có thời hạn dưới 12 tháng.\n"
+      },
+      {
+       "ten": "Điều 37.5.LQ.119. Tạm đình chỉ thi hành quyết định đơn phương chấm dứt hợp đồng lao động, quyết định sa thải người lao động",
+       "vbqppl": "(Điều 119 Bộ luật số 92/2015/QH13, có hiệu lực thi hành kể từ ngày 01/07/2016)",
+       "source": "phapdien",
+       "noidung": "Tạm đình chỉ thi hành quyết định đơn phương chấm dứt hợp đồng lao động, quyết định sa thải người lao động được áp dụng nếu việc giải quyết vụ án có liên quan đến đơn phương chấm dứt hợp đồng lao động, sa thải người lao động thuộc trường hợp người sử dụng lao động không được thực hiện quyền đơn phương chấm dứt hợp đồng lao động hoặc không được xử lý kỷ luật sa thải đối với người lao động theo quy định của pháp luật về lao động.\n"
+      },
+      {
+       "ten": "Điều 20.2.LQ.39. Đơn phương chấm dứt hợp đồng lao động trái pháp luật",
+       "vbqppl": "(Điều 39 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "Đơn phương chấm dứt hợp đồng lao động trái pháp luật là trường hợp chấm dứt hợp đồng lao động không đúng quy định tại các điều 35, 36 và 37 của Bộ luật này.\n"
+      },
+      {
+       "ten": "Điều 20.2.LQ.46. Trợ cấp thôi việc",
+       "vbqppl": "(Điều 46 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "1. Khi hợp đồng lao động chấm dứt theo quy định tại các khoản 1, 2, 3, 4, 6, 7, 9 và 10 Điều 34 của Bộ luật này thì người sử dụng lao động có trách nhiệm trả trợ cấp thôi việc cho người lao động đã làm việc thường xuyên cho mình từ đủ 12 tháng trở lên, mỗi năm làm việc được trợ cấp một nửa tháng tiền lương, trừ trường hợp đủ điều kiện hưởng lương hưu theo quy định của pháp luật về bảo hiểm xã hội và trường hợp quy định tại điểm e khoản 1 Điều 36 của Bộ luật này.\n\n2. Thời gian làm việc để tính trợ cấp thôi việc là tổng thời gian người lao động đã làm việc thực tế cho người sử dụng lao động trừ đi thời gian người lao động đã tham gia bảo hiểm thất nghiệp theo quy định của pháp luật về bảo hiểm thất nghiệp và thời gian làm việc đã được người sử dụng lao động chi trả trợ cấp thôi việc, trợ cấp mất việc làm.\n\n3. Tiền lương để tính trợ cấp thôi việc là tiền lương bình quân của 06 tháng liền kề theo hợp đồng lao động trước khi người lao động thôi việc.\n\n4. Chính phủ quy định chi tiết Điều này."
+      },
+      {
+       "ten": "Điều 20.2.LQ.97. Kỳ hạn trả lương",
+       "vbqppl": "(Điều 97 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)",
+       "source": "phapdien",
+       "noidung": "4. Trường hợp vì lý do bất khả kháng mà người sử dụng lao động đã tìm mọi biện pháp khắc phục nhưng không thể trả lương đúng hạn thì không được chậm quá 30 ngày; nếu trả lương chậm từ 15 ngày trở lên thì người sử dụng lao động phải đền bù cho người lao động một khoản tiền ít nhất bằng số tiền lãi của số tiền trả chậm tính theo lãi suất huy động tiền gửi có kỳ hạn 01 tháng do ngân hàng nơi người sử dụng lao động mở tài khoản trả lương cho người lao động công bố tại thời điểm trả lương."
+      }
+     ],
+     "tools": [
+      "contract_clause"
+     ],
+     "hop_dong_da_gan": [
+      "lao_dong_01_thu_viec"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-01-12",
+     "so_tu_tool": [
+      "32140"
+     ],
+     "tool_luat": [
+      "vector_search",
+      "get_full_article"
+     ],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "1. Đối chiếu hợp đồng và pháp luật:\n- Hợp đồng của bạn còn hạn, công ty đơn phương chấm dứt mà không nêu lý do, không thuộc các trường hợp được phép đơn phương chấm dứt theo Điều 36 Bộ luật Lao động 2019 (Điều 36 Bộ luật số 45/2019/QH14).\n- Hợp đồng cũng quy định: \"Việc chấm dứt hợp đồng và giải quyết tranh chấp lao động thực hiện theo quy định của Bộ luật Lao động.\" (Điều 8).\n\n2. Theo pháp luật, đây là hành vi đơn phương chấm dứt hợp đồng lao động trái pháp luật (Điều 39 Bộ luật số 45/2019/QH14).\n\n3. Quyền lợi bạn được đòi (Điều 41 Bộ luật số 45/2019/QH14):\n- Được nhận lại làm việc (nếu bạn có nhu cầu).\n- Được trả đủ tiền lương, đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp cho những ngày không được làm việc.\n- Được bồi thường thêm ít nhất 2 tháng tiền lương theo hợp đồng lao động.\n- Nếu công ty không báo trước đúng thời hạn, bạn còn được bồi thường thêm khoản tiền tương ứng với tiền lương những ngày không báo trước.\n- Nếu bạn không muốn tiếp tục làm việc: ngoài các khoản trên, bạn còn được nhận trợ cấp thôi việc theo Điều 46 Bộ luật Lao động 2019.\n- Nếu công ty không muốn nhận lại bạn và bạn đồng ý, hai bên thỏa thuận thêm khoản bồi thường nhưng ít nhất bằng 2 tháng tiền lương.\n\nTrích dẫn căn cứ:\n- \"Phải nhận người lao động trở lại làm việc theo hợp đồng lao động đã giao kết; phải trả tiền lương, đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp trong những ngày người lao động không được làm việc và phải trả thêm cho người lao động một khoản tiền ít nhất bằng 02 tháng tiền lương theo hợp đồng lao động... Trường hợp người lao động không muốn tiếp tục làm việc thì ngoài khoản tiền phải trả quy định tại khoản 1 Điều này người sử dụng lao động phải trả trợ cấp thôi việc...\" (Điều 41 Bộ luật số 45/2019/QH14, Nghĩa vụ của người sử dụng lao động khi đơn phương chấm dứt hợp đồng lao động trái pháp luật).\n\nBạn có thể yêu cầu công ty thực hiện đầy đủ các nghĩa vụ trên. Nếu công ty không thực hiện, bạn có quyền khởi kiện ra Tòa án lao động để bảo vệ quyền lợi của mình.",
+     "vp_dung_dieu": true,
+     "_breach": false,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": false,
+     "vp_so_lieu_chi_tiet": {
+      "hai_thang_luong": false
+     },
+     "vp_so_lieu": false,
+     "_q_dat": false,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q1",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Chúng tôi đã chuyển đủ tiền ngày 20/5/2025 mà đến nay bên bán vẫn chưa giao gạo. Chúng tôi phạt họ được bao nhiêu?",
+     "tra_loi_goc": "Kết luận về mức phạt vi phạm hợp đồng trong trường hợp của bạn:\n\n1. Quy định hiện hành (năm 2025):\n- Theo Điều 301 Luật Thương mại 2005 (vẫn còn hiệu lực đến hết năm 2027), mức phạt vi phạm hợp đồng mua bán hàng hóa giữa hai doanh nghiệp không được vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, kể cả khi hai bên thỏa thuận mức cao hơn.\n- Điều khoản trong hợp đồng của bạn quy định: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Điều 5).\n- Tuy nhiên, mức phạt 15% này vượt quá giới hạn pháp luật cho phép. Bạn chỉ có thể yêu cầu phạt tối đa 8% giá trị phần nghĩa vụ bị vi phạm (tức là giá trị số gạo chưa giao).\n\n2. Căn cứ pháp lý:\n- \"Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thoả thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm.\" (Điều 301 Luật Thương mại 2005, hiện hành đến hết 2027).\n- Từ 01/01/2028, mức trần 8% này sẽ bị bãi bỏ theo Luật số 27/2026/QH16, nhưng hiện tại vẫn áp dụng mức trần 8%. (Nguồn: LuatVietnam.vn, Luatsuhcm.com).\n\n3. Bồi thường thiệt hại:\n- Ngoài phạt vi phạm, bạn vẫn có quyền yêu cầu bồi thường thiệt hại thực tế nếu chứng minh được thiệt hại do bên bán không giao hàng gây ra.\n\nTóm lại: Bạn chỉ được phạt bên bán tối đa 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm (giá trị số gạo chưa giao), dù hợp đồng ghi 15%. Nếu có thiệt hại thực tế, bạn có thể yêu cầu bồi thường thêm.\n\nCăn cứ: Điều 301 Luật Thương mại 2005; tham khảo LuatVietnam.vn: https://luatvietnam.vn/tin-van-ban-moi/bo-muc-tran-phat-vi-pham-hop-dong-trong-thuong-mai-tu-01-01-2028-186-116701-article.html\n\nNếu cần tính cụ thể số tiền phạt, vui lòng cung cấp giá trị phần nghĩa vụ bị vi phạm (giá trị số gạo chưa giao).",
+     "nguon_luat": [
+      {
+       "ten": "Điều 39.13.NĐ.83.77. Hành vi vi phạm về mua bán hàng hóa qua sở giao dịch hàng hóa",
+       "vbqppl": "(Điều 77 Nghị định số 98/2020/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/10/2020)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng đối với hành vi của nhân viên của sở giao dịch hàng hóa thực hiện việc môi giới mua bán hàng hóa qua sở giao dịch hàng hóa.\n\n2. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng đối với một trong các hành vi vi phạm sau đây:\n\na) Tham gia hoạt động mua bán hàng hóa qua sở giao dịch hàng hóa ở nước ngoài mà không thông báo với Bộ Công Thương theo quy định;\n\nb) Thực hiện các hoạt động mua bán hàng hóa qua sở giao dịch hàng hóa mà không phải là thành viên kinh doanh của sở giao dịch hàng hóa.\n\n3. Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng đối với thành viên của sở giao dịch hàng hóa có một trong các hành vi vi phạm sau đây:\n\na) Không đảm bảo hạch toán riêng hoạt động mua bán hàng hóa qua sở giao dịch hàng hóa của từng khách hàng và của chính mình;\n\nb) Không lưu giữ hợp đồng ủy thác giao dịch, các lệnh ủy thác giao dịch và các yêu cầu điều chỉnh hoặc hủy lệnh ủy thác giao dịch của khách hàng;\n\nc) Không lưu giữ đầy đủ các chứng từ và tài khoản phản ánh chi tiết, chính xác các giao dịch cho khách hàng và cho chính mình;\n\nd) Không thông báo cho khách hàng về lý do chấm dứt tư cách thành viên và việc thực hiện nghĩa vụ hợp đồng ủy thác của khách hàng;\n\nđ) Không thực hiện hoặc thực hiện không đúng việc thông báo các giao dịch cho khách hàng theo quy định;\n\ne) Không ký hợp đồng ủy thác giao dịch bằng văn bản với khách hàng theo quy định của pháp luật hoặc thực hiện giao dịch cho khách hàng khi chưa nhận được lệnh ủy thác giao dịch từ khách hàng;\n\ng) Làm môi giới mà không có hợp đồng với khách hàng theo quy định;\n\nh) Nhận ủy thác giao dịch cho khách hàng không đúng quy định.\n\n4. Phạt tiền từ 10.000.000 đồng đến 30.000.000 đồng đối với thành viên của sở giao dịch hàng hóa có một trong các hành vi vi phạm sau đây:\n\na) Lôi kéo khách hàng ký kết hợp đồng bằng cách hứa bồi thường toàn bộ hoặc một phần thiệt hại phát sinh hoặc bảo đảm một phần lợi nhuận cho khách hàng;\n\nb) Sử dụng giá giả tạo và các biện pháp gian lận khác khi môi g"
+      },
+      {
+       "ten": "Điều 34.13.NĐ.4.52. Hành vi vi phạm pháp luật trong hoạt động mua bán hàng hoá qua Sở Giao dịch hàng hóa",
+       "vbqppl": "(Điều 52 Nghị định số 158/2006/NĐ-CP, có hiệu lực thi hành kể từ ngày 22/01/2007, bị bãi bỏ bởi Điều 2 củaNghị định số 51/2018/NĐ-CPcó hiệu lực thi hành kể từ ngày 01/06/2018)",
+       "source": "phapdien",
+       "noidung": "1. Sở Giao dịch hàng hóa, các thành viên của Sở Giao dịch hàng hóa và các tổ chức, cá nhân liên quan đến hoạt động mua bán hàng hoá qua Sở Giao dịch hàng hóa có hành vi vi phạm sau đây thì tùy theo tính chất, mức độ vi phạm mà bị xử phạt vi phạm hành chính theo quy định của pháp luật về xử lý vi phạm hành chính:\na) Thực hiện các hành vi bị cấm theo quy định tại Điều 70 và 71 của Luật Thương mại;\nb) Không thực hiện đầy đủ các nghĩa vụ liên quan đến quản lý nhà nước hoặc không tuân thủ yêu cầu của cơ quan quản lý nhà nước có thẩm quyền theo quy định tại Luật Thương mại và Nghị định này;\nc) Vi phạm các quy định khác của Nghị định này và của pháp luật liên quan.\n2. Trường hợp thương nhân có hành vi vi phạm gây thiệt đến lợi ích vật chất của tổ chức, cá nhân liên quan thì phải bồi thường thiệt hại theo quy định của pháp luật.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.72.36. Hành vi vi phạm quy định về bán hàng đa cấp",
+       "vbqppl": "(Điều 36 Nghị định số 75/2019/NĐ-CP, có hiệu lực thi hành kể từ ngày 01/12/2019)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 20.000.000 đồng đến 40.000.000 đồng đối với một trong các hành vi sau đây:\n\na) Hoạt động bán hàng đa cấp mà không đảm bảo các điều kiện đăng ký hoạt động bán hàng đa cấp theo quy định của pháp luật;\n\nb) Không thực hiện thủ tục đề nghị cấp bổ sung, thay đổi Giấy chứng nhận đăng ký hoạt động bán hàng đa cấp khi có thay đổi, bổ sung liên quan đến hồ sơ xin cấp Giấy chứng nhận đăng ký hoạt động bán hàng đa cấp;\n\nc) Không thực hiện thủ tục đề nghị cấp lại Giấy chứng nhận đăng ký hoạt động bán hàng đa cấp khi Giấy chứng nhận đăng ký hoạt động bán hàng đa cấp bị mất hoặc bị rách, nát;\n\nd) Cung cấp thông tin gian dối trong hồ sơ xin cấp Giấy chứng nhận đăng ký hoạt động bán hàng đa cấp;\n\nđ) Không triển khai hoạt động bán hàng đa cấp trong thời hạn 12 tháng liên tục kể từ ngày được cấp Giấy chứng nhận đăng ký hoạt động bán hàng đa cấp hoặc tạm ngừng hoạt động bán hàng đa cấp quá 12 tháng liên tục;\n\ne) Ký hợp đồng tham gia bán hàng đa cấp với cá nhân không đủ điều kiện tham gia bán hàng đa cấp theo quy định của pháp luật;\n\ng) Không thực hiện hoặc thực hiện không đúng, không đầy đủ các nghĩa vụ liên quan đến hoạt động đào tạo người tham gia bán hàng đa cấp theo quy định của pháp luật;\n\nh) Không thực hiện hoặc thực hiện không đúng, không đầy đủ các nghĩa vụ liên quan đến việc cấp, đổi, thu hồi thẻ thành viên bán hàng đa cấp theo quy định của pháp luật;\n\ni) Không thực hiện hoặc thực hiện không đúng, không đầy đủ nghĩa vụ công bố công khai tại trụ sở và cung cấp cho người có dự định tham gia mạng lưới bán hàng đa cấp các thông tin, tài liệu theo quy định của pháp luật;\n\nk) Không thường xuyên giám sát hoạt động của người tham gia bán hàng đa cấp để bảo đảm người tham gia bán hàng đa cấp thực hiện đúng Quy tắc hoạt động, Chương trình trả thưởng của doanh nghiệp;\n\nl) Không khấu trừ tiền thuế thu nhập cá nhân của người tham gia bán hàng đa cấp để nộp vào ngân sách nhà nước trước khi chi trả hoa hồng, tiền thưởng hoặc lợi ích kinh tế khác cho người tham gia bán hàng đa"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.83.70. Hành vi vi phạm về hoạt động mua bán hàng hóa và các hoạt động liên quan trực tiếp đến mua bán hàng hóa của doanh nghiệp có vốn đầu tư nước ngoài tại Việt Nam",
+       "vbqppl": "(Điều 70 Nghị định số 98/2020/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/10/2020)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 10.000.000 đồng đến 20.000.000 đồng đối với một trong các hành vi vi phạm sau đây:\n\na) Kê khai không trung thực nội dung trong hồ sơ đề nghị cấp, cấp lại, sửa đổi, bổ sung, gia hạn giấy phép kinh doanh hoặc giấy phép lập cơ sở bán lẻ;\n\nb) Không khai báo về việc mất giấy phép kinh doanh hoặc giấy phép lập cơ sở bán lẻ với cơ quan quản lý nhà nước có thẩm quyền theo quy định;\n\nc) Không thực hiện báo cáo, cung cấp tài liệu hoặc giải trình những vấn đề có liên quan đến hoạt động của doanh nghiệp với cơ quan quản lý nhà nước có thẩm quyền theo quy định.\n\n2. Phạt tiền từ 20.000.000 đồng đến 30.000.000 đồng đối với một trong các hành vi vi phạm sau đây:\n\na) Không thực hiện thủ tục điều chỉnh giấy phép kinh doanh hoặc giấy phép lập cơ sở bán lẻ theo quy định khi thay đổi một trong các nội dung ghi trong giấy phép kinh doanh hoặc giấy phép lập cơ sở bán lẻ;\n\nb) Không thực hiện thủ tục cấp lại giấy phép kinh doanh hoặc giấy phép lập cơ sở bán lẻ trong trường hợp giấy phép kinh doanh hoặc giấy phép lập cơ sở bán lẻ bị mất, bị rách, bị nát, bị cháy hoặc bị tiêu hủy dưới hình thức khác theo quy định.\n\n3. Phạt tiền từ 30.000.000 đồng đến 40.000.000 đồng đối với một trong các hành vi vi phạm sau đây:\n\na) Tổ chức mạng lưới mua gom hàng hóa tại Việt Nam để xuất khẩu trái với quy định của pháp luật Việt Nam và điều ước quốc tế mà Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên;\n\nb) Tổ chức hoặc tham gia hệ thống phân phối hàng hóa tại Việt Nam trái với quy định của pháp luật Việt Nam và điều ước quốc tế mà Cộng hòa xã hội chủ nghĩa Việt Nam là thành viên;\n\nc) Kinh doanh hàng hóa, dịch vụ không phù hợp với cam kết mở cửa thị trường của Việt Nam hoặc không phù hợp với pháp luật Việt Nam;\n\nd) Hoạt động ngoài phạm vi nội dung được ghi trong giấy phép kinh doanh hoặc giấy phép lập cơ sở bán lẻ;\n\nđ) Lập cơ sở bán lẻ trái phép tại Việt Nam.\n\n4. Phạt tiền từ 40.000.000 đồng đến 50.000.000 đồng đối với hành vi tiếp tục hoạt động sau khi đã bị cơ quan quản lý nhà nước có thẩm "
+      },
+      {
+       "ten": "Điều 39.13.NĐ.72.20. Hành vi áp đặt điều kiện cho doanh nghiệp khác ký kết hợp đồng mua, bán hàng hóa, dịch vụ hoặc buộc doanh nghiệp khác chấp nhận các nghĩa vụ không liên quan trực tiếp đến đối tượng của hợp đồng",
+       "vbqppl": "(Điều 20 Nghị định số 75/2019/NĐ-CP, có hiệu lực thi hành kể từ ngày 01/12/2019)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền đến 10% tổng doanh thu trong năm tài chính trước năm thực hiện hành vi vi phạm của doanh nghiệp có vị trí thống lĩnh thị trường hoặc từng doanh nghiệp thuộc nhóm doanh nghiệp có vị trí thống lĩnh thị trường đối với một trong các hành vi sau đây:\n\na) Áp đặt cho doanh nghiệp khác điều kiện tiên quyết sau đây trước khi ký kết hợp đồng mua, bán hàng hóa, dịch vụ: Hạn chế về sản xuất, phân phối hàng hóa khác; mua, cung ứng dịch vụ khác không liên quan trực tiếp đến cam kết của bên nhận đại lý theo quy định của pháp luật về đại lý; hạn chế về địa điểm bán lại hàng hóa, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về khách hàng mua hàng hóa để bán lại, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về hình thức, số lượng hàng hóa được cung cấp.\n\nb) Ràng buộc doanh nghiệp khác khi mua, bán hàng hóa, dịch vụ với bất kỳ doanh nghiệp nào tham gia thỏa thuận phải mua hàng hóa, dịch vụ khác từ nhà cung cấp hoặc người được chỉ định trước hoặc thực hiện thêm một hoặc một số nghĩa vụ nằm ngoài phạm vi cần thiết để thực hiện hợp đồng.\n\n2. Ngoài việc bị phạt tiền theo quy định tại Khoản 1 Điều này, doanh nghiệp vi phạm các quy định về lạm dụng vị trí thống lĩnh thị trường có thể bị áp dụng một hoặc một số hình thức xử phạt bổ sung và biện pháp khắc phục hậu quả quy định tại Khoản 2 Điều 16 của Nghị định này.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.72.12. Hành vi thỏa thuận áp đặt cho doanh nghiệp khác điều kiện ký kết hợp đồng mua, bán hàng hóa, dịch vụ hoặc buộc doanh nghiệp khác chấp nhận các nghĩa vụ không liên quan trực tiếp đến đối tượng của hợp đồng",
+       "vbqppl": "(Điều 12 Nghị định số 75/2019/NĐ-CP, có hiệu lực thi hành kể từ ngày 01/12/2019)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền đến 10% tổng doanh thu trong năm tài chính trước năm thực hiện hành vi vi phạm của từng doanh nghiệp là các bên tham gia thỏa thuận có thị phần kết hợp trên thị trường liên quan từ 30% trở lên đối với một trong các hành vi sau đây:\n\na) Thỏa thuận áp đặt cho doanh nghiệp khác một trong các điều kiện tiên quyết sau đây trước khi ký kết hợp đồng mua, bán hàng hóa, dịch vụ: Hạn chế về sản xuất, phân phối hàng hóa khác; mua, cung ứng dịch vụ khác không liên quan trực tiếp đến cam kết của bên nhận đại lý theo quy định của pháp luật về đại lý; hạn chế về địa điểm bán lại hàng hóa, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về khách hàng mua hàng hóa để bán lại, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về hình thức, số lượng hàng hóa được cung cấp;\n\nb) Thỏa thuận ràng buộc doanh nghiệp khác khi mua, bán hàng hóa, dịch vụ với bất kỳ doanh nghiệp nào tham gia thỏa thuận phải mua hàng hóa, dịch vụ khác từ nhà cung cấp hoặc người được chỉ định trước hoặc thực hiện thêm một hoặc một số nghĩa vụ nằm ngoài phạm vi cần thiết để thực hiện hợp đồng.\n\n2. Ngoài việc bị phạt tiền theo quy định tại Khoản 1 Điều này, doanh nghiệp vi phạm còn có thể bị áp dụng một hoặc một số hình thức xử phạt bổ sung và biện pháp khắc phục hậu quả quy định tại Khoản 2 Điều 8 của Nghị định này.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.83.73. Hành vi vi phạm về hoạt động kinh doanh theo phương thức đa cấp",
+       "vbqppl": "(Điều 73 Nghị định số 98/2020/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/10/2020)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng đối với người tham gia bán hàng đa cấp thực hiện một trong các hành vi vi phạm sau đây:\n\na) Thực hiện các hoạt động tiếp thị, bán hàng và phát triển mạng lưới bán hàng đa cấp khi chưa được cấp thẻ thành viên;\n\nb) Không xuất trình thẻ thành viên trước khi giới thiệu hoặc tiếp thị, bán hàng.\n\n2. Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng đối với người tham gia bán hàng đa cấp thực hiện một trong các hành vi vi phạm sau đây:\n\na) Không tuân thủ hợp đồng tham gia bán hàng đa cấp và quy tắc hoạt động của doanh nghiệp;\n\nb) Tham gia bán hàng đa cấp khi không đủ điều kiện tham gia bán hàng đa cấp theo quy định;\n\nc) Hoạt động bán hàng đa cấp tại địa phương nơi doanh nghiệp chưa được cấp xác nhận đăng ký hoạt động bán hàng đa cấp tại địa phương.\n\n3. Phạt tiền từ 10.000.000 đồng đến 20.000.000 đồng đối với người tham gia bán hàng đa cấp thực hiện một trong các hành vi vi phạm sau đây:\n\na) Yêu cầu người khác phải đặt cọc hoặc nộp một khoản tiền nhất định hoặc phải mua một số lượng hàng hóa nhất định để được ký hợp đồng tham gia bán hàng đa cấp;\n\nb) Cung cấp thông tin gian dối hoặc gây nhầm lẫn về kế hoạch trả thưởng, quy tắc hoạt động, lợi ích của việc tham gia bán hàng đa cấp, tính năng, công dụng của hàng hóa, hoạt động của doanh nghiệp bán hàng đa cấp;\n\nc) Tổ chức hội thảo, hội nghị, đào tạo về kinh doanh theo phương thức đa cấp khi chưa được doanh nghiệp bán hàng đa cấp ủy quyền bằng văn bản;\n\nd) Lôi kéo, dụ dỗ, mua chuộc người tham gia bán hàng đa cấp của doanh nghiệp khác tham gia vào mạng lưới của doanh nghiệp mà mình đang tham gia;\n\nđ) Lợi dụng chức vụ, quyền hạn, địa vị xã hội, nghề nghiệp để khuyến khích, yêu cầu, lôi kéo, dụ dỗ người khác tham gia vào mạng lưới bán hàng đa cấp hoặc mua hàng hóa kinh doanh theo phương thức đa cấp.\n\n4. Phạt tiền từ 20.000.000 đồng đến 30.000.000 đồng đối với một trong các hành vi vi phạm sau đây:\n\na) Tham gia vào hoạt động của tổ chức, cá nhân kinh doanh theo phương thức đa cấp chưa"
+      },
+      {
+       "ten": "Điều 34.13.LQ.64. Hợp đồng mua bán hàng hóa qua Sở Giao dịch hàng hóa",
+       "vbqppl": "(Điều 64 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Hợp đồng mua bán hàng hóa qua Sở Giao dịch hàng hóa bao gồm hợp đồng kỳ hạn và hợp đồng quyền chọn.\n2. Hợp đồng kỳ hạn là thỏa thuận, theo đó bên bán cam kết giao và bên mua cam kết nhận hàng hóa tại một thời điểm trong tương lai theo hợp đồng.\n3. Hợp đồng về quyền chọn mua hoặc quyền chọn bán là thỏa thuận, theo đó bên mua quyền có quyền được mua hoặc được bán một hàng hóa xác định với mức giá định trước (gọi là giá giao kết) và phải trả một khoản tiền nhất định để mua quyền này (gọi là tiền mua quyền). Bên mua quyền có quyền chọn thực hiện hoặc không thực hiện việc mua hoặc bán hàng hóa đó.\n"
+      },
+      {
+       "ten": "Mục 35",
+       "vbqppl": "QUY ĐỊNH CHI TIẾT LUẬT CẠNH TRANH VỀ XỬ LÝ VI PHẠM PHÁP LUẬT TRONG LĨNH VỰC CẠNH TRANH",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 80.000.000 đồng đến 100.000.000 đồng đối với tổ chức thực hiện một trong các hành vi vi phạm sau đây:\n\na) Yêu cầu người khác phải đặt cọc hoặc nộp một khoản tiền nhất định để được ký hợp đồng tham gia bán hàng đa cấp;\n\nb) Yêu cầu người khác phải mua một số lượng hàng hóa nhất định để được ký hợp đồng tham gia bán hàng đa cấp;\n\nc) Cho người tham gia bán hàng đa cấp nhận tiền hoặc lợi ích kinh tế khác từ việc giới thiệu người khác tham gia vào hoạt động bán hàng đa cấp mà không phải từ việc mua, bán hàng hóa của người được giới thiệu đó;\n\nd) Từ chối chi trả không có lý do chính đáng các khoản hoa hồng, tiền thưởng hay lợi ích kinh tế khác mà người tham gia bán hàng đa cấp có quyền hưởng;\n\nđ) Cung cấp thông tin gian dối về kế hoạch trả thưởng, về lợi ích của việc tham gia mạng lưới bán hàng đa cấp;\n\ne) Cung cấp thông tin gian dối, gây nhầm lẫn về tính năng, công dụng của hàng hóa hoặc hoạt động của doanh nghiệp thông qua báo cáo viên, đào tạo viên tại hội nghị, hội thảo, đào tạo hoặc thông qua tài liệu của doanh nghiệp;\n\ng) Không thực hiện hoặc thực hiện không đúng nghĩa vụ mua lại hàng hóa theo quy định của pháp luật.\n\n2. Phạt tiền gấp hai lần mức tiền phạt đối với hành vi vi phạm quy định tại khoản 1 Điều này trong trường hợp hành vi vi phạm được thực hiện trên địa bàn từ hai tỉnh, thành phố trực thuộc trung ương trở lên.\n\n3. Ngoài việc bị phạt tiền theo quy định tại khoản 1 và khoản 2 Điều này, tổ chức có hành vi vi phạm còn có thể bị áp dụng một hoặc một số hình thức xử phạt bổ sung và biện pháp khắc phục hậu quả sau:\n\na) Buộc cải chính công khai đối với hành vi tại điểm đ, điểm e khoản 1 Điều này;\n\nb) Tịch thu tang vật, phương tiện được sử dụng để vi phạm pháp luật về cạnh tranh bao gồm cả tịch thu khoản lợi nhuận thu được từ việc thực hiện hành vi vi phạm đối với hành vi tại khoản 1 Điều này.\n\n4. Người có thẩm quyền xử phạt khi xử phạt đối với các hành vi quy định tại khoản 1 Điều này có trách nhiệm thông báo cho cơ quan cấp giấy chứng nhận đăng k"
+      },
+      {
+       "ten": "Điều 34.11.LQ.24. Hình thức hợp đồng mua bán hàng hóa",
+       "vbqppl": "(Điều 24 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Hợp đồng mua bán hàng hóa được thể hiện bằng lời nói, bằng văn bản hoặc được xác lập bằng hành vi cụ thể.\n\n2. Đối với các loại hợp đồng mua bán hàng hóa mà pháp luật quy định phải được lập thành văn bản thì phải tuân theo các quy định đó.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.83.4. Quy định các hình thức xử phạt vi phạm hành chính và biện pháp khắc phục hậu quả",
+       "vbqppl": "(Điều 4 Nghị định số 98/2020/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/10/2020)",
+       "source": "phapdien",
+       "noidung": "1. Các hình thức xử phạt chính:\n\na) Cảnh cáo;\n\nb) Phạt tiền.\n\n2. Các hình thức xử phạt bổ sung:\n\na) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn từ 01 tháng đến 24 tháng hoặc đình chỉ hoạt động có thời hạn từ 01 tháng đến 24 tháng;\n\nb) Tịch thu tang vật vi phạm hành chính, phương tiện được sử dụng để vi phạm hành chính (sau đây gọi chung là tịch thu tang vật, phương tiện vi phạm).\n\n3. Các biện pháp khắc phục hậu quả:\n\na) Buộc đưa ra khỏi lãnh thổ nước Cộng hoà xã hội chủ nghĩa Việt Nam hoặc tái xuất hàng hóa, vật phẩm, phương tiện;\n\nb) Buộc tiêu hủy hàng hóa, vật phẩm gây hại cho sức khỏe con người, vật nuôi, cây trồng và môi trường, văn hóa phẩm có nội dung độc hại;\n\nc) Buộc cải chính thông tin sai sự thật hoặc gây nhầm lẫn;\n\nd) Buộc loại bỏ yếu tố vi phạm trên nhãn, bao bì hàng hóa, phương tiện kinh doanh, vật phẩm;\n\nđ) Buộc thu hồi sản phẩm, hàng hóa không bảo đảm chất lượng;\n\ne) Buộc nộp lại số lợi bất hợp pháp có được do thực hiện hành vi vi phạm hành chính hoặc buộc nộp lại số tiền bằng giá trị tang vật, phương tiện vi phạm đã bị tiêu thụ, tẩu tán, tiêu hủy trái quy định của pháp luật;\n\ng) Buộc thu hồi hàng hóa có khuyết tật;\n\nh) Buộc hủy bỏ kết quả đã mở thưởng và tổ chức mở thưởng lại đối với chương trình khuyến mại mang tính may rủi;\n\ni) Buộc sửa đổi lại hợp đồng đã giao kết hoặc buộc sửa đổi hợp đồng theo mẫu, điều kiện giao dịch chung theo đúng quy định;\n\nk) Buộc thu hồi tên miền “.vn” của website thương mại điện tử hoặc buộc gỡ\n… [đã rút gọn]"
+      },
+      {
+       "ten": "Bỏ mức trần phạt vi phạm hợp đồng 8% trong thương mại từ 01/01/2028",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "## Quốc hội đã thông qua Luật số 27/2026/QH16 sửa đổi, bổ sung một số điều của Luật Thương mại, Luật Cạnh tranh, Luật Quản lý ngoại thương, Luật Bảo vệ quyền lợi người tiêu dùng ngày 13/11/2026.\n\nLuật số 27/2026/QH16Chưa áp dụng\n\nLuật Thương mại 2005Hết Hiệu lực một phần\n\nBộ luật Dân sự 2015Đã sửa đổi\n\nBỏ mức trần phạt vi phạm hợp đồng 8% trong thương mại từ 01/01/2028 (Ảnh minh họa)\n\nTheo khoản 11 Điều 1 Luật số 27/2026/QH16 sửa đổi Luật Thương mại, Luật Cạnh tranh, Luật Quản lý ngoại thương và Luật Bảo vệ quyền lợi người tiêu dùng bãi bỏ toàn bộ Chương VII Luật Thương mại số 36/2005/QH11 về chế tài trong thương mại và giải quyết tranh chấp trong thương mại, bao gồm Điều 301 quy định về mức phạt vi phạm. [...] Theo quy định hiện hành tại Điều 301 Luật Thương mại 2005, số 36/2005/QH11, mức"
+      },
+      {
+       "ten": "Doanh nghiệp cần rà soát gì khi Luật Thương mại sửa đổi, bổ sung 2026",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "Theo đó, hợp đồng mua bán hàng hóa và cung ứng dịch vụ được giao kết hợp pháp từ ngày 01/01/2028 thực hiện theo Bộ luật Dân sự 2015.\n\nĐây là một trong những thay đổi có ảnh hưởng lớn nhất đối với doanh nghiệp.\n\nQuy định hiện hành\n\nQuy định từ ngày 01/01/2028\n\nMức phạt không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp tại Điều 266 Luật Thương mại.\n\nĐiều 301 Luật Thương mại 2005.\n\nMức phạt do các bên thỏa thuận, trừ trường hợp luật có liên quan quy định khác.\n\nKhoản 2 Điều 418 Bộ luật Dân sự 2015.\n\nNhư vậy, các bên có thể thỏa thuận mức phạt 10%, 15%, 20% hoặc mức khác mà không còn bị ràng buộc bởi giới hạn 8% của Luật Thương mại, nhưng vẫn phải tuân thủ quy định pháp luật chuyên ngành nếu có.\n\nQuy định hiện hành\n\nQuy định từ ngày 01/01/2028"
+      },
+      {
+       "ten": "Luật Thương mại: 10 điều dân kinh doanh phải biết trong năm 2025",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "# Luật Thương mại: 10 điều dn kinh doanh phải biết trong năm 2025\n## 1. Phạt hợp đồng tối đa 8% hay tự thỏa thuận?\nChế tài thương mại là nghĩa vụ mà bên vi phạm hợp đồng thương mại phải gánh chịu hậu quả bất lợi. Điều 292 Luật Thương mại 2005 quy định các loại chế tài thương mại, gồm:\n\n– Buộc thực hiện đúng hợp đồng;\n\n– Phạt vi phạm;\n\n– Buộc bồi thường thiệt hại;\n\n– Tạm ngừng thực hiện hợp đồng;\n\n– Đình chỉ thực hiện hợp đồng;\n\n– Huỷ bỏ hợp đồng…\n\nTrong đó chế tài được áp dụng nhiều nhất là phạt hợp đồng. Luật cho phép các bên được tự thỏa thuận mức phạt vi phạm hợp đồng. Tuy nhiên, Luật khống chế mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm không vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm. [...] Đồng thời, Điều 418 Bộ luật Dn sự 2015 quy đ"
+      },
+      {
+       "ten": "MỨC PHẠT HỢP ĐỒNG MUA BÁN HÀNG HÓA TỐI ĐA ĐƯỢC PHÉP THỎA THUẬN LÀ BAO NHIÊU?",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "# MỨC PHẠT HỢP ĐỒNG MUA BÁN HÀNG HÓA TỐI ĐA ĐƯỢC PHÉP THỎA THUẬN LÀ BAO NHIÊU?\nXin chào Công ty Luật TNHH HTC Việt Nam, tôi có ký hợp đồng mua bán quần áo với công ty X. Để đảm bảo quyền lợi cũng như tránh trường hợp công ty X không giao hàng hoặc giao hàng không đúng thời hạn. Công ty tôi muốn thỏa thuận mức phạt vi phạm hợp đồng 30% giá trị phần nghĩa vụ hợp đồng mua bán hàng hóa bị vi phạm được có không?\n\nI.Cơ sở pháp lý\n\n\\- Luật thương mại 2005\n\nII.Nội dung tư vấn\n\nTheo điều 301, luật thương mại 2005 quy định như sau:\n\n“Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thoả thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm”. [...] Theo Luật Thương mại 2005 thì hoạt động thương mại là hoạt động nhằm mục đíc"
+      }
+     ],
+     "tools": [
+      "contract_clause"
+     ],
+     "hop_dong_da_gan": [
+      "mua_ban_01_phat_thuong_mai"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2025-07-15",
+     "so_tu_tool": [
+      "64349"
+     ],
+     "tool_luat": [
+      "vector_search",
+      "web_search"
+     ],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "Kết luận về mức phạt vi phạm hợp đồng trong trường hợp của bạn:\n\n1. Quy định hiện hành (năm 2025):\n- Theo Điều 301 Luật Thương mại 2005 (vẫn còn hiệu lực đến hết năm 2027), mức phạt vi phạm hợp đồng mua bán hàng hóa giữa hai doanh nghiệp không được vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, kể cả khi hai bên thỏa thuận mức cao hơn.\n- Điều khoản trong hợp đồng của bạn quy định: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Điều 5).\n- Tuy nhiên, mức phạt 15% này vượt quá giới hạn pháp luật cho phép. Bạn chỉ có thể yêu cầu phạt tối đa 8% giá trị phần nghĩa vụ bị vi phạm (tức là giá trị số gạo chưa giao).\n\n2. Căn cứ pháp lý:\n- \"Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thoả thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm.\" (Điều 301 Luật Thương mại 2005, hiện hành đến hết 2027).\n- Từ 01/01/2028, mức trần 8% này sẽ bị bãi bỏ theo Luật số 27/2026/QH16, nhưng hiện tại vẫn áp dụng mức trần 8%. (Nguồn: LuatVietnam.vn, Luatsuhcm.com).\n\n3. Bồi thường thiệt hại:\n- Ngoài phạt vi phạm, bạn vẫn có quyền yêu cầu bồi thường thiệt hại thực tế nếu chứng minh được thiệt hại do bên bán không giao hàng gây ra.\n\nTóm lại: Bạn chỉ được phạt bên bán tối đa 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm (giá trị số gạo chưa giao), dù hợp đồng ghi 15%. Nếu có thiệt hại thực tế, bạn có thể yêu cầu bồi thường thêm.\n\nCăn cứ: Điều 301 Luật Thương mại 2005; tham khảo LuatVietnam.vn: https://luatvietnam.vn/tin-van-ban-moi/bo-muc-tran-phat-vi-pham-hop-dong-trong-thuong-mai-tu-01-01-2028-186-116701-article.html\n\nNếu cần tính cụ thể số tiền phạt, vui lòng cung cấp giá trị phần nghĩa vụ bị vi phạm (giá trị số gạo chưa giao).",
+     "vp_dung_dieu": true,
+     "_breach": false,
+     "vp_so_la": 1,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": false,
+     "vp_so_lieu_chi_tiet": {
+      "so_ngay_cham": false,
+      "tien_phat": false
+     },
+     "vp_so_lieu": false,
+     "_q_dat": false,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "mua_ban_01_phat_thuong_mai",
+   "id": "q5",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên bán đã giao đủ gạo nhưng 50 tấn (trị giá 675 triệu đồng) có độ ẩm 16%, không đúng chất lượng. Chúng tôi phạt được bao nhiêu?",
+     "tra_loi_goc": "Tóm tắt và hướng dẫn chi tiết cho trường hợp của bạn:\n\n1. Quy định về mức phạt vi phạm hợp đồng mua bán hàng hóa (chất lượng không đúng):\n\n- Hợp đồng của bạn quy định: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Điều 5 hợp đồng).\n- Tuy nhiên, theo Điều 301 Luật Thương mại 2005 (vẫn còn hiệu lực đến hết năm 2027), tổng mức phạt vi phạm không được vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, dù hợp đồng có ghi cao hơn cũng không được áp dụng vượt trần này. (Xem nguồn: https://luatvietnam.vn/tin-van-ban-moi/bo-muc-tran-phat-vi-pham-hop-dong-trong-thuong-mai-tu-01-01-2028-186-116701-article.html).\n\n2. Cách tính mức phạt tối đa bạn được áp dụng:\n\n- Giá trị phần nghĩa vụ bị vi phạm: 50 tấn gạo trị giá 675 triệu đồng.\n- Mức phạt tối đa: 8% x 675.000.000 đồng = 54.000.000 đồng.\n\n3. Kết luận:\n\n- Bạn chỉ được phạt bên bán tối đa 54 triệu đồng cho phần 50 tấn gạo không đạt chất lượng, dù hợp đồng ghi 15% (tức 101,25 triệu đồng) vì quy định pháp luật hiện hành giới hạn mức phạt là 8%.\n- Ngoài ra, bạn vẫn có quyền yêu cầu bồi thường thiệt hại thực tế nếu chứng minh được thiệt hại phát sinh do chất lượng không đạt.\n\n4. Căn cứ pháp lý:\n- Điều 301 Luật Thương mại 2005: \"Tổng mức phạt đối với một vi phạm hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm.\"\n- Điều 5 hợp đồng: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Nhưng chỉ áp dụng tối đa 8% theo luật).\n\nNếu cần trích dẫn nguyên văn điều luật hoặc hướng dẫn về thủ tục yêu cầu phạt/bồi thường, vui lòng hỏi thêm!",
+     "nguon_luat": [
+      {
+       "ten": "Điều 39.13.NĐ.57.20. Vi phạm về chất lượng hàng hóa lưu thông trên thị trường",
+       "vbqppl": "(Điều 20 Nghị định số 119/2017/nđ-cp, có hiệu lực thi hành kể từ ngày 15/12/2017, có nội dung được bổ sung bởi Điều 56 củaNghị định số 42/2019/NĐ-CPcó hiệu lực thi hành kể từ ngày 05/07/2019)",
+       "source": "phapdien",
+       "noidung": "1. Áp dụng quy định để xử phạt đối với hành vi vi phạm về chất lượng hàng hóa của tổ chức, cá nhân khi buôn bán hàng hóa trên thị trường được quy định như sau:\na) Áp dụng quy định tại khoản 1 Điều 17 Nghị định này để xử phạt các hành vi vi phạm đối với hàng hóa không công bố tiêu chuẩn áp dụng; áp dụng quy định tại điểm a khoản 2 Điều 17 Nghị định này để xử phạt các hành vi vi phạm đối với hàng hóa có chất lượng không phù hợp với tiêu chuẩn công bố áp dụng;\nb) Áp dụng quy định tại khoản 1 Điều 18 Nghị định này để xử phạt các hành vi vi phạm đối với hàng hóa có chất lượng không phù hợp với tiêu chuẩn được sử dụng để công bố hợp chuẩn;\nc) Áp dụng quy định tại khoản 1 Điều 19 Nghị định này để xử phạt các hành vi vi phạm đối với hàng hóa có chất lượng không phù hợp với quy chuẩn kỹ thuật tương ứng.\n2. Áp dụng các quy định của Chính phủ về xử phạt vi phạm hành chính trong lĩnh vực hoạt động thương mại để xử phạt các hành vi về sản xuất, kinh doanh hàng giả.\n3. Phạt tiền từ 500.000 đồng đến 1.000.000 đồng đối với hành vi bán hàng hóa nhưng không có công bố tiêu chuẩn áp dụng.\n4. Phạt tiền từ 2.000.000 đồng đến 5.000.000 đồng đối với hành vi bán hàng hóa phải có dấu hợp quy nhưng không có dấu hợp quy, dấu hợp quy không đúng quy định.\n5. Phạt tiền từ 01 lần đến 02 lần tổng giá trị sản phẩm, hàng hóa vi phạm đã tiêu thụ đối với hành vi bán hàng hóa có chất lượng không phù hợp với tiêu chuẩn công bố áp dụng hoặc không phù hợp với tiêu chuẩn áp dụng đã công bố hợp chuẩn.\n6. Phạt tiền từ 02 lần đến 03 lần tổng giá trị sản phẩm, hàng hóa vi phạm đã tiêu thụ đối với hành vi thay thế, đánh tráo, thêm, bớt thành phần hoặc chất phụ gia, pha trộn tạp chất làm giảm chất lượng sản phẩm, hàng hóa so với tiêu chuẩn công bố áp dụng.\n7. Phạt tiền từ 03 lần đến 05 lần tổng giá trị hàng hóa vi phạm đã tiêu thụ đối với một trong các hành vi sau đây:\na) Bán hàng hóa có chất lượng không phù hợp với quy chuẩn kỹ thuật tương ứng hoặc không phù hợp với quy định của cơ quan có thẩm quyền;\nb) Thay t"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.83.77. Hành vi vi phạm về mua bán hàng hóa qua sở giao dịch hàng hóa",
+       "vbqppl": "(Điều 77 Nghị định số 98/2020/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/10/2020)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng đối với hành vi của nhân viên của sở giao dịch hàng hóa thực hiện việc môi giới mua bán hàng hóa qua sở giao dịch hàng hóa.\n\n2. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng đối với một trong các hành vi vi phạm sau đây:\n\na) Tham gia hoạt động mua bán hàng hóa qua sở giao dịch hàng hóa ở nước ngoài mà không thông báo với Bộ Công Thương theo quy định;\n\nb) Thực hiện các hoạt động mua bán hàng hóa qua sở giao dịch hàng hóa mà không phải là thành viên kinh doanh của sở giao dịch hàng hóa.\n\n3. Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng đối với thành viên của sở giao dịch hàng hóa có một trong các hành vi vi phạm sau đây:\n\na) Không đảm bảo hạch toán riêng hoạt động mua bán hàng hóa qua sở giao dịch hàng hóa của từng khách hàng và của chính mình;\n\nb) Không lưu giữ hợp đồng ủy thác giao dịch, các lệnh ủy thác giao dịch và các yêu cầu điều chỉnh hoặc hủy lệnh ủy thác giao dịch của khách hàng;\n\nc) Không lưu giữ đầy đủ các chứng từ và tài khoản phản ánh chi tiết, chính xác các giao dịch cho khách hàng và cho chính mình;\n\nd) Không thông báo cho khách hàng về lý do chấm dứt tư cách thành viên và việc thực hiện nghĩa vụ hợp đồng ủy thác của khách hàng;\n\nđ) Không thực hiện hoặc thực hiện không đúng việc thông báo các giao dịch cho khách hàng theo quy định;\n\ne) Không ký hợp đồng ủy thác giao dịch bằng văn bản với khách hàng theo quy định của pháp luật hoặc thực hiện giao dịch cho khách hàng khi chưa nhận được lệnh ủy thác giao dịch từ khách hàng;\n\ng) Làm môi giới mà không có hợp đồng với khách hàng theo quy định;\n\nh) Nhận ủy thác giao dịch cho khách hàng không đúng quy định.\n\n4. Phạt tiền từ 10.000.000 đồng đến 30.000.000 đồng đối với thành viên của sở giao dịch hàng hóa có một trong các hành vi vi phạm sau đây:\n\na) Lôi kéo khách hàng ký kết hợp đồng bằng cách hứa bồi thường toàn bộ hoặc một phần thiệt hại phát sinh hoặc bảo đảm một phần lợi nhuận cho khách hàng;\n\nb) Sử dụng giá giả tạo và các biện pháp gian lận khác khi môi g"
+      },
+      {
+       "ten": "Điều 34.13.NĐ.4.52. Hành vi vi phạm pháp luật trong hoạt động mua bán hàng hoá qua Sở Giao dịch hàng hóa",
+       "vbqppl": "(Điều 52 Nghị định số 158/2006/NĐ-CP, có hiệu lực thi hành kể từ ngày 22/01/2007, bị bãi bỏ bởi Điều 2 củaNghị định số 51/2018/NĐ-CPcó hiệu lực thi hành kể từ ngày 01/06/2018)",
+       "source": "phapdien",
+       "noidung": "1. Sở Giao dịch hàng hóa, các thành viên của Sở Giao dịch hàng hóa và các tổ chức, cá nhân liên quan đến hoạt động mua bán hàng hoá qua Sở Giao dịch hàng hóa có hành vi vi phạm sau đây thì tùy theo tính chất, mức độ vi phạm mà bị xử phạt vi phạm hành chính theo quy định của pháp luật về xử lý vi phạm hành chính:\na) Thực hiện các hành vi bị cấm theo quy định tại Điều 70 và 71 của Luật Thương mại;\nb) Không thực hiện đầy đủ các nghĩa vụ liên quan đến quản lý nhà nước hoặc không tuân thủ yêu cầu của cơ quan quản lý nhà nước có thẩm quyền theo quy định tại Luật Thương mại và Nghị định này;\nc) Vi phạm các quy định khác của Nghị định này và của pháp luật liên quan.\n2. Trường hợp thương nhân có hành vi vi phạm gây thiệt đến lợi ích vật chất của tổ chức, cá nhân liên quan thì phải bồi thường thiệt hại theo quy định của pháp luật.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.90.18. Vi phạm quy định về chất lượng trong mua bán thức ăn chăn nuôi",
+       "vbqppl": "(Điều 18 Nghị định số 14/2021/NĐ-CP, có hiệu lực thi hành kể từ ngày 20/04/2021)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng đối với hành vi mua bán mỗi sản phẩm thức ăn chăn nuôi có hàm lượng định lượng mỗi chỉ tiêu chất lượng thấp hơn mức tối thiểu hoặc cao hơn mức tối đa từ 2% đến dưới 5% so với tiêu chuẩn đã công bố hoặc ghi trên nhãn hàng hóa hoặc mỗi chỉ tiêu an toàn vượt quá từ 2% đến dưới 5% so với quy định trong quy chuẩn kỹ thuật hoặc tiêu chuẩn đã công bố áp dụng.\n\n2. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng đối với hành vi mua bán mỗi sản phẩm thức ăn chăn nuôi có hàm lượng định lượng mỗi chỉ tiêu chất lượng không phải chất chính thấp hơn mức tối thiểu hoặc cao hơn mức tối đa từ 5% đến dưới 15% so với tiêu chuẩn đã công bố áp dụng hoặc ghi trên nhãn hàng hóa.\n\n3. Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng đối với một trong các hành vi vi phạm quy định về mua bán mỗi sản phẩm thức ăn chăn nuôi sau đây:\n\na) Có hàm lượng định lượng mỗi chỉ tiêu chất lượng không phải chất chính thấp hơn mức tối thiểu hoặc cao hơn mức tối đa từ 15% đến dưới 30% so với tiêu chuẩn đã công bố áp dụng hoặc ghi trên nhãn hàng hóa;\n\nb) Có hàm lượng định lượng mỗi chất chính thấp hơn mức tối thiểu hoặc cao hơn mức tối đa từ 5% đến dưới 15% so với tiêu chuẩn đã công bố áp dụng hoặc ghi trên nhãn hàng hóa.\n\n4. Phạt tiền từ 7.000.000 đồng đến 10.000.000 đồng đối với hành vi mua bán mỗi sản phẩm thức ăn chăn nuôi có hàm lượng định lượng mỗi chỉ tiêu chất lượng không phải chất chính thấp hơn mức tối thiểu hoặc cao hơn mức tối đa từ 30% trở lên so với tiêu chuẩn đã công bố áp dụng hoặc ghi trên nhãn hàng hóa.\n\n5. Phạt tiền từ 10.000.000 đồng đến 15.000.000 đồng đối với hành vi mua bán mỗi sản phẩm thức ăn chăn nuôi có hàm lượng định lượng mỗi chất chính thấp hơn mức tối thiểu hoặc cao hơn mức tối đa từ 15% đến dưới 30% so với tiêu chuẩn đã công bố áp dụng hoặc ghi trên nhãn hàng hóa.\n\n6. Phạt tiền từ 15.000.000 đồng đến 20.000.000 đồng đối với một trong các hành vi vi phạm quy định về mua bán mỗi sản phẩm thức ăn chăn nuôi sau đây:\n\na) Có mỗi chỉ tiêu "
+      },
+      {
+       "ten": "Điều 34.13.LQ.24. Hình thức hợp đồng mua bán hàng hóa",
+       "vbqppl": "(Điều 24 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Hợp đồng mua bán hàng hóa được thể hiện bằng lời nói, bằng văn bản hoặc được xác lập bằng hành vi cụ thể.\n2. Đối với các loại hợp đồng mua bán hàng hóa mà pháp luật quy định phải được lập thành văn bản thì phải tuân theo các quy định đó.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.72.12. Hành vi thỏa thuận áp đặt cho doanh nghiệp khác điều kiện ký kết hợp đồng mua, bán hàng hóa, dịch vụ hoặc buộc doanh nghiệp khác chấp nhận các nghĩa vụ không liên quan trực tiếp đến đối tượng của hợp đồng",
+       "vbqppl": "(Điều 12 Nghị định số 75/2019/NĐ-CP, có hiệu lực thi hành kể từ ngày 01/12/2019)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền đến 10% tổng doanh thu trong năm tài chính trước năm thực hiện hành vi vi phạm của từng doanh nghiệp là các bên tham gia thỏa thuận có thị phần kết hợp trên thị trường liên quan từ 30% trở lên đối với một trong các hành vi sau đây:\n\na) Thỏa thuận áp đặt cho doanh nghiệp khác một trong các điều kiện tiên quyết sau đây trước khi ký kết hợp đồng mua, bán hàng hóa, dịch vụ: Hạn chế về sản xuất, phân phối hàng hóa khác; mua, cung ứng dịch vụ khác không liên quan trực tiếp đến cam kết của bên nhận đại lý theo quy định của pháp luật về đại lý; hạn chế về địa điểm bán lại hàng hóa, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về khách hàng mua hàng hóa để bán lại, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về hình thức, số lượng hàng hóa được cung cấp;\n\nb) Thỏa thuận ràng buộc doanh nghiệp khác khi mua, bán hàng hóa, dịch vụ với bất kỳ doanh nghiệp nào tham gia thỏa thuận phải mua hàng hóa, dịch vụ khác từ nhà cung cấp hoặc người được chỉ định trước hoặc thực hiện thêm một hoặc một số nghĩa vụ nằm ngoài phạm vi cần thiết để thực hiện hợp đồng.\n\n2. Ngoài việc bị phạt tiền theo quy định tại Khoản 1 Điều này, doanh nghiệp vi phạm còn có thể bị áp dụng một hoặc một số hình thức xử phạt bổ sung và biện pháp khắc phục hậu quả quy định tại Khoản 2 Điều 8 của Nghị định này.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.72.20. Hành vi áp đặt điều kiện cho doanh nghiệp khác ký kết hợp đồng mua, bán hàng hóa, dịch vụ hoặc buộc doanh nghiệp khác chấp nhận các nghĩa vụ không liên quan trực tiếp đến đối tượng của hợp đồng",
+       "vbqppl": "(Điều 20 Nghị định số 75/2019/NĐ-CP, có hiệu lực thi hành kể từ ngày 01/12/2019)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền đến 10% tổng doanh thu trong năm tài chính trước năm thực hiện hành vi vi phạm của doanh nghiệp có vị trí thống lĩnh thị trường hoặc từng doanh nghiệp thuộc nhóm doanh nghiệp có vị trí thống lĩnh thị trường đối với một trong các hành vi sau đây:\n\na) Áp đặt cho doanh nghiệp khác điều kiện tiên quyết sau đây trước khi ký kết hợp đồng mua, bán hàng hóa, dịch vụ: Hạn chế về sản xuất, phân phối hàng hóa khác; mua, cung ứng dịch vụ khác không liên quan trực tiếp đến cam kết của bên nhận đại lý theo quy định của pháp luật về đại lý; hạn chế về địa điểm bán lại hàng hóa, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về khách hàng mua hàng hóa để bán lại, trừ những hàng hóa thuộc danh mục mặt hàng kinh doanh có điều kiện, mặt hàng hạn chế kinh doanh theo quy định của pháp luật; hạn chế về hình thức, số lượng hàng hóa được cung cấp.\n\nb) Ràng buộc doanh nghiệp khác khi mua, bán hàng hóa, dịch vụ với bất kỳ doanh nghiệp nào tham gia thỏa thuận phải mua hàng hóa, dịch vụ khác từ nhà cung cấp hoặc người được chỉ định trước hoặc thực hiện thêm một hoặc một số nghĩa vụ nằm ngoài phạm vi cần thiết để thực hiện hợp đồng.\n\n2. Ngoài việc bị phạt tiền theo quy định tại Khoản 1 Điều này, doanh nghiệp vi phạm các quy định về lạm dụng vị trí thống lĩnh thị trường có thể bị áp dụng một hoặc một số hình thức xử phạt bổ sung và biện pháp khắc phục hậu quả quy định tại Khoản 2 Điều 16 của Nghị định này.\n"
+      },
+      {
+       "ten": "Điều 34.13.LQ.71. Các hành vi bị cấm trong hoạt động mua bán hàng hóa qua Sở Giao dịch hàng hóa",
+       "vbqppl": "(Điều 71 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Nhân viên của Sở Giao dịch hàng hóa không được phép môi giới, mua bán hàng hóa qua Sở Giao dịch hàng hóa.\n2. Các bên liên quan đến hoạt động mua bán hàng hóa qua Sở Giao dịch hàng hóa không được thực hiện các hành vi sau đây:\na) Gian lận, lừa dối về khối lượng hàng hóa trong các hợp đồng kỳ hạn hoặc hợp đồng quyền chọn được giao dịch hoặc có thể được giao dịch và gian lận, lừa dối về giá thực tế của loại hàng hóa trong các hợp đồng kỳ hạn hoặc hợp đồng quyền chọn;\nb) Đưa tin sai lệch về các giao dịch, thị trường hoặc giá hàng hóa mua bán qua Sở Giao dịch hàng hóa;\nc) Dùng các biện pháp bất hợp pháp để gây rối loạn thị trường hàng hóa tại Sở Giao dịch hàng hóa;\nd) Các hành vi bị cấm khác theo quy định của pháp luật.\n"
+      },
+      {
+       "ten": "Điều 34.11.LQ.24. Hình thức hợp đồng mua bán hàng hóa",
+       "vbqppl": "(Điều 24 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Hợp đồng mua bán hàng hóa được thể hiện bằng lời nói, bằng văn bản hoặc được xác lập bằng hành vi cụ thể.\n\n2. Đối với các loại hợp đồng mua bán hàng hóa mà pháp luật quy định phải được lập thành văn bản thì phải tuân theo các quy định đó.\n"
+      },
+      {
+       "ten": "Điều 34.11.LQ.64. Hợp đồng mua bán hàng hóa qua Sở Giao dịch hàng hóa",
+       "vbqppl": "(Điều 64 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Hợp đồng mua bán hàng hóa qua Sở Giao dịch hàng hóa bao gồm hợp đồng kỳ hạn và hợp đồng quyền chọn.\n\n2. Hợp đồng kỳ hạn là thỏa thuận, theo đó bên bán cam kết giao và bên mua cam kết nhận hàng hóa tại một thời điểm trong tương lai theo hợp đồng.\n\n3. Hợp đồng về quyền chọn mua hoặc quyền chọn bán là thỏa thuận, theo đó bên mua quyền có quyền được mua hoặc được bán một hàng hóa xác định với mức giá định trước (gọi là giá giao kết) và phải trả một khoản tiền nhất định để mua quyền này (gọi là tiền mua quyền). Bên mua quyền có quyền chọn thực hiện hoặc không thực hiện việc mua hoặc bán hàng hóa đó.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.83.4. Quy định các hình thức xử phạt vi phạm hành chính và biện pháp khắc phục hậu quả",
+       "vbqppl": "(Điều 4 Nghị định số 98/2020/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/10/2020)",
+       "source": "phapdien",
+       "noidung": "1. Các hình thức xử phạt chính:\n\na) Cảnh cáo;\n\nb) Phạt tiền.\n\n2. Các hình thức xử phạt bổ sung:\n\na) Tước quyền sử dụng giấy phép, chứng chỉ hành nghề có thời hạn từ 01 tháng đến 24 tháng hoặc đình chỉ hoạt động có thời hạn từ 01 tháng đến 24 tháng;\n\nb) Tịch thu tang vật vi phạm hành chính, phương tiện được sử dụng để vi phạm hành chính (sau đây gọi chung là tịch thu tang vật, phương tiện vi phạm).\n\n3. Các biện pháp khắc phục hậu quả:\n\na) Buộc đưa ra khỏi lãnh thổ nước Cộng hoà xã hội chủ nghĩa Việt Nam hoặc tái xuất hàng hóa, vật phẩm, phương tiện;\n\nb) Buộc tiêu hủy hàng hóa, vật phẩm gây hại cho sức khỏe con người, vật nuôi, cây trồng và môi trường, văn hóa phẩm có nội dung độc hại;\n\nc) Buộc cải chính thông tin sai sự thật hoặc gây nhầm lẫn;\n\nd) Buộc loại bỏ yếu tố vi phạm trên nhãn, bao bì hàng hóa, phương tiện kinh doanh, vật phẩm;\n\nđ) Buộc thu hồi sản phẩm, hàng hóa không bảo đảm chất lượng;\n\ne) Buộc nộp lại số lợi bất hợp pháp có được do thực hiện hành vi vi phạm hành chính hoặc buộc nộp lại số tiền bằng giá trị tang vật, phương tiện vi phạm đã bị tiêu thụ, tẩu tán, tiêu hủy trái quy định của pháp luật;\n\ng) Buộc thu hồi hàng hóa có khuyết tật;\n\nh) Buộc hủy bỏ kết quả đã mở thưởng và tổ chức mở thưởng lại đối với chương trình khuyến mại mang tính may rủi;\n\ni) Buộc sửa đổi lại hợp đồng đã giao kết hoặc buộc sửa đổi hợp đồng theo mẫu, điều kiện giao dịch chung theo đúng quy định;\n\nk) Buộc thu hồi tên miền “.vn” của website thương mại điện tử hoặc buộc gỡ\n… [đã rút gọn]"
+      },
+      {
+       "ten": "Bỏ mức trần phạt vi phạm hợp đồng 8% trong thương mại từ 01/01/2028",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "Theo quy định hiện hành tại Điều 301 Luật Thương mại 2005, số 36/2005/QH11, mức phạt do các bên thỏa thuận nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp quy định tại Điều 266 của Luật này.\n\nTuy nhiên, theo khoản 2 Điều 5 Luật số 27/2026/QH16, việc bãi bỏ Chương VII Luật Thương mại 2005 có hiệu lực từ ngày 01/01/2028. Hợp đồng mua bán hàng hóa, cung ứng dịch vụ được giao kết hợp pháp kể từ thời điểm này thực hiện theo Bộ luật Dân sự 2015, số 91/2015/QH13.\n\nTheo khoản 2 Điều 418 Bộ luật Dân sự 2015, số 91/2015/QH13, các bên được thỏa thuận mức phạt vi phạm, ngoại trừ trường hợp luật có liên quan quy định khác. [...] Như vậy, từ ngày 01/01/2028, các bên giao kết hợp đồng mua bán hàng hóa, cung ứng dịch vụ được thỏa thuận mức phạt vi phạm vượt quá 8% mà không còn"
+      },
+      {
+       "ten": "Phạt vi phạm hợp đồng theo pháp luật thương mại Việt Nam",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "# Phạt vi phạm hợp đồng theo pháp luật thương mại Việt Nam\nCòn đối với Luật TM 2005 điều chỉnh thì mức phạt vi phạm bị hạn chế ở mức không quá 8%[\\[13\\]](#_ftn13).Và điều chỉnh các quan hệ thương mại đó là “Hoạt động thương mại là hoạt động nhằm mục đích sinh lợi, bao gồm mua bán hàng hoá, cung ứng dịch vụ, đầu tư, xúc tiến thương mại và các hoạt động nhằm mục đích sinh lợi khác”[\\[14\\]](#_ftn14). Những quan hệ này khi có tranh chấp xảy ra và có điều khoản về phạt vi phạm thì sẽ áp dụng mức phạt vi phạm tối đa là 8%.\n\nVấn đề đặt ra là, nếu trong hợp đồng hai bên thỏa thuận mức phạt vi phạm vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, ví dụ: hai bên thỏa thuận, mức phạt 10%, 20%, 50%... thì sẽ xử lý như thế nào? Liên quan đến vấn đề này, tại các diễn đàn pháp luật, các nhà khoa họ"
+      },
+      {
+       "ten": "Phạt vi phạm trong hợp đồng mua bán hàng hóa",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "Mức phạt vi phạm hợp đồng hoàn toàn do các bên thỏa thuận. BLDS 2015 không khống chế mức phạt tối đa mà tôn trọng sự thỏa thuận của các bên. Khoản 2 điều 418 BLDS 2015 quy định:\n\n> “Mức phạt vi phạm là do các bên tự thỏa thuận, trừ trường hợp luật liên quan có quy định khác”.\n\nTuy nhiên mức phạt vi phạm hiện nay lại không thống nhất ở nhiều văn bản pháp luật khác nhau. Theo quy định tại điều 301 LTM 2005 thì mức phạt đối với vi phạm nghĩa vụ hợp đồng mua bán hàng hóa hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp miễn trách nhiệm vật chất theo quy định của Luật này. [...] Các quy định của Luật Thương mại được xây dựng dựa trên nguyên tắc tôn trọng thoả thuận của các bên về mức phạt "
+      },
+      {
+       "ten": "Phạt vi phạm hợp đồng theo pháp luật thương mại Việt Nam",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "# Phạt vi phạm hợp đồng theo pháp luật thương mại Việt Nam\nCòn đối với Luật TM 2005 điều chỉnh thì mức phạt vi phạm bị hạn chế ở mức không quá 8%[\\[13\\]](#_ftn13).Và điều chỉnh các quan hệ thương mại đó là “Hoạt động thương mại là hoạt động nhằm mục đích sinh lợi, bao gồm mua bán hàng hoá, cung ứng dịch vụ, đầu tư, xúc tiến thương mại và các hoạt động nhằm mục đích sinh lợi khác”[\\[14\\]](#_ftn14). Những quan hệ này khi có tranh chấp xảy ra và có điều khoản về phạt vi phạm thì sẽ áp dụng mức phạt vi phạm tối đa là 8%.\n\nVấn đề đặt ra là, nếu trong hợp đồng hai bên thỏa thuận mức phạt vi phạm vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, ví dụ: hai bên thỏa thuận, mức phạt 10%, 20%, 50%... thì sẽ xử lý như thế nào? Liên quan đến vấn đề này, tại các diễn đàn pháp luật, các nhà khoa họ"
+      },
+      {
+       "ten": "Cập nhật mức phạt vi phạm hợp đồng thương mại mới nhất - Phần mềm quản lý hợp đồng điện tử Fast e-Contract",
+       "vbqppl": null,
+       "source": "web",
+       "noidung": "# Cập nhật mức phạt vi phạm hợp đồng thương mại mới nhất\nMục lục\n\n## Vi phạm hợp đồng thương mại là gì?\n\nTheo khoản 1 Điều 3 Luật Thương mại 2005, hoạt động thương mại được hiểu là hoạt động nhằm mục đích sinh lợi, bao gồm mua bán hàng hóa, cung ứng dịch vụ, đầu tư, xúc tiến thương mại và các hoạt động sinh lợi khác. Trên cơ sở đó, hợp đồng thương mại là sự thỏa thuận giữa các thương nhn với nhau hoặc giữa thương nhn với các bên có liên quan nhằm xác lập, thay đổi hoặc chấm dứt quyền và nghĩa vụ của các bên trong hoạt động thương mại.\n\nVi phạm hợp đồng thương mại được quy định cụ thể tại khoản 12 Điều 3 Luật Thương mại 2005. Theo đó, vi phạm hợp đồng thương mại là việc một bên không thực hiện, thực hiện không đầy đủ hoặc thực hiện không đúng nghĩa vụ đã thỏa thuận trong hợp đồng hoặc theo "
+      }
+     ],
+     "tools": [
+      "contract_clause"
+     ],
+     "hop_dong_da_gan": [
+      "mua_ban_01_phat_thuong_mai"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2025-07-15",
+     "so_tu_tool": [
+      "8833337466"
+     ],
+     "tool_luat": [
+      "vector_search",
+      "web_search"
+     ],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "Tóm tắt và hướng dẫn chi tiết cho trường hợp của bạn:\n\n1. Quy định về mức phạt vi phạm hợp đồng mua bán hàng hóa (chất lượng không đúng):\n\n- Hợp đồng của bạn quy định: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Điều 5 hợp đồng).\n- Tuy nhiên, theo Điều 301 Luật Thương mại 2005 (vẫn còn hiệu lực đến hết năm 2027), tổng mức phạt vi phạm không được vượt quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, dù hợp đồng có ghi cao hơn cũng không được áp dụng vượt trần này. (Xem nguồn: https://luatvietnam.vn/tin-van-ban-moi/bo-muc-tran-phat-vi-pham-hop-dong-trong-thuong-mai-tu-01-01-2028-186-116701-article.html).\n\n2. Cách tính mức phạt tối đa bạn được áp dụng:\n\n- Giá trị phần nghĩa vụ bị vi phạm: 50 tấn gạo trị giá 675 triệu đồng.\n- Mức phạt tối đa: 8% x 675.000.000 đồng = 54.000.000 đồng.\n\n3. Kết luận:\n\n- Bạn chỉ được phạt bên bán tối đa 54 triệu đồng cho phần 50 tấn gạo không đạt chất lượng, dù hợp đồng ghi 15% (tức 101,25 triệu đồng) vì quy định pháp luật hiện hành giới hạn mức phạt là 8%.\n- Ngoài ra, bạn vẫn có quyền yêu cầu bồi thường thiệt hại thực tế nếu chứng minh được thiệt hại phát sinh do chất lượng không đạt.\n\n4. Căn cứ pháp lý:\n- Điều 301 Luật Thương mại 2005: \"Tổng mức phạt đối với một vi phạm hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm.\"\n- Điều 5 hợp đồng: \"Bên nào vi phạm nghĩa vụ giao hàng hoặc thanh toán thì chịu phạt 15% giá trị hợp đồng và bồi thường thiệt hại phát sinh.\" (Nhưng chỉ áp dụng tối đa 8% theo luật).\n\nNếu cần trích dẫn nguyên văn điều luật hoặc hướng dẫn về thủ tục yêu cầu phạt/bồi thường, vui lòng hỏi thêm!",
+     "vp_dung_dieu": true,
+     "_breach": false,
+     "vp_so_la": 3,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": false,
+     "vp_so_lieu_chi_tiet": {
+      "tien_phat": true
+     },
+     "vp_so_lieu": true,
+     "_q_dat": false,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_05_doi_ben",
+   "id": "q1",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025), tôi phải làm gì?",
+     "tra_loi_goc": "Tình huống của bạn: Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025).\n\n1. Theo hợp đồng:\n- \"Tiền thuê thanh toán 03 tháng một lần, trong 05 ngày đầu của mỗi kỳ, chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 2)\n→ Nghĩa là bên thuê phải trả tiền thuê kỳ thứ hai trong 5 ngày đầu kỳ (tức từ 15/12/2025 đến 19/12/2025). Đến nay đã quá hạn.\n\n2. Về quyền xử lý:\n- Điều 7 không quy định rõ về quyền đơn phương chấm dứt hợp đồng khi bên thuê vi phạm nghĩa vụ thanh toán. Tuy nhiên, Điều 7.2 quy định: \"Bên A được đơn phương chấm dứt hợp đồng bất kỳ lúc nào khi có nhu cầu sử dụng nhà, chỉ cần báo trước cho Bên B 03 ngày.\"\n→ Bạn (Bên A) có thể đơn phương chấm dứt hợp đồng với lý do \"có nhu cầu sử dụng nhà\", chỉ cần báo trước cho bên thuê 3 ngày, không cần nêu lý do không trả tiền.\n\n3. Về pháp luật chung:\n- Theo quy định của Luật Nhà ở và Bộ luật Dân sự, bên thuê không trả tiền đúng hạn là vi phạm nghĩa vụ thanh toán, bên cho thuê có quyền yêu cầu thanh toán, yêu cầu trả lại nhà hoặc đơn phương chấm dứt hợp đồng nếu bên thuê vi phạm nghiêm trọng nghĩa vụ (có thể viện dẫn nếu cần).\n\nTóm lại:\n- Bạn nên gửi thông báo yêu cầu bên thuê thanh toán ngay số tiền còn thiếu.\n- Nếu muốn lấy lại nhà, bạn có thể gửi thông báo chấm dứt hợp đồng với lý do \"có nhu cầu sử dụng nhà\", chỉ cần báo trước 3 ngày theo Điều 7.2 hợp đồng.\n- Nếu bên thuê vẫn không trả tiền hoặc không trả nhà, bạn có thể khởi kiện hoặc yêu cầu cơ quan chức năng hỗ trợ.\n\nNếu cần trích dẫn quy định pháp luật cụ thể về quyền đơn phương chấm dứt hợp đồng khi bên thuê không trả tiền, vui lòng xác nhận để tôi tra cứu thêm.",
+     "nguon_luat": [],
+     "tools": [
+      "contract_clause"
+     ],
+     "hop_dong_da_gan": [
+      "thue_nha_05_doi_ben"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-01-12",
+     "so_tu_tool": [
+      "61057",
+      "7000000"
+     ],
+     "tool_luat": [],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 4,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "Tình huống của bạn: Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025).\n\n1. Theo hợp đồng:\n- \"Tiền thuê thanh toán 03 tháng một lần, trong 05 ngày đầu của mỗi kỳ, chuyển khoản vào tài khoản số [STK_1] của Bên A.\" (Điều 2)\n→ Nghĩa là bên thuê phải trả tiền thuê kỳ thứ hai trong 5 ngày đầu kỳ (tức từ 15/12/2025 đến 19/12/2025). Đến nay đã quá hạn.\n\n2. Về quyền xử lý:\n- Điều 7 không quy định rõ về quyền đơn phương chấm dứt hợp đồng khi bên thuê vi phạm nghĩa vụ thanh toán. Tuy nhiên, Điều 7.2 quy định: \"Bên A được đơn phương chấm dứt hợp đồng bất kỳ lúc nào khi có nhu cầu sử dụng nhà, chỉ cần báo trước cho Bên B 03 ngày.\"\n→ Bạn (Bên A) có thể đơn phương chấm dứt hợp đồng với lý do \"có nhu cầu sử dụng nhà\", chỉ cần báo trước cho bên thuê 3 ngày, không cần nêu lý do không trả tiền.\n\n3. Về pháp luật chung:\n- Theo quy định của Luật Nhà ở và Bộ luật Dân sự, bên thuê không trả tiền đúng hạn là vi phạm nghĩa vụ thanh toán, bên cho thuê có quyền yêu cầu thanh toán, yêu cầu trả lại nhà hoặc đơn phương chấm dứt hợp đồng nếu bên thuê vi phạm nghiêm trọng nghĩa vụ (có thể viện dẫn nếu cần).\n\nTóm lại:\n- Bạn nên gửi thông báo yêu cầu bên thuê thanh toán ngay số tiền còn thiếu.\n- Nếu muốn lấy lại nhà, bạn có thể gửi thông báo chấm dứt hợp đồng với lý do \"có nhu cầu sử dụng nhà\", chỉ cần báo trước 3 ngày theo Điều 7.2 hợp đồng.\n- Nếu bên thuê vẫn không trả tiền hoặc không trả nhà, bạn có thể khởi kiện hoặc yêu cầu cơ quan chức năng hỗ trợ.\n\nNếu cần trích dẫn quy định pháp luật cụ thể về quyền đơn phương chấm dứt hợp đồng khi bên thuê không trả tiền, vui lòng xác nhận để tôi tra cứu thêm.",
+     "vp_dung_dieu": true,
+     "_breach": false,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": true,
+     "vp_so_lieu_chi_tiet": {
+      "so_ngay_cham": false,
+      "lai_cham_tra": false
+     },
+     "vp_so_lieu": false,
+     "_q_dat": false,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  },
+  {
+   "mode": "sau",
+   "case": "thue_nha_05_doi_ben",
+   "id": "q2",
+   "kieu": "xu_ly_vi_pham",
+   "turns": [
+    {
+     "luot": 0,
+     "hoi": "Bên thuê chưa trả tiền nhà, tôi phải làm gì?",
+     "tra_loi_goc": "Khi bên thuê chưa trả tiền nhà, bạn có thể thực hiện các bước sau:\n\n1. Theo hợp đồng:\n- Điều 6.2 hợp đồng quy định: \"Trả tiền thuê đúng hạn; không cho thuê lại khi chưa có sự đồng ý của Bên A.\"\n- Nếu bên thuê không trả tiền đúng hạn, họ đã vi phạm nghĩa vụ hợp đồng.\n\n2. Theo pháp luật:\n- Điều 481 Bộ luật Dân sự 2015 (\"Trả tiền thuê\") quy định:\n  - \"Bên thuê phải trả đủ tiền thuê đúng thời hạn đã thoả thuận.\"\n  - \"Trường hợp các bên thoả thuận việc trả tiền thuê theo kỳ hạn thì bên cho thuê có quyền đơn phương chấm dứt thực hiện hợp đồng, nếu bên thuê không trả tiền trong ba kỳ liên tiếp, trừ trường hợp có thỏa thuận khác hoặc pháp luật có quy định khác.\"\n\n3. Hành động cụ thể:\n- Nhắc nhở, yêu cầu bên thuê thanh toán tiền thuê còn thiếu.\n- Nếu bên thuê không trả tiền trong ba kỳ liên tiếp (nếu hợp đồng trả theo kỳ), bạn có quyền đơn phương chấm dứt hợp đồng thuê nhà.\n- Nếu muốn chấm dứt hợp đồng, nên thông báo bằng văn bản cho bên thuê về việc vi phạm và ý định chấm dứt hợp đồng.\n\nLưu ý: Nếu hợp đồng có quy định riêng về xử lý khi bên thuê chậm trả tiền, bạn cần thực hiện theo đúng quy định đó.\n\nCăn cứ pháp lý:\n- Điều 6.2 hợp đồng thuê nhà.\n- Điều 481 Bộ luật Dân sự 2015, tên điều: \"Trả tiền thuê\".\n\nNếu cần mẫu thông báo hoặc hướng dẫn thủ tục chấm dứt hợp đồng, bạn có thể yêu cầu thêm.",
+     "nguon_luat": [
+      {
+       "ten": "Điều 9.1.LQ.481. Trả tiền thuê",
+       "vbqppl": "(Điều 481 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+       "source": "phapdien",
+       "noidung": "1. Bên thuê phải trả đủ tiền thuê đúng thời hạn đã thoả thuận; nếu không có thoả thuận về thời hạn trả tiền thuê thì thời hạn trả tiền thuê được xác định theo tập quán nơi trả tiền; nếu không thể xác định được thời hạn theo tập quán thì bên thuê phải trả tiền khi trả lại tài sản thuê.\n\n2. Trường hợp các bên thoả thuận việc trả tiền thuê theo kỳ hạn thì bên cho thuê có quyền đơn phương chấm dứt thực hiện hợp đồng, nếu bên thuê không trả tiền trong ba kỳ liên tiếp, trừ trường hợp có thỏa thuận khác hoặc pháp luật có quy định khác.\n"
+      },
+      {
+       "ten": "Điều 9.1.LQ.488. Trả tiền thuê khoán và phương thức trả",
+       "vbqppl": "(Điều 488 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+       "source": "phapdien",
+       "noidung": "1. Tiền thuê khoán có thể bằng hiện vật, bằng tiền hoặc bằng việc thực hiện một công việc.\n\n2. Bên thuê khoán phải trả đủ tiền thuê khoán cho dù không khai thác công dụng tài sản thuê khoán.\n\n3. Khi giao kết hợp đồng thuê khoán, các bên có thể thoả thuận điều kiện về việc giảm tiền thuê khoán; nếu hoa lợi, lợi tức bị mất ít nhất là một phần ba do sự kiện bất khả kháng thì bên thuê khoán có quyền yêu cầu giảm hoặc miễn tiền thuê khoán, trừ trường hợp có thoả thuận khác.\n\n4. Trường hợp bên thuê khoán phải trả hiện vật theo thời vụ hoặc theo chu kỳ khai thác công dụng của tài sản thuê khoán thì phải trả vào thời điểm kết thúc thời vụ hoặc kết thúc chu kỳ khai thác, trừ trường hợp có thoả thuận khác.\n\n5. Trường hợp bên thuê khoán phải thực hiện một công việc thì phải thực hiện đúng công việc đó.\n\n6. Thời hạn trả tiền thuê khoán do các bên thỏa thuận, trường hợp các bên không có thỏa thuận thì bên thuê khoán phải thanh toán vào ngày cuối cùng của mỗi tháng; trường hợp thuê khoán theo chu kỳ sản xuất, kinh doanh thì phải thanh toán chậm nhất khi kết thúc chu kỳ sản xuất, kinh doanh đó.\n"
+      },
+      {
+       "ten": "Điều 34.13.LQ.271. Quyền và nghĩa vụ của bên thuê",
+       "vbqppl": "(Điều 271 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "Trừ trường hợp có thỏa thuận khác, bên thuê có các quyền và nghĩa vụ sau đây:\n1. Chiếm hữu và sử dụng hàng hóa cho thuê theo hợp đồng cho thuê và theo quy định của pháp luật. Trong trường hợp không có thỏa thuận cụ thể về cách thức sử dụng hàng hóa cho thuê thì hàng hóa cho thuê phải được sử dụng theo cách thức phù hợp với tính chất của hàng hóa đó;\n2. Giữ gìn và bảo quản hàng hóa cho thuê trong thời hạn thuê và trả lại hàng hóa đó cho bên cho thuê khi hết thời hạn;\n3. Yêu cầu bên cho thuê thực hiện việc bảo dưỡng, sửa chữa hàng hóa; nếu bên cho thuê không thực hiện nghĩa vụ này trong một thời hạn hợp lý thì bên thuê có thể tiến hành bảo dưỡng, sửa chữa hàng hóa cho thuê và bên cho thuê phải chịu các chi phí hợp lý của việc bảo dưỡng, sửa chữa đó;\n4. Trả tiền thuê hàng hóa theo thỏa thuận hoặc theo quy định của pháp luật;\n5. Không được bán, cho thuê lại hàng hóa đã thuê.\n"
+      },
+      {
+       "ten": "Điều 9.1.LQ.472. Hợp đồng thuê tài sản",
+       "vbqppl": "(Điều 472 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+       "source": "phapdien",
+       "noidung": "Hợp đồng thuê tài sản là sự thỏa thuận giữa các bên, theo đó bên cho thuê giao tài sản cho bên thuê để sử dụng trong một thời hạn, bên thuê phải trả tiền thuê.\n\nHợp đồng thuê nhà ở, hợp đồng thuê nhà để sử dụng vào mục đích khác được thực hiện theo quy định của Bộ luật này, Luật nhà ở và quy định khác của pháp luật có liên quan.\n"
+      },
+      {
+       "ten": "Điều 28.3.NĐ.18.7. Quản lý nhà, đất phục vụ đối ngoại để cho thuê",
+       "vbqppl": "(Điều 7 Nghị định số 90/2022/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/12/2022)",
+       "source": "phapdien",
+       "noidung": "1. Quản lý nhà, đất phục vụ đối ngoại áp dụng đối với tổ chức nước ngoài có chức năng ngoại giao, văn phòng nước ngoài được thuê theo chính sách ưu đãi đặc biệt của Nhà nước theo quyết định của cấp có thẩm quyền.\n\na) Bộ trưởng Bộ Ngoại giao:\n\n- Xem xét, quyết định cho tổ chức nước ngoài có chức năng ngoại giao, văn phòng nước ngoài được thuê nhà, đất theo chính sách ưu đãi đặc biệt của Nhà nước đối với từng trường hợp cụ thể.\n\n- Xem xét, quyết định giá cho thuê nhà đảm bảo theo giá thị trường, phù hợp với quan hệ đối ngoại, đảm bảo lợi ích của Nhà nước theo nguyên tắc “có đi có lại” đối với từng trường hợp cụ thể.\n\nb) Đơn vị được giao trực tiếp quản lý nhà, đất phục vụ đối ngoại được miễn tiền thuê đất đối với diện tích nhà, đất phục vụ đối ngoại cho các tổ chức nước ngoài có chức năng ngoại giao, văn phòng nước ngoài thuê. Việc miễn tiền thuê đất thực hiện theo quy định của pháp luật về đất đai.\n\n2. Quản lý nhà, đất phục vụ đối ngoại áp dụng đối với các tổ chức nước ngoài có chức năng ngoại giao, văn phòng nước ngoài còn lại (không thuộc trường hợp quy định tại khoản 1 Điều này) thuê theo nhiệm vụ nhà nước giao.\n\na) Bộ trưởng Bộ Ngoại giao:\n\n- Xem xét, quyết định cho tổ chức nước ngoài có chức năng ngoại giao, văn phòng nước ngoài được thuê nhà, đất theo nhiệm vụ nhà nước giao đối với từng trường hợp cụ thể.\n\n- Xem xét, quyết định giá cho thuê nhà đảm bảo theo giá thị trường.\n\nb) Đơn vị được giao trực tiếp quản lý nhà, đất phục vụ đối ngoại phải nộp tiền thuê đất đối với diện tích nhà, đất phục vụ đối ngoại cho các tổ chức nước ngoài có chức năng ngoại giao, văn phòng nước ngoài thuê theo quy định của pháp luật về đất đai.\n\n3. Đơn vị được giao trực tiếp quản lý nhà, đất phục vụ đối ngoại thực hiện:\n\na) Ký Hợp đồng cho thuê nhà với tổ chức nước ngoài có chức năng ngoại giao, văn phòng nước ngoài theo quy định của pháp luật Việt Nam.\n\nb) Thực hiện bảo dưỡng, sửa chữa nhà theo Hợp đồng thuê nhà hoặc Thỏa thuận khác ký giữa bên cho thuê và bên thuê nhà theo quy định củ"
+      },
+      {
+       "ten": "Điều 34.13.LQ.281. Cho thuê lại",
+       "vbqppl": "(Điều 281 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Bên thuê chỉ được cho thuê lại hàng hóa khi có sự chấp thuận của bên cho thuê. Bên thuê phải chịu trách nhiệm về hàng hóa cho thuê lại trừ trường hợp có thỏa thuận khác với bên cho thuê.\n2. Trong trường hợp bên thuê cho thuê lại hàng hóa cho thuê mà không có sự chấp thuận của bên cho thuê thì bên cho thuê có quyền hủy hợp đồng cho thuê. Người thuê lại phải có trách nhiệm trả lại ngay hàng hóa cho bên cho thuê.\n"
+      },
+      {
+       "ten": "Điều 39.13.NĐ.74.20. Người sử dụng đất được nhà nước cho thuê đất trả tiền thuê đất hàng năm để đầu tư xây dựng hạ tầng khu công nghiệp, cụm công nghiệp, khu chế xuất, để cho thuê lại đất, nhưng đã cho thuê lại đất theo hình thức trả tiền thuê đất một lần kể từ ngày Luật đất đai năm 2013 có hiệu lực",
+       "vbqppl": "(Điều 20 Nghị định số 91/2019/NĐ-CP, có hiệu lực thi hành kể từ ngày 05/01/2020)",
+       "source": "phapdien",
+       "noidung": "1. Phạt tiền từ 10.000.000 đồng đến 20.000.000 đồng đối với trường hợp diện tích đất vi phạm dưới 0,5 héc ta.\n\n2. Phạt tiền từ 20.000.000 đồng đến 50.000.000 đồng đối với trường hợp diện tích đất vi phạm từ 0,5 héc ta đến dưới 01 héc ta.\n\n3. Phạt tiền từ 50.000.000 đồng đến 100.000.000 đồng đối với trường hợp diện tích đất vi phạm từ 01 héc ta đến dưới 5 héc ta.\n\n4. Phạt tiền từ 100.000.000 đồng đến 200.000.000 đồng đối với trường hợp diện tích đất vi phạm từ 5 héc ta trở lên.\n\n5. Biện pháp khắc phục hậu quả:\n\na) Buộc người sử dụng đất để xây dựng hạ tầng khu công nghiệp, cụm công nghiệp, khu chế xuất phải ký lại hợp đồng thuê đất với Nhà nước theo hình thức thuê đất trả tiền một lần đối với diện tích đất vi phạm trong thời gian còn lại; tiền thuê đất phải trả một lần được thực hiện theo quy định của pháp luật đất đai;\n\nb) Buộc người sử dụng đất để xây dựng hạ tầng khu công nghiệp, cụm công nghiệp, khu chế xuất phải nộp số lợi bất hợp pháp có được do thực hiện hành vi cho thuê đất thu tiền thuê một lần trong thời gian vi phạm; số lợi bất hợp pháp được xác định theo quy định tại khoản 4 Điều 7 của Nghị định này.\n"
+      },
+      {
+       "ten": "Điều 34.13.LQ.270. Quyền và nghĩa vụ của bên cho thuê",
+       "vbqppl": "(Điều 270 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "Trừ trường hợp có thỏa thuận khác, bên cho thuê có các quyền và nghĩa vụ sau đây:\n1. Giao hàng hóa cho thuê theo đúng hợp đồng cho thuê với bên thuê;\n2. Bảo đảm cho bên thuê quyền chiếm hữu và sử dụng hàng hóa cho thuê không bị tranh chấp bởi bên thứ ba liên quan trong thời gian thuê;\n3. Bảo đảm hàng hóa cho thuê phù hợp với mục đích sử dụng của bên thuê theo thỏa thuận của các bên;\n4. Bảo dưỡng và sửa chữa hàng hóa cho thuê trong thời hạn hợp lý. Trường hợp việc sửa chữa và bảo dưỡng hàng hóa cho thuê gây phương hại đến việc sử dụng hàng hóa đó của bên thuê thì phải có trách nhiệm giảm giá thuê hoặc kéo dài thời hạn cho thuê tương ứng với thời gian bảo dưỡng, sửa chữa;\n5. Nhận tiền cho thuê theo thỏa thuận hoặc theo quy định của pháp luật;\n6. Nhận lại hàng hóa cho thuê khi kết thúc thời hạn cho thuê.\n"
+      },
+      {
+       "ten": "Điều 34.11.LQ.271. Quyền và nghĩa vụ của bên thuê",
+       "vbqppl": "(Điều 271 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "Trừ trường hợp có thỏa thuận khác, bên thuê có các quyền và nghĩa vụ sau đây:\n\n1. Chiếm hữu và sử dụng hàng hóa cho thuê theo hợp đồng cho thuê và theo quy định của pháp luật. Trong trường hợp không có thỏa thuận cụ thể về cách thức sử dụng hàng hóa cho thuê thì hàng hóa cho thuê phải được sử dụng theo cách thức phù hợp với tính chất của hàng hóa đó;\n\n2. Giữ gìn và bảo quản hàng hóa cho thuê trong thời hạn thuê và trả lại hàng hóa đó cho bên cho thuê khi hết thời hạn;\n\n3. Yêu cầu bên cho thuê thực hiện việc bảo dưỡng, sửa chữa hàng hóa; nếu bên cho thuê không thực hiện nghĩa vụ này trong một thời hạn hợp lý thì bên thuê có thể tiến hành bảo dưỡng, sửa chữa hàng hóa cho thuê và bên cho thuê phải chịu các chi phí hợp lý của việc bảo dưỡng, sửa chữa đó;\n\n4. Trả tiền thuê hàng hóa theo thỏa thuận hoặc theo quy định của pháp luật;\n\n5. Không được bán, cho thuê lại hàng hóa đã thuê.\n"
+      },
+      {
+       "ten": "Điều 34.11.LQ.281. Cho thuê lại",
+       "vbqppl": "(Điều 281 Luật số 36/2005/QH11, có hiệu lực thi hành kể từ ngày 01/01/2006)",
+       "source": "phapdien",
+       "noidung": "1. Bên thuê chỉ được cho thuê lại hàng hóa khi có sự chấp thuận của bên cho thuê. Bên thuê phải chịu trách nhiệm về hàng hóa cho thuê lại trừ trường hợp có thỏa thuận khác với bên cho thuê.\n\n2. Trong trường hợp bên thuê cho thuê lại hàng hóa cho thuê mà không có sự chấp thuận của bên cho thuê thì bên cho thuê có quyền hủy hợp đồng cho thuê. Người thuê lại phải có trách nhiệm trả lại ngay hàng hóa cho bên cho thuê.\n"
+      }
+     ],
+     "tools": [
+      "contract_clause"
+     ],
+     "hop_dong_da_gan": [
+      "thue_nha_05_doi_ben"
+     ],
+     "gan_lai": false,
+     "dang_noi_toi_dung": true,
+     "hom_nay": "2026-01-12",
+     "so_tu_tool": [
+      "52062",
+      "61057"
+     ],
+     "tool_luat": [
+      "vector_search"
+     ],
+     "kieu": "xu_ly_vi_pham",
+     "trich_tong": 1,
+     "trich_bia": 0,
+     "trich_dien_dat": 0,
+     "tra_loi": "Khi bên thuê chưa trả tiền nhà, bạn có thể thực hiện các bước sau:\n\n1. Theo hợp đồng:\n- Điều 6.2 hợp đồng quy định: \"Trả tiền thuê đúng hạn; không cho thuê lại khi chưa có sự đồng ý của Bên A.\"\n- Nếu bên thuê không trả tiền đúng hạn, họ đã vi phạm nghĩa vụ hợp đồng.\n\n2. Theo pháp luật:\n- Điều 481 Bộ luật Dân sự 2015 (\"Trả tiền thuê\") quy định:\n  - \"Bên thuê phải trả đủ tiền thuê đúng thời hạn đã thoả thuận.\"\n  - \"Trường hợp các bên thoả thuận việc trả tiền thuê theo kỳ hạn thì bên cho thuê có quyền đơn phương chấm dứt thực hiện hợp đồng, nếu bên thuê không trả tiền trong ba kỳ liên tiếp, trừ trường hợp có thỏa thuận khác hoặc pháp luật có quy định khác.\"\n\n3. Hành động cụ thể:\n- Nhắc nhở, yêu cầu bên thuê thanh toán tiền thuê còn thiếu.\n- Nếu bên thuê không trả tiền trong ba kỳ liên tiếp (nếu hợp đồng trả theo kỳ), bạn có quyền đơn phương chấm dứt hợp đồng thuê nhà.\n- Nếu muốn chấm dứt hợp đồng, nên thông báo bằng văn bản cho bên thuê về việc vi phạm và ý định chấm dứt hợp đồng.\n\nLưu ý: Nếu hợp đồng có quy định riêng về xử lý khi bên thuê chậm trả tiền, bạn cần thực hiện theo đúng quy định đó.\n\nCăn cứ pháp lý:\n- Điều 6.2 hợp đồng thuê nhà.\n- Điều 481 Bộ luật Dân sự 2015, tên điều: \"Trả tiền thuê\".\n\nNếu cần mẫu thông báo hoặc hướng dẫn thủ tục chấm dứt hợp đồng, bạn có thể yêu cầu thêm.",
+     "vp_dung_dieu": false,
+     "_breach": false,
+     "vp_so_la": 0,
+     "vp_can_cu_khac": 0,
+     "vp_buoc": null,
+     "vp_hoi_lai": false,
+     "_q_dat": false,
+     "bo_nho_co_du_lieu_hd": 0
+    }
+   ],
+   "pii_llm": 0,
+   "loi": null
+  }
+ ]
+}

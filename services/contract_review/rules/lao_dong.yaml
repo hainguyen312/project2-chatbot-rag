@@ -1,0 +1,200 @@
+# Xem dan_su.yaml. Bộ luật Lao động 45/2019/QH14 (mapc 20.2.*), đối chiếu kho 22/12/2026.
+truong:
+  - key: thoi_gian_thu_viec
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi thời gian thử việc (số ngày/tháng)"
+  - key: chuc_danh
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi chức danh/vị trí công việc của người lao động"
+  - key: luong_thu_viec
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi tiền lương trong thời gian thử việc (phần trăm hoặc số tiền)"
+  - key: luong_chinh_thuc
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi mức lương chính thức của công việc (số tiền)"
+  - key: luong_lam_them_ngay_thuong
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi tiền lương làm thêm giờ vào ngày thường hoặc làm thêm giờ nói chung (phần trăm)"
+  - key: nghi_hang_nam
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi số ngày nghỉ hằng năm có hưởng lương"
+  - key: khau_tru_luong
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi mức khấu trừ tiền lương hằng tháng (phần trăm)"
+  - key: giu_ban_chinh_giay_to
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu yêu cầu người lao động nộp/để người sử dụng lao động giữ bản chính giấy tờ tuỳ thân, văn bằng, chứng chỉ"
+  - key: bao_dam_bang_tien
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu yêu cầu người lao động đặt cọc, ký quỹ hoặc nộp tiền/tài sản để bảo đảm thực hiện hợp đồng"
+  - key: thoi_han_hop_dong
+    loai_hop_dong: [lao_dong]
+    mo_ta: "câu ghi thời hạn của hợp đồng lao động xác định thời hạn (số tháng/năm)"
+
+rules:
+  - id: THU_VIEC_THOI_GIAN_TOI_DA
+    loai_hop_dong: [lao_dong]
+    truong: thoi_gian_thu_viec
+    doc: so_ngay
+    phep_so: "<="
+    nguong: 180                    # trần chung; dưới 180 xét theo chức danh ở dieu_kien
+    nguong_theo: thu_viec_theo_chuc_danh
+    don_vi: "ngày"
+    muc_do: cao
+    thong_diep: "Thời gian thử việc {gia_tri} ngày vượt mức tối đa {nguong} ngày {ghi_chu}."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 25
+      khoan: null
+      mapc: "200020000000000030000010000000000000000002500000000000000000"
+      ten: "Điều 20.2.LQ.25. Thời gian thử việc"
+      trich: "1. Không quá 180 ngày đối với công việc của người quản lý doanh nghiệp theo quy định của Luật Doanh nghiệp, Luật Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp; 2. Không quá 60 ngày đối với công việc có chức danh nghề nghiệp cần trình độ chuyên môn, kỹ thuật từ cao đẳng trở lên;"
+    hieu_luc_tu: "2021-01-01"
+
+  - id: LUONG_THU_VIEC_TOI_THIEU
+    loai_hop_dong: [lao_dong]
+    truong: luong_thu_viec
+    doc: ty_le_luong_thu_viec      # % ghi thẳng, hoặc code chia số tiền thử việc / lương chính thức
+    phep_so: ">="
+    nguong: 85
+    don_vi: "%"
+    muc_do: cao
+    thong_diep: "Lương thử việc bằng {gia_tri}% lương của công việc, thấp hơn mức tối thiểu {nguong}%."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 26
+      khoan: null
+      mapc: "200020000000000030000010000000000000000002600000000000000000"
+      ten: "Điều 20.2.LQ.26. Tiền lương thử việc"
+      trich: "Tiền lương của người lao động trong thời gian thử việc do hai bên thỏa thuận nhưng ít nhất phải bằng 85% mức lương của công việc đó."
+    hieu_luc_tu: "2021-01-01"
+
+  - id: LUONG_LAM_THEM_NGAY_THUONG
+    loai_hop_dong: [lao_dong]
+    truong: luong_lam_them_ngay_thuong
+    doc: phan_tram
+    phep_so: ">="
+    nguong: 150
+    don_vi: "%"
+    muc_do: cao
+    thong_diep: "Lương làm thêm giờ {gia_tri}% thấp hơn mức tối thiểu {nguong}% vào ngày thường."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 98
+      khoan: 1
+      mapc: "2000200000000000600009800000000000000000"
+      ten: "Điều 20.2.LQ.98. Tiền lương làm thêm giờ, làm việc vào ban đêm"
+      trich: "a) Vào ngày thường, ít nhất bằng 150%;"
+    hieu_luc_tu: "2021-01-01"
+
+  - id: NGHI_HANG_NAM_TOI_THIEU
+    loai_hop_dong: [lao_dong]
+    truong: nghi_hang_nam
+    doc: so_ngay_nghi
+    phep_so: ">="
+    nguong: 12
+    don_vi: "ngày làm việc"
+    muc_do: trung_binh
+    thong_diep: "Số ngày nghỉ hằng năm {gia_tri} ngày ít hơn mức tối thiểu {nguong} ngày làm việc (điều kiện bình thường, làm đủ 12 tháng)."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 113
+      khoan: 1
+      mapc: "200020000000000070000020000000000000000011300000000000000000"
+      ten: "Điều 20.2.LQ.113. Nghỉ hằng năm"
+      trich: "a) 12 ngày làm việc đối với người làm công việc trong điều kiện bình thường;"
+    hieu_luc_tu: "2021-01-01"
+
+  - id: KHAU_TRU_LUONG_TOI_DA
+    loai_hop_dong: [lao_dong]
+    truong: khau_tru_luong
+    doc: phan_tram
+    phep_so: "<="
+    nguong: 30
+    don_vi: "%"
+    muc_do: cao
+    thong_diep: "Mức khấu trừ {gia_tri}% tiền lương hằng tháng vượt mức tối đa {nguong}%."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 102
+      khoan: 3
+      mapc: "2000200000000000600010200000000000000000"
+      ten: "Điều 20.2.LQ.102. Khấu trừ tiền lương"
+      trich: "Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp, thuế thu nhập cá nhân."
+    hieu_luc_tu: "2021-01-01"
+
+  - id: CAM_GIU_BAN_CHINH_GIAY_TO
+    loai_hop_dong: [lao_dong]
+    truong: giu_ban_chinh_giay_to
+    doc: co_mat
+    tu_khoa: ["bản chính"]         # câu trích phải chứa cụm này thì mới kết luận
+    muc_do: cao
+    thong_diep: "Hợp đồng yêu cầu người sử dụng lao động giữ bản chính giấy tờ/văn bằng của người lao động — hành vi bị cấm."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 17
+      khoan: 1
+      mapc: "200020000000000030000010000000000000000001700000000000000000"
+      ten: "Điều 20.2.LQ.17. Hành vi người sử dụng lao động không được làm khi giao kết, thực hiện hợp đồng lao động"
+      trich: "1. Giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động."
+    hieu_luc_tu: "2021-01-01"
+
+  - id: CAM_BAO_DAM_BANG_TIEN
+    loai_hop_dong: [lao_dong]
+    truong: bao_dam_bang_tien
+    doc: co_mat
+    tu_khoa: ["đặt cọc", "ký quỹ", "bảo đảm", "ký cược", "thế chấp"]
+    muc_do: cao
+    thong_diep: "Hợp đồng yêu cầu người lao động nộp tiền/tài sản để bảo đảm thực hiện hợp đồng — hành vi bị cấm."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 17
+      khoan: 2
+      mapc: "200020000000000030000010000000000000000001700000000000000000"
+      ten: "Điều 20.2.LQ.17. Hành vi người sử dụng lao động không được làm khi giao kết, thực hiện hợp đồng lao động"
+      trich: "2. Yêu cầu người lao động phải thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác cho việc thực hiện hợp đồng lao động."
+    hieu_luc_tu: "2021-01-01"
+
+  - id: THOI_HAN_HDLD_XAC_DINH_TOI_DA
+    loai_hop_dong: [lao_dong]
+    truong: thoi_han_hop_dong
+    doc: so_thang
+    phep_so: "<="
+    nguong: 36
+    don_vi: "tháng"
+    muc_do: trung_binh
+    thong_diep: "Thời hạn hợp đồng {gia_tri} tháng vượt mức tối đa {nguong} tháng của hợp đồng lao động xác định thời hạn."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 20
+      khoan: 1
+      mapc: "200020000000000030000010000000000000000002000000000000000000"
+      ten: "Điều 20.2.LQ.20. Loại hợp đồng lao động"
+      trich: "b) Hợp đồng lao động xác định thời hạn là hợp đồng mà trong đó hai bên xác định thời hạn, thời điểm chấm dứt hiệu lực của hợp đồng trong thời gian không quá 36 tháng kể từ thời điểm có hiệu lực của hợp đồng."
+    hieu_luc_tu: "2021-01-01"
+
+  - id: KHONG_THU_VIEC_HD_DUOI_1_THANG
+    loai_hop_dong: [lao_dong]
+    truong: thoi_gian_thu_viec
+    doc: co_mat
+    tu_khoa: ["thử việc"]
+    dieu_kien: hop_dong_duoi_1_thang     # code đọc thoi_han_hop_dong ra ngày (< 30 ngày); không đọc được → không áp
+    muc_do: cao
+    thong_diep: "Hợp đồng lao động có thời hạn dưới 01 tháng nhưng vẫn thoả thuận thử việc."
+    can_cu:
+      so_hieu: 45/2019/QH14
+      ten_van_ban: Bộ luật Lao động 2019
+      dieu: 24
+      khoan: 3
+      mapc: "200020000000000030000010000000000000000002400000000000000000"
+      ten: "Điều 20.2.LQ.24. Thử việc"
+      trich: "3. Không áp dụng thử việc đối với người lao động giao kết hợp đồng lao động có thời hạn dưới 01 tháng."
+    hieu_luc_tu: "2021-01-01"

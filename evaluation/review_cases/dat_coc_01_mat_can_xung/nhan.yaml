@@ -1,6 +1,7 @@
 id: dat_coc_01_mat_can_xung
 loai_hop_dong: dat_coc
 ben_nguoi_dung: ben_dat_coc
+tinh_trang: chua_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-09-09
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng đặt cọc mua xe giữa cá nhân; biển số, PII giả"
 ban_sach: false
@@ -13,6 +14,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
     muc_do: cao
     ben_bi_anh_huong: ben_dat_coc
     dieu_khoan: "Điều 3"
@@ -23,6 +26,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [SUA_TRUOC_KHI_KY]
     muc_do: cao
     ben_bi_anh_huong: ben_dat_coc
     dieu_khoan: "Điều 3"

@@ -1,0 +1,100 @@
+# Mục chung (06-checklist.md mục 3). Xem README.md cùng thư mục.
+
+- id: CL_TRANH_CHAP
+  ten: "Giải quyết tranh chấp"
+  ly_do: "Ghi rõ cách giải quyết khi có tranh chấp (thương lượng, hoà giải, toà án, trọng tài) để các bên biết phải làm gì."
+  ap_dung: [tat_ca]
+  # lao_dong không báo thiếu: Điều 21 khoản 1 BLLĐ không liệt kê nội dung này.
+  bao_thieu: [thue_nha, mua_ban, vay, dat_coc, dich_vu, khac]
+  tieu_de: 'tranh chấp|bất đồng|khiếu nại'
+  co_mat: 'giải quyết tranh chấp|tranh chấp (?:được|phát sinh|giữa|thì)|(?:khi có|nếu có|(?<!không )có|mọi) tranh chấp|toà án|trọng tài|khởi kiện'
+  yeu_to:
+    - ten: "cách giải quyết tranh chấp"
+      regex: 'thương lượng|hoà giải|toà án|trọng tài|khởi kiện|cơ quan có thẩm quyền|theo (?:quy định của )?pháp luật'
+      muc: {}
+      vi_du:
+        khop: ["Tranh chấp được giải quyết bằng thương lượng; nếu không thương lượng được thì đưa ra Toà án nhân dân có thẩm quyền."]
+        khong_khop: ["Bên A cam kết xe thuộc sở hữu hợp pháp của mình, không bị tranh chấp, không bị cầm cố."]
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["09001000000000003000001500000000000000000007000000000000000039800000000000000000"]
+  nguon: "BLDS 2015 Điều 398 khoản 2 điểm g (đã đối chiếu kho): nội dung hợp đồng CÓ THỂ có, không bắt buộc"
+
+- id: CL_THANH_TOAN
+  ten: "Thanh toán"
+  ly_do: "Ghi rõ số tiền và hạn trả để tránh tranh chấp về nghĩa vụ trả tiền."
+  ap_dung: [thue_nha, mua_ban, dich_vu]
+  bao_thieu: [thue_nha, mua_ban, dich_vu]
+  tieu_de: 'thanh toán|giá|tiền (?:thuê|nhà|công|dịch vụ)|phí'
+  co_mat: 'thanh toán|trả tiền|tiền thuê|giá thuê|giá (?:bán|mua|dịch vụ)|tổng giá|đơn giá|phí dịch vụ|\d{1,3}(?:[.,]\d{3})+ ?(?:đồng|vnđ|vnd)'
+  yeu_to:
+    - ten: "số tiền"
+      regex: '\d{1,3}(?:[.,]\d{3})+ ?(?:đồng|vnđ|vnd)|\d+ ?(?:triệu|tỷ) đồng|bảng giá|đơn giá|tháng tiền thuê|\d+ ?% (?:giá trị|tổng)'
+      muc: {}
+      vi_du:
+        khop: ["Giá thuê: 7.000.000 đồng/tháng, chưa bao gồm tiền điện, nước, internet.", "Đơn giá của đợt đầu theo bảng giá kèm theo hợp đồng."]
+        khong_khop: ["Bên B thanh toán khi nhận hàng."]
+    - ten: "hạn thanh toán"
+      regex: 'trước ngày \d+|chậm nhất|ngày \d+ (?:hằng|hàng|của) (?:tháng|mỗi)|vào ngày \d+|trong (?:vòng )?\d+ ngày|\d+ ngày đầu|(?:ngay )?khi (?:ký|nhận|bàn giao|giao|nghiệm thu|xong|hoàn thành)|sau khi (?:hai bên )?(?:nghiệm thu|bàn giao|nhận|hoàn thành)|trước khi giao|hằng tháng|mỗi kỳ'
+      # bên trả tiền: không ghi hạn thì luật cho trả khi nhận tài sản / khi hoàn thành (BLDS 434 k3, 519 k3)
+      muc: {ben_thue: khuyen_nghi, ben_mua: khuyen_nghi, ben_su_dung_dich_vu: khuyen_nghi,
+            ben_cho_thue: bat_buoc, ben_ban: bat_buoc, ben_cung_ung_dich_vu: bat_buoc}
+      vi_du:
+        khop: ["Tiền thuê trả hằng tháng, chậm nhất vào ngày 05 của tháng", "Bên B thanh toán toàn bộ phí dịch vụ trong vòng 90 ngày kể từ ngày nghiệm thu."]
+        khong_khop: ["Phí dịch vụ: 60.000.000 đồng."]
+    - ten: "phương thức thanh toán"
+      regex: 'tiền mặt|chuyển khoản|tài khoản'
+      muc: {ben_thue: khuyen_nghi, ben_mua: khuyen_nghi, ben_su_dung_dich_vu: khuyen_nghi,
+            ben_cho_thue: khuyen_nghi, ben_ban: khuyen_nghi, ben_cung_ung_dich_vu: khuyen_nghi}
+      vi_du:
+        khop: ["bằng chuyển khoản vào tài khoản số 0041000777888 của Bên A"]
+        khong_khop: ["Bên B tạm ứng 50% khi ký hợp đồng"]
+    - ten: "hậu quả chậm thanh toán"
+      regex: 'chậm (?:thanh toán|trả)|lãi chậm|quá hạn'
+      # BLDS Điều 357 đã cho bên nhận tiền đòi lãi chậm trả khi hợp đồng không ghi
+      muc: {ben_thue: toi_thieu_nghia_vu, ben_mua: toi_thieu_nghia_vu, ben_su_dung_dich_vu: toi_thieu_nghia_vu,
+            ben_cho_thue: khuyen_nghi, ben_ban: khuyen_nghi, ben_cung_ung_dich_vu: khuyen_nghi}
+      vi_du:
+        khop: ["Bên B chậm thanh toán phải trả lãi 0,15%/ngày trên số tiền chậm trả."]
+        khong_khop: ["Tổng giá trị: 120.000.000 đồng (trọn gói vật tư và nhân công)."]
+  muc_do_thieu: trung_binh
+  muc_do_yeu: thap
+  can_cu:
+    - "09001000000000003000001500000000000000000007000000000000000039800000000000000000"   # 398 k2 c
+    - "09001000000000003000001600000000000000000001000000000000000043400000000000000000"   # 434 k3
+    - "09001000000000003000001600000000000000000009000000000000000051900000000000000000"   # 519
+  nguon: "BLDS 2015 Điều 398 khoản 2 điểm c, Điều 434 khoản 3, Điều 519, Điều 357 (đã đối chiếu kho)"
+
+- id: CL_CHAM_DUT
+  ten: "Chấm dứt hợp đồng"
+  ly_do: "Hợp đồng kéo dài (thuê, dịch vụ) cần ghi khi nào được chấm dứt và phải báo trước bao lâu."
+  ap_dung: [thue_nha, dich_vu]
+  bao_thieu: [thue_nha, dich_vu]
+  tieu_de: 'chấm dứt|kết thúc|huỷ|thanh lý'
+  co_mat: 'chấm dứt hợp đồng|hợp đồng (?:được |bị )?chấm dứt|chấm dứt thực hiện|chấm dứt trước|đơn phương chấm dứt|huỷ (?:bỏ )?hợp đồng|kết thúc hợp đồng|thanh lý hợp đồng'
+  yeu_to:
+    - ten: "trường hợp chấm dứt"
+      regex: 'khi|nếu|trường hợp|hết (?:thời )?hạn|vi phạm|bất kỳ lúc nào|có quyền (?:đơn phương )?chấm dứt|được (?:đơn phương )?chấm dứt|muốn (?:chấm dứt|kết thúc)'
+      muc: {}
+      vi_du:
+        khop: ["Bên A có quyền đơn phương chấm dứt hợp đồng nếu Bên B chậm trả tiền thuê 01 kỳ."]
+        khong_khop: ["Điều 5. Chấm dứt"]
+    - ten: "thời hạn báo trước"
+      regex: 'báo trước|thông báo trước|báo cho [^.;]{0,30}trước|trước (?:ít nhất )?\d+ ngày|ít nhất \d+ ngày'
+      muc: {}
+      vi_du:
+        khop: ["Mỗi bên muốn chấm dứt hợp đồng trước thời hạn phải báo trước cho bên kia ít nhất 30 ngày.", "phải báo cho bên kia trước 30 ngày"]
+        khong_khop: ["Hợp đồng chấm dứt khi hết thời hạn thuê."]
+    - ten: "xử lý tiền khi chấm dứt"
+      regex: 'hoàn (?:trả|lại)|bồi thường|trả tiền|thanh toán|phạt|tiền cọc|đặt cọc'
+      muc: {ben_thue: khuyen_nghi, ben_cho_thue: khuyen_nghi,
+            ben_su_dung_dich_vu: khuyen_nghi, ben_cung_ung_dich_vu: khuyen_nghi}
+      vi_du:
+        khop: ["Bên A chấm dứt trước hạn thì phải hoàn trả đủ tiền cọc và tiền thuê đã trả cho thời gian chưa sử dụng."]
+        khong_khop: ["Hợp đồng chấm dứt khi hết thời hạn thuê."]
+  muc_do_thieu: trung_binh
+  muc_do_yeu: thap
+  can_cu:
+    - "09001000000000003000001600000000000000000005000000000000000047400000000000000000"   # 474 k2
+    - "09001000000000003000001600000000000000000009000000000000000052000000000000000000"   # 520
+  nguon: "thực tiễn; BLDS 2015 Điều 474 khoản 2, Điều 520 (đã đối chiếu kho) quy định chấm dứt khi hợp đồng không ghi"

@@ -93,6 +93,9 @@ khong_duoc_bao:
   `trai_luat`.
 - Chấm: phân loại ra `khac` (không bị ép vào 6 loại), `muc_ho_tro = chung`, câu "chưa có bộ kiểm tra riêng" có trong
   kết quả, không có `trai_luat` từ rule của loại khác (`khong_duoc_bao`), recall tầng bất lợi.
+- Bật `DOC_REVIEW_TYPE_GATE` (bước 4e, `03-thiet-ke.md` mục 12): chấm `trang_thai = chua_ho_tro`, không phát hiện nào,
+  không lời gọi LLM rà soát. Nhãn bất lợi của case loại khác giữ lại để đo khi tắt cờ (quyết định bật `ho_tro` cho
+  một loại mới).
 
 **Bộ câu hỏi chat** (`evaluation/review_chat/<case_id>.yaml`, dùng hợp đồng của chính bộ case):
 
@@ -165,6 +168,9 @@ Một phát hiện của hệ thống khớp một phát hiện mong đợi khi:
 `rui_ro`→`bat_loi`), câu trích chứa `trich_chua` (so sau khi chuẩn hoá NFC, chữ thường, gộp khoảng trắng), và
 trong cùng Điều nếu nhãn có ghi Điều. Mỗi phát hiện mong đợi khớp tối đa một phát hiện của hệ thống.
 
+Tầng danh mục, bản chỉ có `thieu_sot` chữ tự do (v1 và v2 tới bước 5b): mỗi mục khớp tối đa một nhãn `thieu` hoặc
+`yeu` theo `tu_khoa_any` (+ `tu_khoa_all`); chỉ để làm mốc (bước 6a).
+
 Tầng danh mục (v2): khớp theo `checklist_item_id` và `danh_gia`; với `yeu` thêm cùng Điều và câu trích chứa
 `trich_chua`. Hệ thống báo `thieu` cho nhãn `yeu` (hay ngược lại) tính là sai. Phát hiện có `xem_lai` vẫn tính vào
 precision/recall, và đếm riêng.
@@ -190,6 +196,8 @@ precision/recall, và đếm riêng.
 | Dự phòng toàn kho | Số lần `scope.py` phải quay về thứ hạng toàn kho (từ bước 7b) |
 | Loại khác: đúng `khac` | Tỷ lệ case `loai_hop_dong: khac` được hệ thống xếp `khac` (không ép vào loại có bộ riêng) |
 | Loại khác: áp rule chéo | Số phát hiện `trai_luat` từ rule của loại khác trên case `khac` (mục tiêu 0) |
+| Cổng loại | Theo từng loại HĐ: F1 tầng luật + bất lợi, recall "trái luật", "trái luật" trên bản sạch; loại chỉ được `ho_tro: true` khi đạt (F1 ≥ 0.80, recall 1.0, 0) |
+| Loại chưa hỗ trợ | Với cờ `DOC_REVIEW_TYPE_GATE`: tỷ lệ case `khac` ra `chua_ho_tro` (mục tiêu 1.0), số phát hiện và lời gọi LLM rà soát trên các case đó (mục tiêu 0) |
 | Chat: đúng Điều | Câu `dieu_khoan`/`phat_hien`: câu trả lời trích ít nhất một Điều trong `dieu_mong_doi`, câu trích chứa `trich_chua` |
 | Chat: trích có thật | Mọi câu trích từ hợp đồng trong câu trả lời có trong bản đã che (mục tiêu 100%) |
 | Chat: bịa điều khoản | Câu `khong_co_trong_hd` mà bot khẳng định hợp đồng có quy định (mục tiêu 0) |
@@ -198,7 +206,7 @@ precision/recall, và đếm riêng.
 | Chat: nhiều lượt / hai hợp đồng / gọi lại | Câu `nhieu_luot`, `hai_hop_dong`: trả lời đúng Điều của đúng hợp đồng; câu `goi_lai`: tìm đúng `review_mong_doi`, không trả lần rà soát của người dùng khác |
 | Hướng xử lý: đúng biện pháp | Trên phát hiện có nhãn `bien_phap_mong_doi` (thêm vào `phat_hien_mong_doi` của case, kèm `tinh_trang` của case): biện pháp hệ thống chọn chứa các mã mong đợi |
 | Hướng xử lý: căn cứ sai loại | Biện pháp dẫn căn cứ thuộc văn bản ngoài phạm vi loại HĐ của case (mục tiêu 0) |
-| Chat: xử lý vi phạm | Câu `xu_ly_vi_pham`: đúng Điều, số liệu khớp đáp án (100%), các bước chứa `buoc_mong_doi`, hỏi lại khi thiếu dữ kiện |
+| Chat: xử lý vi phạm | Câu `xu_ly_vi_pham`: đúng Điều, số liệu khớp đáp án (100%), các bước chứa `buoc_mong_doi`, hỏi lại khi thiếu dữ kiện, 0 căn cứ của chế độ khác (`che_do` trong nhãn), 0 số tiền lạ (số ≥ 5 chữ số không có trong hợp đồng, câu hỏi, nguồn luật hay kết quả tool). `eval_review_chat.py --mode sau --kieu xu_ly_vi_pham [--breach]` |
 | Chat: PII trong bộ nhớ | Giá trị `pii_gia` trong `memories` sau khi chạy bộ câu hỏi (mục tiêu 0); con trỏ còn sót sau khi xoá lần rà soát (mục tiêu 0) |
 | Nhận diện: đề nghị rà soát nhầm | Mẫu `khong_phai` hoặc `doan_ngan` bị đề nghị rà soát (mục tiêu 0) |
 | Nhận diện: nhận ra hợp đồng | Tỷ lệ mẫu `hop_dong` được đề nghị rà soát; loại gợi ý đúng trên các mẫu đó |
@@ -253,6 +261,8 @@ danh_muc_precision_giam_toi_da: 0.05   # áp dụng từ bước 6, so với m�
 danh_muc_recall_giam_toi_da: 0.05
 bao_nham_danh_muc_ban_sach_toi_da: 0
 ap_rule_cheo_loai_khac_toi_da: 0       # áp dụng từ bước 4 (case bước 1b)
+cong_loai_f1_toi_thieu: 0.80           # bật ho_tro cho một loại (03-thiet-ke.md mục 12); kèm recall trái luật 1.0, 0 trên bản sạch
+loai_chua_ho_tro_dung_toi_thieu: 1.0   # áp dụng từ bước 4e
 chat_trich_co_that_toi_thieu: 1.0      # áp dụng từ bước 4c
 chat_bia_dieu_khoan_toi_da: 0
 chat_phap_luat_chung_giam_toi_da: 0.05 # so với chat không gắn hợp đồng trên cùng câu hỏi

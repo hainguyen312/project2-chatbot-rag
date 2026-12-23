@@ -2,8 +2,17 @@
 loai: dich_vu
 ten: Hợp đồng dịch vụ
 uu_tien: 50
+ho_tro: true                      # 03-thiet-ke.md mục 12: loại đã qua cổng loại (mốc step6a_v2), được rà soát
 tu_khoa: ["dịch vụ"]
 vai_tro:
   - {ma: ben_cung_ung_dich_vu, ten: Bên cung ứng dịch vụ, tu_khoa: ["bên cung ứng dịch vụ", "bên cung cấp dịch vụ"]}
   - {ma: ben_su_dung_dich_vu, ten: Bên sử dụng dịch vụ, tu_khoa: ["bên sử dụng dịch vụ", "bên thuê dịch vụ"]}
 ben_goi_y: ben_su_dung_dich_vu
+
+van_ban:                          # đã đối chiếu kho 22/12/2026
+  - {so_hieu: "91/2015/QH13", vai_tro: chinh, dieu: ["513-521"], ten: "BLDS 2015 — hợp đồng dịch vụ"}
+  - {so_hieu: "36/2005/QH11", vai_tro: dieu_kien, dieu: ["74-87", "292-318"], ap_dung_khi: ca_hai_thuong_nhan,
+     ten: "Luật Thương mại 2005 — cung ứng dịch vụ, chế tài (khi hai bên là thương nhân)"}
+  - {so_hieu: "19/2023/QH15", vai_tro: dieu_kien, ap_dung_khi: kinh_doanh_voi_nguoi_tieu_dung,
+     ten: "Luật Bảo vệ quyền lợi người tiêu dùng 2023 (bên cung ứng kinh doanh, bên sử dụng là cá nhân)"}
+thieu_trong_kho: []

@@ -145,6 +145,40 @@ bắt đầu đọc, chưa phải căn cứ: chỉ ghi vào `can_cu` sau khi đ�
 Bài học của P-030 về độ lớn danh mục: bắt đầu ít mục (P-030 chạy 5–6 mục chung rồi mới thêm 2 mục dịch vụ sau cờ). Mỗi
 mục thêm vào phải có nhãn eval trước khi bật.
 
+### Danh mục đã chốt (bước 6a)
+
+Bản chốt để gắn nhãn: `evaluation/review_cases/danh_muc.yaml` (19 mục). Không có người làm pháp chế; Claude chốt theo
+bảng đề xuất trên, đọc nguyên văn từng điều nguồn trong kho (`tests/data/phapdien_checklist_articles.json`, 22/12/2026),
+chủ repo duyệt lại mức theo vai trò. Khác với bảng đề xuất:
+
+- **Bỏ khỏi đợt này** (lý do ghi đầu file YAML): sửa chữa, bàn giao nhà thuê (BLDS 476, 477, 479, 482 đã có quy tắc khi
+  hợp đồng không ghi); bảo hành mua bán (Điều 446 chỉ buộc khi có thoả thuận hoặc luật quy định); lãi vay (tầng luật
+  kiểm ngưỡng); phạt vi phạm (không case nào để đo).
+- **Lao động tách thành 8 mục** theo điểm c, d, đ, e, g, h, i, k khoản 1 Điều 21 BLLĐ ("phải có"), mỗi điểm một mã, để
+  một nhãn "thiếu" chỉ đúng một nội dung. Điểm a, b (thông tin các bên) không đưa vào: nằm ở phần đầu, bị che PII.
+- **Giải quyết tranh chấp** không báo thiếu cho lao động (Điều 21 khoản 1 không liệt kê).
+- **Chấm dứt** chỉ áp cho thuê nhà và dịch vụ (hợp đồng kéo dài). "Xử lý tiền khi chấm dứt" để khuyến nghị: gắn nhãn
+  thử thấy không kết luận nhất quán được.
+- **Hậu quả chậm thanh toán** để khuyến nghị cho bên nhận tiền: BLDS Điều 357 đã cho đòi lãi chậm trả khi hợp đồng
+  không ghi.
+- **Tiền cọc thuê nhà** chỉ báo "yếu" (không đặt cọc không phải là thiếu); "thời hạn trả lại cọc" phải là mốc cụ thể,
+  "khi hết hạn hợp đồng" chưa đủ.
+
+Mốc đo trên nhãn mới (phát lại bản ghi, không gọi LLM; chấm mềm theo từ khoá vì v1/v2 hiện tại chỉ có `thieu_sot` chữ
+tự do), 24 case gốc × 3 lượt, 19 nhãn bắt buộc (57 lượt-nhãn):
+
+| Bản | Recall | Precision (từ khoá) | Thiếu: recall | Yếu: recall | Báo trên bản sạch không khớp nhãn |
+|---|---|---|---|---|---|
+| v1, mọi cờ tắt (`v1_gpt-4o-mini_20261221`) | 0.105 | 0.188 (6/32) | 0.133 | 0.0 | 3 |
+| v2 hiện tại, đủ cờ tới bước 5b (`v2_coc_gpt-4o-mini_20261222`) | 0.105 | 0.125 (6/48) | 0.133 | 0.0 | 5 |
+
+- Lao động: 36 lượt-nhãn (nâng lương, bảo hộ, đào tạo), hệ thống không bắt được lần nào.
+- Phần bắt được chỉ là "không có điều khoản giải quyết tranh chấp" (thue_nha_01, mua_ban_02).
+- Phần còn lại hệ thống báo là các mục ngoài danh mục (hình thức công chứng, bảo trì, sở hữu trí tuệ…).
+- F1 tầng luật + bất lợi không đổi khi thêm nhãn (v2: 0.918).
+
+File kết quả: `evaluation/results/review_eval_gpt-4o-mini_step6a_{v1,v2}_replay.json`.
+
 ## 4. Prompt: `services/contract_review/prompts/checklist.md`
 
 Chép cấu trúc `prompts/checklist_review.md` của P-030, đổi giọng cho người dùng phổ thông. Khối do code render:
@@ -296,3 +330,39 @@ Chi tiết ở `05-eval.md` (nhãn `thieu`/`yeu`, chỉ số, ngưỡng). Ba vi�
   LLM lần nào).
 - **Khi đổi nhãn và đổi code cùng đợt, báo hai bảng**: số trên nhãn cũ và trên nhãn mới, như P-030 đã làm, để biết
   phần nào do code.
+
+## 10. Bản đã làm ở bước 6 (khác đề xuất ở mục 4–6)
+
+Code: `services/contract_review/checklist.py`, dữ liệu `services/contract_review/checklists/*.yaml` (cùng mục, tên,
+yếu tố, mức với `evaluation/review_cases/danh_muc.yaml`; test giữ hai nơi trùng nhau). Cờ `DOC_REVIEW_CHECKLIST`.
+
+- **"Thiếu" do code chọn trước, LLM chỉ xác nhận.** Mục là ứng viên "thiếu" khi loại HĐ thuộc `bao_thieu`, không Điều
+  nào có tên khớp `tieu_de`, và phần thân (từ Điều đầu tiên) không khớp regex `co_mat`. Code đã thấy nội dung thì mục
+  không bao giờ bị báo "thiếu" (thay cho bước 3–4 mục 6). LLM trả lời từng ứng viên `co_noi_dung` true/false; true
+  kèm câu trích định vị được → bỏ; true mà không chứng minh được, hoặc LLM bỏ qua ứng viên → vẫn báo, gắn `xem_lai`.
+- **Hai phần trong một lời gọi**: phần A (xác nhận ứng viên thiếu), phần B (chưa đủ). Phần B chỉ liệt kê mục có yếu
+  tố bắt buộc với bên người dùng mà regex kiểm được, và chỉ liệt kê các yếu tố đó. JSON đọc tay, mục sai dạng bị bỏ và
+  đếm (`sai_dang`); JSON hỏng → tầng `loi`, giữ `thieu_sot` tự do kèm cảnh báo.
+- **Căn cứ** lấy cả `can_cu` của mục trong YAML; LLM không chọn căn cứ (bỏ bước 13 mục 6).
+- **Yếu tố không kiểm được bằng regex** (`regex: null`: tên hàng hoá, mô tả công việc) coi là luôn có: không nhận
+  "yếu" chỉ vì thiếu chúng.
+- **Offset** là offset trên bản đã che, như các tầng khác (`che_du_lieu.vi_tri_tren: ban_da_che`); trình duyệt thay nhãn.
+- **Chưa làm**: `bao_khi_thieu_ca`, `bat_buoc_khi_mot_chieu`, `trich_phai_dung_dieu` (chưa mục nào cần); mục sau cờ
+  riêng (`co`); vùng viết tay mới có tham số `vung_chua_xac_nhan`, chưa có nguồn (bước 4b).
+- **Giao diện**: `thieu_sot` được thay bằng chuỗi do code soạn từ phát hiện ("Thiếu điều khoản về …", "… chưa đủ: chưa
+  có …"); kết quả đầy đủ ở `result.danh_muc` (`trang_thai`, `phat_hien`, `da_kiem_tra`, `thong_ke`). Tách nhóm
+  "Thiếu"/"Chưa đủ" trên giao diện làm sau.
+
+### Bộ kiểm tra riêng cho phần "thiếu" bằng code
+
+`evaluation/review_checklist_holdout/`: hợp đồng tự soạn, diễn đạt khác bộ case, chỉ dùng để đo regex `co_mat`/`tieu_de`.
+
+| Bộ | Ứng viên đúng | Ứng viên thừa (LLM phải gạt) | Sót (không cứu được) |
+|---|---|---|---|
+| 24 case gốc (đã dùng để viết regex) | 15 | 0 | 0 |
+| Bộ A, 7 HĐ (soạn trước, nhưng đã nhìn kết quả khi sửa regex) | 6 | 0 | 0 |
+| Bộ B, 8 HĐ (chạy một lần, không sửa regex theo nó) | 8 | 1 | 1 |
+
+Regex nguyên mẫu (viết trên 24 case) chạy trên bộ A lần đầu: 6 đúng, **15 thừa**, 0 sót — regex khớp bộ đã thấy không
+nói gì về văn bản mới. Bộ B: thừa "ngừng hợp đồng" (chấm dứt), sót "Khiếu nại" (Điều tên "Khiếu nại" bị coi là có điều
+khoản tranh chấp; nhãn này còn bàn được).

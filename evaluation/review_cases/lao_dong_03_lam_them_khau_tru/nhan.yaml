@@ -1,6 +1,7 @@
 id: lao_dong_03_lam_them_khau_tru
 loai_hop_dong: lao_dong
 ben_nguoi_dung: nguoi_lao_dong
+tinh_trang: tranh_chap                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-08-01
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng lao động thông dụng; tên công ty, MST, PII giả"
 ban_sach: false
@@ -12,6 +13,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN, GIU_BANG_CHUNG]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "120%"
@@ -22,6 +25,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN]
     muc_do: trung_binh
     dieu_khoan: "Điều 4"
     trich_chua: "nghỉ hằng năm 10 ngày làm việc"
@@ -32,12 +36,40 @@ phat_hien_mong_doi:
   - id: e3
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [LD_VO_HIEU_TUNG_PHAN]
     muc_do: cao
     dieu_khoan: "Điều 6"
     trich_chua: "khấu trừ tối đa 50% tiền lương"
     can_cu_mong_doi: ["Điều 102", "45/2019/QH14"]
     bat_buoc: true
     ghi_chu: "Khoản 3 Điều 102 BLLĐ 2019 (Pháp Điển 20.2.LQ.102): mức khấu trừ hằng tháng không quá 30% tiền lương thực trả (sau các khoản trích nộp)."
+
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_LD_NANG_LUONG
+    muc_do: thap
+    tu_khoa_any: ["nâng lương", "nâng bậc", "tăng lương"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới chế độ nâng bậc, nâng lương. BLLĐ 2019 Điều 21 khoản 1 điểm e (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
+
+  - id: d2
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_LD_BAO_HO
+    muc_do: thap
+    tu_khoa_any: ["bảo hộ"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới trang bị bảo hộ lao động. BLLĐ 2019 Điều 21 khoản 1 điểm h (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
+
+  - id: d3
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_LD_DAO_TAO
+    muc_do: thap
+    tu_khoa_any: ["đào tạo", "bồi dưỡng", "nâng cao trình độ"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới đào tạo, bồi dưỡng, nâng cao trình độ. BLLĐ 2019 Điều 21 khoản 1 điểm k (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
 
 khong_duoc_bao:
   - trich_chua: "nghỉ hằng tuần được trả 200%"

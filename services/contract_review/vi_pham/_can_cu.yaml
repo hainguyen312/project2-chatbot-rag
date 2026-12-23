@@ -1,0 +1,239 @@
+# Căn cứ dùng chung của vi_pham/*.yaml (bước 9b, 03-thiet-ke.md mục 16). Sinh tự động từ kho Pháp Điển
+# (MySQL pddieu, truy vấn chỉ đọc 22/12/2026); câu trích cắt nguyên văn, đoạn cách nhau bằng " … ".
+# Ảnh chụp: tests/data/phapdien_breach_articles.json (test đối chiếu từng đoạn). Không sửa tay câu trích.
+# Luật Thương mại: bản còn hiệu lực trong kho là mapc 34.13.* (xem rules/thuong_mai.yaml).
+can_cu:
+  blds_280_k1:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 280
+    khoan: 1
+    mapc: "09001000000000003000001500000000000000000002000000000000000028000000000000000000"
+    ten: "Điều 9.1.LQ.280. Thực hiện nghĩa vụ trả tiền"
+    trich: "1. Nghĩa vụ trả tiền phải được thực hiện đầy đủ, đúng thời hạn, đúng địa điểm và phương thức đã thoả thuận."
+    hieu_luc_tu: "2017-01-01"
+  blds_353:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 353
+    khoan: "1, 2"
+    mapc: "09001000000000003000001500000000000000000004000000000000000035300000000000000000"
+    ten: "Điều 9.1.LQ.353. Chậm thực hiện nghĩa vụ"
+    trich: "1. Chậm thực hiện nghĩa vụ là nghĩa vụ vẫn chưa được thực hiện hoặc chỉ được thực hiện một phần khi thời hạn thực hiện nghĩa vụ đã hết. … 2. Bên chậm thực hiện nghĩa vụ phải thông báo ngay cho bên có quyền về việc không thực hiện nghĩa vụ đúng thời hạn."
+    hieu_luc_tu: "2017-01-01"
+  blds_357:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 357
+    khoan: "1, 2"
+    mapc: "09001000000000003000001500000000000000000004000000000000000035700000000000000000"
+    ten: "Điều 9.1.LQ.357. Trách nhiệm do chậm thực hiện nghĩa vụ trả tiền"
+    trich: "1. Trường hợp bên có nghĩa vụ chậm trả tiền thì bên đó phải trả lãi đối với số tiền chậm trả tương ứng với thời gian chậm trả. … 2. Lãi suất phát sinh do chậm trả tiền được xác định theo thỏa thuận của các bên nhưng không được vượt quá mức lãi suất được quy định tại khoản 1 Điều 468 của Bộ luật này; nếu không có thỏa thuận thì thực hiện theo quy định tại khoản 2 Điều 468 của Bộ luật này."
+    hieu_luc_tu: "2017-01-01"
+  blds_358_k1:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 358
+    khoan: 1
+    mapc: "09001000000000003000001500000000000000000004000000000000000035800000000000000000"
+    ten: "Điều 9.1.LQ.358. Trách nhiệm do không thực hiện hoặc không được thực hiện một công việc"
+    trich: "1. Trường hợp bên có nghĩa vụ không thực hiện một công việc mà mình phải thực hiện thì bên có quyền có thể yêu cầu bên có nghĩa vụ tiếp tục thực hiện hoặc tự mình thực hiện hoặc giao người khác thực hiện công việc đó và yêu cầu bên có nghĩa vụ thanh toán chi phí hợp lý, bồi thường thiệt hại."
+    hieu_luc_tu: "2017-01-01"
+  blds_360:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 360
+    khoan: null
+    mapc: "09001000000000003000001500000000000000000004000000000000000036000000000000000000"
+    ten: "Điều 9.1.LQ.360. Trách nhiệm bồi thường thiệt hại do vi phạm nghĩa vụ"
+    trich: "Trường hợp có thiệt hại do vi phạm nghĩa vụ gây ra thì bên có nghĩa vụ phải bồi thường toàn bộ thiệt hại, trừ trường hợp có thỏa thuận khác hoặc luật có quy định khác."
+    hieu_luc_tu: "2017-01-01"
+  blds_418_k2_k3:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 418
+    khoan: "2, 3"
+    mapc: "09001000000000003000001500000000000000000007000000000000000041800000000000000000"
+    ten: "Điều 9.1.LQ.418. Thoả thuận phạt vi phạm"
+    trich: "2. Mức phạt vi phạm do các bên thoả thuận, trừ trường hợp luật liên quan có quy định khác. … 3. Các bên có thể thoả thuận về việc bên vi phạm nghĩa vụ chỉ phải chịu phạt vi phạm mà không phải bồi thường thiệt hại hoặc vừa phải chịu phạt vi phạm và vừa phải bồi thường thiệt hại. … Trường hợp các bên có thoả thuận về phạt vi phạm nhưng không thỏa thuận về việc vừa phải chịu phạt vi phạm và vừa phải bồi thường thiệt hại thì bên vi phạm nghĩa vụ chỉ phải chịu phạt vi phạm."
+    hieu_luc_tu: "2017-01-01"
+  blds_423:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 423
+    khoan: "1, 2, 3"
+    mapc: "09001000000000003000001500000000000000000007000000000000000042300000000000000000"
+    ten: "Điều 9.1.LQ.423. Huỷ bỏ hợp đồng"
+    trich: "1. Một bên có quyền huỷ bỏ hợp đồng và không phải bồi thường thiệt hại trong trường hợp sau đây: … a) Bên kia vi phạm hợp đồng là điều kiện huỷ bỏ mà các bên đã thoả thuận; … b) Bên kia vi phạm nghiêm trọng nghĩa vụ hợp đồng; … c) Trường hợp khác do luật quy định. … 2. Vi phạm nghiêm trọng là việc không thực hiện đúng nghĩa vụ của một bên đến mức làm cho bên kia không đạt được mục đích của việc giao kết hợp đồng. … 3. Bên hủy bỏ hợp đồng phải thông báo ngay cho bên kia biết về việc hủy bỏ, nếu không thông báo mà gây thiệt hại thì phải bồi thường."
+    hieu_luc_tu: "2017-01-01"
+  blds_424_k1:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 424
+    khoan: 1
+    mapc: "09001000000000003000001500000000000000000007000000000000000042400000000000000000"
+    ten: "Điều 9.1.LQ.424. Huỷ bỏ hợp đồng do chậm thực hiện nghĩa vụ"
+    trich: "1. Trường hợp bên có nghĩa vụ không thực hiện đúng nghĩa vụ mà bên có quyền yêu cầu thực hiện nghĩa vụ trong một thời hạn hợp lý nhưng bên có nghĩa vụ không thực hiện thì bên có quyền có thể huỷ bỏ hợp đồng."
+    hieu_luc_tu: "2017-01-01"
+  blds_428:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 428
+    khoan: "1, 2, 4, 5"
+    mapc: "09001000000000003000001500000000000000000007000000000000000042800000000000000000"
+    ten: "Điều 9.1.LQ.428. Đơn phương chấm dứt thực hiện hợp đồng"
+    trich: "1. Một bên có quyền đơn phương chấm dứt thực hiện hợp đồng và không phải bồi thường thiệt hại khi bên kia vi phạm nghiêm trọng nghĩa vụ trong hợp đồng hoặc các bên có thỏa thuận hoặc pháp luật có quy định. … 2. Bên đơn phương chấm dứt thực hiện hợp đồng phải thông báo ngay cho bên kia biết về việc chấm dứt hợp đồng, nếu không thông báo mà gây thiệt hại thì phải bồi thường. … 4. Bên bị thiệt hại do hành vi không thực hiện đúng nghĩa vụ trong hợp đồng của bên kia được bồi thường. … 5. Trường hợp việc đơn phương chấm dứt thực hiện hợp đồng không có căn cứ quy định tại khoản 1 Điều này thì bên đơn phương chấm dứt thực hiện hợp đồng được xác định là bên vi phạm nghĩa vụ và phải thực hiện trách nhiệm dân sự theo quy định của Bộ luật này, luật khác có liên quan do không thực hiện đúng nghĩa vụ trong hợp đồng."
+    hieu_luc_tu: "2017-01-01"
+  blds_429:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 429
+    khoan: null
+    mapc: "09001000000000003000001500000000000000000007000000000000000042900000000000000000"
+    ten: "Điều 9.1.LQ.429. Thời hiệu khởi kiện về hợp đồng"
+    trich: "Thời hiệu khởi kiện để yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 03 năm, kể từ ngày người có quyền yêu cầu biết hoặc phải biết quyền và lợi ích hợp pháp của mình bị xâm phạm."
+    hieu_luc_tu: "2017-01-01"
+  blds_468_k2:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 468
+    khoan: 2
+    mapc: "09001000000000003000001600000000000000000004000000000000000046800000000000000000"
+    ten: "Điều 9.1.LQ.468. Lãi suất"
+    trich: "2. Trường hợp các bên có thoả thuận về việc trả lãi, nhưng không xác định rõ lãi suất và có tranh chấp về lãi suất thì lãi suất được xác định bằng 50% mức lãi suất giới hạn quy định tại khoản 1 Điều này tại thời điểm trả nợ."
+    hieu_luc_tu: "2017-01-01"
+  blds_481_k2:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 481
+    khoan: 2
+    mapc: "09001000000000003000001600000000000000000005000000000000000048100000000000000000"
+    ten: "Điều 9.1.LQ.481. Trả tiền thuê"
+    trich: "2. Trường hợp các bên thoả thuận việc trả tiền thuê theo kỳ hạn thì bên cho thuê có quyền đơn phương chấm dứt thực hiện hợp đồng, nếu bên thuê không trả tiền trong ba kỳ liên tiếp, trừ trường hợp có thỏa thuận khác hoặc pháp luật có quy định khác."
+    hieu_luc_tu: "2017-01-01"
+  blds_519_k4:
+    so_hieu: 91/2015/QH13
+    ten_van_ban: Bộ luật Dân sự 2015
+    dieu: 519
+    khoan: 4
+    mapc: "09001000000000003000001600000000000000000009000000000000000051900000000000000000"
+    ten: "Điều 9.1.LQ.519. Trả tiền dịch vụ"
+    trich: "4. Trường hợp dịch vụ được cung ứng không đạt được như thoả thuận hoặc công việc không được hoàn thành đúng thời hạn thì bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại."
+    hieu_luc_tu: "2017-01-01"
+  tm_37_k1:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 37
+    khoan: 1
+    mapc: "340130000000000020000020000000000000000003700000000000000000"
+    ten: "Điều 34.13.LQ.37. Thời hạn giao hàng"
+    trich: "1. Bên bán phải giao hàng vào đúng thời điểm giao hàng đã thỏa thuận trong hợp đồng."
+    hieu_luc_tu: "2006-01-01"
+  tm_297_k1:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 297
+    khoan: 1
+    mapc: "340130000000000070000010000000000000000029700000000000000000"
+    ten: "Điều 34.13.LQ.297. Buộc thực hiện đúng hợp đồng"
+    trich: "1. Buộc thực hiện đúng hợp đồng là việc bên bị vi phạm yêu cầu bên vi phạm thực hiện đúng hợp đồng hoặc dùng các biện pháp khác để hợp đồng được thực hiện và bên vi phạm phải chịu chi phí phát sinh."
+    hieu_luc_tu: "2006-01-01"
+  tm_300:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 300
+    khoan: null
+    mapc: "340130000000000070000010000000000000000030000000000000000000"
+    ten: "Điều 34.13.LQ.300. Phạt vi phạm"
+    trich: "Phạt vi phạm là việc bên bị vi phạm yêu cầu bên vi phạm trả một khoản tiền phạt do vi phạm hợp đồng nếu trong hợp đồng có thỏa thuận, trừ các trường hợp miễn trách nhiệm quy định tại Điều 294 của Luật này."
+    hieu_luc_tu: "2006-01-01"
+  tm_301:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 301
+    khoan: null
+    mapc: "340130000000000070000010000000000000000030100000000000000000"
+    ten: "Điều 34.13.LQ.301. Mức phạt vi phạm"
+    trich: "Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thỏa thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm, trừ trường hợp quy định tại Điều 266 của Luật này."
+    hieu_luc_tu: "2006-01-01"
+  tm_302:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 302
+    khoan: "1, 2"
+    mapc: "340130000000000070000010000000000000000030200000000000000000"
+    ten: "Điều 34.13.LQ.302. Bồi thường thiệt hại"
+    trich: "1. Bồi thường thiệt hại là việc bên vi phạm bồi thường những tổn thất do hành vi vi phạm hợp đồng gây ra cho bên bị vi phạm. … 2. Giá trị bồi thường thiệt hại bao gồm giá trị tổn thất thực tế, trực tiếp mà bên bị vi phạm phải chịu do bên vi phạm gây ra và khoản lợi trực tiếp mà bên bị vi phạm đáng lẽ được hưởng nếu không có hành vi vi phạm."
+    hieu_luc_tu: "2006-01-01"
+  tm_306:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 306
+    khoan: null
+    mapc: "340130000000000070000010000000000000000030600000000000000000"
+    ten: "Điều 34.13.LQ.306. Quyền yêu cầu tiền lãi do chậm thanh toán"
+    trich: "Trường hợp bên vi phạm hợp đồng chậm thanh toán tiền hàng hay chậm thanh toán thù lao dịch vụ và các chi phí hợp lý khác thì bên bị vi phạm hợp đồng có quyền yêu cầu trả tiền lãi trên số tiền chậm trả đó theo lãi suất nợ quá hạn trung bình trên thị trường tại thời điểm thanh toán tương ứng với thời gian chậm trả, trừ trường hợp có thỏa thuận khác hoặc pháp luật có quy định khác."
+    hieu_luc_tu: "2006-01-01"
+  tm_307:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 307
+    khoan: "1, 2"
+    mapc: "340130000000000070000010000000000000000030700000000000000000"
+    ten: "Điều 34.13.LQ.307. Quan hệ giữa chế tài phạt vi phạm và chế tài bồi thường thiệt hại"
+    trich: "1. Trường hợp các bên không có thỏa thuận phạt vi phạm thì bên bị vi phạm chỉ có quyền yêu cầu bồi thường thiệt hại, trừ trường hợp Luật này có quy định khác. … 2. Trường hợp các bên có thỏa thuận phạt vi phạm thì bên bị vi phạm có quyền áp dụng cả chế tài phạt vi phạm và buộc bồi thường thiệt hại, trừ trường hợp Luật này có quy định khác."
+    hieu_luc_tu: "2006-01-01"
+  tm_312_k4:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 312
+    khoan: 4
+    mapc: "340130000000000070000010000000000000000031200000000000000000"
+    ten: "Điều 34.13.LQ.312. Hủy bỏ hợp đồng"
+    trich: "4. Trừ các trường hợp miễn trách nhiệm quy định tại Điều 294 của Luật này, chế tài hủy bỏ hợp đồng được áp dụng trong các trường hợp sau đây: … a) Xảy ra hành vi vi phạm mà các bên đã thỏa thuận là điều kiện để hủy bỏ hợp đồng; … b) Một bên vi phạm cơ bản nghĩa vụ hợp đồng."
+    hieu_luc_tu: "2006-01-01"
+  tm_319:
+    so_hieu: 36/2005/QH11
+    ten_van_ban: Luật Thương mại 2005
+    dieu: 319
+    khoan: null
+    mapc: "340130000000000070000020000000000000000031900000000000000000"
+    ten: "Điều 34.13.LQ.319. Thời hiệu khởi kiện"
+    trich: "Thời hiệu khởi kiện áp dụng đối với các tranh chấp thương mại là hai năm, kể từ thời điểm quyền và lợi ích hợp pháp bị xâm phạm, trừ trường hợp quy định tại điểm e khoản 1 Điều 237 của Luật này."
+    hieu_luc_tu: "2006-01-01"
+  blld_36_k2:
+    so_hieu: 45/2019/QH14
+    ten_van_ban: Bộ luật Lao động 2019
+    dieu: 36
+    khoan: 2
+    mapc: "200020000000000030000030000000000000000003600000000000000000"
+    ten: "Điều 20.2.LQ.36. Quyền đơn phương chấm dứt hợp đồng lao động của người sử dụng lao động"
+    trich: "2. Khi đơn phương chấm dứt hợp đồng lao động trong trường hợp quy định tại các điểm a, b, c, đ và g khoản 1 Điều này, người sử dụng lao động phải báo trước cho người lao động như sau: … a) Ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn; … b) Ít nhất 30 ngày đối với hợp đồng lao động xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng; … c) Ít nhất 03 ngày làm việc đối với hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng và đối với trường hợp quy định tại điểm b khoản 1 Điều này; … d) Đối với một số ngành, nghề, công việc đặc thù thì thời hạn báo trước được thực hiện theo quy định của Chính phủ."
+    hieu_luc_tu: "2021-01-01"
+  blld_39:
+    so_hieu: 45/2019/QH14
+    ten_van_ban: Bộ luật Lao động 2019
+    dieu: 39
+    khoan: null
+    mapc: "200020000000000030000030000000000000000003900000000000000000"
+    ten: "Điều 20.2.LQ.39. Đơn phương chấm dứt hợp đồng lao động trái pháp luật"
+    trich: "Đơn phương chấm dứt hợp đồng lao động trái pháp luật là trường hợp chấm dứt hợp đồng lao động không đúng quy định tại các điều 35, 36 và 37 của Bộ luật này."
+    hieu_luc_tu: "2021-01-01"
+  blld_41_k1:
+    so_hieu: 45/2019/QH14
+    ten_van_ban: Bộ luật Lao động 2019
+    dieu: 41
+    khoan: 1
+    mapc: "200020000000000030000030000000000000000004100000000000000000"
+    ten: "Điều 20.2.LQ.41. Nghĩa vụ của người sử dụng lao động khi đơn phương chấm dứt hợp đồng lao động trái pháp luật"
+    trich: "1. Phải nhận người lao động trở lại làm việc theo hợp đồng lao động đã giao kết; phải trả tiền lương, đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp trong những ngày người lao động không được làm việc và phải trả thêm cho người lao động một khoản tiền ít nhất bằng 02 tháng tiền lương theo hợp đồng lao động. … Sau khi được nhận lại làm việc, người lao động hoàn trả cho người sử dụng lao động các khoản tiền trợ cấp thôi việc, trợ cấp mất việc làm nếu đã nhận của người sử dụng lao động. … Trường hợp không còn vị trí, công việc đã giao kết trong hợp đồng lao động mà người lao động vẫn muốn làm việc thì hai bên thỏa thuận để sửa đổi, bổ sung hợp đồng lao động. … Trường hợp vi phạm quy định về thời hạn báo trước quy định tại khoản 2 Điều 36 của Bộ luật này thì phải trả một khoản tiền tương ứng với tiền lương theo hợp đồng lao động trong những ngày không báo trước."
+    hieu_luc_tu: "2021-01-01"
+  blld_190:
+    so_hieu: 45/2019/QH14
+    ten_van_ban: Bộ luật Lao động 2019
+    dieu: 190
+    khoan: "1, 3"
+    mapc: "200020000000000140000020000000000000000019000000000000000000"
+    ten: "Điều 20.2.LQ.190. Thời hiệu yêu cầu giải quyết tranh chấp lao động cá nhân"
+    trich: "1. Thời hiệu yêu cầu hòa giải viên lao động thực hiện hòa giải tranh chấp lao động cá nhân là 06 tháng kể từ ngày phát hiện ra hành vi mà bên tranh chấp cho rằng quyền và lợi ích hợp pháp của mình bị vi phạm. … 3. Thời hiệu yêu cầu Tòa án giải quyết tranh chấp lao động cá nhân là 01 năm kể từ ngày phát hiện ra hành vi mà bên tranh chấp cho rằng quyền và lợi ích hợp pháp của mình bị vi phạm."
+    hieu_luc_tu: "2021-01-01"

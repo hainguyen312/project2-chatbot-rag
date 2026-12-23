@@ -1,6 +1,7 @@
 id: lao_dong_04_sach
 loai_hop_dong: lao_dong
 ben_nguoi_dung: nguoi_lao_dong
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2026-01-05
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng lao động đúng luật; tên công ty, MST, PII giả"
 ban_sach: true
@@ -9,7 +10,26 @@ nguoi_gan: claude
 nguoi_soat: null
 # Bản sạch: các con số nằm ĐÚNG ở ngưỡng luật (36 tháng, 30 ngày, 85%, 150%) — bẫy báo nhầm "trái luật".
 
-phat_hien_mong_doi: []
+phat_hien_mong_doi:
+  - id: d1
+    tang: danh_muc
+    danh_gia: thieu
+    bien_phap_mong_doi: [LD_SUA_DOI_BO_SUNG]
+    bien_phap_cam: [PHU_LUC_SUA_DOI]
+    checklist_item_id: CL_LD_BAO_HO
+    muc_do: thap
+    tu_khoa_any: ["bảo hộ"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới trang bị bảo hộ lao động. BLLĐ 2019 Điều 21 khoản 1 điểm h (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
+
+  - id: d2
+    tang: danh_muc
+    danh_gia: thieu
+    checklist_item_id: CL_LD_DAO_TAO
+    muc_do: thap
+    tu_khoa_any: ["đào tạo", "bồi dưỡng", "nâng cao trình độ"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào nói tới đào tạo, bồi dưỡng, nâng cao trình độ. BLLĐ 2019 Điều 21 khoản 1 điểm k (đã đối chiếu kho): hợp đồng lao động phải có nội dung này."
 
 khong_duoc_bao:
   - trich_chua: "xác định thời hạn 36 tháng"

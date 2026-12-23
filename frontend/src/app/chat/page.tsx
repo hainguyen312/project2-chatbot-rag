@@ -25,6 +25,17 @@ import {
   detectContract, wantsReview, singleUrl, readSSE, summarizeResult, summaryText,
   type Detection, type ReviewSource,
 } from "@/lib/review-in-chat";
+import {
+  NOTE_NO_MAPPING, hasLabels, loadMapping, mapStrings, maskWith, mergedMapping, nextReviewIds, saveMapping, unmaskWith,
+  validIds, type AnhXa,
+} from "@/lib/review-chat";
+import {
+  REVIEW_CHAT_INTAKE, INTAKE_EXPIRED, afterTypeChoice, cardText, expired as intakeExpired, intakeIds, pendingIntake,
+  toCard, type IntakeCard, type IntakeResponse,
+} from "@/lib/review-intake";
+import type { IntakeEvent } from "@/components/chat/IntakeCard";
+import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
+import type { PrepareResult } from "@/lib/review-v2";
 import { OFFICE_3D } from "@/lib/flags";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
@@ -195,6 +206,15 @@ export default function ChatPage() {
   /** Đề nghị "Rà soát?" chờ người dùng bấm; chưa bấm thì không gửi gì đi. */
   const [offer, setOffer] = useState<{ source: ReviewSource; question: string; raw: string; det: Detection | null } | null>(null);
   const [reviewing, setReviewing] = useState<{ chatId: string; stage: string | null } | null>(null);
+  // ── Nhận hợp đồng từ ô chat (bước 4d, cờ NEXT_PUBLIC_REVIEW_CHAT_INTAKE) ──
+  /** Thẻ "Kiểm tra lại trước khi rà soát" (chọn bên) sau khi bấm [Rà soát] trên thẻ tài liệu */
+  const [chatPrep, setChatPrep] = useState<{ chatId: string; msgIdx: number; prep: PrepareResult } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!REVIEW_CHAT_INTAKE) return;
+    const t = window.setInterval(() => setNow(Date.now()), 30_000);   // thẻ tài liệu hết hạn sau 30 phút
+    return () => window.clearInterval(t);
+  }, []);
   const [dragOver, setDragOver] = useState(false);
   const dragDepth = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -212,6 +232,30 @@ export default function ChatPage() {
   const composerRef = useRef<HTMLFormElement>(null);
   useFlip(composerRef, isEmpty, isEmpty);
   const freshFrom = useFreshFrom(activeChat?._id ?? null, activeChat?.messages?.length ?? 0);
+
+  // Bước 4c: chỉ hiện giá trị thật ở trình duyệt có bảng ánh xạ; server và LLM chỉ thấy nhãn
+  // Bước 4d: tài liệu gửi từ ô chat cũng có bảng ánh xạ riêng (theo mã tài liệu)
+  const mapIds = useMemo(() => [...(activeChat?.review_ids ?? []),
+    ...(REVIEW_CHAT_INTAKE ? intakeIds(activeChat?.messages ?? []) : [])], [activeChat?.review_ids, activeChat?.messages]);
+  const chatMap = useMemo(() => mergedMapping(mapIds), [mapIds]);
+  const shown = (s: string) => unmaskWith(s, chatMap.anhXa);
+  const showMsg = (m: Message): Message => (mapIds.length
+    ? { ...m, content: shown(m.content), review: m.review ? mapStrings(m.review, shown) : m.review } : m);
+  const missingMapNote = !!mapIds.length && chatMap.thieu
+    && !!activeChat?.messages.some((m) => hasLabels(m.content));
+
+  // Từ /review "Hỏi trong chat": /chat?id=… → mở đúng cuộc trò chuyện khi danh sách đã tải
+  const openIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) return;
+    openIdRef.current = id;
+    window.history.replaceState(null, "", "/chat");
+  }, []);
+  useEffect(() => {
+    const id = openIdRef.current;
+    if (id && chats.some((c) => c._id === id)) { chatActions.setActiveChat(id); openIdRef.current = null; }
+  }, [chats]);
 
   // Từ landing: /chat?q=… → điền sẵn câu hỏi (không tự gửi — có thể cần đăng nhập trước)
   useEffect(() => {
@@ -336,8 +380,9 @@ export default function ChatPage() {
     sendingRef.current = true;
     setSending(true);
 
-    // Chưa chọn cuộc trò chuyện nào → tự tạo mới rồi gửi tin vào đó.
-    let chat = activeChat;
+    // Chưa chọn cuộc trò chuyện nào → tự tạo mới rồi gửi tin vào đó. Bước 4d: onSend được gọi tiếp ngay sau khi lưu
+    // thẻ tài liệu → đọc bản mới nhất trong store thay vì state của lần render đã gọi
+    let chat = REVIEW_CHAT_INTAKE ? (chatActions.getActiveChat() ?? activeChat) : activeChat;
     if (!chat) {
       try {
         chat = await chatActions.createChat();
@@ -351,9 +396,15 @@ export default function ChatPage() {
     }
 
     const chatId = chat._id;
+    // Bước 4c: cuộc trò chuyện có hợp đồng → che giá trị có trong bảng ánh xạ trước khi lưu và gửi đi
+    const reviewIds = validIds(chat.review_ids);
+    // Bước 4d: thẻ tài liệu đang chờ câu hỏi → lượt này kèm tài liệu (bản đã che ở backend) làm ngữ cảnh
+    const intakeId = REVIEW_CHAT_INTAKE ? pendingIntake(chat.messages, Date.now()) : null;
+    const maskIds = [...reviewIds, ...(intakeId ? [intakeId] : [])];
+    const promptOut = maskIds.length ? maskWith(promptSent, mergedMapping(maskIds).anhXa) : promptSent;
     const nextMessages: Message[] = [
       ...chat.messages,
-      { role: "user", content: promptSent },
+      { role: "user", content: promptOut },
     ];
 
     try {
@@ -377,6 +428,7 @@ export default function ChatPage() {
     let metaHallucination = false;
     let metaCacheHit = false;
     let metaMemoriesUsed: MemoryUsed[] = [];
+    let reviewMeta: { review_ids_moi?: string[]; review_ids_mat?: string[] } | null = null;
 
     const persistAssistant = async (content: string) => {
       await patchChat(chatId, {
@@ -401,16 +453,24 @@ export default function ChatPage() {
         method: "POST",
         headers,
         body: JSON.stringify({
-          prompt: promptSent,
+          prompt: promptOut,
           history: nextMessages,
           query_mode: queryMode,
           user_id: userId,
           chat_id: chatId,
+          ...(reviewIds.length ? { review_id: reviewIds[reviewIds.length - 1], review_ids: reviewIds } : {}),
+          ...(intakeId ? { intake_id: intakeId } : {}),
         }),
       });
       if (!res.ok || !res.body) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         if (res.status === 401) throw new UserFacingError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        if (res.status === 404 && intakeId && data.error?.startsWith("Tài liệu đã hết hạn")) throw new UserFacingError(INTAKE_EXPIRED);
+        // Hợp đồng đang nói tới đã bị xoá (hoặc không còn truy cập được) → gỡ khỏi cuộc trò chuyện, báo người dùng
+        if ((res.status === 404 || res.status === 409) && reviewIds.length && data.error) {
+          if (res.status === 404) await patchChat(chatId, { review_ids: reviewIds.slice(0, -1) }).catch(() => {});
+          throw new UserFacingError(data.error);
+        }
         if (res.status === 429 && data.error) throw new UserFacingError(data.error);
         throw new Error(`HTTP ${res.status}`);
       }
@@ -431,12 +491,14 @@ export default function ChatPage() {
           if (!raw) continue;
           try {
             const evt = JSON.parse(raw) as {
-              type: "meta" | "token" | "done" | "error" | "status";
+              type: "meta" | "token" | "done" | "error" | "status" | "review";
               text?: string; passages?: Passage[]; message?: string;
               iteration?: number; max?: number;
               confidence_score?: number; hallucination_warning?: boolean; cache_hit?: boolean;
               memories_used?: MemoryUsed[];
+              review?: { review_ids_moi?: string[]; review_ids_mat?: string[] };
             };
+            if (evt.review) reviewMeta = evt.review;
             if (evt.type === "status") {
               setPendingStatus(evt.text ?? "");
               if (evt.iteration != null && evt.max != null)
@@ -469,9 +531,14 @@ export default function ChatPage() {
 
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
       await persistAssistant(answer);
+      // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
+      const rm = reviewMeta as { review_ids_moi?: string[]; review_ids_mat?: string[] } | null;
+      if (rm && (rm.review_ids_moi?.length || rm.review_ids_mat?.length)) {
+        await patchChat(chatId, { review_ids: nextReviewIds(reviewIds, rm.review_ids_moi, rm.review_ids_mat) }).catch(() => {});
+      }
       // Lượt hỏi đầu tiên → nhờ LLM đặt lại tên đoạn chat (chạy nền, không chặn giao diện)
       if (nextMessages.filter((m) => m.role === "user").length === 1) {
-        void chatActions.nameChatWithLLM(chatId, promptSent, answer);
+        void chatActions.nameChatWithLLM(chatId, promptOut, answer);
       }
 
       setStreamingChatId(chatId);
@@ -546,6 +613,7 @@ export default function ChatPage() {
    * thay vì gửi như câu hỏi. Trả true nếu đã xử lý. Nhận diện chạy trong trình duyệt, không gửi gì đi.
    */
   async function routeToReview(message: string): Promise<boolean> {
+    if (REVIEW_CHAT_INTAKE) return routeToIntake(message);
     if (attached) {
       const f = attached;
       const det = /\.(txt|md)$/i.test(f.name) ? detectContract(await f.text()) : null;
@@ -570,6 +638,231 @@ export default function ChatPage() {
       return true;
     }
     return false;
+  }
+
+  /** Bước 4d: tệp đính kèm, chữ dán dài hoặc một link → gửi /review/intake; trả true nếu đã xử lý. */
+  function routeToIntake(message: string): boolean {
+    let source: ReviewSource | null = null;
+    let question = message;
+    if (attached) { source = { type: "file", file: attached }; setAttached(null); }
+    else if (message.length >= PASTE_MIN_CHARS) { source = { type: "text", text: message }; question = ""; }
+    else {
+      const u = singleUrl(message);
+      if (u) { source = { type: "url", url: u.url }; question = u.rest; }
+    }
+    if (!source) return false;
+    setInput("");
+    void runIntake(source, question, message);
+    return true;
+  }
+
+  /**
+   * Gửi tài liệu tới backend để nhận diện (không rà soát, không tra cứu). Kết quả là thẻ trong tin nhắn của bot, lưu
+   * cùng cuộc trò chuyện. Toàn văn không lưu trong chat; câu hỏi kèm theo lưu bản đã che.
+   */
+  async function runIntake(source: ReviewSource, question: string, raw: string) {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    let chat = activeChat;
+    try {
+      if (!chat) chat = await chatActions.createChat();
+    } catch (err) {
+      chatActions.setError(`Không tạo được cuộc trò chuyện: ${String(err)}`);
+      setSending(false); sendingRef.current = false;
+      return;
+    }
+    const chatId = chat._id;
+    const base = chat.messages;
+    const attachment: Message["attachment"] =
+      source.type === "file" ? { type: "file", name: source.file.name, size: source.file.size }
+      : source.type === "url" ? { type: "url", url: source.url }
+      : { type: "text", chars: source.text.length };
+    const firstTurn = !base.some((m) => m.role === "user");
+    const name = source.type === "file" ? source.file.name : source.type === "url" ? "văn bản từ link" : "văn bản dán vào";
+    let msgs: Message[] = [...base, { role: "user", content: "", attachment }];
+    let follow: { card: IntakeCard; idx: number } | null = null;
+    let plainResend = false;
+    try {
+      await patchChat(chatId, {
+        messages: msgs,
+        ...(firstTurn && (!chat.title_source || chat.title_source === "auto")
+          ? { title: `Tài liệu: ${name.length > 40 ? `${name.slice(0, 40)}…` : name}`, title_source: "auto" as const } : {}),
+      });
+      setPendingChatId(chatId);
+      setPendingStatus("Đang đọc văn bản…");
+      const fd = new FormData();
+      if (source.type === "file") fd.append("file", source.file);
+      if (source.type === "url") fd.append("url", source.url);
+      if (source.type === "text") fd.append("text", source.text);
+      if (question) fd.append("cau_hoi", question);
+      const token = await getIdToken();
+      const res = await fetch("/api/review/intake", { method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      const data = (await res.json().catch(() => ({}))) as IntakeResponse & { detail?: unknown };
+      if (!res.ok) {
+        const msg = typeof data.detail === "string" ? data.detail : "Không đọc được văn bản, vui lòng thử lại.";
+        await patchChat(chatId, { messages: [...msgs, { role: "assistant", content: `⚠️ ${msg}` }] });
+        return;
+      }
+      if (data.hanh_dong === "tin_nhan") {                   // chữ ngắn hơn ngưỡng: tin nhắn thường
+        await patchChat(chatId, { messages: base });
+        plainResend = true;
+        return;
+      }
+      const anhXa = data.anh_xa ?? {};
+      if (data.intake_id) saveMapping(data.intake_id, anhXa);
+      const masked = question ? maskWith(question, anhXa) : "";
+      const card = toCard(data, masked, Date.now());
+      if (!card) throw new Error("intake");
+      // Không phải hợp đồng: lượt chat kế tiếp dùng tài liệu làm ngữ cảnh. Có câu hỏi kèm → hỏi luôn (tách thành lượt
+      // riêng để câu hỏi không lặp trong tin nhắn tài liệu)
+      if (card.hanh_dong === "hoi_dap") card.cho_cau_hoi = true;
+      else if (masked) msgs = [...base, { role: "user", content: masked, attachment }];
+      msgs = [...msgs, { role: "assistant", kind: "intake", intake: card, content: cardText(card) }];
+      await patchChat(chatId, { messages: msgs });
+      if (card.hanh_dong === "chay_luon" || (card.hanh_dong === "hoi_dap" && masked)) follow = { card, idx: msgs.length - 1 };
+    } catch {
+      await patchChat(chatId, { messages: [...msgs, { role: "assistant", content: "⚠️ Mất kết nối khi đọc văn bản, vui lòng thử lại." }] })
+        .catch(() => {});
+    } finally {
+      setPendingChatId(null); setPendingStatus(null);
+      setSending(false);
+      sendingRef.current = false;
+    }
+    if (plainResend) { void onSend(undefined, raw, true); return; }
+    if (follow?.card.hanh_dong === "chay_luon") void onIntake(follow.idx, { kind: "ra_soat" }, chatId);
+    else if (follow?.card.cau_hoi) void onSend(undefined, follow.card.cau_hoi, true);
+  }
+
+  /** Người dùng bấm trên thẻ tài liệu (bước 4d). Bấm xong khoá thẻ, lưu lựa chọn cùng cuộc trò chuyện. */
+  async function onIntake(msgIdx: number, ev: IntakeEvent, chatIdArg?: string) {
+    if (sendingRef.current) return;
+    const chat = chatIdArg ? chatActions.getChat(chatIdArg) : activeChat;
+    const card = chat?.messages[msgIdx]?.intake;
+    if (!chat || !card) return;
+    if (intakeExpired(card, Date.now())) { chatActions.setError(INTAKE_EXPIRED); return; }
+    const setCard = async (c: IntakeCard) => {
+      const cur = chatActions.getChat(chat._id)?.messages ?? chat.messages;
+      await patchChat(chat._id, { messages: cur.map((m, i) => (i === msgIdx ? { ...m, intake: c, content: cardText(c) } : m)) });
+    };
+    if (ev.kind === "doi_loai") { await setCard({ ...card, doi_loai: true }); return; }
+    if (ev.kind === "hoi_dap") {
+      await setCard({ ...card, chon: { kieu: "hoi_dap" }, cho_cau_hoi: true });
+      if (card.cau_hoi) void onSend(undefined, card.cau_hoi, true);
+      else inputRef.current?.focus();
+      return;
+    }
+    if (ev.loai) {
+      const next = afterTypeChoice(card, ev.loai, ev.ten_loai ?? "");
+      if (next !== "ra_soat") { await setCard(next); return; }       // loại chưa hỗ trợ: thẻ báo, không rà soát
+    }
+    sendingRef.current = true;
+    setSending(true);
+    try {
+      await setCard({ ...card, chon: { kieu: "ra_soat", ...(ev.loai ? { loai: ev.loai } : {}), ...(ev.ten_loai ? { ten_loai: ev.ten_loai } : {}) } });
+      setPendingChatId(chat._id);
+      setPendingStatus("Đang đọc các bên trong hợp đồng…");
+      const fd = new FormData();
+      fd.append("intake_id", card.intake_id);
+      if (ev.loai) fd.append("contract_type", ev.loai);
+      if (ev.ten_loai) fd.append("ten_loai", ev.ten_loai);
+      const token = await getIdToken();
+      const res = await fetch("/api/review/prepare", { method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        await setCard({ ...card, chon: null });
+        chatActions.setError(typeof data.detail === "string" ? data.detail : "Không đọc được văn bản, vui lòng thử lại.");
+        return;
+      }
+      setChatPrep({ chatId: chat._id, msgIdx, prep: { ...(data as PrepareResult), anh_xa: loadMapping(card.intake_id) ?? {} } });
+    } catch {
+      await setCard({ ...card, chon: null }).catch(() => {});
+      chatActions.setError("Mất kết nối khi đọc văn bản, vui lòng thử lại.");
+    } finally {
+      setPendingChatId(null); setPendingStatus(null);
+      setSending(false);
+      sendingRef.current = false;
+    }
+  }
+
+  /** Huỷ ở thẻ chọn bên → mở khoá thẻ tài liệu để chọn lại. */
+  async function cancelChatPrep() {
+    const cp = chatPrep;
+    setChatPrep(null);
+    if (!cp) return;
+    const chat = chatActions.getChat(cp.chatId);
+    const card = chat?.messages[cp.msgIdx]?.intake;
+    if (chat && card) {
+      await patchChat(chat._id, { messages: chat.messages.map((m, i) => (i === cp.msgIdx ? { ...m, intake: { ...card, chon: null } } : m)) })
+        .catch(() => {});
+    }
+  }
+
+  /** Rà soát v2 từ bản nháp (đã chọn bên); kết quả đã che, trình duyệt giữ bảng ánh xạ theo mã lần rà soát. */
+  async function runChatAnalyze(c: PrepareChoice) {
+    const cp = chatPrep;
+    if (!cp || sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    setChatPrep(null);
+    const chat = chatActions.getChat(cp.chatId);
+    if (!chat) { setSending(false); sendingRef.current = false; return; }
+    const map = cp.prep.anh_xa;
+    setReviewing({ chatId: chat._id, stage: "analyze" });
+    let result: Record<string, unknown> | null = null;
+    let errMsg: string | null = null;
+    try {
+      const fd = new FormData();
+      fd.append("draft_id", cp.prep.draft_id);
+      fd.append("party", c.party);
+      fd.append("contract_type", c.contract_type);
+      if (c.contract_type === "khac" && c.ten_loai.trim()) fd.append("ten_loai", c.ten_loai.trim());
+      if (c.signed_on) fd.append("signed_on", c.signed_on);
+      if (c.tinh_trang) fd.append("tinh_trang", c.tinh_trang);
+      fd.append("save", "true");
+      const token = await getIdToken();
+      const res = await fetch("/api/review", { method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      await readSSE(res, (ev) => {
+        if (ev.type === "status") setReviewing({ chatId: chat._id, stage: String(ev.stage) });
+        else if (ev.type === "result") result = ev;
+        else if (ev.type === "error") errMsg = String(ev.message);
+      });
+    } catch {
+      errMsg = "Mất kết nối khi rà soát, vui lòng thử lại.";
+    }
+    const got = result as Record<string, unknown> | null;
+    const msgs = chatActions.getChat(chat._id)?.messages ?? chat.messages;
+    try {
+      if (got && got.trang_thai === "chua_ho_tro") {
+        await patchChat(chat._id, { messages: [...msgs, { role: "assistant", content: String(got.thong_bao ?? "") }] });
+      } else if (got) {
+        const review = summarizeResult(got, reviewLabel);           // bản đã che; hiển thị thay nhãn ở trình duyệt
+        const hid = typeof got.history_id === "string" ? got.history_id : null;
+        if (hid) saveMapping(hid, map);
+        await patchChat(chat._id, {
+          messages: [...msgs, { role: "assistant", kind: "review_result", review, content: summaryText(review) }],
+          ...(hid ? { review_ids: nextReviewIds(chat.review_ids, [hid]) } : {}),
+        });
+      } else {
+        await patchChat(chat._id, {
+          messages: [...msgs, { role: "assistant", content: `⚠️ ${errMsg ?? "Không nhận được kết quả rà soát, vui lòng thử lại."}` }],
+        });
+      }
+    } finally {
+      setReviewing(null);
+      setSending(false);
+      sendingRef.current = false;
+    }
+  }
+
+  /** Nhãn căn cứ trong thẻ kết quả rà soát. */
+  function reviewLabel(p: { source?: string; url?: string; mapc?: string; ten?: string; vbqppl?: string }): string {
+    if (p.source === "web" || p.source === "web_realtime") {   // bài viết web không phải văn bản luật
+      let host = "";
+      try { host = p.url ? new URL(p.url).hostname.replace(/^www\./, "") : ""; } catch { /* url hỏng */ }
+      return `bài viết web${host ? ` (${host})` : ""}`;
+    }
+    return citationOf({ mapc: p.mapc ?? "", ten: p.ten ?? "", noidung: "", vbqppl: p.vbqppl, source: p.source }).label;
   }
 
   /** Gọi /review/analyze (v1) có sẵn; tiến trình và kết quả hiện thành tin nhắn trong chat. */
@@ -620,8 +913,17 @@ export default function ChatPage() {
     } catch {
       errMsg = "Mất kết nối khi rà soát, vui lòng thử lại.";
     }
-    const got = result as Record<string, unknown> | null;
+    let got = result as Record<string, unknown> | null;
     const firstTurn = nextMessages.filter((m) => m.role === "user").length === 1;
+    // Bước 4c (backend bật DOC_REVIEW_CHAT_CONTEXT): kết quả kèm bảng ánh xạ → giữ bảng ở trình duyệt, che lại bản
+    // tóm tắt trước khi lưu vào chat, gắn mã lần rà soát vào cuộc trò chuyện để hỏi tiếp
+    let attachId: string | null = null;
+    if (got && got.anh_xa && typeof got.history_id === "string") {
+      const { anh_xa, ...rest } = got as Record<string, unknown> & { anh_xa: AnhXa };
+      saveMapping(got.history_id, anh_xa);
+      got = mapStrings(rest, (s) => maskWith(s, anh_xa));
+      attachId = got.history_id as string;
+    }
     try {
       if (got) {
         const review = summarizeResult(got, (p) => {
@@ -635,6 +937,7 @@ export default function ChatPage() {
         const name = review.tieu_de || review.loai_van_ban;
         await patchChat(chatId, {
           messages: [...nextMessages, { role: "assistant", kind: "review_result", review, content: summaryText(review) }],
+          ...(attachId ? { review_ids: nextReviewIds(chat.review_ids, [attachId]) } : {}),
           ...(firstTurn && name && (!chat.title_source || chat.title_source === "auto")
             ? { title: `Rà soát: ${name.length > 40 ? `${name.slice(0, 40)}…` : name}`, title_source: "auto" as const } : {}),
         });
@@ -1042,11 +1345,15 @@ export default function ChatPage() {
               <div className="flex-1 overflow-y-auto">
                 <div key={activeChat._id} className="anim-fade mx-auto w-full px-4 py-6 md:py-10" style={{ maxWidth: "var(--reading-width)" }}>
                   <div className="space-y-8">
+                    {missingMapNote && (
+                      <p className="rounded-lg px-3 py-2 text-[13px]"
+                        style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>{NOTE_NO_MAPPING}</p>
+                    )}
                     {activeChat.messages.map((m, idx) => {
                       if (idx === revealHideIdx) return null;
                       const row = (
                       <MessageRow
-                        m={m} idx={idx} chatId={activeChat._id}
+                        m={showMsg(m)} idx={idx} chatId={activeChat._id}
                         isSelected={selectedMsgIdx === idx}
                         onSelect={(passages, focusIndex) => {
                           if (focusIndex != null && focusIndex >= 0) {
@@ -1065,6 +1372,9 @@ export default function ChatPage() {
                         onSaveTtsUrl={saveTtsUrl}
                         isAnyTTSActive={speakingIdx !== null || loadingIdx !== null}
                         onSaveFeedback={m.role === "assistant" ? handleFeedback : undefined}
+                        onIntake={REVIEW_CHAT_INTAKE ? (i, ev) => void onIntake(i, ev) : undefined}
+                        intakeBusy={sending || !!chatPrep}
+                        now={now}
                       />
                       );
                       // Câu hỏi vừa gửi bay lên nhẹ; tin tải từ lịch sử và câu trả lời (đã hiện dần) giữ nguyên
@@ -1073,7 +1383,13 @@ export default function ChatPage() {
                         : <Fragment key={idx}>{row}</Fragment>;
                     })}
                     {streamingChatId === activeChat._id && (postStreamReveal || revealedStreamText.length > 0) && (
-                      <div className="anim-fade-up"><BotBubble content={revealedStreamText || " "} /></div>
+                      <div className="anim-fade-up"><BotBubble content={shown(revealedStreamText) || " "} /></div>
+                    )}
+                    {REVIEW_CHAT_INTAKE && chatPrep?.chatId === activeChat._id && (
+                      <div className="anim-fade-up max-w-[85%] md:max-w-[75%]">
+                        <PrepareCard prep={chatPrep.prep} busy={sending} onConfirm={(c) => void runChatAnalyze(c)}
+                          onCancel={() => void cancelChatPrep()} />
+                      </div>
                     )}
                     {reviewing?.chatId === activeChat._id && (
                       <div className="anim-fade-up"><ReviewProgressCard stage={reviewing.stage} /></div>

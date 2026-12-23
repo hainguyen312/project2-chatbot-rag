@@ -47,8 +47,9 @@ Hai lượt gọi API thay vì một, để người dùng chọn bên **trướ
 | Endpoint | Việc | Trả về |
 |---|---|---|
 | `POST /review/prepare` | (0)–(3) | `draft_id`, loại HĐ gợi ý (chính, phụ, độ tin cậy, câu trích), các bên (vai trò + nhãn che), ngày ký + câu trích, cảnh báo đọc file, `vung_can_xac_nhan` (nếu có bản scan/ảnh) |
-| `GET /review/drafts/{draft_id}/regions/{rid}.png` | ảnh cắt một vùng (chỉ chủ draft, hết hạn cùng draft) | PNG |
-| `POST /review/drafts/{draft_id}/regions` | nhận trạng thái từng vùng: `xac_nhan` / `sua` (kèm chữ) / `bo_qua` | văn bản sau ghép, chạy lại (1)–(3) |
+| `GET /review/drafts/{draft_id}/regions/{rid}.jpg` | ảnh cắt một vùng (chỉ chủ draft, hết hạn cùng draft). ~~PNG~~: JPEG vì PNG của ảnh chụp nặng 5–11 MB/trang và nén chậm (đo 22/12/2026 trên 24 PDF P-030, JPEG 0,4–0,9 MB/trang) | JPEG |
+| `GET /review/drafts/{draft_id}/regions/suggestions` | cờ `DOC_REVIEW_HANDWRITING_OCR`: gợi ý chữ VietOCR cho vùng chưa xác nhận (gọi sau khi hiện màn xác nhận, không chặn `prepare`) | `{goi_y: {id: {chu_may_doc, o_so, dien_san, doc_kem}}}` |
+| `POST /review/drafts/{draft_id}/regions` | nhận trạng thái từng vùng: `xac_nhan` / `sua` (kèm chữ) / `bo_qua` | văn bản sau ghép, chạy lại (1)–(3): như `prepare` với `draft_id` **mới** và `anh_xa` mới (che lại sau ghép) |
 | `POST /review/analyze` | nhận `draft_id`, `party`, `contract_type?` (loại người dùng chọn/sửa), `signed_on?`, `save`, `save_original` → (4)–(11), SSE như hiện tại | `result` v2 |
 
 Khi còn vùng ô số chưa xử lý (chưa xác nhận, chưa sửa, chưa bỏ qua), `analyze` vẫn chạy nhưng giao diện nhắc trước;
@@ -100,7 +101,9 @@ services/contract_review/
   "version": 2,
   "ben_nguoi_dung": "ben_thue",            // hoặc "trung_lap"
   "loai_hop_dong": {"ma": "thue_nha", "ten": "Hợp đồng thuê nhà ở", "phu": ["dat_coc"],
-                    "muc_ho_tro": "rieng | chung", "nguon": "tu_khoa | llm | nguoi_dung"},   // mục 11, 12
+                    "muc_ho_tro": "rieng | chung", "nguon": "tu_khoa | llm | nguoi_dung",
+                    "do_tin_cay": "cao | thap"},   // mục 11, 12
+  "trang_thai": "da_ra_soat | chua_ho_tro | cho_xac_nhan_loai",   // cờ DOC_REVIEW_TYPE_GATE (mục 12); chua_ho_tro: phat_hien rỗng
   "ngay_ky": "2026-03-01", "ngay_ky_nguon": "hop_dong|nguoi_dung|mac_dinh_hom_nay",
   "tinh_trang": "chua_ky | da_ky | tranh_chap | khong_ro",   // người dùng chọn ở /review/prepare (mục 15)
   "phat_hien": [{
@@ -245,8 +248,14 @@ Quy tắc kèm theo:
 - Không đổi hành vi `extract_pdf`/`_ocr_page` mà luồng nạp luật đang dùng; viết hàm mới (`ocr_regions.py`). Trước khi
   chạm vào `pdf_extract.py`, thêm test khoá hành vi hiện tại (PDF có lớp chữ, lọc chú thích, trang scan khi có/không có
   OCR).
-- Ghim phiên bản PaddleOCR trong `requirements.txt` và kiểm cách gọi trong `_ocr_page` (tham số khởi tạo, `.ocr(...,
-  cls=True)`) có khớp bản cài không; nếu không khớp thì sửa ở PR riêng, kèm test.
+- ~~Ghim phiên bản PaddleOCR trong `requirements.txt`~~ (22/12/2026, bước 4b mục 2a): đo trên 24 PDF thật của P-030,
+  **chọn Tesseract `vie`**, không dùng PaddleOCR. PaddleOCR 3.8 (PP-OCRv6) đọc chữ in tiếng Việt sai 15,8% ("DÖNG",
+  "DIËN"), đánh dấu 57–72% dòng chỉ có chữ in, chậm 9–25 lần; số đo ở
+  `evaluation/results/handwriting_regions_step4b_2a_20261222.md`. Tesseract là gói hệ thống (`tesseract-ocr`,
+  `tesseract-ocr-vie`), không cài qua pip nên không làm `pdf_extract._ocr_page` (PaddleOCR) đổi hành vi; `ocr_regions.py`
+  ghim tesseract 5.x và SHA-256 của `vie.traineddata`, sai thì không OCR. Cách gọi PaddleOCR 2.x trong `_ocr_page` đã khoá
+  bằng test (`tests/test_pdf_extract.py`); bản 3.x không khớp (bỏ `show_log`, `.ocr(cls=)`), để nguyên vì kho luật chưa
+  cài PaddleOCR.
 - Log không ghi chữ OCR hay ảnh; chỉ ghi số trang, thời gian, tỷ lệ dòng tin cậy thấp.
 
 **Nguyên tắc:** OCR chữ tay tiếng Việt không đủ tin cậy (số đo P-030 ở `01-hien-trang.md`), và lỗi nguy hiểm nhất là
@@ -254,13 +263,27 @@ Quy tắc kèm theo:
 ảnh cho người dùng xác nhận, và không để giá trị chưa xác nhận làm căn cứ kết luận.
 
 **Phát hiện vùng** (`ocr_regions.py`, trên từng trang ảnh/scan):
-- Giữ độ tin cậy và toạ độ từng dòng mà PaddleOCR trả về (hiện `pdf_extract._ocr_page` đang bỏ đi; thêm hàm mới,
-  không đổi hàm cũ mà kho luật đang dùng).
-- Vùng cần xác nhận khi có một trong các dấu hiệu: độ tin cậy dòng < ngưỡng (đặt sau khi đo, bắt đầu 0,85); dòng có
-  đường chấm chấm/gạch chân in sẵn ("……", "____") và phần chữ cạnh đó; nét gạch xoá chồng chữ; chữ nằm ngoài lề
-  chính của trang. Ngưỡng và quy tắc là cấu hình, có test với ảnh mẫu.
-- Phân loại ô: `so` (có chữ số, %, "đồng", "ngày/tháng/năm" ngay cạnh) hoặc `chu`. Ô số chỉ điền sẵn khi mọi ký tự
-  đạt độ tin cậy ≥ 0,9; còn lại để trống.
+- Giữ độ tin cậy và toạ độ từng **từ** mà Tesseract trả về (TSV), ảnh rộng 2380 px (~288 dpi A4); thêm hàm mới,
+  không đổi hàm cũ mà kho luật đang dùng.
+- Vùng cần xác nhận: port quy tắc `detect.ts` của P-030 (độ tin cậy từ < ngưỡng, mực màu, chữ lạ, chữ cao bất thường,
+  ngoài cột chữ chính; dải chấm/gạch chân in sẵn là trung tính, không cắt vùng). Ngưỡng tin cậy **0,6** (không phải
+  0,85: đo ở 4b mục 2a, 0,85 chỉ thêm 1 ô mà báo nhầm 0,67 → 1,12/trang). Thêm **mực chưa đọc**: cụm mực không nằm trong
+  khung từ OCR nào → vùng `[không đọc được]` ở đúng dòng (Tesseract bỏ hẳn dòng gần như toàn chữ tay; recall tổng mọi ô
+  78,2% → 90,5%, `..._2b_20261222.md`). **Nét gạch xoá chồng chữ**: có bộ phát hiện nhưng mặc định tắt vì đo không đạt
+  (không thêm ô nào, báo nhầm tăng). Ngưỡng và quy tắc là cấu hình (`NguongVung`), có test với ảnh mẫu.
+- Phân loại ô: `so` hoặc `chu`, như P-030 `suggest.ts`: ô số khi chữ máy đọc có chữ số, hoặc chữ số cộng chữ cái dễ
+  nhầm với số (`DOoIlSBZ`) không ít hơn các chữ cái còn lại, xét cả chữ VietOCR lẫn chữ Tesseract của vùng.
+  ~~Ô số chỉ điền sẵn khi mọi ký tự đạt độ tin cậy ≥ 0,9; còn lại để trống.~~ **Ô số không bao giờ điền sẵn**: chữ máy
+  đọc chỉ hiện cạnh ô để người dùng đối chiếu ảnh rồi tự gõ. Lý do (P-030 `eval/ocr/results/finetune.md`): model tinh
+  chỉnh tự tin như nhau khi đúng và sai (label smoothing dồn xác suất về ~0,93; trên W3, W4 số đúng có `min` 0,72–0,93,
+  số sai 0,90–0,93), không ngưỡng nào tách được; với ngưỡng 0,9 cũ vẫn có số sai cùng dạng được điền sẵn
+  (`9018967419` thay cho `9018967174`). ~~Ô chữ điền sẵn khi xác suất ký tự thấp nhất ≥ 0,15, dưới 0,5 ghi "đọc
+  kém".~~ **Ô chữ chỉ điền sẵn khi** xác suất ký tự thấp nhất ≥ 0,5, có ít nhất 2 chữ cái, và vùng không phải mực
+  Tesseract không đọc ra chữ (`khong_doc_duoc`); chữ có "%" tính là ô số. Đổi ở 4b mục 5
+  (`evaluation/results/handwriting_flow_step4b_5_*.md`): với ngưỡng 0,15, ô số bị VietOCR đọc thành chữ cái vẫn được
+  điền sẵn ("8%" → "sé p", "15" → "tổ", min 0,15–0,46), và vùng `khong_doc_duoc` cả dòng được điền phần chữ in, bỏ mất
+  số tay cùng dòng ("Lãi chậm thanh toán mỗi" cho dòng có "0,9%"). Ngưỡng chọn trên người viết W3, W4. Điền sẵn không
+  phải xác nhận.
 - Vùng gắn với khoảng offset trong văn bản ghép, để biết phát hiện nào dựa vào vùng nào.
 
 **Ghép và trạng thái:**
@@ -268,6 +291,16 @@ Quy tắc kèm theo:
   `[không đọc được]`, không để chữ OCR rác lọt vào LLM.
 - Trạng thái vùng lưu trong draft và trong lịch sử (chỉ id vùng, loại, trạng thái, offset; ảnh cắt không lưu trừ khi
   người dùng chọn lưu file gốc).
+- **Đã làm ở bước 4b mục 4** (`services/contract_review/handwriting.py`, `v2.prepare_scan` / `xac_nhan_vung`):
+  - Trước khi người dùng xác nhận, mọi vùng là `[không đọc được]` trong văn bản gửi LLM (cả bóc loại/bên/ngày ký):
+    chữ OCR của vùng viết tay không ra khỏi máy chủ dưới bất kỳ dạng nào.
+  - Chữ OCR gốc (có dữ liệu cá nhân) và ảnh cắt chỉ ở bộ nhớ tiến trình (`KhoVung`, TTL 30 phút, ≤ 50 bản, ≤ 200 MB;
+    backend chạy 1 worker), không vào Mongo, lịch sử hay log; restart thì người dùng tải lại file.
+  - Trang scan: < 40 ký tự lớp chữ như `extract_pdf`, **hoặc ảnh phủ ≥ 80% trang** (lớp chữ do app scan tạo có cả chữ
+    tay OCR sai, không tin). PDF toàn lớp chữ đi đường cũ. Tối đa 20 trang scan mỗi file.
+  - Dấu câu ở hai đầu vùng ("An,") giữ ngoài phần thay: người dùng gõ "An" không làm mất dấu phẩy in sẵn (mất dấu phẩy
+    thì bộ che nuốt chữ in phía sau vào tên).
+  - Sau ghép, offset vùng đổi sang bản đã che; nhãn che chạm vùng thì vùng phủ cả nhãn.
 
 **Ràng buộc với các tầng:**
 - Tầng luật: trường (`lai_suat_nam`, `muc_phat`, `ngay_ky`…) lấy từ vùng `chua_xac_nhan` hoặc `bo_qua` → không
@@ -279,6 +312,11 @@ Quy tắc kèm theo:
 tay tốt hơn nhưng đưa ảnh có CCCD, chữ ký ra ngoài; nếu chủ repo muốn, phải là quyết định riêng có ghi lý do, sau cờ
 riêng, và người dùng đồng ý từng lần. Gợi ý chữ bằng một model nhận dạng chữ tay chạy local (vd VietOCR) là tuỳ chọn
 P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mục 05.
+**Đã làm ở bước 4b mục 3**: VietOCR tinh chỉnh của P-030 (ONNX fp16, onnxruntime CPU trên server,
+`services/contract_review/vietocr.py`), sau cờ `DOC_REVIEW_HANDWRITING_OCR`. Model không nằm trong repo (`models/vietocr/`
+hoặc `VIETOCR_MODEL_DIR`, Docker mount thư mục), ghim SHA-256, thiếu/sai thì không có gợi ý. Gợi ý không vào bản nháp, lịch
+sử hay log. **Giấy phép**: trọng số gốc VietOCR không ghi giấy phép, bản tinh chỉnh huấn luyện thêm trên UIT-HWDB (chỉ cho
+nghiên cứu): chỉ dùng học thuật, phi thương mại (P-030 ADR 006).
 
 ## 10. Cờ bật/tắt (biến môi trường, mặc định tắt)
 
@@ -290,17 +328,21 @@ P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mụ
 | `DOC_REVIEW_TAG_KEY` | Không phải cờ: khoá bí mật để sinh thẻ bọc (mục 8). Thiếu → thẻ `uuid4` |
 | `DOC_REVIEW_PII_MASK` | Bước (2) và (11) |
 | `DOC_REVIEW_RULES` | Bước (4) |
+| `DOC_REVIEW_PARTY_RISK` | Bước (6) theo bên người dùng (bước 7): LLM ghi bên chịu thiệt theo tên gọi trong hợp đồng, prompt không đổi theo bên; code bỏ điều khoản chỉ bất lợi cho bên kia. Cần `DOC_REVIEW_V2` |
 | `DOC_REVIEW_CHECKLIST` | Bước (5) thay `thieu_sot` tự do (06-checklist.md). Mục mới thêm sau cờ riêng của mục (trường `co` trong YAML), hỏi bằng lời gọi LLM riêng |
-| `DOC_REVIEW_EFFECTIVE_DATE` | Lọc hiệu lực theo ngày ký |
+| `DOC_REVIEW_EFFECTIVE_DATE` | Lọc hiệu lực theo ngày ký (bước 8, `effective.py`): căn cứ Pháp Điển chưa có hiệu lực hoặc đã hết hiệu lực vào ngày ký thì ghi chú; "vi phạm" của LLM không còn căn cứ đang có hiệu lực vào ngày ký → "cần xem lại". Ngày ký mặc định hôm nay thì cảnh báo. Không đụng phát hiện của tầng luật và kết quả web. Cần `DOC_REVIEW_V2` |
 | `DOC_REVIEW_REDLINE` | Bước (9) |
 | `DOC_REVIEW_HANDWRITING` | Bước (0b), endpoint vùng, ràng buộc giá trị chưa xác nhận (mục 9) |
+| `DOC_REVIEW_HANDWRITING_OCR` | Gợi ý chữ cho vùng viết tay bằng VietOCR local (mục 9). Cần `DOC_REVIEW_HANDWRITING` và model đúng mã băm. Tắt → ô nhập trống như cũ |
 | `DOC_REVIEW_IMAGES` | Nhận ảnh JPG/PNG nhiều trang |
 | `DOC_REVIEW_SCOPED_SEARCH` | Chấm lại kết quả tra cứu theo phạm vi văn bản của loại HĐ (mục 11). Tắt → tra toàn kho như hiện tại |
 | `DOC_REVIEW_CHAT_CONTEXT` | Kết quả rà soát là tin nhắn trong chat, cuộc trò chuyện gắn `review_id`; tool `contract_clause`, `review_findings`, `find_my_contract`; con trỏ bộ nhớ (mục 13). Tắt → chat như hiện tại |
-| `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Tắt → ô chat như hiện tại |
+| `DOC_REVIEW_CHAT_INTAKE` | Ô chat nhận file/link/chữ dài, nhận diện hợp đồng và đề nghị rà soát (mục 14). Chỉ chạy khi bật cả `DOC_REVIEW_V2` và `DOC_REVIEW_CHAT_CONTEXT`. Tắt → ô chat như hiện tại |
+| `DOC_REVIEW_TYPE_GATE` | Chỉ rà soát loại `ho_tro: true`; loại chưa hỗ trợ → `trang_thai: chua_ho_tro`, không gọi LLM rà soát (mục 12); thẻ xác nhận loại khi `do_tin_cay: thap` (mục 11, 14). Tắt → loại `khac` rà soát theo nguyên tắc chung như bước 4. Cần `DOC_REVIEW_V2` |
 | `NEXT_PUBLIC_REVIEW_IN_CHAT` | Giao diện rà soát trong chat của bước 2c (ô chat nhận file/link/chữ, thẻ kết quả); mục 13, 14. Tắt → trang chat như hiện tại |
-| `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện (mục 15). Tắt → chỉ `khuyen_nghi` như v1 |
-| `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Tắt → chat trả lời như chat gắn hợp đồng thường |
+| `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` | Ô chat gửi tài liệu cho `/review/intake` thay cho nhận diện tạm ở trình duyệt của bước 2c; thẻ tài liệu trong tin nhắn, chọn bên ngay trong chat (mục 14). Cần `NEXT_PUBLIC_REVIEW_IN_CHAT` và backend `DOC_REVIEW_CHAT_INTAKE`. Tắt → như bước 2c |
+| `DOC_REVIEW_REMEDIES` | Hướng xử lý theo pháp luật cho từng phát hiện, tình trạng hợp đồng ở bước chọn bên, câu sửa gợi ý khi chưa ký (mục 15). Cần `DOC_REVIEW_V2`. Tắt → chỉ `khuyen_nghi` như v1 |
+| `DOC_REVIEW_BREACH_GUIDE` | Tool `breach_guide` trong chat gắn hợp đồng (mục 16). Cần `DOC_REVIEW_CHAT_CONTEXT` (tool chỉ có khi cuộc trò chuyện đã gắn hợp đồng). Tắt → chat trả lời như chat gắn hợp đồng thường |
 | `NEXT_PUBLIC_REVIEW_V2` | Giao diện chọn bên, tình trạng hợp đồng, tô sáng câu trích, câu sửa, hướng xử lý |
 
 Liệt kê cờ trong README mục biến môi trường; khi một cờ đã ổn định và bật ở production, mở PR xoá cờ và đường cũ.
@@ -320,8 +362,11 @@ tượng và nghĩa vụ; nhãn che (mục 5, có giữ loại chủ thể) khô
 - Kết quả: `loai_chinh`, `loai_phu` (0–2 mã, cho hợp đồng lai như thuê nhà có đặt cọc, mua bán kèm lắp đặt),
   `do_tin_cay` (`cao` khi tiêu đề khớp từ khoá, `thap` khi chỉ LLM suy ra), `trich_dan`.
 - Người dùng thấy và sửa được loại ở màn chọn bên; loại người dùng chọn thắng loại hệ thống đoán.
-- `khac`, hoặc `do_tin_cay: thap` mà người dùng không xác nhận → dùng phạm vi chung (`scopes/chung.yaml`: phần chung
-  về hợp đồng của BLDS) rồi toàn kho, ghi `warnings`; rà soát theo mục 12.
+- **Xác nhận loại khi phân loại chưa chắc** (chốt 22/12/2026). `do_tin_cay: thap` (chỉ LLM suy ra, hoặc từ khoá ra
+  nhiều loại mâu thuẫn) → chưa chạy rà soát; hỏi người dùng bằng **thẻ xác nhận loại** ngay trong tin nhắn của bot
+  (mục 14): loại gợi ý chọn sẵn, danh sách các loại đang hỗ trợ và "Loại khác", nút [Xác nhận]. Người dùng bấm xong mới
+  chạy. Ở trang `/review` dùng cùng thẻ ở màn chọn bên. `do_tin_cay: cao` → hiện loại kèm nút đổi, không bắt xác nhận.
+- Loại chưa hỗ trợ (`khac`, sau xác nhận hoặc tin cậy cao) → mục 12: không rà soát, chỉ báo.
 
 **Phạm vi văn bản** (`scopes/<loai>.yaml`, dữ liệu, không viết trong code):
 
@@ -358,27 +403,49 @@ thieu_trong_kho: []    # văn bản lẽ ra thuộc phạm vi nhưng kho chưa c
 **Đo** (`05-eval.md`): phân loại đúng (trên văn bản gốc và văn bản đã che), căn cứ ngoài phạm vi, số lần dự phòng; PR
 bật cờ kèm bảng trước/sau theo từng loại HĐ: căn cứ đúng, báo nhầm, recall.
 
-## 12. Hợp đồng loại bất kỳ: hai mức hỗ trợ
+## 12. Loại hợp đồng chưa hỗ trợ (chốt 22/12/2026)
 
-Người dùng gửi hợp đồng loại nào cũng được. Hệ thống không từ chối loại "lạ", nhưng phải nói rõ mình đã kiểm tới đâu.
+Người dùng gửi hợp đồng loại nào cũng được, nhưng hệ thống **chỉ rà soát loại đã hỗ trợ**. Với loại chưa hỗ trợ, hệ
+thống báo rõ và không đưa kết luận rà soát kém tin cậy. (Trước 22/12/2026 spec cho loại `khac` rà soát theo nguyên tắc
+chung; đo trên 8 case loại khác được F1 khoảng 0.67, thấp hơn rõ so với 6 loại có bộ riêng, nên chủ repo chốt bỏ.)
 
-| | Mức `rieng`: loại có bộ kiểm tra riêng | Mức `chung`: loại `khac` |
-|---|---|---|
-| Điều kiện | Có `scopes/<loai>.yaml` (đợt đầu: thue_nha, lao_dong, mua_ban, vay, dat_coc, dich_vu) | Còn lại; tên loại do LLM gợi ý, người dùng sửa được |
-| Tầng luật (mục 4) | Rule có `loai_hop_dong` chứa loại đó | Chỉ rule khai báo `loai_hop_dong: [tat_ca]` (nếu có). Rule của loại khác **không** áp sang, kể cả khi trông giống (vd trần phạt 8% của Luật Thương mại chỉ áp khi xác định được là hợp đồng thương mại) |
-| Tầng danh mục | `checklists/<loai>.yaml` + `chung.yaml` | `chung.yaml` (căn cứ BLDS 2015 Điều 398 k2, đã đối chiếu kho: hợp đồng "có thể có" các nội dung → chỉ mức thấp) |
-| Tầng bất lợi | Theo bên người dùng | Theo bên người dùng (vai trò lấy từ cách hợp đồng gọi các bên) |
-| Tra căn cứ | Phạm vi của loại (mục 11) rồi toàn kho | `scopes/chung.yaml` (phần chung về hợp đồng của BLDS) rồi toàn kho |
-| "Đã kiểm tra những gì" | Liệt kê rule và mục danh mục đã xét | Thêm câu: "Loại hợp đồng này chưa có bộ kiểm tra riêng; đã rà soát theo nguyên tắc chung về hợp đồng" |
+**Loại được hỗ trợ** = có `scopes/<loai>.yaml` với `ho_tro: true`. Chỉ bật `ho_tro` khi eval của riêng loại đó (≥ 4
+case: 3 cài lỗi + 1 sạch, 3 lượt) đạt **cổng loại**:
+- F1 tầng luật + bất lợi ≥ 0.80;
+- recall "trái luật" = 1.0;
+- 0 "trái luật" trên bản sạch.
 
-Quy tắc:
-- Mức `chung` không kết luận `trai_luat` nếu không có căn cứ cụ thể tìm được trong kho cho chính điều khoản đó (qua bước
-  đối chiếu 8); không chắc thì `can_xem_lai`.
-- **Thêm một loại mới = thêm dữ liệu**, không đổi code: `scopes/<loai>.yaml`, `checklists/<loai>.yaml`, rule (nếu có),
-  vai trò chuẩn trong `party.py` đọc từ YAML, và ít nhất 4 case eval (3 cài lỗi + 1 sạch) trước khi bật. Danh sách mã
-  loại trong prompt phân loại sinh từ các file có mặt.
-- Chọn loại nên làm tiếp: đếm theo tháng tên loại `khac` đã chuẩn hoá (chỉ tên loại và số lần, không lưu nội dung, không
-  gắn người dùng). Xem trong tab admin.
+Ngưỡng là đề xuất, chủ repo chốt. Mốc 22/12/2026 (v2 tới bước 5b, phát lại, `review_eval_gpt-4o-mini_step6a_v2_replay.json`):
+dat_coc 0.909, dich_vu 0.923, lao_dong 1.000, mua_ban 0.857, thue_nha 0.850, vay 0.968 → cả 6 loại đạt; loại khác
+0.667 → không hỗ trợ. Loại đang hỗ trợ mà PR làm tụt dưới cổng thì PR đó không qua; khi cần, tắt `ho_tro` của loại
+(một dòng YAML) thay vì để chạy kém.
+
+**Loại chưa hỗ trợ** (`khac`, hoặc có YAML mà `ho_tro: false`):
+- Không chạy rà soát: không gọi LLM rà soát, không tra căn cứ, không chạy tầng luật. Kết quả `trang_thai: chua_ho_tro`
+  kèm `ten_loai` gợi ý (LLM trên bản đã che, mục 11).
+- Tin nhắn cho người dùng: "Hệ thống chưa hỗ trợ rà soát **<tên loại>**. Chúng tôi sẽ hỗ trợ loại hợp đồng này trong
+  các bản cập nhật sắp tới." Kèm [Hỏi đáp về hợp đồng này] (mục 13: trả lời câu hỏi trên bản đã che, trích đúng Điều,
+  không gắn nhãn "trái luật"/"bất lợi" như một kết luận rà soát) và [Đổi loại hợp đồng] (khi hệ thống nhận sai loại).
+- Rule của một loại chỉ áp cho loại đó; người dùng đổi sang một loại được hỗ trợ thì rà soát theo loại đó
+  (`nguon: nguoi_dung`).
+- Chọn loại làm tiếp: đếm theo tháng tên loại chưa hỗ trợ đã chuẩn hoá (chỉ tên loại và số lần, không lưu nội dung,
+  không gắn người dùng). Xem trong tab admin.
+
+**Thêm một loại mới = thêm dữ liệu**, không đổi code: `scopes/<loai>.yaml`, `checklists/<loai>.yaml`, rule (nếu có),
+vai trò chuẩn trong `party.py` đọc từ YAML, và ít nhất 4 case eval (3 cài lỗi + 1 sạch). Bật `ho_tro: true` ở PR có
+bảng eval của loại đạt cổng. Danh sách mã loại trong prompt phân loại sinh từ các file có mặt.
+
+**Bản đã làm ở bước 4e** (cờ `DOC_REVIEW_TYPE_GATE`, cần `DOC_REVIEW_V2`; phần `/review`, phần chat chờ 4c/4d):
+- `ho_tro: true|false` trong `scopes/<loai>.yaml` (thiếu dòng = chưa hỗ trợ); `contract_types.ho_tro()`. Cả 6 loại hiện
+  có đặt `true`; `tests/test_review_type_gate.py` đọc `cong_loai` trong `evaluation/review_thresholds.yaml` và kiểm
+  từng loại `ho_tro: true` trên nhóm của chính loại đó ở file eval mốc.
+- `/review/prepare` thêm `ho_tro` cho loại gợi ý và từng mục `cac_loai`, `xac_nhan_loai` (= `do_tin_cay` khác `cao`).
+- `/review/analyze`: `xac_nhan_loai` mà không gửi `contract_type` → lỗi "hãy xác nhận loại", không gọi LLM. Loại
+  chưa hỗ trợ → một result `trang_thai: chua_ho_tro` + `thong_bao`, không gọi LLM rà soát, không tra cứu, không lưu
+  lịch sử; đếm tên loại đã chuẩn hoá theo tháng (`unsupported_stats.py`, `GET /admin/review/unsupported-types`).
+- `/review`: thẻ chọn bên có ghi chú xác nhận loại, nhãn "(chưa hỗ trợ)"; kết quả chưa hỗ trợ hiện thẻ thông báo
+  với [Đổi loại hợp đồng] (dùng lại bản nháp) và [Gửi văn bản khác]. [Hỏi đáp về hợp đồng này] làm ở 4c.
+- Eval: khi `xac_nhan_loai`, người dùng giả lập giữ loại hệ thống gợi ý; `summary.chua_ho_tro` đếm lượt chưa hỗ trợ.
 
 ## 13. Hỏi về hợp đồng trong chat
 
@@ -447,6 +514,60 @@ agent chat hiện có (`services/agentic_rag.py`, tool `vector_search`, `graph_t
 có, câu hỏi pháp luật chung không kém chat hiện tại, rò PII = 0; hội thoại nhiều lượt, hai hợp đồng trong một cuộc
 trò chuyện, gắn lại hợp đồng từ cuộc trò chuyện khác; không giá trị `pii_gia` nào trong `memories`.
 
+**Bản đã làm ở bước 4c** (cờ backend `DOC_REVIEW_CHAT_CONTEXT`; phần giao diện cần thêm `NEXT_PUBLIC_REVIEW_IN_CHAT`).
+Khác với mô tả trên ở các điểm sau:
+- Tin nhắn kết quả lưu dạng `{kind: "review_result", review, content}` (thẻ của bước 2c + tóm tắt bản đã che); cuộc
+  trò chuyện có trường `review_ids` (PATCH `/api/chats/<id>` chỉ nhận mã 32 hex, tối đa 20). Request gửi `review_id`
+  và `review_ids`; response/sự kiện trả `review: {review_id, review_ids_moi, review_ids_mat[, kiem_trich]}` để trình
+  duyệt cập nhật danh sách.
+- Mã của người khác và mã đã xoá cùng trả **404 cùng một câu**; lần rà soát lưu **chưa che** (bật cờ trước khi có
+  `DOC_REVIEW_PII_MASK`) → 409, không đưa vào chat. Mã cũ trong `review_ids` không còn thì bỏ, báo trong
+  `review_ids_mat`.
+- Bản đồ Điều/Khoản không lưu thêm vào `review_history`: tính lại từ `text` (bản đã che) bằng `clauses.py` khi tool
+  cần. Câu trích kiểm bằng so khớp chuỗi đã chuẩn hoá (`quotes.normalize`), không theo offset; ở `/rag/stream`, lượt có
+  hợp đồng giữ token tới khi kiểm xong. Sửa sau eval 22/12/2026 (bản đầu thay mọi câu trong ngoặc kép không khớp bằng
+  "(hợp đồng không quy định đúng câu này)", làm hỏng câu trả lời: thay cả câu diễn đạt lại một điều khoản có thật, câu
+  sửa đề xuất, từ khoá):
+  - Ngoặc kép thẳng ghép theo thứ tự trên từng dòng; chỉ xét câu từ 15 ký tự.
+  - Chỉ kiểm câu **gán cho hợp đồng** (`gan_cho_hop_dong`: câu văn đứng trước có "hợp đồng của bạn / theo hợp đồng /
+    Điều N của hợp đồng / Bên A…", hoặc chỉ có "Điều N / quy định / trích" mà đoạn trước đó nói về hợp đồng chứ không
+    về luật; mục tiếp theo của một danh sách câu trích theo cùng đoạn đó). Câu dẫn luật (tên luật, số hiệu), câu đề
+    xuất sửa, ví dụ, giả định ("nếu hợp đồng có…"), từ khoá, câu nhắc lại câu hỏi: để nguyên, như chat thường.
+  - Câu gán cho hợp đồng phải có trong hợp đồng đã gắn, điều luật đã tra hoặc câu hỏi; có "…" thì từng đoạn phải có.
+    Không có: nếu ≥ 80% từ nội dung **và mọi con số** có trong một đoạn 3 dòng của hợp đồng → diễn đạt lại: bỏ ngoặc
+    kép, giữ chữ, thêm "(diễn đạt lại, không phải nguyên văn hợp đồng)"; còn lại → thay bằng "(hợp đồng không có câu
+    này)".
+  - Thống kê `kiem_trich`: `tong` (câu đã kiểm) = `co_that` + `dien_dat` + `da_bo`; `bo_qua` = câu không gán cho
+    hợp đồng. Áp lại lên câu trả lời đã lưu của lượt eval 22/12 (chế độ "sau" chỉ còn bản đã sửa, "trước" là bản gốc):
+    "sau" 25 câu gán cho hợp đồng đều có thật, 0 câu bị bắt nhầm; "trước" còn 1 câu trích luật sau "Trích dẫn nguyên
+    văn:" bị coi là câu của hợp đồng (đoạn trước đó không nêu tên luật trong 500 ký tự). Chưa có eval chạy lại.
+- Ba tool chỉ bật khi chat có hợp đồng, hoặc bộ nhớ của lượt đó có con trỏ (`memories_used` mang `review_id`); chat
+  thường không thêm tool nào. Lượt chỉ có con trỏ vẫn có đủ ba tool (danh sách tool cố định trong một lượt): tìm bằng
+  `find_my_contract` rồi đọc bằng `contract_clause` với `hop_dong` = mã vừa tìm, thế là gắn vào cuộc trò chuyện. Con trỏ (`nguon: con_tro_ra_soat`) không đi qua bước gộp fact bằng
+  LLM. Tiêu chí "có dùng hợp đồng" là `chat_tools.dung_hop_dong` (tool hợp đồng, nhãn che, câu trích có thật trong
+  hợp đồng, số ≥ 5 chữ số hoặc phần trăm trùng hợp đồng).
+- Bảng ánh xạ giữ trong **sessionStorage của thẻ** (khoá `review-map:<history_id>`, chung với trang `/review`), không
+  phải localStorage: đóng thẻ hay mở ở thẻ khác thì thấy nhãn, kèm dòng giải thích. v1 + `DOC_REVIEW_PII_MASK` trả
+  `anh_xa` trong result (chỉ khi bật cờ này) để chat che lại tóm tắt trước khi lưu.
+- `/review`: nút "Hỏi trong chat" hiện khi lần rà soát đã lưu bản đã che và đã đăng nhập; không lưu thì dòng ghi chú
+  cạnh ô "Lưu" nói không hỏi tiếp trong chat được. Xoá lần rà soát xoá luôn bảng ánh xạ của nó.
+- Eval: `evaluation/eval_review_chat.py`, chế độ `truoc` (như 2c: tóm tắt giá trị thật trong lịch sử, không tool hợp
+  đồng) và `sau` (cờ bật). Lần rà soát giả lập từ nhãn `phat_hien_mong_doi` của case để tách chất lượng chat khỏi chất
+  lượng rà soát; gọi thẳng agent (bỏ bước chuẩn hoá/lọc của `rag_api`, như nhau ở hai chế độ); bỏ qua `xu_ly_vi_pham`
+  (bước 9b). "Rò vào bộ nhớ" đo bằng quyết định của code (lượt nào được đi qua trích fact mà vẫn mang dữ liệu hợp
+  đồng), không ghi Mongo thật.
+- Eval lưu câu trả lời gốc (`tra_loi_goc`), câu hỏi đã gửi, nguồn luật (nội dung cắt 2000 ký tự), hợp đồng đã gắn;
+  `--rescore <file>` chấm lại không gọi dịch vụ. Kiểm câu trích chấm trên câu gốc (đo model), tiêu chí nội dung chấm
+  trên câu người dùng thấy. File kết quả 22/12 dưới đây chạy trước khi có phần lưu này nên không chấm lại được.
+- Kết quả eval (`evaluation/results/review_chat_eval_step4c_20261222_145127.json`, gpt-4.1, một lượt): đúng Điều 0/20 →
+  20/20, câu trích có thật 32% → 83% (câu bịa còn lại bị code thay), không bịa điều khoản 1/5 → 5/5, PII ra LLM 8 → 0,
+  lượt mang dữ liệu hợp đồng vào bộ nhớ 7 → 0. **Chưa qua cổng "pháp luật chung không kém"**: 6/7 → 3/7 (câu hỏi lẫn
+  hợp đồng + luật: câu trả lời không ghi số hiệu văn bản; chưa biết agent có bỏ tra cứu luật không vì lượt này chưa
+  ghi tool đã gọi — eval nay đã ghi). Hai hợp đồng 0/2 và gọi lại 1/3 do hai lỗi sửa sau lượt eval này (đọc hợp đồng
+  khác đã gắn thì chuyển "đang nói tới"; `find_my_contract` xếp theo số từ khớp, dấu thanh cũ/mới như nhau, không
+  khớp thì trả các lần gần nhất), có unit test, **chưa đo lại**. Không đổi prompt để chữa "pháp luật chung" vì chưa có
+  lượt eval đo được thay đổi đó.
+
 ## 14. Nhận hợp đồng từ ô chat
 
 Mục tiêu: người dùng gửi file, link hay dán chữ vào ô chat như gửi tin nhắn; hệ thống nhận ra hợp đồng và đề nghị rà
@@ -469,15 +590,62 @@ soát, không bắt người dùng sang trang `/review`. Cờ `DOC_REVIEW_CHAT_I
   dung (bản đã che) làm ngữ cảnh cho lượt đó.
 
 **Hỏi một chạm**
-- `hop_dong` → tin nhắn của bot: "Đây có vẻ là **<loại>**. Rà soát hợp đồng này?" [Rà soát] / [Chỉ hỏi đáp]. Loại sửa
-  được. Không tự chạy rà soát: một lượt rà soát mất khoảng 20 giây và tốn tiền; người dùng có thể chỉ muốn hỏi một câu.
+- `hop_dong`, loại tin cậy cao và được hỗ trợ → tin nhắn của bot: "Đây có vẻ là **<loại>**. Rà soát hợp đồng này?"
+  [Rà soát] / [Chỉ hỏi đáp]. Loại sửa được. Không tự chạy rà soát: một lượt rà soát mất khoảng 20 giây và tốn tiền;
+  người dùng có thể chỉ muốn hỏi một câu.
+- `hop_dong`, loại tin cậy thấp → tin nhắn của bot có **thẻ xác nhận loại** (mục 11): "Tôi chưa chắc đây là loại hợp
+  đồng nào. Bạn chọn giúp:" + danh sách loại đang hỗ trợ và "Loại khác" (loại gợi ý chọn sẵn) + [Xác nhận] /
+  [Chỉ hỏi đáp]. Chọn loại được hỗ trợ rồi bấm [Xác nhận] → rà soát luôn (người dùng đã bấm, không hỏi thêm). Chọn
+  "Loại khác" → tin nhắn chưa hỗ trợ (mục 12).
+- `hop_dong`, loại chưa hỗ trợ → tin nhắn chưa hỗ trợ (mục 12) kèm [Hỏi đáp về hợp đồng này] / [Đổi loại hợp đồng].
+- Thẻ là một phần của tin nhắn bot, lưu cùng cuộc trò chuyện: bấm xong thì khoá thẻ và hiện lựa chọn đã chọn; tải lại
+  trang vẫn thấy đúng trạng thái. Thao tác được bằng bàn phím, có nhãn cho trình đọc màn hình.
 - Người dùng gõ rõ ý rà soát ("rà soát", "kiểm tra hợp đồng", "có bất lợi gì không") cùng tài liệu → chạy luôn, không
-  hỏi lại. Nhận ý này bằng từ khoá có test, không để LLM quyết.
+  hỏi lại, **trừ khi** loại tin cậy thấp (vẫn hiện thẻ xác nhận) hoặc chưa hỗ trợ (báo theo mục 12). Nhận ý này bằng
+  từ khoá có test, không để LLM quyết.
 - [Rà soát] → luồng v2 như mục 1 (chọn bên, …); kết quả là tin nhắn của bot theo mục 13.
 - [Chỉ hỏi đáp] → trả lời câu hỏi kèm theo (nếu có) trên bản đã che, như văn bản không phải hợp đồng.
 
 **Đo** (`05-eval.md` mục 1b): bộ văn bản nhận diện gồm hợp đồng các loại (cả `khac`), đoạn trích ngắn từ hợp đồng, và
 văn bản không phải hợp đồng.
+
+**Bản đã làm ở bước 4d** (cờ backend `DOC_REVIEW_CHAT_INTAKE`, chỉ chạy khi bật cả `DOC_REVIEW_V2` và
+`DOC_REVIEW_CHAT_CONTEXT`; giao diện cần `NEXT_PUBLIC_REVIEW_IN_CHAT` và `NEXT_PUBLIC_REVIEW_CHAT_INTAKE`).
+- `POST /review/intake` (file / link / chữ + `cau_hoi`): lấy chữ bằng `review_v2.extract_input` (cùng đường với `/review`,
+  link qua `fetch_link`) → che → `intake.xu_ly` → lưu bản nháp đã che 30 phút (`kind: intake`, cùng kho với bản nháp
+  v2) → trả `intake_id`, `ket_qua`, `loai_hop_dong`, `hanh_dong`, `cac_loai`, `anh_xa` (bảng chỉ cho trình duyệt). Gửi
+  file tới backend của hệ thống trước khi người dùng bấm (để nhận diện); không gọi dịch vụ ngoài nào, trừ LLM trên phần
+  đầu bản đã che khi `chua_chac`. Log chỉ có kết quả và số nhãn che.
+- Ngưỡng chữ dán `NGUONG_CHU = 800` ký tự (không phải 1.500 như ví dụ ở trên): hợp đồng ngắn có thật dài 900–1.500 ký tự
+  (bộ eval: thoả thuận vay 910, hợp đồng dán thiếu tiêu đề 1.088); đoạn trích một hai Điều 142–353 ký tự.
+- Tầng code (`nhan_dien`, chạy trên bản đã che): dòng tiêu đề trong 15 dòng có chữ đầu tiên (bỏ quốc hiệu): tiêu đề văn
+  bản khác viết hoa ("QUYẾT ĐỊNH", "BIÊN BẢN", "ĐƠN", "ĐIỀU LỆ", "GIẤY"…) → `khong_phai` kể cả khi có "Bên A / Bên B";
+  tiêu đề hợp đồng ("HỢP ĐỒNG …", "BẢN THOẢ THUẬN …", hoặc dòng ngắn viết thường "Hợp đồng …" không phải một câu) có
+  ≥ 2 Điều hoặc ≥ 2 dòng "Bên …:" → `hop_dong`; không tiêu đề mà có "Kính gửi" → `khong_phai`; không tiêu đề, ≥ 2 dòng
+  "Bên …:", ≥ 3 Điều và phần ký hoặc câu thoả thuận → `hop_dong`; < 2 Điều và < 2 dòng "Bên …:" → `khong_phai`; còn
+  lại `chua_chac`. Số Điều lấy từ `clauses.split_clauses` (Điều 463, 464… của đoạn trích luật không tính).
+- Loại: tiêu đề khớp từ khoá `scopes/*.yaml` → `cao`; tiêu đề hợp đồng không khớp → `khac` + tên từ tiêu đề, `thap`;
+  không tiêu đề → loại có vai trò trong YAML khớp đúng các dòng "Bên …:" (khớp nguyên cụm: "bên thuê vận chuyển" không
+  phải "bên thuê"), `thap`. LLM (khi `chua_chac`) chỉ chọn `hop_dong`/`khong_phai` và mã loại trong danh sách YAML, kèm
+  câu trích; câu trích không có trong văn bản → bỏ, giữ `chua_chac`. `chua_chac` còn lại → coi như không phải hợp
+  đồng (không tự đề nghị rà soát; người dùng vẫn vào `/review` được).
+- Ý rà soát (`muon_ra_soat`, từ khoá có test) đọc ở câu gõ kèm; với chữ dán, chỉ phần đứng trước văn bản (tối đa 300
+  ký tự), không đọc chữ "rủi ro", "bất lợi" trong điều khoản.
+- Hành động: không phải hợp đồng → `hoi_dap`; loại `thap` → `xac_nhan_loai` (kể cả khi đã gõ "rà soát"); loại `cao`
+  chưa hỗ trợ (cổng loại bước 4e bật) → `chua_ho_tro`; còn lại → `chay_luon` nếu có ý rà soát, không thì `de_nghi`.
+- [Rà soát] / [Xác nhận] → `POST /review/prepare` với `intake_id` (+ `contract_type` người dùng chọn): bóc trường như
+  `prepare` trên bản nháp, không gửi lại file; loại người dùng chọn thắng, vai trò các bên gán lại theo loại đó. Thẻ
+  "Kiểm tra lại trước khi rà soát" (`PrepareCard` của `/review`) hiện trong chat để chọn bên; xác nhận → `/review/analyze`
+  v2. Loại chọn trên thẻ chưa hỗ trợ → thẻ chuyển sang báo chưa hỗ trợ (mục 12), không gọi gì.
+- [Chỉ hỏi đáp], hoặc văn bản không phải hợp đồng → lượt chat kế tiếp gửi `intake_id`: bản đã che (tối đa 12.000 ký
+  tự) vào system prompt của lượt đó trong thẻ ngẫu nhiên (`TaiLieuChat`, cùng giao diện `ChatContract` của 4c): tắt
+  semantic cache, kiểm câu trích, giữ token tới khi kiểm xong, **không** đi qua trích fact của bộ nhớ. Câu hỏi che bằng
+  bảng ánh xạ của tài liệu ở trình duyệt. Chỉ một lượt; lượt sau là chat thường (hỏi tiếp về văn bản thì gửi lại).
+- Thẻ là tin nhắn `kind: "intake"` lưu trong cuộc trò chuyện (mã tài liệu, kết quả, loại, lựa chọn, hạn), không có
+  nội dung văn bản; chọn xong thì khoá, hết hạn 30 phút thì khoá và báo gửi lại.
+- Eval (`python evaluation/review_sets.py --intake --detector intake`, tầng code, không gọi LLM): 51 mẫu, nhận ra hợp
+  đồng 34/34 (bước 2c: 32/34, sót hợp đồng thiếu tiêu đề và "BẢN THOẢ THUẬN VAY TIỀN"), đề nghị nhầm 0/17, đúng loại
+  34/34, không mẫu nào `chua_chac` (`evaluation/results/review_intake_intake_step4d.json`). Bộ eval chưa có mẫu `link`.
 
 ## 15. Hướng xử lý theo pháp luật
 
@@ -529,6 +697,40 @@ khi viết danh mục ở bước 9, không chép từ đây.
 
 **Đo** (`05-eval.md`): biện pháp mong đợi theo nhãn, căn cứ của biện pháp thuộc loại hợp đồng đúng (0 căn cứ của loại
 khác), không có số điều ngoài căn cứ trong câu LLM viết.
+
+**Bản đã làm ở bước 9** (cờ `DOC_REVIEW_REMEDIES`, cần `DOC_REVIEW_V2`).
+- `services/contract_review/remedies.yaml`: 11 biện pháp. Căn cứ mở nguyên văn trong kho Pháp Điển (truy vấn chỉ đọc
+  22/12/2026, ảnh chụp `tests/data/phapdien_remedy_articles.json`): BLDS Điều 403 (phụ lục), 421 (sửa đổi hợp đồng),
+  468 khoản 1 câu cuối (phần lãi suất vượt không có hiệu lực); BLLĐ Điều 22, 33 (phụ lục, sửa đổi hợp đồng lao động),
+  49 khoản 2, 50, 51 khoản 1 (vô hiệu từng phần và cách xử lý); Luật 19/2023/QH15 Điều 28 khoản 2 (đề nghị cơ quan bảo
+  vệ người tiêu dùng yêu cầu sửa, huỷ hợp đồng theo mẫu). Test đối chiếu từng câu trích với ảnh chụp kho.
+  Để lại (lý do ghi đầu file): hậu quả "không có hiệu lực" của điều khoản cấm trong hợp đồng với người tiêu dùng (kho
+  không có câu đó); vô hiệu từng phần theo BLDS Điều 130 cho mọi "trái luật"; "phần vượt không có hiệu lực" cho lãi
+  chậm trả (Điều 468 chỉ nói về lãi suất vay).
+- Tầng: chỉ phát hiện "trái luật" do rule kết luận là tầng `luat`; "trái luật" do LLM nêu, bất lợi (kể cả bất lợi
+  của rule mặc định) là tầng `bat_loi`, chỉ nhận biện pháp không cần căn cứ luật (thương lượng, phụ lục, thông báo, giữ
+  bằng chứng, hỏi luật sư). "Cần xem lại" và mục danh mục `xem_lai` không gắn biện pháp. Hợp đồng lao động dùng điều
+  của BLLĐ, không dùng phụ lục của BLDS. Biện pháp người tiêu dùng chỉ khi người dùng là bên mua / bên sử dụng dịch vụ.
+- Rule ghi `bien_phap` (vd. `LAI_SUAT_VAY_TRAN: [LAI_VUOT_KHONG_HIEU_LUC]`); mục danh mục có trường `bien_phap` (chưa
+  mục nào dùng). `THUC_HIEN_DUNG_QUY_DINH` lấy căn cứ là căn cứ của chính rule.
+- `tinh_trang`: backend gửi `hoi_tinh_trang` + `cac_tinh_trang` ở `/review/prepare`; thẻ chọn bên (cả trong chat của
+  bước 4d) có câu hỏi "Hợp đồng đang ở giai đoạn nào?", mặc định "Không rõ"; gửi kèm `/review/analyze`.
+- `khuyen_nghi` tự do của LLM bỏ khỏi result khi cờ bật (prompt rà soát không đổi); tool chat `review_findings` đọc
+  biện pháp của code.
+- Câu sửa (`de_xuat_sua`): khi `chua_ky` / `khong_ro`, một lời gọi LLM cho tối đa 8 câu trích (bản đã che, thẻ ngẫu
+  nhiên). Phát hiện của rule có dòng "Giới hạn": ngưỡng (vd. `<= 20 %/năm`), hoặc với rule mặc định (đặt cọc) là
+  câu mặc định của luật trong rule. Code bỏ câu nào: có nhãn che không có trong văn bản, nêu tên văn bản luật hay số
+  điều không có trong câu trích, giữ nguyên câu cũ; với phát hiện không có giới hạn thì có con số mới không có trong
+  câu trích (AI không tự chọn tỷ lệ / số ngày / số tiền cho người dùng: prompt bảo ghi «…» để người dùng tự điền, gpt-4o-mini ghi "…");
+  với phát hiện của rule thì đọc lại bằng chính rule mà vẫn vượt ngưỡng / vẫn có cụm từ bị cấm / không còn con số để
+  kiểm, và với rule mặc định thì phải đọc ra đúng mức mặc định. Bước kiểm rule mặc định thêm sau eval: gpt-4o-mini
+  từng "sửa" điều khoản cọc thành "chỉ phải hoàn trả … và không phải trả thêm bất kỳ khoản nào", bất lợi hơn câu cũ.
+  Parser cọc chưa hiểu phủ định ("không phải nộp thêm" đọc thành có trả thêm) nên có câu sửa đúng bị bỏ — bỏ nhầm
+  theo hướng an toàn. Lỗi LLM không làm hỏng kết quả. Lịch sử lưu cùng câu sửa (hook và sự kiện
+  result dùng chung một lần gọi).
+- Chưa làm: "câu nối biện pháp với điều khoản cụ thể" do LLM viết (biện pháp hiện là câu của danh mục); khối "Nên làm
+  gì" cho mục danh mục trên giao diện (trang `/review` chưa hiển thị mục danh mục riêng, để bước 10); gợi ý mở luồng
+  mục 16 khi `tranh_chap` (bước 9b).
 
 ## 16. Xử lý khi bên kia vi phạm hợp đồng
 
@@ -583,3 +785,34 @@ buoc:                                # thứ tự gợi ý; mỗi bước id tro
 
 **Đo** (`05-eval.md`): câu hỏi `xu_ly_vi_pham` trên hợp đồng mẫu: đúng điều khoản trích, số liệu khớp đáp án tính tay,
 không dùng căn cứ của loại khác, hỏi lại khi thiếu dữ kiện.
+
+**Bản đã làm ở bước 9b** (cờ `DOC_REVIEW_BREACH_GUIDE`, cần `DOC_REVIEW_CHAT_CONTEXT`).
+
+- `vi_pham/_can_cu.yaml`: 26 căn cứ (BLDS 91/2015/QH13, Luật Thương mại 36/2005/QH11 bản mapc 34.13.*, BLLĐ
+  45/2019/QH14) sinh từ kho Pháp Điển bằng truy vấn chỉ đọc; câu trích nguyên văn, ảnh chụp
+  `tests/data/phapdien_breach_articles.json`, test đối chiếu từng đoạn. Bốn file loại vi phạm như trên; mỗi file khai
+  căn cứ theo chế độ `dan_su` / `thuong_mai` / `lao_dong` và theo loại hợp đồng (vd khoản 2 Điều 481 BLDS chỉ cho thuê
+  nhà); bước xử lý đủ 5 id, đúng thứ tự, căn cứ của bước phải thuộc chế độ đó (loader và test chặn).
+- Chế độ: lao động → BLLĐ; mua bán / dịch vụ giữa hai thương nhân (điều kiện `ca_hai_thuong_nhan` của rule
+  `PHAT_VI_PHAM_THUONG_MAI_TRAN`) và ký trước `hieu_luc_den` của rule đó → Luật Thương mại; chỉ một bên là thương nhân
+  → BLDS kèm lý do; chưa rõ loại chủ thể → hỏi lại. Thuê nhà luôn BLDS (kho không có Luật Nhà ở 27/2023 phù hợp).
+- Phép tính (`breach.py`, mọi số có unit test `tests/test_review_breach.py`): hạn từ câu hợp đồng ("trong N ngày đầu
+  của kỳ" tính cả ngày đầu; "trong N ngày kể từ …" không tính ngày đầu; "ngày N hằng tháng" về ngày cuối tháng ngắn;
+  "chậm nhất ngày …"; ngày làm việc thì hỏi lại), số tiền (tiền thuê × số tháng mỗi kỳ, giá trị hợp đồng, trừ phần đã
+  trả), số ngày chậm, lãi chậm trả (dân sự: lãi hợp đồng, trần 20%/năm của rule `LAI_CHAM_TRA_TRAN`; không thoả thuận →
+  50% × 20% theo khoản 2 Điều 357 dẫn khoản 2 Điều 468; thương mại không thoả thuận → không tự tính, nêu Điều 306), tiền
+  phạt (đọc điều khoản phạt; thương mại trần 8% giá trị phần nghĩa vụ bị vi phạm theo rule; hợp đồng không có điều
+  phạt → nói rõ không đòi được tiền phạt), thời hiệu (3 năm / 2 năm, cộng năm theo lịch, 29/02 → 28/02), lao động
+  (ít nhất 02 tháng lương, số ngày báo trước tối thiểu theo loại hợp đồng, hạn hoà giải 06 tháng / Toà án 01 năm).
+  Khoản cần số ngày công thực tế (lương những ngày không được làm việc) không tự tính.
+- Kết quả tool: điều khoản (bản đã che, bọc thẻ ngẫu nhiên, tối đa 3 mục mỗi nhóm, ưu tiên mục đã dùng để tính),
+  nhóm hợp đồng không có, `can_hoi`, `tinh_toan` (giá trị, hiển thị, cách tính, nguồn), `luu_y`, `buoc` kèm căn cứ,
+  `can_cu` nguyên văn, `huong_dan` (khuôn trả lời) và `ban_nhap` (khuôn của code, nhãn bên theo vai trò; chỉ khi không
+  còn câu phải hỏi). "Hôm nay" lấy từ server (`ChatContract.today`, eval cố định theo nhãn).
+- Người dùng không phải bên thường bị vi phạm kiểu đó (vd bên thuê hỏi "chậm trả tiền thuê") → `luu_y_ben`: hỏi lại ai
+  vi phạm. Loại hợp đồng chưa có trong `ap_cho` → `chua_ho_tro`, không tính.
+- `breach_guide` tính là tool đọc hợp đồng khi chặn ghi bộ nhớ dài hạn (`dung_hop_dong`). Cờ tắt: không có trong danh
+  sách tool, ngữ cảnh không nhắc tới, gọi thẳng bị từ chối.
+- Chưa làm: người lao động tự nghỉ trái luật (cần nguyên văn Điều 40 BLLĐ), thời hiệu tính theo ngày làm việc / ngày
+  nghỉ lễ, tính lãi thương mại theo lãi suất thị trường, hiển thị bản nháp riêng ở giao diện (hiện nằm trong câu trả
+  lời chat, đã thay nhãn ở trình duyệt).

@@ -31,6 +31,7 @@ class LoaiHopDong:
     tu_khoa: tuple[str, ...]
     vai_tro: tuple[VaiTro, ...]
     ben_goi_y: str | None
+    ho_tro: bool = False          # mục 12: chỉ loại `ho_tro: true` được rà soát khi bật DOC_REVIEW_TYPE_GATE
 
 
 def norm(s: str) -> str:
@@ -42,6 +43,8 @@ def norm(s: str) -> str:
 def all_types() -> tuple[LoaiHopDong, ...]:
     out = []
     for p in sorted(SCOPES_DIR.glob("*.yaml")):
+        if p.stem == "chung":              # phạm vi chung về hợp đồng (bước 7b, scope.py), không phải một loại
+            continue
         d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
         if d.get("loai") != p.stem:
             raise ValueError(f"{p.name}: loai phải trùng tên file")
@@ -50,8 +53,11 @@ def all_types() -> tuple[LoaiHopDong, ...]:
         goi_y = d.get("ben_goi_y")
         if goi_y is not None and goi_y not in {r.ma for r in roles}:
             raise ValueError(f"{p.name}: ben_goi_y không có trong vai_tro")
+        if not isinstance(d.get("ho_tro", False), bool):
+            raise ValueError(f"{p.name}: ho_tro phải là true/false")
         out.append(LoaiHopDong(d["loai"], d["ten"], int(d.get("uu_tien", 100)),
-                               tuple(norm(k) for k in d.get("tu_khoa") or ()), roles, goi_y))
+                               tuple(norm(k) for k in d.get("tu_khoa") or ()), roles, goi_y,
+                               bool(d.get("ho_tro", False))))
     return tuple(sorted(out, key=lambda t: (t.uu_tien, t.loai)))
 
 
@@ -69,6 +75,21 @@ def get(loai: str | None) -> LoaiHopDong | None:
 
 def muc_ho_tro(loai: str | None) -> str:
     return "rieng" if get(loai) else "chung"
+
+
+def ho_tro(loai: str | None) -> bool:
+    """Loại được rà soát khi bật cổng loại (mục 12): có `scopes/<loai>.yaml` với `ho_tro: true`. `khac` → False."""
+    t = get(loai)
+    return bool(t and t.ho_tro)
+
+
+CHUA_HO_TRO = ("Hệ thống chưa hỗ trợ rà soát {ten}. Chúng tôi sẽ hỗ trợ loại hợp đồng này trong các bản cập nhật "
+               "sắp tới.")
+
+
+def thong_bao_chua_ho_tro(ten_loai: str | None) -> str:
+    t = (ten_loai or "").strip()
+    return CHUA_HO_TRO.format(ten=(t[:1].lower() + t[1:]) if t.lower().startswith("hợp đồng") else (t or "loại hợp đồng này"))
 
 
 def ten(loai: str | None, ten_goi_y: str | None = None) -> str:

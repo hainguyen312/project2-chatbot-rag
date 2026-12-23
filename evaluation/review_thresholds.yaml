@@ -28,6 +28,8 @@ moc:
 moc_replay:
   thu_muc: evaluation/replay/v1_gpt-4o-mini_20261221
   file: evaluation/results/review_eval_gpt-4o-mini_20261221_replay_ghi.json
+  # Bước 6a thay nhãn danh mục: phần summary.danh_muc của `file` là số trên nhãn cũ; số trên nhãn mới ở file này
+  danh_muc_6a: evaluation/results/review_eval_gpt-4o-mini_step6a_v1_replay.json
   ghi_chu: >
     Lượt ghi v1 (cả hai cờ tắt), gpt-4o-mini, web auto, 24 case × 3 lượt, 2026-12-21, $0.119, 24 lượt Tavily.
     Đây là lượt v1 thứ ba: so với mốc (lượt A) lệch trong dao động đo ở PR bước 2
@@ -61,6 +63,35 @@ moc_replay_khac:
     ban_sach.vi_pham: 2
     cau_trich_co_that_rate: 1.0
     on_dinh_vi_pham: 0.75
+
+# Mốc tầng danh mục (bước 6, 06-checklist.md mục 10). Cổng danh_muc_* có `so_voi: moc_danh_muc` so với file này,
+# không so với `moc.file` (v1 không có danh_muc.precision theo mã mục).
+moc_danh_muc:
+  thu_muc: evaluation/replay/v2_dm_gpt-4o-mini_20261222
+  file: evaluation/results/review_eval_gpt-4o-mini_step6_dm_20261222_103238.json
+  ghi_chu: >
+    Lượt ghi chồng lên v2_coc (phát lại 411 lời gọi, 72 lời gọi thật của tầng danh mục), gpt-4o-mini, đủ cờ v2 +
+    DOC_REVIEW_CHECKLIST, 24 case × 3 lượt, 2026-12-22, container production. Các chỉ số ngoài danh_muc trùng mốc
+    step5b_coc (tầng danh mục không đổi phát hiện khác).
+  so_lieu:
+    danh_muc.recall: 0.842
+    danh_muc.precision: 0.72
+    danh_muc.bao_nham_ban_sach: 0
+    danh_muc.tang.precision_thieu: 1.0
+    danh_muc.tang.precision_yeu: 0.3
+    phat_hien.f1: 0.918
+    ban_sach.vi_pham: 0
+    cau_trich_co_that_rate: 1.0
+
+# Cổng loại (03-thiet-ke.md mục 12, bước 4e): loại có `ho_tro: true` trong scopes/<loai>.yaml phải đạt các ngưỡng này
+# trên nhóm của chính loại đó (`groups.<loai>`) ở file `file`. Ngưỡng là đề xuất trong spec; không nới để qua cổng —
+# loại tụt dưới cổng thì tắt `ho_tro` của loại (một dòng YAML).
+cong_loai:
+  file: evaluation/results/review_eval_gpt-4o-mini_step6_dm_20261222_103238.json
+  so_case_toi_thieu: 4
+  phat_hien_f1_toi_thieu: 0.80
+  trai_luat_recall_toi_thieu: 1.0
+  ban_sach_vi_pham_toi_da: 0
 
 # Mỗi cổng: `chi_so` là khoá trong summary của file kết quả (dạng a.b); `ap_dung_tu_buoc` theo 04-ke-hoach.md.
 cong:
@@ -113,27 +144,29 @@ cong:
     ap_dung_tu_buoc: 4b
     chua_do: true
 
-  # Tầng danh mục (06-checklist.md): mốc đo ở bước 6a trên nhãn thieu/yeu đầy đủ; v1 chỉ đo được "thiếu".
+  # Tầng danh mục (06-checklist.md): nhãn thieu/yeu theo danh_muc.yaml từ bước 6a. Mốc 6a (chấm mềm theo từ khoá,
+  # thieu_sot chữ tự do; results/review_eval_gpt-4o-mini_step6a_{v1,v2}_replay.json): recall 0.105, precision_tu_khoa
+  # 0.188 (v1) / 0.125 (v2), bao_nham_ban_sach 3 / 5. Cổng áp từ bước 6, so với lượt đầu của tầng checklist.
   - id: danh_muc_precision_giam_toi_da
-    chi_so: danh_muc.precision        # chưa có: thêm ở bước 6a cùng nhãn danh mục và code khớp checklist_item_id
+    chi_so: danh_muc.precision        # bước 6 thêm (khớp checklist_item_id); 6a chỉ có danh_muc.precision_tu_khoa
     kieu: giam_toi_da
     nguong: 0.05
     ap_dung_tu_buoc: 6
-    chua_do: true
+    so_voi: moc_danh_muc
 
   - id: danh_muc_recall_giam_toi_da
-    chi_so: danh_muc.recall           # hiện chỉ có 3 nhãn thieu, chưa có ý nghĩa; đo lại ở bước 6a
+    chi_so: danh_muc.recall           # 6a: 19 nhãn bắt buộc / 24 case gốc
     kieu: giam_toi_da
     nguong: 0.05
     ap_dung_tu_buoc: 6
-    chua_do: true
+    so_voi: moc_danh_muc
 
   - id: bao_nham_danh_muc_ban_sach_toi_da
     chi_so: danh_muc.bao_nham_ban_sach
     kieu: toi_da
     nguong: 0
     ap_dung_tu_buoc: 6
-    chua_do: true
+    so_voi: moc_danh_muc
 
   # Hợp đồng loại khác (03-thiet-ke.md mục 12; case thêm ở bước 1b).
   - id: ap_rule_cheo_loai_khac_toi_da
@@ -142,6 +175,9 @@ cong:
     nguong: 0
     ap_dung_tu_buoc: 4
     chua_do: true
+    ghi_chu: >
+      Mốc v1 không có số này (chưa có tầng luật). Từ bước 5 kết quả eval có summary.loai_khac.ap_rule_cheo khi bật
+      DOC_REVIEW_RULES; PR so trực tiếp với ngưỡng 0.
 
   # Hỏi về hợp đồng trong chat (03-thiet-ke.md mục 13; bộ câu hỏi ở bước 1b, đo từ bước 4c).
   - id: chat_trich_co_that_toi_thieu

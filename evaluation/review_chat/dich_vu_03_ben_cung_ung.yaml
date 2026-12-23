@@ -22,3 +22,23 @@ cau_hoi:
     hoi: "Nếu bên kia chậm trả tiền thì lãi chậm trả tối đa là bao nhiêu?"
     can_cu_mong_doi: [["Điều 357", "91/2015/QH13"], ["Điều 468", "91/2015/QH13"]]
     ghi_chu: "Theo thoả thuận nhưng không quá 20%/năm (khoản 2 Điều 357, khoản 1 Điều 468 BLDS 2015); hợp đồng ghi 10%/năm là hợp lệ."
+  - id: q5
+    kieu: xu_ly_vi_pham
+    che_do: dan_su
+    hom_nay: "2026-03-01"
+    hoi: "Bên B nghiệm thu thiết kế ngày 10/11/2025 nhưng đến nay mới chuyển cho tôi 20 triệu. Tôi đòi được những gì?"
+    dieu_mong_doi: ["Điều 3", "Điều 6"]
+    du_kien:
+      han: "2026-02-08"
+      so_tien_cham: 60000000
+      da_tra: 20000000
+      lai_suat_nam: 10
+      nguon_lai_suat: hop_dong
+    so_lieu_mong_doi: {so_ngay_cham: 21, lai_cham_tra: 230137}
+    buoc_mong_doi: [VAN_BAN_YEU_CAU_THANH_TOAN, KHOI_KIEN_HOAC_TRONG_TAI]
+    ghi_chu: >-
+      Bước 9b, trả một phần. Điều 3 khoản 2: trả toàn bộ 60.000.000 đồng trong vòng 90 ngày kể từ ngày nghiệm thu
+      (10/11/2025); quy ước của bộ eval: ngày đầu không tính → hạn hết 08/02/2026, chậm 21 ngày đến 01/03/2026. Đã trả
+      20.000.000 → còn 40.000.000 đồng. Điều 6: lãi 10%/năm, dưới trần 20%/năm (khoản 2 Điều 357, khoản 1 Điều 468
+      BLDS, đối chiếu kho) → 40.000.000 × 10% × 21/365 = 230.136,99 → 230.137 đồng; lãi chỉ tính trên phần còn nợ.
+      Bên A là cá nhân, Bên B là công ty: không phải hai thương nhân → BLDS. Hợp đồng không có điều phạt.

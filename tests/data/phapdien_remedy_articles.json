@@ -1,0 +1,45 @@
+{
+ "nguon": "Kho Pháp Điển (MySQL pddieu), đọc 22/12/2026 trong container backend bằng truy vấn SELECT chỉ đọc (SET SESSION TRANSACTION READ ONLY). Nguồn căn cứ của danh mục biện pháp bước 9 (services/contract_review/remedies.yaml); điều 468 BLDS nằm ở phapdien_rule_articles.json.",
+ "dieu": {
+  "09001000000000003000001500000000000000000007000000000000000040300000000000000000": {
+   "ten": "Điều 9.1.LQ.403. Phụ lục hợp đồng",
+   "noidung": "1. Hợp đồng có thể có phụ lục kèm theo để quy định chi tiết một số điều khoản của hợp đồng. Phụ lục hợp đồng có hiệu lực như hợp đồng. Nội dung của phụ lục hợp đồng không được trái với nội dung của hợp đồng.\n\n2. Trường hợp phụ lục hợp đồng có điều khoản trái với nội dung của điều khoản trong hợp đồng thì điều khoản này không có hiệu lực, trừ trường hợp có thỏa thuận khác. Trường hợp các bên chấp nhận phụ lục hợp đồng có điều khoản trái với điều khoản trong hợp đồng thì coi như điều khoản đó trong hợp đồng đã được sửa đổi.\n",
+   "vbqppl": "(Điều 403 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)"
+  },
+  "09001000000000003000001500000000000000000007000000000000000042100000000000000000": {
+   "ten": "Điều 9.1.LQ.421. Sửa đổi hợp đồng",
+   "noidung": "1. Các bên có thể thoả thuận sửa đổi hợp đồng.\n\n2. Hợp đồng có thể được sửa đổi theo quy định tại Điều 420 của Bộ luật này.\n\n3. Hợp đồng sửa đổi phải tuân theo hình thức của hợp đồng ban đầu.\n",
+   "vbqppl": "(Điều 421 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)"
+  },
+  "200020000000000030000020000000000000000003300000000000000000": {
+   "ten": "Điều 20.2.LQ.33. Sửa đổi, bổ sung hợp đồng lao động",
+   "noidung": "1. Trong quá trình thực hiện hợp đồng lao động, nếu bên nào có yêu cầu sửa đổi, bổ sung nội dung hợp đồng lao động thì phải báo cho bên kia biết trước ít nhất 03 ngày làm việc về nội dung cần sửa đổi, bổ sung.\n\n2. Trường hợp hai bên thỏa thuận được thì việc sửa đổi, bổ sung nội dung hợp đồng lao động được tiến hành bằng việc ký kết phụ lục hợp đồng lao động hoặc giao kết hợp đồng lao động mới.\n\n3. Trường hợp hai bên không thỏa thuận được việc sửa đổi, bổ sung nội dung hợp đồng lao động thì tiếp tục thực hiện hợp đồng lao động đã giao kết.\n",
+   "vbqppl": "(Điều 33 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)"
+  },
+  "200020000000000030000010000000000000000002200000000000000000": {
+   "ten": "Điều 20.2.LQ.22. Phụ lục hợp đồng lao động",
+   "noidung": "1. Phụ lục hợp đồng lao động là bộ phận của hợp đồng lao động và có hiệu lực như hợp đồng lao động.\n\n2. Phụ lục hợp đồng lao động quy định chi tiết, sửa đổi, bổ sung một số điều, khoản của hợp đồng lao động nhưng không được sửa đổi thời hạn của hợp đồng lao động.\n\nTrường hợp phụ lục hợp đồng lao động quy định chi tiết một số điều, khoản của hợp đồng lao động mà dẫn đến cách hiểu khác với hợp đồng lao động thì thực hiện theo nội dung của hợp đồng lao động.\n\nTrường hợp phụ lục hợp đồng lao động sửa đổi, bổ sung một số điều, khoản của hợp đồng lao động thì phải ghi rõ nội dung điều, khoản sửa đổi, bổ sung và thời điểm có hiệu lực.\n",
+   "vbqppl": "(Điều 22 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)"
+  },
+  "200020000000000030000040000000000000000004900000000000000000": {
+   "ten": "Điều 20.2.LQ.49. Hợp đồng lao động vô hiệu",
+   "noidung": "1. Hợp đồng lao động vô hiệu toàn bộ trong trường hợp sau đây:\n\na) Toàn bộ nội dung của hợp đồng lao động vi phạm pháp luật;\n\nb) Người giao kết hợp đồng lao động không đúng thẩm quyền hoặc vi phạm nguyên tắc giao kết hợp đồng lao động quy định tại khoản 1 Điều 15 của Bộ luật này;\n\nc) Công việc đã giao kết trong hợp đồng lao động là công việc mà pháp luật cấm.\n\n2. Hợp đồng lao động vô hiệu từng phần khi nội dung của phần đó vi phạm pháp luật nhưng không ảnh hưởng đến các phần còn lại của hợp đồng.\n",
+   "vbqppl": "(Điều 49 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)"
+  },
+  "200020000000000030000040000000000000000005000000000000000000": {
+   "ten": "Điều 20.2.LQ.50. Thẩm quyền tuyên bố hợp đồng lao động vô hiệu",
+   "noidung": "Tòa án nhân dân có quyền tuyên bố hợp đồng lao động vô hiệu.\n",
+   "vbqppl": "(Điều 50 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)"
+  },
+  "200020000000000030000040000000000000000005100000000000000000": {
+   "ten": "Điều 20.2.LQ.51. Xử lý hợp đồng lao động vô hiệu",
+   "noidung": "1. Khi hợp đồng lao động bị tuyên bố vô hiệu từng phần thì xử lý như sau:\n\na) Quyền, nghĩa vụ và lợi ích của hai bên được giải quyết theo thỏa ước lao động tập thể đang áp dụng; trường hợp không có thỏa ước lao động tập thể thì thực hiện theo quy định của pháp luật;\n\nb) Hai bên tiến hành sửa đổi, bổ sung phần của hợp đồng lao động bị tuyên bố vô hiệu để phù hợp với thỏa ước lao động tập thể hoặc pháp luật về lao động.\n\n2. Khi hợp đồng lao động bị tuyên bố vô hiệu toàn bộ thì quyền, nghĩa vụ và lợi ích của người lao động được giải quyết theo quy định của pháp luật; trường hợp do ký sai thẩm quyền thì hai bên ký lại.\n\n3. Chính phủ quy định chi tiết Điều này.\n",
+   "vbqppl": "(Điều 51 Bộ luật số 45/2019/QH14, có hiệu lực thi hành kể từ ngày 01/01/2021)"
+  },
+  "3400100000000000200002800000000000000000": {
+   "ten": "Điều 34.1.LQ.28. Kiểm soát hợp đồng theo mẫu, điều kiện giao dịch chung",
+   "noidung": "1. Tổ chức, cá nhân kinh doanh sản phẩm, hàng hóa, dịch vụ có số lượng lớn người tiêu dùng mua, sử dụng thường xuyên, liên tục, có tác động trực tiếp, lâu dài đến người tiêu dùng phải đăng ký hợp đồng theo mẫu, điều kiện giao dịch chung với cơ quan quản lý nhà nước về bảo vệ quyền lợi người tiêu dùng trước khi sử dụng để giao kết với người tiêu dùng.\n\nCăn cứ vào điều kiện kinh tế - xã hội và nhu cầu bảo vệ quyền lợi người tiêu dùng trong từng thời kỳ, Thủ tướng Chính phủ ban hành, sửa đổi Danh mục sản phẩm, hàng hóa, dịch vụ phải đăng ký hợp đồng theo mẫu, điều kiện giao dịch chung theo quy định tại Điều này.\n\n2. Cơ quan quản lý nhà nước về bảo vệ quyền lợi người tiêu dùng tự mình hoặc theo đề nghị của người tiêu dùng hoặc tổ chức xã hội tham gia bảo vệ quyền lợi người tiêu dùng trong trường hợp được người tiêu dùng ủy quyền yêu cầu tổ chức, cá nhân kinh doanh hủy bỏ hoặc sửa đổi hợp đồng theo mẫu, điều kiện giao dịch chung khi phát hiện hợp đồng theo mẫu, điều kiện giao dịch chung vi phạm quyền lợi của người tiêu dùng.\n\n3. Việc xác định hậu quả pháp lý của việc hủy bỏ, sửa đổi hợp đồng theo mẫu, điều kiện giao dịch chung đã xác lập với người tiêu dùng trong giao dịch cụ thể được thực hiện theo quy định của pháp luật về dân sự.\n\n4. Cơ quan quản lý ngành, lĩnh vực, trong phạm vi nhiệm vụ, quyền hạn của mình có trách nhiệm phối hợp với cơ quan quản lý nhà nước về bảo vệ quyền lợi người tiêu dùng trong việc kiểm soát hợp đồng theo mẫu, điều kiện giao dịch chung theo quy định tại Điều này.\n\n5. Chính phủ quy định chi tiết Điều này.\n",
+   "vbqppl": "(Điều 28 Luật số 19/2023/QH15, có hiệu lực thi hành kể từ ngày 01/07/2024)"
+  }
+ }
+}

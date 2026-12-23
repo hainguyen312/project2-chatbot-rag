@@ -34,7 +34,7 @@ trong hợp đồng, hoặc câu hỏi pháp luật bất kỳ như chat hiện 
 | P0 | Chữ viết tay trên bản scan: đánh dấu vùng viết tay/đọc kém, người dùng đối chiếu ảnh và xác nhận/gõ lại trước khi phân tích; rule không dùng giá trị chưa xác nhận |
 | P1 | Nhận ảnh chụp điện thoại (JPG/PNG, nhiều trang) và văn bản viết tay toàn bộ (giấy vay, biên nhận cọc) |
 | P1 | Danh mục nội dung bắt buộc/nên có theo loại hợp đồng (thay `thieu_sot` tự do) |
-| P0 | Nhận hợp đồng **bất kỳ loại nào**: loại có bộ kiểm tra riêng thì rà soát đủ các tầng; loại khác vẫn rà soát theo nguyên tắc chung và nói rõ phạm vi đã kiểm (`03-thiet-ke.md` mục 12) |
+| P0 | Nhận hợp đồng **bất kỳ loại nào**: loại có bộ kiểm tra riêng thì rà soát đủ các tầng; phân loại chưa chắc thì hỏi người dùng xác nhận loại ngay trong chat; loại chưa hỗ trợ thì không rà soát, báo "chưa hỗ trợ, sẽ có trong bản cập nhật tới" và vẫn cho hỏi đáp (`03-thiet-ke.md` mục 11, 12; chốt 22/12/2026) |
 | P1 | Nhận diện loại hợp đồng trên bản đã che (người dùng sửa được); tra căn cứ ưu tiên văn bản điều chỉnh loại đó, vẫn dự phòng toàn kho (`03-thiet-ke.md` mục 11) |
 | P1 | Hỏi bot về hợp đồng vừa rà soát **ngay trong chat thường**: kết quả rà soát là một tin nhắn của bot, hỏi tiếp trong cùng cuộc trò chuyện (điều khoản, phát hiện, câu hỏi pháp luật liên quan), đọc từ bản đã che đã lưu qua tool, không gửi lại toàn văn mỗi lượt (`03-thiet-ke.md` mục 13) |
 | P1 | Gửi hợp đồng ngay trong ô chat (file, link hoặc dán chữ); hệ thống nhận ra là hợp đồng và đề nghị rà soát, người dùng bấm một lần để chạy (`03-thiet-ke.md` mục 14) |
@@ -119,14 +119,15 @@ viết tay toàn bộ.
 - Câu trích nằm trong vùng viết tay hiển thị nhãn "viết tay, bạn đã xác nhận" hoặc "viết tay, chưa xác nhận".
 - Ảnh không gửi lên dịch vụ OCR đám mây hay mô hình thị giác của bên thứ ba (xem `03-thiet-ke.md` mục 9).
 
-**US9. Hợp đồng loại "lạ".**
-Tôi gửi hợp đồng gia công, vận chuyển hay hợp tác kinh doanh, không thuộc các loại hệ thống có bộ kiểm tra riêng.
-- Hệ thống vẫn nhận loại (tên gợi ý, người dùng sửa được), vẫn hỏi tôi là bên nào và vẫn rà soát: điều khoản bất lợi
-  cho bên tôi, nội dung chung của hợp đồng còn thiếu (theo danh mục chung), căn cứ tra trong kho.
-- Kết quả nói rõ: "Loại hợp đồng này chưa có bộ kiểm tra riêng; đã rà soát theo nguyên tắc chung" và liệt kê đã kiểm
-  những gì. Không có rule ngưỡng nào của loại khác bị áp nhầm sang (vd trần phạt 8% chỉ áp khi đúng là hợp đồng
-  thương mại).
-- Không kết luận "trái luật" nếu không có căn cứ cụ thể tìm được trong kho cho chính điều khoản đó.
+**US9. Hợp đồng loại "lạ" hoặc khó nhận loại** (chốt lại 22/12/2026).
+Tôi gửi hợp đồng gia công, vận chuyển hay hợp tác kinh doanh, không thuộc các loại hệ thống hỗ trợ; hoặc hợp đồng mà
+hệ thống không chắc là loại gì.
+- Hệ thống không chắc loại → hỏi tôi ngay trong ô chat bằng một thẻ chọn loại (loại gợi ý chọn sẵn, các loại đang hỗ
+  trợ, "Loại khác"); tôi bấm xác nhận rồi mới rà soát.
+- Loại chưa hỗ trợ (hoặc hệ thống rà soát loại đó chưa đạt cổng chất lượng) → hệ thống không rà soát, báo: "Hệ thống
+  chưa hỗ trợ rà soát <tên loại>. Chúng tôi sẽ hỗ trợ loại hợp đồng này trong các bản cập nhật sắp tới." Tôi vẫn hỏi
+  đáp được về nội dung hợp đồng, và đổi được loại nếu hệ thống nhận sai.
+- Không có kết luận "trái luật"/"bất lợi" nào cho loại chưa hỗ trợ; không rule của loại khác bị áp nhầm sang.
 
 **US10. Hỏi tiếp về hợp đồng.**
 Kết quả rà soát hiện thành một tin nhắn của bot trong cuộc trò chuyện. Tôi hỏi tiếp ngay bên dưới, như chat thường:

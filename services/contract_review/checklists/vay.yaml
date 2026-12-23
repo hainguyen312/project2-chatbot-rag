@@ -1,0 +1,42 @@
+# Vay tài sản (06-checklist.md mục 3). Xem README.md cùng thư mục. Lãi suất do tầng luật kiểm (rules/dan_su.yaml).
+
+- id: CL_KHOAN_VAY
+  ten: "Khoản vay và trả nợ"
+  ly_do: "Ghi rõ vay bao nhiêu và khi nào trả. Vay không kỳ hạn thì bên cho vay đòi lại được bất cứ lúc nào."
+  ap_dung: [vay]
+  bao_thieu: [vay]
+  tieu_de: 'vay|trả nợ|nợ|mượn|tài sản'
+  co_mat: 'vay|mượn|nợ gốc|trả nợ'
+  tim_toan_van: true          # số tiền, thời hạn, cách trả thường ở các Điều khác nhau
+  yeu_to:
+    - ten: "số tiền vay"
+      regex: '\d{1,3}(?:[.,]\d{3})+ ?(?:đồng|vnđ|vnd)|\d+ ?(?:triệu|tỷ) đồng|\d+ (?:chỉ|lượng|cây) vàng|\d+ ?(?:chỉ|lượng|kg|tấn)\b'
+      muc: {}
+      vi_du:
+        khop: ["Bên A đồng ý cho Bên B vay số tiền 50.000.000 đồng (Năm mươi triệu đồng) bằng tiền mặt"]
+        khong_khop: ["Bên B trả toàn bộ nợ gốc một lần khi hết thời hạn vay quy định tại Điều 2."]
+    - ten: "thời hạn trả nợ"       # "khi bên cho vay yêu cầu" là vay không kỳ hạn: không tính là có thời hạn
+      regex: 'thời hạn vay|\d+ (?:tháng|năm)|đến (?:hết )?ngày|chậm nhất|trả [^.;]{0,40}ngày \d+/\d+'
+      muc: {ben_vay: bat_buoc, ben_cho_vay: khuyen_nghi}
+      vi_du:
+        khop: ["Thời hạn vay là 12 tháng, kể từ ngày 01/6/2025 đến hết ngày 31/5/2026.", "12 tháng kể từ ngày Bên B nhận tiền."]
+        khong_khop: ["Bên B trả lại tiền vay khi Bên A yêu cầu."]
+    - ten: "cách trả nợ"           # không ghi thì địa điểm trả theo Điều 466 khoản 3
+      regex: 'chuyển khoản|tiền mặt|tài khoản|trả (?:toàn bộ |hết )?(?:nợ gốc )?(?:một lần|hằng tháng|dần|làm \d+)|trả toàn bộ'
+      muc: {ben_vay: khuyen_nghi, ben_cho_vay: khuyen_nghi}
+      vi_du:
+        khop: ["Bên B trả toàn bộ nợ gốc một lần khi hết thời hạn vay"]
+        khong_khop: ["Thời hạn vay là 12 tháng"]
+    - ten: "trả nợ trước hạn"      # không ghi thì theo Điều 470
+      regex: 'trước hạn'
+      muc: {ben_vay: khuyen_nghi, ben_cho_vay: khuyen_nghi}
+      vi_du:
+        khop: ["Bên B được trả nợ trước hạn toàn bộ hoặc một phần, báo trước cho Bên A 07 ngày"]
+        khong_khop: ["Bên B trả toàn bộ nợ gốc khi hết thời hạn vay."]
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu:
+    - "09001000000000003000001600000000000000000004000000000000000046600000000000000000"
+    - "09001000000000003000001600000000000000000004000000000000000046900000000000000000"
+    - "09001000000000003000001600000000000000000004000000000000000047000000000000000000"
+  nguon: "BLDS 2015 Điều 466, 469, 470 (đã đối chiếu kho)"

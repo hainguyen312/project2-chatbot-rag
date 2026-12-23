@@ -1,0 +1,993 @@
+{
+ "ghi_chu": "Tóm tắt; chạy lại: evaluation/eval_handwriting_flow.py. Dữ liệu bán tổng hợp (P-030, giá trị bịa).",
+ "tat_co": {
+  "giữ lại W1,W2,W5": {
+   "recall": {
+    "fill+edit": {
+     "k": 208,
+     "n": 216,
+     "ci95": [
+      0.9286302932675697,
+      0.9811156328901729
+     ]
+    },
+    "fill+edit/số": {
+     "k": 116,
+     "n": 120,
+     "ci95": [
+      0.9174184205147198,
+      0.9869626598330794
+     ]
+    },
+    "fill+edit/chữ": {
+     "k": 92,
+     "n": 96,
+     "ci95": [
+      0.8977165749246646,
+      0.9836795565475877
+     ]
+    },
+    "fill/scan": {
+     "k": 96,
+     "n": 100,
+     "ci95": [
+      0.9016278276739262,
+      0.9843369494481519
+     ]
+    },
+    "fill/phone": {
+     "k": 96,
+     "n": 100,
+     "ci95": [
+      0.9016278276739262,
+      0.9843369494481519
+     ]
+    },
+    "edit": {
+     "k": 16,
+     "n": 16,
+     "ci95": [
+      0.8063865817272801,
+      1.0
+     ]
+    },
+    "margin": {
+     "k": 6,
+     "n": 16,
+     "ci95": [
+      0.18480982554752803,
+      0.6135935290206519
+     ]
+    }
+   },
+   "lot": {
+    "o_khong_co_vung": 18,
+    "trong_do_fill_edit": 8,
+    "co_chu_ocr_vao_van_ban": 2,
+    "dong_nhan_bi_mat": 8,
+    "o_so_khong_co_vung": 4
+   },
+   "o_so_dien_san": {
+    "backend": 0,
+    "trinh_duyet": 0,
+    "trinh_duyet_anh_goc": 0,
+    "trinh_duyet_dong_nhan": 0,
+    "trinh_duyet_theo_vi_tri": 0,
+    "chi_tiet": []
+   },
+   "o_chu": {
+    "phat_hien": 92,
+    "cer_tesseract": 0.983252982755758,
+    "cer_goi_y": null,
+    "cer_goi_y_anh_goc": null,
+    "cer_bat_co": 0.983252982755758,
+    "dien_san": {
+     "o_chu_dien_san": 0,
+     "dung_hoan_toan": 0,
+     "cer_trung_vi": null
+    },
+    "dien_san_anh_goc": {
+     "o_chu_dien_san": 0,
+     "dung_hoan_toan": 0,
+     "cer_trung_vi": null
+    }
+   }
+  },
+  "cả 24 PDF": {
+   "recall": {
+    "fill+edit": {
+     "k": 303,
+     "n": 324,
+     "ci95": [
+      0.902951479804427,
+      0.9572200176504415
+     ]
+    },
+    "fill+edit/số": {
+     "k": 170,
+     "n": 180,
+     "ci95": [
+      0.9007673885684612,
+      0.9695470560403759
+     ]
+    },
+    "fill+edit/chữ": {
+     "k": 133,
+     "n": 144,
+     "ci95": [
+      0.8683944027724343,
+      0.9568131166267065
+     ]
+    },
+    "fill/scan": {
+     "k": 138,
+     "n": 150,
+     "ci95": [
+      0.8653774250568133,
+      0.9536468180607831
+     ]
+    },
+    "fill/phone": {
+     "k": 143,
+     "n": 150,
+     "ci95": [
+      0.9068124260764262,
+      0.9772137410981222
+     ]
+    },
+    "edit": {
+     "k": 22,
+     "n": 24,
+     "ci95": [
+      0.741507847985494,
+      0.9768416721570264
+     ]
+    },
+    "margin": {
+     "k": 12,
+     "n": 24,
+     "ci95": [
+      0.3142713162776308,
+      0.6857286837223692
+     ]
+    }
+   },
+   "lot": {
+    "o_khong_co_vung": 33,
+    "trong_do_fill_edit": 21,
+    "co_chu_ocr_vao_van_ban": 7,
+    "dong_nhan_bi_mat": 14,
+    "o_so_khong_co_vung": 10
+   },
+   "o_so_dien_san": {
+    "backend": 0,
+    "trinh_duyet": 0,
+    "trinh_duyet_anh_goc": 0,
+    "trinh_duyet_dong_nhan": 0,
+    "trinh_duyet_theo_vi_tri": 0,
+    "chi_tiet": []
+   },
+   "o_chu": {
+    "phat_hien": 133,
+    "cer_tesseract": 0.9834369270147546,
+    "cer_goi_y": null,
+    "cer_goi_y_anh_goc": null,
+    "cer_bat_co": 0.9834369270147546,
+    "dien_san": {
+     "o_chu_dien_san": 0,
+     "dung_hoan_toan": 0,
+     "cer_trung_vi": null
+    },
+    "dien_san_anh_goc": {
+     "o_chu_dien_san": 0,
+     "dung_hoan_toan": 0,
+     "cer_trung_vi": null
+    }
+   }
+  }
+ },
+ "bat_co": {
+  "giữ lại W1,W2,W5": {
+   "recall": {
+    "fill+edit": {
+     "k": 208,
+     "n": 216,
+     "ci95": [
+      0.9286302932675697,
+      0.9811156328901729
+     ]
+    },
+    "fill+edit/số": {
+     "k": 116,
+     "n": 120,
+     "ci95": [
+      0.9174184205147198,
+      0.9869626598330794
+     ]
+    },
+    "fill+edit/chữ": {
+     "k": 92,
+     "n": 96,
+     "ci95": [
+      0.8977165749246646,
+      0.9836795565475877
+     ]
+    },
+    "fill/scan": {
+     "k": 96,
+     "n": 100,
+     "ci95": [
+      0.9016278276739262,
+      0.9843369494481519
+     ]
+    },
+    "fill/phone": {
+     "k": 96,
+     "n": 100,
+     "ci95": [
+      0.9016278276739262,
+      0.9843369494481519
+     ]
+    },
+    "edit": {
+     "k": 16,
+     "n": 16,
+     "ci95": [
+      0.8063865817272801,
+      1.0
+     ]
+    },
+    "margin": {
+     "k": 6,
+     "n": 16,
+     "ci95": [
+      0.18480982554752803,
+      0.6135935290206519
+     ]
+    }
+   },
+   "lot": {
+    "o_khong_co_vung": 18,
+    "trong_do_fill_edit": 8,
+    "co_chu_ocr_vao_van_ban": 2,
+    "dong_nhan_bi_mat": 8,
+    "o_so_khong_co_vung": 4
+   },
+   "o_so_dien_san": {
+    "backend": 0,
+    "trinh_duyet": 0,
+    "trinh_duyet_anh_goc": 0,
+    "trinh_duyet_dong_nhan": 0,
+    "trinh_duyet_theo_vi_tri": 0,
+    "chi_tiet": []
+   },
+   "o_chu": {
+    "phat_hien": 92,
+    "cer_tesseract": 0.983252982755758,
+    "cer_goi_y": 0.5095683828076696,
+    "cer_goi_y_anh_goc": 0.49543270508136844,
+    "cer_bat_co": 0.507896142004994,
+    "dien_san": {
+     "o_chu_dien_san": 14,
+     "dung_hoan_toan": 6,
+     "cer_trung_vi": 0.11309523809523808
+    },
+    "dien_san_anh_goc": {
+     "o_chu_dien_san": 13,
+     "dung_hoan_toan": 6,
+     "cer_trung_vi": 0.14285714285714285
+    }
+   }
+  },
+  "cả 24 PDF": {
+   "recall": {
+    "fill+edit": {
+     "k": 303,
+     "n": 324,
+     "ci95": [
+      0.902951479804427,
+      0.9572200176504415
+     ]
+    },
+    "fill+edit/số": {
+     "k": 170,
+     "n": 180,
+     "ci95": [
+      0.9007673885684612,
+      0.9695470560403759
+     ]
+    },
+    "fill+edit/chữ": {
+     "k": 133,
+     "n": 144,
+     "ci95": [
+      0.8683944027724343,
+      0.9568131166267065
+     ]
+    },
+    "fill/scan": {
+     "k": 138,
+     "n": 150,
+     "ci95": [
+      0.8653774250568133,
+      0.9536468180607831
+     ]
+    },
+    "fill/phone": {
+     "k": 143,
+     "n": 150,
+     "ci95": [
+      0.9068124260764262,
+      0.9772137410981222
+     ]
+    },
+    "edit": {
+     "k": 22,
+     "n": 24,
+     "ci95": [
+      0.741507847985494,
+      0.9768416721570264
+     ]
+    },
+    "margin": {
+     "k": 12,
+     "n": 24,
+     "ci95": [
+      0.3142713162776308,
+      0.6857286837223692
+     ]
+    }
+   },
+   "lot": {
+    "o_khong_co_vung": 33,
+    "trong_do_fill_edit": 21,
+    "co_chu_ocr_vao_van_ban": 7,
+    "dong_nhan_bi_mat": 14,
+    "o_so_khong_co_vung": 10
+   },
+   "o_so_dien_san": {
+    "backend": 0,
+    "trinh_duyet": 0,
+    "trinh_duyet_anh_goc": 0,
+    "trinh_duyet_dong_nhan": 0,
+    "trinh_duyet_theo_vi_tri": 0,
+    "chi_tiet": []
+   },
+   "o_chu": {
+    "phat_hien": 133,
+    "cer_tesseract": 0.9834369270147546,
+    "cer_goi_y": 0.45796415732229023,
+    "cer_goi_y_anh_goc": 0.4458997922810746,
+    "cer_bat_co": 0.45680741932344693,
+    "dien_san": {
+     "o_chu_dien_san": 23,
+     "dung_hoan_toan": 11,
+     "cer_trung_vi": 0.043478260869565216
+    },
+    "dien_san_anh_goc": {
+     "o_chu_dien_san": 20,
+     "dung_hoan_toan": 10,
+     "cer_trung_vi": 0.023809523809523808
+    }
+   }
+  }
+ },
+ "bat_co_chinh_sach_cu_min_0_15": {
+  "giữ lại W1,W2,W5": {
+   "recall": {
+    "fill+edit": {
+     "k": 208,
+     "n": 216,
+     "ci95": [
+      0.9286302932675697,
+      0.9811156328901729
+     ]
+    },
+    "fill+edit/số": {
+     "k": 116,
+     "n": 120,
+     "ci95": [
+      0.9174184205147198,
+      0.9869626598330794
+     ]
+    },
+    "fill+edit/chữ": {
+     "k": 92,
+     "n": 96,
+     "ci95": [
+      0.8977165749246646,
+      0.9836795565475877
+     ]
+    },
+    "fill/scan": {
+     "k": 96,
+     "n": 100,
+     "ci95": [
+      0.9016278276739262,
+      0.9843369494481519
+     ]
+    },
+    "fill/phone": {
+     "k": 96,
+     "n": 100,
+     "ci95": [
+      0.9016278276739262,
+      0.9843369494481519
+     ]
+    },
+    "edit": {
+     "k": 16,
+     "n": 16,
+     "ci95": [
+      0.8063865817272801,
+      1.0
+     ]
+    },
+    "margin": {
+     "k": 6,
+     "n": 16,
+     "ci95": [
+      0.18480982554752803,
+      0.6135935290206519
+     ]
+    }
+   },
+   "lot": {
+    "o_khong_co_vung": 18,
+    "trong_do_fill_edit": 8,
+    "co_chu_ocr_vao_van_ban": 2,
+    "dong_nhan_bi_mat": 8,
+    "o_so_khong_co_vung": 4
+   },
+   "o_so_dien_san": {
+    "backend": 15,
+    "trinh_duyet": 15,
+    "trinh_duyet_anh_goc": 17,
+    "chi_tiet": [
+     {
+      "o": "p02_phone#12",
+      "be": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ],
+      "fe": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ]
+     },
+     {
+      "o": "p02_phone#13",
+      "be": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ],
+      "fe": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ]
+     },
+     {
+      "o": "p03_phone#12",
+      "be": [
+       "sé p"
+      ],
+      "fe": [
+       "sé p"
+      ]
+     },
+     {
+      "o": "p04_phone#3",
+      "be": [
+       "Người sử dụng lao động Công sự m. Văn Tải lần Mỹ",
+       "Người lao động Ông mọm m. Kết Văn Phương"
+      ],
+      "fe": [
+       "Người sử dụng lao động Công sự m. Văn Tải lần Mỹ",
+       "Người lao động Ông mọm m. Kết Văn Phương"
+      ]
+     },
+     {
+      "o": "p05_phone#8",
+      "be": [
+       "\" m ng n ng"
+      ],
+      "fe": [
+       "\" m ng n ng"
+      ]
+     },
+     {
+      "o": "p05_phone#13",
+      "be": [
+       "Lãi chậm thanh toán mỗi"
+      ],
+      "fe": [
+       "Lãi chậm thanh toán mỗi"
+      ]
+     },
+     {
+      "o": "p05_phone#14",
+      "be": [
+       "Lãi chậm thanh toán mỗi"
+      ],
+      "fe": [
+       "Lãi chậm thanh toán mỗi"
+      ]
+     },
+     {
+      "o": "p05_scan#3",
+      "be": [
+       "Bên A Công sự Trình Thủy Nguyên"
+      ],
+      "fe": [
+       "Bên A Công sự Trình Thủy Nguyên"
+      ]
+     },
+     {
+      "o": "p05_scan#11",
+      "be": [
+       "đề tiểu"
+      ],
+      "fe": [
+       "đề tiểu"
+      ]
+     },
+     {
+      "o": "p06_phone#3",
+      "be": [
+       "Người sử dụng lao động : Công ty m Dạch vụ Việc Phát",
+       "Người lao động Ông Bộ nhài Anh Hường"
+      ],
+      "fe": [
+       "Người sử dụng lao động : Công ty m Dạch vụ Việc Phát",
+       "Người lao động Ông Bộ nhài Anh Hường"
+      ]
+     },
+     {
+      "o": "p11_scan#6",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p11_scan#8",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p11_scan#10",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p11_scan#11",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p12_phone#3",
+      "be": [
+       "trong"
+      ],
+      "fe": [
+       "trong"
+      ]
+     }
+    ]
+   },
+   "o_chu": {
+    "phat_hien": 92,
+    "cer_tesseract": 0.983252982755758,
+    "cer_goi_y": 0.5095683828076696,
+    "cer_goi_y_anh_goc": 0.49543270508136844,
+    "cer_bat_co": 0.507896142004994,
+    "dien_san": {
+     "o_chu_dien_san": 60,
+     "dung_hoan_toan": 7,
+     "cer_trung_vi": 0.3906649616368286
+    },
+    "dien_san_anh_goc": {
+     "o_chu_dien_san": 59,
+     "dung_hoan_toan": 9,
+     "cer_trung_vi": 0.29411764705882354
+    }
+   }
+  },
+  "cả 24 PDF": {
+   "recall": {
+    "fill+edit": {
+     "k": 303,
+     "n": 324,
+     "ci95": [
+      0.902951479804427,
+      0.9572200176504415
+     ]
+    },
+    "fill+edit/số": {
+     "k": 170,
+     "n": 180,
+     "ci95": [
+      0.9007673885684612,
+      0.9695470560403759
+     ]
+    },
+    "fill+edit/chữ": {
+     "k": 133,
+     "n": 144,
+     "ci95": [
+      0.8683944027724343,
+      0.9568131166267065
+     ]
+    },
+    "fill/scan": {
+     "k": 138,
+     "n": 150,
+     "ci95": [
+      0.8653774250568133,
+      0.9536468180607831
+     ]
+    },
+    "fill/phone": {
+     "k": 143,
+     "n": 150,
+     "ci95": [
+      0.9068124260764262,
+      0.9772137410981222
+     ]
+    },
+    "edit": {
+     "k": 22,
+     "n": 24,
+     "ci95": [
+      0.741507847985494,
+      0.9768416721570264
+     ]
+    },
+    "margin": {
+     "k": 12,
+     "n": 24,
+     "ci95": [
+      0.3142713162776308,
+      0.6857286837223692
+     ]
+    }
+   },
+   "lot": {
+    "o_khong_co_vung": 33,
+    "trong_do_fill_edit": 21,
+    "co_chu_ocr_vao_van_ban": 7,
+    "dong_nhan_bi_mat": 14,
+    "o_so_khong_co_vung": 10
+   },
+   "o_so_dien_san": {
+    "backend": 21,
+    "trinh_duyet": 21,
+    "trinh_duyet_anh_goc": 22,
+    "chi_tiet": [
+     {
+      "o": "p02_phone#12",
+      "be": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ],
+      "fe": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ]
+     },
+     {
+      "o": "p02_phone#13",
+      "be": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ],
+      "fe": [
+       "in Nước báo truôi không trăm chiếm miết nghìn đồng",
+       "ký nguyệch ngoạc bia, không dùng chữ ký thậu"
+      ]
+     },
+     {
+      "o": "p03_phone#12",
+      "be": [
+       "sé p"
+      ],
+      "fe": [
+       "sé p"
+      ]
+     },
+     {
+      "o": "p04_phone#3",
+      "be": [
+       "Người sử dụng lao động Công sự m. Văn Tải lần Mỹ",
+       "Người lao động Ông mọm m. Kết Văn Phương"
+      ],
+      "fe": [
+       "Người sử dụng lao động Công sự m. Văn Tải lần Mỹ",
+       "Người lao động Ông mọm m. Kết Văn Phương"
+      ]
+     },
+     {
+      "o": "p05_phone#8",
+      "be": [
+       "\" m ng n ng"
+      ],
+      "fe": [
+       "\" m ng n ng"
+      ]
+     },
+     {
+      "o": "p05_phone#13",
+      "be": [
+       "Lãi chậm thanh toán mỗi"
+      ],
+      "fe": [
+       "Lãi chậm thanh toán mỗi"
+      ]
+     },
+     {
+      "o": "p05_phone#14",
+      "be": [
+       "Lãi chậm thanh toán mỗi"
+      ],
+      "fe": [
+       "Lãi chậm thanh toán mỗi"
+      ]
+     },
+     {
+      "o": "p05_scan#3",
+      "be": [
+       "Bên A Công sự Trình Thủy Nguyên"
+      ],
+      "fe": [
+       "Bên A Công sự Trình Thủy Nguyên"
+      ]
+     },
+     {
+      "o": "p05_scan#11",
+      "be": [
+       "đề tiểu"
+      ],
+      "fe": [
+       "đề tiểu"
+      ]
+     },
+     {
+      "o": "p06_phone#3",
+      "be": [
+       "Người sử dụng lao động : Công ty m Dạch vụ Việc Phát",
+       "Người lao động Ông Bộ nhài Anh Hường"
+      ],
+      "fe": [
+       "Người sử dụng lao động : Công ty m Dạch vụ Việc Phát",
+       "Người lao động Ông Bộ nhài Anh Hường"
+      ]
+     },
+     {
+      "o": "p07_scan#13",
+      "be": [
+       "%"
+      ],
+      "fe": [
+       "%"
+      ]
+     },
+     {
+      "o": "p09_scan#12",
+      "be": [
+       "định tử"
+      ],
+      "fe": [
+       "định tử"
+      ]
+     },
+     {
+      "o": "p10_phone#12",
+      "be": [
+       "muốn và Đây sau triệu báo triển hảy mắt. nghĩa"
+      ],
+      "fe": [
+       "muốn và Đây sau triệu báo triển hảy mắt. nghĩa"
+      ]
+     },
+     {
+      "o": "p10_scan#3",
+      "be": [
+       "trường xế trú"
+      ],
+      "fe": [
+       "trường xế trú"
+      ]
+     },
+     {
+      "o": "p10_scan#5",
+      "be": [
+       "tiến hồng"
+      ],
+      "fe": [
+       "tiến hồng"
+      ]
+     },
+     {
+      "o": "p10_scan#13",
+      "be": [
+       "tổ"
+      ],
+      "fe": [
+       "tổ"
+      ]
+     },
+     {
+      "o": "p11_scan#6",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p11_scan#8",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p11_scan#10",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p11_scan#11",
+      "be": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ],
+      "fe": [
+       "Bên B. Ông Bao Trần Trang Tuyết",
+       "Địa chỉ thường trú tinh/thành m Hồ Tĩnh",
+       "chúc m năm trăm năm mười làm triệu năm trăm nghìn đồng"
+      ]
+     },
+     {
+      "o": "p12_phone#3",
+      "be": [
+       "trong"
+      ],
+      "fe": [
+       "trong"
+      ]
+     }
+    ]
+   },
+   "o_chu": {
+    "phat_hien": 133,
+    "cer_tesseract": 0.9834369270147546,
+    "cer_goi_y": 0.45796415732229023,
+    "cer_goi_y_anh_goc": 0.4458997922810746,
+    "cer_bat_co": 0.45680741932344693,
+    "dien_san": {
+     "o_chu_dien_san": 83,
+     "dung_hoan_toan": 12,
+     "cer_trung_vi": 0.2857142857142857
+    },
+    "dien_san_anh_goc": {
+     "o_chu_dien_san": 80,
+     "dung_hoan_toan": 15,
+     "cer_trung_vi": 0.2583333333333333
+    }
+   }
+  }
+ },
+ "vung": {
+  "total": 429,
+  "in_label": 20,
+  "on_printed": 5,
+  "other": 68,
+  "pages": 24
+ },
+ "thoi_gian": {
+  "doc": [
+   4.435194534999937,
+   3.953475762999915,
+   3.8509914520000166,
+   3.941603965000013,
+   4.0262940820000495,
+   4.0741799720000245,
+   3.855917702999932,
+   3.640130150999994,
+   4.253062304999958,
+   3.7029193359999226,
+   3.8474593230000664,
+   3.6950180860000046,
+   4.175439542000049,
+   3.8975576990000036,
+   4.105227735999961,
+   3.8620504880000226,
+   4.548881147999964,
+   4.8574921780000295,
+   4.480053152999972,
+   4.48546081500001,
+   4.1219165710000425,
+   3.4535216689998833,
+   3.91645494699992,
+   3.9665828709999005
+  ],
+  "goi_y": [
+   4.954255760999899,
+   4.4586257970000815,
+   11.850610578999976,
+   4.338847552999937,
+   5.061595255000043,
+   5.6386545519999345,
+   6.43088443299996,
+   5.849996198999975,
+   6.65196209699991,
+   5.360357005999958,
+   6.420038445000046,
+   4.712230728000009,
+   5.936124414000005,
+   3.2043501489999926,
+   7.278235083999903,
+   4.322383991000038,
+   7.623040633000073,
+   3.030616001999988,
+   5.019133035999971,
+   3.4232919980000815,
+   10.200627596000118,
+   10.234848929000009,
+   5.691771861999996,
+   3.638710941999989
+  ],
+  "n_goi_y": 408
+ }
+}

@@ -3,8 +3,12 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, BookOpen, CircleAlert, Globe, CircleCheck, ClipboardPaste, Download, FileSearch, FileText,
-  History, Link2, LoaderCircle, Moon, Plus, ScrollText, SearchX, Sun, Trash2, TriangleAlert, Upload, X,
+  History, Link2, LoaderCircle, MessageSquareText, Moon, Plus, ScrollText, SearchX, Sun, Trash2, TriangleAlert, Upload, X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { chatActions } from "@/store/chat-store";
+import { REVIEW_IN_CHAT, summarizeResult, summaryText } from "@/lib/review-in-chat";
+import { removeMapping } from "@/lib/review-chat";
 import { citationOf } from "@/components/chat/MessageRow";
 import { PassagePanel } from "@/components/chat/PassagePanel";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
@@ -12,9 +16,13 @@ import type { Passage } from "@/store/chat-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { getOrCreateAnonId } from "@/lib/anon-id";
-import { REVIEW_V2 } from "@/lib/flags";
+import { REVIEW_IMAGES, REVIEW_V2 } from "@/lib/flags";
+import type { PrepareCoVung } from "@/lib/handwriting";
+import { RegionsCard } from "@/components/review/RegionsCard";
 import { type PrepareResult, type V2Meta, recallMap, rememberMap, unmaskDeep } from "@/lib/review-v2";
 import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
+import { RemedyBlock } from "@/components/review/RemedyBlock";
+import type { DeXuatSua, HuongXuLy } from "@/lib/review-remedies";
 
 // ── Kiểu dữ liệu trả về từ /review/analyze ──────────────────────────────────
 /** Điều luật đã tra — cùng khuôn passages của chat (thêm ghi chú hiệu lực nếu có). */
@@ -30,8 +38,17 @@ type Finding = {
   tai_lieu: number[];
   /** điều luật được nhắc trong giải thích nhưng không có trong kết quả tra cứu */
   ngoai_can_cu: string[];
+  /** Bước 9: biện pháp do code chọn theo tình trạng hợp đồng; câu sửa gợi ý khi chưa ký */
+  huong_xu_ly?: HuongXuLy[];
+  de_xuat_sua?: DeXuatSua;
+  /** Bước 4b: điều khoản chạm chỗ chữ viết tay của bản scan */
+  viet_tay?: boolean;
 };
-type ReviewItem = { dieu_khoan: string; trich_dan: string; van_de: string; muc_do: Finding["muc_do"]; tai_lieu: number[] };
+type ReviewItem = {
+  dieu_khoan: string; trich_dan: string; van_de: string; muc_do: Finding["muc_do"]; tai_lieu: number[];
+  /** Lý do chưa kết luận (tầng luật, chữ viết tay chưa xác nhận…) */
+  ly_do_xem_lai?: string; viet_tay?: boolean;
+};
 type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
   /** v2 (bước 4): {ma, ten, …}; bản cũ không có */
   loai_hop_dong?: V2Meta["loai_hop_dong"];
@@ -48,7 +65,42 @@ type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
   disclaimer: string;
   history_id?: string;
   history_error?: string;
+  /** Bước 4b: số chỗ viết tay theo trạng thái (không có chữ) */
+  vung_viet_tay?: { so_vung: number; chua_xac_nhan: number; xac_nhan: number; sua: number; bo_qua: number };
 };
+
+/** Bước 4e (03-thiet-ke.md mục 12): loại hợp đồng chưa hỗ trợ → chỉ thông báo, không có kết luận rà soát. */
+function UnsupportedCard({ r, canChange, onChange, onNew }: {
+  r: ReviewResult; canChange: boolean; onChange: () => void; onNew: () => void;
+}) {
+  return (
+    <section role="status" aria-live="polite" className="anim-fade-up mt-6 rounded-xl p-4"
+      style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+      <h3 className="flex items-center gap-2 text-base font-semibold">
+        <CircleAlert size={18} aria-hidden style={{ color: "var(--warn-text, var(--text-secondary))" }} />
+        Chưa hỗ trợ loại hợp đồng này
+      </h3>
+      <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{r.thong_bao}</p>
+      <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+        Hệ thống không đưa ra kết luận rà soát cho loại này để tránh kết quả thiếu tin cậy. Nếu hệ thống nhận sai loại,
+        bạn có thể đổi loại hợp đồng.
+      </p>
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={onNew}
+          className="rounded-lg px-3 py-2 text-sm hover:bg-[var(--bg-hover)]" style={{ border: "1px solid var(--border-strong)" }}>
+          Gửi văn bản khác
+        </button>
+        {canChange && (
+          <button type="button" onClick={onChange}
+            className="rounded-lg px-3 py-2 text-sm font-medium transition-opacity hover:opacity-90"
+            style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}>
+            Đổi loại hợp đồng
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
 
 /** Kết quả lưu từ phiên bản trước (căn cứ nhúng thẳng trong cảnh báo) → khuôn hiện tại. */
 type LegacyCitation = { mapc: string; ma_phap_dien?: string; ten?: string; vbqppl?: string; noidung?: string; tenchude?: string; hieu_luc?: string };
@@ -94,11 +146,12 @@ type Mode = "file" | "url" | "text";
 
 const STAGES = [
   { id: "extract", label: "Đọc văn bản" },
+  ...(REVIEW_V2 ? [{ id: "rules", label: "Kiểm mức luật định" }] : []),
   { id: "analyze", label: "Tóm tắt, tìm điều khoản rủi ro" },
   { id: "search", label: "Tra cứu Pháp Điển và web" },
   { id: "verify", label: "Đối chiếu quy định" },
 ];
-const ACCEPT = ".pdf,.docx,.txt,.md";
+const ACCEPT = REVIEW_IMAGES ? ".pdf,.docx,.txt,.md,.jpg,.jpeg,.png" : ".pdf,.docx,.txt,.md";
 const MAX_BYTES = 15 * 1024 * 1024;
 
 const VERDICT: Record<Finding["danh_gia"], { label: string; tone: Tone }> = {
@@ -225,6 +278,7 @@ function FindingCard({ f, passages, onOpen }: { f: Finding; passages: LawPassage
         <h3 className="text-sm font-semibold">{f.dieu_khoan || "Điều khoản"}</h3>
         <Pill tone={v.tone}>{v.label}</Pill>
         <Pill tone="muted">{SEVERITY[f.muc_do]}</Pill>
+        {f.viet_tay && <Pill tone="muted">Chữ viết tay</Pill>}
       </header>
 
       {/* Đối chiếu: hợp đồng ↔ quy định (nguyên văn điều luật đã tra) */}
@@ -259,6 +313,7 @@ function FindingCard({ f, passages, onOpen }: { f: Finding; passages: LawPassage
           <span style={{ color: "var(--text-secondary)" }}><WithMarkers text={f.khuyen_nghi} onMarker={openCite} max={f.can_cu.length} /></span>
         </p>
       )}
+      {(f.huong_xu_ly || f.de_xuat_sua) && <RemedyBlock hx={f.huong_xu_ly} sua={f.de_xuat_sua} />}
       {f.ngoai_can_cu.length > 0 && (
         <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--danger-text)" }}>
           Giải thích có nhắc {f.ngoai_can_cu.join("; ")} — điều này không có trong các nguồn đã tra nên chưa được kiểm chứng.
@@ -293,12 +348,15 @@ function ReviewCard({ item, onOpen }: { item: ReviewItem; onOpen: OpenPassages }
       <header className="flex flex-wrap items-center gap-2">
         <SearchX size={16} style={{ color: "var(--text-muted)" }} aria-hidden />
         <h3 className="text-sm font-semibold">{item.dieu_khoan || "Điều khoản"}</h3>
-        <Pill tone="muted">Chưa tìm thấy căn cứ</Pill>
+        <Pill tone="muted">{item.viet_tay ? "Chữ viết tay" : "Chưa tìm thấy căn cứ"}</Pill>
       </header>
       {item.trich_dan && (
         <p className="mt-2 text-[13px] italic" style={{ color: "var(--text-secondary)" }}>“{item.trich_dan}”</p>
       )}
       <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{item.van_de}</p>
+      {item.ly_do_xem_lai && (
+        <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>{item.ly_do_xem_lai}</p>
+      )}
       {item.tai_lieu.length > 0 && (
         <button type="button" onClick={() => onOpen(item.tai_lieu)}
           className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs transition-colors hover:bg-[var(--bg-hover)]"
@@ -347,6 +405,9 @@ function Result({ r, onOpen }: { r: ReviewResult; onOpen: OpenPassages }) {
                 <Pill tone="muted">{r.canh_bao.length} cảnh báo</Pill>
               </>}
           {r.can_xem_lai.length > 0 && <Pill tone="muted">{r.can_xem_lai.length} điều khoản nên xem lại</Pill>}
+          {r.vung_viet_tay && r.vung_viet_tay.chua_xac_nhan + r.vung_viet_tay.bo_qua > 0 && (
+            <Pill tone="muted">{r.vung_viet_tay.chua_xac_nhan + r.vung_viet_tay.bo_qua} chỗ viết tay chưa đọc được</Pill>
+          )}
           {r.passages.length > 0 && (
             <button type="button" onClick={() => onOpen(allIdx)}
               className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs transition-colors hover:bg-[var(--bg-hover)]"
@@ -494,8 +555,8 @@ function HistoryList({ items, activeId, loading, error, onOpen, onNew }: {
   );
 }
 
-function SavedBar({ item, onDownload, onDelete, busy }: {
-  item: HistoryDetail; onDownload: () => void; onDelete: () => void; busy: boolean;
+function SavedBar({ item, onDownload, onDelete, onAskInChat, busy }: {
+  item: HistoryDetail; onDownload: () => void; onDelete: () => void; onAskInChat?: () => void; busy: boolean;
 }) {
   const [showText, setShowText] = useState(false);
   return (
@@ -514,6 +575,13 @@ function SavedBar({ item, onDownload, onDelete, busy }: {
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
             style={{ border: "1px solid var(--border-strong)" }}>
             <ScrollText size={14} aria-hidden />{showText ? "Ẩn văn bản" : "Xem văn bản"}
+          </button>
+        )}
+        {onAskInChat && (
+          <button type="button" onClick={onAskInChat} disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-50"
+            style={{ border: "1px solid var(--border-strong)", color: "var(--accent-text)" }}>
+            <MessageSquareText size={14} aria-hidden />Hỏi trong chat
           </button>
         )}
         <button type="button" onClick={onDelete} disabled={busy}
@@ -541,6 +609,7 @@ function setUrlId(id: string | null) {
 export default function ReviewPage() {
   const [dark, toggleDark] = useThemeMode();
   const { user, loading: authLoading, getIdToken } = useAuth();
+  const router = useRouter();
   const [anonId, setAnonId] = useState("");
   useEffect(() => { setAnonId(getOrCreateAnonId()); }, []);
   const userId = authLoading ? "" : (user?.uid || anonId);
@@ -675,11 +744,13 @@ export default function ReviewPage() {
       const done = got as ReviewResult | null;
       if (!done) setError((prev) => prev ?? "Không nhận được kết quả, vui lòng thử lại");
       else if (done.history_id) {
+        const v1Map = (done as ReviewResult & { anh_xa?: Record<string, string> }).anh_xa;
         if (map) rememberMap(done.history_id, map);
+        else if (v1Map) rememberMap(done.history_id, v1Map);     // bước 4c: v1 + che dữ liệu trả bảng ánh xạ
         setFile(null); setUrl(""); setText(""); setPrep(null);
         await refreshList();
         await openSaved(done.history_id);
-      } else if (map) setPrep(null);
+      } else if (map && done.trang_thai !== "chua_ho_tro") setPrep(null);   // chưa hỗ trợ: giữ bản nháp để đổi loại
     } catch {
       setError("Mất kết nối khi phân tích, vui lòng thử lại");
     } finally {
@@ -695,6 +766,7 @@ export default function ReviewPage() {
     fd.append("contract_type", c.contract_type);
     if (c.contract_type === "khac" && c.ten_loai.trim()) fd.append("ten_loai", c.ten_loai.trim());
     if (c.signed_on) fd.append("signed_on", c.signed_on);
+    if (c.tinh_trang) fd.append("tinh_trang", c.tinh_trang);
     fd.append("save", save ? "true" : "false");
     setError(null); setResult(null); setStage("analyze");
     await runAnalyze(fd, prep.anh_xa);
@@ -721,11 +793,39 @@ export default function ReviewPage() {
     setActionBusy(true);
     try {
       await historyApi(`/${encodeURIComponent(saved.id)}`, { method: "DELETE" });
+      removeMapping(saved.id);
       setItems((xs) => xs.filter((x) => x.id !== saved.id));
       startNew();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không xoá được");
     } finally {
+      setActionBusy(false);
+    }
+  }
+
+  /**
+   * Bước 4c: mở cuộc trò chuyện mới có sẵn tin nhắn kết quả (bản đã che từ lịch sử) và gắn mã lần rà soát để hỏi tiếp.
+   * Chỉ khi lần rà soát đã lưu bản đã che và người dùng đã đăng nhập (chat cần đăng nhập).
+   */
+  const canAskInChat = REVIEW_IN_CHAT && !!user && !!saved
+    && saved.result?.che_du_lieu?.vi_tri_tren === "ban_da_che" && saved.result?.trang_thai !== "chua_ho_tro";
+  async function askInChat() {
+    if (!saved) return;
+    setActionBusy(true);
+    try {
+      const review = summarizeResult({ ...(saved.result as Parameters<typeof summarizeResult>[0]), history_id: saved.id },
+        (p) => (p.source === "web" || p.source === "web_realtime") ? "bài viết web"
+          : citationOf({ mapc: p.mapc ?? "", ten: p.ten ?? "", noidung: "", vbqppl: p.vbqppl, source: p.source }).label);
+      const name = review.tieu_de || review.loai_van_ban;
+      const chat = await chatActions.createChat();
+      await chatActions.patchChat(chat._id, {
+        title: `Rà soát: ${name.length > 40 ? `${name.slice(0, 40)}…` : name || "hợp đồng"}`, title_source: "auto",
+        messages: [{ role: "assistant", kind: "review_result", review, content: summaryText(review) }],
+        review_ids: [saved.id],
+      });
+      router.push(`/chat?id=${encodeURIComponent(chat._id)}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Không mở được cuộc trò chuyện");
       setActionBusy(false);
     }
   }
@@ -885,14 +985,18 @@ export default function ReviewPage() {
                     {save
                       ? (user ? "Lịch sử gắn với tài khoản của bạn" : "Chưa đăng nhập: lịch sử chỉ gắn với trình duyệt này, đăng nhập để giữ lâu dài")
                         + " — bạn có thể xoá bất cứ lúc nào."
-                      : "Không lưu: file và kết quả chỉ hiển thị lần này."}
+                      : "Không lưu: file và kết quả chỉ hiển thị lần này."
+                        + (REVIEW_IN_CHAT ? " Không lưu thì không hỏi tiếp về hợp đồng này trong chat được." : "")}
                   </p>
                 </form>
               </>
             )}
 
-            {prep && !saved && !openingId && (
-              <PrepareCard prep={prep} busy={busy} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
+            {prep && !saved && !openingId && result?.trang_thai !== "chua_ho_tro" && (prep as PrepareCoVung).vung_can_xac_nhan?.length ? (
+              <RegionsCard prep={prep as PrepareCoVung} busy={busy} getToken={getIdToken} onApplied={(next) => { setError(null); setPrep(next); }} />
+            ) : null}
+            {prep && !saved && !openingId && result?.trang_thai !== "chua_ho_tro" && (
+              <PrepareCard key={prep.draft_id} prep={prep} busy={busy} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
             )}
 
             {busy && (
@@ -924,8 +1028,12 @@ export default function ReviewPage() {
               <p className="mt-4 text-xs" style={{ color: "var(--danger-text)" }}>{result.history_error} — kết quả bên dưới chưa được lưu.</p>
             )}
 
-            {saved && !openingId && <SavedBar item={saved} onDownload={downloadFile} onDelete={deleteSaved} busy={actionBusy} />}
-            {result && !openingId && <Result r={result} onOpen={openPassages} />}
+            {saved && !openingId && <SavedBar item={saved} onDownload={downloadFile} onDelete={deleteSaved}
+              onAskInChat={canAskInChat ? askInChat : undefined} busy={actionBusy} />}
+            {result && !openingId && (result.trang_thai === "chua_ho_tro"
+              ? <UnsupportedCard r={result} canChange={!!prep} onChange={() => setResult(null)}
+                  onNew={() => { setResult(null); setPrep(null); }} />
+              : <Result r={result} onOpen={openPassages} />)}
             {!result && <div className="pb-16" />}
           </div>
         </main>

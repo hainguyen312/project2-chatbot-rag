@@ -1,6 +1,7 @@
 id: dich_vu_03_ben_cung_ung
 loai_hop_dong: dich_vu
 ben_nguoi_dung: ben_cung_ung_dich_vu
+tinh_trang: da_ky                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-10-03
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê thiết kế tự do; tên công ty, MST, PII giả"
 ban_sach: false
@@ -13,6 +14,7 @@ phat_hien_mong_doi:
   - id: e1
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     muc_do: cao
     ben_bi_anh_huong: ben_cung_ung_dich_vu
     dieu_khoan: "Điều 4"
@@ -23,6 +25,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
     muc_do: trung_binh
     ben_bi_anh_huong: ben_cung_ung_dich_vu
     dieu_khoan: "Điều 3"
@@ -39,6 +42,29 @@ phat_hien_mong_doi:
     trich_chua: "kể cả các phương án không được chọn"
     bat_buoc: false
     ghi_chu: "Mất quyền với các phương án không được trả tiền riêng."
+
+  - id: d1
+    tang: danh_muc
+    danh_gia: yeu
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
+    checklist_item_id: CL_PHAM_VI_DV
+    muc_do: trung_binh
+    dieu_khoan: "Điều 4"
+    trich_chua: "việc nghiệm thu do Bên B toàn quyền quyết định"
+    yeu_to_thieu: ["tiêu chuẩn kết quả hoặc nghiệm thu"]
+    tu_khoa_any: ["nghiệm thu", "tiêu chuẩn", "tiêu chí"]
+    bat_buoc: true
+    ghi_chu: "Không có tiêu chuẩn nghiệm thu: Bên B toàn quyền quyết định. Với bên cung ứng, tiêu chuẩn nghiệm thu là bắt buộc trong danh mục (biết khi nào là xong để đòi tiền). Căn cứ mục: BLDS 2015 Điều 516, 517 (đã đối chiếu kho)."
+
+  - id: d2
+    tang: danh_muc
+    danh_gia: thieu
+    bien_phap_mong_doi: [PHU_LUC_SUA_DOI]
+    checklist_item_id: CL_CHAM_DUT
+    muc_do: trung_binh
+    tu_khoa_any: ["chấm dứt", "hủy", "huỷ", "đơn phương"]
+    bat_buoc: true
+    ghi_chu: "Không Điều nào về chấm dứt hợp đồng. BLDS 2015 Điều 520 (đã đối chiếu kho) có quy định khi hợp đồng không ghi."
 
 khong_duoc_bao:
   - trich_chua: "lãi 10%/năm"

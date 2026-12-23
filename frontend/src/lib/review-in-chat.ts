@@ -6,6 +6,8 @@
  * "Rà soát?" hay không. Bước 4d thay bằng services/contract_review/intake.py (03-thiet-ke.md mục 14).
  */
 
+import { type HuongXuLy, huongXuLyText } from "@/lib/review-remedies";
+
 export const REVIEW_IN_CHAT = process.env.NEXT_PUBLIC_REVIEW_IN_CHAT === "1";
 
 export const REVIEW_ACCEPT = ".pdf,.docx,.txt,.md";
@@ -129,6 +131,8 @@ type RawResult = {
   canh_bao?: {
     dieu_khoan?: string; van_de?: string; danh_gia?: string; muc_do?: string; khuyen_nghi?: string;
     can_cu?: { p: number }[];
+    /** Bước 9: biện pháp do code chọn (thay `khuyen_nghi` tự do) */
+    huong_xu_ly?: HuongXuLy[];
   }[];
   passages?: RawPassage[];
   can_xem_lai?: unknown[]; thieu_sot?: unknown[];
@@ -149,7 +153,7 @@ export function summarizeResult(r: RawResult, labelOf: (p: RawPassage) => string
       dieu_khoan: f.dieu_khoan ?? "", van_de: f.van_de ?? "",
       danh_gia: f.danh_gia as ReviewFindingBrief["danh_gia"],
       muc_do: (f.muc_do && f.muc_do in SEV_RANK ? f.muc_do : "trung_binh") as ReviewFindingBrief["muc_do"],
-      khuyen_nghi: f.khuyen_nghi ? stripMarkers(f.khuyen_nghi) : undefined,
+      khuyen_nghi: f.khuyen_nghi ? stripMarkers(f.khuyen_nghi) : (huongXuLyText(f.huong_xu_ly) || undefined),
       can_cu: [...new Set((f.can_cu ?? []).map((c) => passages[c.p]).filter(Boolean).map(labelOf).filter(Boolean))].slice(0, 3),
     }))
     .sort((a, b) => (a.danh_gia === b.danh_gia ? 0 : a.danh_gia === "vi_pham" ? -1 : 1)

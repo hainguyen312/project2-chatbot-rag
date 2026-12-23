@@ -266,6 +266,40 @@ Cách xác định rủi ro:
   dùng để tra cứu; kết luận và căn cứ pháp lý sẽ được đối chiếu với Pháp Điển ở bước sau.
 - Không đưa số CCCD, số tài khoản, số điện thoại vào kết quả."""
 
+# Bước 7 (cờ DOC_REVIEW_PARTY_RISK, chỉ luồng v2): tầng bất lợi theo bên người dùng. Prompt KHÔNG đổi theo bên (cùng
+# một hợp đồng thì phân tích như nhau dù người dùng là bên nào): LLM chỉ ghi bên chịu thiệt theo cách hợp đồng gọi;
+# code so với tên gọi của bên người dùng để giữ/bỏ (ben_phia). Tắt cờ → prompt như v1.
+_PARTY_FIELD_ANCHOR = """'Tiền lương làm thêm giờ, làm việc vào ban đêm'"}"""
+_PARTY_FIELD = """'Tiền lương làm thêm giờ, làm việc vào ban đêm'",
+     "ben_bi_bat_loi": "bên chịu thiệt từ điều khoản, ghi đúng cách hợp đồng gọi bên đó (vd 'Bên B', 'Bên thuê'); cả hai bên thì ghi 'ca_hai'"}"""
+_PARTY_ADDON = """
+- "ben_bi_bat_loi": bên phải gánh thiệt hại, nghĩa vụ hoặc rủi ro do điều khoản (không phải bên được lợi)."""
+
+BEN_BI_BAT_LOI = {"nguoi_dung", "ben_kia", "ca_hai"}
+
+
+def _goi(s: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", s or "").lower().split())
+
+
+def ben_phia(ten: str, ben: dict[str, list[str]]) -> str | None:
+    """Tên bên chịu thiệt do LLM ghi → "nguoi_dung" | "ben_kia" | "ca_hai" | None (không xác định, giữ phát hiện).
+    ben: {"nguoi_dung": [tên gọi], "ben_kia": [tên gọi]} (vai trò, bí danh "Bên A", nhãn che)."""
+    t = _goi(ten)
+    if not t:
+        return None
+    if t in ("ca_hai", "cả hai", "cả hai bên", "hai bên"):
+        return "ca_hai"
+
+    def co(names: list[str]) -> bool:
+        return any(n and re.search(rf"(?<!\w){re.escape(_goi(n))}(?!\w)", t) for n in names)
+
+    a, b = co(ben.get("nguoi_dung") or []), co(ben.get("ben_kia") or [])
+    if a and b:
+        return "ca_hai"
+    return "nguoi_dung" if a else ("ben_kia" if b else None)
+
+
 _VERIFY_SYSTEM = """Bạn là luật sư Việt Nam. Đối chiếu từng điều khoản rủi ro của văn bản với các
 nguồn đã tra được ("dieu_luat_ung_vien": điều luật Pháp Điển và kết quả web có "nguon": "web"),
 rồi kết luận. Mọi kết luận PHẢI dựa trên nội dung các nguồn ứng viên đó — không dùng hiểu biết
@@ -341,14 +375,15 @@ def _doc_tag(text: str) -> str:
     return tags.doc_tag(text)
 
 
-def analyze_document(client: Any, text: str) -> dict[str, Any]:
+def analyze_document(client: Any, text: str, *, hoi_ben: bool = False) -> dict[str, Any]:
+    """hoi_ben (bước 7): thêm trường "ben_bi_bat_loi" (tên gọi trong hợp đồng của bên chịu thiệt); prompt không phụ
+    thuộc người dùng là bên nào. False → prompt như v1."""
     tag = _doc_tag(text)
-    data = _chat_json(
-        client,
-        _ANALYZE_SYSTEM.replace("{max_risks}", str(MAX_RISKS)).replace("<van_ban> và </van_ban>", f"<{tag}> và </{tag}>"),
-        f"<{tag}>\n{text}\n</{tag}>",
-        max_tokens=3500,
-    )
+    system = _ANALYZE_SYSTEM.replace("{max_risks}", str(MAX_RISKS)).replace("<van_ban> và </van_ban>", f"<{tag}> và </{tag}>")
+    if hoi_ben:
+        assert system.count(_PARTY_FIELD_ANCHOR) == 1
+        system = system.replace(_PARTY_FIELD_ANCHOR, _PARTY_FIELD) + _PARTY_ADDON
+    data = _chat_json(client, system, f"<{tag}>\n{text}\n</{tag}>", max_tokens=3500)
     risks = []
     for r in (data.get("rui_ro") or [])[:MAX_RISKS]:
         if not isinstance(r, dict) or not _s(r.get("van_de")):
@@ -360,6 +395,7 @@ def analyze_document(client: Any, text: str) -> dict[str, Any]:
             "muc_do": _sev(r.get("muc_do")),
             "truy_van": _s(r.get("truy_van"), 200) or _s(r.get("van_de"), 200),
             "ten_dieu_luat": _s(r.get("ten_dieu_luat"), 200),
+            **({"ben_bi_bat_loi_ten": _s(r.get("ben_bi_bat_loi"), 80)} if hoi_ben and _s(r.get("ben_bi_bat_loi")) else {}),
         })
     return {
         "loai_van_ban": _s(data.get("loai_van_ban"), 120),
@@ -476,6 +512,8 @@ def to_passage(h: dict[str, Any]) -> dict[str, Any]:
     }
     if h.get("hieu_luc"):
         p["hieu_luc"] = h["hieu_luc"].get("ghi_chu", "")
+    if h.get("ngoai_pham_vi"):                 # bước 7b: ngoài phạm vi văn bản của loại hợp đồng
+        p["ngoai_pham_vi"] = True
     return p
 
 
@@ -636,6 +674,8 @@ def verify_risks(client: Any, doc_type: str, risks: list[dict[str, Any]],
             cited.append((h, trich))
             mapping[n] = len(cited)
         base = {key: r[key] for key in ("dieu_khoan", "trich_dan", "van_de")}
+        if r.get("ben_bi_bat_loi"):
+            base["ben_bi_bat_loi"] = r["ben_bi_bat_loi"]
         sev = _sev(k.get("muc_do") or r["muc_do"])
         if verdict not in ("vi_pham", "rui_ro") or not cited:
             review.append({**base, "muc_do": sev, "_hits": hits})
@@ -694,9 +734,12 @@ def review_events(client: Any, search: SearchFn, raw_text: str, *,
                   source: dict[str, Any], warnings: list[str] | None = None,
                   on_result: ResultHook | None = None,
                   web_search: SearchFn | None = None,
-                  chu_the: str | None = None) -> Iterator[dict[str, Any]]:
+                  chu_the: str | None = None,
+                  ben_nguoi_dung: dict[str, list[str]] | None = None) -> Iterator[dict[str, Any]]:
     """
     chu_the: loại chủ thể các bên do người gọi đã biết (v2: từ /review/prepare); None → như bước 3.
+    ben_nguoi_dung: tên gọi của bên người dùng và bên kia trên bản đã che, {"nguoi_dung": [...], "ben_kia": [...]}
+    (v2 + cờ DOC_REVIEW_PARTY_RISK, bước 7) → tầng bất lợi bỏ điều khoản chỉ gây thiệt cho bên kia; None → như cũ.
     on_result(result, text) → các trường bổ sung vào sự kiện result (vd. history_id).
     Lỗi trong on_result không làm mất kết quả phân tích: chỉ thêm history_error.
     """
@@ -709,8 +752,18 @@ def review_events(client: Any, search: SearchFn, raw_text: str, *,
                 + " — các điều khoản phía sau có thể chưa được rà soát."
             )
         yield _status("analyze", "Đang đọc và tóm tắt văn bản…")
-        analysis = analyze_document(client, text)
+        analysis = analyze_document(client, text, hoi_ben=True) if ben_nguoi_dung else analyze_document(client, text)
         risks = analysis.pop("rui_ro")
+        loc_ben = None
+        if ben_nguoi_dung:
+            for r in risks:
+                ph = ben_phia(r.pop("ben_bi_bat_loi_ten", ""), ben_nguoi_dung)
+                if ph:
+                    r["ben_bi_bat_loi"] = ph
+            # bất lợi cho bên kia mà không có dấu hiệu trái luật: bỏ trước khi tra cứu (đỡ tốn, không báo sai bên)
+            n = len(risks)
+            risks = [r for r in risks if not (r.get("ben_bi_bat_loi") == "ben_kia" and r["muc_do"] != "cao")]
+            loc_ben = {"truoc_doi_chieu": n - len(risks), "sau_doi_chieu": 0}
         verified: dict[str, Any] = {"canh_bao": [], "can_xem_lai": [], "passages": []}
         if risks:
             where = "Pháp Điển và web" if web_search is not None and WEB_MODE != "off" else "Pháp Điển"
@@ -723,6 +776,13 @@ def review_events(client: Any, search: SearchFn, raw_text: str, *,
                 chu_the = v1_pii.party_kinds(analysis.get("cac_ben") or [], text)
             verified = verify_risks(client, analysis["loai_van_ban"], risks, candidates, chu_the=chu_the)
         extra: dict[str, Any] = {}
+        if loc_ben is not None:
+            # sau đối chiếu: "rủi ro" (bất lợi) của bên kia → bỏ; "vi phạm" giữ (trái luật không phụ thuộc bên)
+            keep = [f for f in verified["canh_bao"] if not (f["danh_gia"] == "rui_ro" and f.get("ben_bi_bat_loi") == "ben_kia")]
+            xl = [f for f in verified["can_xem_lai"] if f.get("ben_bi_bat_loi") != "ben_kia"]
+            loc_ben["sau_doi_chieu"] = len(verified["canh_bao"]) - len(keep) + len(verified["can_xem_lai"]) - len(xl)
+            verified = {**verified, "canh_bao": keep, "can_xem_lai": xl}
+            extra["loc_ben"] = loc_ben
         from services.contract_review import flags
         if flags.on(flags.QUOTE_CHECK):
             from services.contract_review import v1_quotes

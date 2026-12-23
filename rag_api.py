@@ -190,6 +190,13 @@ class RagChatRequest(BaseModel):
     query_mode: Literal["normal", "situation"] = "normal"
     user_id: Optional[str] = None   # định danh người dùng để cá nhân hóa memory
     chat_id: Optional[str] = None   # để audit nguồn fact
+    # Cờ DOC_REVIEW_CHAT_CONTEXT (bước 4c): hợp đồng đang nói tới + các hợp đồng đã gắn vào cuộc trò chuyện (cũ → mới).
+    # Mỗi lượt backend kiểm lại chủ sở hữu; cờ tắt → bỏ qua.
+    review_id: Optional[str] = None
+    review_ids: List[str] = Field(default_factory=list)
+    # Cờ DOC_REVIEW_CHAT_INTAKE (bước 4d): tài liệu gửi từ ô chat (bản nháp đã che của /review/intake) làm ngữ cảnh
+    # cho lượt này. Mã của người khác hoặc đã hết hạn → 404.
+    intake_id: Optional[str] = None
 
 
 class RagChatResponse(BaseModel):
@@ -202,6 +209,7 @@ class RagChatResponse(BaseModel):
     hallucination_warning: bool = False
     cache_hit: bool = False
     memories_used: List[Dict[str, Any]] = Field(default_factory=list)
+    review: Optional[Dict[str, Any]] = None   # bước 4c: {review_id, review_ids_moi, review_ids_mat, kiem_trich}
 
 
 class FeedbackRequest(BaseModel):
@@ -491,10 +499,12 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     req.user_id = uid  # luôn từ token, bỏ user_id client gửi
     prompt = req.prompt.strip()
     history_for_processing = [m.model_dump() for m in req.history]
+    ctx, mat = _chat_contract(req, uid)    # bước 4c; cờ tắt → (None, [])
     decision = run_pre_retrieve(prompt, history_for_processing)
 
     if decision.action == Action.QUICK_ANSWER:
-        return RagChatResponse(answer=decision.answer_text or "", action="quick")
+        return RagChatResponse(answer=decision.answer_text or "", action="quick",
+                               review=_chat_contract_meta(ctx, mat))
 
     if decision.action == Action.SPAM:
         return RagChatResponse(
@@ -526,7 +536,8 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     intent_result = detect_intent(normalized_query) or "Có"
     # Câu chào/giới thiệu/hỏi capability không nên bị reject (đáng lẽ pre_retrieve
     # bắt rồi, nhưng giữ guard này để chống lọt lưới khi prompt mix meta + intro)
-    if "không" in intent_result.lower() and not is_meta_conversation(prompt):
+    # Chat có hợp đồng (bước 4c): câu hỏi về nội dung hợp đồng ("tóm tắt Điều 3") không phải câu ngoài phạm vi.
+    if "không" in intent_result.lower() and not is_meta_conversation(prompt) and not (ctx and ctx.has_contract):
         return RagChatResponse(
             action="proceed",
             normalized_query=normalized_query,
@@ -544,13 +555,16 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     # Dùng prompt gốc (giữ "tôi/mình") cho memory retrieve — không dùng normalized_query
     # vì normalized đã strip ngôi xưng, làm giảm độ chính xác khi tìm fact về user.
     memories_used, memory_block = _retrieve_user_memories(req.user_id, prompt)
+    ctx = ctx or _chat_contract_from_pointer(uid, memories_used)
 
-    # ── Semantic cache lookup (bỏ qua câu chào hỏi / meta / có memory) ─────
+    # ── Semantic cache lookup (bỏ qua câu chào hỏi / meta / có memory / chat có hợp đồng) ─────
     q_embedding: list = []
     use_cache = (
         not is_meta_conversation(prompt)
         and not _is_personal_query(prompt)
         and not memories_used
+        and ctx is None
+        and not _chat_has_contract_marks(req)
     )
     if use_cache:
         try:
@@ -562,7 +576,8 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
                 cached_sources  = meta.get("sources", [])
                 confidence, hallucination = _compute_confidence(cached_passages, meta.get("iterations", 1))
                 # Vẫn schedule memory update cho cache hit (vì user vẫn vừa hội thoại 1 lượt)
-                _schedule_memory_update(req.user_id, prompt, cached.get("answer", ""), req.chat_id)
+                if _chat_may_remember(ctx, req, prompt, cached.get("answer", "")):
+                    _schedule_memory_update(req.user_id, prompt, cached.get("answer", ""), req.chat_id)
                 return RagChatResponse(
                     action="proceed",
                     normalized_query=normalized_query,
@@ -585,7 +600,9 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
             history=latest_history,
             situation_mode=is_situation,
             rerank_query=normalized_query,
-            system_prompt_extra=memory_block,
+            system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else ""),
+            extra_tools=ctx.tools() if ctx else None,
+            tool_executor=ctx,
         )
     except Exception as e:
         return RagChatResponse(
@@ -602,6 +619,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
         "Mình chưa thể tạo câu trả lời lúc này do lỗi dịch vụ AI. "
         "Bạn vui lòng thử lại sau ít phút."
     )
+    raw_response, kiem = _chat_contract_check(ctx, raw_response, passages, prompt)
     raw_response += _web_sources_markdown(web_sources)
     confidence, hallucination = _compute_confidence(passages, agent_out.get("iterations", 1))
 
@@ -616,7 +634,8 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
             print(f"[Cache set error] {e}")
 
     # ── Schedule extraction + update memory ở background ───────────────────
-    _schedule_memory_update(req.user_id, prompt, raw_response, req.chat_id)
+    if _chat_may_remember(ctx, req, prompt, raw_response):
+        _schedule_memory_update(req.user_id, prompt, raw_response, req.chat_id)
 
     return RagChatResponse(
         action="proceed",
@@ -628,6 +647,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
         hallucination_warning=hallucination,
         cache_hit=False,
         memories_used=memories_used,
+        review=_chat_contract_meta(ctx, mat, kiem),
     )
 
 
@@ -650,8 +670,13 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
       data: {"type":"token", "text":"..."}
       data: {"type":"done"}
       data: {"type":"error", "message":"..."}
+    Cờ DOC_REVIEW_CHAT_CONTEXT (bước 4c): meta có thêm "review"; chat có hợp đồng thì câu trả lời được giữ lại tới khi
+    kiểm xong câu trích rồi mới đẩy token (câu trích bịa không bao giờ hiện ra).
     """
+    ctx0, mat = _chat_contract(req, uid)   # 404 trước khi mở luồng SSE
+
     def event_stream():
+        ctx = ctx0
         prompt = req.prompt.strip()
         history_for_processing = [m.model_dump() for m in req.history]
         yield _sse_stage("reception", "Lễ tân đang tiếp nhận yêu cầu...")
@@ -666,13 +691,13 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                 answer = "Xin lỗi, yêu cầu có dấu hiệu spam. Vui lòng cung cấp thông tin cụ thể hơn."
             else:
                 answer = "Mình rất tiếc. Bạn có muốn mình chuyển tiếp cho cán bộ xử lý không?"
-            yield f"data: {_json.dumps({'type':'meta','action':decision.action.value,'passages':[]}, ensure_ascii=False)}\n\n"
+            yield f"data: {_json.dumps({'type':'meta','action':decision.action.value,'passages':[], **_review_meta_field(ctx, mat)}, ensure_ascii=False)}\n\n"
             for part in _chunk_stream_text(answer):
                 yield f"data: {_json.dumps({'type':'token','text':part}, ensure_ascii=False)}\n\n"
             yield f"data: {_json.dumps({'type':'done'}, ensure_ascii=False)}\n\n"
             # QUICK_ANSWER thường là chỗ user tự giới thiệu ("Tôi là Hải, …") →
             # vẫn extract memory (LLM sẽ tự bỏ qua các turn không có info)
-            if decision.action == Action.QUICK_ANSWER:
+            if decision.action == Action.QUICK_ANSWER and _chat_may_remember(ctx, req, prompt, answer):
                 _schedule_memory_update(req.user_id, prompt, answer, req.chat_id)
             return
 
@@ -691,9 +716,9 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
             "secretary_done",
             "Đã chuẩn hoá câu hỏi",
             normalized_query=normalized_query,
-            in_scope="không" not in intent_result.lower() or is_meta_conversation(prompt),
+            in_scope="không" not in intent_result.lower() or is_meta_conversation(prompt) or bool(ctx and ctx.has_contract),
         )
-        if "không" in intent_result.lower() and not is_meta_conversation(prompt):
+        if "không" in intent_result.lower() and not is_meta_conversation(prompt) and not (ctx and ctx.has_contract):
             answer = (
                 "Yêu cầu chưa rõ ràng hoặc ngoài phạm vi. "
                 "Mình hỗ trợ tìm kiếm và giải thích pháp luật Việt Nam."
@@ -712,13 +737,16 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         # vì normalized đã strip ngôi xưng, làm giảm độ chính xác khi tìm fact về user.
         memories_used, memory_block = _retrieve_user_memories(req.user_id, prompt)
         yield _sse_stage("memory", "Đã tra hồ sơ khách hàng", count=len(memories_used))
+        ctx = ctx or _chat_contract_from_pointer(uid, memories_used)
 
-        # ── Semantic cache lookup (bỏ qua câu chào hỏi / meta / có memory) ───
+        # ── Semantic cache lookup (bỏ qua câu chào hỏi / meta / có memory / chat có hợp đồng) ───
         q_embedding: list = []
         use_cache = (
             not is_meta_conversation(prompt)
             and not _is_personal_query(prompt)
             and not memories_used
+            and ctx is None
+            and not _chat_has_contract_marks(req)
         )
         if use_cache:
             try:
@@ -734,7 +762,8 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                     for part in _chunk_stream_text(cached.get("answer", "")):
                         yield f"data: {_json.dumps({'type':'token','text':part}, ensure_ascii=False)}\n\n"
                     yield f"data: {_json.dumps({'type':'done'}, ensure_ascii=False)}\n\n"
-                    _schedule_memory_update(req.user_id, prompt, cached.get("answer", ""), req.chat_id)
+                    if _chat_may_remember(ctx, req, prompt, cached.get("answer", "")):
+                        _schedule_memory_update(req.user_id, prompt, cached.get("answer", ""), req.chat_id)
                     return
             except Exception as e:
                 print(f"[Stream cache lookup error] {e}")
@@ -743,12 +772,14 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
             return f"data: {_json.dumps(obj, ensure_ascii=False, default=str)}\n\n"
 
         stream_full_answer = ""
+        hold = ctx is not None      # giữ token tới khi kiểm xong câu trích (bước 4c); find_my_contract có thể gắn HĐ giữa lượt
         try:
             # Vòng agent DUY NHẤT (services/agentic_rag.agent_events) — cùng logic với /rag/chat, token stream thật
             for ev in agent_events(
                 openai_client=oai_client, retriever=two_stage_retriever, neo4j_driver=neo4j_driver,
                 user_prompt=user_for_agent, history=latest_history, situation_mode=is_situation,
-                rerank_query=normalized_query, system_prompt_extra=memory_block, stream=True,
+                rerank_query=normalized_query, system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else ""),
+                stream=True, extra_tools=ctx.tools() if ctx else None, tool_executor=ctx,
             ):
                 t = ev["type"]
                 if t == "tool":
@@ -769,17 +800,24 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                     yield sse({"type": "meta", "action": "proceed", "normalized_query": normalized_query,
                                "passages": passages, "sources": web_sources, "iterations": ev["iteration"],
                                "agentic": True, "confidence_score": cc, "hallucination_warning": hw,
-                               "cache_hit": False, "memories_used": memories_used})
+                               "cache_hit": False, "memories_used": memories_used, **_review_meta_field(ctx, mat)})
                 elif t == "token":
                     stream_full_answer += ev["text"]
-                    yield sse({"type": "token", "text": ev["text"]})
+                    if not hold:
+                        yield sse({"type": "token", "text": ev["text"]})
                 elif t == "final":
                     passages = _build_passages(_dedup_results(ev["passage_hits"]))
                     web_sources = _web_sources_from_passages(passages)
                     if not stream_full_answer.strip():
                         stream_full_answer = ("Mình chưa thể tạo câu trả lời lúc này do lỗi dịch vụ AI. "
                                               "Bạn vui lòng thử lại sau ít phút.")
-                        yield sse({"type": "token", "text": stream_full_answer})
+                        if not hold:
+                            yield sse({"type": "token", "text": stream_full_answer})
+                    if hold:
+                        stream_full_answer, kiem = _chat_contract_check(ctx, stream_full_answer, passages, prompt)
+                        yield sse({"type": "review", **_review_meta_field(ctx, mat, kiem)})
+                        for part in _chunk_stream_text(stream_full_answer):
+                            yield sse({"type": "token", "text": part})
                     footer = _web_sources_markdown(web_sources)
                     if footer:
                         stream_full_answer += footer
@@ -797,7 +835,8 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
             yield sse({"type": "error", "message": str(e)})
 
         yield sse({"type": "done"})
-        _schedule_memory_update(req.user_id, prompt, stream_full_answer, req.chat_id)
+        if _chat_may_remember(ctx, req, prompt, stream_full_answer):
+            _schedule_memory_update(req.user_id, prompt, stream_full_answer, req.chat_id)
 
     return StreamingResponse(
         with_heartbeat(event_stream(), SSE_HEARTBEAT_S),
@@ -1016,9 +1055,10 @@ from fastapi import Form  # noqa: E402
 from urllib.parse import urlparse as _urlparse  # noqa: E402
 
 
-def _review_search(query: str) -> List[Dict[str, Any]]:
+def _review_search(query: str, top_k: Optional[int] = None) -> List[Dict[str, Any]]:
+    # top_k: bước 7b (DOC_REVIEW_SCOPED_SEARCH) lấy pool rộng rồi chấm lại theo phạm vi loại hợp đồng
     _, hits = execute_agent_tool(
-        "vector_search", {"query": query, "top_k": doc_review.ARTICLES_PER_RISK},
+        "vector_search", {"query": query, "top_k": top_k or doc_review.ARTICLES_PER_RISK},
         retriever=two_stage_retriever, neo4j_driver=neo4j_driver, rerank_query=query,
     )
     return hits
@@ -1037,6 +1077,95 @@ def _get_review_history() -> Optional[ReviewHistory]:
         except Exception as e:
             print(f"[ReviewHistory] Không kết nối được MongoDB — tắt lịch sử: {e}")
     return _review_history
+
+
+# ── Hỏi về hợp đồng trong chat (bước 4c, 03-thiet-ke.md mục 13) — logic ở services/contract_review/chat_tools.py ──
+from services.contract_review import chat_tools as review_chat  # noqa: E402
+from services.contract_review import intake as review_intake  # noqa: E402
+
+
+INTAKE_GONE = "Tài liệu đã hết hạn hoặc không tồn tại. Vui lòng gửi lại văn bản."
+
+
+def _chat_contract(req: "RagChatRequest", uid: str):
+    """(ChatContract | None, các mã đã mất); hợp đồng đang nói tới không dùng được → 404/409, không nói lý do.
+    Bước 4d: có `intake_id` → bọc thêm tài liệu gửi từ ô chat (TaiLieuChat)."""
+    if not review_flags.on(review_flags.CHAT_CONTEXT):
+        return None, []
+    try:
+        ctx, mat = review_chat.from_request(_get_review_history() if (req.review_id or req.review_ids) else None,
+                                            uid, req.review_id, req.review_ids)
+    except review_chat.ContractUnavailable as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    if ctx is not None:
+        print(f"[ChatContract] hop_dong={len(ctx.order)} rid={review_chat.hash_id(ctx.current or '')}")
+    if req.intake_id and review_flags.chat_intake():
+        d = review_v2.intake_doc(_review_drafts(), uid, req.intake_id.strip().lower())
+        if d is None:
+            raise HTTPException(status_code=404, detail=INTAKE_GONE)
+        loai = (d.get("intake") or {}).get("loai") or {}
+        ctx = review_intake.TaiLieuChat(d["masked_text"], ket_qua=(d.get("intake") or {}).get("ket_qua", ""),
+                                        ten_loai=loai.get("ten"), inner=ctx)
+        print(f"[ChatIntake] tai_lieu={len(ctx.full)} ky_tu")
+    return ctx, mat
+
+
+def _chat_contract_from_pointer(uid: str, memories_used: List[Dict[str, Any]]):
+    if not any(m.get("review_id") for m in memories_used or []):
+        return None
+    return review_chat.from_pointer(_get_review_history(), uid, memories_used)
+
+
+def _chat_has_contract_marks(req: "RagChatRequest") -> bool:
+    if req.intake_id and review_flags.chat_intake():
+        return True
+    return review_chat.has_marks(req.review_id, req.review_ids, req.prompt)
+
+
+def _join_blocks(*blocks: str) -> str:
+    return "\n\n".join(b for b in blocks if b)
+
+
+def _chat_contract_check(ctx, answer: str, passages: List[Dict[str, Any]], prompt: str):
+    return review_chat.check_answer(ctx, answer, passages, prompt)
+
+
+def _chat_may_remember(ctx, req: "RagChatRequest", prompt: str, answer: str) -> bool:
+    if getattr(ctx, "tai_lieu", False):        # bước 4d: lượt kèm tài liệu từ ô chat không đi qua trích fact
+        return False
+    return review_chat.may_remember(ctx, prompt, answer)
+
+
+def _chat_contract_meta(ctx, mat: List[str], kiem: Optional[Dict[str, int]] = None) -> Optional[Dict[str, Any]]:
+    return review_chat.meta(ctx, mat, kiem)
+
+
+def _review_meta_field(ctx, mat: List[str], kiem: Optional[Dict[str, int]] = None) -> Dict[str, Any]:
+    m = review_chat.meta(ctx, mat, kiem)
+    return {"review": m} if m else {}
+
+
+def _review_pointer_after_save(owner: str, rid: str, result: Dict[str, Any]) -> None:
+    """Con trỏ bộ nhớ sau khi lưu lần rà soát; chạy nền (một lời gọi embedding cho câu cố định, không dữ liệu HĐ)."""
+    if not memory_manager or not review_flags.on(review_flags.CHAT_CONTEXT):
+        return
+    from datetime import date as _date
+
+    def run() -> None:
+        try:
+            review_chat.pointer_after_save(memory_manager, owner, rid, result, _date.today().isoformat())
+        except Exception as e:
+            print(f"[ChatContract] ghi con trỏ lỗi: {type(e).__name__}")
+    threading.Thread(target=run, daemon=True).start()
+
+
+def _review_pointer_delete(owner: str, rid: Optional[str]) -> None:
+    if not memory_manager:
+        return
+    try:
+        review_chat.pointer_delete(memory_manager, owner, rid)
+    except Exception as e:
+        print(f"[ChatContract] xoá con trỏ lỗi: {type(e).__name__}")
 
 
 def _review_owner(user_id: Optional[str], authorization: Optional[str]) -> str:
@@ -1079,19 +1208,46 @@ def _review_drafts():
     return _review_drafts_store
 
 
-@app.post("/review/prepare")
-async def review_prepare(
+_review_unsupported_store = None
+
+
+def _review_unsupported_stats():
+    """Đếm tên loại HĐ chưa hỗ trợ theo tháng (bước 4e, unsupported_stats.py): chỉ tên loại + số lần."""
+    global _review_unsupported_store
+    if _review_unsupported_store is None:
+        from services.contract_review import unsupported_stats
+        try:
+            _review_unsupported_store = unsupported_stats.MongoStats.from_env() or unsupported_stats.MemoryStats()
+        except Exception as e:
+            print(f"[ReviewUnsupported] Mongo lỗi ({type(e).__name__}) → dùng bộ nhớ tiến trình")
+            _review_unsupported_store = unsupported_stats.MemoryStats()
+    return _review_unsupported_store
+
+
+@app.get("/admin/review/unsupported-types")
+def admin_review_unsupported_types(months: int = 6, admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    """Tên loại hợp đồng chưa hỗ trợ mà người dùng đã gửi, đếm theo tháng (03-thiet-ke.md mục 12)."""
+    if not review_flags.on(review_flags.TYPE_GATE):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return {"items": _review_unsupported_stats().list(max(1, min(months, 24)))}
+
+
+@app.post("/review/intake")
+async def review_intake_endpoint(
     request: Request,
     file: Optional[UploadFile] = File(default=None),
     url: str = Form(default=""),
     text: str = Form(default=""),
+    cau_hoi: str = Form(default=""),
     uid: str = Depends(require_login),
 ) -> Dict[str, Any]:
     """
-    Cờ DOC_REVIEW_V2 (bước 4): lấy chữ → che dữ liệu cá nhân → gợi ý loại HĐ, các bên, ngày ký; lưu bản nháp đã che
-    30 phút. Trả `anh_xa` (nhãn → giá trị thật) cho trình duyệt giữ; backend không lưu bảng này.
+    Cờ DOC_REVIEW_CHAT_INTAKE (bước 4d, 03-thiet-ke.md mục 14): tài liệu gửi vào ô chat → lấy chữ (như /review) →
+    che → nhận diện hợp đồng (code; LLM trên phần đầu bản đã che chỉ khi chưa chắc) → hành động cho ô chat
+    (de_nghi | xac_nhan_loai | chua_ho_tro | chay_luon | hoi_dap). Lưu bản nháp đã che 30 phút (`intake_id`);
+    trả `anh_xa` cho trình duyệt giữ. Không rà soát, không tra cứu.
     """
-    if not review_flags.on(review_flags.V2):
+    if not review_flags.chat_intake():
         raise HTTPException(status_code=404, detail="Not Found")
     _rate_check("question", uid, request)          # có thể gọi LLM: tính vào rate limit, không trừ trần/ngày
     data: Optional[bytes] = None
@@ -1102,8 +1258,105 @@ async def review_prepare(
     try:
         raw, warnings, source = await asyncio.to_thread(
             review_v2.extract_input, data, filename, content_type, url.strip(), text.strip())
+        return await asyncio.to_thread(review_v2.intake, oai_client, raw, store=_review_drafts(), owner=uid,
+                                       source=source, warnings=warnings, cau_hoi=cau_hoi.strip()[:500])
+    except (doc_review.ReviewError, review_v2.V2Error) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/review/prepare")
+async def review_prepare(
+    request: Request,
+    file: Optional[UploadFile] = File(default=None),
+    url: str = Form(default=""),
+    text: str = Form(default=""),
+    intake_id: str = Form(default=""),
+    contract_type: str = Form(default=""),
+    ten_loai: str = Form(default=""),
+    uid: str = Depends(require_login),
+) -> Dict[str, Any]:
+    """
+    Cờ DOC_REVIEW_V2 (bước 4): lấy chữ → che dữ liệu cá nhân → gợi ý loại HĐ, các bên, ngày ký; lưu bản nháp đã che
+    30 phút. Trả `anh_xa` (nhãn → giá trị thật) cho trình duyệt giữ; backend không lưu bảng này.
+    Bước 4d: `intake_id` (bản nháp của /review/intake) thay cho file/link/chữ; `contract_type` là loại người dùng đã
+    chọn ở thẻ trong chat. Không trả `anh_xa` (trình duyệt đã giữ từ bước intake).
+    """
+    if not review_flags.on(review_flags.V2):
+        raise HTTPException(status_code=404, detail="Not Found")
+    _rate_check("question", uid, request)          # có thể gọi LLM: tính vào rate limit, không trừ trần/ngày
+    if intake_id.strip() and review_flags.chat_intake():
+        try:
+            return await asyncio.to_thread(review_v2.prepare_from_intake, oai_client, store=_review_drafts(), owner=uid,
+                                           intake_id=intake_id.strip().lower(), contract_type=contract_type.strip(),
+                                           ten_loai=ten_loai)
+        except review_v2.V2Error as e:
+            raise HTTPException(status_code=400, detail=str(e))
+    data: Optional[bytes] = None
+    filename = content_type = ""
+    if file is not None and file.filename:
+        data = await file.read(doc_review.MAX_UPLOAD_BYTES + 1)
+        filename, content_type = file.filename, file.content_type or ""
+    try:
+        # Bước 4b (cờ DOC_REVIEW_HANDWRITING): PDF scan / ảnh → OCR trên máy chủ, vùng viết tay cần xác nhận
+        tl = await asyncio.to_thread(review_v2.doc_scan, data, filename, content_type)
+        if tl is not None:
+            return await asyncio.to_thread(review_v2.prepare_scan, oai_client, tl, store=_review_drafts(), owner=uid,
+                                           source={"type": "file", "name": filename})
+        raw, warnings, source = await asyncio.to_thread(
+            review_v2.extract_input, data, filename, content_type, url.strip(), text.strip())
         return await asyncio.to_thread(review_v2.prepare, oai_client, raw, store=_review_drafts(), owner=uid,
                                        source=source, warnings=warnings)
+    except (doc_review.ReviewError, review_v2.V2Error) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ── Vùng viết tay của bản scan (bước 4b, 03-thiet-ke.md mục 1, 9) — logic ở services/contract_review/v2.py ──
+_DRAFT_ID = re.compile(r"[0-9a-f]{32}")
+
+
+def _review_handwriting_on(draft_id: str) -> str:
+    if not (review_flags.on(review_flags.V2) and review_flags.on(review_flags.HANDWRITING)):
+        raise HTTPException(status_code=404, detail="Not Found")
+    did = (draft_id or "").strip().lower()
+    if not _DRAFT_ID.fullmatch(did):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return did
+
+
+@app.get("/review/drafts/{draft_id}/regions/{rid}.jpg")
+def review_region_image(draft_id: str, rid: int, uid: str = Depends(require_login)) -> Response:
+    """Ảnh cắt một vùng (chỉ chủ bản nháp, hết hạn cùng bản nháp). Không lưu ở đâu ngoài bộ nhớ tiến trình."""
+    data = review_v2.anh_vung(uid, _review_handwriting_on(draft_id), rid)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+@app.get("/review/drafts/{draft_id}/regions/suggestions")
+async def review_region_suggestions(draft_id: str, uid: str = Depends(require_login)) -> Dict[str, Any]:
+    """Cờ DOC_REVIEW_HANDWRITING_OCR: gợi ý chữ (VietOCR chạy trên máy chủ) cho vùng chưa xác nhận; tắt → rỗng.
+    Gợi ý không phải xác nhận, không lưu vào bản nháp hay lịch sử."""
+    did = _review_handwriting_on(draft_id)
+    try:
+        return await asyncio.to_thread(review_v2.goi_y_vung, uid, did)
+    except review_v2.V2Error as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/review/drafts/{draft_id}/regions")
+async def review_region_confirm(draft_id: str, request: Request, uid: str = Depends(require_login)) -> Dict[str, Any]:
+    """Body `{"vung": [{"id", "trang_thai": xac_nhan|sua|bo_qua, "chu"?}]}` → ghép, che lại, bóc trường như
+    /review/prepare → bản nháp MỚI (`draft_id`, `anh_xa` mới)."""
+    did = _review_handwriting_on(draft_id)
+    _rate_check("question", uid, request)          # có thể gọi LLM bóc trường: tính vào rate limit
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Dữ liệu gửi lên không hợp lệ")
+    items = body.get("vung") if isinstance(body, dict) else None
+    try:
+        return await asyncio.to_thread(review_v2.xac_nhan_vung, oai_client, store=_review_drafts(), owner=uid,
+                                       draft_id=did, items=items)
     except (doc_review.ReviewError, review_v2.V2Error) as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -1121,6 +1374,7 @@ async def review_analyze(
     contract_type: str = Form(default=""),
     ten_loai: str = Form(default=""),
     signed_on: str = Form(default=""),
+    tinh_trang: str = Form(default=""),
     uid: str = Depends(question_quota),
 ):
     """
@@ -1138,7 +1392,7 @@ async def review_analyze(
     url, text = url.strip(), text.strip()
     owner = uid if save else None  # user_id trong form bị bỏ qua — chỉ tin token
     if draft_id and review_flags.on(review_flags.V2):
-        return _review_analyze_v2(uid, owner, draft_id, party, contract_type, ten_loai, signed_on)
+        return _review_analyze_v2(uid, owner, draft_id, party, contract_type, ten_loai, signed_on, tinh_trang)
 
     def event_stream():
         def sse(ev: Dict[str, Any]) -> str:
@@ -1177,11 +1431,14 @@ async def review_analyze(
             def on_result(result: Dict[str, Any], doc_text: str) -> Dict[str, Any]:
                 rid = history.save(owner, result, text=doc_text, file_bytes=keep_bytes,
                                    filename=keep_name, content_type=keep_ct)
+                _review_pointer_after_save(owner, rid, result)
                 return {"history_id": rid}
 
         events = doc_review.review_events
         if review_flags.on(review_flags.PII_MASK):
             events = partial(v1_pii.review_events, doc_review.review_events)
+            if review_flags.on(review_flags.CHAT_CONTEXT):     # bước 4c: trả bảng ánh xạ cho trình duyệt che lại tóm tắt
+                events = partial(events, tra_anh_xa=True)
             if not save_original:
                 keep_bytes = None             # file gốc có dữ liệu cá nhân: chỉ lưu khi người dùng chọn
         for ev in events(oai_client, _review_search, raw, source=source,
@@ -1194,20 +1451,23 @@ async def review_analyze(
 
 
 def _review_analyze_v2(uid: str, owner: Optional[str], draft_id: str, party: str, contract_type: str,
-                       ten_loai: str, signed_on: str) -> StreamingResponse:
+                       ten_loai: str, signed_on: str, tinh_trang: str = "") -> StreamingResponse:
     """Bước 4: phân tích bản nháp đã che theo bên người dùng chọn; kết quả vẫn đã che (trình duyệt thay nhãn)."""
     history = _get_review_history() if owner else None
     on_result = None
     if history is not None:
         def on_result(result: Dict[str, Any], doc_text: str) -> Dict[str, Any]:
-            return {"history_id": history.save(owner, result, text=doc_text)}   # không giữ file gốc
+            rid = history.save(owner, result, text=doc_text)   # không giữ file gốc
+            _review_pointer_after_save(owner, rid, result)
+            return {"history_id": rid}
 
     def event_stream():
         for ev in review_v2.analyze_events(
                 doc_review.review_events, oai_client, _review_search, store=_review_drafts(), owner=uid,
                 draft_id=draft_id.strip(), party=party.strip(), contract_type=contract_type.strip() or None,
                 ten_loai=ten_loai.strip() or None, signed_on=signed_on.strip() or None,
-                on_result=on_result, web_search=_review_web_search):
+                on_result=on_result, web_search=_review_web_search, stats=_review_unsupported_stats(),
+                **({"tinh_trang": tinh_trang.strip() or None} if review_flags.on(review_flags.REMEDIES) else {})):
             yield f"data: {_json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
 
     return StreamingResponse(with_heartbeat(event_stream(), SSE_HEARTBEAT_S), media_type="text/event-stream",
@@ -1252,6 +1512,7 @@ def review_history_delete(rid: str, user_id: str = "",
     owner = _review_owner(user_id, authorization)
     if not _require_review_history().delete(owner, rid):
         raise HTTPException(status_code=404, detail="Không tìm thấy lượt rà soát này")
+    _review_pointer_delete(owner, rid)
     return {"ok": True}
 
 
@@ -1259,7 +1520,9 @@ def review_history_delete(rid: str, user_id: str = "",
 def review_history_delete_all(user_id: str = "",
                               authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
     owner = _review_owner(user_id, authorization)
-    return {"ok": True, "deleted": _require_review_history().delete_all(owner)}
+    n = _require_review_history().delete_all(owner)
+    _review_pointer_delete(owner, None)
+    return {"ok": True, "deleted": n}
 
 
 class MemorySettingsRequest(BaseModel):

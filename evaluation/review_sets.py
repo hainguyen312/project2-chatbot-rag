@@ -35,6 +35,7 @@ INTAKE_DIR = os.path.join(HERE, "review_intake")
 
 KIEU_CAU_HOI = {"dieu_khoan", "phat_hien", "khong_co_trong_hd", "phap_luat_chung", "co_pii",
                 "nhieu_luot", "hai_hop_dong", "goi_lai", "xu_ly_vi_pham"}
+CHE_DO_VI_PHAM = {"dan_su", "thuong_mai", "lao_dong"}
 # Bước xử lý khi bên kia vi phạm (03-thiet-ke.md mục 16, vi_pham/*.yaml)
 BUOC_XU_LY = {"GIU_CHUNG_CU", "VAN_BAN_YEU_CAU_THANH_TOAN", "AP_PHAT_BOI_THUONG", "THUONG_LUONG_HOA_GIAI",
               "KHOI_KIEN_HOAC_TRONG_TAI"}
@@ -67,15 +68,26 @@ def _dong(x: Decimal) -> int:
 def so_lieu_vi_pham(hom_nay: Any, du_kien: dict) -> dict[str, int]:
     """Đáp án số liệu của câu `xu_ly_vi_pham` từ dữ kiện đã ghi trong nhãn.
 
-    so_ngay_cham = hôm nay − hạn (hạn là ngày cuối cùng còn đúng hạn); tien_phat = số tiền × tỉ lệ phạt;
-    lai_cham_tra = số tiền × lãi suất năm × số ngày / 365. Tiền làm tròn đến đồng (nửa lên)."""
-    d = (date.fromisoformat(str(hom_nay)) - date.fromisoformat(str(du_kien["han"]))).days
-    out = {"so_ngay_cham": d}
-    tien = Decimal(int(du_kien["so_tien_cham"]))
-    if du_kien.get("ti_le_phat") is not None:
-        out["tien_phat"] = _dong(tien * Decimal(str(du_kien["ti_le_phat"])) / 100)
-    if du_kien.get("lai_suat_nam") is not None:
-        out["lai_cham_tra"] = _dong(tien * Decimal(str(du_kien["lai_suat_nam"])) / 100 * d / 365)
+    so_ngay_cham = hôm nay − hạn (hạn là ngày cuối cùng còn đúng hạn); số tiền = so_tien_cham (hoặc gia_tri_vi_pham:
+    giá trị phần nghĩa vụ bị vi phạm) − da_tra; tien_phat = số tiền × tỉ lệ phạt; lai_cham_tra = số tiền × lãi suất năm
+    × số ngày / 365; hai_thang_luong = 2 × luong_thang. Tiền làm tròn đến đồng (nửa lên). Viết độc lập với
+    services/contract_review/breach.py để làm đáp án cho nó."""
+    out: dict[str, int] = {}
+    d = None
+    if du_kien.get("han"):
+        d = (date.fromisoformat(str(hom_nay)) - date.fromisoformat(str(du_kien["han"]))).days
+        out["so_ngay_cham"] = d
+    goc = du_kien.get("so_tien_cham", du_kien.get("gia_tri_vi_pham"))
+    if goc is not None:
+        tien = Decimal(int(goc)) - Decimal(int(du_kien.get("da_tra") or 0))
+        if du_kien.get("ti_le_phat") is not None:
+            out["tien_phat"] = _dong(tien * Decimal(str(du_kien["ti_le_phat"])) / 100)
+        if du_kien.get("lai_suat_nam") is not None:
+            if d is None:
+                raise ValueError("lai_suat_nam cần han")
+            out["lai_cham_tra"] = _dong(tien * Decimal(str(du_kien["lai_suat_nam"])) / 100 * d / 365)
+    if du_kien.get("luong_thang") is not None:
+        out["hai_thang_luong"] = 2 * int(du_kien["luong_thang"])
     return out
 
 
@@ -181,6 +193,8 @@ def _validate_vi_pham(w: str, q: dict, text: str) -> list[str]:
         date.fromisoformat(str(q.get("hom_nay")))
     except ValueError:
         return [f"{w}: hom_nay phải là ngày ISO (cố định để có đáp án)"]
+    if q.get("che_do") not in CHE_DO_VI_PHAM:
+        errs.append(f"{w}: che_do phải thuộc {sorted(CHE_DO_VI_PHAM)} (chế độ pháp lý đáp án dựa vào)")
     buoc = q.get("buoc_mong_doi") or []
     if not buoc or not set(buoc) <= BUOC_XU_LY:
         errs.append(f"{w}: buoc_mong_doi phải thuộc {sorted(BUOC_XU_LY)}")
@@ -190,16 +204,20 @@ def _validate_vi_pham(w: str, q: dict, text: str) -> list[str]:
     if not dk or not q.get("so_lieu_mong_doi"):
         return errs + [f"{w}: cần du_kien và so_lieu_mong_doi (hoặc hoi_lai_khi_thieu: true)"]
     for key, nguon, cc in (("ti_le_phat", "nguon_ti_le_phat", "can_cu_ti_le_phat"),
-                           ("lai_suat_nam", "nguon_lai_suat", "can_cu_lai_suat")):
+                           ("lai_suat_nam", "nguon_lai_suat", "can_cu_lai_suat"),
+                           ("luong_thang", "nguon_luong", "can_cu_luong")):
         if dk.get(key) is None:
             continue
         if dk.get(nguon) == "hop_dong":
-            if f"{dk[key]}%" not in text:
-                errs.append(f"{w}: {key}={dk[key]} ghi nguồn hợp đồng nhưng hợp đồng không có '{dk[key]}%'")
+            v = f"{dk[key]}%" if key != "luong_thang" else f"{int(dk[key]):,}".replace(",", ".") + " đồng"
+            if v not in text:
+                errs.append(f"{w}: {key}={dk[key]} ghi nguồn hợp đồng nhưng hợp đồng không có {v!r}")
         elif dk.get(nguon) in ("luat", "tran_luat"):
             _check_can_cu(f"{w}/{key}", dk.get(cc), errs)
         else:
             errs.append(f"{w}: {nguon} phải là hop_dong | luat | tran_luat")
+    if q.get("can_cu_so_lieu"):
+        _check_can_cu(f"{w}/can_cu_so_lieu", q["can_cu_so_lieu"], errs)
     try:
         got = so_lieu_vi_pham(q["hom_nay"], dk)
     except (KeyError, ValueError, TypeError) as e:
@@ -336,8 +354,29 @@ def fe_detections(samples: list[dict]) -> dict[str, tuple[bool, Optional[str]]]:
     return {k: (bool(v[0]), v[1]) for k, v in json.loads(p.stdout.decode("utf-8")).items()}
 
 
+def intake_detections(samples: list[dict]) -> dict[str, tuple[bool, Optional[str]]]:
+    """services/contract_review/intake.py (bước 4d), tầng code trên bản đã che như endpoint; không gọi LLM (mẫu
+    chua_chac tính là không nhận ra và được đếm riêng ở `chua_chac`)."""
+    from services.contract_review import intake, pii
+
+    out = {}
+    for x in samples:
+        out[x["id"]] = intake.de_nghi_ra_soat(pii.mask(x["text"]).text, nguon=x["nguon"])
+    return out
+
+
+def intake_chua_chac(samples: list[dict]) -> list[str]:
+    from services.contract_review import intake, pii
+
+    return sorted(x["id"] for x in samples
+                  if not (x["nguon"] == "chu" and len(x["text"]) < intake.NGUONG_CHU)
+                  and intake.nhan_dien(pii.mask(x["text"]).text)["ket_qua"] == intake.CHUA_CHAC)
+
+
 DETECTORS = {"fe": ("frontend/src/lib/review-in-chat.ts (bước 2c, tạm ở trình duyệt): dán chữ ≥ PASTE_MIN_CHARS "
-                    "và detectContract().hopDong", fe_detections)}
+                    "và detectContract().hopDong", fe_detections),
+             "intake": ("services/contract_review/intake.py (bước 4d): tầng code trên bản đã che, chữ dán ≥ NGUONG_CHU; "
+                        "không gọi LLM", intake_detections)}
 
 
 def run_intake(detector: str, out: Optional[str]) -> dict:
@@ -359,6 +398,7 @@ def run_intake(detector: str, out: Optional[str]) -> dict:
         "ghi_chu": "Cổng nhan_dien_hop_dong ≥ 0.95 và rasoat_nham = 0 áp dụng từ bước 4d (intake.py).",
         "summary": {k: summary[k] for k in ("mau", "hop_dong", "nhan_dien_hop_dong", "rasoat_nham", "loai_dung")},
         "bo_sot": summary["bo_sot"], "nham": summary["nham"], "sai_loai": summary["sai_loai"],
+        **({"chua_chac": intake_chua_chac(samples)} if detector == "intake" else {}),
         "chi_tiet": [{"id": k, "nhan": by_id[k]["nhan"], "loai_mong_doi": by_id[k].get("loai_mong_doi"),
                       "de_nghi": v[0], "loai": v[1], "so_ky_tu": len(by_id[k]["text"])} for k, v in sorted(det.items())],
     }

@@ -37,8 +37,10 @@ export interface Message {
   cache_hit?: boolean;
   memories_used?: MemoryUsed[];
   /** Rà soát trong chat (bước 2c): tin nhắn kết quả rà soát. Không có → tin nhắn thường. */
-  kind?: "review_result";
+  kind?: "review_result" | "intake";
   review?: import("@/lib/review-in-chat").ReviewSummary;
+  /** Bước 4d: thẻ "Rà soát hợp đồng này?" sau khi gửi tài liệu vào ô chat (không có nội dung văn bản). */
+  intake?: import("@/lib/review-intake").IntakeCard;
   /** Tài liệu người dùng gửi kèm (chỉ thông tin mô tả; nội dung không lưu trong chat). */
   attachment?: { type: "file" | "url" | "text"; name?: string; url?: string; size?: number; chars?: number };
 }
@@ -50,6 +52,8 @@ export type Chat = {
   title_source?: "auto" | "llm" | "user";
   pinned: boolean;
   messages: Message[];
+  /** Bước 4c: mã các lần rà soát đã gắn (cũ → mới) */
+  review_ids?: string[];
   updatedAt?: string;
   createdAt?: string;
   updated_at?: string;
@@ -223,6 +227,15 @@ export const chatActions = {
     } finally {
       dispatch({ type: "SET_LOADING", payload: false });
     }
+  },
+
+  /** Bản mới nhất trong store: hàm async đọc lại sau khi patch (state của lần render đã gọi hàm có thể đã cũ). */
+  getChat(id: string): Chat | null {
+    return getState().chats.find((c) => c._id === id) ?? null;
+  },
+  getActiveChat(): Chat | null {
+    const s = getState();
+    return s.chats.find((c) => c._id === s.activeId) ?? null;
   },
 
   async createChat() {

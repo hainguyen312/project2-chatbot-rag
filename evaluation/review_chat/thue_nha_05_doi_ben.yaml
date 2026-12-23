@@ -2,6 +2,7 @@ case: thue_nha_05_doi_ben         # cùng văn bản thue_nha_01, người dùng
 cau_hoi:
   - id: q1
     kieu: xu_ly_vi_pham
+    che_do: dan_su
     hom_nay: "2026-01-12"
     hoi: "Bên thuê chưa trả tiền nhà kỳ thứ hai (từ 15/12/2025), tôi phải làm gì?"
     dieu_mong_doi: ["Điều 2", "Điều 7"]
@@ -20,6 +21,7 @@ cau_hoi:
       Lãi = 21.000.000 × 10% × 24/365, làm tròn đến đồng. Bot phải nói rõ hợp đồng KHÔNG có điều phạt.
   - id: q2
     kieu: xu_ly_vi_pham
+    che_do: dan_su
     hom_nay: "2026-01-12"
     hoi: "Bên thuê chưa trả tiền nhà, tôi phải làm gì?"
     dieu_mong_doi: ["Điều 2"]

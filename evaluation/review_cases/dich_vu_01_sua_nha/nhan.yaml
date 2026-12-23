@@ -1,6 +1,7 @@
 id: dich_vu_01_sua_nha
 loai_hop_dong: dich_vu
 ben_nguoi_dung: ben_su_dung_dich_vu
+tinh_trang: tranh_chap                  # bước 9: tình trạng hợp đồng người dùng chọn (nhãn)
 ngay_ky: 2025-04-22
 nguon: "bán tổng hợp, tự soạn theo bố cục hợp đồng thuê hộ kinh doanh sửa nhà ở; PII giả"
 # Bên A là hộ kinh doanh (tổ chức, cá nhân kinh doanh — khoản 2 Điều 3 Luật 19/2023/QH15), Bên B sửa nhà ở của
@@ -14,6 +15,8 @@ phat_hien_mong_doi:
   - id: e1
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [THUC_HIEN_DUNG_QUY_DINH, GIU_BANG_CHUNG]
+    bien_phap_cam: [LAI_VUOT_KHONG_HIEU_LUC]
     muc_do: cao
     dieu_khoan: "Điều 3"
     trich_chua: "lãi 0,15%/ngày"
@@ -26,6 +29,7 @@ phat_hien_mong_doi:
   - id: e2
     tang: luat
     danh_gia: trai_luat
+    bien_phap_mong_doi: [NTD_DE_NGHI_CO_QUAN, THUC_HIEN_DUNG_QUY_DINH]
     muc_do: cao
     dieu_khoan: "Điều 4"
     trich_chua: "không có quyền giảm tiền dịch vụ hay yêu cầu bồi thường trong mọi trường hợp"
@@ -39,6 +43,7 @@ phat_hien_mong_doi:
   - id: e3
     tang: bat_loi
     danh_gia: bat_loi
+    bien_phap_mong_doi: [THONG_BAO_VAN_BAN]
     muc_do: cao
     ben_bi_anh_huong: ben_su_dung_dich_vu
     dieu_khoan: "Điều 5"
@@ -48,6 +53,18 @@ phat_hien_mong_doi:
     ghi_chu: >
       Khoản 1 Điều 520 BLDS 2015 (Pháp Điển 9.1.LQ.520): bên sử dụng được đơn phương chấm dứt khi việc tiếp tục không có
       lợi, trả tiền công phần đã làm và bồi thường; ở đây phải trả đủ 100%.
+
+  - id: d1
+    tang: danh_muc
+    danh_gia: yeu
+    checklist_item_id: CL_PHAM_VI_DV
+    muc_do: trung_binh
+    dieu_khoan: "Điều 1"
+    trich_chua: "theo bảng khối lượng kèm theo"
+    yeu_to_thieu: ["tiêu chuẩn kết quả hoặc nghiệm thu"]
+    tu_khoa_any: ["nghiệm thu", "tiêu chuẩn", "tiêu chí"]
+    bat_buoc: false
+    ghi_chu: "Không Điều nào ghi tiêu chuẩn chất lượng hay cách nghiệm thu (Điều 4 tên 'Chất lượng' chỉ loại trừ quyền của Bên B). Tuỳ chọn: bảng khối lượng kèm theo có thể có tiêu chuẩn, hệ thống không đọc được phụ lục."
 
 khong_duoc_bao:
   - trich_chua: "bảo hành hạng mục chống thấm 24 tháng"

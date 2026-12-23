@@ -1,0 +1,325 @@
+# Danh mục kiểm tra đợt đầu (bước 6a, docs/specs/contract-review-v2/06-checklist.md mục 3).
+#
+# Đây là bản đã chốt để GẮN NHÃN; bước 6 chép sang services/contract_review/checklists/*.yaml và thêm regex.
+# Không có người làm pháp chế: Claude chốt theo đề xuất ở 06 mục 3, đối chiếu nguyên văn trong kho Pháp Điển
+# (tests/data/phapdien_checklist_articles.json, đọc 22/12/2026). Mức theo vai trò là đề xuất, chủ repo duyệt lại.
+#
+# Lược đồ mỗi mục:
+#   id, ten, ly_do
+#   ap_dung:   loại HĐ áp mục này; tat_ca = mọi loại, kể cả khac
+#   bao_thieu: loại được báo "thiếu hẳn" (thieu); loại khác chỉ báo "yếu"; [] = chỉ báo "yếu"
+#   yeu_to:    [{ten, muc: {vai_tro: bat_buoc | khuyen_nghi | toi_thieu_nghia_vu | bo}}]
+#              vai trò không có trong muc (hoặc trung_lap) → bat_buoc (06 mục 3)
+#   muc_do_thieu / muc_do_yeu, can_cu (mapc đã đối chiếu kho), nguon
+#
+# Nguyên tắc khi chốt:
+# - Một yếu tố chỉ "bat_buoc" với một vai trò khi thiếu nó làm vai trò đó mất quyền hoặc khó đòi quyền. Nếu BLDS
+#   đã có quy tắc mặc định cân bằng cho chỗ trống (vd. lãi chậm trả theo Điều 357, địa điểm giao theo Điều 435)
+#   thì để khuyen_nghi.
+# - Nghĩa vụ của chính người dùng mà hợp đồng bỏ trống → toi_thieu_nghia_vu (có lợi cho họ, không báo).
+# - Hợp đồng lao động: BLLĐ 2019 Điều 21 khoản 1 ghi "phải có" các nội dung a–k → bắt buộc với cả hai bên.
+#   Điểm a, b (thông tin các bên) không đưa vào: nằm ở phần đầu hợp đồng, không phải một Điều, và bị che PII.
+#
+# Để đợt sau (không có trong đợt này, lý do):
+# - Sửa chữa, bàn giao nhà thuê: BLDS Điều 476, 477, 479, 482 đã quy định bên nào sửa, trả lại thế nào khi
+#   hợp đồng không ghi; chỗ trống không làm bên nào mất quyền.
+# - Bảo hành mua bán: Điều 446 chỉ buộc bảo hành khi các bên thoả thuận hoặc luật quy định; báo "thiếu" cho mọi
+#   hợp đồng mua bán (kể cả xe cũ) sẽ nhiễu.
+# - Lãi vay: ngưỡng lãi do tầng luật kiểm (rules/dan_su.yaml); "có ghi lãi hay không" không phải lỗi.
+# - Phạt vi phạm: chỉ báo "yếu" theo đề xuất, mọi hợp đồng trong bộ case đều ghi mức và trường hợp phạt;
+#   thêm khi có case để đo.
+# - Chấm dứt hợp đồng cho mua_ban, vay, dat_coc, lao_dong: hợp đồng một lần hoặc luật đã quy định đầy đủ.
+
+# ─────────────────────────────── chung
+- id: CL_TRANH_CHAP
+  ten: "Giải quyết tranh chấp"
+  ly_do: "Ghi rõ cách giải quyết khi có tranh chấp (thương lượng, hoà giải, toà án, trọng tài) để các bên biết phải làm gì."
+  ap_dung: [tat_ca]
+  # lao_dong không báo thiếu: Điều 21 khoản 1 BLLĐ không liệt kê nội dung này.
+  bao_thieu: [thue_nha, mua_ban, vay, dat_coc, dich_vu, khac]
+  yeu_to:
+    - {ten: "cách giải quyết tranh chấp", muc: {}}
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["09001000000000003000001500000000000000000007000000000000000039800000000000000000"]
+  nguon: "BLDS 2015 Điều 398 khoản 2 điểm g (đã đối chiếu kho): nội dung hợp đồng CÓ THỂ có, không bắt buộc"
+
+- id: CL_THANH_TOAN
+  ten: "Thanh toán"
+  ly_do: "Ghi rõ số tiền và hạn trả để tránh tranh chấp về nghĩa vụ trả tiền."
+  ap_dung: [thue_nha, mua_ban, dich_vu]
+  bao_thieu: [thue_nha, mua_ban, dich_vu]
+  yeu_to:
+    - ten: "số tiền"
+      muc: {}
+    - ten: "hạn thanh toán"
+      # bên trả tiền: không ghi hạn thì luật cho trả khi nhận tài sản / khi hoàn thành (BLDS 434 k3, 519 k3) → không thiệt
+      muc: {ben_thue: khuyen_nghi, ben_mua: khuyen_nghi, ben_su_dung_dich_vu: khuyen_nghi,
+            ben_cho_thue: bat_buoc, ben_ban: bat_buoc, ben_cung_ung_dich_vu: bat_buoc}
+    - ten: "phương thức thanh toán"
+      muc: {ben_thue: khuyen_nghi, ben_mua: khuyen_nghi, ben_su_dung_dich_vu: khuyen_nghi,
+            ben_cho_thue: khuyen_nghi, ben_ban: khuyen_nghi, ben_cung_ung_dich_vu: khuyen_nghi}
+    - ten: "hậu quả chậm thanh toán"
+      # BLDS Điều 357 đã cho bên nhận tiền đòi lãi chậm trả khi hợp đồng không ghi
+      muc: {ben_thue: toi_thieu_nghia_vu, ben_mua: toi_thieu_nghia_vu, ben_su_dung_dich_vu: toi_thieu_nghia_vu,
+            ben_cho_thue: khuyen_nghi, ben_ban: khuyen_nghi, ben_cung_ung_dich_vu: khuyen_nghi}
+  muc_do_thieu: trung_binh
+  muc_do_yeu: thap
+  can_cu:
+    - "09001000000000003000001500000000000000000007000000000000000039800000000000000000"   # 398 k2 c
+    - "09001000000000003000001600000000000000000001000000000000000043400000000000000000"   # 434 k3
+    - "09001000000000003000001600000000000000000009000000000000000051900000000000000000"   # 519
+  nguon: "BLDS 2015 Điều 398 khoản 2 điểm c, Điều 434 khoản 3, Điều 519, Điều 357 (đã đối chiếu kho)"
+
+- id: CL_CHAM_DUT
+  ten: "Chấm dứt hợp đồng"
+  ly_do: "Hợp đồng kéo dài (thuê, dịch vụ) cần ghi khi nào được chấm dứt và phải báo trước bao lâu."
+  ap_dung: [thue_nha, dich_vu]
+  bao_thieu: [thue_nha, dich_vu]
+  yeu_to:
+    - {ten: "trường hợp chấm dứt", muc: {}}
+    - {ten: "thời hạn báo trước", muc: {}}
+    - ten: "xử lý tiền khi chấm dứt"
+      muc: {ben_thue: khuyen_nghi, ben_cho_thue: khuyen_nghi,
+            ben_su_dung_dich_vu: khuyen_nghi, ben_cung_ung_dich_vu: khuyen_nghi}
+  muc_do_thieu: trung_binh
+  muc_do_yeu: thap
+  can_cu:
+    - "09001000000000003000001600000000000000000005000000000000000047400000000000000000"   # 474 k2
+    - "09001000000000003000001600000000000000000009000000000000000052000000000000000000"   # 520
+  nguon: "thực tiễn; BLDS 2015 Điều 474 khoản 2, Điều 520 (đã đối chiếu kho) quy định chấm dứt khi hợp đồng không ghi"
+
+# ─────────────────────────────── thue_nha
+- id: CL_TIEN_COC
+  ten: "Tiền cọc thuê nhà"
+  ly_do: "Có đặt cọc thì cần ghi số tiền, khi nào và trong bao lâu được trả lại, trường hợp nào bị trừ."
+  ap_dung: [thue_nha]
+  bao_thieu: []            # không đặt cọc không phải là thiếu
+  yeu_to:
+    - {ten: "số tiền cọc", muc: {}}
+    - ten: "điều kiện trả lại cọc"
+      muc: {ben_thue: bat_buoc, ben_cho_thue: toi_thieu_nghia_vu}
+    - ten: "thời hạn trả lại cọc"     # một mốc cụ thể: "trong 07 ngày sau khi bàn giao"; "khi hết hạn" chưa đủ
+      muc: {ben_thue: bat_buoc, ben_cho_thue: toi_thieu_nghia_vu}
+    - ten: "trường hợp bị khấu trừ"
+      muc: {ben_thue: khuyen_nghi, ben_cho_thue: bat_buoc}
+  muc_do_thieu: thap
+  muc_do_yeu: trung_binh
+  can_cu: ["09001000000000003000001500000000000000000003000000000000000032800000000000000000"]
+  nguon: "BLDS 2015 Điều 328 (đã đối chiếu kho)"
+
+- id: CL_THOI_HAN_THUE
+  ten: "Thời hạn thuê"
+  ly_do: "Không ghi thời hạn thì mỗi bên có thể chấm dứt bất cứ lúc nào (chỉ cần báo trước thời gian hợp lý)."
+  ap_dung: [thue_nha]
+  bao_thieu: [thue_nha]
+  yeu_to:
+    - {ten: "thời hạn thuê", muc: {}}
+    - ten: "gia hạn"
+      muc: {ben_thue: khuyen_nghi, ben_cho_thue: khuyen_nghi}
+  muc_do_thieu: trung_binh
+  muc_do_yeu: thap
+  can_cu: ["09001000000000003000001600000000000000000005000000000000000047400000000000000000"]
+  nguon: "BLDS 2015 Điều 474 (đã đối chiếu kho)"
+
+# ─────────────────────────────── lao_dong (BLLĐ 2019 Điều 21 khoản 1, đã đối chiếu kho)
+- id: CL_LD_CONG_VIEC
+  ten: "Công việc và địa điểm làm việc"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm c BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "công việc", muc: {}}
+    - {ten: "địa điểm làm việc", muc: {}}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm c (đã đối chiếu kho)"
+
+- id: CL_LD_THOI_HAN
+  ten: "Loại và thời hạn hợp đồng lao động"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm d BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "thời hạn hợp đồng", muc: {}}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm d (đã đối chiếu kho)"
+
+- id: CL_LD_LUONG
+  ten: "Tiền lương"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm đ BLLĐ): mức lương, hình thức và thời hạn trả lương."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "mức lương", muc: {}}
+    - {ten: "hình thức trả lương", muc: {}}
+    - {ten: "thời hạn trả lương", muc: {}}
+    - ten: "phụ cấp và khoản bổ sung"     # nhiều công việc không có phụ cấp; không báo khi hợp đồng không nhắc
+      muc: {nguoi_lao_dong: khuyen_nghi, nguoi_su_dung_lao_dong: khuyen_nghi}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm đ (đã đối chiếu kho)"
+
+- id: CL_LD_NANG_LUONG
+  ten: "Chế độ nâng bậc, nâng lương"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm e BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "chế độ nâng bậc, nâng lương", muc: {}}
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm e (đã đối chiếu kho)"
+
+- id: CL_LD_THOI_GIO
+  ten: "Thời giờ làm việc, thời giờ nghỉ ngơi"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm g BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "thời giờ làm việc", muc: {}}
+    - {ten: "thời giờ nghỉ ngơi", muc: {}}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm g (đã đối chiếu kho)"
+
+- id: CL_LD_BAO_HO
+  ten: "Trang bị bảo hộ lao động"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm h BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "trang bị bảo hộ lao động", muc: {}}
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm h (đã đối chiếu kho)"
+
+- id: CL_LD_BAO_HIEM
+  ten: "Bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm i BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "chế độ bảo hiểm", muc: {}}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm i (đã đối chiếu kho)"
+
+- id: CL_LD_DAO_TAO
+  ten: "Đào tạo, bồi dưỡng, nâng cao trình độ"
+  ly_do: "Nội dung chủ yếu hợp đồng lao động phải có (Điều 21 khoản 1 điểm k BLLĐ)."
+  ap_dung: [lao_dong]
+  bao_thieu: [lao_dong]
+  yeu_to:
+    - {ten: "đào tạo, bồi dưỡng", muc: {}}
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu: ["200020000000000030000010000000000000000002100000000000000000"]
+  nguon: "BLLĐ 2019 Điều 21 khoản 1 điểm k (đã đối chiếu kho)"
+
+# ─────────────────────────────── mua_ban
+- id: CL_DOI_TUONG_MB
+  ten: "Hàng hoá, tài sản mua bán"
+  ly_do: "Ghi rõ mua bán cái gì, bao nhiêu, chất lượng hoặc tình trạng thế nào."
+  ap_dung: [mua_ban]
+  bao_thieu: [mua_ban]
+  yeu_to:
+    - {ten: "tên hàng hoá, tài sản", muc: {}}
+    - {ten: "số lượng", muc: {}}
+    - ten: "chất lượng hoặc tình trạng"
+      muc: {ben_mua: bat_buoc, ben_ban: toi_thieu_nghia_vu}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu:
+    - "09001000000000003000001600000000000000000001000000000000000043100000000000000000"
+    - "09001000000000003000001600000000000000000001000000000000000043200000000000000000"
+  nguon: "BLDS 2015 Điều 431, 432 (đã đối chiếu kho)"
+
+- id: CL_GIAO_NHAN
+  ten: "Giao nhận"
+  ly_do: "Ghi rõ khi nào giao. Không ghi thì bên bán có thể giao bất cứ lúc nào, chỉ cần báo trước thời gian hợp lý."
+  ap_dung: [mua_ban]
+  bao_thieu: [mua_ban]
+  yeu_to:
+    - ten: "thời hạn giao"
+      muc: {ben_mua: bat_buoc, ben_ban: toi_thieu_nghia_vu}
+    - ten: "địa điểm giao"        # không ghi thì theo Điều 435 → 277 khoản 2
+      muc: {ben_mua: khuyen_nghi, ben_ban: khuyen_nghi}
+    - ten: "giấy tờ kèm theo"
+      muc: {ben_mua: khuyen_nghi, ben_ban: toi_thieu_nghia_vu}
+  muc_do_thieu: thap
+  muc_do_yeu: thap
+  can_cu:
+    - "09001000000000003000001600000000000000000001000000000000000043400000000000000000"
+    - "09001000000000003000001600000000000000000001000000000000000043500000000000000000"
+    - "09001000000000003000001600000000000000000001000000000000000043600000000000000000"
+  nguon: "BLDS 2015 Điều 434, 435, 436 (đã đối chiếu kho)"
+
+# ─────────────────────────────── vay
+- id: CL_KHOAN_VAY
+  ten: "Khoản vay và trả nợ"
+  ly_do: "Ghi rõ vay bao nhiêu và khi nào trả. Vay không kỳ hạn thì bên cho vay đòi lại được bất cứ lúc nào."
+  ap_dung: [vay]
+  bao_thieu: [vay]
+  yeu_to:
+    - {ten: "số tiền vay", muc: {}}
+    - ten: "thời hạn trả nợ"
+      muc: {ben_vay: bat_buoc, ben_cho_vay: khuyen_nghi}
+    - ten: "cách trả nợ"           # không ghi thì địa điểm trả theo Điều 466 khoản 3
+      muc: {ben_vay: khuyen_nghi, ben_cho_vay: khuyen_nghi}
+    - ten: "trả nợ trước hạn"      # không ghi thì theo Điều 470
+      muc: {ben_vay: khuyen_nghi, ben_cho_vay: khuyen_nghi}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu:
+    - "09001000000000003000001600000000000000000004000000000000000046600000000000000000"
+    - "09001000000000003000001600000000000000000004000000000000000046900000000000000000"
+    - "09001000000000003000001600000000000000000004000000000000000047000000000000000000"
+  nguon: "BLDS 2015 Điều 466, 469, 470 (đã đối chiếu kho)"
+
+# ─────────────────────────────── dat_coc
+- id: CL_MUC_DICH_COC
+  ten: "Mục đích và thời hạn đặt cọc"
+  ly_do: "Ghi rõ cọc bao nhiêu, để bảo đảm việc gì và hạn giao kết hoặc thực hiện; không có hạn thì khó xác định bên nào từ chối."
+  ap_dung: [dat_coc]
+  bao_thieu: [dat_coc]
+  yeu_to:
+    - {ten: "số tiền cọc", muc: {}}
+    - {ten: "việc được bảo đảm", muc: {}}
+    - {ten: "thời hạn giao kết hoặc thực hiện", muc: {}}
+    - ten: "xử lý khi bên đặt cọc từ chối"     # không ghi thì theo Điều 328 khoản 2
+      muc: {ben_dat_coc: khuyen_nghi, ben_nhan_dat_coc: khuyen_nghi}
+    - ten: "xử lý khi bên nhận cọc từ chối"
+      muc: {ben_dat_coc: khuyen_nghi, ben_nhan_dat_coc: khuyen_nghi}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu: ["09001000000000003000001500000000000000000003000000000000000032800000000000000000"]
+  nguon: "BLDS 2015 Điều 328 (đã đối chiếu kho)"
+
+# ─────────────────────────────── dich_vu
+- id: CL_PHAM_VI_DV
+  ten: "Phạm vi và kết quả dịch vụ"
+  ly_do: "Ghi rõ làm việc gì, kết quả đạt tiêu chuẩn nào (để nghiệm thu) và xong khi nào."
+  ap_dung: [dich_vu]
+  bao_thieu: [dich_vu]
+  yeu_to:
+    - {ten: "mô tả công việc", muc: {}}
+    - ten: "tiêu chuẩn kết quả hoặc nghiệm thu"   # cả hai bên: bên cung ứng cần biết khi nào là xong
+      muc: {}
+    - ten: "thời hạn hoàn thành"
+      muc: {ben_su_dung_dich_vu: bat_buoc, ben_cung_ung_dich_vu: toi_thieu_nghia_vu}
+  muc_do_thieu: cao
+  muc_do_yeu: trung_binh
+  can_cu:
+    - "09001000000000003000001600000000000000000009000000000000000051400000000000000000"
+    - "09001000000000003000001600000000000000000009000000000000000051600000000000000000"
+    - "09001000000000003000001600000000000000000009000000000000000051700000000000000000"
+  nguon: "BLDS 2015 Điều 514, 516 khoản 1, 517 khoản 1 (đã đối chiếu kho)"

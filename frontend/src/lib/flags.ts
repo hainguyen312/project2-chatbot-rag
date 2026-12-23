@@ -12,3 +12,10 @@ export const OFFICE_3D = process.env.NEXT_PUBLIC_OFFICE_3D !== "0";
  * DOC_REVIEW_V2=1 ở backend.
  */
 export const REVIEW_V2 = process.env.NEXT_PUBLIC_REVIEW_V2 === "1";
+
+/**
+ * Nhận ảnh JPG/PNG ở /review (bước 4b): thêm .jpg/.png vào ô chọn file. Mặc định tắt; cần DOC_REVIEW_IMAGES=1 (và
+ * DOC_REVIEW_HANDWRITING=1, DOC_REVIEW_V2=1) ở backend. Màn xác nhận vùng viết tay không cần cờ này: hiện khi backend
+ * trả `vung_can_xac_nhan` (bản scan PDF).
+ */
+export const REVIEW_IMAGES = process.env.NEXT_PUBLIC_REVIEW_IMAGES === "1";

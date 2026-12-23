@@ -563,7 +563,9 @@ class MemoryManager:
 
     def _search_similar(self, user_id: str, emb: list[float], k: int = MEMORY_SIM_TOP) -> list[dict]:
         """Memory cũ của user gần nhất với 1 vector: [{"mem_id","fact","mem_type","score"}]."""
-        scored = sorted(self._similarities(emb, self._active_docs(user_id)), key=lambda x: -x[0])[:k]
+        # Con trỏ tới lần rà soát (có review_id, do code ghi, bước 4c) không đưa cho LLM gộp/sửa/xoá: chỉ xoá cùng lần rà soát
+        docs = [d for d in self._active_docs(user_id) if not d.get("review_id")]
+        scored = sorted(self._similarities(emb, docs), key=lambda x: -x[0])[:k]
         return [{"mem_id": d["mem_id"], "fact": d.get("fact"), "mem_type": d.get("mem_type"), "score": s}
                 for s, d in scored if d.get("mem_id")]
 
@@ -783,6 +785,8 @@ class MemoryManager:
             seen.add(key)
             item = {"mem_id": d.get("mem_id"), "fact": d.get("fact"), "type": d.get("mem_type"),
                     "timestamp": d.get("timestamp"), "score": round(score, 4)}
+            if d.get("review_id"):              # con trỏ tới lần rà soát (contract_review/chat_tools.py, bước 4c)
+                item["review_id"] = d["review_id"]
             if sim is not None:
                 item["similarity"] = round(sim, 4)
             out.append(item)

@@ -48,6 +48,8 @@ class FakeMongo:
                     return False
                 if "$in" in cond and v not in cond["$in"]:
                     return False
+                if "$exists" in cond and (k in doc) != bool(cond["$exists"]):
+                    return False
             elif v != cond:
                 return False
         return True

@@ -1,0 +1,27 @@
+{
+ "cases": 6,
+ "commit": null,
+ "doc_review_dirty": false,
+ "flags": {
+  "DOC_REVIEW_EFFECTIVE_DATE": "1",
+  "DOC_REVIEW_PARTY_RISK": "1",
+  "DOC_REVIEW_PII_MASK": "1",
+  "DOC_REVIEW_QUOTE_CHECK": "1",
+  "DOC_REVIEW_RANDOM_TAG": "1",
+  "DOC_REVIEW_RULES": "1",
+  "DOC_REVIEW_SCOPED_SEARCH": "1",
+  "DOC_REVIEW_V2": "1"
+ },
+ "format": 1,
+ "ids": "dat_coc_05_doi_ben,dich_vu_05_doi_ben,lao_dong_05_doi_ben,mua_ban_05_doi_ben,thue_nha_05_doi_ben,vay_05_doi_ben",
+ "ket_qua": "review_eval_gpt-4o-mini_pairs_step5b_coc_20261222_045854.json",
+ "khac": false,
+ "limit": null,
+ "model": "gpt-4o-mini",
+ "ngay": "2026-12-21",
+ "only": null,
+ "pairs": true,
+ "repeat": 3,
+ "replay_base": "evaluation/replay/v2_scope3_pairs_gpt-4o-mini_20261222",
+ "web": "auto"
+}
