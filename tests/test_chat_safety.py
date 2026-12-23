@@ -5,6 +5,7 @@ rag_api không import được trong test (kết nối DB, nạp mô hình) nên
 from __future__ import annotations
 
 import ast
+import dataclasses
 import json
 import re
 import sys
@@ -147,7 +148,7 @@ class _Resp(SimpleNamespace):
 
 def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src: str = SRC) -> dict:
     """Chạy đúng mã của rag_chat, rag_stream, chat_title, _chat_may_remember với phụ thuộc giả; `goi` ghi các lời gọi ra ngoài."""
-    names = {"rag_chat", "rag_stream", "chat_title", "_chat_may_remember", "_sse_stage"}
+    names = {"rag_chat", "rag_stream", "chat_title", "_chat_may_remember", "_sse_stage", "_classify"}
     body = []
     for n in ast.parse(src).body:
         if isinstance(n, ast.FunctionDef) and n.name in names:
@@ -175,7 +176,7 @@ def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src
         return {"answer": "PHẦN LUẬT", "passage_hits": [], "iterations": 1}
 
     ns = dict(
-        Any=Any, Dict=Dict, List=List, Optional=Optional, _json=json, Action=Action, run_pre_retrieve=run_pre_retrieve,
+        Any=Any, Dict=Dict, List=List, Optional=Optional, _json=json, Action=Action, run_pre_retrieve=run_pre_retrieve, replace=dataclasses.replace,
         chat_safety=chat_safety, safety_replies=replies, RagChatRequest=Any, ChatTitleRequest=Any, RagChatResponse=_Resp,
         _chat_contract=lambda r, u: (None, []), _chat_contract_meta=lambda *a: None, _review_meta_field=lambda *a: {},
         _chat_contract_from_pointer=lambda *a: None, _chat_has_contract_marks=lambda r: False, is_meta_conversation=lambda p: False,
@@ -193,13 +194,13 @@ def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src
     return ns
 
 
-def _req(prompt: str, history=()):
+def _req(prompt: str, history=(), hoi_luat=False):
     return SimpleNamespace(prompt=prompt, history=[SimpleNamespace(model_dump=lambda m=m: dict(m)) for m in history],
-                           query_mode="normal", user_id=None, chat_id="c1", review_id=None, review_ids=[], intake_id=None)
+                           query_mode="normal", user_id=None, chat_id="c1", review_id=None, review_ids=[], intake_id=None, hoi_luat=hoi_luat)
 
 
-def _stream(ns, prompt, history=()) -> list[dict]:
-    return [json.loads(x[6:]) for x in ns["rag_stream"](_req(prompt, history), "u1")]
+def _stream(ns, prompt, history=(), hoi_luat=False) -> list[dict]:
+    return [json.loads(x[6:]) for x in ns["rag_stream"](_req(prompt, history, hoi_luat), "u1")]
 
 
 def _text(evts):

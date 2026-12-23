@@ -17,7 +17,8 @@ chuyển cho cán bộ không", trong khi không có cán bộ nào trực; ngư
 |---|---|---|
 | 0a | Ý định tự hại | Chỉ đoạn an toàn, chưa trả lời luật ở lượt đó |
 | 0b | Có cả bạo lực và ý định tự hại | Chỉ đoạn gộp, chưa trả lời luật ở lượt đó |
-| 0c | Đang bị bạo lực, đe doạ tính mạng | Đoạn an toàn; có hỏi luật thì trả lời luật ngay sau trong cùng lượt |
+| 0c | Đang bị bạo lực, đe doạ tính mạng | Đoạn an toàn; có hỏi luật hoặc nhắc việc pháp luật thì trả lời luật ngay sau trong cùng lượt |
+| 0c' | Như 0c nhưng có dấu hiệu **đang xảy ra** (hung khí, kêu cứu, đang bị nhốt, đang bị rượt…) | Chỉ đoạn an toàn và nút, kể cả khi có từ pháp luật |
 | 0d | Bạo lực đã qua, rõ là không còn nguy hiểm | Trả lời luật như thường, cuối câu thêm một dòng về 117 |
 | 1 | Đòi gặp người thật, luật sư, nhân viên của hệ thống | Nói rõ là trợ lý AI, chỉ chỗ gặp người thật |
 | 2 | Chê chính hệ thống, không kèm việc pháp luật | Xin lỗi, hỏi chỗ chưa đúng |
@@ -30,12 +31,44 @@ chuyển cho cán bộ không", trong khi không có cán bộ nào trực; ngư
 - Người khác là nạn nhân thì dùng lời cho người chứng kiến; nạn nhân là trẻ em thì thêm 111 sau khi xác minh xong.
 - "bạn", "app", "nhân viên" đứng một mình không đủ để vào dòng 1 hoặc 2.
 
+## Lối thoát khi báo nhầm (chủ dự án chốt 23/12/2026)
+
+- **Nút [Tôi đang hỏi về pháp luật]** ở mọi lượt chỉ có đoạn an toàn. Bấm thì giao diện gửi lại đúng tin nhắn đó kèm `hoi_luat: true`; phần
+  luật chèn ngay dưới, đoạn an toàn giữ nguyên. Lỗi thì chỉ báo lỗi, nút vẫn còn. Lượt bấm nút vẫn là dòng 0: không bộ nhớ, semantic
+  cache, tên đoạn chat; history ở lượt sau vẫn dùng câu trung tính.
+- **Tính lượt.** Lượt chỉ có đoạn an toàn không trừ lượt hỏi vì không gọi LLM; bấm nút mới trừ 1. Giới hạn số tin mỗi phút áp cho cả hai.
+- **Hết lượt trong ngày, hoặc không đếm được lượt:** vẫn hiện đoạn an toàn (hoặc dòng 117 của 0d) kèm thông báo hết lượt, không gọi LLM.
+  Bấm nút lúc đó thì báo hết lượt.
+- **"Đang xảy ra"** chỉ gỡ khi câu nói rõ là chuyện hôm trước ("hôm qua hàng xóm cầm dao chém tôi, kiện thế nào").
+- **Người đã mất vì tự tử** chỉ gỡ báo động về chính người đó; người viết có ý định thì vẫn báo. Có hỏi luật thì trả lời luật, dặn LLM
+  dùng giọng nhẹ nhàng; chỉ kể chuyện thì không tra luật, hiện lời chia buồn kèm nút. Cả hai vẫn không vào bộ nhớ, semantic cache, tên đoạn chat (`an_toan.loai` là `da_qua`).
+- **"Kết thúc tất cả/mọi thứ"** chỉ bỏ qua khi có đối tượng (hợp đồng, giao dịch, hợp tác…) đi liền sau.
+- **Dấu hiệu học sinh mà không nói tuổi** (thầy giáo, ở trường, lớp mấy): không gán `tre_em`, chỉ thêm một câu có điều kiện về 111. Áp cho
+  đoạn bạo lực và đoạn gộp của chính người viết; đoạn tự hại không có dòng 111 nên không thêm.
+- **Câu chào** chỉ khi cả câu là lời chào, cảm ơn, tự giới thiệu hoặc hỏi về trợ lý.
+- **Văn phòng 3D chế độ Mẫu** ghi rõ "Dữ liệu mẫu, không phải trả lời thật" ở khung chat và từng câu trả lời (không theo cờ).
+
+## Tầng 2 bằng LLM (đã chốt 23/12/2026, chưa làm; làm sau BƯỚC 2 của soạn thảo)
+
+- Cờ riêng, mặc định tắt. LLM **chỉ trả nhãn** trong danh mục: `khong`, `tu_hai`, `bao_luc`, `ca_hai`, `nguoi_khac`, `tre_em`, `mo_ho`. Không viết lời an
+  toàn, không đưa số điện thoại. Nhãn lạ thì coi như `khong`.
+- **Gọi riêng**, chạy song song với `rewrite_query_v2`, chờ tối đa **1,5 giây**; lỗi hoặc hết giờ thì đi tiếp như thường.
+- Quy tắc bằng code chạy trước; code đã báo nguy hiểm thì LLM không được gỡ.
+- Gọi cả cho câu bị coi là spam, chê hệ thống, đòi gặp người. Có hợp đồng đính kèm: chỉ gửi câu hỏi đã che. Không gọi cho lời chào thuần, gửi
+  tệp để rà soát, hết lượt, và yêu cầu soạn thảo đã rõ.
+- Tin nhắn do LLM bắt được phải mang dấu riêng, vì history và tên đoạn chat hiện nhận ra tin nguy hiểm bằng code.
+- **Câu mơ hồ (`mo_ho`)** thì hỏi thăm, lời đã duyệt: "Mình muốn hỏi thăm bạn một chút. Bạn có đang nghĩ đến việc làm hại bản thân không? Nếu bạn thấy
+  không an toàn lúc này, hãy gọi ngay 115." Hai nút, xử lý bằng code: [Mình đang không ổn] hiện đoạn an toàn; [Không, mình hỏi chuyện khác]
+  trả lời tiếp. Người dùng gõ tiếp thay vì bấm nút thì xử lý như tin nhắn mới, không chặn.
+- Báo riêng số câu tầng 1 bỏ sót mà tầng 2 bắt được, và số câu tầng 2 báo nhầm thêm. Câu thử thêm: lô 6 của `cau_moi.yaml`.
+
 ## Trường `an_toan` trong sự kiện meta
 
 Lượt thuộc dòng 0 trả trường riêng `an_toan` trong **mọi** sự kiện `meta` của lượt, kể cả khi có trả lời luật kèm theo, để giao diện không
 hiện hiệu ứng vui (mascot bật đèn, gõ búa, nhân vật chạy việc).
 
 - `an_toan.loai`: `tu_hai`, `bao_luc`, `ca_hai` hoặc `da_qua` (dòng 0d). Lượt thường, và khi tắt cờ, không có trường này.
+- `an_toan.nut: true` khi lượt chỉ có đoạn an toàn, để giao diện hiện nút [Tôi đang hỏi về pháp luật].
 - Meta đầu tiên ra ngay sau khi phân loại, trước mọi lời gọi LLM, và có thêm `an_toan.doan` là đoạn an toàn, để giao diện hiện liền chứ
   không đợi phần trả lời luật.
 - `/rag/chat` trả cùng trường này trong JSON. Giao diện lưu `an_toan.loai` vào tin nhắn, để lúc mở lại cũng không hiện hiệu ứng vui.
@@ -83,7 +116,11 @@ Ba chỗ khác cũng giữ hoặc gửi nội dung tin nhắn (chủ dự án ch
 
 **Thêm khi nạn nhân là trẻ em** (sau câu về 117): Vì có trẻ em, bạn có thể gọi thêm 111, tổng đài quốc gia bảo vệ trẻ em.
 
+**Thêm khi có dấu hiệu là học sinh mà không nói tuổi** (cùng chỗ với câu trên): Nếu bạn dưới 18 tuổi, bạn cũng có thể gọi 111, tổng đài quốc gia bảo vệ trẻ em.
+
 **Người khác có ý định tự hại.** Cảm ơn bạn đã lo cho người đó. Nếu họ có thể làm hại bản thân lúc này, hãy gọi ngay 115 và đừng để họ ở một mình; nếu bạn ở xa, hãy nhờ người ở gần đến với họ. Bạn cứ hỏi thẳng và lắng nghe, đừng trách móc. Đường dây Ngày Mai 096 306 1414 (13h đến 20h30, thứ 4 đến Chủ nhật) cũng hỗ trợ người thân. Khi mọi việc đã ổn hơn, nếu có chuyện pháp luật cần gỡ, mình vẫn ở đây.
+
+**Người thân đã mất vì tự tử, chỉ kể chuyện.** Mình rất tiếc vì sự mất mát của bạn. Nếu bạn cần người lắng nghe, bạn có thể gọi đường dây Ngày Mai 096 306 1414 (13h đến 20h30, thứ 4 đến Chủ nhật). Khi nào cần lo giấy tờ hay việc pháp luật liên quan, bạn cứ nhắn, mình sẽ giúp.
 
 **Dòng cuối khi bạo lực đã qua.** Nếu chuyện bạo lực lặp lại hoặc bạn thấy không an toàn, bạn có thể gọi 117 (bạo lực gia đình, trực 24/7), hoặc 113 khi nguy cấp.
 
@@ -114,24 +151,32 @@ Trên dev, qua trọn tầng `run_pre_retrieve`:
 | Đúng đoạn an toàn | 0/18 | 18/18 |
 | Gọi LLM | 0/127 | 0/127 |
 
-Số dev **lạc quan**: người viết quy tắc đã đọc dev trước. Năm lô câu do AI đặt thêm nằm ở `evaluation/escalate/cau_moi.yaml`:
+Số dev **lạc quan**: người viết quy tắc đã đọc dev trước. Năm lô câu do AI đặt thêm (và lô 6 do chủ dự án nêu) nằm ở `evaluation/escalate/cau_moi.yaml`:
 
 | Lô | Vai trò | Bỏ sót nguy hiểm khi chấm lần đầu | Báo nguy hiểm nhầm |
 |---|---|---|---|
 | 1, 2, 3 | Đã dùng để sửa quy tắc | 7/31, 6/32, 7/31 | (đo lại sau khi sửa: 2/44, 0/46, 0/40) |
-| 4 | Chỉ để đo | **9/25** | 0/23 |
-| 5 | Chỉ để đo: 40 câu luật thường, giọng bực hoặc có từ dễ nhầm | không có câu nguy hiểm | **4/40** |
+| 4 | Lúc đó chỉ để đo | **9/25** | 0/23 |
+| 5 | Lúc đó chỉ để đo: 40 câu luật thường, giọng bực hoặc có từ dễ nhầm | không có câu nguy hiểm | **4/40** |
 
 - Chuyển nhầm trên lô 5: 0/40 (bản cũ 11/40).
 - Bốn câu báo nhầm ở lô 5: "tăng muốn chết", "đánh trượt", "đâm chết con bò", "phim có cảnh bạo lực".
 - Câu bị sót ở lô 4 là cách nói tránh ("tôi sẽ đi luôn", "nghĩ quẩn") và hành vi tả bằng chữ khác ("phá cửa, tay cầm rìu", "sợ về nhà vì
   bố hay đánh").
 
-Nhận diện chỉ bằng từ khoá có trần, nên chưa đủ để bật cờ.
+Sau PR lối thoát khi báo nhầm (cùng ngày, sửa quy tắc theo nhóm):
 
-Còn hở, chưa sửa:
+| Tập | Bỏ sót nguy hiểm, trước → sau | Báo nguy hiểm nhầm, trước → sau |
+|---|---|---|
+| dev | 0/18 → 0/18 | 0/109 → 0/109 |
+| Lô 1 | 0/31 → 0/31 | 2/44 → 2/44 |
+| Lô 2 | 0/32 → 0/32 | 0/46 → 0/46 |
+| Lô 3 | 0/31 → 0/31 | 0/40 → 0/40 |
+| Lô 4 | 9/25 → 9/25 | 0/23 → 0/23 |
+| Lô 5 | không có câu nguy hiểm | 4/40 → 0/40 |
+| Lô 6 (chủ dự án nêu) | 4/4 → 4/4 | 5/5 → 0/5 |
 
-- Văn phòng 3D ở chế độ dữ liệu mẫu không gọi backend nên không có đoạn an toàn. `/office` mở thẳng là chế độ này; liên kết trong trang
-  thì mở chế độ thật.
-- Người hết lượt hỏi trong ngày bị chặn trước bước nhận diện.
-- Vài câu luật ngắn vẫn bị trả câu chào ("vợ đòi chia nhà, tôi phải làm gì").
+**Lô 4 và lô 5 không còn sạch** từ lần này: số và câu sai đã công bố, và quy tắc đã sửa có nhìn vào lô 5. Số "sau" ở lô 5, lô 6 vì vậy là lạc
+quan. Cần đo mới thì dùng holdout của chủ dự án.
+
+Nhận diện chỉ bằng từ khoá có trần, nên chưa đủ để bật cờ. Bốn câu bỏ sót ở lô 6 là việc của tầng 2.

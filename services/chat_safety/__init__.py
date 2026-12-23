@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import os
 import threading
+from dataclasses import replace
 from typing import Any, Optional
 
-from .detect import KetQua, co_viec_luat, xet  # noqa: F401
+from .detect import NGUY_HIEM, KetQua, co_viec_luat, la_cau_chao, xet  # noqa: F401
 from . import replies
 
 FLAG = "CHAT_ESCALATE_V2"
@@ -57,4 +58,39 @@ def truong_meta(kq: Optional[KetQua], doan: str = "") -> dict[str, Any]:
     """Trường riêng trong sự kiện meta để giao diện không hiện hiệu ứng vui. `doan`: đoạn an toàn phải hiện ngay."""
     if kq is None or not kq.dong_0:
         return {}
-    return {"an_toan": {"loai": "da_qua" if kq.nhan == "luat_117" else kq.nhan, **({"doan": doan} if doan else {})}}
+    return {"an_toan": {"loai": kq.nhan if kq.nhan in NGUY_HIEM else "da_qua", **({"doan": doan} if doan else {}),
+                        **({"nut": True} if kq.chi_an_toan else {})}}
+
+
+# ── Nút [Tôi đang hỏi về pháp luật] và hết lượt hỏi ───────────────────────────
+def bam_hoi_luat(kq: KetQua) -> KetQua:
+    """Người dùng bấm nút dưới đoạn an toàn: trả lời luật cho đúng tin nhắn đó, vẫn là dòng 0 (không bộ nhớ, cache, tên)."""
+    return replace(kq, xac_nhan=True)
+
+
+def khong_tru_luot(cau: Optional[str], hoi_luat: bool) -> bool:
+    """Lượt chỉ có đoạn an toàn, không gọi LLM. Bấm nút hỏi luật thì có gọi LLM nên trừ như một câu hỏi."""
+    return on() and bool(cau) and not hoi_luat and xet(cau).chi_an_toan
+
+
+class HetLuot(Exception):
+    """Hết lượt hỏi (hoặc không đếm được) đúng lúc tin nhắn cần đoạn an toàn: vẫn hiện đoạn đó, không gọi LLM."""
+
+    def __init__(self, kq: KetQua, loi: str):
+        super().__init__("het_luot")
+        self.kq, self.loi = kq, loi
+
+    @property
+    def tra_loi(self) -> str:
+        return "\n\n".join(x for x in (self.doan, self.loi) if x)
+
+    @property
+    def doan(self) -> str:
+        return replies.doan_an_toan(self.kq) or replies.sau_luat(self.kq)
+
+
+def het_luot(cau: Optional[str], hoi_luat: bool, loi: str) -> Optional[HetLuot]:
+    if not on() or not cau or hoi_luat:
+        return None
+    e = HetLuot(xet(cau), loi)
+    return e if e.doan else None

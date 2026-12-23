@@ -3,12 +3,13 @@ import os
 import re
 import tempfile
 import uuid as _uuid
+from dataclasses import replace
 from typing import Any, Dict, List, Literal, Optional
 
 import firebase_admin
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, Response
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi import FastAPI, UploadFile, File
 from firebase_admin import auth as fb_auth, credentials, storage as fb_storage
 from openai import OpenAI
@@ -124,18 +125,46 @@ def title_access(request: Request, uid: str = Depends(require_login)) -> str:
     return uid
 
 
-def question_quota(request: Request, uid: str = Depends(require_login)) -> str:
+async def _chat_message(request: Request) -> tuple:
+    """(tin nhắn, đã bấm nút hỏi luật) của lượt chat, để biết lượt có cần đoạn an toàn không trước khi trừ lượt hỏi.
+    Chỉ đọc khi bật cờ CHAT_ESCALATE_V2; endpoint khác (rà soát, tải file) → (None, False)."""
+    if not chat_safety.on() or not request.url.path.startswith("/rag/"):
+        return None, False
+    try:
+        body = await request.json()                  # Starlette giữ lại body đã đọc
+        return str(body.get("prompt") or "").strip(), body.get("hoi_luat") is True
+    except Exception:
+        return None, False
+
+
+def question_quota(request: Request, uid: str = Depends(require_login), tin: tuple = Depends(_chat_message)) -> str:
     """Dependency cho endpoint ĐẶT CÂU HỎI (chat, stream, rà soát): đăng nhập → rate limit
     (user + IP) → trần chung/ngày. Rate limit trước để spam không tiêu trần chung.
-    Vượt → 429 kèm thông điệp, không gọi LLM; không đếm được (MySQL lỗi) → 503."""
+    Vượt → 429 kèm thông điệp, không gọi LLM; không đếm được (MySQL lỗi) → 503.
+    Cờ CHAT_ESCALATE_V2: lượt chỉ có đoạn an toàn thì không trừ; hết lượt vẫn hiện đoạn an toàn (_safety_only)."""
     _rate_check("question", uid, request)
+    if chat_safety.khong_tru_luot(*tin):
+        return uid
     try:
         daily_cap.consume()
     except usage_cap.CapExceeded:
-        raise HTTPException(status_code=429, detail=usage_cap.CAP_MESSAGE)
+        raise chat_safety.het_luot(*tin, usage_cap.CAP_MESSAGE) or HTTPException(status_code=429, detail=usage_cap.CAP_MESSAGE)
     except usage_cap.CapUnavailable:
-        raise HTTPException(status_code=503, detail=usage_cap.UNAVAILABLE_MESSAGE)
+        raise (chat_safety.het_luot(*tin, usage_cap.UNAVAILABLE_MESSAGE)
+               or HTTPException(status_code=503, detail=usage_cap.UNAVAILABLE_MESSAGE))
     return uid
+
+
+@app.exception_handler(chat_safety.HetLuot)
+def _safety_only(request: Request, e: chat_safety.HetLuot):
+    """Hết lượt hỏi mà tin nhắn cần đoạn an toàn: trả đoạn đó và thông báo hết lượt, không chạy endpoint nên không gọi LLM."""
+    chat_safety.dem_dong_0()
+    if not request.url.path.endswith("/stream"):
+        return JSONResponse(RagChatResponse(action="safety", answer=e.tra_loi, **chat_safety.truong_meta(e.kq)).model_dump())
+    evts = ({"type": "meta", "action": "safety", "passages": [], **chat_safety.truong_meta(e.kq, e.doan)},
+            {"type": "token", "text": e.tra_loi}, {"type": "done"})
+    return StreamingResponse((f"data: {_json.dumps(x, ensure_ascii=False)}\n\n" for x in evts), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 # ── Memory Manager (long-term memory cho user) ────────────────────────────────
@@ -199,6 +228,8 @@ class RagChatRequest(BaseModel):
     # Cờ DOC_REVIEW_CHAT_INTAKE (bước 4d): tài liệu gửi từ ô chat (bản nháp đã che của /review/intake) làm ngữ cảnh
     # cho lượt này. Mã của người khác hoặc đã hết hạn → 404.
     intake_id: Optional[str] = None
+    # Cờ CHAT_ESCALATE_V2: người dùng bấm [Tôi đang hỏi về pháp luật] dưới đoạn an toàn, prompt là đúng tin nhắn đó.
+    hoi_luat: bool = False
 
 
 class RagChatResponse(BaseModel):
@@ -229,6 +260,14 @@ class FeedbackRequest(BaseModel):
 
 
 # ── Memory helpers ────────────────────────────────────────────────────────────
+def _classify(req: "RagChatRequest", prompt: str, history: List[Dict[str, Any]]):
+    """run_pre_retrieve, cộng nút hỏi luật: lượt chỉ có đoạn an toàn mà người dùng đã bấm nút thì trả lời luật."""
+    d = run_pre_retrieve(prompt, history)
+    if d.action == Action.SAFETY and req.hoi_luat:
+        return replace(d, action=Action.PROCEED, answer_text=None, sentiment="neutral", safety=chat_safety.bam_hoi_luat(d.safety))
+    return d
+
+
 def _safe_normalized_query(prompt: str, rewritten: Optional[str]) -> str:
     """Bảo vệ rewrite_query: nếu LLM rewrite ra quá ngắn / vô nghĩa, fallback prompt gốc.
 
@@ -510,10 +549,10 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     prompt = req.prompt.strip()
     history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
     ctx, mat = _chat_contract(req, uid)    # bước 4c; cờ tắt → (None, [])
-    decision = run_pre_retrieve(prompt, history_for_processing)
+    decision = _classify(req, prompt, history_for_processing)
     kq = decision.safety                   # None khi tắt cờ CHAT_ESCALATE_V2 hoặc câu hỏi thường
     an_toan = chat_safety.truong_meta(kq)
-    if an_toan:
+    if an_toan and kq.co_doan:
         chat_safety.dem_dong_0()
 
     if decision.action in (Action.SAFETY, Action.REPLY):
@@ -691,7 +730,8 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
     Cờ DOC_REVIEW_CHAT_CONTEXT (bước 4c): meta có thêm "review"; chat có hợp đồng thì câu trả lời được giữ lại tới khi
     kiểm xong câu trích rồi mới đẩy token (câu trích bịa không bao giờ hiện ra).
     Cờ CHAT_ESCALATE_V2: lượt có đoạn an toàn thì mọi meta có "an_toan": {"loai"}, meta đầu tiên ra ngay sau khi phân loại và
-    có thêm "doan" (đoạn an toàn) để giao diện hiện trước khi có phần trả lời luật.
+    có thêm "doan" (đoạn an toàn) để giao diện hiện trước khi có phần trả lời luật. "nut": lượt chỉ có đoạn an toàn, giao diện hiện
+    nút [Tôi đang hỏi về pháp luật]; bấm thì gửi lại đúng tin nhắn đó kèm hoi_luat=true.
     """
     ctx0, mat = _chat_contract(req, uid)   # 404 trước khi mở luồng SSE
 
@@ -700,12 +740,13 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         prompt = req.prompt.strip()
         history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
         yield _sse_stage("reception", "Lễ tân đang tiếp nhận yêu cầu...")
-        decision = run_pre_retrieve(prompt, history_for_processing)
+        decision = _classify(req, prompt, history_for_processing)
         kq = decision.safety               # None khi tắt cờ CHAT_ESCALATE_V2 hoặc câu hỏi thường
         an_toan = chat_safety.truong_meta(kq)
         truoc, sau = safety_replies.truoc_luat(kq), safety_replies.sau_luat(kq)
         if an_toan:
-            chat_safety.dem_dong_0()
+            if kq.co_doan:
+                chat_safety.dem_dong_0()
             dau = chat_safety.truong_meta(kq, truoc or decision.answer_text or "")
             yield f"data: {_json.dumps({'type':'meta','action':decision.action.value,'passages':[], **dau}, ensure_ascii=False)}\n\n"
         yield _sse_stage("reception_done", "Đã phân loại yêu cầu", action=decision.action.value)

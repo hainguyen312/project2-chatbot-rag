@@ -1,4 +1,5 @@
 "use client";
+import { LAW_BUTTON, LAW_WAITING } from "@/lib/chat-safety";
 import { Message, Passage } from "@/store/chat-store";
 import { AlertTriangle, BookOpen, Brain, Globe, ThumbsDown, ThumbsUp, Volume2, Zap } from "lucide-react";
 import { AttachmentChip, ReviewResultCard } from "@/components/chat/ReviewCard";
@@ -80,10 +81,22 @@ function QuietButton({
   );
 }
 
+/** Lối thoát khi đoạn an toàn hiện nhầm (dùng chung với văn phòng 3D). Đoạn an toàn vẫn giữ nguyên ở trên. */
+export function AskLawButton({ onClick, busy, waiting }: { onClick: () => void; busy: boolean; waiting: boolean }) {
+  if (waiting) return <p className="mt-3 text-sm" role="status" style={{ color: "var(--text-secondary)" }}>{LAW_WAITING}</p>;
+  return (
+    <button type="button" onClick={onClick} disabled={busy}
+      className="mt-3 inline-flex min-h-9 items-center rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60"
+      style={{ border: "1px solid var(--border-strong)", color: "var(--text-primary)" }}>
+      {LAW_BUTTON}
+    </button>
+  );
+}
+
 // ── Một lượt hội thoại ───────────────────────────────────────────────────────
 export function MessageRow({
   m, idx, isSelected, onSelect, onSpeak, isSpeaking, isLoadingTTS, chatId, onSaveTtsUrl, onSaveFeedback,
-  onIntake, intakeBusy = false, now = 0,
+  onIntake, intakeBusy = false, now = 0, onAskLaw, askLawBusy = false, askLawWaiting = false,
 }: {
   m: Message;
   idx: number;
@@ -102,6 +115,10 @@ export function MessageRow({
   intakeBusy?: boolean;
   /** epoch ms để thẻ biết đã hết hạn chưa */
   now?: number;
+  /** Có khi lượt chỉ có đoạn an toàn: người dùng nói mình đang hỏi về pháp luật */
+  onAskLaw?: () => void;
+  askLawBusy?: boolean;
+  askLawWaiting?: boolean;
 }) {
   if (m.role === "user") {
     return (
@@ -134,6 +151,7 @@ export function MessageRow({
   return (
     <article className="min-w-0" aria-label="Câu trả lời">
       <BotBubble content={m.content} />
+      {onAskLaw && <AskLawButton onClick={onAskLaw} busy={askLawBusy} waiting={askLawWaiting} />}
 
       {m.hallucination_warning && (
         <p className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm"

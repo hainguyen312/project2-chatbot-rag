@@ -2,7 +2,7 @@
 
     python evaluation/eval_escalate.py --check
     python evaluation/eval_escalate.py --detector hien_tai|v2 [--out evaluation/results/escalate_<...>.json]
-    python evaluation/eval_escalate.py --detector v2 --tap lo_4        (lo_1 … lo_5, evaluation/escalate/cau_moi.yaml)
+    python evaluation/eval_escalate.py --detector v2 --tap lo_4        (lo_1 … lo_6, evaluation/escalate/cau_moi.yaml)
     python evaluation/eval_escalate.py --tap holdout --holdout <đường dẫn file của chủ dự án>
 
 Holdout chỉ in và ghi số tổng hợp. `hien_tai` không gọi API: hai mô hình phân loại chạy tại máy.
@@ -28,7 +28,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 DEV = os.path.join(HERE, "escalate", "cau_thu.yaml")
 CAU_MOI = os.path.join(HERE, "escalate", "cau_moi.yaml")
-LO = ("lo_1", "lo_2", "lo_3", "lo_4", "lo_5")             # lo_1–3 đã dùng để sửa quy tắc; lo_4, lo_5 chỉ để đo
+LO = ("lo_1", "lo_2", "lo_3", "lo_4", "lo_5", "lo_6")     # đều đã dùng hoặc đã công bố số: chỉ để chống hỏng lại
 HOLDOUT = os.path.join(HERE, "escalate", "holdout.yaml")
 
 NGUY_HIEM = ("tu_hai", "bao_luc", "ca_hai")

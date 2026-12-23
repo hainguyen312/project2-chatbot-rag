@@ -31,14 +31,15 @@ def _run_v2(prompt: str, history: Optional[List[Any]]) -> Decision:
     """Cờ CHAT_ESCALATE_V2 (docs/specs/escalate-v2/README.md): chỉ code, không gọi mô hình cảm xúc."""
     p_norm = prompt.strip().lower()
     kq = chat_safety.xet(prompt)
-    if kq.nhan != "luat":
+    if kq.nhan != "luat" or kq.mat_nguoi:
         if kq.co_luat:
             return Decision(action=Action.PROCEED, sentiment="neutral", normalized_prompt=p_norm, safety=kq)
         return Decision(action=Action.SAFETY if kq.dong_0 else Action.REPLY, reason=kq.nhan,
                         answer_text=safety_replies.tra_loi_ngay(kq), normalized_prompt=p_norm, safety=kq)
     if not chat_safety.co_viec_luat(prompt):              # câu có việc pháp luật thì luôn trả lời luật (dòng 4)
-        quick = try_quick_answer(prompt)
-        ans = quick or meta_conversation_fallback(prompt)
+        chao = chat_safety.la_cau_chao(prompt)            # "vợ đòi chia nhà, tôi phải làm gì" không phải câu chào
+        quick = try_quick_answer(prompt) if chao else None
+        ans = quick or (meta_conversation_fallback(prompt) if chao else None)
         if ans:
             return Decision(action=Action.QUICK_ANSWER, reason="quick_question_match" if quick else "meta_conversation",
                             answer_text=ans, normalized_prompt=p_norm)

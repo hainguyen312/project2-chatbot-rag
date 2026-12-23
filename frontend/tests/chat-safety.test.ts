@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { NEUTRAL_TITLE, keepSafety, neutralTitle, readSafety } from "@/lib/chat-safety";
+import { MOCK_LABEL, NEUTRAL_TITLE, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety } from "@/lib/chat-safety";
 import { director, type StreamEvent } from "@/components/office/director";
 import { STAFF } from "@/components/office/officeData";
 
@@ -43,7 +43,34 @@ describe("lượt có đoạn an toàn", () => {
   });
 });
 
+describe("nút [Tôi đang hỏi về pháp luật]", () => {
+  const u = (content: string) => ({ role: "user", content });
+  const a = (content: string, an_toan?: { loai: "tu_hai"; nut?: boolean }) => ({ role: "assistant", content, an_toan });
+  const nut = a("Đoạn", { loai: "tu_hai", nut: true });
+
+  it("lưu dấu nút vào tin nhắn", () => {
+    expect(readSafety({ an_toan: { loai: "tu_hai", nut: true, doan: "Đoạn" } })?.luu).toEqual({ loai: "tu_hai", nut: true });
+  });
+
+  it("chỉ hiện dưới lượt chỉ có đoạn an toàn, và gửi lại đúng tin nhắn đó", () => {
+    const ms = [u("câu 1"), a("Trả lời"), u("câu 2"), nut, u("câu 3"), a("Trả lời")];
+    expect(ms.map((_, i) => lawQuestion(ms, i))).toEqual([null, null, null, "câu 2", null, null]);
+  });
+
+  it("trả lời luật chèn ngay dưới đoạn an toàn, đoạn an toàn giữ nguyên, nút biến mất", () => {
+    const ms = [u("câu 2"), nut, u("câu 3"), a("Trả lời")];
+    const sau = insertAfter(ms, 1, a("Phần luật", { loai: "tu_hai" }));
+    expect(sau.map((m) => m.content)).toEqual(["câu 2", "Đoạn", "Phần luật", "câu 3", "Trả lời"]);
+    expect(sau.every((_, i) => lawQuestion(sau, i) === null)).toBe(true);
+  });
+});
+
 describe("văn phòng 3D", () => {
+  it("chế độ Mẫu ghi rõ ở khung chat và ở từng câu trả lời", () => {
+    expect(MOCK_LABEL).toBe("Dữ liệu mẫu, không phải trả lời thật");
+    expect(readFileSync("src/app/office/page.tsx", "utf8").match(/\{mock && [\s\S]{0,260}?\{MOCK_LABEL\}/g)).toHaveLength(2);
+  });
+
   beforeAll(() => { vi.stubGlobal("performance", { now: () => 0 }); });
 
   it("có đoạn an toàn: nhân vật không diễn tới hết lượt, lượt sau diễn lại", async () => {
