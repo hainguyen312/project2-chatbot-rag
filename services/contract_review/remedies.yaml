@@ -30,6 +30,16 @@ bien_phap:
     noi_dung: "Thương lượng với bên kia để sửa điều khoản này trước khi ký; có thể dùng câu sửa gợi ý bên dưới."
     can_cu: []
 
+  - id: TRA_SOM_THUONG_LUONG
+    ap_dung: [chua_ky, da_ky, tranh_chap]
+    tang: [bat_loi]
+    chi_theo_rule: true
+    noi_dung:
+      chua_ky: "Luật không buộc sửa điều khoản này. Nếu bên vay có thể trả sớm, hai bên có thể thoả thuận chỉ tính lãi đến ngày trả."
+      da_ky: "Trước khi trả sớm, bên vay nên tính số lãi phải trả cho cả kỳ hạn, hoặc hỏi bên cho vay có đồng ý chỉ tính lãi đến ngày trả không và ghi lại bằng văn bản."
+      tranh_chap: "Điều khoản này phù hợp quy định nêu ở căn cứ. Hai bên vẫn có thể thương lượng để giảm phần lãi của thời gian chưa sử dụng tiền."
+    can_cu: []
+
   - id: BO_SUNG_TRUOC_KHI_KY
     ap_dung: [chua_ky]
     tang: [danh_muc]

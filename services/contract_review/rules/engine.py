@@ -9,6 +9,7 @@ có trong văn bản). Engine đọc số bằng code (parse.py), so ngưỡng t
 Rule `kieu: mac_dinh` (quy định "trừ trường hợp có thoả thuận khác", vd đặt cọc Điều 328 khoản 2): so điều khoản với
 mức mặc định của luật — đúng mặc định → `da_kiem_tra` (kèm `mac_dinh`); lệch → `bat_loi` cho bên chịu thiệt theo
 chiều lệch (không bao giờ "trái luật"); không đọc được → không kết luận.
+Rule `kieu: cho_phep` (điều khoản luật cho phép mà LLM hay báo nhầm) không đọc trường nào: xem tra_som.py.
 Ngày ký ngoài khoảng hiệu lực của rule → không áp, ghi `warnings`.
 """
 from __future__ import annotations
@@ -54,7 +55,7 @@ def load() -> tuple[tuple[dict, ...], tuple[dict, ...]]:
         raise ValueError("rule id trùng")
     keys = {t["key"] for t in truong}
     for r in rules:
-        if r["truong"] not in keys:
+        if r.get("kieu") != "cho_phep" and r["truong"] not in keys:
             raise ValueError(f"{r['id']}: truong {r['truong']} chưa khai báo")
     return tuple(rules), tuple(truong)
 
@@ -160,7 +161,7 @@ def run(*, loai: str, cac_ben: list[dict], ngay_ky: Optional[str], fields: dict[
     out = KetQua()
     rules, _ = load()
     for r in rules:
-        if not ap_cho(r, loai):
+        if not ap_cho(r, loai) or r.get("kieu") == "cho_phep":
             continue
         if ngay_ky and (ngay_ky < (r.get("hieu_luc_tu") or "0000") or ngay_ky > (r.get("hieu_luc_den") or "9999")):
             out.warnings.append(f"Ngày ký {ngay_ky} ngoài thời gian áp dụng của quy định {r['id']}: không kiểm.")

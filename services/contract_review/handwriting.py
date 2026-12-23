@@ -302,7 +302,8 @@ def chan_rule(tl: dict[str, Any], ks: Sequence[tuple[int, int]]) -> dict[str, An
                                     or _can_cu_rule(f.get("rule_id")), "nguon": "rule", "rule_id": f.get("rule_id")})
             else:
                 giu[k].append(f)
-    return {**tl, **giu, "can_xem_lai": xem_lai, "stats": {**(tl.get("stats") or {}), "chan_viet_tay": chan}}
+    cho_phep = [c for c in tl.get("cho_phep") or [] if not any(_cham(tuple(sp), ks) for sp in c["doc_tu"])]
+    return {**tl, **giu, "cho_phep": cho_phep, "can_xem_lai": xem_lai, "stats": {**(tl.get("stats") or {}), "chan_viet_tay": chan}}
 
 
 def _can_cu_rule(rule_id: Optional[str]) -> list[dict]:

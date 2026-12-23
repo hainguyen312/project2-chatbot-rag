@@ -94,6 +94,7 @@ Công cụ: `evaluation/eval_drafting_review.py`, đầu vào `evaluation/drafti
 bằng đúng bộ dựng của trình duyệt. `--kho that` dùng kho luật như production; `--kho html` dùng bản HTML Pháp Điển trong repo (BM25 và embedding, không
 có đồ thị) khi máy không có CSDL, nên kết quả chỉ **gần giống** production. `--lai 30` là bản cố ý sai.
 Production rà soát bằng `OPENAI_AGENT_MODEL` (23/12/2026: `gpt-4.1`), khác mặc định `gpt-4o-mini` của các lần đo; dùng `--model` để nói rõ.
+**Quy tắc đo:** kết quả nào cũng ghi tên model; đo để quyết định thì dùng đúng model production.
 
 Vòng này đo hai bộ phận của cùng hệ thống nên **không thay được người có chuyên môn duyệt mẫu**.
 

@@ -172,6 +172,10 @@ Quy tắc của engine:
 - Phát hiện tầng luật thắng phát hiện LLM trùng Điều/khoản và cùng chủ đề (khử trùng ở bước 10).
 - Khi `LAI_SUAT_VAY_TRAN` đọc chắc mức lãi và kết luận không vượt trần, bỏ phát hiện của LLM nói lãi suất **vay** có thể vượt trần (đếm ở
   `bo_bao_thua_lai`). Không bỏ phát hiện về lãi chậm trả, phạt, phí. Đọc không chắc thì giữ nguyên.
+- Rule `kieu: cho_phep` (`VAY_TRA_SOM_DU_LAI`, `rules/tra_som.py`): vay có kỳ hạn và có lãi thì khoản "trả trước hạn phải trả đủ lãi cả kỳ" không trái
+  luật (BLDS Điều 470 khoản 2). LLM nói khoản đó trái luật → thay bằng một lưu ý mức thấp "luật cho phép, nhưng bất lợi cho bên vay nếu trả sớm",
+  không kèm câu sửa; đếm ở `ha_tra_som`. Vay không kỳ hạn, không đọc chắc kỳ hạn hay mức lãi, bên cho vay là tổ chức, hoặc cùng khoản còn phí,
+  phạt, bồi thường → giữ nguyên phát hiện của LLM.
 - Mỗi rule có ít nhất 3 unit test: vượt ngưỡng, đúng ngưỡng, không áp dụng.
 
 ## 5. Che dữ liệu cá nhân
