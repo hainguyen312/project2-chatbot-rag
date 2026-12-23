@@ -169,6 +169,8 @@ services:
       MONGODB_DB: ${MONGODB_DB:?thiếu MONGODB_DB trong .env.prod}
       MONGODB_COLLECTION: ${MONGODB_COLLECTION:?thiếu MONGODB_COLLECTION trong .env.prod}
       FIREBASE_STORAGE_BUCKET:
+      # Đo chi phí API thật → bảng MySQL usage_calls, tab "Chi phí" ở trang admin (services/usage_meter.py). =0 thì không ghi.
+      USAGE_METER: ${USAGE_METER:-1}
       # Tuỳ chọn — khoá không giá trị: chỉ truyền khi có trong .env.prod, nếu không thì
       # code dùng mặc định (không ghi đè bằng chuỗi rỗng, vd int("") sẽ lỗi).
       DAILY_QUESTION_CAP:

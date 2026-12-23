@@ -18,6 +18,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+os.environ.setdefault("USAGE_METER", "0")  # không ghi chi phí vào MySQL khi test (test_usage_meter tự bật lại)
 
 # Client SDK được tạo ngay khi import module → cần key giả (không bao giờ dùng tới).
 os.environ.setdefault("OPENAI_API_KEY", "sk-test-dummy")

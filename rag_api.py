@@ -2,6 +2,7 @@ import asyncio
 import os
 import re
 import tempfile
+import time
 import uuid as _uuid
 from dataclasses import replace
 from typing import Any, Dict, List, Literal, Optional
@@ -61,6 +62,7 @@ from services.utils import (
 from services.semantic_cache import semantic_cache
 from services import health as health_checks
 from services import usage_cap
+from services import usage_meter
 from services import rate_limit
 from services.sse import with_heartbeat
 from services import auth_guard
@@ -364,7 +366,7 @@ def _schedule_memory_update(
             ))
         except Exception as e:
             print(f"[Memory] background update error: {e}")
-    threading.Thread(target=_run, daemon=True).start()
+    threading.Thread(target=usage_meter.copy_context_run(_run), daemon=True).start()  # giữ nhãn đo chi phí
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -546,6 +548,7 @@ def post_feedback(req: FeedbackRequest) -> Dict[str, bool]:
 @app.post("/rag/chat", response_model=RagChatResponse)
 def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChatResponse:
     req.user_id = uid  # luôn từ token, bỏ user_id client gửi
+    usage_meter.bind(request_id=usage_meter.new_request_id(), user_id=uid, endpoint="chat")
     prompt = req.prompt.strip()
     history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
     ctx, mat = _chat_contract(req, uid)    # bước 4c; cờ tắt → (None, [])
@@ -623,8 +626,9 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     )
     if use_cache:
         try:
-            q_embedding = embed_batch([normalized_query])[0]
+            q_embedding = embed_batch([normalized_query], feature="embed_query")[0]
             cached = semantic_cache.get(q_embedding)
+            usage_meter.record("semantic_cache", extra={"hit": bool(cached)})
             if cached:
                 meta = cached.get("meta", {})
                 cached_passages = meta.get("passages", [])
@@ -821,8 +825,9 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         )
         if use_cache:
             try:
-                q_embedding = embed_batch([normalized_query])[0]
+                q_embedding = embed_batch([normalized_query], feature="embed_query")[0]
                 cached = semantic_cache.get(q_embedding)
+                usage_meter.record("semantic_cache", extra={"hit": bool(cached)})
                 yield _sse_stage("cache", "Kiểm tra sổ tay án lệ đã trả lời", hit=bool(cached))
                 if cached:
                     meta = cached.get("meta", {})
@@ -913,8 +918,10 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         if _chat_may_remember(ctx, req, prompt, stream_full_answer):
             _schedule_memory_update(req.user_id, prompt, stream_full_answer, req.chat_id)
 
+    # Mỗi bước của generator chạy trong threadpool với context mới → gắn nhãn đo chi phí ở từng bước
+    meter_tags = {"request_id": usage_meter.new_request_id(), "user_id": uid, "endpoint": "stream"}
     return StreamingResponse(
-        with_heartbeat(event_stream(), SSE_HEARTBEAT_S),
+        with_heartbeat(usage_meter.scoped_iter(event_stream(), meter_tags), SSE_HEARTBEAT_S),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -1063,6 +1070,10 @@ from services.evalhub.api import build_router as _build_eval_router  # noqa: E40
 from services.evalhub.runner import runner as _eval_runner  # noqa: E402
 
 app.include_router(_build_eval_router(require_admin))
+# Chi phí API thật (/admin/usage) — xem services/usage_meter.py, services/usage_api.py
+from services.usage_api import build_router as _build_usage_router  # noqa: E402
+
+app.include_router(_build_usage_router(require_admin))
 _eval_interrupted = _eval_runner.recover()
 if _eval_interrupted:
     print(f"[Eval] {_eval_interrupted} lần chạy dở bị đánh dấu interrupted")
@@ -1119,6 +1130,7 @@ def chat_title(req: ChatTitleRequest, uid: str = Depends(title_access)) -> Dict[
     """Tên ngắn (3–8 từ) cho đoạn chat từ câu hỏi đầu + câu trả lời — xem services/chat_title.py."""
     if chat_safety.dong_0(req.question):       # cờ CHAT_ESCALATE_V2: không gửi tin nhắn dòng 0 cho LLM đặt tên
         return {"title": chat_safety.TEN_TRUNG_TINH}
+    usage_meter.bind(user_id=uid, endpoint="title")
     return {"title": generate_chat_title(oai_client, req.question, req.answer)}
 
 
@@ -1528,7 +1540,8 @@ async def review_analyze(
                          warnings=warnings, on_result=on_result, web_search=_review_web_search):
             yield sse(ev)
 
-    return StreamingResponse(with_heartbeat(event_stream(), SSE_HEARTBEAT_S),
+    meter_tags = {"request_id": usage_meter.new_request_id(), "user_id": uid, "endpoint": "doc_review"}
+    return StreamingResponse(with_heartbeat(usage_meter.scoped_iter(event_stream(), meter_tags), SSE_HEARTBEAT_S),
                              media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -1650,6 +1663,7 @@ async def text_to_speech(req: dict, uid: str = Depends(tts_access)):
     # ── Tạo audio bytes ───────────────────────────────────────────────────────
     tts_client  = OpenAI()
     audio_bytes = b""
+    tts_started = time.monotonic()
     with tts_client.audio.speech.with_streaming_response.create(
         model="tts-1",
         voice=voice,
@@ -1658,6 +1672,8 @@ async def text_to_speech(req: dict, uid: str = Depends(tts_access)):
     ) as response:
         for chunk in response.iter_bytes(chunk_size=4096):
             audio_bytes += chunk
+    usage_meter.record("tts", "tts-1", provider="openai", units=len(text), user_id=uid, endpoint="tts",
+                       latency_ms=(time.monotonic() - tts_started) * 1000)
 
     # ── Upload lên Firebase Storage ───────────────────────────────────────────
     firebase_url = None
@@ -1713,11 +1729,15 @@ async def speech_to_text(file: UploadFile = File(...), uid: str = Depends(stt_ac
     try:
         stt_client = OpenAI()
         with open(tmp_path, "rb") as audio_file:
+            stt_started = time.monotonic()
             transcription = stt_client.audio.transcriptions.create(
                 model="whisper-1",
                 file=audio_file,
                 language="vi",
+                response_format="verbose_json",  # có duration (giây) → tính tiền theo phút
             )
+        usage_meter.record("stt", "whisper-1", provider="openai", units=float(getattr(transcription, "duration", 0) or 0),
+                           user_id=uid, endpoint="stt", latency_ms=(time.monotonic() - stt_started) * 1000)
         return {"text": transcription.text}
     finally:
         os.unlink(tmp_path)

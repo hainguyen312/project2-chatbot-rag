@@ -4,7 +4,7 @@
 
 | Dữ liệu | Cách | File |
 |---|---|---|
-| MySQL `law` (pháp điển, `usage_daily`) | `mysqldump --single-transaction --set-gtid-purged=OFF` trong container | `mysql-law.sql.gz` |
+| MySQL `law` (pháp điển, `usage_daily`, `usage_calls`) | `mysqldump --single-transaction --set-gtid-purged=OFF` trong container | `mysql-law.sql.gz` |
 | MongoDB Atlas `chatbot_rag` (chat, memory, vai trò, rà soát) | `mongodump --archive --gzip` (image `mongo:8.0.34`) | `mongo.archive.gz` |
 | Neo4j | **không** — dựng lại từ MySQL (~1 phút, miễn phí) | — |
 | Milvus | **không** — nhúng lại từ MySQL (~4 phút, ~0,05 USD) | — |

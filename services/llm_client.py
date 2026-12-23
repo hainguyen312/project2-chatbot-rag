@@ -52,6 +52,21 @@ def la_het_credit(err: BaseException) -> bool:
     return any(m in text for m in HET_CREDIT)
 
 
+def _danh_dau(obj: Any, provider: str, model: Any) -> Any:
+    """Ghi lên response/stream/lỗi: lời gọi thật sự đã chạy ở đâu, bằng model nào (usage_meter đọc qua da_chay)."""
+    try:
+        object.__setattr__(obj, "_llm_da_chay", (provider, str(model or "")))
+    except (AttributeError, TypeError):
+        pass
+    return obj
+
+
+def da_chay(obj: Any, model: Any = "") -> tuple[str, str]:
+    """(nhà cung cấp, model) thật sự đã chạy; không có dấu (client OpenAI nguyên bản) → openai + model đã yêu cầu."""
+    dau = getattr(obj, "_llm_da_chay", None)
+    return dau if isinstance(dau, tuple) else ("openai", str(model or ""))
+
+
 class _Completions:
     def __init__(self, router: "RoutedClient") -> None:
         self._r = router
@@ -92,7 +107,10 @@ class RoutedClient:
         effort = self.reasoning_map.get(kw["model"], self.reasoning_effort) if self.reasoning_effort else None
         if effort and "reasoning_effort" not in kw:
             kw["reasoning_effort"] = effort
-        return self._gateway.chat.completions.create(**kw)
+        try:
+            return _danh_dau(self._gateway.chat.completions.create(**kw), "gateway", kw["model"])
+        except Exception as e:
+            raise _danh_dau(e, "gateway", kw["model"])
 
     def _create(self, **kw: Any) -> Any:
         if self.provider == "gateway":

@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from typing import Any
 
 # Giới hạn nội dung đưa vào prompt tool (UI bucket giữ full)
@@ -25,6 +26,7 @@ AGENT_EXCEPTION_MAX = int(os.getenv("AGENT_EXCEPTION_MAX", "3"))
 
 from retrieve.legal_graph import parse_vbqppl, select_relevant_text
 from services import chat_safety
+from services import usage_meter
 from services.lawdata.status import annotate_hits, resolve_aliases
 
 _MYSQL_CFG = {
@@ -906,7 +908,14 @@ def _stream_turn(openai_client: Any, kw: dict[str, Any]):
     parts: list[str] = []
     held: list[str] = []
     flushed = False
-    for chunk in openai_client.chat.completions.create(stream=True, **kw):
+    usage = reported = None
+    started = time.monotonic()
+    # include_usage: chunk cuối (choices rỗng) mang số token → đo chi phí thật
+    stream = openai_client.chat.completions.create(stream=True, stream_options={"include_usage": True}, **kw)
+    for chunk in stream:
+        reported = getattr(chunk, "model", None) or reported
+        if getattr(chunk, "usage", None):
+            usage = chunk.usage
         if not getattr(chunk, "choices", None):
             continue
         delta = chunk.choices[0].delta
@@ -935,6 +944,8 @@ def _stream_turn(openai_client: Any, kw: dict[str, Any]):
     if not acc and not flushed and held:
         yield ("token", "".join(held))
     calls = [_tool_call_ns(a["id"], a["name"], a["args"]) for _, a in sorted(acc.items())] or None
+    usage_meter.record_openai("agent", kw.get("model", ""), usage, src=stream, reported=reported, started=started,
+                              extra={"tool_calls": [c.function.name for c in calls or []], "stream": True})
     yield ("end", calls, "".join(parts))
 
 
@@ -943,7 +954,11 @@ def _answer_turn(openai_client: Any, kw: dict[str, Any], stream: bool):
     if stream:
         yield from _stream_turn(openai_client, kw)
         return
-    msg = openai_client.chat.completions.create(**kw).choices[0].message
+    started = time.monotonic()
+    resp = openai_client.chat.completions.create(**kw)
+    msg = resp.choices[0].message
+    usage_meter.record_openai("agent", kw.get("model", ""), getattr(resp, "usage", None), src=resp, started=started,
+                              extra={"tool_calls": [c.function.name for c in msg.tool_calls or []]})
     text = msg.content or ""
     if not msg.tool_calls and text.strip():
         yield ("token", text.strip())

@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import time
 import unicodedata
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +31,7 @@ from xml.etree import ElementTree as ET
 
 import hashlib
 
+from services import usage_meter
 from services.agentic_rag import agent_chat_model, hit_to_llm_item, truncate_for_llm, web_verify_reason
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -341,13 +343,16 @@ Trả về DUY NHẤT JSON: {"ket_luan": [{"id": 0, "danh_gia": "...", "muc_do":
 
 
 def _chat_json(client: Any, system: str, user: str, *, max_tokens: int) -> dict[str, Any]:
+    model = REVIEW_MODEL or agent_chat_model()
+    started = time.monotonic()
     resp = client.chat.completions.create(
-        model=REVIEW_MODEL or agent_chat_model(),
+        model=model,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
         temperature=0.1,
         max_tokens=max_tokens,
         response_format={"type": "json_object"},
     )
+    usage_meter.record_openai("doc_review", model, getattr(resp, "usage", None), src=resp, started=started)
     raw = (resp.choices[0].message.content or "").strip()
     raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
     try:
@@ -471,7 +476,10 @@ def search_for_risks(risks: list[dict[str, Any]], search: SearchFn,
     if not risks:
         return []
     with ThreadPoolExecutor(max_workers=min(4, len(risks))) as ex:
-        return list(ex.map(one, risks))
+        # Thread của pool không mang context → chép nhãn đo chi phí (request/user) ngay tại đây,
+        # mỗi việc một bản sao (một Context không vào được đồng thời ở nhiều thread)
+        jobs = [usage_meter.copy_context_run(one, r) for r in risks]
+        return list(ex.map(lambda job: job(), jobs))
 
 
 _VB_NOTE = re.compile(r"^(.*?),\s*(có hiệu lực.*)$", re.IGNORECASE | re.DOTALL)
