@@ -8,7 +8,7 @@
  * - Vẫn chạy khi máy bật "giảm chuyển động": hình nhỏ, đứng tại chỗ, không trượt hay phóng to màn hình.
  * Chỉ để trang trí: luôn aria-hidden, chữ đi kèm mới mang nghĩa.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { AnimationItem } from "lottie-web";
 
 const dataCache = new Map<string, Promise<unknown>>();
@@ -25,14 +25,21 @@ function loadData(src: string) {
   return p;
 }
 
+/** Tải sẵn file để lần đầu phát không phải chờ mạng. */
+export function preloadLottie(src: string) {
+  loadData(src).catch(() => { /* lúc phát sẽ thử tải lại */ });
+}
+
 export function LottiePlayer({
-  src, width, height, loop = false, delay = 0, className = "", style,
+  src, width, height, loop = false, delay = 0, className = "", style, onReady,
 }: {
   src: string; width: number; height: number; loop?: boolean; delay?: number;
   className?: string; style?: React.CSSProperties;
+  /** Gọi khi khung hình đầu đã vẽ xong */ onReady?: () => void;
 }) {
   // <span> (không phải <div>) để đặt được cả trong <p>, <button>
   const box = useRef<HTMLSpanElement>(null);
+  const ready = useEffectEvent(() => onReady?.());
 
   useEffect(() => {
     const el = box.current;
@@ -53,6 +60,7 @@ export function LottiePlayer({
         animationData: data,
         rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
       });
+      anim.addEventListener("DOMLoaded", () => { if (!cancelled) ready(); });
       timer = setTimeout(() => anim?.play(), delay);
     }
 

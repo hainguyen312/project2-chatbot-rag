@@ -25,7 +25,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "VNLaw Chatbot",
   description: "Chatbot hỏi đáp pháp luật Việt Nam",
-  icons: "/logo.png",
 };
 
 export default function RootLayout({

@@ -39,8 +39,10 @@ import type { PrepareResult } from "@/lib/review-v2";
 import { RegionsCard } from "@/components/review/RegionsCard";
 import { type PrepareCoVung, anhXaTuIntake } from "@/lib/handwriting";
 import { OFFICE_3D } from "@/lib/flags";
+import { composeText, statusText } from "@/lib/chat-status";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
+import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import { TypeText } from "@/components/motion/TypeText";
 
@@ -173,6 +175,8 @@ export default function ChatPage() {
   // Stores the pixel position of the "..." button so we can portal the menu there
   const [menuAnchor, setMenuAnchor] = useState<{ top: number; left: number } | null>(null);
   const [sending, setSending]             = useState(false);
+  /** Số câu trả lời đã nhận (không tính lỗi, tin bị chặn, chuyển người hay lượt có đoạn an toàn): linh vật bật bóng đèn và gõ búa mỗi khi tăng */
+  const [answers, setAnswers]             = useState(0);
   // Synchronous lock chặn double-submit khi user mash Enter/click trước khi
   // React kịp render disabled button (setSending là async).
   const sendingRef = useRef(false);
@@ -181,12 +185,13 @@ export default function ChatPage() {
   const [loadingDots, setLoadingDots]     = useState(".");
   const [pendingStatus, setPendingStatus] = useState<string | null>(null);
   const [pendingChatId, setPendingChatId] = useState<string | null>(null);
-  const [agentStep, setAgentStep] = useState<{ cur: number; max: number } | null>(null);
   const [streamingChatId, setStreamingChatId] = useState<string | null>(null);
   /** Đang gõ dần câu trả lời đã nhận đủ (Markdown qua BotBubble). */
   const [revealedStreamText, setRevealedStreamText] = useState("");
   /** Đoạn an toàn hiện ngay khi nhận được, trước khi có phần trả lời luật */
   const [safetyNow, setSafetyNow] = useState<{ chatId: string; text: string; waiting: boolean; lawIdx?: number } | null>(null);
+  /** Cả lượt có đoạn an toàn, tới khi nhả khoá gửi (safetyNow xoá sớm hơn, lúc còn đang lưu tên): linh vật đứng yên ở dáng chờ */
+  const [safetyTurn, setSafetyTurn] = useState(false);
   /** true trong lúc reveal (kể cả chưa có ký tự nào — hiện bubble chờ). */
   const [postStreamReveal, setPostStreamReveal] = useState(false);
   const [darkMode, toggleDarkMode]       = useThemeMode();
@@ -426,6 +431,7 @@ export default function ChatPage() {
     if (law) {
       chatActions.setError(null);
       setSafetyNow({ chatId, text: "", waiting: true, lawIdx });
+      setSafetyTurn(true);
     } else {
       setInput("");
       setPendingChatId(chatId);
@@ -434,6 +440,8 @@ export default function ChatPage() {
 
     let fullText = "";
     let metaPassages: Passage[] = [];
+    let metaAction = "";
+    let streamDone = false; // thiếu "done": luồng đứt giữa chừng, câu trả lời có thể bị cụt
     let metaConfidence: number | null = null;
     let metaHallucination = false;
     let metaCacheHit = false;
@@ -508,7 +516,7 @@ export default function ChatPage() {
             const evt = JSON.parse(raw) as {
               type: "meta" | "token" | "done" | "error" | "status" | "review";
               text?: string; passages?: Passage[]; message?: string;
-              iteration?: number; max?: number;
+              stage?: string; tool?: string; args?: Record<string, unknown>; count?: number;
               confidence_score?: number; hallucination_warning?: boolean; cache_hit?: boolean;
               memories_used?: MemoryUsed[];
               review?: { review_ids_moi?: string[]; review_ids_mat?: string[] };
@@ -516,13 +524,11 @@ export default function ChatPage() {
             };
             if (evt.review) reviewMeta = evt.review;
             if (evt.type === "status") {
-              setPendingStatus(evt.text ?? "");
-              if (evt.iteration != null && evt.max != null)
-                setAgentStep({ cur: evt.iteration, max: evt.max });
+              setPendingStatus(statusText(evt));
             } else if (evt.type === "meta") {
-              setPendingStatus(null); setPendingChatId(null); setAgentStep(null);
               setStreamingChatId(chatId);
               metaPassages    = evt.passages ?? [];
+              metaAction      = evt.action ?? "";
               metaConfidence  = evt.confidence_score ?? null;
               metaHallucination = evt.hallucination_warning ?? false;
               metaCacheHit    = evt.cache_hit ?? false;
@@ -530,20 +536,24 @@ export default function ChatPage() {
               const s = readSafety(evt);
               if (s) {
                 safety = s.luu;
+                setSafetyTurn(true);
                 if (s.doan) safetyText = s.doan;
                 // Chưa có đoạn nào mà còn phải tra luật thì chỉ hiện dòng chờ, không hiệu ứng
                 if (!law && (s.doan || evt.action === "proceed"))
                   setSafetyNow({ chatId, text: safetyText, waiting: evt.action === "proceed" });
               }
+              // Câu trả lời chỉ hiện khi đã nhận đủ → giữ dòng trạng thái tới khi lưu xong. Lượt có đoạn an toàn có dòng chờ riêng.
+              if (safety) { setPendingStatus(null); setPendingChatId(null); }
+              else setPendingStatus(composeText(metaPassages.length));
             } else if (evt.type === "token") {
               fullText += evt.text ?? "";
             } else if (evt.type === "error") {
-              setPendingStatus(null); setPendingChatId(null); setAgentStep(null);
               setStreamingChatId(chatId);
               failed = true;
               fullText += `\n\n⚠️ ${evt.message}`;
               break;
             } else if (evt.type === "done") {
+              streamDone = true;
               break;
             }
           } catch { /* ignore */ }
@@ -557,6 +567,8 @@ export default function ChatPage() {
 
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
       await persistAssistant(answer);
+      setPendingStatus(null); setPendingChatId(null);
+      if (metaAction === "proceed" && fullText.trim() && streamDone && !failed && !safety && !law) setAnswers((n) => n + 1);
       setSafetyNow(null);
       if (law) { setSelectedPassages(null); setSelectedMsgIdx(null); setPassageFocus(null); }      // vị trí các tin phía sau đã dịch
       // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
@@ -592,6 +604,7 @@ export default function ChatPage() {
       const errMsg = keepSafety(safetyText, err instanceof UserFacingError ? err.message : "Mình gặp lỗi kết nối. Vui lòng thử lại sau.");
       metaPassages = [];
       await persistAssistant(errMsg);
+      setPendingStatus(null); setPendingChatId(null);
       setSafetyNow(null);
       if (safety) {
         const t = neutralTitle(chatActions.getChat(chatId), firstTurn);
@@ -607,7 +620,7 @@ export default function ChatPage() {
       setStreamingChatId(null);
     } finally {
       setSending(false); setPendingStatus(null); setPendingChatId(null);
-      setAgentStep(null); setStreamingChatId(null); setSafetyNow(null);
+      setStreamingChatId(null); setSafetyNow(null); setSafetyTurn(false);
       setRevealedStreamText("");
       setPostStreamReveal(false);
       sendingRef.current = false;
@@ -889,6 +902,7 @@ export default function ChatPage() {
           messages: [...msgs, { role: "assistant", kind: "review_result", review, content: summaryText(review) }],
           ...(hid ? { review_ids: nextReviewIds(chat.review_ids, [hid]) } : {}),
         });
+        setAnswers((n) => n + 1);
       } else {
         await patchChat(chat._id, {
           messages: [...msgs, { role: "assistant", content: `⚠️ ${errMsg ?? "Không nhận được kết quả rà soát, vui lòng thử lại."}` }],
@@ -987,6 +1001,7 @@ export default function ChatPage() {
           ...(firstTurn && name && (!chat.title_source || chat.title_source === "auto")
             ? { title: `Rà soát: ${name.length > 40 ? `${name.slice(0, 40)}…` : name}`, title_source: "auto" as const } : {}),
         });
+        setAnswers((n) => n + 1);
       } else {
         await patchChat(chatId, {
           messages: [...nextMessages, { role: "assistant", content: `⚠️ ${errMsg ?? "Không nhận được kết quả rà soát, vui lòng thử lại."}` }],
@@ -1158,12 +1173,7 @@ export default function ChatPage() {
   }
 
   const BrandMark = ({ size = 32 }: { size?: number }) => (
-    <span
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg"
-      style={{ width: size, height: size, background: "#FFFFFF", boxShadow: "0 0 0 1px var(--border)" }}
-    >
-      <Image src="/logo-mark.png" alt="" width={size - 4} height={size - 4} />
-    </span>
+    <Image src="/mascot-mark.svg" alt="" width={size} height={size} unoptimized className="shrink-0" />
   );
 
   const sectionLabel = (text: string) => (
@@ -1322,7 +1332,7 @@ export default function ChatPage() {
         {/* MAIN CONTENT */}
         <main className="flex flex-1 flex-col overflow-hidden" style={{ background: "var(--bg-main)", minWidth: 0 }}>
           <div className="flex flex-1 overflow-hidden">
-            <div className="relative flex flex-1 flex-col overflow-hidden min-w-0" {...dropHandlers}>
+            <div className="@container relative flex flex-1 flex-col overflow-hidden min-w-0" {...dropHandlers}>
               {REVIEW_IN_CHAT && dragOver && (
                 <div className="anim-fade pointer-events-none absolute inset-0 z-30 flex items-center justify-center p-6"
                   style={{ background: "color-mix(in srgb, var(--bg-base) 84%, transparent)", backdropFilter: "blur(2px)" }}>
@@ -1460,10 +1470,7 @@ export default function ChatPage() {
                       <div className="anim-fade flex items-center gap-3 text-sm" role="status" aria-live="polite"
                         style={{ color: "var(--text-secondary)" }}>
                         <LottiePlayer src="/lottie/searching.json" loop width={36} height={24} />
-                        <span key={pendingStatus} className="anim-fade">{pendingStatus}</span>
-                        {agentStep != null && (
-                          <span style={{ color: "var(--text-muted)" }}>bước {agentStep.cur}/{agentStep.max}</span>
-                        )}
+                        <span key={pendingStatus} className="anim-fade min-w-0 break-words">{pendingStatus}</span>
                       </div>
                     )}
                     <div ref={bottomRef} />
@@ -1487,7 +1494,10 @@ export default function ChatPage() {
               {/* Input form */}
               <form ref={composerRef} onSubmit={onSend} className="relative z-10 shrink-0 px-3 pb-3 pt-2 md:px-5 md:pb-4">
                 <div className="mx-auto w-full" style={{ maxWidth: "var(--reading-width)" }}>
-                <div className="mb-2 flex flex-wrap items-center gap-3">
+                {/* Linh vật đứng trên mép phải ô nhập; có chỗ riêng trong hàng này nên không che hội thoại */}
+                <div className="flex items-end justify-between gap-2">
+                <div className="min-w-0 pb-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <div role="radiogroup" aria-label="Kiểu câu hỏi" className="inline-flex rounded-lg p-0.5"
                     style={{ background: "var(--bg-hover)" }}>
                     {([["normal", "Hỏi đáp"], ["situation", "Phân tích tình huống"]] as const).map(([mode, label]) => (
@@ -1506,6 +1516,20 @@ export default function ChatPage() {
                       Kể rõ ai, đã làm gì, trong hoàn cảnh nào và hậu quả ra sao.
                     </span>
                   )}
+                </div>
+                {REVIEW_IN_CHAT && attached && (
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <AttachmentChip a={{ type: "file", name: attached.name, size: attached.size }} />
+                    <button type="button" onClick={() => setAttached(null)} title="Bỏ tệp" aria-label="Bỏ tệp đính kèm"
+                      className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
+                      style={{ color: "var(--text-muted)" }}>
+                      <X size={15} />
+                    </button>
+                  </div>
+                )}
+                </div>
+                <Mascot height={56} thinking={sending && !safetyTurn} answers={answers} className="mr-3 @min-[40rem]:hidden" />
+                <Mascot height={88} thinking={sending && !safetyTurn} answers={answers} className="mr-4 hidden @min-[40rem]:block" />
                 </div>
 
                 {REVIEW_IN_CHAT && offer && (
@@ -1545,17 +1569,6 @@ export default function ChatPage() {
                         </button>
                       )}
                     </div>
-                  </div>
-                )}
-
-                {REVIEW_IN_CHAT && attached && (
-                  <div className="mb-2 flex items-center gap-1.5">
-                    <AttachmentChip a={{ type: "file", name: attached.name, size: attached.size }} />
-                    <button type="button" onClick={() => setAttached(null)} title="Bỏ tệp" aria-label="Bỏ tệp đính kèm"
-                      className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
-                      style={{ color: "var(--text-muted)" }}>
-                      <X size={15} />
-                    </button>
                   </div>
                 )}
 
