@@ -262,6 +262,45 @@ def test_kho_vung_owner_ttl_and_cap(monkeypatch):
 
 # ---------- Luồng v2: prepare → xác nhận → phân tích ----------
 
+def test_chat_intake_scan_then_prepare_has_regions(tai_lieu):
+    """Bước 4b qua ô chat: nhận diện trên văn bản mà vùng viết tay để trống (không gửi chữ OCR tay cho LLM); [Rà soát]
+    từ intake_id hiện vùng cần xác nhận như /review, loại người dùng chọn ở thẻ vẫn được giữ."""
+    store, kho, client = drafts.MemoryDrafts(), H.KhoVung(), GhiClient()
+    src = {"type": "file", "name": "hd.png"}
+    out = v2.intake_scan(client, tai_lieu, store=store, owner="u1", source=src, cau_hoi="rà soát giúp", kho=kho)
+    d = store.get("u1", out["intake_id"])
+    assert d["kind"] == "intake" and out["vung_viet_tay"] == 3
+    assert d["masked_text"].count(R.CHO_TRONG) == 3
+    assert not any(s in x for x in client.sent + [json.dumps(d, ensure_ascii=False)] for s in BI_MAT)
+    assert kho.get(out["intake_id"], "u2") is None
+
+    p = v2.prepare_from_intake(client, store=store, owner="u1", intake_id=out["intake_id"], contract_type="dat_coc",
+                               kho=kho)
+    assert [v["trang_thai"] for v in p["vung_can_xac_nhan"]] == [H.CHUA] * 3
+    assert p["loai_hop_dong"]["ma"] == "dat_coc" and p["loai_hop_dong"]["nguon"] == "nguoi_dung"
+    assert p["document"]["name"] == "hd.png"
+    assert v2.anh_vung("u1", p["draft_id"], p["vung_can_xac_nhan"][0]["id"], kho=kho)[:3] == b"\xff\xd8\xff"
+    assert kho.get(out["intake_id"], "u1") is not None           # bấm lại [Rà soát] sau khi huỷ vẫn được
+    items = [{"id": v["id"], "trang_thai": "bo_qua"} for v in p["vung_can_xac_nhan"]]
+    p2 = v2.xac_nhan_vung(client, store=store, owner="u1", draft_id=p["draft_id"], items=items, kho=kho)
+    assert {v["trang_thai"] for v in p2["vung_can_xac_nhan"]} == {H.BO_QUA}
+    assert p2["loai_hop_dong"]["ma"] == "dat_coc"                # lựa chọn ở thẻ chat không mất khi xác nhận vùng
+    assert not any(s in x for x in client.sent for s in BI_MAT)
+
+
+def test_chat_intake_text_unchanged_without_scan(monkeypatch):
+    store, kho = drafts.MemoryDrafts(), H.KhoVung()
+    out = v2.intake(GhiClient(), "Điều 1. " + "Bên A cho Bên B thuê nhà. " * 20, store=store, owner="u1",
+                    source={"type": "file", "name": "hd.docx"})
+    p = v2.prepare_from_intake(GhiClient(), store=store, owner="u1", intake_id=out["intake_id"], kho=kho)
+    assert "vung_can_xac_nhan" not in p and p.get("anh_xa") == {}
+
+
+def test_rag_api_intake_tries_scan():
+    s = _rag_api_fn("review_intake_endpoint")
+    assert s.index("review_v2.doc_dau_vao") < s.index("review_v2.intake_scan") < s.index("review_v2.intake,")
+
+
 def test_prepare_confirm_analyze_flow(tai_lieu, capsys):
     store, kho, client = drafts.MemoryDrafts(), H.KhoVung(), GhiClient()
     out = v2.prepare_scan(client, tai_lieu, store=store, owner="u1", source={"type": "file", "name": "hd.png"},
@@ -385,4 +424,30 @@ def test_rag_api_region_endpoints_behind_flags():
 
 def test_rag_api_prepare_tries_scan_before_old_path():
     s = _rag_api_fn("review_prepare")
-    assert s.index("review_v2.doc_scan") < s.index("review_v2.prepare_scan") < s.index("review_v2.extract_input")
+    assert s.index("review_v2.doc_dau_vao") < s.index("review_v2.prepare_scan") < s.index("review_v2.prepare,")
+    assert "review_v2.doc_scan" not in s and "review_v2.extract_input" not in s     # mọi nguồn qua doc_dau_vao
+
+
+def test_doc_dau_vao_link_fetched_once_scan_then_text(monkeypatch):
+    """Bước 4b: link trỏ tới PDF scan đi đường scan như file; không phải scan → chữ như cũ, không tải lại link."""
+    tai = []
+    monkeypatch.setattr(dr, "fetch_link", lambda url: tai.append(url) or (b"%PDF-x", "application/pdf",
+                                                                           "https://vd.test/hd.pdf"))
+    goi = []
+    monkeypatch.setattr(v2, "doc_scan", lambda d, n, ct: goi.append((d, n, ct)) or "TL")
+    assert v2.doc_dau_vao(None, "", "", "https://vd.test/x", "") == ("TL", "", [], {"type": "url", "url": "https://vd.test/x"})
+    assert tai == ["https://vd.test/x"] and goi == [(b"%PDF-x", "/hd.pdf", "application/pdf")]
+
+    monkeypatch.setattr(v2, "doc_scan", lambda d, n, ct: None)
+    monkeypatch.setattr(dr, "text_from_bytes", lambda d, n, ct: ("chữ hợp đồng", ["cảnh báo"]))
+    assert v2.doc_dau_vao(None, "", "", "https://vd.test/x", "") == \
+        (None, "chữ hợp đồng", ["cảnh báo"], {"type": "url", "url": "https://vd.test/x"})
+    assert len(tai) == 2                                                   # mỗi lượt một lần tải
+
+
+def test_doc_dau_vao_file_and_text(monkeypatch):
+    monkeypatch.setattr(v2, "doc_scan", lambda d, n, ct: "TL" if d == b"scan" else None)
+    assert v2.doc_dau_vao(b"scan", "a.pdf", "application/pdf", "", "")[0] == "TL"
+    assert v2.doc_dau_vao(b"scan", "a.pdf", "application/pdf", "", "")[3] == {"type": "file", "name": "a.pdf"}
+    monkeypatch.setattr(dr, "fetch_link", lambda url: pytest.fail("không được tải link"))
+    assert v2.doc_dau_vao(None, "", "", "", "Điều 1. Nội dung") == (None, "Điều 1. Nội dung", [], {"type": "text"})

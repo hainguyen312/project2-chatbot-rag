@@ -36,6 +36,8 @@ import {
 import type { IntakeEvent } from "@/components/chat/IntakeCard";
 import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
 import type { PrepareResult } from "@/lib/review-v2";
+import { RegionsCard } from "@/components/review/RegionsCard";
+import { type PrepareCoVung, anhXaTuIntake } from "@/lib/handwriting";
 import { OFFICE_3D } from "@/lib/flags";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
@@ -774,7 +776,8 @@ export default function ChatPage() {
         chatActions.setError(typeof data.detail === "string" ? data.detail : "Không đọc được văn bản, vui lòng thử lại.");
         return;
       }
-      setChatPrep({ chatId: chat._id, msgIdx, prep: { ...(data as PrepareResult), anh_xa: loadMapping(card.intake_id) ?? {} } });
+      // Bản scan (bước 4b): có vùng viết tay cần xác nhận, máy chủ trả bảng ánh xạ của bản nháp mới
+      setChatPrep({ chatId: chat._id, msgIdx, prep: { ...(data as PrepareCoVung), anh_xa: anhXaTuIntake(data, loadMapping(card.intake_id)) } });
     } catch {
       await setCard({ ...card, chon: null }).catch(() => {});
       chatActions.setError("Mất kết nối khi đọc văn bản, vui lòng thử lại.");
@@ -1387,7 +1390,11 @@ export default function ChatPage() {
                     )}
                     {REVIEW_CHAT_INTAKE && chatPrep?.chatId === activeChat._id && (
                       <div className="anim-fade-up max-w-[85%] md:max-w-[75%]">
-                        <PrepareCard prep={chatPrep.prep} busy={sending} onConfirm={(c) => void runChatAnalyze(c)}
+                        {(chatPrep.prep as PrepareCoVung).vung_can_xac_nhan?.length ? (
+                          <RegionsCard prep={chatPrep.prep as PrepareCoVung} busy={sending} getToken={getIdToken}
+                            onApplied={(next) => setChatPrep((cp) => (cp ? { ...cp, prep: next } : cp))} />
+                        ) : null}
+                        <PrepareCard key={chatPrep.prep.draft_id} prep={chatPrep.prep} busy={sending} onConfirm={(c) => void runChatAnalyze(c)}
                           onCancel={() => void cancelChatPrep()} />
                       </div>
                     )}
