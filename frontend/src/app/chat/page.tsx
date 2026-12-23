@@ -1650,7 +1650,7 @@ export default function ChatPage() {
                 </div>
               </div>
               ) : (
-                <section className="anim-fade-up mx-auto w-full px-4 pb-6 text-center" style={{ maxWidth: "var(--reading-width)" }}
+                <section className="anim-fade-up mx-auto w-full px-4 pb-6 text-center md:pb-10" style={{ maxWidth: "var(--reading-width)" }}
                   aria-labelledby="empty-title">
                   <LottiePlayer src="/lottie/hero-seal.json" width={120} height={90} delay={150} className="mx-auto mb-2" />
                   <h2 id="empty-title" className="font-display text-[30px] leading-[1.15] md:text-[40px]"
@@ -1666,9 +1666,9 @@ export default function ChatPage() {
               {/* Input form */}
               <form ref={composerRef} onSubmit={onSend} className="relative z-10 shrink-0 px-3 pb-3 pt-2 md:px-5 md:pb-4">
                 <div className="mx-auto w-full" style={{ maxWidth: "var(--reading-width)" }}>
-                {/* Linh vật đứng trên mép phải ô nhập; có chỗ riêng trong hàng này nên không che hội thoại */}
-                <div className="flex items-end justify-between gap-2">
-                <div className="min-w-0 pb-2">
+                {/* Linh vật đứng trên mép phải ô nhập, không chiếm chiều cao: hàng này chỉ cao bằng nút chọn kiểu câu hỏi,
+                    phần đầu linh vật nhô lên đè nhẹ lên hội thoại. Chừa lề phải để chữ và tệp đính kèm trong hàng không chui xuống dưới nó */}
+                <div className="relative pb-2 pr-[78px] @min-[40rem]:pr-[115px]">
                 <div className="flex flex-wrap items-center gap-3">
                   <div role="radiogroup" aria-label="Kiểu câu hỏi" className="inline-flex rounded-lg p-0.5"
                     style={{ background: "var(--bg-hover)" }}>
@@ -1699,9 +1699,8 @@ export default function ChatPage() {
                     </button>
                   </div>
                 )}
-                </div>
-                <Mascot height={56} thinking={sending && !safetyTurn} answers={answers} className="mr-3 @min-[40rem]:hidden" />
-                <Mascot height={88} thinking={sending && !safetyTurn} answers={answers} className="mr-4 hidden @min-[40rem]:block" />
+                <Mascot height={56} thinking={sending && !safetyTurn} answers={answers} className="absolute bottom-0 right-3 @min-[40rem]:hidden" />
+                <Mascot height={88} thinking={sending && !safetyTurn} answers={answers} className="absolute bottom-0 right-4 hidden @min-[40rem]:block" />
                 </div>
 
                 {REVIEW_IN_CHAT && offer && (
