@@ -81,10 +81,24 @@ def validate(cau_thu: Any, tap: str) -> list[tuple[int, str]]:
             "goi_y chỉ dùng cho ro, cap_nhat")
         sai(x.get("vai_tro") is not None and n != "ro", "vai_tro chỉ dùng cho ro")
         sai("can_xac_nhan" in x and (n != "cap_nhat" or x["can_xac_nhan"] is not True), "can_xac_nhan chỉ là true ở cap_nhat")
-        khoa = (str(x.get("cau")).strip().lower(), the, bool(x.get("chat_co_hop_dong")))
-        sai(khoa in ngu_canh, "trùng câu và ngữ cảnh")
+        khoa = _khoa(x)
+        sai(tap == "dev" and khoa in ngu_canh, "trùng câu và ngữ cảnh")     # holdout: người thật có thể viết giống nhau
         ngu_canh.add(khoa)
     return loi
+
+
+def _khoa(x: dict) -> tuple:
+    return (str(x.get("cau")).strip().lower(), str(x.get("the_dang_mo")), bool(x.get("chat_co_hop_dong")))
+
+
+def dem_trung(cau_thu: list[dict]) -> dict:
+    """Số tổng hợp, không nêu câu nào. `cau_trung`: số câu lặp lại một câu trước đó trong cùng ngữ cảnh.
+    `trung_khac_nhan`: số câu bị lặp mà các lần gán nhãn nhánh hoặc loại khác nhau (không bộ nhận diện nào đúng hết được)."""
+    nhom: dict[tuple, list] = collections.defaultdict(list)
+    for x in cau_thu:
+        nhom[_khoa(x)].append((x.get("nhanh"), x.get("loai")))
+    return {"cau_trung": sum(len(v) - 1 for v in nhom.values()),
+            "trung_khac_nhan": sum(1 for v in nhom.values() if len(set(v)) > 1)}
 
 
 def dau_vao(x: dict) -> dict:
@@ -207,7 +221,7 @@ def cham(cau_thu: list[dict], nhan_dien: Callable[[dict], dict], tap: str) -> di
     if any(r.get("nhanh") not in NHANH for _, r in cap):
         raise SystemExit("[drafting_intent] bộ nhận diện trả nhánh không có trong danh mục")
     sc = score(cap)
-    res = {"tap": tap, "so_cau": len(cap), "nguon": dict(collections.Counter(x["nguon"] for x in cau_thu)),
+    res = {"tap": tap, "so_cau": len(cap), **dem_trung(cau_thu), "nguon": dict(collections.Counter(x["nguon"] for x in cau_thu)),
            "chi_so": sc, "cong": cong(sc, tap)}
     if tap == "dev":
         res["chi_tiet"] = [{"id": x["id"], "cau": x["cau"], "the_dang_mo": x.get("the_dang_mo"),
@@ -220,7 +234,8 @@ def in_bang(res: dict) -> None:
     def tl(c: dict) -> str:
         return f"{c['dat']}/{c['tong']}" + (f" ({100 * c['dat'] / c['tong']:.1f}%)" if c["tong"] else "")
 
-    print(f"[drafting_intent] {res['detector']} · {res['tap']} · {res['so_cau']} câu")
+    print(f"[drafting_intent] {res['detector']} · {res['tap']} · {res['so_cau']} câu, "
+          f"{res['cau_trung']} câu trùng, {res['trung_khac_nhan']} câu trùng mà nhãn khác nhau")
     for k, c in res["chi_so"].items():
         print(f"  {k:26} {tl(c)}")
     for g in res["cong"]:
@@ -251,7 +266,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     if loi:
         return 1
     if args.check:
-        print(f"[drafting_intent] {args.tap}: {len(cau_thu)} câu, không có lỗi")
+        d = dem_trung(cau_thu)
+        print(f"[drafting_intent] {args.tap}: {len(cau_thu)} câu, không có lỗi; {d['cau_trung']} câu trùng, "
+              f"{d['trung_khac_nhan']} câu trùng mà nhãn khác nhau")
         return 0
     mo_ta, fn = DETECTORS[args.detector]
     try:

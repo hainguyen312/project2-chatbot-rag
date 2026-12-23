@@ -66,6 +66,20 @@ def test_same_sentence_allowed_only_in_another_context():
     assert not E.validate([a, _x("b", "thôi khỏi", "huy", the_dang_mo="vay")], "dev")
 
 
+def test_holdout_accepts_duplicates_but_not_duplicate_ids():
+    a, b = _x("a", "viết giấy vay tiền", "lam_ro", "holdout"), _x("b", "Viết giấy vay tiền ", "lam_ro", "holdout")
+    assert E.validate([a, b], "holdout") == []
+    assert E.validate([a, dict(b, id="a")], "holdout")
+    assert E.validate([dict(a, tap="dev"), dict(b, tap="dev")], "dev")
+
+
+def test_duplicate_counts():
+    a = _x("a", "x", "lam_ro", "holdout")
+    xs = [a, dict(a, id="b"), dict(a, id="c"), dict(a, id="d", the_dang_mo="vay"), _x("e", "y", "khong", "holdout"),
+          _x("f", "y", "ro", "holdout", loai="vay")]
+    assert E.dem_trung(xs) == {"cau_trung": 3, "trung_khac_nhan": 1}     # khác ngữ cảnh thì không phải trùng
+
+
 # ── chấm ─────────────────────────────────────────────────────────────────────
 def test_oracle_passes_every_gate(dev):
     r = E.cham(dev, _oracle(dev), "dev")
@@ -133,13 +147,15 @@ def _chay(tmp_path, monkeypatch, xs, fn):
 
 
 def test_holdout_output_has_no_sentence_or_id(tmp_path, monkeypatch, capsys):
-    xs = [_x("mã-riêng-1", BI_MAT, "ro", "holdout", loai="vay"), _x("mã-riêng-2", BI_MAT + " 2", "khong", "holdout")]
+    xs = [_x("mã-riêng-1", BI_MAT, "ro", "holdout", loai="vay"), _x("mã-riêng-2", BI_MAT + " 2", "khong", "holdout"),
+          _x("mã-riêng-3", BI_MAT, "ro", "holdout", loai="vay")]
     out, chay = _chay(tmp_path, monkeypatch, xs, lambda d: {"nhanh": "khong"})
     assert chay() == 0
     ghi, man = out.read_text(encoding="utf-8"), capsys.readouterr()
     for s in (BI_MAT, "mã-riêng"):
         assert s not in ghi and s not in man.out + man.err
     assert "chi_tiet" not in json.loads(ghi)
+    assert json.loads(ghi)["cau_trung"] == 1 and "1 câu trùng" in man.out
     n = SUITES_BY_ID["drafting_intent"].normalize(json.loads(ghi))
     assert n["groups"] == [] and n["variant"] == "hien_tai · holdout"
 

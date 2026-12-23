@@ -587,7 +587,7 @@ def norm_drafting_intent(raw: dict) -> dict:
         "cost": cost,
         "metrics": {**metrics, **_cost_metrics(cost)},
         "variant": f"{raw.get('detector')} · {raw.get('tap')}",
-        "config": {k: raw.get(k) for k in ("detector", "mo_ta", "tap", "nguon", "commit") if raw.get(k)},
+        "config": {k: raw.get(k) for k in ("detector", "mo_ta", "tap", "nguon", "cau_trung", "trung_khac_nhan", "commit") if raw.get(k)},
         "tables": [{"title": "Số câu", "columns": ["Số câu", "Trên tổng"],
                     "rows": [{"label": k, "values": [c["dat"], c["tong"]]} for k, c in cs.items()]},
                    {"title": "Cổng (05-eval.md)", "columns": ["Kết quả", "Áp cho tập này"],

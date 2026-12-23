@@ -7,6 +7,7 @@
 - 6–8 người, mỗi người **một** phiếu, chia đều A, B, C. Nên có người lớn tuổi và người không rành luật.
 - Gửi phiếu qua tin nhắn hoặc in ra. Không giải thích thêm, không gợi ý câu chữ, không nói phiếu dùng để thử cái gì.
 - Người viết bỏ trống hay viết lạc đề thì cứ để nguyên, đừng nhờ viết lại.
+- Hai người viết giống hệt nhau thì giữ cả hai câu, gán cùng một nhãn.
 - Thấy tên, số điện thoại, số giấy tờ thật thì thay bằng giá trị bịa trước khi lưu.
 
 Mỗi phiếu có 6 tình huống nhập nhằng, 2 thẻ đang mở, 1 rõ, 1 hỏi luật, 1 ngoài phạm vi, 1 kể tranh chấp. Bảy người cho 42 câu từ
