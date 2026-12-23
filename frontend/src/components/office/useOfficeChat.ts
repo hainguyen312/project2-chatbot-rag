@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { chatActions, provisionalTitle, useChatStore, type Message } from "@/store/chat-store";
+import { keepSafety, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import { demoStream } from "./demoStream";
 import { director, type Passage, type StreamEvent } from "./director";
 
@@ -11,6 +12,7 @@ export type OfficeMessage = {
   content: string;
   passages?: Passage[];
   cache_hit?: boolean;
+  an_toan?: AnToan;
 };
 
 /** Cùng key/format với trang chat chính → dùng chung danh sách hội thoại. */
@@ -47,6 +49,8 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
 
   const [mockMessages, setMockMessages] = useState<OfficeMessage[]>([]);
   const [busy, setBusy] = useState(false);
+  /** Đoạn an toàn hiện ngay khi nhận được, trước khi có phần trả lời luật */
+  const [safetyNow, setSafetyNow] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -66,7 +70,9 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
     if (chats.some((c) => c._id === initialChatId)) chatActions.setActiveChat(initialChatId);
   }, [initialized, initialChatId, chats]);
 
-  const messages: OfficeMessage[] = mock ? mockMessages : ((activeChat?.messages ?? []) as OfficeMessage[]);
+  const saved: OfficeMessage[] = mock ? mockMessages : ((activeChat?.messages ?? []) as OfficeMessage[]);
+  const messages: OfficeMessage[] =
+    safetyNow && saved.at(-1)?.role === "user" ? [...saved, { role: "assistant", content: safetyNow }] : saved;
 
   const streamTurn = useCallback(
     async (
@@ -80,6 +86,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
       let passages: Passage[] = [];
       let cacheHit = false;
       let extra: Partial<Message> = {};
+      let safetyText = "";
 
       const handleEvt = (evt: StreamEvent): boolean => {
         director.handle(evt);
@@ -93,6 +100,14 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
             hallucination_warning: e.hallucination_warning ?? false,
             memories_used: e.memories_used ?? [],
           };
+          const s = readSafety(evt);
+          if (s) {
+            extra.an_toan = s.luu;
+            if (s.doan) {
+              safetyText = s.doan;
+              setSafetyNow(s.doan);
+            }
+          }
           setStatus("Luật sư đang trình bày câu trả lời…");
         } else if (evt.type === "token") answer += evt.text ?? "";
         else if (evt.type === "error") {
@@ -153,7 +168,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
         }
       } catch (e) {
         if ((e as Error).name !== "AbortError") {
-          answer += `\n\n⚠️ Không kết nối được backend: ${(e as Error).message}`;
+          answer = keepSafety(answer.includes(safetyText) ? "" : safetyText, `${answer}\n\n⚠️ Không kết nối được backend: ${(e as Error).message}`);
           director.handle({ type: "error", message: (e as Error).message });
         }
       }
@@ -216,7 +231,12 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
         try {
           await chatActions.patchChat(chatId, { messages: [...nextMessages, reply] });
           // Lượt hỏi đầu tiên → LLM đặt lại tên hồ sơ (chạy nền)
-          if (nextMessages.filter((m) => m.role === "user").length === 1 && reply.content) {
+          const firstTurn = nextMessages.filter((m) => m.role === "user").length === 1;
+          if (reply.an_toan) {
+            // Lượt có đoạn an toàn: tên trung tính, không gửi tin nhắn cho LLM đặt tên
+            const t = neutralTitle(chatActions.getChat(chatId), firstTurn);
+            if (t) await chatActions.patchChat(chatId, t);
+          } else if (firstTurn && reply.content) {
             void chatActions.nameChatWithLLM(chatId, text, reply.content);
           }
         } catch (err) {
@@ -225,6 +245,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
       } finally {
         busyRef.current = false;
         setBusy(false);
+        setSafetyNow("");
         setStatus(null);
         abortRef.current = null;
       }

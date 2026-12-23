@@ -41,6 +41,7 @@ import { type PrepareCoVung, anhXaTuIntake } from "@/lib/handwriting";
 import { OFFICE_3D } from "@/lib/flags";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
+import { keepSafety, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -184,6 +185,8 @@ export default function ChatPage() {
   const [streamingChatId, setStreamingChatId] = useState<string | null>(null);
   /** Đang gõ dần câu trả lời đã nhận đủ (Markdown qua BotBubble). */
   const [revealedStreamText, setRevealedStreamText] = useState("");
+  /** Đoạn an toàn hiện ngay khi nhận được, trước khi có phần trả lời luật */
+  const [safetyNow, setSafetyNow] = useState<{ chatId: string; text: string; waiting: boolean } | null>(null);
   /** true trong lúc reveal (kể cả chưa có ký tự nào — hiện bubble chờ). */
   const [postStreamReveal, setPostStreamReveal] = useState(false);
   const [darkMode, toggleDarkMode]       = useThemeMode();
@@ -430,6 +433,9 @@ export default function ChatPage() {
     let metaHallucination = false;
     let metaCacheHit = false;
     let metaMemoriesUsed: MemoryUsed[] = [];
+    let safety: AnToan | null = null;
+    let safetyText = "";
+    const firstTurn = nextMessages.filter((m) => m.role === "user").length === 1;
     let reviewMeta: { review_ids_moi?: string[]; review_ids_mat?: string[] } | null = null;
 
     const persistAssistant = async (content: string) => {
@@ -443,6 +449,7 @@ export default function ChatPage() {
           hallucination_warning: metaHallucination,
           cache_hit: metaCacheHit,
           memories_used: metaMemoriesUsed,
+          ...(safety ? { an_toan: safety } : {}),
         }],
       });
     };
@@ -499,6 +506,7 @@ export default function ChatPage() {
               confidence_score?: number; hallucination_warning?: boolean; cache_hit?: boolean;
               memories_used?: MemoryUsed[];
               review?: { review_ids_moi?: string[]; review_ids_mat?: string[] };
+              action?: string; an_toan?: AnToan & { doan?: string };
             };
             if (evt.review) reviewMeta = evt.review;
             if (evt.type === "status") {
@@ -513,6 +521,14 @@ export default function ChatPage() {
               metaHallucination = evt.hallucination_warning ?? false;
               metaCacheHit    = evt.cache_hit ?? false;
               metaMemoriesUsed = evt.memories_used ?? [];
+              const s = readSafety(evt);
+              if (s) {
+                safety = s.luu;
+                if (s.doan) {
+                  safetyText = s.doan;
+                  setSafetyNow({ chatId, text: s.doan, waiting: evt.action === "proceed" });
+                }
+              }
             } else if (evt.type === "token") {
               fullText += evt.text ?? "";
             } else if (evt.type === "error") {
@@ -533,13 +549,20 @@ export default function ChatPage() {
 
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
       await persistAssistant(answer);
+      setSafetyNow(null);
       // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
       const rm = reviewMeta as { review_ids_moi?: string[]; review_ids_mat?: string[] } | null;
       if (rm && (rm.review_ids_moi?.length || rm.review_ids_mat?.length)) {
         await patchChat(chatId, { review_ids: nextReviewIds(reviewIds, rm.review_ids_moi, rm.review_ids_mat) }).catch(() => {});
       }
       // Lượt hỏi đầu tiên → nhờ LLM đặt lại tên đoạn chat (chạy nền, không chặn giao diện)
-      if (nextMessages.filter((m) => m.role === "user").length === 1) {
+      if (safety) {
+        // Lượt có đoạn an toàn: không gửi tin nhắn cho LLM đặt tên, không chạy hiệu ứng chữ
+        const t = neutralTitle(chatActions.getChat(chatId), firstTurn);
+        if (t) await patchChat(chatId, t).catch(() => {});
+        return;
+      }
+      if (firstTurn) {
         void chatActions.nameChatWithLLM(chatId, promptOut, answer);
       }
 
@@ -552,9 +575,15 @@ export default function ChatPage() {
       setStreamingChatId(null);
     } catch (err) {
       console.error("[onSend]", err);
-      const errMsg = err instanceof UserFacingError ? err.message : "Mình gặp lỗi kết nối. Vui lòng thử lại sau.";
+      const errMsg = keepSafety(safetyText, err instanceof UserFacingError ? err.message : "Mình gặp lỗi kết nối. Vui lòng thử lại sau.");
       metaPassages = [];
       await persistAssistant(errMsg);
+      setSafetyNow(null);
+      if (safety) {
+        const t = neutralTitle(chatActions.getChat(chatId), firstTurn);
+        if (t) await patchChat(chatId, t).catch(() => {});
+        return;
+      }
       setStreamingChatId(chatId);
       setRevealedStreamText("");
       setPostStreamReveal(true);
@@ -564,7 +593,7 @@ export default function ChatPage() {
       setStreamingChatId(null);
     } finally {
       setSending(false); setPendingStatus(null); setPendingChatId(null);
-      setAgentStep(null); setStreamingChatId(null);
+      setAgentStep(null); setStreamingChatId(null); setSafetyNow(null);
       setRevealedStreamText("");
       setPostStreamReveal(false);
       sendingRef.current = false;
@@ -1387,6 +1416,14 @@ export default function ChatPage() {
                     })}
                     {streamingChatId === activeChat._id && (postStreamReveal || revealedStreamText.length > 0) && (
                       <div className="anim-fade-up"><BotBubble content={shown(revealedStreamText) || " "} /></div>
+                    )}
+                    {safetyNow?.chatId === activeChat._id && (
+                      <div role="status" aria-live="assertive">
+                        <BotBubble content={safetyNow.text} />
+                        {safetyNow.waiting && (
+                          <p className="mt-3 text-sm" style={{ color: "var(--text-secondary)" }}>Đang tra quy định cho câu hỏi của bạn…</p>
+                        )}
+                      </div>
                     )}
                     {REVIEW_CHAT_INTAKE && chatPrep?.chatId === activeChat._id && (
                       <div className="anim-fade-up max-w-[85%] md:max-w-[75%]">

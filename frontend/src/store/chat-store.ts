@@ -36,6 +36,8 @@ export interface Message {
   hallucination_warning?: boolean;
   cache_hit?: boolean;
   memories_used?: MemoryUsed[];
+  /** Lượt có đoạn an toàn: không hiện hiệu ứng vui. Không có → lượt thường. */
+  an_toan?: import("@/lib/chat-safety").AnToan;
   /** Rà soát trong chat (bước 2c): tin nhắn kết quả rà soát. Không có → tin nhắn thường. */
   kind?: "review_result" | "intake";
   review?: import("@/lib/review-in-chat").ReviewSummary;

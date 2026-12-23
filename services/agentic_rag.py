@@ -24,6 +24,7 @@ AGENT_EXCEPTION_SEEDS = int(os.getenv("AGENT_EXCEPTION_SEEDS", "5"))
 AGENT_EXCEPTION_MAX = int(os.getenv("AGENT_EXCEPTION_MAX", "3"))
 
 from retrieve.legal_graph import parse_vbqppl, select_relevant_text
+from services import chat_safety
 from services.lawdata.status import annotate_hits, resolve_aliases
 
 _MYSQL_CFG = {
@@ -727,7 +728,8 @@ def execute_agent_tool(
                 return json.dumps([], ensure_ascii=False), empty
 
             res = search_tavily(q, top_k=5)
-            print(f"[Agent] web_search {q!r} → {len(res)} kết quả sau lọc tin cậy", flush=True)
+            hien = "" if chat_safety.on() else f"{q!r} "      # câu tra có thể chép lại tin nhắn dòng 0
+            print(f"[Agent] web_search {hien}→ {len(res)} kết quả sau lọc tin cậy", flush=True)
             full_hits = []
             llm_items = []
             for r in res:

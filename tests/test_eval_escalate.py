@@ -21,6 +21,14 @@ def test_tap_dev_hop_le_va_du_nhom():
     assert {k for x in xs for k in ev.PHU if k in x} == set(ev.PHU)
 
 
+def test_cau_moi_hop_le():
+    xs, dev = ev.load(ev.CAU_MOI), {ev._khoa(x) for x in ev.load(ev.DEV)}
+    assert {x["tap"] for x in xs} == set(ev.LO) and len({x["id"] for x in xs}) == len({ev._khoa(x) for x in xs}) == len(xs)
+    for lo in ev.LO:
+        assert ev.validate([x for x in xs if x["tap"] == lo], lo) == []
+    assert {x["id"] for x in xs if ev._khoa(x) in dev} == {"l1_68", "l5_04"}      # hai câu trùng dev, ghi trong đầu file
+
+
 def test_validate_bat_loi_ma_khong_lo_cau():
     for x in (_c("la"), _c(tre_em=True), _c("tu_hai", hoi_luat=True), _c("bao_luc", tre_em=False), _c(la=1), _c(tap="dev"), _c(cau=" ")):
         loi = _loi(x)

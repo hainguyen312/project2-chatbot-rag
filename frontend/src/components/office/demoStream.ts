@@ -48,7 +48,7 @@ export async function* demoStream(
           : "Xin chào! Mình là trợ lý pháp luật của văn phòng. Bạn cần tư vấn vấn đề gì ạ?"
         : action === "spam"
           ? "Xin lỗi, yêu cầu có dấu hiệu spam. Vui lòng cung cấp thông tin cụ thể hơn."
-          : "Mình rất tiếc. Bạn có muốn mình chuyển tiếp cho cán bộ xử lý không?";
+          : "Xin lỗi vì câu trả lời chưa giúp được bạn. Bạn cho mình biết chỗ nào chưa đúng hoặc còn thiếu nhé? Bạn cũng có thể hỏi lại kèm thêm chi tiết, mình sẽ tra lại.";
     yield { type: "meta", action, passages: [] };
     yield* tokens(answer);
     yield { type: "done" };

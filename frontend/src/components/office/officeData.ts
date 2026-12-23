@@ -85,9 +85,9 @@ export const CHARACTERS: CharacterDef[] = [
     id: "receptionist",
     name: "Lan",
     role: "Lễ tân",
-    backend: "agents/pipeline · quick / spam / sentiment",
+    backend: "agents/pipeline · quick / spam / chat_safety",
     description:
-      "Tiếp nhận mọi yêu cầu: trả lời nhanh câu chào hỏi/FAQ, chặn spam, nhận diện khách đang bức xúc để chuyển cán bộ.",
+      "Tiếp nhận mọi yêu cầu: trả lời nhanh câu chào hỏi/FAQ, chặn spam, xin lỗi khi câu trả lời chưa đúng ý.",
     greet: "Chào mừng anh/chị đến văn phòng luật VNLaw! Tôi có thể giúp gì ạ?",
     work: { pos: [7, 6.25], facing: Math.PI, anim: "type", seated: true },
     top: "#e85d75",

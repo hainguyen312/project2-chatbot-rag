@@ -222,5 +222,5 @@ export function genericScenario(q: string): MockScenario {
 
 export const GREETING = /^(xin chào|chào|hello|hi|alo|hey)\b|cảm ơn|thank/i;
 export const SPAM = /(https?:\/\/\S+.*){2,}|(.)\2{7,}|kiếm tiền online|casino|cá cược/i;
-export const ANGRY = /bực|tức|điên|lừa đảo|vô dụng|chán quá|tệ quá|bức xúc/i;
+export const ANGRY = /vô dụng|chán quá|tệ quá|trả lời sai/i;
 export const OUT_OF_SCOPE = /thời tiết|bóng đá|nấu ăn|công thức|bài hát|chứng khoán|giá vàng|xổ số/i;
