@@ -4,7 +4,7 @@
  * Thêm route proxy mới mà quên → test đỏ.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = join(__dirname, "..", "src");
@@ -16,7 +16,8 @@ function walk(dir: string): string[] {
   });
 }
 
-const files = walk(SRC).map((p) => ({ path: relative(SRC, p), text: readFileSync(p, "utf8") }));
+// Đường dẫn luôn dùng "/" (trên Windows relative() trả "lib\backend.ts")
+const files = walk(SRC).map((p) => ({ path: relative(SRC, p).split(sep).join("/"), text: readFileSync(p, "utf8") }));
 const LIB = "lib/backend.ts";
 
 describe("gọi backend chỉ qua @/lib/backend", () => {

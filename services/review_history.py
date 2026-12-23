@@ -12,13 +12,34 @@ Mọi hàm đọc/xoá đều lọc theo user_id → người này không xem đ
 from __future__ import annotations
 
 import os
+import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional, Protocol
 
 REVIEWS_COLLECTION = os.getenv("DOC_REVIEW_COLLECTION", "doc_reviews")
 FILES_BUCKET = os.getenv("DOC_REVIEW_FILES_BUCKET", "doc_review_files")
 LIST_LIMIT = 100
+_MS = timedelta(milliseconds=1)
+
+
+class _Clock:
+    """Thời điểm lưu tăng ngặt trong một tiến trình. Mongo lưu datetime tới mili giây và đồng hồ hệ thống có thể trả
+    cùng giá trị cho hai lần gọi liền nhau → hai lượt lưu sát nhau trùng `created_at`, thứ tự "mới nhất trước" không
+    xác định. Lần sau trùng hoặc lùi so với lần trước thì lấy lần trước + 1 ms."""
+
+    def __init__(self) -> None:
+        self._last: Optional[datetime] = None
+        self._lock = threading.Lock()
+
+    def now(self) -> datetime:
+        t = datetime.now(timezone.utc)
+        t = t.replace(microsecond=t.microsecond // 1000 * 1000)       # đúng độ chính xác Mongo lưu
+        with self._lock:
+            if self._last is not None and t <= self._last:
+                t = self._last + _MS
+            self._last = t
+        return t
 
 
 class FileStore(Protocol):
@@ -74,6 +95,7 @@ class ReviewHistory:
     def __init__(self, collection: Any, files: Optional[FileStore]):
         self.col = collection
         self.files = files
+        self._clock = _Clock()
 
     @classmethod
     def from_env(cls) -> Optional["ReviewHistory"]:
@@ -106,7 +128,7 @@ class ReviewHistory:
         doc = {
             "_id": rid,
             "user_id": user_id,
-            "created_at": datetime.now(timezone.utc),
+            "created_at": self._clock.now(),
             "title": str(title)[:200],
             "loai_van_ban": result.get("loai_van_ban") or "",
             "source": {k: source[k] for k in ("type", "name", "url") if source.get(k)},
