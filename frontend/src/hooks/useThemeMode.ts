@@ -1,8 +1,7 @@
 "use client";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { THEME_KEY } from "@/lib/theme-script";
 
-/** Khoá lưu lựa chọn nền — dùng chung cho trang chat và văn phòng 3D. */
-export const THEME_KEY = "vnlaw-theme";
 const CHANGE_EVENT = "vnlaw-theme-change";
 const MEDIA = "(prefers-color-scheme: dark)";
 
@@ -34,8 +33,9 @@ function subscribe(onChange: () => void) {
 export function useThemeMode(): [boolean, () => void] {
   const dark = useSyncExternalStore(subscribe, readDark, () => false);
 
+  // Đọc lại thay vì dùng `dark`: lượt render đầu còn là giá trị phía server, sẽ gỡ nhầm class mà THEME_SCRIPT đã gắn
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.classList.toggle("dark", readDark());
   }, [dark]);
 
   const toggle = useCallback(() => {

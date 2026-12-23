@@ -11,10 +11,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight, ArrowUp, BookOpen, Building2, Check, ChevronDown, FileSearch, MessagesSquare, Scale,
+  ArrowRight, ArrowUp, BookOpen, Building2, Check, ChevronDown, FileSearch, MessagesSquare, Moon, Scale, Sun,
 } from "lucide-react";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { useAuth } from "@/hooks/useAuth";
+import { useThemeMode } from "@/hooks/useThemeMode";
 import { OFFICE_3D } from "@/lib/flags";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { MascotHello } from "@/components/motion/MascotHello";
@@ -35,6 +36,7 @@ const HERO_TITLE: TypePart[] = [
 const HERO_TYPE_DELAY = 200;
 /** Các phần dưới tiêu đề hiện ra khi tiêu đề gõ xong. */
 const HERO_AFTER = typeDuration(HERO_TITLE, 26, HERO_TYPE_DELAY);
+const HELLO_DELAY = HERO_AFTER + 300;
 
 /** Thêm class `is-visible` khi phần tử lọt vào màn hình (một lần). */
 function useReveal<T extends HTMLElement>() {
@@ -142,6 +144,7 @@ function MockReview() {
 export function Landing() {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const [dark, toggleDark] = useThemeMode();
   const [q, setQ] = useState("");
   const [example, setExample] = useState(0);
 
@@ -166,17 +169,23 @@ export function Landing() {
     <div className="min-h-screen" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
       {/* ── Thanh điều hướng ── */}
       <header className="sticky top-0 z-40 backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--bg-base) 82%, transparent)", borderBottom: "1px solid var(--border)" }}>
-        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6" aria-label="Điều hướng chính">
+        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 md:px-6" aria-label="Điều hướng chính">
           <Link href="/" aria-label="VNLaw — trang chủ"><Logo /></Link>
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {[["#tinh-nang", "Tính năng"], ["#cach-hoat-dong", "Cách hoạt động"], ["#hoi-dap", "Hỏi đáp"]].map(([h, t]) => (
               <a key={h} href={h} className="rounded-full px-3 py-1.5 text-sm transition-colors hover:bg-[var(--bg-hover)]"
                 style={{ color: "var(--text-secondary)" }}>{t}</a>
             ))}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
+            <button type="button" onClick={toggleDark}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              style={{ color: "var(--text-secondary)" }}
+              title={dark ? "Chuyển sang nền sáng" : "Chuyển sang nền tối"} aria-label={dark ? "Chuyển sang nền sáng" : "Chuyển sang nền tối"}>
+              {dark ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
+            </button>
             <AuthButton />
-            <PillLink href="/chat">Bắt đầu hỏi <ArrowRight size={15} aria-hidden /></PillLink>
+            <PillLink href="/chat">Bắt đầu hỏi <ArrowRight size={15} aria-hidden className="hidden sm:block" /></PillLink>
           </div>
         </nav>
       </header>
@@ -187,12 +196,9 @@ export function Landing() {
           <div className="dot-grid pointer-events-none absolute inset-0 opacity-60"
             style={{ maskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)" }}
             aria-hidden />
-          <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-10 text-center md:pb-28 md:pt-14">
+          <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-8 text-center md:pb-28 md:pt-8">
             {/* Trang luật → dòng căn cứ được tô → dấu đỏ son (Lottie, dựng bằng LottieFiles Creator) */}
             <LottiePlayer src="/lottie/hero-seal.json" width={176} height={132} delay={250} className="mx-auto -mb-1" />
-            {/* Linh vật đứng ở khoảng trống bên phải trang luật; khung hẹp thì nhỏ lại, lời chào ở trên đầu */}
-            <div className="absolute left-[calc(50%_+_200px)] top-6 hidden lg:block"><MascotHello height={168} /></div>
-            <div className="absolute left-[min(calc(50%_+_92px),calc(100%_-_90px))] top-[84px] lg:hidden"><MascotHello height={80} bubble="top" /></div>
             <p className="anim-fade-up mx-auto inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px]"
               style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
               <Scale size={14} aria-hidden /> Trợ lý pháp luật Việt Nam · có dẫn căn cứ
@@ -206,7 +212,10 @@ export function Landing() {
               Hỏi đáp, phân tích tình huống và rà soát hợp đồng ở cùng một nơi.
             </p>
 
-            <form onSubmit={onAsk} className="anim-fade-up mx-auto mt-9 max-w-xl" style={{ animationDelay: `${HERO_AFTER + 120}ms` }}>
+            <form onSubmit={onAsk} className="anim-fade-up relative mx-auto mt-[72px] max-w-xl" style={{ animationDelay: `${HERO_AFTER + 120}ms` }}>
+              {/* Linh vật đứng trên mép phải ô hỏi như ở khung chat; chờ ô hỏi hiện ra rồi mới nhô lên chào */}
+              <div className="absolute bottom-full right-3 sm:hidden"><MascotHello height={64} delay={HELLO_DELAY} /></div>
+              <div className="absolute bottom-full right-4 hidden sm:block"><MascotHello height={88} delay={HELLO_DELAY} /></div>
               <ViewTransition name="ask-box" share="morph" default="none">
                 <div className="flex items-center gap-2 rounded-[22px] p-2 pl-4 transition-shadow focus-within:shadow-[var(--focus-ring)]"
                   style={{ background: "var(--bg-input)", border: "1px solid var(--border-strong)", boxShadow: "var(--shadow-input)" }}>

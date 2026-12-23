@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import "./theme.css";
+import { THEME_SCRIPT } from "@/lib/theme-script";
 import { AuthProvider } from "@/hooks/useAuth";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -35,9 +36,11 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
+      suppressHydrationWarning
       className={`${beVietnamPro.variable} ${sourceSerif.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
