@@ -239,6 +239,18 @@ def parse_flags(spec: Optional[str]) -> dict[str, str]:
     return out
 
 
+def flag_env(spec: Optional[str], mac_dinh_production: bool = False) -> tuple[dict[str, str], dict[str, str]]:
+    """(cờ ghi vào kết quả, biến môi trường đặt cho lượt chạy). Bước 12a: container production có cờ bật sẵn → ghim MỌI
+    cờ rà soát, kết quả không phụ thuộc môi trường chạy. Không chỉ định thì tắt hết như trước (khớp các mốc replay cũ);
+    `--mac-dinh-production` lấy flags.MAC_DINH_PRODUCTION, `--flags` ghi đè từng cờ."""
+    from services.contract_review import flags as review_flags
+
+    flags = parse_flags(spec)
+    if mac_dinh_production:
+        flags = {**{k: str(int(v)) for k, v in review_flags.MAC_DINH_PRODUCTION.items()}, **flags}
+    return flags, {**{n: "0" for n in review_flags.MAC_DINH_PRODUCTION}, **flags}
+
+
 def select_cases(cases: list[dict], *, ids=None, only=None, pairs=False, khac=False, limit=None) -> list[dict]:
     if not pairs:
         cases = [c for c in cases if not c.get("hop_dong_tu")]
@@ -373,6 +385,8 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
     ap.add_argument("--model", default=None, help="model rà soát (đặt DOC_REVIEW_MODEL); mặc định như production")
     ap.add_argument("--web", choices=["auto", "always", "off"], default=None, help="mặc định auto")
     ap.add_argument("--flags", default=None, help="biến môi trường DOC_REVIEW_* cho tính năng mới, vd. DOC_REVIEW_X=1")
+    ap.add_argument("--mac-dinh-production", action="store_true",
+                    help="bật cờ theo flags.MAC_DINH_PRODUCTION (cấu hình production bước 12a); --flags ghi đè từng cờ")
     ap.add_argument("--pairs", action="store_true", help="chạy cả case cặp (cùng văn bản, đổi bên người dùng)")
     ap.add_argument("--khac", action="store_true", help="chạy cả case loại khác (gia công, vận chuyển…; --only khac để chỉ chạy chúng)")
     ap.add_argument("--cache-dir", default=None, help=f"lưu/đọc kết quả thô từng lượt (gợi ý {DEFAULT_CACHE})")
@@ -430,8 +444,8 @@ def main(argv: Optional[list[str]] = None, *, services=None) -> dict:
 
     # Biến môi trường phải đặt TRƯỚC khi import services.* (đọc lúc import)
     os.environ["USAGE_METER"] = "0"          # không ghi bảng usage_calls của production
-    flags = parse_flags(args.flags)
-    os.environ.update(flags)
+    flags, env = flag_env(args.flags, args.mac_dinh_production)
+    os.environ.update(env)
     os.environ["DOC_REVIEW_TAG_KEY"] = EVAL_TAG_KEY   # khoá thẻ bọc riêng cho eval, không dùng khoá production
     if args.model:
         os.environ["DOC_REVIEW_MODEL"] = args.model
