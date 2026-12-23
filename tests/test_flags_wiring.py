@@ -1,5 +1,5 @@
 """Cờ rà soát v2 phải nối được tới production: mỗi cờ trong services/contract_review/flags.py có trong service backend
-của docker-compose.prod.yml (mặc định 0), mỗi biến NEXT_PUBLIC_* frontend đọc có build arg trong compose và Dockerfile."""
+của docker-compose.prod.yml (mặc định theo flags.MAC_DINH_PRODUCTION), mỗi biến NEXT_PUBLIC_* frontend đọc có build arg trong compose và Dockerfile."""
 from __future__ import annotations
 
 import re
@@ -26,12 +26,19 @@ def _next_public_used() -> set[str]:
     return out
 
 
-def test_every_backend_flag_is_wired_and_off_by_default():
+def test_every_backend_flag_is_wired_with_production_default():
     env = COMPOSE["services"]["backend"]["environment"]
     names = _flag_names()
-    assert len(names) >= 17
+    assert len(names) >= 17 and set(names) == set(flags.MAC_DINH_PRODUCTION)
     for n in names:
-        assert env.get(n) == f"${{{n}:-0}}", n
+        assert env.get(n) == f"${{{n}:-{int(flags.MAC_DINH_PRODUCTION[n])}}}", n
+
+
+def test_production_defaults_step_12a():
+    """Bật mặc định ở production trừ 3 cờ có lý do ghi trong flags.py; code vẫn mặc định tắt khi biến không đặt."""
+    off = {n for n, v in flags.MAC_DINH_PRODUCTION.items() if not v}
+    assert off == {flags.RANDOM_TAG, flags.HANDWRITING_OCR, flags.IMAGES}
+    assert not any(flags.on(n) for n in flags.MAC_DINH_PRODUCTION)      # conftest bỏ đặt mọi cờ
 
 
 def test_every_next_public_var_is_a_build_arg():
@@ -44,7 +51,8 @@ def test_every_next_public_var_is_a_build_arg():
         assert re.search(rf"^\s+{n}=\${{{n}}}", DOCKERFILE, re.M), n
 
 
-def test_review_frontend_flags_default_off():
+def test_review_frontend_production_defaults():
     args = COMPOSE["services"]["frontend"]["build"]["args"]
-    for n in ("NEXT_PUBLIC_REVIEW_V2", "NEXT_PUBLIC_REVIEW_IMAGES", "NEXT_PUBLIC_REVIEW_IN_CHAT", "NEXT_PUBLIC_REVIEW_CHAT_INTAKE"):
-        assert args[n] == f"${{{n}:-0}}", n
+    for n, v in (("NEXT_PUBLIC_REVIEW_V2", 1), ("NEXT_PUBLIC_REVIEW_IN_CHAT", 1), ("NEXT_PUBLIC_REVIEW_CHAT_INTAKE", 1),
+                 ("NEXT_PUBLIC_REVIEW_IMAGES", 0)):
+        assert args[n] == f"${{{n}:-{v}}}", n

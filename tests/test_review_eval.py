@@ -567,3 +567,15 @@ def test_suite_registered():
     argv = s.build_argv({"model": "gpt-4.1", "repeat": 2, "web": "off", "pairs": True}, "/tmp/o.json")
     assert argv[1:] == ["evaluation/eval_review.py", "--model", "gpt-4.1", "--repeat", "2", "--web", "off",
                         "--pairs", "--out", "/tmp/o.json"]
+
+
+def test_flag_env_pins_every_review_flag():
+    """Bước 12a: container có cờ bật sẵn; eval không chỉ định cờ thì vẫn tắt hết (khớp mốc replay cũ)."""
+    from services.contract_review import flags as F
+    flags, env = ER.flag_env(None)
+    assert flags == {} and set(env) == set(F.MAC_DINH_PRODUCTION) and set(env.values()) == {"0"}
+    flags, env = ER.flag_env("DOC_REVIEW_RULES=1")
+    assert flags == {"DOC_REVIEW_RULES": "1"} and env["DOC_REVIEW_RULES"] == "1" and env["DOC_REVIEW_V2"] == "0"
+    flags, env = ER.flag_env("DOC_REVIEW_REMEDIES=0", mac_dinh_production=True)
+    assert env == flags and env["DOC_REVIEW_V2"] == "1" and env["DOC_REVIEW_REMEDIES"] == "0"
+    assert env["DOC_REVIEW_RANDOM_TAG"] == "0" and env["DOC_REVIEW_IMAGES"] == "0"

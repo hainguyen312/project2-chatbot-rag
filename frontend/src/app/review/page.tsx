@@ -798,20 +798,23 @@ export default function ReviewPage() {
     setBusy(true); setError(null); setResult(null); setSaved(null); setPanel(null); setUrlId(null); setPrep(null);
     if (REVIEW_V2) {
       setStage("extract");
+      let v2Off = false;
       try {
         const token = await getIdToken();
         const res = await fetch("/api/review/prepare", {
           method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) setError(typeof data.detail === "string" ? data.detail : "Không đọc được văn bản, vui lòng thử lại");
+        // Bước 12a: backend tắt DOC_REVIEW_V2 (cờ tắt nhanh) → /review/prepare 404 → chạy luồng cũ, không cần build lại
+        if (res.status === 404) v2Off = true;
+        else if (!res.ok) setError(typeof data.detail === "string" ? data.detail : "Không đọc được văn bản, vui lòng thử lại");
         else setPrep(data as PrepareResult);
       } catch {
         setError("Mất kết nối khi đọc văn bản, vui lòng thử lại");
       } finally {
         setBusy(false); setStage(null);
       }
-      return;
+      if (!v2Off) return;
     }
     setStage(mode === "text" ? "analyze" : "extract");
     await runAnalyze(fd, null);

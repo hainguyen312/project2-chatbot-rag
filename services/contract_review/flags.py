@@ -22,6 +22,20 @@ IMAGES = "DOC_REVIEW_IMAGES"                # nhận ảnh JPG/PNG, cần HANDWR
 HANDWRITING_OCR = "DOC_REVIEW_HANDWRITING_OCR"  # gợi ý chữ cho vùng viết tay bằng VietOCR local (bước 4b mục 3)
 
 
+# Bước 12a: giá trị mặc định của bản deploy production (docker-compose.prod.yml ghi `${X:-1}` / `${X:-0}` theo bảng này,
+# tests/test_flags_wiring.py đối chiếu). Trong code cờ vẫn mặc định tắt: test, eval và chạy cục bộ giữ nguyên nghĩa
+# "tắt hết thì như hiện tại"; production tắt nhanh một cờ bằng =0 trong .env.prod rồi `up -d backend`.
+# Để tắt ở production, kèm lý do:
+#   RANDOM_TAG        chưa qua eval (04-ke-hoach.md bước 2)
+#   HANDWRITING_OCR   cần model VietOCR mount ở VIETOCR_MODEL_DIR; production chưa có model (thư mục mount rỗng)
+#   IMAGES            nhận ảnh JPG/PNG là đường vào mới; bật cùng NEXT_PUBLIC_REVIEW_IMAGES khi chủ repo quyết định
+MAC_DINH_PRODUCTION: dict[str, bool] = {
+    QUOTE_CHECK: True, RANDOM_TAG: False, PII_MASK: True, V2: True, RULES: True, PARTY_RISK: True,
+    SCOPED_SEARCH: True, EFFECTIVE_DATE: True, CHECKLIST: True, TYPE_GATE: True, CHAT_CONTEXT: True,
+    CHAT_INTAKE: True, REMEDIES: True, BREACH_GUIDE: True, HANDWRITING: True, IMAGES: False, HANDWRITING_OCR: False,
+}
+
+
 def on(name: str) -> bool:
     return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
 

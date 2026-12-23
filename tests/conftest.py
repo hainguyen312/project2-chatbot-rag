@@ -166,3 +166,13 @@ def _no_real_mysql_for_status(monkeypatch):
     import services.agentic_rag as ar
 
     monkeypatch.setattr(ar, "resolve_aliases", lambda mapcs: mapcs)
+
+
+@pytest.fixture(autouse=True)
+def _review_flags_unset(monkeypatch):
+    """Bước 12a: container production có cờ rà soát v2 bật sẵn (docker-compose.prod.yml). Test không phụ thuộc môi
+    trường chạy: mọi cờ bỏ đặt (= tắt, như mặc định trong code), test nào cần thì tự bật bằng monkeypatch.setenv."""
+    from services.contract_review import flags
+
+    for name in flags.MAC_DINH_PRODUCTION:
+        monkeypatch.delenv(name, raising=False)

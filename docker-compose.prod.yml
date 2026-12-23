@@ -191,25 +191,26 @@ services:
       DOC_REVIEW_MAX_CHARS:
       DOC_REVIEW_MAX_RISKS:
       DOC_REVIEW_WEB:
-      # Cờ rà soát hợp đồng v2 (services/contract_review/flags.py, 03-thiet-ke.md mục 10). Mặc định 0 = tắt; bật bằng
-      # cách đặt =1 trong .env.prod rồi `up -d backend` (không cần build lại). Ghi rõ :-0 để giá trị luôn xác định.
-      DOC_REVIEW_QUOTE_CHECK: ${DOC_REVIEW_QUOTE_CHECK:-0}       # kiểm câu trích theo offset (bước 2)
+      # Cờ rà soát hợp đồng v2 (services/contract_review/flags.py, 03-thiet-ke.md mục 10). Bước 12a: mặc định production
+      # theo flags.MAC_DINH_PRODUCTION (test_flags_wiring.py đối chiếu). Tắt nhanh một cờ: đặt =0 trong .env.prod rồi
+      # `up -d backend` (không cần build lại). Tắt DOC_REVIEW_V2 thì frontend /review tự quay về luồng cũ.
+      DOC_REVIEW_QUOTE_CHECK: ${DOC_REVIEW_QUOTE_CHECK:-1}       # kiểm câu trích theo offset (bước 2)
       DOC_REVIEW_RANDOM_TAG: ${DOC_REVIEW_RANDOM_TAG:-0}        # thẻ bọc hợp đồng ngẫu nhiên mỗi lượt (bước 2)
-      DOC_REVIEW_PII_MASK: ${DOC_REVIEW_PII_MASK:-0}          # che dữ liệu cá nhân trước LLM/tra cứu/web (bước 3)
-      DOC_REVIEW_V2: ${DOC_REVIEW_V2:-0}                # /review/prepare, chọn bên, result v2 (bước 4) — các cờ dưới cần cờ này
-      DOC_REVIEW_TYPE_GATE: ${DOC_REVIEW_TYPE_GATE:-0}         # loại chưa hỗ trợ → chua_ho_tro (bước 4e)
-      DOC_REVIEW_HANDWRITING: ${DOC_REVIEW_HANDWRITING:-0}       # bản scan: vùng viết tay cần xác nhận (bước 4b)
+      DOC_REVIEW_PII_MASK: ${DOC_REVIEW_PII_MASK:-1}          # che dữ liệu cá nhân trước LLM/tra cứu/web (bước 3)
+      DOC_REVIEW_V2: ${DOC_REVIEW_V2:-1}                # /review/prepare, chọn bên, result v2 (bước 4) — các cờ dưới cần cờ này
+      DOC_REVIEW_TYPE_GATE: ${DOC_REVIEW_TYPE_GATE:-1}         # loại chưa hỗ trợ → chua_ho_tro (bước 4e)
+      DOC_REVIEW_HANDWRITING: ${DOC_REVIEW_HANDWRITING:-1}       # bản scan: vùng viết tay cần xác nhận (bước 4b)
       DOC_REVIEW_IMAGES: ${DOC_REVIEW_IMAGES:-0}            # nhận ảnh JPG/PNG, cần HANDWRITING (bước 4b)
       DOC_REVIEW_HANDWRITING_OCR: ${DOC_REVIEW_HANDWRITING_OCR:-0}   # gợi ý chữ viết tay bằng VietOCR local (bước 4b)
-      DOC_REVIEW_RULES: ${DOC_REVIEW_RULES:-0}             # tầng luật bằng code (bước 5)
-      DOC_REVIEW_CHECKLIST: ${DOC_REVIEW_CHECKLIST:-0}         # tầng danh mục điều khoản (bước 6)
-      DOC_REVIEW_PARTY_RISK: ${DOC_REVIEW_PARTY_RISK:-0}        # tầng bất lợi theo bên người dùng (bước 7)
-      DOC_REVIEW_SCOPED_SEARCH: ${DOC_REVIEW_SCOPED_SEARCH:-0}     # tra cứu theo phạm vi loại HĐ (bước 7b)
-      DOC_REVIEW_EFFECTIVE_DATE: ${DOC_REVIEW_EFFECTIVE_DATE:-0}    # hiệu lực căn cứ theo ngày ký (bước 8)
-      DOC_REVIEW_REMEDIES: ${DOC_REVIEW_REMEDIES:-0}          # hướng xử lý + câu sửa gợi ý (bước 9)
-      DOC_REVIEW_CHAT_CONTEXT: ${DOC_REVIEW_CHAT_CONTEXT:-0}      # hỏi về hợp đồng trong chat (bước 4c)
-      DOC_REVIEW_CHAT_INTAKE: ${DOC_REVIEW_CHAT_INTAKE:-0}       # ô chat nhận diện hợp đồng, cần V2 + CHAT_CONTEXT (bước 4d)
-      DOC_REVIEW_BREACH_GUIDE: ${DOC_REVIEW_BREACH_GUIDE:-0}      # hướng dẫn khi bên kia vi phạm, cần CHAT_CONTEXT (bước 9b)
+      DOC_REVIEW_RULES: ${DOC_REVIEW_RULES:-1}             # tầng luật bằng code (bước 5)
+      DOC_REVIEW_CHECKLIST: ${DOC_REVIEW_CHECKLIST:-1}         # tầng danh mục điều khoản (bước 6)
+      DOC_REVIEW_PARTY_RISK: ${DOC_REVIEW_PARTY_RISK:-1}        # tầng bất lợi theo bên người dùng (bước 7)
+      DOC_REVIEW_SCOPED_SEARCH: ${DOC_REVIEW_SCOPED_SEARCH:-1}     # tra cứu theo phạm vi loại HĐ (bước 7b)
+      DOC_REVIEW_EFFECTIVE_DATE: ${DOC_REVIEW_EFFECTIVE_DATE:-1}    # hiệu lực căn cứ theo ngày ký (bước 8)
+      DOC_REVIEW_REMEDIES: ${DOC_REVIEW_REMEDIES:-1}          # hướng xử lý + câu sửa gợi ý (bước 9)
+      DOC_REVIEW_CHAT_CONTEXT: ${DOC_REVIEW_CHAT_CONTEXT:-1}      # hỏi về hợp đồng trong chat (bước 4c)
+      DOC_REVIEW_CHAT_INTAKE: ${DOC_REVIEW_CHAT_INTAKE:-1}       # ô chat nhận diện hợp đồng, cần V2 + CHAT_CONTEXT (bước 4d)
+      DOC_REVIEW_BREACH_GUIDE: ${DOC_REVIEW_BREACH_GUIDE:-1}      # hướng dẫn khi bên kia vi phạm, cần CHAT_CONTEXT (bước 9b)
       MEMORY_ENABLED:
       MEMORY_LOG_CONTENT:
       MEMORY_DEFAULT_MODE:
@@ -291,9 +292,10 @@ services:
         NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:?thiếu NEXT_PUBLIC_FIREBASE_APP_ID}
         NEXT_PUBLIC_OFFICE_DATA: ${NEXT_PUBLIC_OFFICE_DATA:-}
         # Cờ tính năng, đặt trong .env.prod; đổi giá trị phải build lại frontend
-        NEXT_PUBLIC_REVIEW_IN_CHAT: ${NEXT_PUBLIC_REVIEW_IN_CHAT:-0}   # 1: rà soát hợp đồng ngay trong chat
-        NEXT_PUBLIC_REVIEW_CHAT_INTAKE: ${NEXT_PUBLIC_REVIEW_CHAT_INTAKE:-0}   # 1: backend nhận diện tài liệu gửi vào chat (bước 4d)
-        NEXT_PUBLIC_REVIEW_V2: ${NEXT_PUBLIC_REVIEW_V2:-0}             # 1: /review v2 — chọn bên, tô sáng, nhóm theo tầng (cần DOC_REVIEW_V2)
+        # Bước 12a: rà soát v2 mặc định bật ở production; đặt =0 trong .env.prod rồi build lại frontend để tắt
+        NEXT_PUBLIC_REVIEW_IN_CHAT: ${NEXT_PUBLIC_REVIEW_IN_CHAT:-1}   # rà soát hợp đồng ngay trong chat
+        NEXT_PUBLIC_REVIEW_CHAT_INTAKE: ${NEXT_PUBLIC_REVIEW_CHAT_INTAKE:-1}   # backend nhận diện tài liệu gửi vào chat (bước 4d; tắt DOC_REVIEW_CHAT_INTAKE thì đặt cả cờ này =0)
+        NEXT_PUBLIC_REVIEW_V2: ${NEXT_PUBLIC_REVIEW_V2:-1}             # /review v2 — chọn bên, tô sáng, nhóm theo tầng (cần DOC_REVIEW_V2)
         NEXT_PUBLIC_REVIEW_IMAGES: ${NEXT_PUBLIC_REVIEW_IMAGES:-0}     # 1: /review nhận ảnh JPG/PNG (cần DOC_REVIEW_IMAGES)
         NEXT_PUBLIC_OFFICE_3D: ${NEXT_PUBLIC_OFFICE_3D:-1}             # 0: tắt văn phòng 3D (/office)
     image: chatbot-frontend:${IMAGE_TAG:-local}

@@ -320,6 +320,14 @@ nghiên cứu): chỉ dùng học thuật, phi thương mại (P-030 ADR 006).
 
 ## 10. Cờ bật/tắt (biến môi trường, mặc định tắt)
 
+**Bước 12a (23/12/2026):** trong code mọi cờ vẫn mặc định tắt (test, eval, chạy cục bộ: "tắt hết thì như hiện tại").
+Bản deploy production bật mặc định theo `flags.MAC_DINH_PRODUCTION` (`docker-compose.prod.yml` ghi `${X:-1}`), trừ
+`DOC_REVIEW_RANDOM_TAG` (chưa qua eval), `DOC_REVIEW_HANDWRITING_OCR` (production chưa có model VietOCR) và
+`DOC_REVIEW_IMAGES` / `NEXT_PUBLIC_REVIEW_IMAGES` (đường vào mới, chủ repo quyết định riêng). Cờ còn để tắt nhanh: đặt
+`=0` trong `.env.prod` rồi `up -d backend`. Tắt `DOC_REVIEW_V2` thì `/review` tự quay về luồng cũ (prepare 404); tắt
+`DOC_REVIEW_CHAT_INTAKE` thì đặt cả `NEXT_PUBLIC_REVIEW_CHAT_INTAKE=0` và build lại frontend. Eval ghim mọi cờ
+(`eval_review.py --mac-dinh-production` cho cấu hình production). Xoá cờ và đường cũ ở bước 12b.
+
 | Biến | Bật cái gì |
 |---|---|
 | `DOC_REVIEW_V2` | Cờ chính: endpoint `prepare`, khuôn result v2. Tắt → luồng hiện tại |
