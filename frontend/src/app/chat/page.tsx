@@ -1392,12 +1392,8 @@ export default function ChatPage() {
                   </button>
                   <span className="mx-1 hidden h-5 w-px md:block" style={{ background: "var(--border)" }} aria-hidden />
                   <AuthButton />
-                  {/* Khung hẹp: linh vật nhỏ nằm trong thanh trên */}
-                  <Mascot height={44} thinking={sending && !safetyTurn} answers={answers} className="ml-1 @min-[62rem]:hidden" />
                 </div>
               </header>
-              {/* Khung rộng: đứng ở góc trên bên phải, trong lề trống ngoài cột đọc nên không che chữ */}
-              <Mascot height={108} thinking={sending && !safetyTurn} answers={answers} className="absolute right-6 top-[60px] z-10 hidden @min-[62rem]:block" />
 
               {/* Hội thoại + ô nhập. Trống: lời chào, ô nhập, gợi ý đứng giữa; có tin: ô nhập trượt xuống đáy */}
               <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? "justify-center overflow-y-auto py-8" : ""}`}>
@@ -1498,7 +1494,10 @@ export default function ChatPage() {
               {/* Input form */}
               <form ref={composerRef} onSubmit={onSend} className="relative z-10 shrink-0 px-3 pb-3 pt-2 md:px-5 md:pb-4">
                 <div className="mx-auto w-full" style={{ maxWidth: "var(--reading-width)" }}>
-                <div className="mb-2 flex flex-wrap items-center gap-3">
+                {/* Linh vật đứng trên mép phải ô nhập; có chỗ riêng trong hàng này nên không che hội thoại */}
+                <div className="flex items-end justify-between gap-2">
+                <div className="min-w-0 pb-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <div role="radiogroup" aria-label="Kiểu câu hỏi" className="inline-flex rounded-lg p-0.5"
                     style={{ background: "var(--bg-hover)" }}>
                     {([["normal", "Hỏi đáp"], ["situation", "Phân tích tình huống"]] as const).map(([mode, label]) => (
@@ -1517,6 +1516,20 @@ export default function ChatPage() {
                       Kể rõ ai, đã làm gì, trong hoàn cảnh nào và hậu quả ra sao.
                     </span>
                   )}
+                </div>
+                {REVIEW_IN_CHAT && attached && (
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <AttachmentChip a={{ type: "file", name: attached.name, size: attached.size }} />
+                    <button type="button" onClick={() => setAttached(null)} title="Bỏ tệp" aria-label="Bỏ tệp đính kèm"
+                      className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
+                      style={{ color: "var(--text-muted)" }}>
+                      <X size={15} />
+                    </button>
+                  </div>
+                )}
+                </div>
+                <Mascot height={56} thinking={sending && !safetyTurn} answers={answers} className="mr-3 @min-[40rem]:hidden" />
+                <Mascot height={88} thinking={sending && !safetyTurn} answers={answers} className="mr-4 hidden @min-[40rem]:block" />
                 </div>
 
                 {REVIEW_IN_CHAT && offer && (
@@ -1556,17 +1569,6 @@ export default function ChatPage() {
                         </button>
                       )}
                     </div>
-                  </div>
-                )}
-
-                {REVIEW_IN_CHAT && attached && (
-                  <div className="mb-2 flex items-center gap-1.5">
-                    <AttachmentChip a={{ type: "file", name: attached.name, size: attached.size }} />
-                    <button type="button" onClick={() => setAttached(null)} title="Bỏ tệp" aria-label="Bỏ tệp đính kèm"
-                      className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
-                      style={{ color: "var(--text-muted)" }}>
-                      <X size={15} />
-                    </button>
                   </div>
                 )}
 
