@@ -355,7 +355,9 @@ def analyze_events(inner: Callable[..., Iterator[dict[str, Any]]], client: Any, 
                     web_search=web_search, chu_the=chu_the,
                     **({"ben_nguoi_dung": ben_goi} if ben_goi and _flags.on(_flags.PARTY_RISK) else {})):
         if ev.get("type") == "result":
-            ev = full(ev, draft["masked_text"])
+            # Bước 10: bản đã che đi kèm kết quả cho trình duyệt tô sáng câu trích (offset trên bản này). Chỉ trong sự
+            # kiện gửi trình duyệt; kết quả lưu lịch sử (hook ở trên) không có, lịch sử đã lưu `text` riêng.
+            ev = {**full(ev, draft["masked_text"]), "van_ban": draft["masked_text"]}
         yield ev
 
 

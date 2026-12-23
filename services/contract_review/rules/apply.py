@@ -165,6 +165,18 @@ def _pham_vi_rule(rule_id: str) -> str:
     return "chung" if ("tat_ca" in ls or "khac" in ls) else "rieng"
 
 
+def ten_rule(rule_id: str) -> str:
+    """Tên hiển thị của rule cho mục "đã kiểm tra những gì" (bước 10), lấy từ căn cứ đã xác minh trong YAML:
+    "Lãi suất (Bộ luật Dân sự 2015, Điều 468 khoản 1)". Không thấy rule → mã rule."""
+    r = next((x for x in E.load()[0] if x["id"] == rule_id), None)
+    if r is None:
+        return rule_id
+    c = r["can_cu"]
+    tieu_de = str(c.get("ten") or "").rsplit(". ", 1)[-1].strip()
+    vt = f"{c['ten_van_ban']}, Điều {c['dieu']}" + (f" khoản {c['khoan']}" if c.get("khoan") else "")
+    return f"{tieu_de} ({vt})" if tieu_de else vt
+
+
 def _ly_do_kiem(d: dict, rule: dict) -> str:
     c = rule["can_cu"]
     if d.get("ket_qua") == "khong_ap_dung":
@@ -282,7 +294,8 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
     warnings += [w for w in tl.get("warnings") or [] if w not in warnings]
     return {**result, "canh_bao": moi + canh_bao, "can_xem_lai": xem_lai, "passages": passages, "warnings": warnings,
             "tang_luat": {"phat_hien": len(moi) - len(bl_moi), "can_xem_lai": len(tl.get("can_xem_lai") or []),
-                          "da_kiem_tra": [{k: d.get(k) for k in ("rule_id", "ket_qua", "gia_tri", "nguong", "ly_do")}
+                          "da_kiem_tra": [{**{k: d.get(k) for k in ("rule_id", "ket_qua", "gia_tri", "nguong", "ly_do")},
+                                           "ten": ten_rule(d["rule_id"])}
                                           for d in tl.get("da_kiem_tra") or []],
                           "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md,
                           **(tl.get("stats") or {})}}
