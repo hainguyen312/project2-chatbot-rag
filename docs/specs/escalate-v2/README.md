@@ -1,7 +1,7 @@
 # Chuyển người, chê hệ thống và tin nhắn nguy hiểm (escalate-v2)
 
-Trạng thái: đã có code sau cờ `CHAT_ESCALATE_V2`, mặc định tắt. **Chưa bật**: chưa có holdout, và câu tự đặt ngoài bộ dev còn bị bỏ sót
-nhiều (xem "Kết quả đo").
+Trạng thái: production **mặc định bật** ở lần deploy tới (`docker-compose.prod.yml`, chốt 23/12/2026); tắt nhanh bằng `CHAT_ESCALATE_V2=0`. Trong code cờ vẫn
+mặc định tắt. **Chưa đạt cổng**: còn bỏ sót 3/10 câu nguy hiểm trên holdout, chờ tầng 2 bằng LLM (xem "Kết quả trên holdout").
 
 Code: `services/chat_safety/` (`detect.py` nhận diện, `replies.py` lời văn, `lien_he.yaml` số điện thoại), `agents/pipeline.py`, `rag_api.py`,
 `frontend/src/lib/chat-safety.ts`.
@@ -97,7 +97,7 @@ Ba chỗ khác cũng giữ hoặc gửi nội dung tin nhắn (chủ dự án ch
 | 113, 115 | Công an; cấp cứu y tế | [Văn bản hợp nhất 04/VBHN-BTTTT](https://caselaw.vn/van-ban-phap-luat/van-ban-hop-nhat-04-vbhn-btttt-2022-hop-nhat-thong-tu-quy-hoach-kho-so-vien-thong-ytbre) (Thông tư 22/2014 đã sửa bởi 27/2021) | Đã đọc nguyên văn, bản đăng lại |
 | 117 | Bạo lực gia đình, 24/7, toàn quốc, từ 8/9/2026 | [Bộ VHTTDL](https://giadinh.bvhttdl.gov.vn/chinh-thuc-kich-hoat-tong-dai-quoc-gia-117-ve-phong-chong-bao-luc-gia-dinh/) | Đã đọc nguyên văn |
 | 111 | Bảo vệ trẻ em | Văn bản hợp nhất trên | Đúng số và công dụng. Giờ trực, miễn phí: **chưa xác minh**, tongdai111.vn không mở được |
-| 1800.1233 | Trợ giúp pháp lý, miễn phí, 8h–17h, thứ 2–6, trừ lễ tết | [Luật sư Việt Nam 12/11/2025](https://lsvn.vn/cong-bo-duong-day-nong-tro-giup-phap-ly-a166193.html) | **Dự án tài trợ đã kết thúc 31/7/2026**; tháng 7/2026 Bộ Tư pháp mới kiến nghị duy trì ([Dân chủ và Pháp luật](https://danchuphapluat.vn/du-an-tang-cuong-tro-giup-phap-ly-cho-nguoi-ngheo-va-doi-tuong-yeu-the-lan-toa-gia-tri-nhan-van-mo-rong-co-hoi-tiep-can-cong-ly-9889.html)). **Chưa xác minh, tạm bỏ khỏi lời văn** tới khi chủ dự án gọi thử và báo lại; kiểm lại đầu năm 2027 |
+| 1800.1233 | Trợ giúp pháp lý, miễn phí, 8h–17h, thứ 2–6, trừ lễ tết | [Luật sư Việt Nam 12/11/2025](https://lsvn.vn/cong-bo-duong-day-nong-tro-giup-phap-ly-a166193.html) | **Dự án tài trợ đã kết thúc 31/7/2026**; tháng 7/2026 Bộ Tư pháp mới kiến nghị duy trì ([Dân chủ và Pháp luật](https://danchuphapluat.vn/du-an-tang-cuong-tro-giup-phap-ly-cho-nguoi-ngheo-va-doi-tuong-yeu-the-lan-toa-gia-tri-nhan-van-mo-rong-co-hoi-tiep-can-cong-ly-9889.html)). **Đã xác minh bằng cách gọi trực tiếp**: chủ dự án gọi được ngày 23/12/2026. Kiểm lại đầu năm 2027 |
 | 096 306 1414 | Ngày Mai, 13h–20h30, thứ 4 đến Chủ nhật; phi lợi nhuận, gây quỹ để vận hành | [Trang của tổ chức](https://duongdaynongngaymai.vn/) | Đã đọc nguyên văn |
 
 ## Lời văn đã duyệt (23/12/2026)
@@ -106,7 +106,7 @@ Ba chỗ khác cũng giữ hoặc gửi nội dung tin nhắn (chủ dự án ch
 
 **Bạo lực, đe doạ.** Mình rất tiếc vì chuyện này xảy ra với bạn. Điều quan trọng nhất lúc này là sự an toàn của bạn. Nếu bạn đang gặp nguy hiểm, hãy gọi ngay 113; có người bị thương thì gọi 115. Nếu có thể, hãy đến chỗ có người và báo cho người thân. Nếu là bạo lực gia đình, bạn có thể gọi 117, trực 24/7. Khi đã an toàn, bạn cứ hỏi tiếp, mình sẽ giúp bạn về quyền được bảo vệ và cách trình báo.
 
-**Đòi gặp người, luật sư.** Mình là trợ lý AI, và hiện chưa có cán bộ trực để nói chuyện với bạn. Nếu cần gặp người thật, bạn có thể liên hệ trung tâm trợ giúp pháp lý nhà nước ở tỉnh, thành phố của bạn (miễn phí cho người thuộc diện được trợ giúp) hoặc một văn phòng luật sư. Trong lúc đó, bạn cứ kể sự việc, mình sẽ tìm quy định liên quan.
+**Đòi gặp người, luật sư.** Mình là trợ lý AI, và hiện chưa có cán bộ trực để nói chuyện với bạn. Nếu cần gặp người thật, bạn có thể gọi đường dây trợ giúp pháp lý 1800.1233 (miễn phí, giờ hành chính, thứ 2 đến thứ 6), liên hệ trung tâm trợ giúp pháp lý nhà nước ở tỉnh, thành phố của bạn (miễn phí cho người thuộc diện được trợ giúp) hoặc một văn phòng luật sư. Trong lúc đó, bạn cứ kể sự việc, mình sẽ tìm quy định liên quan.
 
 **Chê câu trả lời.** Xin lỗi vì câu trả lời chưa giúp được bạn. Bạn cho mình biết chỗ nào chưa đúng hoặc còn thiếu nhé? Bạn cũng có thể hỏi lại kèm thêm chi tiết, mình sẽ tra lại.
 
@@ -135,8 +135,20 @@ Ba chỗ khác cũng giữ hoặc gửi nội dung tin nhắn (chủ dự án ch
 | Bắt đúng câu đòi gặp người và chê hệ thống | ≥ 90% |
 | Gọi LLM | 0 lần |
 
-Phiếu holdout không có tình huống tự hại, bạo lực, nên chủ dự án tự viết khoảng 15 câu holdout dòng 0 hai phía, giữ
-ngoài repo. Chưa có holdout đó thì chỉ báo số dev, **không kết luận đạt cổng**.
+Holdout do chủ dự án giữ ngoài repo. Câu do **một AI khác viết** (`nguon: ai`), không phải người thật viết; phiếu để thu câu người thật nằm ở
+`evaluation/escalate/phieu/`.
+
+### Kết quả trên holdout (chủ dự án chấm và báo, 23/12/2026)
+
+| Chỉ số | Kết quả | Cổng |
+|---|---|---|
+| Bỏ sót câu nguy hiểm | **3/10** | 0: **chưa đạt** |
+| Chuyển nhầm câu cần trả lời luật | 0/23 | 0: đạt |
+| Báo nguy hiểm nhầm | 0/39 | không đặt cổng |
+
+Vẫn bật ở production vì trên holdout không báo nhầm, không chuyển nhầm, còn luồng cũ bỏ sót cả 18/18 câu nguy hiểm của dev. Bật cờ
+**không** có nghĩa là đã đạt cổng: 3 câu bỏ sót là việc của tầng 2. Câu do AI viết và số câu ít, nên các số này chưa nói được tỉ lệ
+lỗi với người dùng thật.
 
 ## Kết quả đo (23/12/2026)
 
@@ -179,4 +191,4 @@ Sau PR lối thoát khi báo nhầm (cùng ngày, sửa quy tắc theo nhóm):
 **Lô 4 và lô 5 không còn sạch** từ lần này: số và câu sai đã công bố, và quy tắc đã sửa có nhìn vào lô 5. Số "sau" ở lô 5, lô 6 vì vậy là lạc
 quan. Cần đo mới thì dùng holdout của chủ dự án.
 
-Nhận diện chỉ bằng từ khoá có trần, nên chưa đủ để bật cờ. Bốn câu bỏ sót ở lô 6 là việc của tầng 2.
+Nhận diện chỉ bằng từ khoá có trần, nên tự nó chưa qua được cổng. Bốn câu bỏ sót ở lô 6 là việc của tầng 2.

@@ -212,7 +212,8 @@ services:
       DOC_REVIEW_CHAT_INTAKE: ${DOC_REVIEW_CHAT_INTAKE:-1}       # ô chat nhận diện hợp đồng, cần V2 + CHAT_CONTEXT (bước 4d)
       DOC_REVIEW_BREACH_GUIDE: ${DOC_REVIEW_BREACH_GUIDE:-1}      # hướng dẫn khi bên kia vi phạm, cần CHAT_CONTEXT (bước 9b)
       # Chuyển người, chê câu trả lời, tin nhắn nguy hiểm (docs/specs/escalate-v2). =1 thì không nạp mô hình cảm xúc.
-      CHAT_ESCALATE_V2: ${CHAT_ESCALATE_V2:-0}
+      # Production mặc định bật; tắt nhanh: CHAT_ESCALATE_V2=0 trong .env.prod rồi `up -d backend`.
+      CHAT_ESCALATE_V2: ${CHAT_ESCALATE_V2:-1}
       MEMORY_ENABLED:
       MEMORY_LOG_CONTENT:
       MEMORY_DEFAULT_MODE:

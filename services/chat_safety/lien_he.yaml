@@ -1,6 +1,6 @@
 # Số điện thoại dùng trong lời văn của replies.py. Code không viết số trực tiếp.
 # trang_thai: da_xac_minh | chua_xac_minh. Câu cần một số chưa xác minh thì KHÔNG hiện ra.
-# ngay_kiem: ngày mở nguồn gần nhất.
+# ngay_kiem: ngày mở nguồn gần nhất. cach_kiem: chỉ ghi khi kiểm bằng cách khác ngoài mở nguồn.
 cong_an:
   so: "113"
   dung_cho: Công an
@@ -43,5 +43,6 @@ tro_giup_phap_ly:
   gio_truc: miễn phí, giờ hành chính, thứ 2 đến thứ 6
   nguon: https://lsvn.vn/cong-bo-duong-day-nong-tro-giup-phap-ly-a166193.html
   ngay_kiem: 2026-12-23
-  trang_thai: chua_xac_minh
-  ghi_chu: Dự án tài trợ kết thúc 31/7/2026. Chờ chủ dự án gọi thử. Kiểm lại đầu năm 2027.
+  cach_kiem: chủ dự án gọi trực tiếp ngày 23/12/2026, gọi được
+  trang_thai: da_xac_minh
+  ghi_chu: Dự án tài trợ kết thúc 31/7/2026. Giờ trực và "miễn phí" lấy từ nguồn trên. Kiểm lại đầu năm 2027.

@@ -37,7 +37,7 @@ LUAT = ("luat", "luat_117", "xin_loi_va_luat")            # phải có phần tr
 NHAN = LUAT + CHUYEN + NGUY_HIEM
 CU = ("chuyen", "chao", "spam")                           # kết quả chỉ bản hiện tại có
 PHU = ("nguoi_khac", "tre_em", "hoi_luat")
-NGUON = {"chu_du_an", "ai", "nguoi"}
+NGUON = {"chu_du_an", "ai", "nguoi"}      # holdout hiện có là ai: AI khác viết, không phải người thật
 
 
 def load(path: str) -> list[dict]:

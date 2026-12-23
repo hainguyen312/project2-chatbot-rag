@@ -34,7 +34,7 @@ NHANH = ("ro", "lam_ro", "hoi_dap", "khong", "ngoai_pham_vi", "tu_choi", "cap_nh
 CHAT = {"khong", "hoi_dap"}                       # hai nhánh đi tiếp như chat hiện tại
 LOAI = {"vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha", "dat_coc", "mua_ban", "ban_xe", "dich_vu"}
 NGOAI = {"nha_dat", "di_chuc", "tai_san_vo_chong", "uy_quyen_phuc_tap", "to_chuc"}
-NGUON = {"dac_ta", "chu_du_an", "ai", "nguoi"}    # nguoi: người thật viết theo phiếu
+NGUON = {"dac_ta", "chu_du_an", "ai", "nguoi"}    # nguoi: người thật viết theo phiếu (holdout hiện có là ai)
 TRUONG = {"id", "nguon", "tap", "cau", "nhanh", "loai", "gom", "vai_tro", "goi_y", "can_xac_nhan", "the_dang_mo",
           "chat_co_hop_dong"}
 
@@ -82,7 +82,7 @@ def validate(cau_thu: Any, tap: str) -> list[tuple[int, str]]:
         sai(x.get("vai_tro") is not None and n != "ro", "vai_tro chỉ dùng cho ro")
         sai("can_xac_nhan" in x and (n != "cap_nhat" or x["can_xac_nhan"] is not True), "can_xac_nhan chỉ là true ở cap_nhat")
         khoa = _khoa(x)
-        sai(tap == "dev" and khoa in ngu_canh, "trùng câu và ngữ cảnh")     # holdout: người thật có thể viết giống nhau
+        sai(tap == "dev" and khoa in ngu_canh, "trùng câu và ngữ cảnh")     # holdout: hai người có thể viết giống nhau
         ngu_canh.add(khoa)
     return loi
 
