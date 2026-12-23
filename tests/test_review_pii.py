@@ -234,3 +234,59 @@ def test_verify_input_gets_party_kinds_only_with_pii_flag(flag, monkeypatch):
         assert user.startswith("Loại văn bản: Hợp đồng\nChủ thể các bên: Bên A: cá nhân\n\n{")
     else:   # tắt cờ: đầu vào đối chiếu như trước bước 3
         assert user.startswith("Loại văn bản: Hợp đồng\n\n{") and "Chủ thể" not in user
+
+
+# ── Địa chỉ không có số nhà, địa chỉ và tên gõ thiếu dạng (soạn thảo bước 4.2) ─────────────────────────────────────────
+@pytest.mark.parametrize("cau,ra", [
+    ("Địa chỉ: thôn Đoài, xã Yên Bình, tỉnh Thử", "Địa chỉ: [DIA_CHI_1], xã Yên Bình, tỉnh Thử"),
+    ("thường trú tại ấp 4, xã Thử Tân, huyện Mẫu", "thường trú tại [DIA_CHI_1], xã Thử Tân, huyện Mẫu"),
+    ("Bà Lê Thị Mẫu, xóm Mẫu Hạ, xã Thử Lộc", "Bà [CA_NHAN_1], [DIA_CHI_1], xã Thử Lộc"),
+    ("Địa chỉ: tổ dân phố số 5, phường Thử", "Địa chỉ: [DIA_CHI_1], phường Thử"),
+    ("Địa chỉ: tổ 5, khu phố 3, phường Thử", "Địa chỉ: [DIA_CHI_1], [DIA_CHI_2], phường Thử"),
+    ("nhà đất tại khu phố Tân Lập 2, phường Thử", "nhà đất tại [DIA_CHI_1], phường Thử"),
+    ("ĐỊA CHỈ: THÔN ĐOÀI, XÃ YÊN BÌNH", "ĐỊA CHỈ: [DIA_CHI_1], XÃ YÊN BÌNH"),
+    ("Địa chỉ: thôn đoài, xã yên bình", "Địa chỉ: [DIA_CHI_1], xã yên bình"),
+    ("Địa chỉ: buôn Mẫu Ea, xã Thử Kao", "Địa chỉ: [DIA_CHI_1], xã Thử Kao"),
+    ("Địa chỉ: 12 Nguyễn Trãi, phường Thử", "Địa chỉ: [DIA_CHI_1], phường Thử"),
+    ("Địa chỉ: số 5B ngõ 10 Láng, phường Thử", "Địa chỉ: [DIA_CHI_1], phường Thử"),
+    ("Địa chỉ: số 12 đường Hoa Mai, phường Thử", "Địa chỉ: [DIA_CHI_1], phường Thử"),
+])
+def test_addresses_without_house_number_are_masked(cau, ra):
+    m = pii.mask(cau)
+    assert m.text == ra
+    assert m.unmask(m.text) == cau
+
+
+@pytest.mark.parametrize("cau", [
+    "Toà án nhân dân khu vực 3, tỉnh Thử có thẩm quyền giải quyết.",
+    "Tranh chấp do Tòa án nhân dân huyện Mẫu, tỉnh Thử giải quyết.",
+    "Có xác nhận của Uỷ ban nhân dân xã Yên Bình, tỉnh Thử.",
+    "Công an xã Thử Tân, huyện Mẫu cấp ngày 01/02/2024.",
+    "Giao tiền tại Nhà văn hoá thôn Đoài, xã Yên Bình.",
+    "Ban quản lý khu phố 3, phường Thử xác nhận.",
+    "Tổ hoà giải thôn Đoài, xã Yên Bình tiến hành hoà giải.",
+    "Bên B giữ gìn trật tự, an ninh khu phố, tổ dân phố và nơi cư trú.",
+    "Hợp đồng lập thành 02 bản, mỗi bên giữ 01 bản có giá trị như nhau.",
+    "Bản Hợp đồng này gồm 5 trang.",
+    "Tổ 3 người của Bên B thi công, nghiệm thu theo Điều 5.",
+    "Bản án số 12, tỉnh Thử ban hành theo Điều 9 của Bộ luật.",
+    "Theo quy định của pháp luật, thôn, xóm, ấp không phải cấp hành chính.",
+    "TỔ CHỨC CHÍNH TRỊ, TỔ CHỨC CHÍNH TRỊ - XÃ HỘI",                       # bốn câu này lấy từ kho Pháp Điển, bản đầu che nhầm
+    "đồng Việt Nam, tổ chức chính trị, tổ chức chính trị - xã hội, tổ chức phi chính phủ",
+    "DANH MỤC CHỈ TIÊU THỐNG KÊ CƠ BẢN ÁP DỤNG CHO TUYẾN TỈNH, HUYỆN VÀ XÃ",
+    "đã đăng ký thường trú tại Việt Nam: 01 bản chụp; Sổ hộ khẩu",
+    "trẻ em thường trú ở thôn đặc biệt khó khăn, xã có điều kiện kinh tế - xã hội khó khăn",
+    "Họ và tên: ……………\nĐịa chỉ: ……………\nSố căn cước: ……………",
+    "Địa chỉ: ghi theo giấy tờ của từng bên.",
+])
+def test_agency_names_and_clauses_are_not_masked_as_addresses(cau):
+    m = pii.mask(cau)
+    assert m.text == cau, m.text
+
+
+def test_lowercase_name_after_label_is_masked_everywhere():
+    m = pii.mask("Họ và tên: lê văn cam\nĐiều 1. Vay tiền.\nÔng/Bà lê văn cam\nHọ và tên: Trần Thị bưởi, sinh năm 1980")
+    assert pii.leaked(m.text, ["lê văn cam", "Trần Thị bưởi", "bưởi"]) == []
+    assert "Điều 1. Vay tiền." in m.text and "sinh năm 1980" in m.text
+    for t in ("Họ và tên: ghi rõ", "Họ và tên: người đại diện"):
+        assert pii.mask(t).text == t

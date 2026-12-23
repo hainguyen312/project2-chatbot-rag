@@ -5,7 +5,14 @@
 import { chamNghin, dung, hieuLuc, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
 
 export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string };
-export const CHAM = "……………";
+/**
+ * Dòng chấm để điền tay, dài theo loại ô (mỗi dấu … rộng 4,6 mm trên Word cỡ 13): căn cước đủ 12 số, mỗi số 6 mm; ô chữ như họ tên, địa chỉ
+ * gần hết dòng 160 mm. `giua`: ô nằm giữa câu, phải chừa chỗ cho chữ còn lại.
+ */
+const SO_CHAM: Partial<Record<TruongMau["kieu"], number>> = { can_cuoc: 16, so_tai_khoan: 20, dien_thoai: 14, ngay: 8, nam: 6 };
+export const cham = (kieu: TruongMau["kieu"], giua = false) => "…".repeat(kieu === "chu" ? (giua ? 20 : 28) : SO_CHAM[kieu] ?? 8);
+/** Bản chữ thuần để gửi rà soát: đúng các dòng của bản xem trước, trừ dòng "Mẫu nháp". */
+export const chuThuan = (khoi: Khoi[]) => khoi.filter((k) => k.k !== "muc").map((k) => (k.k === "khoan" ? khoanDu(k) : k.chu)).join("\n");
 /** Chữ của một khoản kèm số, dùng cho cả xem trước và Word. */
 export const khoanDu = (k: Khoi) => `${k.so}. ${k.chu}`;
 /** Dòng nói mẫu chưa được duyệt, có trên thẻ, bản xem trước và mọi trang Word; mẫu đã duyệt thì không có. */
@@ -39,9 +46,9 @@ export function bangChu(n: number): string {
   return `${s[0].toUpperCase()}${s.slice(1)} đồng`;
 }
 
-function viet(t: TruongMau, g: string, dang: string): string {
+function viet(t: TruongMau, g: string, dang: string, giua = false): string {
   if (t.in_ra) return g ? t.in_ra.co.replace("{gia_tri}", () => g) : t.in_ra.trong;
-  if (!g) return CHAM;
+  if (!g) return cham(t.kieu, giua);
   if (dang === "bang_chu") return bangChu(Number(g));
   if (t.kieu === "tien") return chamNghin(g);
   if (t.kieu === "phan_tram") return vietSo(Number(g));
@@ -52,7 +59,8 @@ function viet(t: TruongMau, g: string, dang: string): string {
 export function dungVanBan(mau: MauVanBan, v: GiaTri): Khoi[] {
   const { x } = hieuLuc(mau, v);
   const o = new Map(mau.truong.map((t) => [t.id, t]));
-  const chen = (s: string) => s.replace(/\{([^{}|]+)(?:\|([^{}]+))?\}/g, (_, id: string, dang = "") => viet(o.get(id)!, x[id] ?? "", dang));
+  const chen = (s: string) => s.replace(/\{([^{}|]+)(?:\|([^{}]+))?\}/g, (cho: string, id: string, dang: string | undefined, o1: number) =>
+    viet(o.get(id)!, x[id] ?? "", dang ?? "", !["", "\n"].includes(s.charAt(o1 + cho.length))));
   const muc = dongMuc(mau.muc);
   const ra: Khoi[] = [
     ...(muc ? [{ k: "muc", chu: muc } as const] : []),
@@ -70,7 +78,7 @@ export function dungVanBan(mau: MauVanBan, v: GiaTri): Khoi[] {
   });
   for (const r of mau.vai_tro) {
     const ten = mau.truong.find((t) => t.ben === r.ma && t.tu_bo_nho === "ho_ten");
-    ra.push({ k: "ky", chu: `${r.ten.toUpperCase()}\n(Ký, ghi rõ họ tên)\nÔng/Bà ${ten && x[ten.id] ? x[ten.id] : CHAM}` });
+    ra.push({ k: "ky", chu: `${r.ten.toUpperCase()}\n(Ký, ghi rõ họ tên)\nÔng/Bà ${ten && x[ten.id] ? x[ten.id] : "…".repeat(9)}` });
   }
   return ra;
 }

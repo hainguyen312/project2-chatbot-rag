@@ -13,7 +13,8 @@ export type Ban = {
   /** Tên các ô có giá trị: mẫu mới bỏ ô nào thì còn gọi được tên nó. */
   nhan: Record<string, string>;
 };
-export type VanBan = { id: string; loai: string; ten: string; ban: Ban[] };
+/** `ra_soat`: mã loại bên bộ rà soát, null thì không có nút [Rà soát bản này]. */
+export type VanBan = { id: string; loai: string; ten: string; ra_soat?: string | null; ban: Ban[] };
 
 const khoa = (uid: string, id: string) => `draft-doc:${uid}:${id}`;
 const nghe = new Set<() => void>();

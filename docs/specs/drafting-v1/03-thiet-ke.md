@@ -211,7 +211,7 @@ với câu hỏi đè giá trị cũ.
 `cap_nhat` chỉ trả giá trị mới; trình duyệt mới biết ô đã có giá trị khác hay chưa và hỏi trước khi đè.
 
 **Đang làm tới đâu (bước 3):** chưa sửa ô bằng tin nhắn được. Nhận `cap_nhat` thì trình duyệt nói thật là chưa làm được và mời sửa trong thẻ;
-hỏi [Đổi] / [Không] làm ở bước 6. PR 4.1 đã có xem trước, phiên bản và Word; [Rà soát bản này] ở PR 4.2.
+hỏi [Đổi] / [Không] làm ở bước 6. PR 4.1 đã có xem trước, phiên bản và Word; PR 4.2 thêm [Rà soát bản này].
 
 Tin nhắn lưu trong chat:
 
@@ -280,21 +280,26 @@ Tin nhắn lưu trong chat:
 - **Semantic cache:** không đọc, không ghi ở các nhánh trừ `khong` và `hoi_dap`.
 - **Mẫu viết để che được:** `pii.mask` chỉ nhận một số dạng, nên bản dựng phải ghi "Họ và tên: …", "Số căn cước: …", "Điện
   thoại: …", "Số tài khoản: …" mỗi mục một dòng, tên ở phần ký đứng sau "Ông/Bà", ô địa chỉ gợi ý nhập "số … đường …".
+  Từ PR 4.2 `pii.mask` che cả địa chỉ không có số nhà ("thôn …", "xóm …", "ấp …", "buôn …", "tổ dân phố …", "khu phố …"), "Địa chỉ: 12 Nguyễn
+  Trãi" (thiếu chữ "đường") và tên gõ chữ thường sau "Họ và tên:". Chỉ che phần nhỏ nhất; xã, phường, huyện, tỉnh giữ lại. Phải có dấu hiệu đang
+  ghi địa chỉ thì mới che, nên tên toà án, cơ quan và điều khoản về "thôn, xã" không bị đụng (thử trên toàn bộ kho Pháp Điển HTML ngày 23/12/2026).
+  Không che: mục đích vay, tên ngân hàng.
   Test: dựng mỗi loại bằng giá trị giả rồi `pii.mask`, `leaked()` phải rỗng với tên và các loại số.
 - **Rà soát bản này:**
-  1. Nút ghi rõ "Bản này sẽ được gửi lên để rà soát, tên và số giấy tờ được che trước khi gửi cho AI". Bấm mới gửi: trình
-     duyệt gọi `POST /review/prepare` với `text` là bản đã dựng. Máy chủ của mình nhận bản đầy đủ, che ngay, chỉ lưu bản
+  1. Bấm nút thì hỏi trước, chưa gửi gì: "Nội dung Bản n, gồm thông tin của hai bên (họ tên, số giấy tờ, địa chỉ, điện thoại, tài khoản), sẽ
+     được gửi lên máy chủ và được che trước khi đưa cho AI", kèm giới hạn của bộ che. Bấm [Đồng ý, gửi rà soát] mới gửi, mỗi lần gửi đều hỏi: trình
+     duyệt gọi `POST /review/prepare` với `text` là đúng các dòng của bản đang xem (trừ dòng "Mẫu nháp"). Máy chủ của mình nhận bản đầy đủ, che ngay, chỉ lưu bản
      đã che 30 phút; không dùng `/review/intake` (ngưỡng 800 ký tự, ba cờ). `/review/prepare` luôn che, không phụ thuộc
      `DOC_REVIEW_PII_MASK`.
-  2. **Ở lại trang chat:** hiện `PrepareCard` có sẵn dưới tin nhắn thẻ soạn. Người dùng xác nhận **loại hợp đồng, "Bạn là
+  2. **Ở lại trang chat:** hiện `PrepareCard` có sẵn ngay dưới thẻ file của văn bản đó. Người dùng xác nhận **loại hợp đồng, "Bạn là
      bên nào?", ngày ký** (và giai đoạn hợp đồng nếu bật `DOC_REVIEW_REMEDIES`). Loại và bên chọn sẵn theo thẻ soạn, sửa
-     được. Bấm [Rà soát] mới chạy; [Huỷ] thì quay lại thẻ soạn.
-  3. Chạy `POST /review/analyze` với `draft_id`; tiến trình hiện trong chat (`ReviewProgressCard`).
+     được. Bấm [Rà soát] mới chạy; [Huỷ] thì tiêu điểm về thẻ file.
+  3. Chạy `/api/review` (máy chủ: `/review/analyze`) với `draft_id`; tiến trình hiện trong chat (`ReviewProgressCard`).
   4. **Kết quả là tin nhắn `review_result` trong cùng cuộc trò chuyện** (bản đã che, trình duyệt thay lại giá trị thật).
      "Xem đầy đủ" mở kết quả ở trang `/review`. Lần rà soát được lưu vào lịch sử rà soát (bản đã che), xoá được **riêng**: xoá văn bản
      không xoá lần rà soát, hộp xác nhận xoá nói rõ điều này.
-  - Phần giao diện của 2–4 hiện nằm sau `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` trong `chat/page.tsx`: bước 4 mở thêm cho
-    `NEXT_PUBLIC_DRAFTING`, không bắt bật các cờ kia.
+  - Chạy được khi `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` tắt. `GET /drafting/types/{ma}` trả `ra_soat` là mã loại bên bộ rà soát khi bật
+    `DOC_REVIEW_V2` và bộ rà soát hỗ trợ loại đó; `null` thì không có nút.
   - Nút chỉ hiện khi `GET /drafting/types/{ma}` trả `ra_soat: true`, tức backend bật `DOC_REVIEW_V2` và loại có
     `scopes/<loai>.yaml` với `ho_tro: true`. `xac_nhan_no`, `uy_quyen_don_gian`, `ban_xe` không có nút.
 - **Tuỳ chọn sau v1:** lưu thông tin của chính người dùng ở `localStorage` khi họ tích chọn, kèm nút xoá.
@@ -332,7 +337,9 @@ dieu_khoan:                              # một điều có nhiều khoản; `k
 - Ô: `khi` để ẩn hiện, `suy_tu` chọn sẵn theo ô khác, `mac_dinh_gia_tri` là gợi ý, `nhac_trong`/`nhac_qua_khu` chỉ nhắc chứ không chặn,
   `tu_ngay` để hiện ngày đến hạn dự kiến, `in_ra` là chữ thay thế khi có giá trị hoặc khi trống.
 - `noi_dung` chỉ có `{truong}` và `{truong|bang_chu}`. Giá trị chèn vào là **chữ thuần**: không diễn giải `{…}`, HTML hay Markdown có trong giá trị.
-- Trường trống → `……………`. Mẫu `vay` luôn đủ 9 điều nên chỗ dẫn "Điều 4" không lệch; số khoản đánh sau khi lọc điều kiện.
+- Trường trống → dòng chấm dài theo loại ô (`cham()` trong `draft-build.ts`; mỗi dấu "…" rộng khoảng 4,6 mm trên Word cỡ 13): căn cước 16 dấu,
+  đủ 12 số cách nhau 6 mm; số tài khoản 20; điện thoại 14; năm 6; họ tên và địa chỉ 28, gần hết dòng 160 mm; ô chữ nằm giữa câu 20. Màn hẹp cắt
+  dòng chấm ở mép phải thay vì xuống dòng. Mẫu `vay` luôn đủ 9 điều nên chỗ dẫn "Điều 4" không lệch; số khoản đánh sau khi lọc điều kiện.
 - `frontend/tests/draft-template.test.ts` dựng mọi tổ hợp: không điều rỗng, dẫn đúng điều, không khoản mâu thuẫn, ô nào đang hiện cũng có tác dụng.
 - `hinh_thuc` có ngày hiệu lực vì yêu cầu công chứng đổi từ 01/01/2027 (Luật 04/2026/QH16).
 - Loader từ chối: trường dùng mà không khai, vai trò không có trong `scopes` (khi có khai `scope`), `tran_tu_rule` không tồn tại, thiếu
@@ -407,8 +414,10 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
   Bấm chip căn cứ khi đang xem văn bản → chuyển sang căn cứ; thẻ file mở lại văn bản. Đổi đoạn chat thì đóng khung.
 - `SidePanel` lấy vị trí của `PassagePanel`; nội dung của `PassagePanel` giữ nguyên. Khung văn bản rộng `min(44rem, 50vw)`, cột chat giữ ít nhất 22rem. Dưới 1024px
   thì khung văn bản toàn màn hình; khung căn cứ giữ mốc 768px như cũ. Chỉ dựng **một** bản trong DOM, chọn bằng bề ngang.
-- Thanh trên: tên, chọn phiên bản ("Bản 2, 23/12/2026 14:30"), [Tải Word], [Sửa thông tin], [Rà soát bản này] khi `ra_soat: true`, [Đóng].
-  Hẹp thì các nút tự xuống hàng thứ hai; menu "…" chỉ thêm ở PR 4.2 nếu ba nút không đủ chỗ. Mọi nút áp cho **phiên bản đang xem**.
+- Thanh trên: tên, chọn phiên bản ("Bản 2, 23/12/2026 14:30"), [Tải Word], [Sửa thông tin], [Rà soát bản này] khi có `ra_soat`, [Đóng].
+  Hẹp thì các nút tự xuống hàng thứ hai, không dùng menu "…". Mọi nút áp cho **phiên bản đang xem**.
+- Dưới các nút: "In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối." Đây là **lời khuyên** để tránh bị thay trang, không phải điều luật
+  bắt buộc; không viết thành "phải" và không gắn căn cứ luật.
 - Xem trước và Word cùng đọc danh sách khối của mục 7, không có bộ dựng thứ hai.
 - [Cập nhật] luôn thêm phiên bản mới, không ghi đè. Không đổi giá trị nào thì không tạo bản mới.
 - Tiêu điểm: mở bằng thao tác của người dùng thì tiêu điểm vào tiêu đề khung; Esc và [Đóng] trả tiêu điểm về thẻ file (thẻ không còn thì

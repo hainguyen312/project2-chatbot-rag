@@ -118,3 +118,30 @@ def test_endpoint_follows_the_flags(monkeypatch):
     for ma in ("thue_nha", "khong_co", "../vay"):                 # bật rồi mà chưa có điều khoản thì cũng không mở thẻ
         with pytest.raises(HTTPException):
             goi(ma, "u1")
+
+
+def test_review_code_only_when_review_is_on(monkeypatch):
+    from services import drafting
+    for k, v in (("DRAFTING", "1"), ("DRAFTING_TYPES", "vay"), ("DRAFTING_ALLOW_NHAP", "1")):
+        monkeypatch.setenv(k, v)
+    monkeypatch.delenv("DOC_REVIEW_V2", raising=False)
+    assert drafting.khai_bao("vay")["ra_soat"] is None
+    monkeypatch.setenv("DOC_REVIEW_V2", "1")
+    assert drafting.khai_bao("vay")["ra_soat"] == "vay"
+
+
+def test_drafted_loan_is_fully_masked_before_ai():
+    """Đúng bản chữ mà trình duyệt gửi đi rà soát (frontend/tests/draft-review.test.ts sinh và đối chiếu file này)."""
+    from pathlib import Path
+
+    from services import doc_review
+    from services.contract_review import pii
+    chu = (Path(__file__).resolve().parents[1] / "frontend/tests/fixtures/draft-vay-gui-ra-soat.txt").read_text(encoding="utf-8")
+    gia = ["Trần Thị Bưởi", "Bưởi", "001180000001", "thôn Đoài", "0900000001", "lê văn cam", "001090000002", "tổ dân phố số 5", "0900000002", "19031234567018"]
+    assert pii.leaked(chu, gia) == gia
+    for t in (chu, doc_review.prepare_text(chu)[0]):
+        m = pii.mask(t)
+        assert pii.leaked(m.text, gia) == []
+        assert m.unmask(m.text).casefold() == t.casefold()
+        for giu in ("60.000.000 đồng", "12%/năm", "02/01/2027", "Toà án có thẩm quyền", "Điều 9. Hiệu lực", "xã Yên Bình"):
+            assert giu in m.text

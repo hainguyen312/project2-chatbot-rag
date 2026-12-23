@@ -35,7 +35,7 @@ import {
 } from "@/lib/review-intake";
 import type { IntakeEvent } from "@/components/chat/IntakeCard";
 import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
-import type { PrepareResult } from "@/lib/review-v2";
+import { chonSan, type PrepareResult } from "@/lib/review-v2";
 import { RegionsCard } from "@/components/review/RegionsCard";
 import { type PrepareCoVung, anhXaTuIntake } from "@/lib/handwriting";
 import { OFFICE_3D } from "@/lib/flags";
@@ -52,6 +52,7 @@ import { catBan, daNhap, xoaBan } from "@/lib/draft-form";
 import { docVanBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
+import { chuThuan } from "@/lib/draft-build";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -230,7 +231,7 @@ export default function ChatPage() {
   const [reviewing, setReviewing] = useState<{ chatId: string; stage: string | null } | null>(null);
   // ── Nhận hợp đồng từ ô chat (bước 4d, cờ NEXT_PUBLIC_REVIEW_CHAT_INTAKE) ──
   /** Thẻ "Kiểm tra lại trước khi rà soát" (chọn bên) sau khi bấm [Rà soát] trên thẻ tài liệu */
-  const [chatPrep, setChatPrep] = useState<{ chatId: string; msgIdx: number; prep: PrepareResult } | null>(null);
+  const [chatPrep, setChatPrep] = useState<{ chatId: string; msgIdx: number; prep: PrepareResult; vanBan?: string } | null>(null);   // vanBan: rà soát văn bản vừa soạn, msgIdx = -1
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!REVIEW_CHAT_INTAKE) return;
@@ -465,6 +466,38 @@ export default function ChatPage() {
     if (dongKhung) setKhung(null);
     // Chờ thẻ vẽ xong rồi mới đưa tiêu điểm tới
     requestAnimationFrame(() => { toiThe(id); document.getElementById(`draft-${id}`)?.focus({ preventScroll: true }); });
+  }
+
+  /** Người dùng đã đồng ý gửi: gửi đúng phiên bản đang xem tới /review/prepare (máy chủ che ngay), rồi hiện thẻ xác nhận dưới thẻ file. */
+  async function raSoatVanBan(chatId: string, id: string, so: number, dongKhung: boolean) {
+    if (sendingRef.current) return;
+    const vb = docVanBan(userId, id), b = vb?.ban.find((x) => x.so === so);
+    if (!vb?.ra_soat || !b) return;
+    sendingRef.current = true;
+    setSending(true);
+    setChatPrep(null);
+    if (dongKhung) setKhung(null);
+    setPendingChatId(chatId);
+    setPendingStatus("Đang che thông tin cá nhân và đọc các bên…");
+    try {
+      const fd = new FormData();
+      fd.append("text", chuThuan(b.khoi));
+      const token = await getIdToken();
+      const res = await fetch("/api/review/prepare", { method: "POST", body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        chatActions.setError(typeof data.detail === "string" && res.status !== 404 ? data.detail : "Chưa rà soát được văn bản này, bạn thử lại sau nhé.");
+        return;
+      }
+      setChatPrep({ chatId, msgIdx: -1, vanBan: id, prep: chonSan(data as PrepareResult, vb.ra_soat, b.vai_tro) });
+      requestAnimationFrame(() => document.getElementById(`ra-soat-${id}`)?.focus());
+    } catch {
+      chatActions.setError("Mất kết nối khi gửi văn bản, vui lòng thử lại.");
+    } finally {
+      setPendingChatId(null); setPendingStatus(null);
+      setSending(false);
+      sendingRef.current = false;
+    }
   }
 
   /** `lawIdx`: bấm [Tôi đang hỏi về pháp luật] dưới tin nhắn đó, trả lời luật cho đúng câu hỏi đứng trước. */
@@ -965,6 +998,7 @@ export default function ChatPage() {
     const cp = chatPrep;
     setChatPrep(null);
     if (!cp) return;
+    if (cp.vanBan) { document.getElementById(maTheFile(cp.vanBan))?.focus(); return; }
     const chat = chatActions.getChat(cp.chatId);
     const card = chat?.messages[cp.msgIdx]?.intake;
     if (chat && card) {
@@ -1536,8 +1570,16 @@ export default function ChatPage() {
                             void doiThe(activeChat._id, thayThe(id, bo)).then(() => { if (!bo && cu) toiThe(cu); });
                           }} />
                       ) : DRAFTING && m.kind === "draft_file" && m.draft_file ? (
+                        <>
                         <DraftFileCard file={m.draft_file} uid={userId} dangXem={vanBanMo?.id === m.draft_file.id}
                           onOpen={() => moVanBan(activeChat._id, m.draft_file!.id)} onRefill={() => void suaVanBan(activeChat._id, m.draft_file!.id, null, false)} />
+                        {chatPrep?.vanBan === m.draft_file.id && chatPrep.chatId === activeChat._id && (
+                          <div id={`ra-soat-${m.draft_file.id}`} tabIndex={-1} className="scroll-mt-4 md:max-w-[85%]" style={{ outline: "none", boxShadow: "none" }}>
+                            <PrepareCard key={chatPrep.prep.draft_id} prep={chatPrep.prep} busy={sending} onConfirm={(c) => void runChatAnalyze(c)}
+                              onCancel={() => void cancelChatPrep()} />
+                          </div>
+                        )}
+                        </>
                       ) : (
                       <MessageRow
                         m={showMsg(m)} idx={idx} chatId={activeChat._id}
@@ -1583,7 +1625,7 @@ export default function ChatPage() {
                         )}
                       </div>
                     )}
-                    {REVIEW_CHAT_INTAKE && chatPrep?.chatId === activeChat._id && (
+                    {REVIEW_CHAT_INTAKE && chatPrep?.chatId === activeChat._id && !chatPrep.vanBan && (
                       <div className="anim-fade-up max-w-[85%] md:max-w-[75%]">
                         {(chatPrep.prep as PrepareCoVung).vung_can_xac_nhan?.length ? (
                           <RegionsCard prep={chatPrep.prep as PrepareCoVung} busy={sending} getToken={getIdToken}
@@ -1844,7 +1886,8 @@ export default function ChatPage() {
             )}
             {vanBanMo && khung?.loai === "van_ban" && (
               <DraftPanel key={`${khung.id}:${khung.nonce}`} file={vanBanMo} uid={userId} onClose={dongVanBan}
-                onEdit={(so, toanManHinh) => void suaVanBan(khung.chatId, khung.id, so, toanManHinh)} />
+                onEdit={(so, toanManHinh) => void suaVanBan(khung.chatId, khung.id, so, toanManHinh)}
+                banViec={sending} onReview={(so, toanManHinh) => void raSoatVanBan(khung.chatId, khung.id, so, toanManHinh)} />
             )}
           </div>
         </main>
