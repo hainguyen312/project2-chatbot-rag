@@ -17,6 +17,7 @@ import { AuthButton } from "@/components/auth/AuthButton";
 import { useAuth } from "@/hooks/useAuth";
 import { OFFICE_3D } from "@/lib/flags";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
+import { MascotHello } from "@/components/motion/MascotHello";
 import { TypeText, typeDuration, type TypePart } from "@/components/motion/TypeText";
 
 const EXAMPLES = [
@@ -187,8 +188,7 @@ export function Landing() {
             style={{ maskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)" }}
             aria-hidden />
           <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-10 text-center md:pb-28 md:pt-14">
-            {/* Trang luật → dòng căn cứ được tô → dấu đỏ son (Lottie, dựng bằng LottieFiles Creator) */}
-            <LottiePlayer src="/lottie/hero-seal.json" width={176} height={132} delay={250} className="mx-auto -mb-1" />
+            <MascotHello height={168} className="mx-auto mb-3" />
             <p className="anim-fade-up mx-auto inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px]"
               style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
               <Scale size={14} aria-hidden /> Trợ lý pháp luật Việt Nam · có dẫn căn cứ
