@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { chatActions, provisionalTitle, useChatStore, type Message } from "@/store/chat-store";
 import { insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
+import { historyForLLM } from "@/lib/drafting";
 import { demoStream } from "./demoStream";
 import { director, type Passage, type StreamEvent } from "./director";
 
@@ -136,7 +137,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
             signal,
             body: JSON.stringify({
               prompt: text,
-              history: history.map(({ role, content }) => ({ role, content })),
+              history: historyForLLM(history).map(({ role, content }) => ({ role, content })),
               query_mode: queryMode,
               user_id: userId,
               chat_id: chatId,

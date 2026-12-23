@@ -46,6 +46,7 @@ from agents.quick_agent import is_meta_conversation
 from retrieve.build_graph import GraphRAGRetriever, get_neo4j
 from services import chat_safety
 from services.chat_safety import replies as safety_replies
+from services import drafting
 from retrieve.two_stage_search import client, collection
 from services.agentic_rag import (
     RAG_AGENT_TOOLS,
@@ -232,6 +233,10 @@ class RagChatRequest(BaseModel):
     intake_id: Optional[str] = None
     # Cờ CHAT_ESCALATE_V2: người dùng bấm [Tôi đang hỏi về pháp luật] dưới đoạn an toàn, prompt là đúng tin nhắn đó.
     hoi_luat: bool = False
+    # Cờ DRAFTING (docs/specs/drafting-v1): trình duyệt hiện được sự kiện draft; thẻ soạn đang mở {id, the, loai, luot, ung_vien},
+    # không có giá trị nào của thẻ. Sai dạng thì coi như không có thẻ.
+    ho_tro_the: bool = False
+    the_dang_mo: Optional[Any] = None
 
 
 class RagChatResponse(BaseModel):
@@ -246,12 +251,15 @@ class RagChatResponse(BaseModel):
     memories_used: List[Dict[str, Any]] = Field(default_factory=list)
     review: Optional[Dict[str, Any]] = None   # bước 4c: {review_id, review_ids_moi, review_ids_mat, kiem_trich}
     an_toan: Optional[Dict[str, Any]] = None  # cờ CHAT_ESCALATE_V2: {loai} khi lượt có đoạn an toàn; không có thì bỏ hẳn trường
+    draft: Optional[Dict[str, Any]] = None    # cờ DRAFTING: thẻ soạn thảo, cùng nội dung với sự kiện draft của /rag/stream
+    soan_loai: Optional[str] = None           # cờ DRAFTING: câu hỏi về loại văn bản soạn được
 
     @model_serializer(mode="wrap")
-    def _bo_an_toan_trong(self, handler):
+    def _bo_truong_trong(self, handler):
         d = handler(self)
-        if d.get("an_toan") is None:
-            d.pop("an_toan", None)
+        for k in ("an_toan", "draft", "soan_loai"):
+            if d.get(k) is None:
+                d.pop(k, None)
         return d
 
 
@@ -268,6 +276,12 @@ def _classify(req: "RagChatRequest", prompt: str, history: List[Dict[str, Any]])
     if d.action == Action.SAFETY and req.hoi_luat:
         return replace(d, action=Action.PROCEED, answer_text=None, sentiment="neutral", safety=chat_safety.bam_hoi_luat(d.safety))
     return d
+
+
+def _nhan_dien_soan(req: "RagChatRequest", prompt: str):
+    """Yêu cầu soạn thảo, xét trước run_pre_retrieve. None: tắt cờ hoặc không áp dụng, chat chạy như cũ."""
+    return drafting.nhan_dien(prompt, ho_tro_the=req.ho_tro_the, the=req.the_dang_mo, hoi_luat=req.hoi_luat, client=oai_client,
+                              chat_co_hop_dong=bool(req.review_id or req.review_ids or req.intake_id))
 
 
 def _safe_normalized_query(prompt: str, rewritten: Optional[str]) -> str:
@@ -552,6 +566,11 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     prompt = req.prompt.strip()
     history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
     ctx, mat = _chat_contract(req, uid)    # bước 4c; cờ tắt → (None, [])
+    soan = _nhan_dien_soan(req, prompt)
+    if drafting.ra_the(soan):              # dừng ở đây: không bộ nhớ, không semantic cache, không agent
+        the = drafting.the_draft(soan)
+        return RagChatResponse(answer=the["loi"], action="draft", draft=the)
+    soan_meta = drafting.meta(soan)
     decision = _classify(req, prompt, history_for_processing)
     kq = decision.safety                   # None khi tắt cờ CHAT_ESCALATE_V2 hoặc câu hỏi thường
     an_toan = chat_safety.truong_meta(kq)
@@ -646,6 +665,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
                     confidence_score=confidence,
                     hallucination_warning=hallucination,
                     cache_hit=True,
+                    **soan_meta,
                 )
         except Exception as e:
             print(f"[Cache lookup error] {e}")
@@ -709,6 +729,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
         memories_used=memories_used,
         review=_chat_contract_meta(ctx, mat, kiem),
         **an_toan,
+        **soan_meta,
     )
 
 
@@ -736,6 +757,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
     Cờ CHAT_ESCALATE_V2: lượt có đoạn an toàn thì mọi meta có "an_toan": {"loai"}, meta đầu tiên ra ngay sau khi phân loại và
     có thêm "doan" (đoạn an toàn) để giao diện hiện trước khi có phần trả lời luật. "nut": lượt chỉ có đoạn an toàn, giao diện hiện
     nút [Tôi đang hỏi về pháp luật]; bấm thì gửi lại đúng tin nhắn đó kèm hoi_luat=true.
+    Cờ DRAFTING và request có ho_tro_the: yêu cầu soạn thảo trả một sự kiện {"type":"draft", ...} rồi done, không có meta hay token.
     """
     ctx0, mat = _chat_contract(req, uid)   # 404 trước khi mở luồng SSE
 
@@ -744,6 +766,13 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         prompt = req.prompt.strip()
         history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
         yield _sse_stage("reception", "Lễ tân đang tiếp nhận yêu cầu...")
+        soan = _nhan_dien_soan(req, prompt)
+        if drafting.ra_the(soan):          # dừng ở đây: không bộ nhớ, không semantic cache, không agent
+            yield _sse_stage("reception_done", "Đã phân loại yêu cầu", action="draft")
+            yield f"data: {_json.dumps(drafting.the_draft(soan), ensure_ascii=False)}\n\n"
+            yield f"data: {_json.dumps({'type':'done'}, ensure_ascii=False)}\n\n"
+            return
+        soan_meta = drafting.meta(soan)
         decision = _classify(req, prompt, history_for_processing)
         kq = decision.safety               # None khi tắt cờ CHAT_ESCALATE_V2 hoặc câu hỏi thường
         an_toan = chat_safety.truong_meta(kq)
@@ -834,7 +863,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                     cached_passages = meta.get("passages", [])
                     cached_sources  = meta.get("sources", [])
                     cc, hw = _compute_confidence(cached_passages, meta.get("iterations", 1))
-                    yield f"data: {_json.dumps({'type':'meta','action':'proceed','normalized_query':normalized_query,'passages':cached_passages,'sources':cached_sources,'iterations':meta.get('iterations',1),'agentic':True,'confidence_score':cc,'hallucination_warning':hw,'cache_hit':True,'memories_used':memories_used}, ensure_ascii=False)}\n\n"
+                    yield f"data: {_json.dumps({'type':'meta','action':'proceed','normalized_query':normalized_query,'passages':cached_passages,'sources':cached_sources,'iterations':meta.get('iterations',1),'agentic':True,'confidence_score':cc,'hallucination_warning':hw,'cache_hit':True,'memories_used':memories_used, **soan_meta}, ensure_ascii=False)}\n\n"
                     for part in _chunk_stream_text(cached.get("answer", "")):
                         yield f"data: {_json.dumps({'type':'token','text':part}, ensure_ascii=False)}\n\n"
                     yield f"data: {_json.dumps({'type':'done'}, ensure_ascii=False)}\n\n"
@@ -876,7 +905,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                     yield sse({"type": "meta", "action": "proceed", "normalized_query": normalized_query,
                                "passages": passages, "sources": web_sources, "iterations": ev["iteration"],
                                "agentic": True, "confidence_score": cc, "hallucination_warning": hw,
-                               "cache_hit": False, "memories_used": memories_used, **_review_meta_field(ctx, mat), **an_toan})
+                               "cache_hit": False, "memories_used": memories_used, **_review_meta_field(ctx, mat), **an_toan, **soan_meta})
                 elif t == "token":
                     stream_full_answer += ev["text"]
                     if not hold:

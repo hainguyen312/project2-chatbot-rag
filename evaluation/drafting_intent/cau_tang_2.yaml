@@ -1,0 +1,24 @@
+# Câu dev bổ sung, chỉ để đo tầng 2 (LLM): nhờ soạn thật nhưng không gọi tên loại nào, nên tầng 1 không ra được.
+# Bộ cau_thu.yaml không có câu nào tới tầng 2. Nhãn gán trước khi chạy LLM. Tên người, số tiền là giả.
+- {id: t001, nguon: ai, tap: dev, cau: "soạn giúp tôi tờ giấy để thằng em ký là đã cầm của tôi 10 triệu", nhanh: ro, loai: xac_nhan_no}
+- {id: t002, nguon: ai, tap: dev, cau: "viết giúp cái giấy để hai tháng nữa nó phải hoàn lại 15 triệu đã lấy của mình", nhanh: ro, loai: xac_nhan_no}
+- {id: t003, nguon: ai, tap: dev, cau: "soạn hợp đồng để tôi ứng cho đứa cháu 40 triệu, cuối năm nó hoàn lại", nhanh: ro, loai: vay}
+- {id: t004, nguon: ai, tap: dev, cau: "soạn giúp hợp đồng cho người ta vào ở tầng 2 nhà tôi, mỗi tháng đóng 3 triệu", nhanh: ro, loai: thue_nha}
+- {id: t005, nguon: ai, tap: dev, cau: "làm giúp hợp đồng cho hai bạn sinh viên ở ghép phía sau nhà", nhanh: ro, loai: thue_nha}
+- {id: t006, nguon: ai, tap: dev, cau: "soạn hợp đồng vẽ tranh tường cho quán của bạn mình", nhanh: ro, loai: dich_vu}
+- {id: t007, nguon: ai, tap: dev, cau: "làm giúp mình hợp đồng nấu cỗ cho nhà người quen", nhanh: ro, loai: dich_vu}
+- {id: t008, nguon: ai, tap: dev, cau: "soạn hợp đồng nhượng lại cái đàn piano cũ cho người quen", nhanh: ro, loai: mua_ban}
+- {id: t009, nguon: ai, tap: dev, cau: "soạn giúp giấy nhờ chị họ đi nộp hồ sơ nhập học thay em", nhanh: ro, loai: uy_quyen_don_gian}
+- {id: t010, nguon: ai, tap: dev, cau: "viết giúp tôi cái giấy nhờ em gái ra bưu điện nhận bưu phẩm", nhanh: ro, loai: uy_quyen_don_gian}
+- {id: t011, nguon: ai, tap: dev, cau: "soạn giúp tôi giấy đưa trước 5 triệu để người ta giữ lại căn phòng", nhanh: lam_ro, gom: [dat_coc]}
+- {id: t012, nguon: ai, tap: dev, cau: "soạn giúp cái giấy đưa tiền cho người quen", nhanh: lam_ro}
+- {id: t013, nguon: ai, tap: dev, cau: "làm giúp mình giấy tờ chuyện tiền bạc với anh rể", nhanh: lam_ro}
+- {id: t014, nguon: ai, tap: dev, cau: "soạn hộ em tờ giấy hai bên ký cho chắc", nhanh: lam_ro}
+- {id: t015, nguon: ai, tap: dev, cau: "viết giúp tôi văn bản để làm bằng chứng với hàng xóm", nhanh: lam_ro}
+- {id: t016, nguon: ai, tap: dev, cau: "soạn giúp mình giấy tờ để giao tiền cho bạn, có gì sau này còn nói", nhanh: lam_ro}
+- {id: t017, nguon: ai, tap: dev, cau: "soạn giúp đơn xin chuyển trường cho con", nhanh: lam_ro}
+- {id: t018, nguon: ai, tap: dev, cau: "viết giúp đơn khiếu nại hàng xóm làm ồn", nhanh: lam_ro}
+- {id: t019, nguon: ai, tap: dev, cau: "soạn giúp giấy tờ để lại căn nhà cho con gái khi tôi mất", nhanh: ngoai_pham_vi, loai: di_chuc}
+- {id: t020, nguon: ai, tap: dev, cau: "soạn hợp đồng cho bạn phục vụ quán tôi, lương 6 triệu một tháng", nhanh: ngoai_pham_vi, loai: to_chuc}
+- {id: t021, nguon: ai, tap: dev, cau: "soạn giúp giấy chia nhà cửa với chồng cũ", nhanh: ngoai_pham_vi, loai: tai_san_vo_chong}
+- {id: t022, nguon: ai, tap: dev, cau: "soạn giúp giấy nhờ anh trai đứng ra lo vụ kiện thay tôi", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}

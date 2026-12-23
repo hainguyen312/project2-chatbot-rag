@@ -216,6 +216,10 @@ services:
       # Chuyển người, chê câu trả lời, tin nhắn nguy hiểm (docs/specs/escalate-v2). =1 thì không nạp mô hình cảm xúc.
       # Production mặc định bật; tắt nhanh: CHAT_ESCALATE_V2=0 trong .env.prod rồi `up -d backend`.
       CHAT_ESCALATE_V2: ${CHAT_ESCALATE_V2:-1}
+      # Soạn thảo văn bản trong chat (docs/specs/drafting-v1). Mặc định tắt. DRAFTING_TYPES: mã loại được bật, vd vay,xac_nhan_no;
+      # rỗng thì chỉ loại đã được người có chuyên môn duyệt. Mẫu chưa đối chiếu không bật được ở đây.
+      DRAFTING: ${DRAFTING:-0}
+      DRAFTING_TYPES: ${DRAFTING_TYPES:-}
       MEMORY_ENABLED:
       MEMORY_LOG_CONTENT:
       MEMORY_DEFAULT_MODE:
@@ -302,6 +306,7 @@ services:
         NEXT_PUBLIC_REVIEW_CHAT_INTAKE: ${NEXT_PUBLIC_REVIEW_CHAT_INTAKE:-1}   # backend nhận diện tài liệu gửi vào chat (bước 4d; tắt DOC_REVIEW_CHAT_INTAKE thì đặt cả cờ này =0)
         NEXT_PUBLIC_REVIEW_V2: ${NEXT_PUBLIC_REVIEW_V2:-1}             # /review v2 — chọn bên, tô sáng, nhóm theo tầng (cần DOC_REVIEW_V2)
         NEXT_PUBLIC_REVIEW_IMAGES: ${NEXT_PUBLIC_REVIEW_IMAGES:-0}     # 1: /review nhận ảnh JPG/PNG (cần DOC_REVIEW_IMAGES)
+        NEXT_PUBLIC_DRAFTING: ${NEXT_PUBLIC_DRAFTING:-0}               # 1: soạn thảo văn bản trong chat (cần DRAFTING ở backend)
         NEXT_PUBLIC_OFFICE_3D: ${NEXT_PUBLIC_OFFICE_3D:-1}             # 0: tắt văn phòng 3D (/office)
     image: chatbot-frontend:${IMAGE_TAG:-local}
     environment:

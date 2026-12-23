@@ -1,0 +1,60 @@
+"""Kết quả nhận diện → sự kiện `draft` (03-thiet-ke.md mục 4). Lời văn hiện cho người dùng nằm ở đây, không do LLM viết.
+
+`loi` không bao giờ chứa giá trị người dùng gõ: nó được lưu làm nội dung tin nhắn và gửi lại trong history.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from .intent import HOI_CHUNG, KHAC, KetQua
+from .types import LOAI, NGOAI, LuaChon
+
+# Chủ dự án duyệt 23/12/2026. "có thể bị coi là vô hiệu": Điều 124 Bộ luật Dân sự 91/2015/QH13, giao dịch dân sự vô hiệu do giả tạo
+# (kho Pháp Điển, Điều 9.1.LQ.124, mở 23/12/2026).
+TU_CHOI = ("Mình không giúp soạn giấy tờ ghi lùi ngày, giấu lãi thật hoặc che một giao dịch khác. Giấy như vậy có thể bị coi là vô hiệu và "
+           "gây bất lợi cho chính bạn khi có tranh chấp. Bạn kể đúng sự việc, mình sẽ giúp tìm quy định liên quan.")
+NGOAI_PHAM_VI = "Mình chưa soạn được loại văn bản này. Bạn có thể hỏi mình về thủ tục và giấy tờ cần chuẩn bị."
+HUY = "Mình đã nhận yêu cầu dừng soạn văn bản."
+CAP_NHAT = "Mình đã nhận yêu cầu sửa văn bản đang soạn."
+
+
+def chua_bat(bat: list[str]) -> str:
+    """Người dùng cần loại chưa bật: nói thẳng, chỉ kể tên loại đang có, không tự chuyển sang loại đó."""
+    co = ", ".join(LOAI[x].ten for x in bat)
+    return "Mình chưa soạn được loại này." + (f" Hiện mình soạn được: {co}." if co else "")
+
+
+def _lua_chon(c: LuaChon, bat: list[str]) -> dict[str, Any]:
+    d: dict[str, Any] = {"nhan": c.nhan, "loai": c.loai}
+    if c.loai is None:
+        d["viec"] = "khac" if c == KHAC else "hoi"
+    elif c.loai in NGOAI:
+        d["loi"] = NGOAI_PHAM_VI
+    elif c.loai not in bat:
+        d["loi"] = chua_bat(bat)                          # bấm thì trình duyệt hiện câu này, không mở thẻ điền
+    return d
+
+
+def dung(kq: KetQua, bat: list[str]) -> dict[str, Any]:
+    """`bat`: mã các loại đang bật. Loại chưa bật vẫn nằm trong câu hỏi phân biệt."""
+    e: dict[str, Any] = {"type": "draft", "loai": kq.loai, "ten": LOAI[kq.loai].ten if kq.loai in LOAI else None}
+    if kq.nhanh == "tu_choi":
+        return {**e, "the": "tu_choi", "loi": TU_CHOI}
+    if kq.nhanh == "ngoai_pham_vi":
+        return {**e, "the": "huong_dan", "loi": NGOAI_PHAM_VI}
+    if kq.nhanh == "huy":
+        return {**e, "the": "huy", "loi": HUY}
+    if kq.nhanh == "cap_nhat":
+        return {**e, "the": "cap_nhat", "loi": CAP_NHAT, "goi_y": kq.goi_y, "can_xac_nhan": kq.can_xac_nhan}
+    if kq.nhanh == "ro":
+        if kq.loai not in bat:
+            return {**e, "the": "huong_dan", "loi": chua_bat(bat)}
+        return {**e, "the": "dien", "loi": f"Bạn muốn soạn {LOAI[kq.loai].ten}.", "vai_tro": kq.vai_tro, "goi_y": kq.goi_y}
+    if kq.nhanh != "lam_ro":
+        raise ValueError("nhánh này không có thẻ")
+    chon = kq.lua_chon or (*(LuaChon(LOAI[x].ten.capitalize(), x) for x in bat), KHAC)
+    xs = [_lua_chon(c, bat) for c in chon]
+    for x in xs:
+        if x.get("viec") == "khac":
+            x["loi"] = chua_bat(bat)
+    return {**e, "the": "lam_ro", "loi": kq.cau_hoi or HOI_CHUNG, "cau_hoi": kq.cau_hoi or HOI_CHUNG, "lua_chon": xs, "luot": kq.luot}

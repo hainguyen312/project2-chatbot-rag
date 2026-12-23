@@ -1,0 +1,28 @@
+ma: thue_nha
+ten: hợp đồng thuê nhà
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+scope: thue_nha
+ten_van_ban:
+  - '(?:hợp đồng|giấy|giao kèo)(?: (?:cho|cho người|cho khách|cho sinh viên))? (?:thuê|mướn|ở)(?: (?:lại|nguyên|căn|cái|một|1))* (?:nhà|phòng|trọ|căn hộ|chung cư|homestay|ký túc)(?: trọ| ở)?'
+  - 'hợp đồng (?:nhà trọ|phòng trọ|trọ|căn hộ|thuê trọ)'
+tu_khoa:
+  - '(?:thuê|mướn)(?! (?:người|thợ|bạn|đội|ai|bên|gia sư))(?: \w+){0,3} (?:nhà|phòng|trọ|căn hộ|chung cư)'
+  - '(?:nhà|phòng|căn hộ|chung cư|trọ)(?: \w+){0,4} (?:cho thuê|thuê|mướn)'
+  - 'phòng trọ|nhà trọ|chủ trọ|khách trọ|tiền trọ|tiền nhà|ở trọ|thuê trọ'
+thang_tu_khoa: [nha_dat]
+hoi:
+  cau_hoi: Bạn cần giấy giữ chỗ hay hợp đồng thuê?
+  lua_chon:
+    - {nhan: "Hợp đồng thuê luôn", loai: thue_nha, tra_loi: 'thuê|thuê luôn|hợp đồng'}
+    - {nhan: "Giấy đặt cọc giữ chỗ", loai: dat_coc, tra_loi: 'giữ chỗ|cọc|đặt cọc'}
+vai_tro:
+  - {ma: ben_cho_thue, ten: Bên cho thuê}
+  - {ma: ben_thue, ten: Bên thuê}
+truong:
+  - {id: gia_thue, ten: Giá thuê mỗi tháng, kieu: tien, dinh_danh: false, mac_dinh: true, theo_thang: true, ten_goi: ["giá thuê", "tiền thuê", "giá phòng", "tiền phòng", "tiền nhà", "giá"], dong_tu_goi: ["cho thuê", "thuê"]}
+  - {id: tien_coc, ten: Tiền cọc, kieu: tien, dinh_danh: false, ten_goi: ["tiền đặt cọc", "tiền cọc", "đặt cọc", "cọc"]}
+  - {id: thoi_han_thang, ten: Thời hạn thuê (tháng), kieu: thang, dinh_danh: false, mac_dinh: true, ten_goi: ["thời hạn thuê", "thời hạn", "thời gian thuê", "thời gian", "kỳ hạn", "hạn"], dong_tu_goi: ["cho thuê", "thuê"]}
+  - {id: ngay_giao, ten: Ngày giao nhà, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao nhà", "ngày nhận phòng", "ngày vào ở"]}

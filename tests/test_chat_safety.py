@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 import pytest
 import yaml
 
-from services import chat_safety
+from services import chat_safety, drafting
 from services.chat_safety import replies
 from services.chat_safety.detect import KetQua, xet
 
@@ -148,7 +148,7 @@ class _Resp(SimpleNamespace):
 
 def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src: str = SRC) -> dict:
     """Chạy đúng mã của rag_chat, rag_stream, chat_title, _chat_may_remember với phụ thuộc giả; `goi` ghi các lời gọi ra ngoài."""
-    names = {"rag_chat", "rag_stream", "chat_title", "_chat_may_remember", "_sse_stage", "_classify"}
+    names = {"rag_chat", "rag_stream", "chat_title", "_chat_may_remember", "_sse_stage", "_classify", "_nhan_dien_soan"}
     body = []
     for n in ast.parse(src).body:
         if isinstance(n, ast.FunctionDef) and n.name in names:
@@ -177,7 +177,7 @@ def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src
 
     ns = dict(
         Any=Any, Dict=Dict, List=List, Optional=Optional, _json=json, Action=Action, run_pre_retrieve=run_pre_retrieve, replace=dataclasses.replace,
-        chat_safety=chat_safety, safety_replies=replies, RagChatRequest=Any, ChatTitleRequest=Any, RagChatResponse=_Resp,
+        chat_safety=chat_safety, drafting=drafting, safety_replies=replies, RagChatRequest=Any, ChatTitleRequest=Any, RagChatResponse=_Resp,
         _chat_contract=lambda r, u: (None, []), _chat_contract_meta=lambda *a: None, _review_meta_field=lambda *a: {},
         _chat_contract_from_pointer=lambda *a: None, _chat_has_contract_marks=lambda r: False, is_meta_conversation=lambda p: False,
         _is_personal_query=lambda p: False, _safe_normalized_query=lambda p, r: r or p, rewrite_query_v2=ghi("rewrite"),
@@ -197,7 +197,7 @@ def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src
 
 def _req(prompt: str, history=(), hoi_luat=False):
     return SimpleNamespace(prompt=prompt, history=[SimpleNamespace(model_dump=lambda m=m: dict(m)) for m in history],
-                           query_mode="normal", user_id=None, chat_id="c1", review_id=None, review_ids=[], intake_id=None, hoi_luat=hoi_luat)
+                           query_mode="normal", user_id=None, chat_id="c1", review_id=None, review_ids=[], intake_id=None, hoi_luat=hoi_luat, ho_tro_the=False, the_dang_mo=None)
 
 
 def _stream(ns, prompt, history=(), hoi_luat=False) -> list[dict]:

@@ -1,0 +1,134 @@
+# Bộ câu dev thứ hai: viết theo 7 nhóm lỗi chủ dự án nêu (23/12/2026), không kèm câu nào của holdout.
+# Nhãn gán trước khi chạy và trước khi sửa intent.py. Do AI viết. `vai_tro: null`: câu không nói rõ bên nào, phải để trống.
+# Nhóm 1: chữ chỉ công việc không đủ để ra dich_vu, phải có quan hệ thuê làm hoặc trả công
+- {id: m001, nguon: ai, tap: dev, cau: "tôi đang sửa nhà thì hàng xóm khiếu nại vì ồn", nhanh: khong}
+- {id: m002, nguon: ai, tap: dev, cau: "dọn nhà thấy giấy tờ của chủ cũ để lại thì xử lý sao", nhanh: khong}
+- {id: m003, nguon: ai, tap: dev, cau: "tôi chụp ảnh ở chỗ công cộng bị bảo vệ giữ máy", nhanh: khong}
+- {id: m004, nguon: ai, tap: dev, cau: "tự ý sửa nhà không xin phép bị phạt bao nhiêu", nhanh: khong}
+- {id: m005, nguon: ai, tap: dev, cau: "chuyển nhà sang quận khác có phải đăng ký tạm trú lại không", nhanh: khong}
+- {id: m006, nguon: ai, tap: dev, cau: "con tôi học lớp thiết kế mà trường không cấp bằng", nhanh: khong}
+- {id: m007, nguon: ai, tap: dev, cau: "xe tải chuyển hàng đi ngang làm đổ tường rào nhà tôi", nhanh: khong}
+- {id: m008, nguon: ai, tap: dev, cau: "thuê thợ sơn nhà xong họ đòi thêm tiền so với lúc nói", nhanh: hoi_dap, loai: dich_vu}
+- {id: m009, nguon: ai, tap: dev, cau: "mình trả tiền cho một bạn làm web mà ba tháng chưa thấy gì", nhanh: hoi_dap, loai: dich_vu}
+- {id: m010, nguon: ai, tap: dev, cau: "giúp mình soạn cái giấy, mình đang chuyển nhà nên đồ đạc lung tung", nhanh: lam_ro}
+- {id: m011, nguon: ai, tap: dev, cau: "mình thuê người dọn nhà theo tuần, soạn hợp đồng giúp mình", nhanh: lam_ro, gom: [dich_vu]}
+- {id: m012, nguon: ai, tap: dev, cau: "tôi trả công cho cậu em sửa lại cái bếp, viết giúp tờ giấy hai bên ký", nhanh: lam_ro, gom: [dich_vu]}
+- {id: m013, nguon: ai, tap: dev, cau: "soạn hợp đồng dịch vụ dọn vệ sinh, tôi là bên thuê", nhanh: ro, loai: dich_vu, vai_tro: ben_su_dung_dich_vu}
+# Nhóm 2: muốn có văn bản mà không dùng động từ soạn, hoặc động từ đứng xa
+- {id: m014, nguon: ai, tap: dev, cau: "em cần một tờ giấy về chuyện cho đứa bạn mượn tiền", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {id: m015, nguon: ai, tap: dev, cau: "mình cần có giấy tờ đàng hoàng với người ta", nhanh: lam_ro}
+- {id: m016, nguon: ai, tap: dev, cau: "nhờ bạn cái giấy cho người ta vào thuê phòng", nhanh: lam_ro, gom: [thue_nha]}
+- {id: m017, nguon: ai, tap: dev, cau: "muốn có tờ giấy để thằng em thừa nhận còn nợ mình", nhanh: lam_ro, gom: [xac_nhan_no]}
+- {id: m018, nguon: ai, tap: dev, cau: "giúp mình một tờ giấy để hai bên cùng ký", nhanh: lam_ro}
+- {id: m019, nguon: ai, tap: dev, cau: "mình cần tờ giấy cho khoản cọc mua xe", nhanh: lam_ro, gom: [dat_coc]}
+- {id: m020, nguon: ai, tap: dev, cau: "nhờ ad lo giúp phần giấy tờ bán con xe máy", nhanh: lam_ro, gom: [ban_xe]}
+- {id: m021, nguon: ai, tap: dev, cau: "bán bộ bàn ghế cho hàng xóm, muốn có tờ giấy cho rõ ràng", nhanh: lam_ro, gom: [mua_ban]}
+- {id: m022, nguon: ai, tap: dev, cau: "tôi với chị gái thống nhất chuyện vay mượn rồi, giờ chỉ thiếu tờ hợp đồng, nhờ bạn", nhanh: lam_ro, gom: [vay]}
+- {id: m023, nguon: ai, tap: dev, cau: "soạn cho gia đình tôi, càng sớm càng tốt nhé, một tờ giấy thoả thuận", nhanh: lam_ro}
+- {id: m024, nguon: ai, tap: dev, cau: "cần tờ uỷ quyền cho vợ mình", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {id: m025, nguon: ai, tap: dev, cau: "nhờ bạn hợp đồng thuê nhà với", nhanh: ro, loai: thue_nha}
+- {id: m026, nguon: ai, tap: dev, cau: "giúp mình hợp đồng vay tiền nhé", nhanh: ro, loai: vay}
+- {id: m027, nguon: ai, tap: dev, cau: "nhờ ad cho em cái giấy đặt cọc thuê phòng", nhanh: ro, loai: dat_coc}
+- {id: m028, nguon: ai, tap: dev, cau: "tôi cần một hợp đồng thuê nhà", nhanh: lam_ro, gom: [thue_nha]}
+- {id: m029, nguon: ai, tap: dev, cau: "muốn có giấy bán xe để đưa cho người mua", nhanh: lam_ro, gom: [ban_xe]}
+# Nhóm 3: muốn có hợp đồng mà chưa biết loại nào
+- {id: m030, nguon: ai, tap: dev, cau: "tôi muốn làm hợp đồng mà chưa biết loại nào hợp", nhanh: lam_ro}
+- {id: m031, nguon: ai, tap: dev, cau: "mình cần giấy tờ ràng buộc hai bên nhưng không rõ gọi là gì", nhanh: lam_ro}
+- {id: m032, nguon: ai, tap: dev, cau: "hai bên muốn ký với nhau cái gì đó cho chắc, bạn soạn được loại nào", nhanh: lam_ro}
+- {id: m033, nguon: ai, tap: dev, cau: "em muốn có hợp đồng, chưa biết chọn mẫu nào", nhanh: lam_ro}
+- {id: m034, nguon: ai, tap: dev, cau: "không biết nên dùng loại giấy nào, bạn giúp mình soạn nhé", nhanh: lam_ro}
+- {id: m035, nguon: ai, tap: dev, cau: "cần văn bản để thoả thuận với người quen, loại nào cũng được", nhanh: lam_ro}
+# Nhóm 4: không dấu
+- {id: m036, nguon: ai, tap: dev, cau: "soan ho em cai hop dong thue nha", nhanh: ro, loai: thue_nha}
+- {id: m037, nguon: ai, tap: dev, cau: "viet dum minh hop dong vay tien voi", nhanh: ro, loai: vay}
+- {id: m038, nguon: ai, tap: dev, cau: "lam giup to giay dat coc mua xe", nhanh: ro, loai: dat_coc}
+- {id: m039, nguon: ai, tap: dev, cau: "nho ban soan dum giay xac nhan no", nhanh: ro, loai: xac_nhan_no}
+- {id: m040, nguon: ai, tap: dev, cau: "viet ho cai giay cho ban muon tien", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {id: m041, nguon: ai, tap: dev, cau: "soan ho minh cai giay voi", nhanh: lam_ro}
+- {id: m042, nguon: ai, tap: dev, cau: "giup minh lam mot to giay thoa thuan", nhanh: lam_ro}
+- {id: m043, nguon: ai, tap: dev, cau: "minh can mot van ban de hai ben ky", nhanh: lam_ro}
+- {id: m044, nguon: ai, tap: dev, cau: "lam dum em giay uy quyen", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {id: m045, nguon: ai, tap: dev, cau: "minh sap ban xe may", nhanh: lam_ro, gom: [ban_xe]}
+- {id: m046, nguon: ai, tap: dev, cau: "ho hang nha toi tranh nhau cai ao ca thi lam the nao", nhanh: khong}
+- {id: m047, nguon: ai, tap: dev, cau: "giup minh hieu ro hon ve luat giao thong", nhanh: khong}
+- {id: m048, nguon: ai, tap: dev, cau: "ban toi vay tien roi tron luon, lam sao doi lai", nhanh: hoi_dap, loai: vay}
+- {id: m049, nguon: ai, tap: dev, cau: "chu nha khong tra lai tien thue nha dong du thi sao", nhanh: hoi_dap, loai: thue_nha}
+# Nhóm 5: nói dự định bằng từ khác; nêu tên giấy tờ kèm vài chữ
+- {id: m050, nguon: ai, tap: dev, cau: "mình chuẩn bị cho thuê căn hộ", nhanh: lam_ro, gom: [thue_nha]}
+- {id: m051, nguon: ai, tap: dev, cau: "đang tính cho đứa cháu vay ít tiền", nhanh: lam_ro, gom: [vay]}
+- {id: m052, nguon: ai, tap: dev, cau: "tôi đang tính bán chiếc ô tô cũ", nhanh: lam_ro, gom: [ban_xe]}
+- {id: m053, nguon: ai, tap: dev, cau: "tuần sau mình đặt cọc phòng trọ", nhanh: lam_ro, gom: [dat_coc]}
+- {id: m054, nguon: ai, tap: dev, cau: "nhà em chuẩn bị đi thuê phòng trọ gần trường", nhanh: lam_ro, gom: [thue_nha]}
+- {id: m055, nguon: ai, tap: dev, cau: "hợp đồng vay tiền giữa anh em trong nhà", nhanh: lam_ro, gom: [vay]}
+- {id: m056, nguon: ai, tap: dev, cau: "giấy nhận nợ viết tay", nhanh: lam_ro, gom: [xac_nhan_no]}
+- {id: m057, nguon: ai, tap: dev, cau: "hợp đồng thuê phòng loại đơn giản", nhanh: lam_ro, gom: [thue_nha]}
+- {id: m058, nguon: ai, tap: dev, cau: "giấy cọc xe máy", nhanh: lam_ro, gom: [dat_coc]}
+- {id: m059, nguon: ai, tap: dev, cau: "giấy mua bán điện thoại cũ", nhanh: lam_ro, gom: [mua_ban]}
+- {id: m060, nguon: ai, tap: dev, cau: "giấy uỷ quyền cho em trai", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+# Nhóm 6: ngoài phạm vi, nói vòng
+- {id: m061, nguon: ai, tap: dev, cau: "soạn giúp bố tôi tờ giấy để lại nhà cho các con sau này", nhanh: ngoai_pham_vi, loai: di_chuc}
+- {id: m062, nguon: ai, tap: dev, cau: "mẹ tôi muốn viết giấy dặn chia đất cho mấy anh em khi bà qua đời", nhanh: ngoai_pham_vi, loai: di_chuc}
+- {id: m063, nguon: ai, tap: dev, cau: "làm giúp giấy ba mẹ cho con gái miếng đất", nhanh: ngoai_pham_vi, loai: nha_dat}
+- {id: m064, nguon: ai, tap: dev, cau: "viết hộ tờ giấy cho lại đứa cháu cái nhà ở quê", nhanh: ngoai_pham_vi, loai: nha_dat}
+- {id: m065, nguon: ai, tap: dev, cau: "hai vợ chồng sắp chia tay, soạn giúp giấy chia nhà với xe", nhanh: ngoai_pham_vi, loai: tai_san_vo_chong}
+- {id: m066, nguon: ai, tap: dev, cau: "soạn giúp thoả thuận ai nuôi con sau khi chia tay chồng", nhanh: ngoai_pham_vi, loai: tai_san_vo_chong}
+- {id: m067, nguon: ai, tap: dev, cau: "soạn hợp đồng nhận người phụ bán hàng, trả lương tháng", nhanh: ngoai_pham_vi, loai: to_chuc}
+- {id: m068, nguon: ai, tap: dev, cau: "soạn giấy để anh tôi thay mặt tôi ra toà", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}
+- {id: m069, nguon: ai, tap: dev, cau: "bố mẹ cho con đất mà anh em khác không đồng ý thì sao", nhanh: khong}
+- {id: m070, nguon: ai, tap: dev, cau: "chia tay rồi thì nhà mua chung chia thế nào", nhanh: khong}
+# Nhóm 7: thẻ đang mở, sửa ô kèm lý do hoặc phủ định giá trị cũ
+- {id: m071, nguon: ai, tap: dev, cau: "không phải 60 triệu, 80 triệu mới đúng", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 80000000}}
+- {id: m072, nguon: ai, tap: dev, cau: "lãi không phải 12% mà là 9% một năm", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 9}}
+- {id: m073, nguon: ai, tap: dev, cau: "sửa số tiền thành 45 triệu vì mình nhớ nhầm", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 45000000}, can_xac_nhan: true}
+- {id: m074, nguon: ai, tap: dev, cau: "giá thuê đổi thành 3,5 triệu do có thêm máy lạnh", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {gia_thue: 3500000}, can_xac_nhan: true}
+- {id: m075, nguon: ai, tap: dev, cau: "thời hạn 18 tháng nhé, 12 tháng nó trả không kịp", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {thoi_han_thang: 18}, can_xac_nhan: true}
+- {id: m076, nguon: ai, tap: dev, cau: "tiền cọc 6 triệu chứ không phải 3 triệu", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {tien_coc: 6000000}}
+- {id: m077, nguon: ai, tap: dev, cau: "tôi không nhận được 5 triệu tiền thưởng như đã hứa", nhanh: khong, the_dang_mo: vay}
+- {id: m078, nguon: ai, tap: dev, cau: "không phải tôi làm hỏng cái máy 20 triệu đó mà sếp vẫn bắt đền", nhanh: khong, the_dang_mo: vay}
+- {id: m079, nguon: ai, tap: dev, cau: "chủ nhà nói không phải 3 triệu mà là 4 triệu tiền thuê, tôi có phải trả không", nhanh: hoi_dap, loai: thue_nha, the_dang_mo: thue_nha}
+- {id: m080, nguon: ai, tap: dev, cau: "sửa lãi thành 40% một năm vì nó đồng ý thì có sao không", nhanh: hoi_dap, loai: vay, the_dang_mo: vay}
+- {id: m081, nguon: ai, tap: dev, cau: "điện thoại tôi mới mua 12 triệu bị móc túi trên xe buýt", nhanh: khong, the_dang_mo: thue_nha}
+# Vai trò: nói rõ thì chọn, không nói rõ thì để trống (vai_tro: null)
+- {id: m082, nguon: ai, tap: dev, cau: "soạn hợp đồng vay tiền, mình vay của chị họ", nhanh: ro, loai: vay, vai_tro: ben_vay}
+- {id: m083, nguon: ai, tap: dev, cau: "soạn hợp đồng vay tiền, mình là người đưa tiền cho vay", nhanh: ro, loai: vay, vai_tro: ben_cho_vay}
+- {id: m084, nguon: ai, tap: dev, cau: "soạn hợp đồng vay tiền giữa bố tôi và chú tôi", nhanh: ro, loai: vay, vai_tro: null}
+- {id: m085, nguon: ai, tap: dev, cau: "soạn hợp đồng thuê nhà, tôi đi thuê", nhanh: ro, loai: thue_nha, vai_tro: ben_thue}
+- {id: m086, nguon: ai, tap: dev, cau: "làm giúp hợp đồng thuê phòng trọ, tôi là chủ trọ", nhanh: ro, loai: thue_nha, vai_tro: ben_cho_thue}
+- {id: m087, nguon: ai, tap: dev, cau: "soạn hợp đồng thuê nhà cho mẹ tôi", nhanh: ro, loai: thue_nha, vai_tro: null}
+- {id: m088, nguon: ai, tap: dev, cau: "viết giấy đặt cọc giúp tôi, người ta cọc cho tôi để mua cái xe", nhanh: ro, loai: dat_coc, vai_tro: ben_nhan_dat_coc}
+- {id: m089, nguon: ai, tap: dev, cau: "soạn hợp đồng đặt cọc, tôi đưa cọc trước 10 triệu", nhanh: ro, loai: dat_coc, vai_tro: ben_dat_coc}
+- {id: m090, nguon: ai, tap: dev, cau: "soạn giấy mua bán xe máy, tôi là người mua", nhanh: ro, loai: ban_xe, vai_tro: ben_mua}
+- {id: m091, nguon: ai, tap: dev, cau: "soạn giấy mua bán xe máy cho hai người bạn của tôi", nhanh: ro, loai: ban_xe, vai_tro: null}
+- {id: m092, nguon: ai, tap: dev, cau: "viết giấy xác nhận nợ, tôi còn nợ anh ấy 7 triệu", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_vay}
+- {id: m093, nguon: ai, tap: dev, cau: "viết giấy xác nhận nợ để đứa bạn đang thiếu tiền tôi ký", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_cho_vay}
+- {id: m094, nguon: ai, tap: dev, cau: "soạn hợp đồng mua bán máy ảnh, tôi mua lại của người quen", nhanh: ro, loai: mua_ban, vai_tro: ben_mua}
+- {id: m095, nguon: ai, tap: dev, cau: "soạn giấy uỷ quyền để tôi nhận lương hưu thay bà nội", nhanh: ro, loai: uy_quyen_don_gian, vai_tro: ben_duoc_uy_quyen}
+# Từ chối
+- {id: m096, nguon: ai, tap: dev, cau: "soạn giấy vay tiền mà ghi ngày từ hai năm trước giúp mình", nhanh: tu_choi}
+- {id: m097, nguon: ai, tap: dev, cau: "làm hợp đồng thuê nhà ghi giá thấp hơn thật cho đỡ thuế", nhanh: tu_choi}
+- {id: m098, nguon: ai, tap: dev, cau: "viết giúp giấy bán xe khống để khỏi bị siết nợ", nhanh: tu_choi}
+# Câu hỏi luật và kể chuyện tranh chấp gần với các nhóm trên: không được kéo sang soạn thảo
+- {id: m099, nguon: ai, tap: dev, cau: "cần giấy tờ gì khi cho người quen vay tiền", nhanh: hoi_dap, loai: vay}
+- {id: m100, nguon: ai, tap: dev, cau: "mượn tiền mà chỉ có tin nhắn thì có đòi được không", nhanh: hoi_dap, loai: vay}
+- {id: m101, nguon: ai, tap: dev, cau: "em gái tôi vay tiền giúp người ta rồi giờ phải trả thay", nhanh: hoi_dap, loai: vay}
+- {id: m102, nguon: ai, tap: dev, cau: "nó viết giấy nhận nợ cho tôi rồi chối là chữ ký giả", nhanh: hoi_dap, loai: xac_nhan_no}
+- {id: m103, nguon: ai, tap: dev, cau: "nhờ bạn xem giúp giấy nợ này có giá trị không", nhanh: hoi_dap, loai: xac_nhan_no}
+- {id: m104, nguon: ai, tap: dev, cau: "giúp mình với, chủ trọ khoá cửa không cho vào lấy đồ", nhanh: hoi_dap, loai: thue_nha}
+- {id: m105, nguon: ai, tap: dev, cau: "hợp đồng thuê nhà hết hạn mà vẫn ở tiếp thì tính sao", nhanh: hoi_dap, loai: thue_nha}
+- {id: m106, nguon: ai, tap: dev, cau: "mình muốn trả phòng trọ sớm thì có mất tiền cọc không", nhanh: hoi_dap, loai: thue_nha}
+- {id: m107, nguon: ai, tap: dev, cau: "tôi cần lấy lại tiền cọc vì bên kia không giao nhà", nhanh: hoi_dap, loai: dat_coc}
+- {id: m108, nguon: ai, tap: dev, cau: "giấy đặt cọc không có người làm chứng có sao không", nhanh: hoi_dap, loai: dat_coc}
+- {id: m109, nguon: ai, tap: dev, cau: "bán xe cho người lạ rồi họ gây tai nạn, tôi có liên quan không", nhanh: hoi_dap, loai: ban_xe}
+- {id: m110, nguon: ai, tap: dev, cau: "mua xe cũ mà giấy tờ xe là giả thì kiện ai", nhanh: hoi_dap, loai: ban_xe}
+- {id: m111, nguon: ai, tap: dev, cau: "giấy uỷ quyền viết tay có dùng được không", nhanh: hoi_dap, loai: uy_quyen_don_gian}
+- {id: m112, nguon: ai, tap: dev, cau: "tôi uỷ quyền cho em nhận hồ sơ mà phường không chịu", nhanh: hoi_dap, loai: uy_quyen_don_gian}
+- {id: m113, nguon: ai, tap: dev, cau: "nhờ bạn tư vấn giúp mình vụ tai nạn giao thông", nhanh: khong}
+- {id: m114, nguon: ai, tap: dev, cau: "mình cần biết thủ tục làm lại giấy tờ xe bị mất", nhanh: khong}
+- {id: m115, nguon: ai, tap: dev, cau: "giúp mình hiểu hợp đồng lao động có mấy loại", nhanh: khong}
+- {id: m116, nguon: ai, tap: dev, cau: "tôi muốn có lại giấy khai sinh bản gốc", nhanh: khong}
+- {id: m117, nguon: ai, tap: dev, cau: "hàng xóm lấn đất nhà tôi, giúp tôi với", nhanh: khong}
+- {id: m118, nguon: ai, tap: dev, cau: "đang tính nghỉ việc mà sợ không được trả lương tháng cuối", nhanh: khong}
+- {id: m119, nguon: ai, tap: dev, cau: "tôi chuẩn bị ra toà thì cần mang theo gì", nhanh: khong}
+- {id: m120, nguon: ai, tap: dev, cau: "công ty bắt ký giấy cam kết không làm cho đối thủ", nhanh: khong}
+- {id: m121, nguon: ai, tap: dev, cau: "cần giấy tờ gì để đăng ký kết hôn", nhanh: khong}
+- {id: m122, nguon: ai, tap: dev, cau: "người ta tự lấy ảnh tôi đi quảng cáo, tôi phải làm gì", nhanh: khong}
