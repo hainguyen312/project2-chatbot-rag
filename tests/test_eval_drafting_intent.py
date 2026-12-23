@@ -3,6 +3,7 @@ import glob
 import json
 import os
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -194,6 +195,19 @@ def test_suite_argv_and_committed_baseline():
     n = s.normalize(raw)
     assert n["metrics"]["so_cau"] == len(raw["chi_tiet"]) == len(n["groups"][0]["rows"])
     assert n["metrics"]["ro_dung_loai"] == 0 and n["metrics"]["cost.total_usd"] == 0.0
+
+
+def test_two_tier_run_stops_when_key_is_refused(monkeypatch):
+    import httpx
+    from openai import AuthenticationError
+
+    def tu_choi(**k):
+        raise AuthenticationError("401", response=httpx.Response(401, request=httpx.Request("POST", "http://x")), body=None)
+    c = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=tu_choi)))
+    monkeypatch.setitem(E._LLM, "do", E.DoLLM(c, 0.1))
+    with pytest.raises(SystemExit) as e:
+        E.ca_hai({"cau": "soạn hợp đồng nấu cỗ cho nhà người quen", "nhanh": "ro"})
+    assert "401" in str(e.value) and "nấu cỗ" not in str(e.value)
 
 
 def test_no_holdout_result_carries_details():

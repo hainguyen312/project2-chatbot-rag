@@ -1,0 +1,19 @@
+ma: dich_vu
+ten: hợp đồng dịch vụ
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+scope: dich_vu
+ten_van_ban:
+  - '(?:hợp đồng|thỏa thuận|giấy)(?: \w+){0,2} (?:dịch vụ|thiết kế|chụp ảnh|chụp hình|quay phim|dựng phim|gia sư|dạy kèm|dạy học|dạy thêm|sửa chữa|sửa nhà|trang trí|trang điểm|viết bài|viết phần mềm|làm web|làm website|làm app|lập trình|dịch thuật|biên dịch|chăm sóc|vận chuyển|chuyển nhà|tổ chức sự kiện|freelance|thuê thợ|sơn nhà)'
+tu_khoa:
+  - 'dịch vụ|thiết kế|chụp ảnh|chụp hình|quay phim|dựng phim|gia sư|dạy kèm|sửa nhà|trang trí|trang điểm|viết phần mềm|làm web|làm website|làm app|lập trình|dịch thuật|biên dịch|chuyển nhà|tổ chức sự kiện|freelance|thuê thợ'
+hoi: null
+vai_tro:
+  - {ma: ben_cung_ung_dich_vu, ten: Bên cung ứng dịch vụ}
+  - {ma: ben_su_dung_dich_vu, ten: Bên sử dụng dịch vụ}
+truong:
+  - {id: thu_lao, ten: Thù lao, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["thù lao", "tiền công", "phí dịch vụ", "chi phí", "phí", "giá", "số tiền"]}
+  - {id: tam_ung, ten: Tạm ứng, kieu: tien, dinh_danh: false, ten_goi: ["tiền tạm ứng", "tạm ứng", "ứng trước", "cọc"]}
+  - {id: han_ban_giao, ten: Hạn bàn giao, kieu: ngay, dinh_danh: false, ten_goi: ["hạn bàn giao", "ngày bàn giao", "hạn"]}

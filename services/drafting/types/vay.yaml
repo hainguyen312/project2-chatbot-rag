@@ -1,0 +1,31 @@
+# Khai báo tối thiểu (bước 2): nhận diện và tên trường. Điều khoản, căn cứ ở bước 3.
+ma: vay
+ten: hợp đồng vay tiền
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+scope: vay
+ten_van_ban:                       # gọi đúng tên văn bản. "giấy vay tiền" không nằm ở đây: luôn hỏi đã đưa tiền chưa
+  - 'hợp đồng (?:cho )?(?:vay|mượn)(?! (?:xe|nhà|đất|đồ|máy|phòng|mặt bằng))(?: (?:tiền|nợ|vốn))?'
+  - 'hợp đồng cho (?:\w+ ){1,5}(?:vay|mượn)(?! (?:xe|nhà|đất|đồ|máy|phòng))(?: tiền)?'
+  - 'hợp đồng (?:tiền )?(?:vay|mượn) tiền'
+tu_khoa:
+  - co: 'vay(?! mượn đồ)|(?:mượn|cho mượn)(?: \w+){0,3} (?:tiền|\d+|triệu)|mượn tiền|mượn nợ'
+    # bỏ dấu: "vay"/"vậy", "mượn"/"muốn" trùng nhau nên chỉ nhận cụm từ
+    kd: 'vay (?:tien|no|von|cua|lai|muon|\d+|ngan hang)|cho (?:\w+ ){0,3}vay|(?:hop dong|giay|khoan) (?:\w+ ){0,2}vay|muon (?:tien|no)|(?:cho|ban|anh|chi) (?:\w+ )?muon (?:tien|\d+)'
+thang: [nha_dat]
+thang_tu_khoa: [xac_nhan_no]       # chỉ nhắc tới nợ và vay trong cùng câu thì là chuyện vay
+hoi:
+  cau_hoi: Tiền đã đưa chưa?
+  lua_chon:
+    - {nhan: "Chưa, sắp đưa tiền", loai: vay, tra_loi: 'chưa|sắp|chuẩn bị|mai|chưa đưa|chưa giao|chưa vay|chưa nhận'}
+    - {nhan: "Rồi, đã đưa tiền", loai: xac_nhan_no, tra_loi: 'rồi|đã|đưa rồi|xong|nhận rồi'}
+vai_tro:
+  - {ma: ben_cho_vay, ten: Bên cho vay}
+  - {ma: ben_vay, ten: Bên vay}
+truong:
+  - {id: so_tien, ten: Số tiền vay, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền cho vay", "số tiền vay", "số tiền", "tiền vay", "khoản vay", "tiền"], dong_tu_goi: ["cho vay", "vay", "cho mượn", "mượn"]}
+  - {id: lai_suat, ten: "Lãi suất (%/năm)", kieu: phan_tram, dinh_danh: false, mac_dinh: true, ten_goi: ["mức lãi suất", "lãi suất", "tiền lãi", "mức lãi", "lãi"]}
+  - {id: thoi_han_thang, ten: Thời hạn (tháng), kieu: thang, dinh_danh: false, mac_dinh: true, ten_goi: ["thời hạn vay", "thời hạn", "thời gian vay", "thời gian", "kỳ hạn", "hạn trả", "hạn"], dong_tu_goi: ["trả trong", "vay trong", "trong", "vay"]}
+  - {id: ngay_giao, ten: Ngày giao tiền, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao tiền", "ngày đưa tiền", "ngày vay"]}

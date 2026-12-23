@@ -1,0 +1,21 @@
+ma: xac_nhan_no
+ten: giấy xác nhận nợ
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+ten_van_ban:
+  - '(?:giấy|giấy tờ|biên bản|biên nhận|bản|văn bản|thỏa thuận|hợp đồng|cam kết|đơn)(?: (?:xác nhận|ghi nhận|công nhận|thừa nhận|chốt|nhận|ghi|cam kết|thiếu|mắc|công|khất|đối chiếu|trả|về|còn|đang|đã|khoản|số|tiền))* (?:nợ|công nợ)'
+  - '(?:xác nhận|ghi nhận|công nhận|chốt) (?:còn )?(?:khoản |số )?(?:công )?nợ'
+tu_khoa:
+  - co: '(?:còn |đang |thiếu |mắc )?nợ'
+    kd: '(?:con|dang|thieu|mac|khoan|tra|doi) no (?:tien|toi|minh|\d+)|no (?:toi|minh|tien) \d*|thieu no|mac no'
+hoi: null
+vai_tro:
+  - {ma: ben_cho_vay, ten: Bên cho vay}
+  - {ma: ben_vay, ten: Bên vay}
+truong:
+  - {id: so_tien, ten: Số tiền còn nợ, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền còn nợ", "số tiền nợ", "số tiền", "khoản nợ", "số nợ", "tiền nợ", "tiền"], dong_tu_goi: ["còn nợ", "nợ", "thiếu", "vay", "mượn"]}
+  - {id: da_tra, ten: Số tiền đã trả, kieu: tien, dinh_danh: false, ten_goi: ["số tiền đã trả", "số đã trả"], dong_tu_goi: ["đã trả", "trả được", "mới trả"]}
+  - {id: lai_suat, ten: "Lãi suất (%/năm)", kieu: phan_tram, dinh_danh: false, mac_dinh: true, ten_goi: ["mức lãi suất", "lãi suất", "tiền lãi", "mức lãi", "lãi"]}
+  - {id: han_tra, ten: Hạn trả, kieu: ngay, dinh_danh: false, ten_goi: ["ngày trả", "hạn trả", "hạn"]}

@@ -581,8 +581,11 @@ def norm_drafting_intent(raw: dict) -> dict:
                        "the": r.get("the_dang_mo") or "—"},
              "detail": {"mong": r["mong"], "ra": r["ra"]}} for r in raw.get("chi_tiet") or []]
     llm = (cs.get("goi_llm") or {}).get("dat") or 0
-    cost = _cost_block([], raw.get("so_cau"), "none" if llm else "free",
-                       "Có gọi LLM, chưa ghi token." if llm else "Chạy tại máy, không gọi API.")
+    x = raw.get("llm") or {}
+    items = [{"role": "tầng 2", "model": ", ".join(x["model"]), "tokens_in": x["tokens_in"], "tokens_out": x["tokens_out"], "usd": x["usd"],
+              "batch": False}] if x.get("co_tra_loi") else []
+    cost = _cost_block(items, raw.get("so_cau"), "tokens" if items else "none" if llm else "free",
+                       "" if items else "Có gọi LLM, chưa ghi token." if llm else "Chạy tại máy, không gọi API.")
     return {
         "cost": cost,
         "metrics": {**metrics, **_cost_metrics(cost)},
@@ -803,10 +806,10 @@ SUITES: list[Suite] = [
                     "(evaluation/drafting_intent, docs/specs/drafting-v1/05-eval.md). Holdout chỉ hiện số tổng hợp.",
         file_prefix="drafting_intent_", script=["evaluation/eval_drafting_intent.py"],
         variant_label="Bộ nhận diện · tập",
-        cost_hint="Miễn phí: chạy tại máy, không gọi API.",
-        params=[Param("detector", "Bộ nhận diện", "select", "hien_tai", options=["hien_tai"],
-                      help="hien_tai: bản đang chạy, chưa có soạn thảo; bước 2 thêm tang1 (code) và ca_hai (code + LLM)"),
-                Param("tap", "Tập câu thử", "select", "dev", options=["dev", "holdout"])],
+        cost_hint="hien_tai, tang1: miễn phí. ca_hai: chỉ câu chưa rõ loại mới gọi LLM, dưới 0,01 USD mỗi lần chạy.",
+        params=[Param("detector", "Bộ nhận diện", "select", "hien_tai", options=["hien_tai", "tang1", "ca_hai"],
+                      help="hien_tai: bản cũ, chưa có soạn thảo; tang1: chỉ code; ca_hai: code rồi LLM (gọi API thật)"),
+                Param("tap", "Tập câu thử", "select", "dev", options=["dev", "dev_tang_2", "holdout"])],
         metrics=[
             MetricSpec("the_dien_nham", "Hiện thẻ điền khi phải hỏi", "pct", "down", True),
             MetricSpec("ro_dung_loai", "Câu rõ ra đúng loại", "pct", "up", True),

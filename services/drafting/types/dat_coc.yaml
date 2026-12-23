@@ -1,0 +1,21 @@
+ma: dat_coc
+ten: hợp đồng đặt cọc
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+scope: dat_coc
+ten_van_ban:
+  - '(?:hợp đồng|giấy|giấy tờ|thỏa thuận|biên bản|biên nhận|phiếu|văn bản|mẫu)(?: (?:nhận|đặt|giao|tiền|giữ|đã|về|việc|cho))* cọc'
+  - '(?:giấy|hợp đồng|thỏa thuận) giữ chỗ'
+tu_khoa: ['đặt cọc|tiền cọc|nhận cọc|giữ cọc|đưa cọc|mất cọc|trả cọc|bỏ cọc|hoàn cọc|cọc trước|xuống cọc|cọc']
+thang: [nha_dat, mua_ban, ban_xe, thue_nha, dich_vu]     # "hợp đồng đặt cọc mua xe" là đặt cọc
+thang_tu_khoa: [nha_dat, mua_ban, ban_xe]
+hoi: null
+vai_tro:
+  - {ma: ben_dat_coc, ten: Bên đặt cọc}
+  - {ma: ben_nhan_dat_coc, ten: Bên nhận đặt cọc}
+truong:
+  - {id: so_tien_coc, ten: Số tiền cọc, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền đặt cọc", "số tiền cọc", "tiền đặt cọc", "tiền cọc", "số tiền"], dong_tu_goi: ["đặt cọc", "đưa cọc", "nhận cọc", "cọc trước", "cọc"]}
+  - {id: gia_du_kien, ten: Giá dự kiến, kieu: tien, dinh_danh: false, ten_goi: ["giá bán", "giá mua", "giá dự kiến", "tổng giá", "trị giá", "giá"]}
+  - {id: han_ky, ten: Hạn ký hợp đồng chính, kieu: ngay, dinh_danh: false, ten_goi: ["hạn ký", "ngày ký"]}

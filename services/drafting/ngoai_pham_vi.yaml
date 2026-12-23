@@ -1,0 +1,23 @@
+# Việc chưa soạn trong v1 (docs/specs/drafting-v1/03-thiet-ke.md). Hướng dẫn theo từng loại ở bước 8.
+uy_quyen_phuc_tap:
+  ten: uỷ quyền bán, quản lý tài sản hoặc ra toà
+  dau_hieu:
+    - 'ủy quyền(?: \w+){0,8} (?:bán|mua|chuyển nhượng|sang tên|tặng|thế chấp|cầm cố|quản lý|định đoạt|cho thuê|khởi kiện|kiện|tố tụng|ra tòa|hầu tòa|đi tòa|tòa án|tranh tụng|vay|ký hợp đồng|điều hành)(?: (?:nhà|đất|xe|tài sản))?'
+di_chuc:
+  ten: di chúc, thừa kế
+  dau_hieu: ['di chúc|di sản|thừa kế|chúc thư|di nguyện']
+tai_san_vo_chong:
+  ten: thoả thuận về hôn nhân, tài sản vợ chồng
+  dau_hieu:
+    - 'tài sản(?: \w+){0,4} (?:vợ chồng|hôn nhân|ly hôn|sau cưới|trước cưới)|(?:vợ chồng|hôn nhân)(?: \w+){0,4} tài sản|hợp đồng hôn nhân|tiền hôn nhân|đơn(?: \w+){0,3} (?:ly hôn|ly dị)|thỏa thuận(?: \w+){0,3} (?:ly hôn|ly thân|nuôi con|cấp dưỡng)|thuận tình ly hôn'
+to_chuc:
+  ten: hợp đồng lao động, hợp đồng với công ty hoặc ngân hàng
+  dau_hieu:
+    - '(?:hợp đồng|thỏa thuận)(?: \w+){0,2} (?:lao động|thử việc|góp vốn|hợp tác|liên doanh|nhượng quyền|đại lý|thầu|giao thầu|nhân viên|cộng tác viên|bảo mật thông tin|giúp việc|xây dựng|thi công)'
+    - '(?:với|của|cho|giữa|từ|bên|tại|là|giữa hai) (?:một |1 |cái |hai )?(?:ngân hàng|công ty|doanh nghiệp|tổ chức|trường học|cơ quan|công ty tài chính|hợp tác xã)'
+    - 'vay(?: \w+){0,2} ngân hàng|công ty (?:tôi|mình|em|chúng tôi|bên tôi)|(?:thành lập|điều lệ|cổ phần|góp vốn) (?:công ty|doanh nghiệp)|góp vốn|hợp tác kinh doanh|hợp tác làm ăn'
+nha_dat:
+  ten: mua bán, tặng cho nhà đất
+  dau_hieu:
+    - '(?:mua bán|bán|mua|chuyển nhượng|sang nhượng|sang tên|tặng cho|cho tặng|tặng|thế chấp|cầm cố|đổi)(?: (?:lại|cái|căn|mảnh|miếng|lô|thửa|một|1|quyền|sử dụng|phần|ngôi))* (?:đất|nhà|căn hộ|chung cư|biệt thự|sổ đỏ|sổ hồng|đất đai|bất động sản|dự án)'
+    - '(?:hợp đồng|giấy) (?:thuê |cho thuê )?đất'

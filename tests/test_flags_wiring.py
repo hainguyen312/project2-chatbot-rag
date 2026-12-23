@@ -56,3 +56,12 @@ def test_review_frontend_production_defaults():
     for n, v in (("NEXT_PUBLIC_REVIEW_V2", 1), ("NEXT_PUBLIC_REVIEW_IN_CHAT", 1), ("NEXT_PUBLIC_REVIEW_CHAT_INTAKE", 1),
                  ("NEXT_PUBLIC_REVIEW_IMAGES", 0)):
         assert args[n] == f"${{{n}:-{v}}}", n
+
+
+def test_drafting_flags_wired_and_off_by_default():
+    env = COMPOSE["services"]["backend"]["environment"]
+    assert env["DRAFTING"] == "${DRAFTING:-0}" and env["DRAFTING_TYPES"] == "${DRAFTING_TYPES:-}"
+    assert COMPOSE["services"]["frontend"]["build"]["args"]["NEXT_PUBLIC_DRAFTING"] == "${NEXT_PUBLIC_DRAFTING:-0}"
+    # mẫu chưa đối chiếu không có đường nào lên production
+    for f in ("docker-compose.prod.yml", ".env.prod.example"):
+        assert "ALLOW_NHAP" not in (ROOT / f).read_text(encoding="utf-8")

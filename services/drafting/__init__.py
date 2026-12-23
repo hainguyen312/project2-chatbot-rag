@@ -1,0 +1,50 @@
+"""Soạn thảo văn bản trong chat (docs/specs/drafting-v1), cờ DRAFTING. Bước 2: chỉ nhận diện và trả sự kiện `draft`.
+
+`nhan_dien` là cửa vào duy nhất của rag_api: trả None thì chat chạy đúng như khi tắt cờ.
+"""
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from services import chat_safety
+
+from . import flags, intent, llm, su_kien
+from .intent import KetQua  # noqa: F401
+
+CHAT = ("khong", "hoi_dap")            # hai nhánh đi tiếp như chat hiện tại
+
+
+def bat() -> bool:
+    return flags.on() and bool(flags.loai_bat())
+
+
+def nhan_dien(cau: str, *, ho_tro_the: bool, the: Any = None, chat_co_hop_dong: bool = False, hoi_luat: bool = False,
+              client: Any = None) -> Optional[KetQua]:
+    """None khi tắt cờ, trình duyệt không hỗ trợ thẻ, người dùng vừa bấm [Tôi đang hỏi về pháp luật], hoặc chat_safety có nhãn khác
+    "luat" (đòi gặp người, chê câu trả lời, tin nhắn nguy hiểm). chat_safety xét bằng code nên vẫn xét khi tắt CHAT_ESCALATE_V2."""
+    if not ho_tro_the or hoi_luat or not bat():
+        return None
+    try:
+        an_toan = chat_safety.xet(cau)
+        if an_toan.nhan != "luat" or an_toan.dong_0:
+            return None
+        kq = intent.xet(cau, intent.the_hop_le(the), chat_co_hop_dong=chat_co_hop_dong, tang_2=llm.tang_2(client) if client is not None else None)
+    except Exception as e:                                # lỗi ở phần mới không được làm hỏng chat
+        print(f"[SoanThao] nhận diện lỗi: {type(e).__name__}", flush=True)
+        return None
+    print(f"[SoanThao] nhanh={kq.nhanh} loai={kq.loai or '-'}", flush=True)
+    return kq
+
+
+def ra_the(kq: Optional[KetQua]) -> bool:
+    """Lượt này trả sự kiện `draft` và dừng: không bộ nhớ, không semantic cache, không agent."""
+    return kq is not None and kq.nhanh not in CHAT
+
+
+def meta(kq: Optional[KetQua]) -> dict[str, str]:
+    """Thêm vào meta của câu trả lời thường: loại để hiện nút [Soạn văn bản này] (bước 6)."""
+    return {"soan_loai": kq.loai} if kq and kq.nhanh == "hoi_dap" and kq.loai in flags.loai_bat() else {}
+
+
+def the_draft(kq: KetQua) -> dict[str, Any]:
+    return su_kien.dung(kq, flags.loai_bat())

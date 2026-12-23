@@ -1,0 +1,22 @@
+ma: uy_quyen_don_gian
+ten: giấy uỷ quyền
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+ten_van_ban:
+  - '(?:giấy|giấy tờ|văn bản|hợp đồng|đơn|mẫu|bản|thư)(?: \w+)? ủy quyền'
+tu_khoa: ['ủy quyền']
+hoi:                                # việc uỷ quyền chưa rõ thì hỏi; rõ là nộp, nhận giấy tờ thì không
+  cau_hoi: Bạn uỷ quyền để làm gì?
+  ro_khi:
+    - co: '(?:nộp|nhận|lấy|xin|rút|bổ sung|gửi|đăng ký|làm thủ tục)(?: \w+){0,3} (?:hồ sơ|giấy|giấy tờ|bằng|bằng cấp|bảng điểm|kết quả|đơn|khai sinh|học bạ|chứng chỉ|chứng nhận|căn cước|hộ chiếu|bưu phẩm|bưu kiện|thư|hàng|trợ cấp|lương|lương hưu|tiền|thẻ|sổ bảo hiểm|bảo hiểm|biển số|đăng ký|sao kê|quà|visa|tạm trú|lý lịch tư pháp)'
+  lua_chon:
+    - {nhan: "Nộp hoặc nhận giấy tờ, hồ sơ", loai: uy_quyen_don_gian, tra_loi: 'nộp|nhận|lấy|giấy tờ|hồ sơ'}
+    - {nhan: "Nhận tiền trợ cấp, lương hưu, bưu phẩm", loai: uy_quyen_don_gian, tra_loi: 'nhận tiền|trợ cấp|lương|lương hưu|bưu phẩm'}
+    - {nhan: "Bán, quản lý tài sản hoặc việc khác", loai: uy_quyen_phuc_tap, tra_loi: 'bán|quản lý|tài sản|việc khác|khác'}
+vai_tro:
+  - {ma: ben_uy_quyen, ten: Bên uỷ quyền}
+  - {ma: ben_duoc_uy_quyen, ten: Bên được uỷ quyền}
+truong:
+  - {id: thoi_han_thang, ten: Thời hạn (tháng), kieu: thang, dinh_danh: false, mac_dinh: true, ten_goi: ["thời hạn", "thời gian", "hạn"]}

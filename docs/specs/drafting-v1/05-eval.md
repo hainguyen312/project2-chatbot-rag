@@ -43,6 +43,9 @@ Cổng "đổi ô" tính trên mọi câu có `the_dang_mo` mà nhãn khác `cap
 nên không tính vào cổng, nhưng đếm riêng là "hỏi đổi ô thừa". Chỉ số không có câu nào để đo là "chưa đo được", không
 phải đã đạt.
 
+Bộ dev chính không có câu nào tới tầng 2, nên đo tầng 2 bằng bộ dev riêng `cau_tang_2.yaml` (`--tap dev_tang_2`, 22 câu nhờ soạn mà không gọi
+tên loại). Câu ở đây cũng do AI viết.
+
 Báo riêng tầng 1 và cả hai tầng. Luôn ghi số câu cạnh phần trăm. Với 30 câu `lam_ro`, cổng ≤ 2% nghĩa là không sai câu nào;
 đạt cổng chưa chứng minh tỉ lệ lỗi thật dưới 2%.
 

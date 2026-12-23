@@ -44,6 +44,7 @@ import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
+import { draftMark, draftRequest, draftText, draftTitle, historyForLLM, markDraft, readDraft, type DraftEvent } from "@/lib/drafting";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -448,6 +449,7 @@ export default function ChatPage() {
     let metaMemoriesUsed: MemoryUsed[] = [];
     let safety: AnToan | null = null;
     let safetyText = "";
+    let draft: DraftEvent | null = null;
     let failed = false;
     const firstTurn = !law && nextMessages.filter((m) => m.role === "user").length === 1;
     let reviewMeta: { review_ids_moi?: string[]; review_ids_mat?: string[] } | null = null;
@@ -464,7 +466,8 @@ export default function ChatPage() {
         memories_used: metaMemoriesUsed,
         ...(safety ? { an_toan: safety } : {}),
       };
-      await patchChat(chatId, { messages: law ? insertAfter(nextMessages, lawIdx, reply) : [...nextMessages, reply] });
+      const sent = draft ? markDraft(nextMessages, draftMark(draft)) : nextMessages;
+      await patchChat(chatId, { messages: law ? insertAfter(sent, lawIdx, reply) : [...sent, reply] });
     };
 
     try {
@@ -476,7 +479,8 @@ export default function ChatPage() {
         headers,
         body: JSON.stringify({
           prompt: promptOut,
-          history: law ? nextMessages.slice(0, lawIdx) : nextMessages,
+          history: historyForLLM(law ? nextMessages.slice(0, lawIdx) : nextMessages),
+          ...draftRequest(),
           ...(law ? { hoi_luat: true } : {}),
           query_mode: queryMode,
           user_id: userId,
@@ -514,7 +518,7 @@ export default function ChatPage() {
           if (!raw) continue;
           try {
             const evt = JSON.parse(raw) as {
-              type: "meta" | "token" | "done" | "error" | "status" | "review";
+              type: "meta" | "token" | "done" | "error" | "status" | "review" | "draft";
               text?: string; passages?: Passage[]; message?: string;
               stage?: string; tool?: string; args?: Record<string, unknown>; count?: number;
               confidence_score?: number; hallucination_warning?: boolean; cache_hit?: boolean;
@@ -523,6 +527,13 @@ export default function ChatPage() {
               action?: string; an_toan?: AnToan & { doan?: string };
             };
             if (evt.review) reviewMeta = evt.review;
+            const d = readDraft(evt);
+            if (d) {
+              setStreamingChatId(chatId);
+              draft = d;
+              fullText = draftText(d);
+              continue;
+            }
             if (evt.type === "status") {
               setPendingStatus(statusText(evt));
             } else if (evt.type === "meta") {
@@ -583,7 +594,11 @@ export default function ChatPage() {
         if (t) await patchChat(chatId, t).catch(() => {});
         return;
       }
-      if (firstTurn) {
+      if (draft) {
+        // Lượt soạn thảo: tên đặt bằng code, không gửi tin nhắn cho LLM đặt tên
+        const t = draftTitle(draft, chatActions.getChat(chatId), firstTurn);
+        if (t) await patchChat(chatId, t).catch(() => {});
+      } else if (firstTurn) {
         void chatActions.nameChatWithLLM(chatId, promptOut, answer);
       }
 

@@ -39,6 +39,11 @@ Bấm nút trên thẻ làm rõ **không gọi lại LLM**: thẻ đã mang sẵ
 
 ## 3. Nhận diện (`intent.py`)
 
+**Thứ tự với `services/chat_safety`:** `chat_safety.xet` chạy trước. Nhãn khác `luat` (nguy hiểm, đòi gặp người, chê câu trả lời) hoặc có đoạn
+an toàn thì không xét soạn thảo ở lượt đó, kể cả khi thẻ đang mở. `services/drafting/__init__.py nhan_dien()` là cửa vào duy nhất của
+`rag_api.py`; trả `None` (tắt cờ, trình duyệt không gửi `ho_tro_the`, người dùng vừa bấm [Tôi đang hỏi về pháp luật], hoặc có lỗi) thì chat
+chạy đúng như cũ. Log chỉ ghi nhánh và loại.
+
 **Tầng 1, code, mọi tin nhắn, không gọi mạng**
 - Chuẩn hoá riêng (không sửa `contract_types.norm`, luồng rà soát đang dùng): NFC, chữ thường, gộp khoảng trắng, đồng nhất
   cách đặt dấu "uỷ/ủy", "thoả/thỏa", "hoá/hóa". Câu **không có dấu nào** thì so với từ khoá đã bỏ dấu; câu có dấu thì so
@@ -90,7 +95,9 @@ Bấm nút trên thẻ làm rõ **không gọi lại LLM**: thẻ đã mang sẵ
 **Tầng 2, LLM, chỉ khi có `y_soan_that` mà tầng 1 không ra đúng một loại.** JSON theo schema:
 `{y_dinh: soan|hoi|khong_ro, ung_vien: [{loai, trich}], vai_tro, ngoai_pham_vi: ma|null}`.
 `loai` ngoài danh mục hoặc `trich` không có trong tin nhắn → bỏ ứng viên. Không dùng con số "độ tự tin" của LLM.
-Lỗi/hết giờ → `lam_ro` với danh sách từ tầng 1, hoặc danh sách đầy đủ.
+Lỗi, hết giờ (3 giây) hoặc sai schema → `lam_ro` với danh sách từ tầng 1, hoặc danh sách đầy đủ; không bao giờ ra thẻ điền.
+Hai trường hợp không gọi LLM dù chưa ra đúng một loại: các loại khớp đã có câu phân biệt khai trong YAML phủ hết; câu chỉ xin "soạn văn
+bản", "làm hợp đồng" mà không có chi tiết nào khác. Cả hai ra `lam_ro` bằng code.
 
 **Quyết định, code**
 
@@ -129,6 +136,10 @@ Mỗi cặp khai trong YAML dấu hiệu làm câu phân biệt **hết bỏ ng�
 Gọi là "giấy", "giấy tờ" ("giấy vay tiền", "giấy cho mượn tiền") → `lam_ro`. Luật "giấy thì hỏi lại" **không áp cho loại
 khác**: "giấy bán xe", "giấy xác nhận nợ", "giấy uỷ quyền nộp hồ sơ" vẫn `ro`.
 
+**Loại chưa bật** vẫn nằm trong câu phân biệt: "viết giấy vay tiền" luôn hỏi đã đưa tiền chưa, kể cả khi mới bật `vay`. Chọn trúng hoặc gọi
+tên loại chưa bật thì trả "Mình chưa soạn được loại này. Hiện mình soạn được: …" (thẻ `huong_dan`), không tự chuyển sang loại đang có.
+Danh sách chung ("Bạn muốn soạn loại văn bản nào?") chỉ kể loại đang bật và [Văn bản khác].
+
 **Vai trò** không làm phát sinh lượt hỏi: suy được ("cho vay", "tôi thuê") thì chọn sẵn; không suy được thì thẻ điền để
 trống ô "Bạn là" và bắt chọn.
 
@@ -141,8 +152,24 @@ SSE của `/rag/stream` thêm một sự kiện, sau đó `done`:
 
 ```json
 {"type": "draft", "the": "lam_ro|dien|huong_dan|tu_choi|cap_nhat|huy", "loai": "vay", "vai_tro": "ben_cho_vay",
- "goi_y": {"so_tien": "50000000", "lai_suat": "12"}, "cau_hoi": "…", "lua_chon": [{"nhan": "…", "loai": "vay"}], "luot": 1}
+ "goi_y": {"so_tien": "50000000", "lai_suat": "12"}, "cau_hoi": "…", "lua_chon": [{"nhan": "…", "loai": "vay"}], "luot": 1,
+ "ten": "hợp đồng vay tiền", "loi": "<câu hiện cho người dùng>"}
 ```
+
+`loi` do `services/drafting/su_kien.py` viết sẵn, không chứa giá trị người dùng gõ, và là nội dung tin nhắn được lưu. Lựa chọn thuộc loại
+chưa bật hoặc ngoài phạm vi mang `loi` riêng: bấm vào thì trình duyệt hiện câu đó, không mở thẻ điền. Lựa chọn không có `loai` mang
+`viec`: `hoi` (tìm hiểu quy định) hoặc `khac` (văn bản khác).
+
+**Lời văn đã duyệt (chủ dự án, 23/12/2026)**
+- `tu_choi`: "Mình không giúp soạn giấy tờ ghi lùi ngày, giấu lãi thật hoặc che một giao dịch khác. Giấy như vậy có thể bị coi là vô hiệu và
+  gây bất lợi cho chính bạn khi có tranh chấp. Bạn kể đúng sự việc, mình sẽ giúp tìm quy định liên quan."
+- `ngoai_pham_vi`: "Mình chưa soạn được loại văn bản này. Bạn có thể hỏi mình về thủ tục và giấy tờ cần chuẩn bị."
+
+Căn cứ cho ý "có thể bị coi là vô hiệu": **Điều 124 Bộ luật Dân sự 91/2015/QH13**, giao dịch dân sự vô hiệu do giả tạo (khoản 1: giả tạo để
+che giấu một giao dịch khác; khoản 2: giả tạo để trốn tránh nghĩa vụ với người thứ ba). Kho Pháp Điển: Điều 9.1.LQ.124,
+`law-crawler/phap-dien/demuc/eb0e4753-243e-4344-90e6-70aaf5188a6d.html`, mapc
+`090010000000000010000008000000000000000012400000000000000000`, mở 23/12/2026. Điều này nói về giao dịch giả tạo, không nêu riêng việc ghi
+lùi ngày hay giấu lãi, nên câu chỉ viết "có thể".
 
 `goi_y` chỉ chứa trường có `dinh_danh: false`. `/rag/chat` trả cùng nội dung ở trường `draft`. Nhánh `hoi_dap` không có sự
 kiện `draft`: `meta` thêm `soan_loai` để giao diện hiện nút [Soạn văn bản này] (bước 6).
@@ -308,6 +335,7 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 |---|---|
 | `DRAFTING` | `intent.py` trong `/rag/stream`, `/rag/chat`; endpoint `/drafting/*` |
 | `DRAFTING_TYPES` | Danh sách mã loại được bật, vd `vay,xac_nhan_no`. Rỗng → chỉ loại `da_duyet`. Loại `thu_nghiem` phải ghi rõ mã ở đây; loại `nhap` không bật được khi chạy production |
+| `DRAFTING_ALLOW_NHAP` | Chỉ ở máy phát triển: cho chạy mẫu mức `nhap` đã ghi mã ở `DRAFTING_TYPES`. Không có trong `docker-compose.prod.yml` (test giữ) |
 | `NEXT_PUBLIC_DRAFTING` | Giao diện thẻ. Cần `DRAFTING` ở backend |
 | `DRAFTING_STORAGE` | Cho **ghi** văn bản vào tài khoản (mục 12). Mặc định tắt, cần `DRAFTING` và khoá mã hoá. Tắt thì chỉ chặn ghi mới; xem, tải, xoá văn bản đã lưu vẫn chạy, kể cả khi `DRAFTING` tắt |
 | `DRAFTING_STORAGE_KEYS` | Không phải cờ: khoá mã hoá, dạng `<mã khoá>:<32 byte base64>`, nhiều khoá cách nhau dấu phẩy. Bí mật, không có giá trị mặc định, không ghi log |

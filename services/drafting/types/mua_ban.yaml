@@ -1,0 +1,27 @@
+ma: mua_ban
+ten: hợp đồng mua bán đồ dùng
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+scope: mua_ban
+ten_van_ban:
+  - '(?:hợp đồng|giấy|thỏa thuận|biên bản)(?: tay)? (?:mua bán|mua|bán|thanh lý)(?: (?:lại|cái|con|chiếc|bộ|một|1|đồ|hàng|món|mấy|lô))*(?: (?:laptop|máy|điện thoại|iphone|ipad|tủ|tivi|ti vi|bàn|ghế|sofa|giường|loa|đồng hồ|nội thất|quần áo|xe đạp|đàn|sách|túi|giày|vàng|nhẫn))?'
+tu_khoa:
+  - co: 'mua bán|(?:mua|bán|thanh lý|sang lại)(?: \w+){0,2} (?:laptop|máy tính|máy giặt|máy ảnh|máy lạnh|điện thoại|iphone|ipad|tủ lạnh|tủ|tivi|ti vi|bàn ghế|bàn|ghế|sofa|giường|loa|đồng hồ|nội thất|quần áo|xe đạp|đàn|sách|đồ cũ|đồ dùng|đồ|hàng|túi|giày)|(?:mua|bán) (?:lại )?(?:cái|bộ|món|lô)(?! (?:nhà|đất|xe|ô tô|căn))'
+loai_tru: ['(?:mua bán|bán|mua)(?: \w+){0,2} (?:súng|vũ khí|đạn|pháo|ma túy|cần sa|thuốc lá|thuốc|động vật hoang dã|thú rừng|ngà voi|sừng tê|nội tạng|thận|số đề)']
+hoi:
+  cau_hoi: Bạn mua bán thứ gì, mua bán luôn hay mới đặt cọc?
+  ro_khi:
+    - '(?:mua bán|mua|bán|thanh lý)(?: \w+){0,3} (?:laptop|máy tính|máy giặt|máy ảnh|máy lạnh|máy|điện thoại|iphone|ipad|tủ lạnh|tủ|tivi|ti vi|bàn ghế|bàn|ghế|sofa|giường|loa|đồng hồ|nội thất|quần áo|xe đạp|đàn|sách|đồ cũ|đồ dùng|đồ|hàng|túi|giày)'
+    - '(?:mua|bán) (?:lại )?(?:cái|bộ|món|lô)(?! (?:nhà|đất|xe|ô tô|căn|gì|này))'
+  lua_chon:
+    - {nhan: "Đồ dùng, mua bán luôn", loai: mua_ban, tra_loi: 'đồ|đồ dùng|luôn|mua bán luôn'}
+    - {nhan: "Xe có đăng ký (biển số)", loai: ban_xe, tra_loi: 'xe|biển số|xe máy|ô tô|có đăng ký'}
+    - {nhan: "Mới đặt cọc giữ chỗ", loai: dat_coc, tra_loi: 'cọc|đặt cọc|giữ chỗ'}
+vai_tro:
+  - {ma: ben_ban, ten: Bên bán}
+  - {ma: ben_mua, ten: Bên mua}
+truong:
+  - {id: gia, ten: Giá, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["giá bán", "giá mua", "số tiền", "giá"], dong_tu_goi: ["bán", "mua"]}
+  - {id: ngay_giao, ten: Ngày giao, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao hàng", "ngày giao"]}

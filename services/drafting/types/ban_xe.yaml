@@ -1,0 +1,24 @@
+ma: ban_xe
+ten: giấy bán xe
+phien_ban: 1
+ai_doi_chieu: null
+chu_du_an_duyet: null
+nguoi_duyet: null
+ten_van_ban:                       # "giấy tờ mua xe" không nằm ở đây: chưa rõ mua luôn hay mới đặt cọc
+  - '(?:hợp đồng|giấy|biên bản)(?: tay)? (?:mua bán|bán|sang tên|sang nhượng|chuyển nhượng|thanh lý)(?: (?:lại|cái|con|chiếc|một|1))* (?:xe(?! đạp)|ô tô|oto|mô tô|xế)(?: (?:máy|hơi|ô tô|tải))?'
+  - 'hợp đồng mua(?: (?:lại|cái|con|chiếc|một|1))* (?:xe(?! đạp)|ô tô|oto|mô tô)(?: (?:máy|hơi|ô tô|tải))?'
+tu_khoa:
+  - '(?:mua bán|bán|mua|sang tên|sang nhượng|chuyển nhượng|thanh lý)(?: \w+){0,2} (?:xe(?! đạp)|ô tô|oto|mô tô)'
+thang: [mua_ban]
+thang_tu_khoa: [mua_ban]
+hoi:
+  cau_hoi: Hai bên mua bán xe luôn hay mới đặt cọc?
+  lua_chon:
+    - {nhan: "Mua bán luôn", loai: ban_xe, tra_loi: 'luôn|mua luôn|bán luôn|mua bán luôn'}
+    - {nhan: "Mới đặt cọc", loai: dat_coc, tra_loi: 'cọc|đặt cọc|mới cọc'}
+vai_tro:
+  - {ma: ben_ban, ten: Bên bán}
+  - {ma: ben_mua, ten: Bên mua}
+truong:
+  - {id: gia, ten: Giá bán, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["giá bán", "giá xe", "giá mua", "số tiền", "giá"], dong_tu_goi: ["bán", "mua"]}
+  - {id: ngay_giao, ten: Ngày giao xe, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao xe", "ngày giao"]}
