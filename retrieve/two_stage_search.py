@@ -7,11 +7,11 @@ Class TwoStageRetriever (rerank đợt 1) đã chuyển sang legacy/retrieve/two
 """
 import os
 
-from openai import OpenAI
+from services.llm_client import make_client
 from pymilvus import Collection, connections
 
 # OpenAI client (embedding + chat)
-client = OpenAI()
+client = make_client()     # OpenAI; thêm gateway khi có LLM_GATEWAY_API_KEY (services/llm_client.py)
 
 # Milvus
 # MILVUS_HOST/PORT: trong docker compose là "milvus"; mặc định localhost cho máy dev.

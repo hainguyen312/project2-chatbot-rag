@@ -8,13 +8,13 @@ rewrite_query*, Elasticsearch…) đã chuyển sang legacy/services/utils.py.
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from services.llm_client import make_client
 
 load_dotenv()
 
 OPENAI_MODEL = os.getenv("OPENAI_MODEL")
 
-client = OpenAI()
+client = make_client()     # OpenAI; thêm gateway khi có LLM_GATEWAY_API_KEY (services/llm_client.py)
 
 
 def embed_batch(texts):
