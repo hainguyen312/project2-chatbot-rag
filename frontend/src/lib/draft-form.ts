@@ -17,6 +17,8 @@ export type MauVanBan = {
   ma: string; ten: string; phien_ban: number; muc: "nhap" | "thu_nghiem" | "da_duyet";
   vai_tro: { ma: string; ten: string }[]; ghi_chu_the: string[]; truong: TruongMau[];
   van_ban: { quoc_hieu?: string[]; tieu_de: string; mo_dau: string; sau_cac_ben: string };
+  /** Mã loại bên bộ rà soát; không có thì không hiện nút [Rà soát bản này] */
+  ra_soat?: string | null;
   dieu_khoan: { tieu_de: string; khoan: { id: string; khi?: Khi; noi_dung: string }[] }[];
 };
 

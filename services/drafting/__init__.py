@@ -55,4 +55,12 @@ def khai_bao(ma: str) -> Optional[dict[str, Any]]:
     """Khai báo trường và điều khoản của một loại đang bật, cho thẻ điền ở trình duyệt. None: tắt cờ, loại chưa bật hoặc chưa có mẫu."""
     if not flags.on() or ma not in flags.loai_bat() or not LOAI[ma].co_mau:
         return None
-    return LOAI[ma].xuat()
+    return {**LOAI[ma].xuat(), "ra_soat": _loai_ra_soat(ma)}
+
+
+def _loai_ra_soat(ma: str) -> Optional[str]:
+    """Mã loại hợp đồng bên bộ rà soát, để hiện nút [Rà soát bản này]. None: tắt DOC_REVIEW_V2 hoặc bộ rà soát chưa hỗ trợ loại này."""
+    from services.contract_review import contract_types, flags as review_flags
+
+    scope = LOAI[ma].khai_bao.get("scope")
+    return scope if scope and review_flags.on(review_flags.V2) and contract_types.ho_tro(scope) else None

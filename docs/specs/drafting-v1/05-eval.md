@@ -90,6 +90,10 @@ mỗi loại (có lãi/không lãi, trả dần/một lần, bỏ trống trư�
 - Danh mục thiếu/yếu: không có mục mức `cao`. Có thì sửa mẫu, hoặc ghi lý do bộ rà soát báo nhầm.
 - Bản cố ý sai (lãi 30%, bỏ kiểm ở trình duyệt) phải bị bắt, để biết vòng kiểm còn hoạt động.
 
+Công cụ: `evaluation/eval_drafting_review.py`, đầu vào `evaluation/drafting_review/<loai>.json` do `frontend/tests/draft-review-variants.test.ts` dựng
+bằng đúng bộ dựng của trình duyệt. `--kho that` dùng kho luật như production; `--kho html` dùng bản HTML Pháp Điển trong repo (BM25 và embedding, không
+có đồ thị) khi máy không có CSDL, nên kết quả chỉ **gần giống** production. `--lai 30` là bản cố ý sai.
+
 Vòng này đo hai bộ phận của cùng hệ thống nên **không thay được người có chuyên môn duyệt mẫu**.
 
 `xac_nhan_no`, `uy_quyen_don_gian`, `ban_xe`: bộ rà soát chưa có loại riêng → kiểm tay theo danh mục ở `06-van-ban.md`.

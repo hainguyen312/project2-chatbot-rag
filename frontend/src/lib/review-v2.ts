@@ -65,6 +65,13 @@ export function unmaskDeep<T>(v: T, map: Record<string, string>): T {
   return v;
 }
 
+/** Văn bản vừa soạn: đã biết loại và người dùng là bên nào, nên chọn sẵn ở thẻ xác nhận. Người dùng vẫn sửa được. */
+export function chonSan(p: PrepareResult, loai: string, vaiTro: string | null): PrepareResult {
+  const t = p.cac_loai.find((x) => x.ma === loai);
+  const ben = p.cac_ben.some((b) => b.ma === vaiTro) ? vaiTro : p.ben_goi_y;
+  return { ...p, ben_goi_y: ben, ...(t ? { xac_nhan_loai: false, loai_hop_dong: { ...p.loai_hop_dong, ma: t.ma, ten: t.ten, do_tin_cay: "cao" as const } } : {}) };
+}
+
 const KEY = (id: string) => `review-map:${id}`;
 export function rememberMap(historyId: string, map: Record<string, string>) {
   try { sessionStorage.setItem(KEY(historyId), JSON.stringify(map)); } catch { /* bộ nhớ tab đầy/tắt: bỏ qua */ }

@@ -1,7 +1,7 @@
 "use client";
 /** Văn bản đã tạo: thẻ file trong chat và khung xem trước bên phải (docs/specs/drafting-v1/03-thiet-ke.md mục 11). Mọi nút áp cho phiên bản đang xem. */
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { Download, FileText, Pencil, X } from "lucide-react";
+import { Download, FileSearch, FileText, Pencil, Printer, X } from "lucide-react";
 import { khoanDu, type Khoi } from "@/lib/draft-build";
 import { tenBan, useVanBan } from "@/lib/draft-doc";
 import type { DraftFile } from "@/lib/drafting";
@@ -10,6 +10,11 @@ const nut = "inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-s
 const chinh = { background: "var(--accent)", color: "var(--text-on-accent)" };
 const phu = { background: "var(--bg-surface)", border: "1px solid var(--border-strong)", color: "var(--text-primary)" };
 const hoa = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Dòng kết thúc bằng dòng chấm thì cắt ở mép phải thay vì xuống dòng: màn hẹp vẫn gọn, Word vẫn đủ dài. */
+const Dong = ({ chu }: { chu: string }) => chu.split("\n").map((t, i) => (
+  <p key={i} data-dong className={/…{6,}$/.test(t) ? "overflow-hidden whitespace-nowrap" : undefined}>{t}</p>
+));
 
 /** Vẽ danh sách khối. File Word (lib/draft-docx.ts) đọc đúng danh sách này; tests/draft-docx.test.tsx so từng dòng hai bên. */
 export function KhoiView({ khoi }: { khoi: Khoi[] }) {
@@ -23,8 +28,8 @@ export function KhoiView({ khoi }: { khoi: Khoi[] }) {
           case "tieu_de": return <h3 key={i} data-dong className="my-5 text-center text-[20px] font-bold">{k.chu}</h3>;
           case "ben": return <p key={i} data-dong className="mb-1 mt-4 font-bold">{k.chu}</p>;
           case "dieu": return <h4 key={i} data-dong className="mb-1.5 mt-5 font-bold">{k.chu}</h4>;
-          case "khoan": return <p key={i} data-dong className="mb-1.5 whitespace-pre-line">{khoanDu(k)}</p>;
-          default: return <p key={i} data-dong className="mb-1 whitespace-pre-line">{k.chu}</p>;
+          case "khoan": return <div key={i} className="mb-1.5"><Dong chu={khoanDu(k)} /></div>;
+          default: return <div key={i} className="mb-1"><Dong chu={k.chu} /></div>;
         }
       })}
       {ky.length > 0 && (
@@ -96,10 +101,16 @@ const RONG = "(min-width: 1024px)";
 const ngheRong = (f: () => void) => { const m = window.matchMedia(RONG); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
 
 /** Từ 1024px là cột bên phải; hẹp hơn là hộp thoại toàn màn hình. Luôn chỉ có một bản trong trang. */
-export function DraftPanel({ file, uid, onClose, onEdit }: { file: DraftFile; uid: string; onClose: () => void; onEdit: (so: number, toanManHinh: boolean) => void }) {
+export function DraftPanel({ file, uid, onClose, onEdit, onReview, banViec }: {
+  file: DraftFile; uid: string; onClose: () => void; onEdit: (so: number, toanManHinh: boolean) => void;
+  /** Chỉ gọi sau khi người dùng đồng ý gửi bản đang xem lên máy chủ. */
+  onReview: (so: number, toanManHinh: boolean) => void; banViec: boolean;
+}) {
   const gid = useId();
   const vb = useVanBan(uid, file.id);
   const [chon, setChon] = useState<number | null>(null);      // null: bản mới nhất
+  const [hoiGui, setHoiGui] = useState<number | null>(null);  // số phiên bản đang hỏi "có gửi không"
+  const nutRaSoat = useRef<HTMLButtonElement>(null);
   const cot = useSyncExternalStore(ngheRong, () => window.matchMedia(RONG).matches, () => true);
   const khung = useRef<HTMLDivElement>(null), tieuDe = useRef<HTMLHeadingElement>(null);
   useEffect(() => { tieuDe.current?.focus({ preventScroll: true }); }, []);
@@ -133,6 +144,29 @@ export function DraftPanel({ file, uid, onClose, onEdit }: { file: DraftFile; ui
             </select>
             <TaiWord key={ban.so} khoi={ban.khoi} ten={file.ten} luc={ban.luc} kieu="chinh" />
             <button type="button" className={nut} style={phu} onClick={() => onEdit(ban.so, !cot)}><Pencil size={16} aria-hidden />Sửa thông tin</button>
+            {vb.ra_soat && (
+              <button ref={nutRaSoat} type="button" className={nut} style={phu} disabled={banViec} aria-expanded={hoiGui === ban.so}
+                onClick={() => setHoiGui(hoiGui === ban.so ? null : ban.so)}><FileSearch size={16} aria-hidden />Rà soát bản này</button>
+            )}
+          </div>
+        )}
+        {vb && ban && (
+          <p className="mt-2 flex items-start gap-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+            <Printer size={15} className="mt-0.5 shrink-0" aria-hidden />In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối.
+          </p>
+        )}
+        {ban && hoiGui === ban.so && (
+          <div role="group" aria-label={`Gửi Bản ${ban.so} để rà soát`} className="mt-3 rounded-lg px-3.5 py-3" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)" }}>
+            <p className="text-sm">
+              Nội dung Bản {ban.so}, gồm thông tin của hai bên (họ tên, số giấy tờ, địa chỉ, điện thoại, tài khoản), sẽ được gửi lên máy chủ và được che trước khi đưa cho AI.
+            </p>
+            <p className="mt-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+              Máy che theo quy tắc nên có thể sót. Mục đích vay, tên ngân hàng, xã và tỉnh không được che. Kết quả rà soát được lưu trong lịch sử rà soát của bạn, ở dạng đã che.
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button type="button" autoFocus disabled={banViec} className={nut} style={chinh} onClick={() => { setHoiGui(null); onReview(ban.so, !cot); }}>Đồng ý, gửi rà soát</button>
+              <button type="button" className={nut} style={phu} onClick={() => { setHoiGui(null); nutRaSoat.current?.focus(); }}>Không gửi</button>
+            </div>
           </div>
         )}
       </div>

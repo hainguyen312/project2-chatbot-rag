@@ -175,7 +175,7 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
       }
       setDangTao(true); setBao(null);
       const nhan = Object.fromEntries(hien.filter((t) => x[t.id]).map((t) => [t.id, t.ten]));
-      const so = themBan(uid, { id: card.id, loai: mau.ma, ten }, { phien_ban_mau: mau.phien_ban, khoi, v: ban.v, nguon: ban.nguon, vai_tro: ban.vai_tro, nhan });
+      const so = themBan(uid, { id: card.id, loai: mau.ma, ten, ra_soat: mau.ra_soat ?? null }, { phien_ban_mau: mau.phien_ban, khoi, v: ban.v, nguon: ban.nguon, vai_tro: ban.vai_tro, nhan });
       if (so === null) setBao({ chu: "Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé.", loi: true });
       else if (await onCreated(card.id)) xoaBan(uid, card.id);
       else { goBan(uid, card.id, so); setBao({ chu: "Chưa tạo được văn bản, bạn thử lại nhé.", loi: true }); }

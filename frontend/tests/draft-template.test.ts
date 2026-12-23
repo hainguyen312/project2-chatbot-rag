@@ -1,7 +1,7 @@
 /** Mẫu hợp đồng vay: dựng mọi tổ hợp biến thể và ví dụ tính tay. Khai báo lấy từ đúng thứ API trả (tests/test_drafting_mau.py giữ khớp). */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bangChu, dungVanBan, CHAM, type Khoi } from "@/lib/draft-build";
+import { bangChu, cham, dungVanBan, type Khoi } from "@/lib/draft-build";
 import { dung, hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
 
 const VAY = JSON.parse(readFileSync(new URL("./fixtures/draft-vay.json", import.meta.url), "utf8")) as MauVanBan;
@@ -91,9 +91,9 @@ describe("mẫu vay: mọi tổ hợp", () => {
 
   it("ô trống in dòng chấm hoặc chữ thay thế; giá trị chèn vào là chữ thuần", () => {
     const { ks, chu } = cua({ ...NEN, hinh_thuc_giao: "chuyen_khoan", so_tai_khoan: "", thoi_han_kieu: "khong_ky_han", co_lai: "khong", lai_cham_tra: "theo_luat" });
-    expect(chu).toContain(`Số tài khoản: ${CHAM}`);
+    expect(chu).toContain(`Số tài khoản: ${cham("so_tai_khoan")}`);
     expect(chu).toContain("báo trước cho bên kia một thời gian hợp lý.");
-    expect(ks.some((k) => k.chu === `Số căn cước: ${CHAM}`)).toBe(true);
+    expect(ks.some((k) => k.chu === `Số căn cước: ${cham("can_cuoc")}`)).toBe(true);
     expect(cua({ ...NEN, muc_dich: "{so_tien} <b>$&</b>" }).chu).toContain("Mục đích vay: {so_tien} <b>$&</b>.");
     expect(ks.slice(0, 4).map((k) => k.chu)).toEqual(["Mẫu nháp, chưa được người có chuyên môn luật duyệt", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc", "HỢP ĐỒNG VAY TIỀN"]);
   });

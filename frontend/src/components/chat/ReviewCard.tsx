@@ -29,7 +29,7 @@ export function ReviewResultCard({ review }: { review: ReviewSummary }) {
   const clean = !review.findings.length;
   const href = review.history_id ? `/review?id=${encodeURIComponent(review.history_id)}` : null;
   return (
-    <article aria-label="Kết quả rà soát hợp đồng" className="min-w-0 overflow-hidden rounded-xl"
+    <article aria-label="Kết quả rà soát hợp đồng" className="@container min-w-0 overflow-hidden rounded-xl"
       style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}>
       <header className="flex items-start gap-3 px-4 pt-4">
         <ScrollText size={18} className="mt-0.5 shrink-0" style={{ color: "var(--accent-text)" }} aria-hidden />
@@ -63,7 +63,7 @@ export function ReviewResultCard({ review }: { review: ReviewSummary }) {
           {review.findings.slice(0, SHOW).map((f, i) => {
             const v = VERDICT[f.danh_gia];
             return (
-              <li key={i} className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-baseline sm:gap-3"
+              <li key={i} className="flex flex-col gap-1 px-3 py-2.5 @md:flex-row @md:items-baseline @md:gap-3"
                 style={i ? { borderTop: "1px solid var(--border)" } : undefined}>
                 <span className="w-24 shrink-0 text-[13px] font-medium" style={{ color: "var(--text-primary)" }}>
                   {f.dieu_khoan || "—"}
@@ -79,7 +79,7 @@ export function ReviewResultCard({ review }: { review: ReviewSummary }) {
                     <p className="mt-1 text-[12px]" style={{ color: "var(--text-muted)" }}>Căn cứ: {f.can_cu.join(" · ")}</p>
                   )}
                 </div>
-                <span className="inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[11px] font-medium"
+                <span className="inline-flex shrink-0 items-center self-start @md:self-auto rounded px-1.5 py-0.5 text-[11px] font-medium"
                   style={{ background: v.bg, color: v.fg, border: `1px solid ${v.bd}` }}
                   title={SEVERITY[f.muc_do]}>{v.label}</span>
               </li>

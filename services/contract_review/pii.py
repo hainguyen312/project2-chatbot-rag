@@ -8,7 +8,7 @@ Chỉ dùng quy tắc, không gọi mạng. `mask(text)` trả `Masked`:
 
 Che: họ tên người, tên tổ chức của các bên, CCCD/CMND/hộ chiếu, số điện thoại, email, số tài khoản, mã số thuế/mã số
 doanh nghiệp, số đăng ký hộ kinh doanh, biển số xe, địa chỉ có số nhà (phần "số … đường/phố/ngõ…"; phường, quận, tỉnh
-giữ lại). Giữ nguyên: số tiền, %, ngày, thời hạn, số Điều — tầng luật cần những con số này.
+giữ lại), địa chỉ không có số nhà (phần "thôn/ấp/xóm/tổ dân phố/khu phố …"; xã, huyện, tỉnh giữ lại). Giữ nguyên: số tiền, %, ngày, thời hạn, số Điều — tầng luật cần những con số này.
 
 Nhãn tên giữ loại chủ thể: CA_NHAN (sau "Ông/Bà/Anh/Chị", "Họ và tên"), HO_KINH_DOANH, DOANH_NGHIEP (Công ty,
 Doanh nghiệp tư nhân), TO_CHUC (Hợp tác xã, …), BEN (tên đứng sau "BÊN A:" mà không rõ loại).
@@ -59,7 +59,33 @@ _DIA_CHI = re.compile(
     re.IGNORECASE,
 )
 
+# ── Địa chỉ không có số nhà ───────────────────────────────────────────────────
+# Chỉ che phần nhỏ nhất ("thôn Đoài"), và chỉ khi có dấu hiệu là địa chỉ: có đơn vị hành chính đứng sau dấu phẩy ("…, xã Yên
+# Bình") hoặc có chữ dẫn trước nó trên cùng dòng ("địa chỉ", "thường trú"). Tên cơ quan ("Nhà văn hoá thôn Đoài") giữ nguyên.
+_DON_VI = r"(?:tổ dân phố|khu phố|khu tập thể|tổ|thôn|xóm|ấp|khóm|buôn|bản|làng|phum|sóc|TDP|KP)"
+_HANH_CHINH = r"(?:xã|phường|thị trấn|đặc khu|quận|huyện|thị xã|thành phố|tỉnh|TP\.?|P\.|Q\.|H\.|X\.)"
+_SO_THON = r"(?:số\s+)?\d+[A-Za-z]?(?![\w/%.])"
+_THON = re.compile(r"(?<![\w])" + _DON_VI + r"\s+(?=\S)", re.IGNORECASE)
+_SO_THON_RE = re.compile(_SO_THON, re.IGNORECASE)
+_SAU_THON = re.compile(r"\s*(?:,|-|–|\s)\s*(?:" + _DON_VI + r"\s+[^,;:\n]{1,30}\s*[,–-]\s*)*" + r"(?P<hc>" + _HANH_CHINH + r")\s+(?!hội\b)(?P<ten>\w)", re.IGNORECASE)
+_DAN_DIA_CHI = re.compile(r"(?<![\w])(?:địa chỉ|nơi ở|chỗ ở|nơi cư trú|cư trú|thường trú|tạm trú|hộ khẩu|trú tại|ngụ tại|quê quán)(?![\w])[^;\n]*$",
+                          re.IGNORECASE)
+_NHAN_DIA_CHI = re.compile(r"(?<![\w])(?:địa chỉ|nơi ở|chỗ ở|nơi cư trú|thường trú|tạm trú|hộ khẩu)(?: (?:thường trú|tạm trú|cư trú|hiện tại|hiện nay|liên hệ|liên lạc|nhận thư))?\s*:\s*", re.IGNORECASE)
+_CO_QUAN = re.compile(
+    r"(?<![\w])(?:uỷ ban|ủy ban|ubnd|hđnd|hội đồng|toà án|tòa án|tand|viện kiểm sát|công an|chi cục|cục|phòng|văn phòng|ban|trạm|trường|"
+    r"nhà văn hoá|nhà văn hóa|trung tâm|hội|đoàn|tổ hoà giải|tổ hòa giải|hợp tác xã|chợ|đình|chùa|nhà trẻ|chi bộ|mặt trận)(?![\w])"
+    r"(?:(?!\s(?:tại|ở|trú)\s)[^,;:.()\n]){0,60}$", re.IGNORECASE)
+# Sau "Địa chỉ:" mà mở đầu bằng số nhà nhưng thiếu chữ "đường": "12 Nguyễn Trãi", "số 5B ngõ 10 Láng"
+_SO_NHA = re.compile(r"(?:số nhà|nhà số|số)?\s*\d+[A-Za-z]?(?:[/-]\d+[A-Za-z]?)*\s+(?=[^\W\d_])(?:(?! [-–] )[^,;:\n(]){2,50}", re.IGNORECASE)
+# "tổ", "bản", "làng" còn nhiều nghĩa khác ("tổ chức", "02 bản"): chỉ nhận khi đứng đầu một phần của địa chỉ
+_NHIEU_NGHIA = {"tổ", "bản", "làng", "sóc"}
+_DAU_PHAN = re.compile(r"(?:^|[,:;(–-]|(?<![\w])(?:tại|ở|trú|chỉ))\s*$", re.IGNORECASE)
+_TU_THUONG = re.compile(r"[^\W\d_]+(?:[ \t]+[^\W\d_]+){0,3}")
+
 # ── Tên ───────────────────────────────────────────────────────────────────────
+# Tên gõ chữ thường sau "Họ và tên:" ("lê văn cam"): lấy trọn phần tới dấu ngắt, chỉ khi là 2 đến 6 từ thuần chữ
+_TEN_THUONG = re.compile(r"[^\W\d_]+(?:[ \t][^\W\d_]+){1,5}(?=[ \t]*(?:[,;.(\n]|$))")
+_KHONG_PHAI_TEN = re.compile(r"(?<![\w])(?:sinh|năm|ngày|số|ký|ghi|rõ|chức|địa|chỉ|bên|đại|diện|người)(?![\w])", re.IGNORECASE)
 _TITLE = re.compile(r"(?<![\w])(Ông|Bà|Anh|Chị|ÔNG|BÀ|ông|bà|anh|chị)\s+(?=\S)")
 _HO_TEN = re.compile(r"(?<![\w])(?:Họ và tên|Họ tên|HỌ VÀ TÊN|HỌ TÊN)\s*:\s*(?:(?:Ông|Bà|Anh|Chị)\s+)?", re.UNICODE)
 _ORG_PREFIX = re.compile(
@@ -192,6 +218,40 @@ def _numbers(text: str) -> list[_Hit]:
         span = _take_name(text, m.end(), max_words=6, min_words=1, digits=True)
         if span is not None:
             hits.append(_Hit(m.start(), span[1], "DIA_CHI", text[m.start():span[1]], 5))
+    return hits + _dia_chi_khac(text)
+
+
+def _dia_chi_khac(text: str) -> list[_Hit]:
+    """Địa chỉ không có số nhà, và số nhà đứng ngay sau "Địa chỉ:" mà thiếu chữ "đường"."""
+    hits: list[_Hit] = []
+    for m in _NHAN_DIA_CHI.finditer(text):
+        n = _SO_NHA.match(text, m.end())
+        if n:
+            v = n.group().rstrip(" .")
+            hits.append(_Hit(n.start(), n.start() + len(v), "DIA_CHI", v, 4))
+    for m in _THON.finditer(text):
+        dong = text.rfind("\n", 0, m.start()) + 1
+        truoc = text[max(dong, m.start() - 200):m.start()]
+        co_dan = _DAN_DIA_CHI.search(truoc) is not None
+        dv = m.group().strip().casefold()
+        if dv in _NHIEU_NGHIA and not _DAU_PHAN.search(truoc):
+            continue
+        so = _SO_THON_RE.match(text, m.end())
+        span = (so.start(), so.end()) if so else _take_name(text, m.end(), max_words=5, min_words=1, digits=True)
+        if span is not None and so is None:
+            duoi = re.compile(r"\s\d+[A-Za-z]?(?![\w/%.])").match(text, span[1])          # "khu phố Tân Lập 2"
+            span = (span[0], duoi.end()) if duoi else span
+        if dv == "tổ" and so is None:
+            continue                                         # tổ của địa chỉ luôn đánh số
+        if span is None and _NHAN_DIA_CHI.search(truoc):     # người dùng gõ chữ thường: "địa chỉ: thôn đoài, xã yên bình"
+            t = _TU_THUONG.match(text, m.end())
+            if t and text[t.end():t.end() + 1] in ("", ",", ";", ".", "\n", " ") and _SAU_THON.match(text, t.end()):
+                span = t.span()
+        if span is None or _CO_QUAN.search(truoc):
+            continue
+        sau = _SAU_THON.match(text, span[1])
+        if co_dan or (sau and (sau["ten"].isupper() or sau["ten"].isdigit())):
+            hits.append(_Hit(m.start(), span[1], "DIA_CHI", text[m.start():span[1]], 4))
     return hits
 
 
@@ -240,7 +300,8 @@ def _names(text: str) -> list[_Hit]:
         if span is not None:
             hits.append(_Hit(span[0], span[1], "CA_NHAN", text[span[0]:span[1]], 3))
     for m in _HO_TEN.finditer(text):
-        span = _take_name(text, m.end())
+        t = _TEN_THUONG.match(text, m.end())
+        span = t.span() if t and not _KHONG_PHAI_TEN.search(t.group()) else _take_name(text, m.end())
         if span is not None:
             hits.append(_Hit(span[0], span[1], "CA_NHAN", text[span[0]:span[1]], 3))
     for m in _BEN_HEAD.finditer(text):

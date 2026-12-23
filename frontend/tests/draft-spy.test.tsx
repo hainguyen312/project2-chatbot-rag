@@ -36,16 +36,28 @@ let goi: Goi[] = [], log: string[] = [], luu: { messages: unknown[] }, suKien: o
 const ok = (d: unknown) => new Response(JSON.stringify(d), { status: 200, headers: { "Content-Type": "application/json" } });
 
 async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const url = String(input), method = init?.method ?? "GET", raw = typeof init?.body === "string" ? init.body : init?.body ? "KHÔNG PHẢI CHUỖI" : "";
+  const url = String(input), method = init?.method ?? "GET", raw = init?.body instanceof FormData ? JSON.stringify(Object.fromEntries(init.body as unknown as Iterable<[string, string]>))
+    : typeof init?.body === "string" ? init.body : init?.body ? "KHÔNG PHẢI CHUỖI" : "";
   goi.push({ url, method, toan: `${method} ${url} ${JSON.stringify(init?.headers ?? {})} ${raw}`, body: raw ? JSON.parse(raw) : null });
   const chat = () => ({ _id: "c1", title: "Cuộc trò chuyện 1", title_source: "auto", pinned: false, ...luu });
   if (url === "/api/chats" && method === "GET") return ok({ chats: [chat()] });
   if (url === "/api/chats/c1") { Object.assign(luu, JSON.parse(raw)); return ok({ chat: chat() }); }
-  if (url === "/api/drafting/types/vay") return ok(VAY);
+  if (url === "/api/drafting/types/vay") return ok({ ...VAY, ra_soat: "vay" });
+  if (url === "/api/review/prepare") return ok(CHUAN_BI);
+  if (url === "/api/review") return new Response(`data: ${JSON.stringify(KET_QUA)}\n\n`, { status: 200 });
   if (url.endsWith("/settings")) return ok({ mode: "off" });
   if (url === "/api/stream") return new Response(suKien.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), { status: 200 });
   return ok({});
 }
+
+/** Máy chủ trả bản đã che; bảng ánh xạ chỉ cho trình duyệt. */
+const CHUAN_BI = {
+  draft_id: "d1", het_han_sau_giay: 1800, loai_hop_dong: { ma: "khac", ten: "Loại khác", phu: [], do_tin_cay: "thap", nguon: "code", trich_dan: null, muc_ho_tro: "chung", ten_goi_y: null },
+  cac_loai: [{ ma: "vay", ten: "Hợp đồng vay" }, { ma: "khac", ten: "Loại khác" }], xac_nhan_loai: true, vai_tro_chuan: [], ben_goi_y: "ben_vay", ngay_ky: null, warnings: [], so_nhan: { CA_NHAN: 2 },
+  cac_ben: [["ben_cho_vay", "Bên cho vay", 1], ["ben_vay", "Bên vay", 2]].map(([ma, ten, n]) => ({ ma, ten, vai_tro_text: ten, bi_danh: null, nhan: `[CA_NHAN_${n}]`, loai_chu_the: "ca_nhan", trich_dan: "" })),
+  anh_xa: { "[CA_NHAN_1]": GIA.cho_vay_ho_ten, "[CA_NHAN_2]": GIA.vay_ho_ten },
+};
+const KET_QUA = { type: "result", version: 2, loai_van_ban: "Hợp đồng vay", tieu_de: "", tom_tat: "[CA_NHAN_1] cho [CA_NHAN_2] vay tiền.", cac_ben: [], y_chinh: [], canh_bao: [], history_id: "0123456789abcdef0123456789abcdef" };
 
 const DIEN = { type: "draft", the: "dien", loai: "vay", ten: "hợp đồng vay tiền", loi: "Bạn muốn soạn hợp đồng vay tiền.", vai_tro: null, goi_y: {} };
 const TRA_LOI = [{ type: "meta", action: "proceed", passages: [] }, { type: "token", text: "Theo quy định thì được." }, { type: "done" }];
@@ -169,6 +181,42 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     await waitFor(() => expect(Object.keys(sessionStorage).some((k) => k.startsWith("draft:"))).toBe(false));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" })); });
     await waitFor(() => expect(o("vay_ho_ten")?.value).toBe(GIA.vay_ho_ten));
+    sach();
+  }, 30_000);
+
+  it("rà soát: chưa đồng ý thì không gửi gì; đồng ý thì gửi đúng bản đang xem, một lần, một nơi", async () => {
+    await moTrang();
+    await gui("soạn hợp đồng vay tiền", [DIEN, { type: "done" }]);
+    await dienHet();
+    fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
+    const khung = await screen.findByRole("dialog", { name: "Hợp đồng vay tiền" });
+    expect(khung.textContent).toContain("In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối.");
+    const nut = within(khung).getByRole("button", { name: "Rà soát bản này" });
+    fireEvent.click(nut);
+    expect(within(khung).getByRole("group", { name: "Gửi Bản 1 để rà soát" }).textContent)
+      .toMatch(/thông tin của hai bên .*sẽ được gửi lên máy chủ và được che trước khi đưa cho AI/);
+    fireEvent.click(within(khung).getByRole("button", { name: "Không gửi" }));
+    expect(document.activeElement).toBe(nut);
+    expect(goi.some((g) => g.url.startsWith("/api/review"))).toBe(false);
+    sach();
+
+    fireEvent.click(nut);
+    await act(async () => { fireEvent.click(within(khung).getByRole("button", { name: "Đồng ý, gửi rà soát" })); });
+    const the = await screen.findByRole("form", { name: "Xác nhận trước khi rà soát" });
+    const gui1 = goi.filter((g) => g.url === "/api/review/prepare");
+    expect(gui1.length).toBe(1);
+    expect(Object.keys(gui1[0].body as object)).toEqual(["text"]);
+    expect((gui1[0].body as { text: string }).text).toContain(GIA.vay_can_cuoc);
+    expect((gui1[0].body as { text: string }).text).not.toContain("Mẫu nháp");
+    // Thẻ nằm ngay dưới thẻ file, chọn sẵn loại và bên theo thẻ soạn
+    expect(screen.getByRole("button", { name: "Xem văn bản" }).compareDocumentPosition(the) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(the).getByRole<HTMLSelectElement>("combobox").value).toBe("vay");
+    expect(within(the).getByRole<HTMLInputElement>("radio", { name: /^Bên cho vay/ }).checked).toBe(true);
+    expect(goi.some((g) => g.url === "/api/review")).toBe(false);
+    await act(async () => { fireEvent.click(within(the).getByRole("button", { name: "Rà soát" })); });
+    await waitFor(() => expect(JSON.stringify(luu)).toContain("review_result"));
+    expect(goi.find((g) => g.url === "/api/review")!.body).toMatchObject({ draft_id: "d1", party: "[CA_NHAN_1]", contract_type: "vay" });
+    goi = goi.filter((g) => g !== gui1[0]);                       // ngoài request đã được đồng ý, mọi chỗ khác vẫn sạch
     sach();
   }, 30_000);
 
