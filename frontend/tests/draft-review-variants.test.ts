@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { banGui, chuThuan, dungVanBan } from "@/lib/draft-build";
 import type { GiaTri, MauVanBan } from "@/lib/draft-form";
 import KHAI_BAO from "./fixtures/draft-vay.json";
+import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 
 const VAY = KHAI_BAO as unknown as MauVanBan;
 const CHUNG: GiaTri = {
@@ -23,10 +24,26 @@ const BIEN_THE: [string, string, string, GiaTri][] = [
   ["bt8", "ben_cho_vay", "6 tháng, trả góp, không lãi, chậm trả tính lãi theo luật", { ...CK, thoi_han_kieu: "theo_thang", thoi_han_thang: "6", cach_tra: "hang_thang", co_lai: "khong", lai_cham_tra: "theo_luat" }],
 ];
 
-it("file biến thể khớp mẫu hiện tại", async () => {
-  const ra = BIEN_THE.map(([id, ben, mo_ta, v]) => {
-    const that = chuThuan(dungVanBan(VAY, { ...CHUNG, ...v })), text = banGui(VAY, { ...CHUNG, ...v })!.chu;      // `text` là đúng bản trình duyệt gửi
+const NO = KHAI_BAO_NO as unknown as MauVanBan;
+const NO_CHUNG: GiaTri = { ...CHUNG, ngay_nhan_tien: "15/03/2025", goc_ban_dau: "60.000.000", ngay_giay_cu: "15/03/2025", so_tien: "40.000.000", han_tra: "02/07/2027", ngay_ky_dau: "05/02/2027" };
+const HD = { giay_cu: "hop_dong" }, GV = { giay_cu: "giay_vay" }, KG = { giay_cu: "khong" };
+const QUA = { tinh_trang: "qua_han", ngay_den_han_cu: "15/09/2025" }, CHUA = { tinh_trang: "chua_den" }, KHONG_HEN = { tinh_trang: "khong_hen" };
+const LAI_CU = { lai_cu: "co", lai_con_no: "3.500.000" }, HET_LAI = { lai_cu: "khong" };
+const BIEN_THE_NO: typeof BIEN_THE = [
+  ["no1", "ben_cho_vay", "trả một lần, không lãi, chậm trả tính lãi theo luật, không có giấy cũ", { ...KG, ...KHONG_HEN, ...HET_LAI, cach_tra: "mot_lan", co_lai: "khong", lai_cham_tra: "theo_luat", bao_truoc_ngay: "15" }],
+  ["no2", "ben_vay", "chia đều 6 kỳ, lãi 12%/năm, có lãi cũ, trả sớm vẫn đủ lãi", { ...HD, ...CHUA, ...LAI_CU, cach_tra: "hang_thang", so_ky: "6", co_lai: "co", lai_suat: "12", tra_truoc_han: "theo_luat" }],
+  ["no3", "ben_cho_vay", "khi bên cho vay yêu cầu, đã quá hạn, có lãi cũ, từ nay không lãi", { ...GV, ...QUA, ...LAI_CU, cach_tra: "khi_yeu_cau", co_lai: "khong", lai_cham_tra: "theo_luat", bao_truoc_ngay: "30" }],
+  ["no4", "ben_vay", "trả một lần, lãi đúng trần 20%/năm trả cùng gốc, đã quá hạn, trả sớm tính lãi đến ngày trả", { ...HD, ...QUA, ...HET_LAI, cach_tra: "mot_lan", co_lai: "co", lai_suat: "20", tra_lai: "cung_goc", tra_truoc_han: "den_ngay_tra" }],
+  ["no5", "ben_cho_vay", "chia đều 12 kỳ, không lãi, chậm trả cũng không lãi, chưa trả đồng gốc nào", { ...GV, ...CHUA, ...HET_LAI, so_tien: "60.000.000", cach_tra: "hang_thang", so_ky: "12", co_lai: "khong", lai_cham_tra: "khong_tinh" }],
+  ["no6", "ben_vay", "khi bên cho vay yêu cầu, lãi 9,5%/năm trả hằng tháng, báo trước một thời gian hợp lý", { ...KG, ...KHONG_HEN, ...LAI_CU, cach_tra: "khi_yeu_cau", co_lai: "co", lai_suat: "9,5", tra_lai: "hang_thang" }],
+  ["no7", "ben_vay", "trả một lần, lãi 18%/năm trả hằng tháng, có lãi cũ, trả sớm vẫn đủ lãi", { ...HD, ...QUA, ...LAI_CU, cach_tra: "mot_lan", co_lai: "co", lai_suat: "18", tra_lai: "hang_thang", tra_truoc_han: "theo_luat" }],
+  ["no8", "ben_cho_vay", "chia đều 6 kỳ, không lãi, chậm trả tính lãi theo luật, có lãi cũ, quá hạn", { ...HD, ...QUA, ...LAI_CU, cach_tra: "hang_thang", so_ky: "6", co_lai: "khong", lai_cham_tra: "theo_luat" }],
+];
+
+it.each([["vay", VAY, CHUNG, BIEN_THE], ["xac_nhan_no", NO, NO_CHUNG, BIEN_THE_NO]] as const)("file biến thể khớp mẫu hiện tại: %s", async (ma, mau, chung, ds) => {
+  const ra = ds.map(([id, ben, mo_ta, v]) => {
+    const that = chuThuan(dungVanBan(mau, { ...chung, ...v })), text = banGui(mau, { ...chung, ...v })!.chu;      // `text` là đúng bản trình duyệt gửi
     return { id, ben_nguoi_dung: ben, mo_ta, pii_gia: PII.filter((p) => that.includes(p)), text };
   });
-  await expect(`${JSON.stringify(ra, null, 1)}\n`).toMatchFileSnapshot("../../evaluation/drafting_review/vay.json");
+  await expect(`${JSON.stringify(ra, null, 1)}\n`).toMatchFileSnapshot(`../../evaluation/drafting_review/${ma}.json`);
 });

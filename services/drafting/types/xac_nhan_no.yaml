@@ -1,7 +1,11 @@
+# Giấy xác nhận nợ cho một khoản vay tiền giữa hai cá nhân. Bảng đối chiếu: docs/specs/drafting-v1/doi-chieu/xac_nhan_no.md.
+# Cách viết: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
 ma: xac_nhan_no
 ten: giấy xác nhận nợ
 phien_ban: 1
-ai_doi_chieu: null
+ai_doi_chieu:
+  ngay: 2026-12-23
+  nguon: [docs/specs/drafting-v1/doi-chieu/xac_nhan_no.md, "https://vbpl.vn/van-ban/chi-tiet/95942"]
 chu_du_an_duyet: null
 nguoi_duyet: null
 ten_van_ban:
@@ -15,8 +19,225 @@ hoi: null
 vai_tro:
   - {ma: ben_cho_vay, ten: Bên cho vay}
   - {ma: ben_vay, ten: Bên vay}
-truong:
-  - {id: so_tien, ten: Số tiền còn nợ, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền còn nợ", "số tiền nợ", "số tiền", "khoản nợ", "số nợ", "tiền nợ", "tiền"], dong_tu_goi: ["còn nợ", "nợ", "thiếu", "vay", "mượn"]}
-  - {id: da_tra, ten: Số tiền đã trả, kieu: tien, dinh_danh: false, ten_goi: ["số tiền đã trả", "số đã trả"], dong_tu_goi: ["đã trả", "trả được", "mới trả"]}
-  - {id: lai_suat, ten: "Lãi suất (%/năm)", kieu: phan_tram, dinh_danh: false, mac_dinh: true, ten_goi: ["mức lãi suất", "lãi suất", "tiền lãi", "mức lãi", "lãi"]}
-  - {id: han_tra, ten: Hạn trả, kieu: ngay, dinh_danh: false, ten_goi: ["ngày trả", "hạn trả", "hạn"]}
+can_cu:                             # nguyên văn mở trong kho Pháp Điển ngày 23/12/2026
+  - {so_hieu: 91/2015/QH13, dieu: 20, mapc: "09001000000000001000000300000000000000000001000000000000000002000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 145, mapc: "09001000000000001000001000000000000000000001000000000000000014500000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 148, mapc: "09001000000000001000001000000000000000000001000000000000000014800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 157, mapc: "09001000000000001000001000000000000000000002000000000000000015700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 277, mapc: "09001000000000003000001500000000000000000002000000000000000027700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 278, mapc: "09001000000000003000001500000000000000000002000000000000000027800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 280, mapc: "09001000000000003000001500000000000000000002000000000000000028000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 282, mapc: "09001000000000003000001500000000000000000002000000000000000028200000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 398, mapc: "09001000000000003000001500000000000000000007000000000000000039800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 400, mapc: "09001000000000003000001500000000000000000007000000000000000040000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 401, mapc: "09001000000000003000001500000000000000000007000000000000000040100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 421, mapc: "09001000000000003000001500000000000000000007000000000000000042100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 429, mapc: "09001000000000003000001500000000000000000007000000000000000042900000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 463, mapc: "09001000000000003000001600000000000000000004000000000000000046300000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 465, mapc: "09001000000000003000001600000000000000000004000000000000000046500000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 466, mapc: "09001000000000003000001600000000000000000004000000000000000046600000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 468, mapc: "09001000000000003000001600000000000000000004000000000000000046800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 469, mapc: "09001000000000003000001600000000000000000004000000000000000046900000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 470, mapc: "09001000000000003000001600000000000000000004000000000000000047000000000000000000"}
+  - {so_hieu: 92/2015/QH13, dieu: 26, mapc: "37005000000000001000003000000000000000000010000000000000000002600000000000000000"}
+hinh_thuc:
+  cong_chung: chua_xac_minh         # như vay.yaml
+  tu_ngay: null
+  den_ngay: null
+ghi_chu_the:
+  - Mẫu này dùng cho một khoản vay bằng tiền Việt Nam giữa hai cá nhân, không có tài sản bảo đảm. Vay nhiều lần thì làm mỗi khoản một giấy.
+  - Ký giấy này là bên vay thừa nhận khoản nợ. Theo Điều 157 Bộ luật Dân sự, đó là căn cứ để bắt đầu lại thời hiệu khởi kiện.
+  - Bên vay kiểm tra kỹ các số tiền trước khi ký. Bên cho vay giữ bản gốc của giấy này và giấy vay cũ.
+truong:                             # khoá riêng của mẫu này: tinh, khong_qua, chi_nhan_ngay, toi_thieu, nhac_khi (03-thiet-ke.md mục 6)
+  - {id: ngay_nhan_tien, ten: Ngày bên vay nhận tiền, nhom: Khoản vay ban đầu, kieu: ngay, dinh_danh: false, bat_buoc: true, chi_nhan_ngay: da_qua,
+     nhac_khi: [{truoc_ngay: "2017-01-01", chu: "Khoản vay có từ trước ngày 01/01/2017, khi Bộ luật Dân sự năm 2015 chưa có hiệu lực. Một số nội dung có thể phải theo luật cũ, nên hỏi luật sư trước khi ký."}]}
+  - {id: goc_ban_dau, ten: Số tiền vay ban đầu, kieu: tien, dinh_danh: false, bat_buoc: true, goi_nhap: "50.000.000"}
+  - id: giay_cu
+    ten: Lúc vay có làm giấy tờ không?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: hop_dong, ten: Có hợp đồng vay tiền}
+      - {ma: giay_vay, ten: Có giấy vay tiền}
+      - {ma: khong, ten: Không có giấy tờ}
+  - {id: ngay_giay_cu, ten: Ngày ghi trên giấy đó, kieu: ngay, dinh_danh: false, bat_buoc: true, chi_nhan_ngay: da_qua, khi: {co: [giay_cu], khac: {giay_cu: khong}}}
+  - id: tinh_trang
+    ten: Hạn trả đã hẹn trước đây
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: chua_den, ten: Chưa đến hạn}
+      - {ma: qua_han, ten: Đã quá hạn}
+      - {ma: khong_hen, ten: Không hẹn ngày trả}
+  - {id: ngay_den_han_cu, ten: Quá hạn từ ngày, kieu: ngay, dinh_danh: false, bat_buoc: true, chi_nhan_ngay: da_qua, sau_ngay: ngay_nhan_tien, khi: {bang: {tinh_trang: qua_han}},
+     nhac_khi: [{qua_nam: {so: 3, den: ngay_ky}, chu: "Khoản nợ đã quá hạn trên 03 năm. Ký giấy này có thể ảnh hưởng tới quyền khởi kiện của cả hai bên, và cách hiểu luật ở điểm này còn khác nhau. Hai bên nên hỏi luật sư trước khi ký."}]}
+  - {id: ngay_ky, ten: Ngày ký giấy này, nhom: Số nợ tính đến ngày ký, kieu: ngay, dinh_danh: false, bat_buoc: true, mac_dinh_gia_tri: hom_nay, chi_nhan_ngay: tu_hom_nay}
+  - {id: so_tien, ten: Nợ gốc còn lại, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền còn nợ", "số tiền nợ", "số tiền", "khoản nợ", "số nợ", "tiền nợ", "tiền"], dong_tu_goi: ["còn nợ", "nợ", "thiếu", "vay", "mượn"],
+     bat_buoc: true, khong_qua: goc_ban_dau, goi_nhap: "Không gồm tiền lãi"}
+  - {id: da_tra, ten: Nợ gốc đã trả, kieu: tien, dinh_danh: false, ten_goi: ["số tiền đã trả", "số đã trả"], dong_tu_goi: ["đã trả", "trả được", "mới trả"], tinh: {hieu: [goc_ban_dau, so_tien]}}
+  - id: lai_cu
+    ten: Tới ngày ký còn nợ tiền lãi không?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: khong, ten: Không còn, nhac: &het_no "Văn bản sẽ ghi bên vay không còn nợ khoản nào khác từ khoản vay này. Bên cho vay cần kiểm tra đủ nợ gốc và tiền lãi trước khi ký."}
+      - {ma: co, ten: Còn nợ lãi, nhac: *het_no}
+  - {id: lai_con_no, ten: Tiền lãi còn nợ, kieu: tien, dinh_danh: false, bat_buoc: true, khi: {bang: {lai_cu: co}}, goi_nhap: "Gồm cả lãi chậm trả nếu có",
+     nhac_khi: [{lai_vuot: {goc: goc_ban_dau, tu: ngay_nhan_tien, den: ngay_ky, rule: LAI_SUAT_VAY_TRAN}, chu: "Số lãi này cao hơn mức {nguong} tính trên số tiền vay ban đầu từ ngày nhận tiền. Lãi vay vượt mức này không có hiệu lực, còn lãi chậm trả có cách tính riêng. Hai bên nên tính lại trước khi ký."}]}
+  - id: cach_tra
+    ten: Từ nay trả nợ thế nào?
+    nhom: Trả nợ
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: mot_lan, ten: Một lần vào một ngày, nhac: "Từ ngày ký đến ngày trả mới, bên cho vay không được đòi trước hạn và nợ gốc không chịu lãi quá hạn."}
+      - {ma: hang_thang, ten: Chia đều hằng tháng, nhac: "Từ ngày ký, kỳ nào chưa đến hạn thì bên cho vay không được đòi trước. Mẫu cũng chưa có điều khoản đòi cả khoản khi bên vay chậm một kỳ."}
+      - {ma: khi_yeu_cau, ten: Khi bên cho vay yêu cầu, giai_thich: "Bên cho vay đòi lúc nào cũng được, bên vay trả lúc nào cũng được, chỉ cần báo trước."}
+  - {id: han_tra, ten: Ngày trả, kieu: ngay, dinh_danh: false, ten_goi: ["ngày trả", "hạn trả", "hạn"], bat_buoc: true, sau_ngay: ngay_ky, khi: {bang: {cach_tra: mot_lan}}}
+  - {id: ngay_ky_dau, ten: Ngày trả kỳ đầu, kieu: ngay, dinh_danh: false, bat_buoc: true, sau_ngay: ngay_ky, khi: {bang: {cach_tra: hang_thang}}}
+  - {id: so_ky, ten: Số kỳ, kieu: so, dinh_danh: false, bat_buoc: true, toi_thieu: 2, goi_nhap: "6", khi: {bang: {cach_tra: hang_thang}}}
+  - id: co_lai
+    ten: Từ ngày ký có tính lãi không?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    suy_tu: {lai_suat: co}
+    lua_chon:
+      - {ma: khong, ten: Không tính lãi, nhac: "Từ ngày ký giấy này, khoản nợ không còn lãi, dù giấy vay cũ có tính lãi."}
+      - {ma: co, ten: Có tính lãi}
+  - {id: lai_suat, ten: Lãi suất, kieu: phan_tram, dinh_danh: false, mac_dinh: true, ten_goi: ["mức lãi suất", "lãi suất", "tiền lãi", "mức lãi", "lãi"], bat_buoc: true, khi: {bang: {co_lai: co}}, tran_tu_rule: LAI_SUAT_VAY_TRAN}
+  - id: tra_lai
+    ten: Khi nào trả lãi
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    khi: {bang: {co_lai: co}, khac: {cach_tra: hang_thang}}      # gốc trả hằng tháng thì lãi trả cùng kỳ
+    lua_chon:
+      - {ma: cung_goc, ten: Một lần cùng nợ gốc}
+      - {ma: hang_thang, ten: Hằng tháng}
+  - id: lai_cham_tra
+    ten: Trả chậm có phải trả lãi không?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    mac_dinh_gia_tri: theo_luat
+    khi: {bang: {co_lai: khong}}
+    lua_chon:
+      - {ma: theo_luat, ten: Có, giai_thich: "Bên vay trả chậm thì phải trả thêm lãi trên nợ gốc chậm trả, theo mức luật quy định."}
+      - {ma: khong_tinh, ten: Không, giai_thich: "Bên vay trả chậm vẫn chỉ trả đủ số tiền còn nợ. Bên cho vay không được nhận thêm lãi."}
+  - id: tra_truoc_han
+    ten: Trả nợ sớm thì tính lãi thế nào?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    mac_dinh_gia_tri: theo_luat
+    khi: {co: [cach_tra], bang: {co_lai: co}, khac: {cach_tra: khi_yeu_cau}}
+    lua_chon:
+      - {ma: theo_luat, ten: Vẫn trả đủ lãi đến hạn, giai_thich: "Bên vay trả sớm vẫn phải trả hết tiền lãi tính từ ngày ký đến ngày đến hạn. Bên cho vay nhận đủ lãi."}
+      - {ma: den_ngay_tra, ten: Chỉ trả lãi đến ngày trả, giai_thich: "Bên vay chỉ trả lãi đến ngày trả hết nợ. Bên cho vay không nhận được phần lãi của thời gian còn lại."}
+  - {id: bao_truoc_ngay, ten: Báo trước mấy ngày, kieu: so, dinh_danh: false, goi_nhap: "15", nhac_trong: "Để trống thì văn bản ghi “một thời gian hợp lý”, như luật.",
+     khi: {co: [cach_tra], khac: {tra_truoc_han: theo_luat}}, in_ra: {co: "ít nhất {gia_tri} ngày", trong: "một thời gian hợp lý"}}
+  - {id: cho_vay_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_cho_vay, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: cho_vay_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_cho_vay, tu_bo_nho: nam_sinh}
+  - {id: cho_vay_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_cho_vay, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: cho_vay_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_cho_vay, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: cho_vay_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_cho_vay}
+  - {id: vay_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_vay, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: vay_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_vay, tu_bo_nho: nam_sinh}
+  - {id: vay_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_vay, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: vay_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_vay, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: vay_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_vay}
+  - {id: noi_ky, ten: Nơi ký, nhom: Ký kết, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
+van_ban:
+  quoc_hieu: ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc"]      # theo thói quen trình bày, không phải luật buộc
+  tieu_de: GIẤY XÁC NHẬN NỢ
+  mo_dau: "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:"
+  sau_cac_ben: "Hai bên cùng xác nhận và thoả thuận như sau:"
+# Luôn đủ 9 điều như vay.yaml. Mọi mốc tính từ ngày ký giấy này hoặc ngày đến hạn mới, không dùng ngày nhận tiền.
+# "nợ gốc còn lại": con số chốt ở 2b. "nợ gốc chưa trả": số dư giảm dần sau ngày ký. Tiền lãi cũ (2c) không bao giờ sinh thêm lãi.
+dieu_khoan:
+  - tieu_de: Khoản nợ
+    khoan:
+      - {id: 1a, noi_dung: "Bên vay xác nhận đã vay và đã nhận đủ của Bên cho vay số tiền {goc_ban_dau} đồng (bằng chữ: {goc_ban_dau|bang_chu}) vào ngày {ngay_nhan_tien}."}
+      - {id: 1b_hop_dong, khi: {bang: {giay_cu: hop_dong}}, noi_dung: "Khoản vay này được ghi tại hợp đồng vay tiền ngày {ngay_giay_cu} (sau đây gọi là giấy vay cũ)."}
+      - {id: 1b_giay_vay, khi: {bang: {giay_cu: giay_vay}}, noi_dung: "Khoản vay này được ghi tại giấy vay tiền ngày {ngay_giay_cu} (sau đây gọi là giấy vay cũ)."}
+      - {id: 1b_khong, khi: {bang: {giay_cu: khong}}, noi_dung: "Khi vay, hai bên không lập giấy tờ."}
+      - {id: 1c, noi_dung: "Giấy này xác nhận khoản nợ đã có, không phải là một khoản vay mới."}
+  - tieu_de: Số tiền còn nợ tới ngày ký giấy này
+    khoan:
+      - {id: 2a, khi: {co: [da_tra]}, noi_dung: "Nợ gốc đã trả: {da_tra} đồng (bằng chữ: {da_tra|bang_chu})."}
+      - {id: 2a_chua, khi: {trong: [da_tra]}, noi_dung: "Bên vay chưa trả nợ gốc."}
+      - {id: 2b, noi_dung: "Nợ gốc còn lại: {so_tien} đồng (bằng chữ: {so_tien|bang_chu})."}
+      - {id: 2c, khi: {bang: {lai_cu: co}}, noi_dung: "Tiền lãi còn nợ, gồm cả lãi chậm trả nếu có: {lai_con_no} đồng (bằng chữ: {lai_con_no|bang_chu})."}
+      - {id: 2c_het, khi: {bang: {lai_cu: khong}}, noi_dung: "Bên vay không còn nợ tiền lãi."}
+      - {id: 2d, khi: {bang: {tinh_trang: qua_han}}, noi_dung: "Khoản nợ này đã quá hạn từ ngày {ngay_den_han_cu}."}
+      - {id: 2đ, noi_dung: "Ngoài số tiền nêu tại Điều này, Bên vay không còn nợ khoản nào khác phát sinh từ khoản vay này tới ngày ký."}
+  - tieu_de: Thời hạn và cách trả nợ
+    khoan:
+      - {id: 3a, khi: {bang: {cach_tra: mot_lan, lai_cu: khong}}, noi_dung: "Bên vay trả toàn bộ nợ gốc còn lại nêu tại Điều 2 một lần vào ngày {han_tra}. Đó là ngày đến hạn."}
+      - {id: 3a_lai_cu, khi: {bang: {cach_tra: mot_lan, lai_cu: co}}, noi_dung: "Bên vay trả toàn bộ nợ gốc còn lại và tiền lãi còn nợ nêu tại Điều 2 một lần vào ngày {han_tra}. Đó là ngày đến hạn."}
+      - id: 3b
+        khi: {bang: {cach_tra: hang_thang}}
+        noi_dung: "Bên vay trả nợ gốc hằng tháng, chia thành {so_ky} kỳ, kỳ đầu vào ngày {ngay_ky_dau}. Mỗi kỳ trả số tiền bằng nợ gốc còn lại nêu tại khoản {khoan:2b} chia đều cho số kỳ, làm tròn xuống đến nghìn đồng; phần còn lại trả vào kỳ cuối. Ngày đến hạn của các kỳ sau là ngày trong tháng trùng với ngày đến hạn kỳ đầu; tháng không có ngày đó thì là ngày cuối tháng."
+      - {id: 3b_lai_cu, khi: {bang: {cach_tra: hang_thang, lai_cu: co}}, noi_dung: "Tiền lãi còn nợ nêu tại Điều 2 trả cùng kỳ đầu."}
+      - id: 3c
+        khi: {bang: {cach_tra: khi_yeu_cau}}
+        noi_dung: "Bên cho vay có quyền yêu cầu trả nợ và Bên vay có quyền trả nợ bất cứ lúc nào, nhưng phải báo trước cho bên kia {bao_truoc_ngay}. Ngày đến hạn là ngày phải trả ghi trong thông báo đòi nợ, sau khi đã báo trước như trên."
+      - {id: 3e, khi: {bang: {cach_tra: khi_yeu_cau, lai_cu: khong}}, noi_dung: "Khi đến hạn, Bên vay trả một lần toàn bộ nợ gốc còn lại nêu tại Điều 2."}
+      - {id: 3e_lai_cu, khi: {bang: {cach_tra: khi_yeu_cau, lai_cu: co}}, noi_dung: "Khi đến hạn, Bên vay trả một lần toàn bộ nợ gốc còn lại và tiền lãi còn nợ nêu tại Điều 2."}
+      - {id: 3d, khi: {co: [tinh_trang], khac: {tinh_trang: khong_hen}}, noi_dung: "Thời hạn trả nợ tại Điều này thay cho thời hạn trả nợ đã thoả thuận trước đây."}
+      - {id: 3g, noi_dung: "Nếu ngày đến hạn là ngày nghỉ cuối tuần hoặc ngày nghỉ lễ thì ngày đến hạn chuyển sang ngày làm việc tiếp theo."}
+      - {id: 3h, noi_dung: "Bên vay trả bằng tiền mặt tại nơi cư trú của Bên cho vay, hoặc chuyển khoản vào tài khoản do Bên cho vay thông báo theo cách nêu tại Điều 7."}
+  - tieu_de: Lãi từ ngày ký giấy này
+    khoan:
+      - {id: 4a, khi: {bang: {co_lai: khong}, khac: {cach_tra: hang_thang}}, noi_dung: "Từ ngày ký giấy này đến ngày đến hạn, nợ gốc chưa trả không tính lãi. Trường hợp Bên vay chậm trả thì áp dụng Điều 5."}
+      - {id: 4a_ky, khi: {bang: {co_lai: khong, cach_tra: hang_thang}}, noi_dung: "Từ ngày ký giấy này đến ngày đến hạn của mỗi kỳ, nợ gốc phải trả trong kỳ đó không tính lãi. Trường hợp Bên vay chậm trả thì áp dụng Điều 5."}
+      - {id: 4b, khi: {bang: {co_lai: co}, khac: {cach_tra: hang_thang}}, noi_dung: "Từ ngày ký giấy này, lãi suất vay là {lai_suat}%/năm, tính trên nợ gốc chưa trả. Từ ngày đến hạn, phần nợ gốc quá hạn tính lãi theo Điều 5, không tính thêm lãi tại Điều này."}
+      - {id: 4b_ky, khi: {bang: {co_lai: co, cach_tra: hang_thang}}, noi_dung: "Từ ngày ký giấy này, lãi suất vay là {lai_suat}%/năm, tính trên nợ gốc chưa trả. Từ ngày đến hạn của mỗi kỳ, phần nợ gốc quá hạn của kỳ đó tính lãi theo Điều 5, không tính thêm lãi tại Điều này; phần nợ gốc chưa đến hạn vẫn tính lãi tại Điều này."}
+      - {id: 4c, khi: {bang: {co_lai: co}}, noi_dung: "Tiền lãi một tháng bằng nợ gốc chưa trả nhân lãi suất năm rồi chia 12. Khoảng thời gian không đủ một tháng thì tính theo số ngày thực tế, mỗi ngày bằng tiền lãi một năm chia 365."}
+      - {id: 4đ_ky, khi: {bang: {co_lai: co, cach_tra: hang_thang}}, noi_dung: "Tiền lãi tính theo Điều này trả hằng tháng, cùng kỳ trả nợ gốc. Kỳ đầu trả tiền lãi từ ngày ký giấy này đến ngày đến hạn kỳ đầu."}
+      - {id: 4đ_thang, khi: {bang: {co_lai: co, tra_lai: hang_thang}}, noi_dung: "Tiền lãi tính theo Điều này trả hằng tháng, vào ngày trong tháng trùng với ngày ký giấy này; tháng không có ngày đó thì trả vào ngày cuối tháng. Tiền lãi còn lại trả cùng nợ gốc."}
+      - {id: 4đ_goc, khi: {bang: {co_lai: co, tra_lai: cung_goc}}, noi_dung: "Tiền lãi tính theo Điều này trả một lần cùng nợ gốc."}
+      - {id: 4d, khi: {bang: {lai_cu: co}}, noi_dung: "Tiền lãi còn nợ nêu tại Điều 2 không được cộng vào nợ gốc và không tính thêm lãi."}
+  - tieu_de: Chậm trả
+    khoan:
+      - {id: 5a, khi: {bang: {co_lai: khong, lai_cham_tra: theo_luat}}, noi_dung: "Khi đến hạn mà Bên vay không trả hoặc trả không đầy đủ, Bên vay phải trả lãi trên nợ gốc chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."}
+      - {id: 5b, khi: {bang: {co_lai: khong, lai_cham_tra: khong_tinh}}, noi_dung: "Khi đến hạn mà Bên vay không trả hoặc trả không đầy đủ, Bên cho vay không tính lãi trên nợ gốc chậm trả. Bên vay vẫn phải trả đủ số tiền còn nợ."}
+      - {id: 5c, khi: {bang: {co_lai: co}}, noi_dung: "Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4, tương ứng với thời gian chậm trả."}
+      - {id: 5d, khi: {bang: {co_lai: co}}, noi_dung: "Tiền lãi tính theo Điều 4 mà đến hạn chưa trả thì Bên vay phải trả đủ, và phải trả thêm lãi trên số tiền lãi chậm trả đó theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."}
+      - {id: 5đ_goc, khi: {bang: {co_lai: co, cach_tra: hang_thang}}, noi_dung: "Mỗi kỳ chậm trả được tính lãi chậm trả riêng theo Điều này, trên nợ gốc và tiền lãi tính theo Điều 4 chậm trả của kỳ đó, kể từ ngày đến hạn của kỳ đó."}
+      - {id: 5đ_lai, khi: {bang: {co_lai: co, tra_lai: hang_thang}}, noi_dung: "Kỳ trả lãi nào chậm thì lãi trên số tiền lãi chậm trả tính riêng cho kỳ đó, kể từ ngày phải trả của kỳ đó."}
+      - {id: 5đ_khong_lai, khi: {bang: {co_lai: khong, lai_cham_tra: theo_luat, cach_tra: hang_thang}}, noi_dung: "Mỗi kỳ chậm trả được tính lãi chậm trả riêng theo Điều này, trên nợ gốc chậm trả của kỳ đó, kể từ ngày đến hạn của kỳ đó."}
+      - {id: 5e, khi: {bang: {co_lai: co}}, noi_dung: &so_ngay "Lãi chậm trả tính theo số ngày chậm trả, mỗi ngày bằng tiền lãi một năm chia 365."}
+      - {id: 5e_khong_lai, khi: {bang: {co_lai: khong, lai_cham_tra: theo_luat}}, noi_dung: *so_ngay}
+  - tieu_de: Trả nợ trước hạn
+    khoan:
+      - {id: 6a, khi: {co: [cach_tra], bang: {co_lai: khong}, khac: {cach_tra: khi_yeu_cau}}, noi_dung: "Bên vay được trả nợ trước hạn bất cứ lúc nào, nhưng phải báo trước cho Bên cho vay {bao_truoc_ngay}."}
+      - {id: 6b, khi: {bang: {tra_truoc_han: theo_luat}, khac: {cach_tra: hang_thang}}, noi_dung: "Bên vay được trả nợ trước hạn, nhưng phải trả toàn bộ tiền lãi của thời gian từ ngày ký giấy này đến ngày đến hạn. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản."}
+      - {id: 6b_ky, khi: {bang: {tra_truoc_han: theo_luat, cach_tra: hang_thang}}, noi_dung: "Bên vay được trả nợ trước hạn, nhưng phải trả đủ tổng tiền lãi theo lịch trả nợ tại Điều 3. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản."}
+      - {id: 6c, khi: {bang: {tra_truoc_han: den_ngay_tra}}, noi_dung: "Bên vay được trả nợ trước hạn và chỉ phải trả lãi đến ngày trả hết nợ, nhưng phải báo trước cho Bên cho vay {bao_truoc_ngay}. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản."}
+      - {id: 6d, khi: {bang: {cach_tra: khi_yeu_cau, co_lai: khong}}, noi_dung: "Bên vay trả nợ bất cứ lúc nào theo Điều 3."}
+      - {id: 6đ, khi: {bang: {cach_tra: khi_yeu_cau, co_lai: co}}, noi_dung: "Bên vay trả nợ bất cứ lúc nào theo Điều 3 và chỉ phải trả lãi đến thời điểm trả nợ."}
+  - tieu_de: Quyền và nghĩa vụ của các bên
+    khoan:
+      - {id: 7b, khi: {co: [cach_tra], khac: {cach_tra: khi_yeu_cau}}, noi_dung: "Bên cho vay không được yêu cầu Bên vay trả tiền trước ngày đến hạn, trừ trường hợp Bên vay đồng ý hoặc pháp luật quy định khác."}
+      - {id: 7c, noi_dung: "Bên vay trả đủ nợ gốc và tiền lãi (nếu có), đúng hạn theo giấy này."}
+      - {id: 7d, noi_dung: "Khi trả nợ, Bên vay có quyền yêu cầu Bên cho vay ký giấy xác nhận số tiền đã nhận."}
+      - {id: 7đ, noi_dung: "Bên nào thay đổi nơi cư trú hoặc số điện thoại thì báo ngay cho bên kia."}
+      - {id: 7e, khi: {co: [cho_vay_dien_thoai, vay_dien_thoai]}, noi_dung: "Thông báo theo giấy này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu giấy này."}
+      - {id: 7e_trong_1, khi: {trong: [cho_vay_dien_thoai]}, noi_dung: &van_ban "Thông báo theo giấy này gửi bằng văn bản."}
+      - {id: 7e_trong_2, khi: {co: [cho_vay_dien_thoai], trong: [vay_dien_thoai]}, noi_dung: *van_ban}
+      - {id: 7g, noi_dung: "Hai bên đã biết: việc Bên vay thừa nhận nợ tại giấy này là căn cứ để bắt đầu lại thời hiệu khởi kiện theo Điều 157 Bộ luật Dân sự năm 2015."}
+  - tieu_de: Giải quyết tranh chấp
+    khoan:
+      - {id: 8a, noi_dung: "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."}
+  - tieu_de: Hiệu lực
+    khoan:
+      - {id: 9a, noi_dung: "Giấy này có hiệu lực từ thời điểm bên sau cùng ký."}
+      - {id: 9b, noi_dung: "Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên."}
+      - {id: 9c, noi_dung: "Giấy này lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản."}
+      - {id: 9d, khi: {co: [giay_cu], khac: {giay_cu: khong}}, noi_dung: "Những nội dung của giấy vay cũ không trái với giấy này vẫn giữ nguyên. Chỗ nào khác nhau thì theo giấy này."}

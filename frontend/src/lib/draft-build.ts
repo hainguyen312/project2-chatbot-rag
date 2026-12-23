@@ -84,7 +84,8 @@ function viet(t: TruongMau, g: string, dang: string, giua = false): string {
 export function dungVanBan(mau: MauVanBan, v: GiaTri, thay: Record<string, string> = {}): Khoi[] {
   const x = { ...hieuLuc(mau, v).x, ...thay };
   const o = new Map(mau.truong.map((t) => [t.id, t]));
-  const chen = (s: string) => s.replace(/\{([^{}|]+)(?:\|([^{}]+))?\}/g, (cho: string, id: string, dang: string | undefined, o1: number) =>
+  const soKhoan = new Map(mau.dieu_khoan.flatMap((d, i) => d.khoan.filter((k) => dung(k.khi, x)).map((k, j) => [k.id, `${i + 1}.${j + 1}`] as const)));
+  const chen = (s: string) => s.replace(/\{khoan:([^{}]+)\}/g, (_, id: string) => soKhoan.get(id)!).replace(/\{([^{}|]+)(?:\|([^{}]+))?\}/g, (cho: string, id: string, dang: string | undefined, o1: number) =>
     viet(o.get(id)!, x[id] ?? "", dang ?? "", !["", "\n"].includes(s.charAt(o1 + cho.length))));
   const muc = dongMuc(mau.muc);
   const ra: Khoi[] = [
@@ -99,7 +100,7 @@ export function dungVanBan(mau: MauVanBan, v: GiaTri, thay: Record<string, strin
   ra.push({ k: "doan", chu: mau.van_ban.sau_cac_ben });
   mau.dieu_khoan.forEach((d, i) => {
     ra.push({ k: "dieu", so: String(i + 1), chu: `Điều ${i + 1}. ${d.tieu_de}` });
-    d.khoan.filter((k) => dung(k.khi, x)).forEach((k, j) => ra.push({ k: "khoan", so: `${i + 1}.${j + 1}`, id: k.id, chu: chen(k.noi_dung) }));
+    d.khoan.filter((k) => soKhoan.has(k.id)).forEach((k) => ra.push({ k: "khoan", so: soKhoan.get(k.id), id: k.id, chu: chen(k.noi_dung) }));
   });
   for (const r of mau.vai_tro) {
     const ten = mau.truong.find((t) => t.ben === r.ma && t.tu_bo_nho === "ho_ten");

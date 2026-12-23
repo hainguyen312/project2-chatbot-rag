@@ -9,7 +9,7 @@ import { banGui, bangChu, dongMuc, dungVanBan } from "@/lib/draft-build";
 import { docVanBan, goBan, themBan } from "@/lib/draft-doc";
 import {
   HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
-  readMemory, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
+  readMemory, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
 import { HOI_BO, HOI_DONG, type DraftCard } from "@/lib/drafting";
 
@@ -259,7 +259,7 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
               <div className="mt-3 grid gap-x-4 gap-y-4 sm:grid-cols-2">
                 {n.o.map((t) => (
                   <O key={t.id} t={t} goc={gid} ban={ban} x={x}
-                    loi={kq.loi[t.id] && (cham[t.id] || daBam || t.tran) ? kq.loi[t.id] : daBam && kq.thieu.includes(t.id) ? "Mục này cần điền." : undefined}
+                    loi={kq.loi[t.id] && (cham[t.id] || daBam || t.tran || t.khong_qua) ? kq.loi[t.id] : daBam && kq.thieu.includes(t.id) ? "Mục này cần điền." : undefined}
                     nhac={kq.nhac[t.id] ?? (t.tu_bo_nho === "nam_sinh" && nho.hai_nam_sinh && t.ben === ban.vai_tro && !ban.v[t.id] ? HAI_NAM_SINH : undefined)}
                     onSua={sua} onRoi={(id) => setCham((c) => (c[id] ? c : { ...c, [id]: true }))} />
                 ))}
@@ -326,6 +326,18 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
   const nhanNguon = nguon && g && (
     <span className="rounded px-1.5 py-0.5 text-xs" style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>{NHAN_NGUON[nguon]}</span>
   );
+  if (t.tinh) {
+    const n = tinhRa(t, x);
+    return (
+      <div id={id} data-truong={t.id} role="group" aria-label={t.ten} className="min-w-0">
+        <p className="mb-1.5 text-sm font-medium">{t.ten}</p>
+        <p aria-live="polite" className="flex min-h-10 flex-col justify-center text-sm">
+          {n === null ? <span style={{ color: "var(--text-secondary)" }}>App tự tính khi có đủ hai số tiền.</span>
+            : <><span>{chamNghin(String(n))} đồng</span><span className="text-[13px]" style={{ color: "var(--text-secondary)" }}>App tự tính. Bạn kiểm tra lại giúp mình.</span></>}
+        </p>
+      </div>
+    );
+  }
   const moc = t.tu_ngay && x[t.tu_ngay] && x[t.id] ? `Dự kiến đến hạn ngày ${vietNgay(congThang(x[t.tu_ngay], Number(x[t.id])))}.` : null;
   const phuChu = t.kieu === "tien" && x[t.id] ? bangChu(Number(x[t.id]))
     : t.kieu === "phan_tram" && x[t.id] ? `Tức ${vietSo(Number(x[t.id]))}%/năm, ${vietSo(Number(x[t.id]) / 12)}%/tháng.`

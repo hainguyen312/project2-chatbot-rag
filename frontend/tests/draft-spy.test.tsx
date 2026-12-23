@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MauVanBan } from "@/lib/draft-form";
 import KHAI_BAO from "./fixtures/draft-vay.json";
+import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 
 vi.hoisted(() => { process.env.NEXT_PUBLIC_DRAFTING = "1"; });
 
@@ -18,20 +19,24 @@ vi.mock("@/components/auth/AuthButton", () => ({ AuthButton: () => null }));
 vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, preloadLottie: () => {} }));
 vi.mock("@/components/motion/Mascot", () => ({ Mascot: ({ answers }: { answers: number }) => <i data-testid="mascot" data-answers={answers} /> }));
 
-const VAY = KHAI_BAO as unknown as MauVanBan;
+const VAY = KHAI_BAO as unknown as MauVanBan, NO = KHAI_BAO_NO as unknown as MauVanBan;
 /** Giá trị giả, mỗi ô một dấu riêng, không trùng thứ gì trong giao diện hay tin nhắn. */
-const GIA: Record<string, string> = {
+const GIA_VAY: Record<string, string> = {
   so_tien: "73519264", ngay_giao: "27/08/2031", so_tai_khoan: "918273645546372", ngan_hang: "NGANHANGZQ", thoi_han_thang: "37", bao_truoc_ngay: "43", lai_suat: "17,31",
   muc_dich: "MUCDICHZQ", cho_vay_ho_ten: "Tên ZQChoVay", cho_vay_nam_sinh: "1957", cho_vay_can_cuoc: "010203040507", cho_vay_dia_chi: "DIACHIZQMOT", cho_vay_dien_thoai: "0918273641",
   vay_ho_ten: "Tên ZQVay", vay_nam_sinh: "1963", vay_can_cuoc: "070605040301", vay_dia_chi: "DIACHIZQHAI", vay_dien_thoai: "0987612345", ngay_ky: "19/08/2031", noi_ky: "NOIKYZQ",
 };
-const CHON: Record<string, string> = { hinh_thuc_giao: "chuyen_khoan", thoi_han_kieu: "theo_thang", cach_tra: "hang_thang", co_lai: "co", tra_truoc_han: "den_ngay_tra" };
+const CHON_VAY: Record<string, string> = { hinh_thuc_giao: "chuyen_khoan", thoi_han_kieu: "theo_thang", cach_tra: "hang_thang", co_lai: "co", tra_truoc_han: "den_ngay_tra" };
+const CHUNG = Object.fromEntries(Object.entries(GIA_VAY).filter(([k]) => NO.truong.some((t) => t.id === k)));
+const GIA_NO: Record<string, string> = { ...CHUNG, ngay_nhan_tien: "17/08/2013", goc_ban_dau: "91735284", ngay_giay_cu: "16/08/2013", ngay_den_han_cu: "14/09/2015", lai_con_no: "5172839", ngay_ky_dau: "27/09/2031", so_ky: "37" };
+const CHON_NO = { giay_cu: "hop_dong", tinh_trang: "qua_han", lai_cu: "co", cach_tra: "hang_thang", co_lai: "co", tra_truoc_han: "den_ngay_tra" };
+let GIA = GIA_VAY, CHON = CHON_VAY;
 const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("/").reverse().join("-"), g.split("/").join("-"), encodeURIComponent(g), g.normalize("NFD")];
 /** "37", "43" quá ngắn để tìm trong mọi chuỗi: soi chúng ở các ô JSON riêng. */
-const DAU = Object.values(GIA).filter((g) => g.length > 3).flatMap(dang);
+const DAU = [...Object.values(GIA_VAY), ...Object.values(GIA_NO), "18216020"].filter((g) => g.length > 3).flatMap(dang);      // 18216020: số đã trả mà app tự tính
 /** Ô phải thành nhãn trước khi gửi rà soát. */
 const DINH_DANH = VAY.truong.filter((t) => t.nhan_che && t.nhan_che !== "quy_tac").map((t) => t.id);
-const MA_O = [...Object.keys(GIA), ...Object.keys(CHON)];
+const MA_O = [GIA_VAY, GIA_NO, CHON_VAY, CHON_NO].flatMap((x) => Object.keys(x)).concat("da_tra");
 
 type Goi = { url: string; method: string; toan: string; body: unknown };
 let goi: Goi[] = [], log: string[] = [], luu: { messages: unknown[] }, suKien: object[] = [];
@@ -45,6 +50,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   if (url === "/api/chats" && method === "GET") return ok({ chats: [chat()] });
   if (url === "/api/chats/c1") { Object.assign(luu, JSON.parse(raw)); return ok({ chat: chat() }); }
   if (url === "/api/drafting/types/vay") return ok({ ...VAY, ra_soat: "vay" });
+  if (url === "/api/drafting/types/xac_nhan_no") return ok({ ...NO, ra_soat: null });
   if (url === "/api/review/prepare") return ok(CHUAN_BI);
   if (url === "/api/review") return new Response(`data: ${JSON.stringify(KET_QUA)}\n\n`, { status: 200 });
   if (url.endsWith("/settings")) return ok({ mode: "off" });
@@ -65,6 +71,7 @@ const DIEN = { type: "draft", the: "dien", loai: "vay", ten: "hợp đồng vay 
 const TRA_LOI = [{ type: "meta", action: "proceed", passages: [] }, { type: "token", text: "Theo quy định thì được." }, { type: "done" }];
 
 beforeEach(async () => {
+  GIA = GIA_VAY; CHON = CHON_VAY;
   goi = []; log = []; luu = { messages: [] };
   sessionStorage.clear(); localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(mayChu));
@@ -99,11 +106,11 @@ async function gui(cau: string, ra: object[]) {
   return goi.filter((g) => g.url === "/api/stream").at(-1)!.body as Record<string, unknown>;
 }
 let tep: { ten: string; blob: Blob }[] = [];
-async function taiWord(khung: HTMLElement) {
+async function taiWord(khung: HTMLElement, ten = /^Hop dong vay tien \d\d-\d\d-\d{4}\.docx$/) {
   const n = tep.length;
   fireEvent.click(within(khung).getByRole("button", { name: "Tải Word" }));
   await waitFor(() => expect(tep.length).toBe(n + 1), { timeout: 10_000 });
-  expect(tep[n].ten).toMatch(/^Hop dong vay tien \d\d-\d\d-\d{4}\.docx$/);
+  expect(tep[n].ten).toMatch(ten);
   expect(tep[n].blob.size).toBeGreaterThan(5000);
   await waitFor(() => expect(within(khung).getByRole("button", { name: "Tải Word" })).toBeTruthy());
 }
@@ -123,7 +130,7 @@ function khoaJson(x: unknown): string[] {
   return x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => [k, ...khoaJson(v)]) : [];
 }
 function sach() {
-  const khongMayChu = goi.filter((g) => g.url !== "/api/drafting/types/vay");
+  const khongMayChu = goi.filter((g) => !g.url.startsWith("/api/drafting/types/"));
   expect(khongMayChu.length).toBeGreaterThan(3);
   for (const g of goi) for (const d of DAU) expect(g.toan.includes(d), `${d} lọt vào ${g.method} ${g.url}`).toBe(false);
   for (const g of goi) for (const k of khoaJson(g.body)) expect(MA_O.includes(k), `khoá ô ${k} trong ${g.url}`).toBe(false);
@@ -243,6 +250,33 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     donBanNhap("u2");
     expect(Object.keys(sessionStorage).filter((k) => k.startsWith("draft:"))).toEqual([]);
   }, 20_000);
+
+  it("giấy xác nhận nợ: điền mọi ô, tạo, tải Word, sửa, hỏi tiếp; số app tự tính cũng không rời trình duyệt", async () => {
+    GIA = GIA_NO; CHON = CHON_NO;
+    await moTrang();
+    // Tin nhắn có số đã trả thì không tự điền số còn lại: không rõ người dùng nói số nào
+    await gui("soạn giấy xác nhận nợ", [{ ...DIEN, loai: "xac_nhan_no", ten: "giấy xác nhận nợ", loi: "Bạn muốn soạn giấy xác nhận nợ.", goi_y: { so_tien: "73519264", da_tra: "18216020" } }, { type: "done" }]);
+    await screen.findByRole("radio", { name: "Bên cho vay" });
+    expect(o("so_tien")!.value).toBe("");
+    await dienHet();
+    const tra = document.querySelector<HTMLElement>('[data-truong="da_tra"]')!;
+    expect(tra.querySelector("input")).toBeNull();
+    expect(tra.textContent).toContain("18.216.020 đồng");
+    fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
+    const khung = await screen.findByRole("dialog", { name: "Giấy xác nhận nợ" });
+    for (const s of ["Nợ gốc đã trả: 18.216.020 đồng", "khoản 2.2 chia đều", GIA.vay_ho_ten]) expect(khung.textContent).toContain(s);
+    expect(within(khung).queryByRole("button", { name: "Rà soát bản này" })).toBeNull();
+    await taiWord(khung, /^Giay xac nhan no \d\d-\d\d-\d{4}\.docx$/);
+    sach();
+    fireEvent.click(within(khung).getByRole("button", { name: "Sửa thông tin" }));
+    await screen.findByRole("button", { name: "Cập nhật" });
+    const cat = JSON.stringify({ ...sessionStorage });
+    for (const g of Object.values(GIA)) expect(cat.includes(g) || cat.includes(g.replace(/\B(?=(\d{3})+$)/g, ".")), g).toBe(true);
+    await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
+    await gui("Vay tiền không trả thì sao?", TRA_LOI);
+    await waitFor(() => expect(JSON.stringify(luu)).toContain("Theo quy định thì được."), { timeout: 4000 });
+    sach();
+  }, 30_000);
 
   it("hiện thẻ điền không bật bóng đèn; câu trả lời thường vẫn bật", async () => {
     await moTrang();

@@ -24,6 +24,7 @@ from services.drafting import types as T
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "frontend/tests/fixtures/draft-vay.json"
 GOC = yaml.safe_load((ROOT / "services/drafting/types/vay.yaml").read_text(encoding="utf-8"))
+NO = yaml.safe_load((ROOT / "services/drafting/types/xac_nhan_no.yaml").read_text(encoding="utf-8"))
 
 
 def _bat(monkeypatch, loai="vay", nhap="1"):
@@ -75,19 +76,77 @@ def test_law_references_exist_in_the_store():
     if not all((kho / f).exists() for f in ten.values()):
         pytest.skip("không có kho Pháp Điển trong môi trường này")
     chu = {k: (kho / f).read_text(encoding="utf-8") for k, f in ten.items()}
-    for c in GOC["can_cu"]:
+    for c in GOC["can_cu"] + NO["can_cu"]:
         s = chu[c["so_hieu"]]
         i = s.find(c["mapc"])                             # bản kho cũ: name='…', bản mới: id="…"
         assert i > 0 and f"LQ.{c['dieu']}. " in s[i:i + 400], c
 
 
-def test_fixture_for_frontend_matches_the_api():
+@pytest.mark.parametrize("ma, file", [("vay", FIXTURE), ("xac_nhan_no", FIXTURE.with_name("draft-xac-nhan-no.json"))])
+def test_fixture_for_frontend_matches_the_api(ma, file):
     """Lệch thì chạy: DRAFTING_FIXTURE=1 python -m pytest tests/test_drafting_mau.py"""
-    moi = json.dumps(T.LOAI["vay"].xuat(), ensure_ascii=False, indent=1) + "\n"
+    moi = json.dumps(T.LOAI[ma].xuat(), ensure_ascii=False, indent=1) + "\n"
     if os.getenv("DRAFTING_FIXTURE") == "1":
-        FIXTURE.parent.mkdir(exist_ok=True)
-        FIXTURE.write_text(moi, encoding="utf-8", newline="\n")
-    assert FIXTURE.read_text(encoding="utf-8") == moi
+        file.write_text(moi, encoding="utf-8", newline="\n")
+    assert file.read_text(encoding="utf-8") == moi
+
+
+@pytest.mark.parametrize("loi, sua", [
+    ("tinh phải là hiệu", lambda d: _truong(d, "da_tra").update(tinh={"hieu": ["goc_ban_dau", "lai_con_no"]})),      # ô đứng sau
+    ("tinh phải là hiệu", lambda d: _truong(d, "da_tra").update(tinh={"tong": ["goc_ban_dau", "so_tien"]})),
+    ("tinh phải là hiệu", lambda d: _truong(d, "da_tra").update(bat_buoc=True)),
+    ("khong_qua phải là", lambda d: _truong(d, "so_tien").update(khong_qua="ngay_ky")),
+    ("chi_nhan_ngay sai", lambda d: _truong(d, "ngay_ky").update(chi_nhan_ngay="hom_qua")),
+    ("toi_thieu chỉ cho", lambda d: _truong(d, "so_tien").update(toi_thieu=2)),
+    ("đúng một trong", lambda d: _truong(d, "ngay_nhan_tien")["nhac_khi"][0].update(qua_nam={"so": 1, "den": "ngay_ky"})),
+    ("qua_nam sai", lambda d: _truong(d, "ngay_den_han_cu")["nhac_khi"][0].update(qua_nam={"so": 3, "den": "so_tien"})),
+    ("rule không tồn tại", lambda d: _truong(d, "lai_con_no")["nhac_khi"][0]["lai_vuot"].update(rule="KHONG_CO")),
+    ("dẫn tới khoản không có", lambda d: d["dieu_khoan"][0]["khoan"][0].update(noi_dung="Theo khoản {khoan:99}.")),
+    ("có lúc bị ẩn", lambda d: d["dieu_khoan"][0]["khoan"][0].update(noi_dung="Theo khoản {khoan:2c}.")),
+])
+def test_bad_debt_template_fails_at_load(loi, sua):
+    d = copy.deepcopy(NO)
+    sua(d)
+    with pytest.raises(T.KhaiBaoLoi, match=loi):
+        T.doc_loai(d)
+
+
+def test_debt_template_is_draft_level_and_reads_the_ceiling():
+    assert T.LOAI["xac_nhan_no"].muc == "nhap" and NO["chu_du_an_duyet"] is None and NO["nguoi_duyet"] is None
+    n = _truong(T.LOAI["xac_nhan_no"].xuat(), "lai_con_no")["nhac_khi"][0]
+    assert n["lai_vuot"]["nguong"] == 20 and "20%/năm" in n["chu"] and "rule" not in n["lai_vuot"]
+    assert "20%" not in (ROOT / "services/drafting/types/xac_nhan_no.yaml").read_text(encoding="utf-8")
+
+
+def test_past_loan_reminder_offers_the_debt_paper_only_when_enabled(monkeypatch):
+    nhac = lambda: _truong(drafting.khai_bao("vay"), "ngay_giao")["nhac_qua_khu"]  # noqa: E731
+    _bat(monkeypatch, "vay")
+    assert nhac().endswith("loại này mình chưa soạn được.")
+    _bat(monkeypatch, "vay,xac_nhan_no")
+    assert "soạn giấy xác nhận nợ" in nhac() and "chưa soạn được" not in nhac()
+    assert "nhac_qua_khu_bat" not in json.dumps(drafting.khai_bao("vay"))
+    from services.drafting import intent
+    kq = intent.xet("soạn giấy xác nhận nợ")               # đúng câu mà lời nhắc bảo người dùng nhắn
+    assert (kq.nhanh, kq.loai) == ("ro", "xac_nhan_no")
+
+
+@pytest.mark.parametrize("cau, loai", [
+    ("soạn giấy xác nhận nợ", "xac_nhan_no"), ("viết giúp tôi giấy xác nhận nợ 40 triệu", "xac_nhan_no"), ("làm giấy nhận nợ cho khoản vay cũ", "xac_nhan_no"),
+    ("soạn biên bản xác nhận công nợ giữa tôi và em tôi", "xac_nhan_no"), ("soan giay xac nhan no", "xac_nhan_no"),
+    ("soạn hợp đồng vay tiền", "vay"), ("viết hợp đồng cho vay 40 triệu", "vay"), ("làm giúp hợp đồng cho bạn tôi vay tiền 6 tháng", "vay"), ("soan hop dong vay tien", "vay"),
+])
+def test_debt_paper_and_loan_are_not_confused(cau, loai):
+    from services.drafting import intent
+    kq = intent.xet(cau)
+    assert (kq.nhanh, kq.loai) == ("ro", loai), cau
+
+
+@pytest.mark.parametrize("cau", ["viết giấy vay tiền", "làm giấy vay tiền"])
+def test_ambiguous_loan_paper_asks_and_opens_the_right_card(cau, monkeypatch):
+    from services.drafting import intent
+    _bat(monkeypatch, "vay,xac_nhan_no")
+    e = drafting.the_draft(intent.xet(cau))
+    assert e["the"] == "lam_ro" and [(c["loai"], c["ten"]) for c in e["lua_chon"][:2]] == [("vay", "hợp đồng vay tiền"), ("xac_nhan_no", "giấy xác nhận nợ")]
 
 
 def _endpoint():
@@ -128,6 +187,12 @@ def test_review_code_only_when_review_is_on(monkeypatch):
     assert drafting.khai_bao("vay")["ra_soat"] is None
     monkeypatch.setenv("DOC_REVIEW_V2", "1")
     assert drafting.khai_bao("vay")["ra_soat"] == "vay"
+
+
+def test_debt_paper_identity_fields_all_have_labels():
+    t = {x["id"]: x for x in T.LOAI["xac_nhan_no"].xuat()["truong"]}
+    assert {i for i, x in t.items() if x["dinh_danh"]} == {f"{b}_{k}" for b in ("cho_vay", "vay") for k in ("ho_ten", "nam_sinh", "can_cuoc", "dia_chi", "dien_thoai")} | {"noi_ky"}
+    assert all(x["dinh_danh"] == ("nhan_che" in x) for x in t.values()) and not any(x.get("nhan_che") == "quy_tac" for x in t.values())
 
 
 def test_template_tells_browser_which_fields_are_identity():
