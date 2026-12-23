@@ -3,11 +3,12 @@
 import { FormEvent, Fragment, ViewTransition, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import Link from "next/link";
 import { chatActions, Chat, Message, useChatStore, Passage, MemoryUsed, provisionalTitle } from "@/store/chat-store";
 import {
   Search, MoreHorizontal, Pin, Trash2, Pencil,
   BookOpen, Menu, X, PanelLeftClose, PanelLeftOpen, SquarePen,
-  ArrowUp, Building2, FileSearch, Mic, Moon, Paperclip, Square, Sun,
+  ArrowUp, Building2, FileSearch, FileText, Mic, Moon, Paperclip, Square, Sun,
 } from "lucide-react";
 import { useTTS } from "@/hooks/useTTS";
 import { useSTT } from "@/hooks/useSTT";
@@ -52,6 +53,9 @@ import { catBan, daNhap, xoaBan } from "@/lib/draft-form";
 import { docVanBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
+import { XoaChat } from "@/components/chat/DraftLuu";
+import { cungThe, doiMa, hienMuc, useTinhTrang } from "@/lib/draft-luu";
+import { chuPhien } from "@/lib/chu-phien";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -174,7 +178,7 @@ async function revealAnswerProgressively(
 }
 
 export default function ChatPage() {
-  const { chats, activeId, loading, error } = useChatStore((s) => s);
+  const { chats, activeId, loading, error, initialized } = useChatStore((s) => s);
   const [search, setSearch]               = useState("");
   const [input, setInput]                 = useState("");
   const [sidebarOpen, setSidebarOpen]     = useState(true);
@@ -217,6 +221,9 @@ export default function ChatPage() {
   const [khung, setKhung] = useState<
     | { loai: "can_cu"; passages: Passage[]; idx: number; focus: { index: number; nonce: number } | null }
     | { loai: "van_ban"; chatId: string; id: string; nonce: number } | null>(null);
+  const tinhTrang = useTinhTrang(authUser?.uid ?? null, getIdToken), coVanBan = hienMuc(tinhTrang);
+  /** Đoạn chat đang hỏi "xoá cả văn bản đã lưu không". */
+  const [xoaChat, setXoaChat] = useState<{ id: string; ten: string; the: string[] } | null>(null);
   const canCu = khung?.loai === "can_cu" ? khung : null;
   const selectedPassages = canCu?.passages ?? null, selectedMsgIdx = canCu?.idx ?? null, passageFocus = canCu?.focus ?? null;
   // Đổi đoạn chat thì đóng bản xem trước
@@ -363,10 +370,16 @@ export default function ChatPage() {
     const messages = DRAFTING && patch.messages ? keepCards(patch.messages, chatActions.getChat(id)?.messages) : patch.messages;
     await chatActions.patchChat(id, messages ? { ...patch, messages } : patch);
   }
-  async function removeChat(id: string) {
+  /** `giu`: văn bản còn trong tài khoản, nên giữ bản đầy đủ trên trình duyệt này. */
+  async function removeChat(id: string, giu: { ma_the: string }[] = []): Promise<boolean> {
     const the = (chatActions.getChat(id)?.messages ?? []).flatMap((m) => (m.draft ? [m.draft.id] : []));
-    await chatActions.removeChat(id);
-    for (const x of the) { xoaBan(userId, x); xoaVanBan(userId, x); }
+    try { await chatActions.removeChat(id); } catch { chatActions.setError("Chưa xoá được đoạn chat, bạn thử lại nhé."); return false; }
+    for (const x of the) { xoaBan(userId, x); if (!giu.some((d) => cungThe(d.ma_the, x))) xoaVanBan(userId, x); }
+    return true;
+  }
+  async function yeuCauXoa(chat: Chat) {
+    const the = (chat.messages ?? []).flatMap((m) => (m.draft_file ? [m.draft_file.id] : []));
+    if (the.length && tinhTrang?.con_van_ban !== false) setXoaChat({ id: chat._id, ten: chat.title, the }); else await removeChat(chat._id);
   }
 
   const saveTtsUrl = async (msgIdx: number, url: string) => {
@@ -466,6 +479,42 @@ export default function ChatPage() {
     // Chờ thẻ vẽ xong rồi mới đưa tiêu điểm tới
     requestAnimationFrame(() => { toiThe(id); document.getElementById(`draft-${id}`)?.focus({ preventScroll: true }); });
   }
+
+  /** Từ "Văn bản của tôi" bấm Sửa: mở đoạn chat đã tạo ra văn bản; đoạn đó không còn thì mở đoạn mới có sẵn thẻ. Chat chỉ nhận mã và loại. */
+  async function suaTuTrang(ma: string, so: number) {
+    const vb = docVanBan(userId, ma);
+    if (!vb) { chatActions.setError("Văn bản này không còn trên trình duyệt này. Bạn mở lại từ mục Văn bản của tôi."); return; }
+    let chat = chats.find((c) => c.messages?.some((m) => m.draft_file && cungThe(m.draft_file.id, ma)));
+    const id = chat?.messages.find((m) => m.draft_file && cungThe(m.draft_file.id, ma))?.draft_file?.id ?? ma;
+    try {
+      if (!chat || !(id === ma || doiMa(userId, ma, id))) {
+        chat = await chatActions.createChat();
+        const the: DraftCard = { id: ma, the: "dien", loai: vb.loai, ten: vb.ten, trang_thai: "da_tao", luot: 1 };
+        await chatActions.patchChat(chat._id, { title: `Sửa ${vb.ten}`, title_source: "llm", messages: [
+          { role: "assistant", content: `Bạn muốn sửa ${vb.ten} đã lưu.`, kind: "draft", draft: the },
+          { role: "assistant", content: `Văn bản đã lưu: ${vb.ten}.`, kind: "draft_file", draft_file: { id: ma, loai: vb.loai, ten: vb.ten } },
+        ] });
+        await suaVanBan(chat._id, ma, so, true);
+        return;
+      }
+      chatActions.setActiveChat(chat._id);
+      await suaVanBan(chat._id, id, so, true);
+    } catch { chatActions.setError("Chưa mở được thẻ để sửa, bạn thử lại nhé."); }
+  }
+  const suaRef = useRef<{ ma: string; so: number } | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search), ma = q.get("sua");
+    if (!ma) return;
+    suaRef.current = { ma, so: Number(q.get("ban")) };
+    window.history.replaceState(null, "", "/chat");
+  }, []);
+  useEffect(() => {
+    const s = suaRef.current;
+    if (!DRAFTING || !s || !initialized || !authUser) return;
+    suaRef.current = null;
+    void suaTuTrang(s.ma, s.so);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chạy một lần khi danh sách chat đã tải
+  }, [initialized, authUser]);
 
   /** Người dùng đã đồng ý gửi: gửi đúng phiên bản đang xem, đã thay nhãn, tới /review/prepare, rồi hiện thẻ xác nhận dưới thẻ file. */
   async function raSoatVanBan(chatId: string, id: string, so: number, dongKhung: boolean) {
@@ -889,6 +938,7 @@ export default function ChatPage() {
     let msgs: Message[] = [...base, { role: "user", content: "", attachment }];
     let follow: { card: IntakeCard; idx: number } | null = null;
     let plainResend = false;
+    const chu = chuPhien();
     try {
       await patchChat(chatId, {
         messages: msgs,
@@ -916,7 +966,7 @@ export default function ChatPage() {
         return;
       }
       const anhXa = data.anh_xa ?? {};
-      if (data.intake_id) saveMapping(data.intake_id, anhXa);
+      if (data.intake_id && chu === chuPhien()) saveMapping(data.intake_id, anhXa);
       const masked = question ? maskWith(question, anhXa) : "";
       const card = toCard(data, masked, Date.now());
       if (!card) throw new Error("intake");
@@ -1015,7 +1065,7 @@ export default function ChatPage() {
     setChatPrep(null);
     const chat = chatActions.getChat(cp.chatId);
     if (!chat) { setSending(false); sendingRef.current = false; return; }
-    const map = cp.prep.anh_xa;
+    const map = cp.prep.anh_xa, chu = chuPhien();
     setReviewing({ chatId: chat._id, stage: "analyze" });
     let result: Record<string, unknown> | null = null;
     let errMsg: string | null = null;
@@ -1046,7 +1096,7 @@ export default function ChatPage() {
       } else if (got) {
         const review = summarizeResult(got, reviewLabel);           // bản đã che; hiển thị thay nhãn ở trình duyệt
         const hid = typeof got.history_id === "string" ? got.history_id : null;
-        if (hid) saveMapping(hid, map);
+        if (hid && chu === chuPhien()) saveMapping(hid, map);
         await patchChat(chat._id, {
           messages: [...msgs, { role: "assistant", kind: "review_result", review, content: summaryText(review) }],
           ...(hid ? { review_ids: nextReviewIds(chat.review_ids, [hid]) } : {}),
@@ -1077,6 +1127,7 @@ export default function ChatPage() {
   /** Gọi /review/analyze (v1) có sẵn; tiến trình và kết quả hiện thành tin nhắn trong chat. */
   async function startReview(source: ReviewSource, question: string) {
     if (sendingRef.current) return;
+    const chu = chuPhien();
     sendingRef.current = true;
     setSending(true);
     setOffer(null);
@@ -1129,7 +1180,7 @@ export default function ChatPage() {
     let attachId: string | null = null;
     if (got && got.anh_xa && typeof got.history_id === "string") {
       const { anh_xa, ...rest } = got as Record<string, unknown> & { anh_xa: AnhXa };
-      saveMapping(got.history_id, anh_xa);
+      if (chu === chuPhien()) saveMapping(got.history_id, anh_xa);
       got = mapStrings(rest, (s) => maskWith(s, anh_xa));
       attachId = got.history_id as string;
     }
@@ -1251,9 +1302,9 @@ export default function ChatPage() {
           onPointerDown={(e) => e.stopPropagation()}
           onClick={async (e) => {
             e.stopPropagation();
-            await removeChat(chat._id);
             setOpenMenuChatId(null);
             setMenuAnchor(null);
+            await yeuCauXoa(chat);
           }}
           onMouseEnter={(e) => (e.currentTarget.style.background = "var(--danger-bg)")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
@@ -1355,6 +1406,11 @@ export default function ChatPage() {
         >
           <SquarePen size={17} aria-hidden />Đoạn chat mới
         </button>
+        {coVanBan && (
+          <Link href="/documents" className="flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors hover:bg-[var(--bg-hover)]" style={{ color: "var(--text-primary)" }}>
+            <FileText size={17} aria-hidden />Văn bản của tôi
+          </Link>
+        )}
         <label
           className="flex h-9 items-center gap-2.5 rounded-md px-2.5 transition-shadow focus-within:shadow-[var(--focus-ring)]"
           style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
@@ -1474,6 +1530,10 @@ export default function ChatPage() {
               >
                 <Search size={18} />
               </SidebarIconButton>
+              {coVanBan && (
+                <Link href="/documents" title="Văn bản của tôi" aria-label="Văn bản của tôi" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  style={{ color: "var(--text-secondary)" }}><FileText size={18} aria-hidden /></Link>
+              )}
             </div>
           )}
         </aside>
@@ -1570,7 +1630,7 @@ export default function ChatPage() {
                           }} />
                       ) : DRAFTING && m.kind === "draft_file" && m.draft_file ? (
                         <>
-                        <DraftFileCard file={m.draft_file} uid={userId} dangXem={vanBanMo?.id === m.draft_file.id}
+                        <DraftFileCard file={m.draft_file} uid={userId} token={getIdToken} onEdit={(so) => void suaVanBan(activeChat._id, m.draft_file!.id, so, false)} dangXem={vanBanMo?.id === m.draft_file.id}
                           onOpen={() => moVanBan(activeChat._id, m.draft_file!.id)} onRefill={() => void suaVanBan(activeChat._id, m.draft_file!.id, null, false)} />
                         {chatPrep?.vanBan === m.draft_file.id && chatPrep.chatId === activeChat._id && (
                           <div id={`ra-soat-${m.draft_file.id}`} tabIndex={-1} className="scroll-mt-4 md:max-w-[85%]" style={{ outline: "none", boxShadow: "none" }}>
@@ -1883,13 +1943,16 @@ export default function ChatPage() {
               </>
             )}
             {vanBanMo && khung?.loai === "van_ban" && (
-              <DraftPanel key={`${khung.id}:${khung.nonce}`} file={vanBanMo} uid={userId} onClose={dongVanBan}
+              <DraftPanel key={`${khung.id}:${khung.nonce}`} file={vanBanMo} uid={userId} token={getIdToken} onClose={dongVanBan}
                 onEdit={(so, toanManHinh) => void suaVanBan(khung.chatId, khung.id, so, toanManHinh)}
                 banViec={sending} onReview={(so, toanManHinh) => void raSoatVanBan(khung.chatId, khung.id, so, toanManHinh)} />
             )}
           </div>
         </main>
 
+        {xoaChat && authUser && (
+          <XoaChat uid={authUser.uid} token={getIdToken} ten={xoaChat.ten} the={xoaChat.the} onXoa={(giu) => removeChat(xoaChat.id, giu)} onDong={() => setXoaChat(null)} />
+        )}
         {fullViewPassage && <PassageFullModal passage={fullViewPassage} onClose={() => setFullViewPassage(null)} />}
       </div>
 

@@ -5,6 +5,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { BanGui, Khoi } from "@/lib/draft-build";
 import type { GiaTri, Nguon } from "@/lib/draft-form";
+import { conLaChu } from "@/lib/chu-phien";
 
 export type Ban = {
   so: number; luc: string; phien_ban_mau: number; khoi: Khoi[];
@@ -14,11 +15,20 @@ export type Ban = {
   nhan: Record<string, string>;
   /** Bản đã thay nhãn để gửi rà soát, dựng cùng lúc với `khoi`. Bản tạo trước khi có phần này thì không rà soát được. */
   gui?: BanGui;
+  /** Đúng những ô được gửi đi khi lưu vào tài khoản, lọc cùng lúc với `khoi` theo mẫu lúc đó. Không có thì không hiện nút lưu. */
+  luu?: GiaTri;
+  /** Mở lại từ tài khoản: tên các ô không được lưu nên đang trống. */
+  thieu?: string[];
+  /** Mở lại khi mẫu đã khác lúc lưu: câu chữ dựng theo mẫu mới. */
+  mau_doi?: true;
 };
+/** Văn bản tương ứng trong tài khoản. Vai cố định theo văn bản nên đổi vai thì có thêm một liên kết. `ban`: số phiên bản ở trình duyệt → số ở máy chủ. */
+export type LienKet = { id: string; ma_the: string; vai_tro: string; so: number; ban: Record<string, number> };
 /** `ra_soat`: mã loại bên bộ rà soát, null thì không có nút [Rà soát bản này]. */
-export type VanBan = { id: string; loai: string; ten: string; ra_soat?: string | null; ban: Ban[] };
+export type VanBan = { id: string; loai: string; ten: string; ra_soat?: string | null; ban: Ban[]; luu?: LienKet[] };
 
-const khoa = (uid: string, id: string) => `draft-doc:${uid}:${id}`;
+const TIEN_TO = "draft-doc:";
+const khoa = (uid: string, id: string) => `${TIEN_TO}${uid}:${id}`;
 const nghe = new Set<() => void>();
 export const baoDoiVanBan = () => nghe.forEach((f) => f());
 
@@ -33,7 +43,8 @@ function phanTich(s: string | null): VanBan | null {
 }
 export const docVanBan = (uid: string, id: string): VanBan | null => phanTich(docTho(uid, id));
 
-function cat(uid: string, d: VanBan): boolean {
+export function catVanBan(uid: string, d: VanBan): boolean {
+  if (!conLaChu(uid)) return false;                          // đã đăng xuất trong lúc chờ
   try {
     window.sessionStorage.setItem(khoa(uid, d.id), JSON.stringify(d));
     baoDoiVanBan();
@@ -48,14 +59,22 @@ export function xoaVanBan(uid: string, id: string): void {
 /** Luôn thêm phiên bản mới, không ghi đè. Trả số phiên bản, hoặc null nếu trình duyệt không cất được. */
 export function themBan(uid: string, d: Omit<VanBan, "ban">, b: Omit<Ban, "so" | "luc">, luc = new Date()): number | null {
   const cu = docVanBan(uid, d.id), so = (cu?.ban.at(-1)?.so ?? 0) + 1;
-  return cat(uid, { ...d, ban: [...(cu?.ban ?? []), { ...b, so, luc: luc.toISOString() }] }) ? so : null;
+  return catVanBan(uid, { ...cu, ...d, ban: [...(cu?.ban ?? []), { ...b, so, luc: luc.toISOString() }] }) ? so : null;
 }
 /** Gỡ phiên bản vừa thêm khi bước lưu vào chat thất bại. */
 export function goBan(uid: string, id: string, so: number): void {
   const d = docVanBan(uid, id);
   if (!d) return;
   const ban = d.ban.filter((b) => b.so !== so);
-  if (ban.length) cat(uid, { ...d, ban }); else xoaVanBan(uid, id);
+  if (ban.length) catVanBan(uid, { ...d, ban }); else xoaVanBan(uid, id);
+}
+
+/** Mọi văn bản đang giữ trong thẻ trình duyệt này của `uid`. */
+export function moiVanBan(uid: string): VanBan[] {
+  try {
+    const dau = `${TIEN_TO}${uid}:`;
+    return Object.keys(window.sessionStorage).filter((k) => k.startsWith(dau)).flatMap((k) => docVanBan(uid, k.slice(dau.length)) ?? []);
+  } catch { return []; }
 }
 
 export function useVanBan(uid: string, id: string): VanBan | null {

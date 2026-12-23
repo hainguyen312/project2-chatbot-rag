@@ -293,7 +293,7 @@ class Kho:
         raise Loi(409, "da_luu", "Văn bản này đã được lưu.", them={"id": (cu or {}).get("_id")})
 
     def them_ban(self, uid: str, did: str, gui: dict[str, Any]) -> dict[str, Any]:
-        d = self.docs.find_one({"_id": did, "user_id": uid}, {"loai": 1, "so_phien_ban": 1, "dong_y": 1})
+        d = self.docs.find_one({"_id": did, "user_id": uid}, {"loai": 1, "so_phien_ban": 1, "dong_y": 1, "phien_ban": {"$slice": -1}})
         if d is None:
             raise Loi(404, *KHONG_CO)
         loai = self._loai(uid, d["loai"], gui.get("phien_ban_mau"))
@@ -302,10 +302,16 @@ class Kho:
             raise Loi(409, "ban_cu", "Văn bản này đã có bản mới hơn. Bạn mở lại rồi sửa.", them={"so": cu})
         if cu >= MAX_BAN:
             raise Loi(409, "day", f"Văn bản này đã có {MAX_BAN} bản. Bạn lưu thành văn bản mới.")
+        ban = self._ban(uid, did, cu + 1, loai, gui, luc)
+        # Vai cố định theo văn bản: đổi vai thì "bên kia" của bản trước thành "của bạn", và ô không được lưu sẽ đổi theo
+        truoc = _giai_ma(d["phien_ban"][-1], uid, did, loai.ma) if d.get("phien_ban") else None
+        if truoc is None:
+            raise Loi(409, "khong_ro_vai", "Không đọc được bản đã lưu trước đó nên chưa thêm bản mới được. Bạn cần lưu thành văn bản mới.")
+        if truoc.get("vai_tro") != gui["vai_tro"]:
+            raise Loi(409, "doi_vai", "Bạn đã đổi vai của mình, nên cần lưu thành văn bản mới.")
         dat: dict[str, Any] = {"sua_luc": luc, "so_phien_ban": cu + 1}
         if d["dong_y"]["phien_ban"] != cau_dong_y()["phien_ban"]:      # câu đồng ý đã đổi từ lần trước thì phải hỏi lại
             dat["dong_y"] = _dong_y(gui.get("dong_y"), luc)
-        ban = self._ban(uid, did, cu + 1, loai, gui, luc)
         r = self.docs.update_one({"_id": did, "user_id": uid, "so_phien_ban": cu}, {"$push": {"phien_ban": ban}, "$set": dat})
         if not r.matched_count:
             raise Loi(409, "ban_cu", "Văn bản này đã có bản mới hơn. Bạn mở lại rồi sửa.")
@@ -349,7 +355,10 @@ class Kho:
             ban.append(x)
         if not any(b["mo_duoc"] for b in ban):
             raise Loi(503, *KHONG_MO)
-        return {**tom, "ban": ban}
+        # Kèm mẫu hiện tại để dựng lại: tắt DRAFTING hay bỏ loại khỏi DRAFTING_TYPES thì văn bản đã lưu vẫn mở được
+        from . import khai_bao
+
+        return {**tom, "ban": ban, "mau": (khai_bao(d["loai"]) or {**LOAI[d["loai"]].xuat(), "ra_soat": None}) if co else None}
 
     # xoá: ghi dấu đã xoá trước, để lỗi giữa chừng cũng không khiến bản sao lưu làm văn bản sống lại
     def _danh_dau(self, ids: list[str]) -> None:

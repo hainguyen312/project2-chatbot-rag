@@ -19,6 +19,7 @@ import { getOrCreateAnonId } from "@/lib/anon-id";
 import { REVIEW_IMAGES, REVIEW_V2 } from "@/lib/flags";
 import type { PrepareCoVung } from "@/lib/handwriting";
 import { RegionsCard } from "@/components/review/RegionsCard";
+import { chuPhien } from "@/lib/chu-phien";
 import { type PrepareResult, type V2Meta, recallMap, rememberMap, unmaskDeep } from "@/lib/review-v2";
 import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
 import { RemedyBlock } from "@/components/review/RemedyBlock";
@@ -822,6 +823,7 @@ export default function ReviewPage() {
 
   /** Gọi /review/analyze (SSE). `map` ≠ null: kết quả v2 đã che → thay nhãn ở trình duyệt, nhớ bảng theo history_id. */
   async function runAnalyze(fd: FormData, map: Record<string, string> | null) {
+    const chu = chuPhien();
     setBusy(true);
     try {
       const token = await getIdToken();
@@ -843,6 +845,7 @@ export default function ReviewPage() {
       if (!done) setError((prev) => prev ?? "Không nhận được kết quả, vui lòng thử lại");
       else if (done.history_id) {
         const v1Map = (done as ReviewResult & { anh_xa?: Record<string, string> }).anh_xa;
+        if (chu !== chuPhien()) return;                          // đã đăng xuất trong lúc chờ: không ghi bảng nhãn
         if (map) rememberMap(done.history_id, map);
         else if (v1Map) rememberMap(done.history_id, v1Map);     // bước 4c: v1 + che dữ liệu trả bảng ánh xạ
         setFile(null); setUrl(""); setText(""); setPrep(null);

@@ -13,7 +13,7 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 | 3 | `feature/drafting-card` | `DraftCard` (làm rõ, điền, hướng dẫn), sessionStorage, điền từ bộ nhớ và tin nhắn, kiểm trường, đóng thẻ bằng lời (`huy`), hỏi trước khi bỏ bản đang điền; `types/vay.yaml` đầy đủ | 2 | Test spy: không giá trị nào trong thẻ có trong request/bản lưu chat; bàn phím và 360px dùng được |
 | 4 | `feature/drafting-render` | Bộ dựng khối, khung xem trước bên phải và thẻ file (`03-thiet-ke.md` mục 11), phiên bản, Word, số tiền bằng chữ, nút rà soát qua `/review/prepare` và `PrepareCard` trong chat. Văn bản chỉ ở `sessionStorage` | 3 | Word mở được ở Word và LibreOffice; vòng khép kín soạn → rà soát của `vay` ra 0 "trái luật"; mỗi lúc một khung; bàn phím, tiêu điểm và 360px dùng được; sửa rồi cập nhật không ghi đè bản cũ; khung căn cứ chạy như cũ khi tắt cờ |
 | 4b.1 | `feature/drafting-storage-server` | Máy chủ: bảng `drafting_docs`, mã hoá, API, sao lưu riêng 14 ngày (`03-thiet-ke.md` mục 12), cờ `DRAFTING_STORAGE` mặc định tắt | 4 | Test máy chủ ở `05-eval.md` mục 4 |
-| 4b.2 | giao diện lưu trữ | [Lưu vào tài khoản], [Lưu bản mới], hộp đồng ý, trang "Văn bản của tôi", ba lựa chọn khi xoá chat | 4b.1 | Test spy ở `05-eval.md` mục 4; xem trên Chrome ở 360px và 1280px |
+| 4b.2 | `feature/drafting-storage-ui` | [Lưu vào tài khoản], [Lưu bản mới], hộp đồng ý, trang "Văn bản của tôi", ba lựa chọn khi xoá chat | 4b.1 | Test spy ở `05-eval.md` mục 4; xem trên Chrome ở 360px và 1280px |
 | 5 | `feature/drafting-types-1` | `xac_nhan_no`, `uy_quyen_don_gian`, `thue_nha` | 4 | Mỗi loại: vòng khép kín hoặc danh mục kiểm tay (`05-eval.md`), căn cứ đã xác minh |
 | 6 | `feature/drafting-update` | Sửa ô bằng lời (`cap_nhat`), nút [Soạn văn bản này] sau câu trả lời | 3 | Eval nhóm cập nhật đạt cổng; không đè ô người dùng đã sửa |
 | 7 | `feature/drafting-types-2` | `dat_coc`, `mua_ban`, `ban_xe`, `dich_vu` | 5 | Như bước 5 |
@@ -21,6 +21,10 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 | 9 | `chore/drafting-enable` | Bật ở production theo từng loại qua `DRAFTING_TYPES` | tất cả | Mở cho mọi người dùng: chỉ loại `da_duyet`; nhóm dùng thử: `thu_nghiem` kèm dòng cảnh báo |
 
 Bước 3 làm trọn `vay` trước để chốt khuôn; từ bước 5, thêm loại là PR dữ liệu, gần như không đổi code.
+
+**Thêm mẫu loại khác thì phải sửa câu đồng ý.** `services/drafting/dong_y.yaml` đang viết cho khoản vay ("nội dung khoản vay", "mục đích vay"), chỉ đúng với
+`vay` và `xac_nhan_no`. PR thêm loại đầu tiên ngoài hai loại này phải đổi câu và tăng `phien_ban`; người đã đồng ý câu cũ sẽ được hỏi lại ở lần lưu bản sửa kế tiếp.
+Sửa cùng lúc câu đầu trang "Văn bản của tôi" (`frontend/src/app/documents/page.tsx`).
 
 ## Đã chốt (23/12/2026)
 
