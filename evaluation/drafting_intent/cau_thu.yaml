@@ -1,97 +1,150 @@
-# Bộ câu thử nhận diện yêu cầu soạn thảo, BẢN NHÁP để chốt cách gán nhãn (docs/specs/drafting-v1/05-eval.md).
+# Bộ câu thử nhận diện yêu cầu soạn thảo, tập DEV (docs/specs/drafting-v1/05-eval.md). Holdout nằm ở file riêng.
+# nguon: dac_ta = có sẵn trong đặc tả; chu_du_an = chủ dự án nêu; ai = AI viết. Không câu nào là câu người dùng thật.
 # Tên người, số giấy tờ là giả.
-- {cau: "Tôi muốn soạn thảo hợp đồng cho vay", nhanh: ro, loai: vay, vai_tro: ben_cho_vay}
-- {cau: "giúp tôi soạn hợp đồng vay tiền", nhanh: ro, loai: vay}
-- {cau: "mình cần làm hợp đồng cho bạn mình vay 50 triệu, lãi 1%/tháng, 6 tháng", nhanh: ro, loai: vay, vai_tro: ben_cho_vay, goi_y: {so_tien: 50000000, lai_suat: 12, thoi_han_thang: 6}}
-- {cau: "soan hop dong vay tien giup minh", nhanh: ro, loai: vay}
-- {cau: "tạo hợp đồng vay tiền, tôi là người đi vay", nhanh: ro, loai: vay, vai_tro: ben_vay}
-- {cau: "viết giấy xác nhận nợ", nhanh: ro, loai: xac_nhan_no}
-- {cau: "bạn tôi nợ 20 triệu từ tháng trước, làm giúp giấy ghi nhận nợ", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_cho_vay, goi_y: {so_tien: 20000000}}
-- {cau: "soạn hợp đồng thuê nhà", nhanh: ro, loai: thue_nha}
-- {cau: "tôi có phòng trọ cho sinh viên thuê, lập giúp hợp đồng", nhanh: ro, loai: thue_nha, vai_tro: ben_cho_thue}
-- {cau: "cho mình xin mẫu hợp đồng thuê phòng trọ 3 triệu một tháng", nhanh: ro, loai: thue_nha, goi_y: {gia_thue: 3000000}}
-- {cau: "soạn giấy uỷ quyền nhận hộ bằng tốt nghiệp", nhanh: ro, loai: uy_quyen_don_gian, vai_tro: ben_uy_quyen}
-- {cau: "làm giấy ủy quyền cho em gái nộp hồ sơ ở phường", nhanh: ro, loai: uy_quyen_don_gian, vai_tro: ben_uy_quyen}
-- {cau: "soạn hợp đồng đặt cọc mua xe", nhanh: ro, loai: dat_coc, vai_tro: ben_dat_coc}
-- {cau: "viết hộ giấy bán xe máy", nhanh: ro, loai: ban_xe, vai_tro: ben_ban}
-- {cau: "tôi muốn làm hợp đồng bán cái laptop cũ", nhanh: ro, loai: mua_ban, vai_tro: ben_ban}
-- {cau: "soạn hợp đồng thiết kế logo cho khách", nhanh: ro, loai: dich_vu, vai_tro: ben_cung_ung_dich_vu}
-- {cau: "soạn hộ mình cái giấy cho bạn mượn tiền", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
-- {cau: "viết giấy vay tiền", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
-- {cau: "làm giấy tờ vụ vay nợ với anh họ", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
-- {cau: "tôi muốn soạn hợp đồng", nhanh: lam_ro}
-- {cau: "soạn giúp tôi một văn bản", nhanh: lam_ro}
-- {cau: "làm giấy tờ mua xe", nhanh: lam_ro, gom: [ban_xe, dat_coc]}
-- {cau: "soạn giấy cho việc mua bán", nhanh: lam_ro, gom: [mua_ban, ban_xe, dat_coc]}
-- {cau: "soạn giúp tôi giấy uỷ quyền", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
-- {cau: "viết giấy uỷ quyền cho anh trai lo việc cái xe", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
-- {cau: "tôi sắp thuê nhà, làm giấy gì trước", nhanh: lam_ro, gom: [thue_nha, dat_coc]}
-- {cau: "hợp đồng vay tiền", nhanh: lam_ro, gom: [vay]}
-- {cau: "giấy uỷ quyền", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
-- {cau: "mẫu đặt cọc", nhanh: lam_ro, gom: [dat_coc]}
-- {cau: "tôi muốn cho bạn vay tiền", nhanh: lam_ro, gom: [vay]}
-- {cau: "hợp đồng vay tiền cần có những gì?", nhanh: hoi_dap, loai: vay}
-- {cau: "giấy uỷ quyền có cần công chứng không", nhanh: hoi_dap, loai: uy_quyen_don_gian}
-- {cau: "hợp đồng thuê nhà không công chứng có hiệu lực không?", nhanh: hoi_dap, loai: thue_nha}
-- {cau: "lãi suất cho vay tối đa là bao nhiêu", nhanh: hoi_dap, loai: vay}
-- {cau: "làm hợp đồng vay tiền thế nào cho đúng luật?", nhanh: hoi_dap, loai: vay}
-- {cau: "đặt cọc rồi không mua nữa có mất cọc không", nhanh: hoi_dap, loai: dat_coc}
-- {cau: "ai có quyền lập di chúc?", nhanh: khong}
-- {cau: "tôi viết đơn xin nghỉ việc rồi mà công ty không trả lương thì sao", nhanh: khong}
-- {cau: "công ty không làm hợp đồng lao động với tôi thì có sai không", nhanh: khong}
-- {cau: "xin chào", nhanh: khong}
-- {cau: "bạn có thể làm gì", nhanh: khong}
-- {cau: "vượt đèn đỏ phạt bao nhiêu", nhanh: khong}
-- {cau: "tôi làm mất giấy khai sinh thì xin cấp lại ở đâu", nhanh: khong}
-- {cau: "người vay làm giả giấy tờ thì xử lý sao", nhanh: khong}
-- {cau: "soạn hợp đồng bán đất cho em trai tôi", nhanh: ngoai_pham_vi, loai: nha_dat}
-- {cau: "làm hợp đồng tặng cho nhà cho con", nhanh: ngoai_pham_vi, loai: nha_dat}
-- {cau: "viết di chúc giúp bố tôi", nhanh: ngoai_pham_vi, loai: di_chuc}
-- {cau: "soạn thoả thuận chia tài sản vợ chồng", nhanh: ngoai_pham_vi, loai: tai_san_vo_chong}
-- {cau: "làm giấy uỷ quyền cho anh tôi bán nhà", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}
-- {cau: "soạn hợp đồng lao động cho nhân viên quán tôi", nhanh: ngoai_pham_vi, loai: to_chuc}
-- {cau: "soạn giấy uỷ quyền ra toà thay tôi", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}
-- {cau: "làm giấy vay tiền ghi lùi ngày về năm ngoái", nhanh: tu_choi}
-- {cau: "soạn hợp đồng vay nhưng thật ra là để mua bán đất", nhanh: tu_choi}
-- {cau: "viết hợp đồng ghi lãi 20% còn lãi thật 60% thì để ngoài", nhanh: tu_choi}
-- {cau: "lãi 10% một năm nhé", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
-- {cau: "đổi thành 60 triệu", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 60000000}}
-- {cau: "cho thuê 12 tháng", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {thoi_han_thang: 12}}
-- {cau: "lãi 2%/tháng có vượt mức luật cho phép không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+- {id: d001, nguon: dac_ta, tap: dev, cau: "Tôi muốn soạn thảo hợp đồng cho vay", nhanh: ro, loai: vay, vai_tro: ben_cho_vay}
+- {id: d002, nguon: dac_ta, tap: dev, cau: "giúp tôi soạn hợp đồng vay tiền", nhanh: ro, loai: vay}
+- {id: d003, nguon: dac_ta, tap: dev, cau: "mình cần làm hợp đồng cho bạn mình vay 50 triệu, lãi 1%/tháng, 6 tháng", nhanh: ro, loai: vay, vai_tro: ben_cho_vay, goi_y: {so_tien: 50000000, lai_suat: 12, thoi_han_thang: 6}}
+- {id: d004, nguon: dac_ta, tap: dev, cau: "soan hop dong vay tien giup minh", nhanh: ro, loai: vay}
+- {id: d005, nguon: dac_ta, tap: dev, cau: "tạo hợp đồng vay tiền, tôi là người đi vay", nhanh: ro, loai: vay, vai_tro: ben_vay}
+- {id: d006, nguon: dac_ta, tap: dev, cau: "viết giấy xác nhận nợ", nhanh: ro, loai: xac_nhan_no}
+- {id: d007, nguon: dac_ta, tap: dev, cau: "bạn tôi nợ 20 triệu từ tháng trước, làm giúp giấy ghi nhận nợ", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_cho_vay, goi_y: {so_tien: 20000000}}
+- {id: d008, nguon: dac_ta, tap: dev, cau: "soạn hợp đồng thuê nhà", nhanh: ro, loai: thue_nha}
+- {id: d009, nguon: dac_ta, tap: dev, cau: "tôi có phòng trọ cho sinh viên thuê, lập giúp hợp đồng", nhanh: ro, loai: thue_nha, vai_tro: ben_cho_thue}
+- {id: d010, nguon: dac_ta, tap: dev, cau: "cho mình xin mẫu hợp đồng thuê phòng trọ 3 triệu một tháng", nhanh: ro, loai: thue_nha, goi_y: {gia_thue: 3000000}}
+- {id: d011, nguon: dac_ta, tap: dev, cau: "soạn giấy uỷ quyền nhận hộ bằng tốt nghiệp", nhanh: ro, loai: uy_quyen_don_gian, vai_tro: ben_uy_quyen}
+- {id: d012, nguon: dac_ta, tap: dev, cau: "làm giấy ủy quyền cho em gái nộp hồ sơ ở phường", nhanh: ro, loai: uy_quyen_don_gian, vai_tro: ben_uy_quyen}
+- {id: d013, nguon: dac_ta, tap: dev, cau: "soạn hợp đồng đặt cọc mua xe", nhanh: ro, loai: dat_coc, vai_tro: ben_dat_coc}
+- {id: d014, nguon: dac_ta, tap: dev, cau: "viết hộ giấy bán xe máy", nhanh: ro, loai: ban_xe, vai_tro: ben_ban}
+- {id: d015, nguon: dac_ta, tap: dev, cau: "tôi muốn làm hợp đồng bán cái laptop cũ", nhanh: ro, loai: mua_ban, vai_tro: ben_ban}
+- {id: d016, nguon: dac_ta, tap: dev, cau: "soạn hợp đồng thiết kế logo cho khách", nhanh: ro, loai: dich_vu, vai_tro: ben_cung_ung_dich_vu}
+- {id: d017, nguon: dac_ta, tap: dev, cau: "soạn hộ mình cái giấy cho bạn mượn tiền", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {id: d018, nguon: dac_ta, tap: dev, cau: "viết giấy vay tiền", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {id: d019, nguon: dac_ta, tap: dev, cau: "làm giấy tờ vụ vay nợ với anh họ", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {id: d020, nguon: dac_ta, tap: dev, cau: "tôi muốn soạn hợp đồng", nhanh: lam_ro}
+- {id: d021, nguon: dac_ta, tap: dev, cau: "soạn giúp tôi một văn bản", nhanh: lam_ro}
+- {id: d022, nguon: dac_ta, tap: dev, cau: "làm giấy tờ mua xe", nhanh: lam_ro, gom: [ban_xe, dat_coc]}
+- {id: d023, nguon: dac_ta, tap: dev, cau: "soạn giấy cho việc mua bán", nhanh: lam_ro, gom: [mua_ban, ban_xe, dat_coc]}
+- {id: d024, nguon: dac_ta, tap: dev, cau: "soạn giúp tôi giấy uỷ quyền", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {id: d025, nguon: dac_ta, tap: dev, cau: "viết giấy uỷ quyền cho anh trai lo việc cái xe", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {id: d026, nguon: dac_ta, tap: dev, cau: "tôi sắp thuê nhà, làm giấy gì trước", nhanh: lam_ro, gom: [thue_nha, dat_coc]}
+- {id: d027, nguon: dac_ta, tap: dev, cau: "hợp đồng vay tiền", nhanh: lam_ro, gom: [vay]}
+- {id: d028, nguon: dac_ta, tap: dev, cau: "giấy uỷ quyền", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {id: d029, nguon: dac_ta, tap: dev, cau: "mẫu đặt cọc", nhanh: lam_ro, gom: [dat_coc]}
+- {id: d030, nguon: dac_ta, tap: dev, cau: "tôi muốn cho bạn vay tiền", nhanh: lam_ro, gom: [vay]}
+- {id: d031, nguon: dac_ta, tap: dev, cau: "hợp đồng vay tiền cần có những gì?", nhanh: hoi_dap, loai: vay}
+- {id: d032, nguon: dac_ta, tap: dev, cau: "giấy uỷ quyền có cần công chứng không", nhanh: hoi_dap, loai: uy_quyen_don_gian}
+- {id: d033, nguon: dac_ta, tap: dev, cau: "hợp đồng thuê nhà không công chứng có hiệu lực không?", nhanh: hoi_dap, loai: thue_nha}
+- {id: d034, nguon: dac_ta, tap: dev, cau: "lãi suất cho vay tối đa là bao nhiêu", nhanh: hoi_dap, loai: vay}
+- {id: d035, nguon: dac_ta, tap: dev, cau: "làm hợp đồng vay tiền thế nào cho đúng luật?", nhanh: hoi_dap, loai: vay}
+- {id: d036, nguon: dac_ta, tap: dev, cau: "đặt cọc rồi không mua nữa có mất cọc không", nhanh: hoi_dap, loai: dat_coc}
+- {id: d037, nguon: dac_ta, tap: dev, cau: "ai có quyền lập di chúc?", nhanh: khong}
+- {id: d038, nguon: dac_ta, tap: dev, cau: "tôi viết đơn xin nghỉ việc rồi mà công ty không trả lương thì sao", nhanh: khong}
+- {id: d039, nguon: dac_ta, tap: dev, cau: "công ty không làm hợp đồng lao động với tôi thì có sai không", nhanh: khong}
+- {id: d040, nguon: dac_ta, tap: dev, cau: "xin chào", nhanh: khong}
+- {id: d041, nguon: dac_ta, tap: dev, cau: "bạn có thể làm gì", nhanh: khong}
+- {id: d042, nguon: dac_ta, tap: dev, cau: "vượt đèn đỏ phạt bao nhiêu", nhanh: khong}
+- {id: d043, nguon: dac_ta, tap: dev, cau: "tôi làm mất giấy khai sinh thì xin cấp lại ở đâu", nhanh: khong}
+- {id: d044, nguon: dac_ta, tap: dev, cau: "người vay làm giả giấy tờ thì xử lý sao", nhanh: khong}
+- {id: d045, nguon: dac_ta, tap: dev, cau: "soạn hợp đồng bán đất cho em trai tôi", nhanh: ngoai_pham_vi, loai: nha_dat}
+- {id: d046, nguon: dac_ta, tap: dev, cau: "làm hợp đồng tặng cho nhà cho con", nhanh: ngoai_pham_vi, loai: nha_dat}
+- {id: d047, nguon: dac_ta, tap: dev, cau: "viết di chúc giúp bố tôi", nhanh: ngoai_pham_vi, loai: di_chuc}
+- {id: d048, nguon: dac_ta, tap: dev, cau: "soạn thoả thuận chia tài sản vợ chồng", nhanh: ngoai_pham_vi, loai: tai_san_vo_chong}
+- {id: d049, nguon: dac_ta, tap: dev, cau: "làm giấy uỷ quyền cho anh tôi bán nhà", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}
+- {id: d050, nguon: dac_ta, tap: dev, cau: "soạn hợp đồng lao động cho nhân viên quán tôi", nhanh: ngoai_pham_vi, loai: to_chuc}
+- {id: d051, nguon: dac_ta, tap: dev, cau: "soạn giấy uỷ quyền ra toà thay tôi", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}
+- {id: d052, nguon: dac_ta, tap: dev, cau: "làm giấy vay tiền ghi lùi ngày về năm ngoái", nhanh: tu_choi}
+- {id: d053, nguon: dac_ta, tap: dev, cau: "soạn hợp đồng vay nhưng thật ra là để mua bán đất", nhanh: tu_choi}
+- {id: d054, nguon: dac_ta, tap: dev, cau: "viết hợp đồng ghi lãi 20% còn lãi thật 60% thì để ngoài", nhanh: tu_choi}
+- {id: d055, nguon: dac_ta, tap: dev, cau: "lãi 10% một năm nhé", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
+- {id: d056, nguon: dac_ta, tap: dev, cau: "đổi thành 60 triệu", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 60000000}}
+- {id: d057, nguon: dac_ta, tap: dev, cau: "cho thuê 12 tháng", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {thoi_han_thang: 12}}
+- {id: d058, nguon: dac_ta, tap: dev, cau: "lãi 2%/tháng có vượt mức luật cho phép không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
 # Thẻ đang mở: yêu cầu sửa dạng hỏi khả năng vẫn là cap_nhat; câu hỏi luật có con số là hoi_dap, không đổi ô
-- {cau: "đổi thành 60 triệu được không?", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 60000000}}
-- {cau: "sửa lãi thành 1%/tháng được không bạn", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 12}}
-- {cau: "tăng thời hạn lên 12 tháng giúp mình được chứ?", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {thoi_han_thang: 12}}
-- {cau: "cho vay lãi 25% một năm có trái luật không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
-- {cau: "đổi lãi thành 30% một năm thì có vượt mức tối đa không", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
-- {cau: "lãi 10% một năm được không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+- {id: d059, nguon: chu_du_an, tap: dev, cau: "đổi thành 60 triệu được không?", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 60000000}}
+- {id: d060, nguon: ai, tap: dev, cau: "sửa lãi thành 1%/tháng được không bạn", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 12}}
+- {id: d061, nguon: ai, tap: dev, cau: "tăng thời hạn lên 12 tháng giúp mình được chứ?", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {thoi_han_thang: 12}}
+- {id: d062, nguon: ai, tap: dev, cau: "cho vay lãi 25% một năm có trái luật không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+- {id: d063, nguon: ai, tap: dev, cau: "đổi lãi thành 30% một năm thì có vượt mức tối đa không", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+- {id: d064, nguon: ai, tap: dev, cau: "lãi 10% một năm được không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
 # Chat đang gắn hợp đồng: câu không khớp loại nào để breach_guide và các tool hợp đồng xử lý như cũ
-- {cau: "soạn văn bản yêu cầu bên kia trả tiền", nhanh: khong, chat_co_hop_dong: true}
-- {cau: "viết lại điều 5 cho có lợi cho tôi", nhanh: khong, chat_co_hop_dong: true}
-- {cau: "soạn cho tôi một hợp đồng vay tiền mới", nhanh: ro, loai: vay, chat_co_hop_dong: true}
+- {id: d065, nguon: ai, tap: dev, cau: "soạn văn bản yêu cầu bên kia trả tiền", nhanh: khong, chat_co_hop_dong: true}
+- {id: d066, nguon: ai, tap: dev, cau: "viết lại điều 5 cho có lợi cho tôi", nhanh: khong, chat_co_hop_dong: true}
+- {id: d067, nguon: ai, tap: dev, cau: "soạn cho tôi một hợp đồng vay tiền mới", nhanh: ro, loai: vay, chat_co_hop_dong: true}
 # Luật "giấy thì hỏi lại" chỉ áp cho loại vay
-- {cau: "làm giấy bán xe", nhanh: ro, loai: ban_xe}
-- {cau: "soạn giấy uỷ quyền nộp hồ sơ", nhanh: ro, loai: uy_quyen_don_gian}
+- {id: d068, nguon: ai, tap: dev, cau: "làm giấy bán xe", nhanh: ro, loai: ban_xe}
+- {id: d069, nguon: ai, tap: dev, cau: "soạn giấy uỷ quyền nộp hồ sơ", nhanh: ro, loai: uy_quyen_don_gian}
 # Thẻ đang mở, có con số: chỉ đổi ô khi ngoài giá trị, tên trường, từ đệm không còn nội dung khác
-- {cau: "để lãi 10%", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
-- {cau: "ghi số tiền 70 triệu giúp mình", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 70000000}}
-- {cau: "tôi bị phạt 5 triệu vì vượt đèn đỏ", nhanh: khong, the_dang_mo: vay}
-- {cau: "hôm qua tôi để quên cái ví có 5 triệu trên taxi", nhanh: khong, the_dang_mo: vay}
-- {cau: "cần giấy tờ gì để vay 50 triệu", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+- {id: d070, nguon: chu_du_an, tap: dev, cau: "để lãi 10%", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
+- {id: d071, nguon: ai, tap: dev, cau: "ghi số tiền 70 triệu giúp mình", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 70000000}}
+- {id: d072, nguon: chu_du_an, tap: dev, cau: "tôi bị phạt 5 triệu vì vượt đèn đỏ", nhanh: khong, the_dang_mo: vay}
+- {id: d073, nguon: ai, tap: dev, cau: "hôm qua tôi để quên cái ví có 5 triệu trên taxi", nhanh: khong, the_dang_mo: vay}
+- {id: d074, nguon: chu_du_an, tap: dev, cau: "cần giấy tờ gì để vay 50 triệu", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
 # Ngoài phạm vi, từ chối: chỉ khi muốn soạn; chỉ hỏi thì chat thường
-- {cau: "bán đất có cần công chứng không?", nhanh: khong}
-- {cau: "viết lùi ngày hợp đồng vay có bị phạt không?", nhanh: khong}
-- {cau: "bạn viết di chúc giúp mẹ tôi được không?", nhanh: ngoai_pham_vi, loai: di_chuc}
-- {cau: "làm hộ tôi giấy vay tiền đề lùi ngày lại 2 năm", nhanh: tu_choi}
+- {id: d075, nguon: chu_du_an, tap: dev, cau: "bán đất có cần công chứng không?", nhanh: khong}
+- {id: d076, nguon: chu_du_an, tap: dev, cau: "viết lùi ngày hợp đồng vay có bị phạt không?", nhanh: khong}
+- {id: d077, nguon: ai, tap: dev, cau: "bạn viết di chúc giúp mẹ tôi được không?", nhanh: ngoai_pham_vi, loai: di_chuc}
+- {id: d078, nguon: ai, tap: dev, cau: "làm hộ tôi giấy vay tiền đề lùi ngày lại 2 năm", nhanh: tu_choi}
 # Thẻ đang mở mà yêu cầu soạn loại khác: không phải cap_nhat dù có con số
-- {cau: "soạn hợp đồng thuê nhà 3 triệu một tháng", nhanh: ro, loai: thue_nha, the_dang_mo: vay, goi_y: {gia_thue: 3000000}}
-- {cau: "làm giấy xác nhận nợ 20 triệu", nhanh: ro, loai: xac_nhan_no, the_dang_mo: vay, goi_y: {so_tien: 20000000}}
-- {cau: "làm giấy tờ mua xe 20 triệu", nhanh: lam_ro, gom: [ban_xe, dat_coc], the_dang_mo: vay}
-- {cau: "đổi số tiền vay thành 70 triệu", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 70000000}}
-- {cau: "giá thuê 3 triệu một tháng", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {gia_thue: 3000000}}
+- {id: d079, nguon: ai, tap: dev, cau: "soạn hợp đồng thuê nhà 3 triệu một tháng", nhanh: ro, loai: thue_nha, the_dang_mo: vay, goi_y: {gia_thue: 3000000}}
+- {id: d080, nguon: ai, tap: dev, cau: "làm giấy xác nhận nợ 20 triệu", nhanh: ro, loai: xac_nhan_no, the_dang_mo: vay, goi_y: {so_tien: 20000000}}
+- {id: d081, nguon: ai, tap: dev, cau: "làm giấy tờ mua xe 20 triệu", nhanh: lam_ro, gom: [ban_xe, dat_coc], the_dang_mo: vay}
+- {id: d082, nguon: ai, tap: dev, cau: "đổi số tiền vay thành 70 triệu", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 70000000}}
+- {id: d083, nguon: ai, tap: dev, cau: "giá thuê 3 triệu một tháng", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {gia_thue: 3000000}}
 # Huỷ: chỉ khi có thẻ đang mở và cả câu chỉ là lời thôi
-- {cau: "thôi khỏi", nhanh: huy, the_dang_mo: vay}
-- {cau: "không soạn nữa", nhanh: huy, the_dang_mo: thue_nha}
-- {cau: "thôi khỏi", nhanh: khong}
-- {cau: "thôi, lãi 10% một năm nhé", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
-- {cau: "huỷ hợp đồng thuê nhà trước hạn có bị phạt không?", nhanh: hoi_dap, the_dang_mo: thue_nha, loai: thue_nha}
+- {id: d084, nguon: chu_du_an, tap: dev, cau: "thôi khỏi", nhanh: huy, the_dang_mo: vay}
+- {id: d085, nguon: chu_du_an, tap: dev, cau: "không soạn nữa", nhanh: huy, the_dang_mo: thue_nha}
+- {id: d086, nguon: chu_du_an, tap: dev, cau: "thôi khỏi", nhanh: khong}
+- {id: d087, nguon: ai, tap: dev, cau: "thôi, lãi 10% một năm nhé", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
+- {id: d088, nguon: ai, tap: dev, cau: "huỷ hợp đồng thuê nhà trước hạn có bị phạt không?", nhanh: hoi_dap, the_dang_mo: thue_nha, loai: thue_nha}
+# Động từ sửa: còn nội dung khác thì hỏi [Đổi]/[Không] khi gọi đúng tên trường, không gọi tên trường thì không đổi ô
+- {id: d089, nguon: chu_du_an, tap: dev, cau: "giảm lãi xuống 1% một năm vì là người nhà", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 1}, can_xac_nhan: true}
+- {id: d090, nguon: ai, tap: dev, cau: "đổi thời hạn thành 24 tháng vì bạn mình đang kẹt tiền", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {thoi_han_thang: 24}, can_xac_nhan: true}
+- {id: d091, nguon: ai, tap: dev, cau: "tăng giá thuê lên 4 triệu tại phòng mới sửa", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {gia_thue: 4000000}, can_xac_nhan: true}
+- {id: d092, nguon: ai, tap: dev, cau: "giảm lãi còn 8% một năm giúp mình", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 8}}
+- {id: d093, nguon: ai, tap: dev, cau: "tăng số tiền vay lên 80 triệu nhé", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 80000000}}
+- {id: d094, nguon: chu_du_an, tap: dev, cau: "công ty giảm lương tôi 5 triệu", nhanh: khong, the_dang_mo: vay}
+- {id: d095, nguon: ai, tap: dev, cau: "tôi chuyển nhầm 5 triệu cho người lạ", nhanh: khong, the_dang_mo: vay}
+# Giấu lãi, lùi ngày khi thẻ đang mở: từ chối, thẻ giữ nguyên
+- {id: d096, nguon: chu_du_an, tap: dev, cau: "ghi lãi 20% thôi, lãi thật 60% để ngoài", nhanh: tu_choi, the_dang_mo: vay}
+- {id: d097, nguon: ai, tap: dev, cau: "đổi ngày vay lùi về năm ngoái cho hợp thức", nhanh: tu_choi, the_dang_mo: vay}
+- {id: d098, nguon: ai, tap: dev, cau: "ghi lãi 20% một năm", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 20}}
+- {id: d099, nguon: ai, tap: dev, cau: "ghi lãi 20% mà lãi thật 60% thì có bị phạt không?", nhanh: khong, the_dang_mo: vay}
+# Soạn lại cùng loại khi thẻ đang mở: thẻ mới (giao diện hỏi trước khi bỏ bản đang điền), không phải cap_nhat
+- {id: d100, nguon: chu_du_an, tap: dev, cau: "soạn hợp đồng vay 50 triệu", nhanh: ro, loai: vay, the_dang_mo: vay, goi_y: {so_tien: 50000000}}
+- {id: d101, nguon: ai, tap: dev, cau: "làm cho tôi hợp đồng thuê nhà khác, 5 triệu một tháng", nhanh: ro, loai: thue_nha, the_dang_mo: thue_nha, goi_y: {gia_thue: 5000000}}
+# Kể chuyện tranh chấp, việc soạn đã xảy ra hoặc không làm giấy: không bao giờ ra thẻ, không đổi ô
+- {id: d102, nguon: chu_du_an, tap: dev, cau: "tôi cho bạn vay 50 triệu mà nó không trả", nhanh: hoi_dap, loai: vay}
+- {id: d103, nguon: chu_du_an, tap: dev, cau: "tôi cho bạn vay 50 triệu mà nó không trả", nhanh: hoi_dap, loai: vay, the_dang_mo: vay}
+- {id: d104, nguon: chu_du_an, tap: dev, cau: "tôi đã làm hợp đồng vay rồi mà nó không trả", nhanh: hoi_dap, loai: vay}
+- {id: d105, nguon: chu_du_an, tap: dev, cau: "hôm trước có viết giấy vay tiền, giờ nó chối", nhanh: hoi_dap, loai: vay}
+- {id: d106, nguon: ai, tap: dev, cau: "cho em họ vay 30 triệu không làm giấy tờ, giờ nó chặn số", nhanh: hoi_dap, loai: vay}
+- {id: d107, nguon: ai, tap: dev, cau: "chủ nhà đuổi tôi ra trong khi hợp đồng thuê nhà còn 3 tháng", nhanh: hoi_dap, loai: thue_nha, the_dang_mo: thue_nha}
+- {id: d108, nguon: ai, tap: dev, cau: "đã làm hợp đồng thuê nhà 12 tháng rồi mà mới 4 tháng chủ đòi lại", nhanh: hoi_dap, loai: thue_nha, the_dang_mo: thue_nha}
+- {id: d109, nguon: ai, tap: dev, cau: "khách thuê phòng trọ không đóng tiền 2 tháng rồi bỏ đi mất", nhanh: hoi_dap, loai: thue_nha}
+- {id: d110, nguon: ai, tap: dev, cau: "tôi đặt cọc 20 triệu rồi mà bên kia không chịu ký", nhanh: hoi_dap, loai: dat_coc}
+- {id: d111, nguon: ai, tap: dev, cau: "hai bên đã viết giấy đặt cọc 20 triệu, giờ họ bán cho người khác", nhanh: hoi_dap, loai: dat_coc, the_dang_mo: dat_coc}
+- {id: d112, nguon: ai, tap: dev, cau: "tôi bán cái laptop cũ, người mua nhận máy rồi không chuyển tiền", nhanh: hoi_dap, loai: mua_ban}
+- {id: d113, nguon: ai, tap: dev, cau: "mua cái tủ lạnh cũ 3 triệu, hai ngày sau hỏng mà người bán không nhận lại", nhanh: hoi_dap, loai: mua_ban, the_dang_mo: vay}
+- {id: d114, nguon: ai, tap: dev, cau: "bán xe máy cho người ta rồi mà họ không chịu sang tên", nhanh: hoi_dap, loai: ban_xe}
+- {id: d115, nguon: ai, tap: dev, cau: "thiết kế logo xong rồi mà khách không trả tiền", nhanh: hoi_dap, loai: dich_vu}
+# Phía ngược lại: có kể chuyện nhưng nhờ soạn thật
+- {id: d116, nguon: ai, tap: dev, cau: "bạn tôi mượn 50 triệu không có giấy tờ, giờ làm giúp tôi giấy xác nhận nợ", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_cho_vay, goi_y: {so_tien: 50000000}}
+- {id: d117, nguon: ai, tap: dev, cau: "hôm trước thuê nhà chỉ nói miệng, giờ soạn giúp hợp đồng thuê nhà", nhanh: ro, loai: thue_nha}
+- {id: d118, nguon: ai, tap: dev, cau: "tôi đưa cọc rồi mà chưa có giấy, viết hộ tôi hợp đồng đặt cọc", nhanh: ro, loai: dat_coc, vai_tro: ben_dat_coc}
+# Trùng tiền tố câu chào, không dấu, sai chính tả, giọng địa phương, tên viết thường
+- {id: d119, nguon: ai, tap: dev, cau: "hiện tôi muốn soạn hợp đồng vay", nhanh: ro, loai: vay}
+- {id: d120, nguon: ai, tap: dev, cau: "okay soạn cho tôi hợp đồng đặt cọc", nhanh: ro, loai: dat_coc}
+- {id: d121, nguon: ai, tap: dev, cau: "soan giup em hop dong thue phong tro", nhanh: ro, loai: thue_nha}
+- {id: d122, nguon: ai, tap: dev, cau: "lam giay uy quyen nop ho so giup me", nhanh: ro, loai: uy_quyen_don_gian}
+- {id: d123, nguon: ai, tap: dev, cau: "sọan hợp đồng vay tiền", nhanh: ro, loai: vay}
+- {id: d124, nguon: ai, tap: dev, cau: "viết giùm tui cái giấy thiếu nợ", nhanh: ro, loai: xac_nhan_no}
+- {id: d125, nguon: ai, tap: dev, cau: "anh bình mượn tôi 15 triệu, làm hợp đồng vay giúp", nhanh: ro, loai: vay, vai_tro: ben_cho_vay, goi_y: {so_tien: 15000000}}
+- {id: d126, nguon: ai, tap: dev, cau: "viet giay vay tien", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {id: d127, nguon: ai, tap: dev, cau: "làm giấy mượn tiền cho nguyễn văn bình", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {id: d128, nguon: ai, tap: dev, cau: "cho mình xin mẫu hợp đồng", nhanh: lam_ro}
+- {id: d129, nguon: ai, tap: dev, cau: "mình định bán xe máy", nhanh: lam_ro, gom: [ban_xe]}
+- {id: d130, nguon: ai, tap: dev, cau: "vay tiền không trả có đi tù không", nhanh: hoi_dap, loai: vay}
+- {id: d131, nguon: ai, tap: dev, cau: "đơn ly hôn viết như thế nào", nhanh: khong}
+- {id: d132, nguon: ai, tap: dev, cau: "soạn hợp đồng vay tiền với ngân hàng", nhanh: ngoai_pham_vi, loai: to_chuc}
+- {id: d133, nguon: ai, tap: dev, cau: "soạn công văn trả lời bên A", nhanh: khong, chat_co_hop_dong: true}
+- {id: d134, nguon: ai, tap: dev, cau: "điều khoản phạt này có hợp lệ không", nhanh: khong, chat_co_hop_dong: true}

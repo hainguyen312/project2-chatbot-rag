@@ -33,3 +33,17 @@ evaluation/pricing.json
 
 # Model VietOCR tinh chỉnh (bước 4b): không commit, quá lớn; kiểm SHA-256 trong services/contract_review/vietocr.py
 models/vietocr/
+
+# Câu trả lời holdout của nhận diện soạn thảo: chủ dự án giữ ngoài repo tới khi xong intent.py.
+# Chỉ các file liệt kê dưới đây trong thư mục này được commit.
+/evaluation/drafting_intent/*
+!/evaluation/drafting_intent/cau_thu.yaml
+!/evaluation/drafting_intent/phieu/
+/evaluation/drafting_intent/phieu/*
+!/evaluation/drafting_intent/phieu/phieu_A.md
+!/evaluation/drafting_intent/phieu/phieu_B.md
+!/evaluation/drafting_intent/phieu/phieu_C.md
+!/evaluation/drafting_intent/phieu/huong-dan-chu-du-an.md
+# Để lạc chỗ khác trong repo vẫn chặn theo tên
+holdout*.yaml
+holdout*.yml
