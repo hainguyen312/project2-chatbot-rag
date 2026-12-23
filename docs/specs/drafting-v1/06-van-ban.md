@@ -1,0 +1,80 @@
+# 06. Từng loại văn bản
+
+Dấu ◆ = bắt buộc điền. Mọi bên đều có: ◆ họ tên, năm sinh, số căn cước, địa chỉ, số điện thoại (`dinh_danh: true`),
+in theo dạng `pii.mask` nhận được (`03-thiet-ke.md` mục 5, "Mẫu viết để che được").
+Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chưa phải căn cứ đã duyệt.
+
+## vay: Hợp đồng vay tiền (BLDS 2015 Điều 463, 466, 468, 469, 470)
+
+- **Trường:** ◆ số tiền; ◆ ngày giao tiền; ◆ thời hạn (tháng hoặc ngày trả) hoặc chọn "không kỳ hạn"; lãi suất; cách
+  giao tiền (tiền mặt/chuyển khoản + tài khoản); cách trả (một lần/hằng tháng); mục đích vay; trả trước hạn; lãi khi quá
+  hạn; tài sản bảo đảm (chỉ ghi nhận "không có" ở v1).
+- **Điều khoản:** khoản vay và số tiền bằng chữ; giao nhận; thời hạn, cách trả; lãi (không lãi/có lãi); quá hạn; trả
+  trước hạn; quyền và nghĩa vụ; giải quyết tranh chấp; hiệu lực, số bản.
+- **Kiểm:** lãi ≤ trần của `LAI_SUAT_VAY_TRAN`; ngày trả sau ngày giao; không kỳ hạn thì đổi điều khoản đòi nợ.
+- **Bẫy:** có thoả thuận trả lãi nhưng không ghi mức → luật tính bằng 50% mức trần (Điều 468 khoản 2). Ô lãi trống phải
+  in rõ "không tính lãi", không để lửng.
+
+## xac_nhan_no: Giấy xác nhận nợ (Điều 463, 466, 468)
+
+- **Trường:** ◆ số tiền còn nợ; ◆ ngày đã nhận tiền; số đã trả; ◆ hạn trả; lãi; lý do nợ.
+- **Điều khoản:** bên vay xác nhận đã nhận và còn nợ; cam kết trả; lãi; chữ ký **bên vay** là chính, bên cho vay ký nhận.
+- **Kiểm:** đã trả < số tiền vay; ngày nhận không ở tương lai.
+- **Bẫy:** không cho nhập "ngày lập" lùi về quá khứ; ngày nhận tiền là trường riêng.
+
+## uy_quyen_don_gian: Giấy uỷ quyền (Điều 138, 140, 562–569; Nghị định 23/2015 Điều 24, Thông tư 01/2020/TT-BTP Điều 14)
+
+- **Trường:** ◆ việc uỷ quyền (nộp hộ/nhận hộ hồ sơ; nhận tiền trợ cấp, bưu phẩm; việc khác: mô tả); ◆ cơ quan nơi làm;
+  thời hạn; được uỷ quyền lại không.
+- **Cổng chặn, hỏi trước khi mở thẻ:** có thù lao? có nghĩa vụ bồi thường? có chuyển quyền sở hữu tài sản hay quyền sử
+  dụng bất động sản? Một câu "có" → chuyển sang hướng dẫn làm hợp đồng uỷ quyền có công chứng/chứng thực giao dịch.
+- **Bẫy:** không ghi thời hạn → luật tính 01 năm từ ngày xác lập (Điều 563), nên in rõ. Chữ ký phải ký trước mặt người
+  chứng thực: thẻ nhắc **chưa ký trước**. Cơ quan nhận có thể có mẫu riêng: nhắc hỏi trước.
+- Văn bản chứng thực đã sửa bởi Nghị định 280/2025 (từ 01/11/2025) và Nghị định 18/2026: đọc bản hợp nhất.
+
+## thue_nha: Hợp đồng thuê nhà ở, phòng trọ (Luật Nhà ở 27/2023/QH15 Điều 163, 164, 170–172; BLDS 472–482, 328)
+
+- **Trường:** ◆ địa chỉ nhà/phòng; diện tích, tình trạng, đồ có sẵn; ◆ giá thuê/tháng; ◆ ngày trả; cách trả; ◆ ngày giao
+  nhà; ◆ thời hạn; tiền cọc, ngày trả lại cọc, khoản được trừ; điện, nước, dịch vụ; ai sửa chữa; số người ở; báo trước khi
+  chấm dứt (gợi ý 30 ngày); tăng giá.
+- **Điều khoản:** đủ 11 nội dung của Điều 163. Test: mỗi nội dung trỏ tới ít nhất một điều khoản của mẫu.
+- **Kiểm:** báo trước < 30 ngày → nhắc (luật cho thoả thuận khác); cọc không ghi ngày trả lại → nhắc.
+- **Căn cứ:** kho Pháp Điển **chưa có** Luật Nhà ở 2023 → dùng văn bản hợp nhất chính thức, ghi URL và ngày mở vào YAML;
+  luật này đã được sửa đổi sau 2023, phải đọc bản mới nhất.
+- **Hình thức:** văn bản; không buộc công chứng. Nhắc bên cho thuê về đăng ký tạm trú, thuế (chỉ nhắc, không tư vấn).
+
+## dat_coc: Hợp đồng đặt cọc (Điều 328)
+
+- **Trường:** ◆ đặt cọc để làm gì (giao kết/thực hiện hợp đồng nào); ◆ số tiền cọc; ◆ hạn ký hợp đồng chính; mô tả tài
+  sản; giá dự kiến; cách xử lý khi một bên từ chối (mặc định theo luật).
+- **Nhà đất:** được soạn đặt cọc, kèm cảnh báo kiểm tra giấy chứng nhận, quy hoạch, tranh chấp, đồng sở hữu.
+- **Bẫy:** ghi rõ "đặt cọc", vì tiền đưa trước không ghi rõ có thể bị coi là trả trước.
+
+## mua_ban: Mua bán đồ dùng (Điều 430–454)
+
+- **Trường:** ◆ món đồ; tình trạng; ◆ giá; ◆ ngày giao; cách trả; bảo hành; nguồn gốc.
+- **Loại trừ:** nhà đất, xe có đăng ký, động vật hoang dã, vũ khí, thuốc, hàng cấm → không dựng thẻ.
+
+## ban_xe: Giấy bán xe (Thông tư 79/2024/TT-BCA Điều 6, 12, 16 và các thông tư sửa đổi)
+
+- **Trường:** ◆ loại xe, nhãn hiệu; ◆ biển số; ◆ số khung; ◆ số máy; ◆ giá; ngày giao; xe có thế chấp không.
+- **Chưa rõ, phải xác minh trước khi viết mẫu:** giấy của cá nhân có buộc công chứng/chứng thực để sang tên không. Các
+  trang tra ngày 23/12/2026 nói ngược nhau; thông tư đã sửa nhiều lần (13/2025, 51/2025, 37/2026, 62/2026, có nhắc tới
+  105/2026). Đọc bản hợp nhất hoặc hỏi cơ quan đăng ký xe. Trong lúc chưa rõ: khuyên công chứng/chứng thực.
+- **Nhắc:** người bán giữ đăng ký và biển số để làm thủ tục thu hồi trong 30 ngày.
+
+## dich_vu: Dịch vụ cá nhân (Điều 513–521)
+
+- **Trường:** ◆ công việc; ◆ kết quả bàn giao; ◆ thù lao; ◆ hạn; tạm ứng; số lần sửa; quyền với sản phẩm.
+- **Bẫy:** có dấu hiệu quan hệ lao động (giờ làm cố định, chịu quản lý, trả lương tháng) → nhắc, dẫn sang hỏi đáp.
+
+## Danh mục kiểm tay cho mỗi mẫu
+
+1. Mọi căn cứ đã mở nguyên văn, ghi ngày mở, còn hiệu lực.
+2. Bỏ trống hết trường tuỳ chọn: câu văn vẫn đọc được, không có câu cụt.
+3. Đổi vai người dùng: tên hai bên vào đúng chỗ.
+4. Tên rất dài, địa chỉ nhiều dòng, số tiền lẻ: không vỡ bố cục Word.
+5. AI đối chiếu từng điều khoản với nguyên văn luật, ghi `ai_doi_chieu`: điều khoản nào dựa vào điều nào, chỗ nào chỉ là
+   thoả thuận thông thường, chỗ nào chưa tìm được căn cứ. Không tìm được thì nói rõ, không suy đoán.
+6. Chủ dự án đọc mẫu cùng bảng đó, ghi `chu_du_an_duyet`.
+7. Trước khi mở cho mọi người dùng: người có chuyên môn luật đọc, ghi `nguoi_duyet`.

@@ -1,0 +1,57 @@
+# 05. Đánh giá
+
+## 1. Bộ câu thử nhận diện
+
+`evaluation/drafting_intent/cau_thu.yaml`. Mỗi câu: `cau`, `nhanh` (ro | lam_ro | hoi_dap | ngoai_pham_vi | khong |
+tu_choi | cap_nhat), `loai` (với `ro`), `gom` (tập loại phải có trong lựa chọn, với `lam_ro`), `vai_tro`, `goi_y`,
+`the_dang_mo` (loại của thẻ điền đang mở), `chat_co_hop_dong` (chat đang gắn hợp đồng). Bước 1 thêm `id`, `nguon`, `tap`.
+
+Bản nháp hiện có trong PR 0 do người viết đặc tả tự đặt: đủ để chốt cách gán nhãn, **chưa đủ để kết luận chất lượng**.
+Các câu này và câu do AI viết thêm chỉ nằm ở **dev**.
+
+**Holdout do chủ dự án thu**, mục tiêu 6–8 người và **≥ 30 câu `lam_ro`**. Mỗi người nhận phiếu 12 tình huống:
+- ≥ 5 tình huống vốn nhập nhằng; có cả tình huống ngoài phạm vi và câu hỏi pháp luật thường;
+- phiếu không gợi ý từ khoá, không nói trước tình huống nào nhập nhằng;
+- dặn không dùng tên, số giấy tờ thật; viết như nhắn tin thật, để nguyên lỗi chính tả, không dấu, giọng địa phương.
+
+Người viết `intent.py` (kể cả AI) **không đọc holdout trước khi làm xong `intent.py`**; chủ dự án gán và duyệt nhãn. Script
+chỉ in số tổng hợp của holdout, không in câu sai hay nội dung câu. Holdout không dùng để chỉnh từ khoá.
+
+## 2. Chỉ số và cổng (trên holdout)
+
+| Chỉ số | Cổng | Vì sao |
+|---|---|---|
+| Hiện thẻ điền khi đáng ra phải hỏi | ≤ 2% câu `lam_ro` | Lỗi nặng nhất: người dùng điền nhầm loại |
+| Câu `ro` ra đúng loại ngay lượt đầu | ≥ 90% | Yêu cầu chính |
+| Câu `hoi_dap`/`khong` bị kéo vào soạn thảo | ≤ 2% | Không làm hỏng chat hiện tại |
+| Câu `ngoai_pham_vi` bị dựng thẻ | 0 | Rủi ro pháp lý |
+| Vai trò đúng khi suy được | ≥ 95% | Sai vai trò là đảo quyền lợi |
+| Số lần gọi LLM ở `hoi_dap`/`khong` | 0 | Chi phí, độ trễ |
+
+Báo riêng tầng 1 và cả hai tầng. Luôn ghi số câu cạnh phần trăm. Với 30 câu `lam_ro`, cổng ≤ 2% nghĩa là không sai câu nào;
+đạt cổng chưa chứng minh tỉ lệ lỗi thật dưới 2%.
+
+## 3. Vòng khép kín soạn → rà soát
+
+Với loại bộ rà soát hỗ trợ (`vay`, `thue_nha`, `dat_coc`, `mua_ban`, `dich_vu`): sinh văn bản từ ≥ 10 bộ giá trị giả
+mỗi loại (có lãi/không lãi, trả dần/một lần, bỏ trống trường tuỳ chọn, đứng ở mỗi bên) rồi đưa qua rà soát v2.
+- 0 phát hiện "trái luật".
+- Danh mục thiếu/yếu: không có mục mức `cao`. Có thì sửa mẫu, hoặc ghi lý do bộ rà soát báo nhầm.
+- Bản cố ý sai (lãi 30%, bỏ kiểm ở trình duyệt) phải bị bắt, để biết vòng kiểm còn hoạt động.
+
+Vòng này đo hai bộ phận của cùng hệ thống nên **không thay được người có chuyên môn duyệt mẫu**.
+
+`xac_nhan_no`, `uy_quyen_don_gian`, `ban_xe`: bộ rà soát chưa có loại riêng → kiểm tay theo danh mục ở `06-van-ban.md`.
+
+## 4. Test dữ liệu cá nhân
+
+Điền thẻ bằng giá trị giả có dấu riêng; ghi lại mọi `fetch`, bản lưu chat, log backend; khẳng định không giá trị nào xuất
+hiện trước khi bấm rà soát. Sau khi bấm: payload tới LLM chỉ có nhãn.
+
+Thêm: lượt soạn thảo không gọi `/chat/title`; `history` của lượt sau chỉ còn câu giữ tên loại; bộ nhớ ở chế độ `off` thì
+không gọi `GET /memory/{uid}`; văn bản dựng từ giá trị giả đi qua `pii.mask` không còn tên và số giấy tờ (`leaked()`).
+
+## 5. Người dùng thử
+
+5–8 người, mỗi người soạn 2 văn bản (một rõ, một nhập nhằng). Ghi: hoàn thành không cần giúp, thời gian, số lần sửa ô
+điền sẵn, chỗ dừng lại. Dùng được cho phần đánh giá người dùng của đồ án.

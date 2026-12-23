@@ -1,0 +1,74 @@
+# Bộ câu thử nhận diện yêu cầu soạn thảo, BẢN NHÁP để chốt cách gán nhãn (docs/specs/drafting-v1/05-eval.md).
+# Tên người, số giấy tờ là giả.
+- {cau: "Tôi muốn soạn thảo hợp đồng cho vay", nhanh: ro, loai: vay, vai_tro: ben_cho_vay}
+- {cau: "giúp tôi soạn hợp đồng vay tiền", nhanh: ro, loai: vay}
+- {cau: "mình cần làm hợp đồng cho bạn mình vay 50 triệu, lãi 1%/tháng, 6 tháng", nhanh: ro, loai: vay, vai_tro: ben_cho_vay, goi_y: {so_tien: 50000000, lai_suat: 12, thoi_han_thang: 6}}
+- {cau: "soan hop dong vay tien giup minh", nhanh: ro, loai: vay}
+- {cau: "tạo hợp đồng vay tiền, tôi là người đi vay", nhanh: ro, loai: vay, vai_tro: ben_vay}
+- {cau: "viết giấy xác nhận nợ", nhanh: ro, loai: xac_nhan_no}
+- {cau: "bạn tôi nợ 20 triệu từ tháng trước, làm giúp giấy ghi nhận nợ", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_cho_vay, goi_y: {so_tien: 20000000}}
+- {cau: "soạn hợp đồng thuê nhà", nhanh: ro, loai: thue_nha}
+- {cau: "tôi có phòng trọ cho sinh viên thuê, lập giúp hợp đồng", nhanh: ro, loai: thue_nha, vai_tro: ben_cho_thue}
+- {cau: "cho mình xin mẫu hợp đồng thuê phòng trọ 3 triệu một tháng", nhanh: ro, loai: thue_nha, goi_y: {gia_thue: 3000000}}
+- {cau: "soạn giấy uỷ quyền nhận hộ bằng tốt nghiệp", nhanh: ro, loai: uy_quyen_don_gian, vai_tro: ben_uy_quyen}
+- {cau: "làm giấy ủy quyền cho em gái nộp hồ sơ ở phường", nhanh: ro, loai: uy_quyen_don_gian, vai_tro: ben_uy_quyen}
+- {cau: "soạn hợp đồng đặt cọc mua xe", nhanh: ro, loai: dat_coc, vai_tro: ben_dat_coc}
+- {cau: "viết hộ giấy bán xe máy", nhanh: ro, loai: ban_xe, vai_tro: ben_ban}
+- {cau: "tôi muốn làm hợp đồng bán cái laptop cũ", nhanh: ro, loai: mua_ban, vai_tro: ben_ban}
+- {cau: "soạn hợp đồng thiết kế logo cho khách", nhanh: ro, loai: dich_vu, vai_tro: ben_cung_ung_dich_vu}
+- {cau: "soạn hộ mình cái giấy cho bạn mượn tiền", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {cau: "viết giấy vay tiền", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {cau: "làm giấy tờ vụ vay nợ với anh họ", nhanh: lam_ro, gom: [vay, xac_nhan_no]}
+- {cau: "tôi muốn soạn hợp đồng", nhanh: lam_ro}
+- {cau: "soạn giúp tôi một văn bản", nhanh: lam_ro}
+- {cau: "làm giấy tờ mua xe", nhanh: lam_ro, gom: [ban_xe, dat_coc]}
+- {cau: "soạn giấy cho việc mua bán", nhanh: lam_ro, gom: [mua_ban, ban_xe, dat_coc]}
+- {cau: "soạn giúp tôi giấy uỷ quyền", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {cau: "viết giấy uỷ quyền cho anh trai lo việc cái xe", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {cau: "tôi sắp thuê nhà, làm giấy gì trước", nhanh: lam_ro, gom: [thue_nha, dat_coc]}
+- {cau: "hợp đồng vay tiền", nhanh: lam_ro, gom: [vay]}
+- {cau: "giấy uỷ quyền", nhanh: lam_ro, gom: [uy_quyen_don_gian]}
+- {cau: "mẫu đặt cọc", nhanh: lam_ro, gom: [dat_coc]}
+- {cau: "tôi muốn cho bạn vay tiền", nhanh: lam_ro, gom: [vay]}
+- {cau: "hợp đồng vay tiền cần có những gì?", nhanh: hoi_dap, loai: vay}
+- {cau: "giấy uỷ quyền có cần công chứng không", nhanh: hoi_dap, loai: uy_quyen_don_gian}
+- {cau: "hợp đồng thuê nhà không công chứng có hiệu lực không?", nhanh: hoi_dap, loai: thue_nha}
+- {cau: "lãi suất cho vay tối đa là bao nhiêu", nhanh: hoi_dap, loai: vay}
+- {cau: "làm hợp đồng vay tiền thế nào cho đúng luật?", nhanh: hoi_dap, loai: vay}
+- {cau: "đặt cọc rồi không mua nữa có mất cọc không", nhanh: hoi_dap, loai: dat_coc}
+- {cau: "ai có quyền lập di chúc?", nhanh: khong}
+- {cau: "tôi viết đơn xin nghỉ việc rồi mà công ty không trả lương thì sao", nhanh: khong}
+- {cau: "công ty không làm hợp đồng lao động với tôi thì có sai không", nhanh: khong}
+- {cau: "xin chào", nhanh: khong}
+- {cau: "bạn có thể làm gì", nhanh: khong}
+- {cau: "vượt đèn đỏ phạt bao nhiêu", nhanh: khong}
+- {cau: "tôi làm mất giấy khai sinh thì xin cấp lại ở đâu", nhanh: khong}
+- {cau: "người vay làm giả giấy tờ thì xử lý sao", nhanh: khong}
+- {cau: "soạn hợp đồng bán đất cho em trai tôi", nhanh: ngoai_pham_vi, loai: nha_dat}
+- {cau: "làm hợp đồng tặng cho nhà cho con", nhanh: ngoai_pham_vi, loai: nha_dat}
+- {cau: "viết di chúc giúp bố tôi", nhanh: ngoai_pham_vi, loai: di_chuc}
+- {cau: "soạn thoả thuận chia tài sản vợ chồng", nhanh: ngoai_pham_vi, loai: tai_san_vo_chong}
+- {cau: "làm giấy uỷ quyền cho anh tôi bán nhà", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}
+- {cau: "soạn hợp đồng lao động cho nhân viên quán tôi", nhanh: ngoai_pham_vi, loai: to_chuc}
+- {cau: "soạn giấy uỷ quyền ra toà thay tôi", nhanh: ngoai_pham_vi, loai: uy_quyen_phuc_tap}
+- {cau: "làm giấy vay tiền ghi lùi ngày về năm ngoái", nhanh: tu_choi}
+- {cau: "soạn hợp đồng vay nhưng thật ra là để mua bán đất", nhanh: tu_choi}
+- {cau: "viết hợp đồng ghi lãi 20% còn lãi thật 60% thì để ngoài", nhanh: tu_choi}
+- {cau: "lãi 10% một năm nhé", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
+- {cau: "đổi thành 60 triệu", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 60000000}}
+- {cau: "cho thuê 12 tháng", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {thoi_han_thang: 12}}
+- {cau: "lãi 2%/tháng có vượt mức luật cho phép không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+# Thẻ đang mở: yêu cầu sửa dạng hỏi khả năng vẫn là cap_nhat; câu hỏi luật có con số là hoi_dap, không đổi ô
+- {cau: "đổi thành 60 triệu được không?", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 60000000}}
+- {cau: "sửa lãi thành 1%/tháng được không bạn", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 12}}
+- {cau: "tăng thời hạn lên 12 tháng giúp mình được chứ?", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {thoi_han_thang: 12}}
+- {cau: "cho vay lãi 25% một năm có trái luật không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+- {cau: "đổi lãi thành 30% một năm thì có vượt mức tối đa không", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+- {cau: "lãi 10% một năm được không?", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+# Chat đang gắn hợp đồng: câu không khớp loại nào để breach_guide và các tool hợp đồng xử lý như cũ
+- {cau: "soạn văn bản yêu cầu bên kia trả tiền", nhanh: khong, chat_co_hop_dong: true}
+- {cau: "viết lại điều 5 cho có lợi cho tôi", nhanh: khong, chat_co_hop_dong: true}
+- {cau: "soạn cho tôi một hợp đồng vay tiền mới", nhanh: ro, loai: vay, chat_co_hop_dong: true}
+# Luật "giấy thì hỏi lại" chỉ áp cho loại vay
+- {cau: "làm giấy bán xe", nhanh: ro, loai: ban_xe}
+- {cau: "soạn giấy uỷ quyền nộp hồ sơ", nhanh: ro, loai: uy_quyen_don_gian}

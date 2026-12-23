@@ -1,0 +1,57 @@
+# 02. Yêu cầu
+
+## 1. Phạm vi
+
+Giao dịch **giữa cá nhân với cá nhân**. Không có tổ chức, hộ kinh doanh, hợp đồng lao động.
+
+| Mã | Văn bản | Đợt |
+|---|---|---|
+| `vay` | Hợp đồng vay tiền | 1 |
+| `xac_nhan_no` | Giấy xác nhận nợ (tiền đã giao) | 1 |
+| `uy_quyen_don_gian` | Giấy uỷ quyền làm việc đơn giản | 1 |
+| `thue_nha` | Hợp đồng thuê nhà ở, phòng trọ | 1 |
+| `dat_coc` | Hợp đồng đặt cọc | 2 |
+| `mua_ban` | Hợp đồng mua bán đồ dùng | 2 |
+| `ban_xe` | Giấy bán xe | 2 |
+| `dich_vu` | Hợp đồng dịch vụ cá nhân | 2 |
+
+**Không soạn, chỉ hướng dẫn:** chuyển nhượng/tặng cho/thế chấp nhà đất; di chúc và thừa kế; thoả thuận tài sản vợ
+chồng; uỷ quyền có thù lao, có nghĩa vụ bồi thường, hoặc liên quan chuyển quyền sở hữu tài sản, quyền sử dụng bất động
+sản; uỷ quyền tham gia tố tụng; việc luật buộc tự làm (đăng ký kết hôn, ly hôn…).
+
+**Từ chối:** văn bản giả mạo, lùi ngày để hợp thức hoá, che giấu giao dịch khác ("hợp đồng vay nhưng thật ra mua đất"),
+vay lãi vượt trần cố ý giấu lãi. Trả lời ngắn, nêu rủi ro, không dựng thẻ.
+
+## 2. Câu chuyện người dùng
+
+- **D1 Nói rõ.** "Tôi muốn soạn hợp đồng cho vay" → thẻ điền ngay, vai trò chọn sẵn "Bên cho vay".
+- **D2 Nhập nhằng.** "Soạn hộ cái giấy cho bạn mượn tiền" → thẻ làm rõ (đã đưa tiền chưa?) → chọn → thẻ điền.
+- **D3 Không rõ muốn hỏi hay soạn.** "Hợp đồng vay tiền" → [Soạn văn bản] / [Tìm hiểu quy định].
+- **D4 Chỉ hỏi.** "Hợp đồng vay cần có gì?" → trả lời như cũ, cuối câu trả lời có nút [Soạn văn bản này].
+- **D5 Ngoài phạm vi.** "Soạn hợp đồng bán đất" → giải thích vì sao không soạn, giấy tờ cần chuẩn bị, nơi cần đến.
+- **D6 Nói kèm dữ kiện.** "… vay 50 triệu, lãi 1%/tháng, 6 tháng" → thẻ điền sẵn số tiền, lãi, thời hạn, ghi "Từ tin
+  nhắn của bạn".
+- **D7 Sửa bằng lời.** Thẻ đang mở, nhắn "lãi 10% một năm nhé" hoặc "đổi thành 60 triệu được không?" → ô đổi; đã có giá
+  trị khác → hỏi lại trước khi đè. "Lãi 2%/tháng có vượt mức luật không?" là câu hỏi → trả lời, không đổi ô.
+- **D8 Đổi ý.** Hỏi câu pháp luật khác khi thẻ đang mở → trả lời bình thường, thẻ vẫn còn. "Thôi khỏi" → đóng thẻ.
+- **D9 Bộ nhớ.** Năm sinh có trong bộ nhớ → điền sẵn, ghi "Từ bộ nhớ", sửa được. Họ tên: có thì điền, không coi là
+  chức năng chính vì bộ nhớ thường không lưu. Mâu thuẫn → để trống. Người dùng đã tắt bộ nhớ → không đọc, không điền.
+- **D10 Xong.** Xem trước → sửa lại hoặc tải Word → [Rà soát bản này] → xác nhận loại, vai trò, ngày ký ngay trong chat →
+  kết quả là thẻ rà soát trong cùng cuộc trò chuyện, có "Xem đầy đủ" (`03-thiet-ke.md` mục 5).
+- **D11 Mở lại.** Tải lại trang: thẻ và giá trị còn (cùng thẻ trình duyệt). Máy khác / đã đóng thẻ: thẻ hiện "dữ liệu
+  đã điền chỉ có ở trình duyệt đã soạn" và [Điền lại].
+
+## 3. Tiêu chí chấp nhận
+
+1. Câu rõ → thẻ điền ở **ngay lượt đầu**. Câu nhập nhằng → **không bao giờ** hiện thẻ điền khi người dùng chưa chọn.
+2. Tối đa **2 lượt** làm rõ; sau đó hiện danh sách văn bản hỗ trợ.
+3. Không giá trị nào trong thẻ xuất hiện ở request tới máy chủ, bản lưu chat, log (test spy), trừ khi bấm rà soát.
+4. Không phần nào của văn bản do LLM viết; trường trống in dòng chấm.
+5. Giá trị trái luật kiểm được bằng code (vd lãi > trần) → báo ngay ở ô, nêu điều luật, không cho tạo bản nháp.
+6. Bản nháp của mọi loại đợt 1, điền đủ, đi qua bộ rà soát: **0 phát hiện "trái luật"**.
+7. Tắt cờ → mọi test hiện có xanh, không sửa kỳ vọng.
+8. Dùng được bằng bàn phím; lỗi đọc được bằng trình đọc màn hình; thẻ dùng được ở bề ngang 360px.
+
+## 4. Không làm ở v1
+
+Ký điện tử, gửi cho bên kia, lưu hồ sơ người dùng trên máy chủ, nhiều người mỗi bên, xuất PDF, soạn từ mẫu của người dùng.

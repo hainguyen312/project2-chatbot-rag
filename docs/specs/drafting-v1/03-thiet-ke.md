@@ -1,0 +1,263 @@
+# 03. Thiết kế
+
+## 1. Luồng
+
+```
+tin nhắn ─► intent.xet() ─┬─ khong ───────────────► chat như hiện tại (run_pre_retrieve …)
+ (trước run_pre_retrieve) ├─ hoi_dap ─────────────► chat như hiện tại + nút [Soạn văn bản này]
+                          ├─ lam_ro ──► thẻ làm rõ ─ bấm chọn ─► thẻ điền
+                          ├─ tu_choi ─────────────► tin nhắn ngắn nêu rủi ro, không dựng thẻ
+                          ├─ ngoai_pham_vi ───────► tin nhắn hướng dẫn
+                          ├─ cap_nhat ────────────► đổi ô trong thẻ đang mở
+                          └─ ro ──────────────────► thẻ điền ─► kiểm (code) ─► xem trước ─► Word / rà soát
+```
+
+Bấm nút trên thẻ làm rõ **không gọi lại LLM**: thẻ đã mang sẵn mã loại và vai trò của từng lựa chọn.
+
+## 2. Mô-đun
+
+| File | Việc |
+|---|---|
+| `services/drafting/flags.py` | Cờ, đọc lúc gọi (như `contract_review/flags.py`) |
+| `services/drafting/intent.py` | Nhận diện, quyết định nhánh, bóc dữ kiện không định danh |
+| `services/drafting/types.py` + `types/*.yaml` | Đọc và kiểm khai báo loại văn bản |
+| `services/drafting/guides.yaml` | Hướng dẫn cho loại ngoài phạm vi |
+| `GET /drafting/types/{ma}` | Khai báo trường + điều khoản cho trình duyệt; ngưỡng luật lấy từ `rules/*.yaml` |
+| `frontend/src/app/api/drafting/types/[ma]/route.ts` | Proxy Next.js tới endpoint trên, dùng `backendHeaders()` (`tests/backend-usage.test.ts`) |
+| `frontend/src/lib/drafting.ts` | Kiểu dữ liệu, máy trạng thái thẻ, kiểm trường, sessionStorage, `historyForLLM()` (mục 5) |
+| `frontend/src/lib/drafting-render.ts` | Khai báo + giá trị → danh sách khối văn bản (thuần, test được) |
+| `frontend/src/lib/drafting-docx.ts` | Khối → `.docx`, tải lười khi bấm |
+| `frontend/src/components/chat/DraftCard.tsx` | Thẻ làm rõ, thẻ điền, xem trước |
+
+## 3. Nhận diện (`intent.py`)
+
+**Tầng 1, code, mọi tin nhắn, không gọi mạng**
+- Chuẩn hoá riêng (không sửa `contract_types.norm`, luồng rà soát đang dùng): NFC, chữ thường, gộp khoảng trắng, đồng nhất
+  cách đặt dấu "uỷ/ủy", "thoả/thỏa", "hoá/hóa". Câu **không có dấu nào** thì so với từ khoá đã bỏ dấu; câu có dấu thì so
+  có dấu, để không nhầm các chữ chỉ khác dấu.
+- `co_y_soan`: động từ (soạn, soạn thảo, viết, làm, lập, tạo, điền, xin mẫu…) đi cùng danh từ văn bản (hợp đồng, giấy,
+  văn bản, đơn, mẫu, thoả thuận) hoặc tên loại. "làm", "viết", "lập" đứng một mình không tính.
+- `la_cau_hoi`: "là gì", "cần gì", "có phải", "có được", "bao nhiêu", "thế nào", "có cần công chứng không"… Vừa có ý
+  soạn vừa là câu hỏi về **khả năng** ("bạn soạn giúp được không") → tính là muốn soạn.
+- `loai_khop`: từ khoá theo loại trong `types/*.yaml`, có từ khoá loại trừ (vd "vay" nhưng có "ngân hàng", "công ty").
+- `chi_neu_ten`: không có động từ soạn, không phải câu hỏi, mà (a) cả tin nhắn chỉ là tên loại ("hợp đồng vay tiền", "mẫu
+  đặt cọc"), hoặc (b) nói dự định "tôi muốn/cần/định/sắp …" kèm từ khoá loại ("tôi muốn cho bạn vay tiền") → `lam_ro`
+  [Soạn văn bản] / [Tìm hiểu quy định] bằng code, không gọi LLM.
+- `yeu_cau_sua`: thẻ `dien` đang mở, bóc được giá trị trường, **có động từ sửa** (đổi, sửa, chuyển, tăng, giảm, để, ghi)
+  hoặc là câu khẳng định. Đuôi hỏi khả năng ("được không", "nhé", "được chứ") không biến nó thành câu hỏi: "đổi thành 60
+  triệu được không?" là yêu cầu sửa. Có dấu hiệu hỏi luật ("luật", "quy định", "cho phép", "tối đa", "vượt", "có phải")
+  thì là câu hỏi, kể cả khi có con số. Không có động từ sửa mà kết thúc bằng câu hỏi ("lãi 10% một năm được không?") →
+  câu hỏi: không đổi ô khi chưa chắc.
+- **Chat đang gắn hợp đồng** (request có `review_id` hoặc `intake_id`) mà câu không khớp loại văn bản nào → `khong`, đi tiếp
+  như cũ để `breach_guide` và các tool hợp đồng xử lý; không ra `lam_ro` chung chung, không gọi tầng 2.
+- Không rơi vào các trường hợp trên và không có thẻ đang mở → `khong` hoặc `hoi_dap`, **không gọi LLM**.
+
+**Tầng 2, LLM, chỉ khi có ý soạn mà tầng 1 không ra đúng một loại.** JSON theo schema:
+`{y_dinh: soan|hoi|khong_ro, ung_vien: [{loai, trich}], vai_tro, ngoai_pham_vi: ma|null}`.
+`loai` ngoài danh mục hoặc `trich` không có trong tin nhắn → bỏ ứng viên. Không dùng con số "độ tự tin" của LLM.
+Lỗi/hết giờ → `lam_ro` với danh sách từ tầng 1, hoặc danh sách đầy đủ.
+
+**Quyết định, code**
+
+| Điều kiện (xét từ trên xuống) | Nhánh |
+|---|---|
+| Dấu hiệu giả mạo, giả cách | `tu_choi` |
+| Khớp loại ngoài phạm vi | `ngoai_pham_vi` |
+| `yeu_cau_sua` (kể cả dạng hỏi khả năng) | `cap_nhat` |
+| Ý định `hoi` | `hoi_dap` |
+| Chat gắn hợp đồng, không khớp loại nào | `khong` |
+| Ý định `khong_ro` | `lam_ro` [Soạn văn bản] / [Tìm hiểu quy định] |
+| Đúng 1 loại, loại đó không có câu phân biệt còn bỏ ngỏ | `ro` |
+| Còn lại | `lam_ro` |
+
+**Câu phân biệt** khai trong YAML cho cặp loại dễ lẫn, để câu hỏi do người viết chứ không do LLM:
+
+| Lẫn | Câu hỏi | Lựa chọn |
+|---|---|---|
+| `vay` / `xac_nhan_no` | Tiền đã đưa chưa? | Chưa → `vay`; Rồi → `xac_nhan_no` |
+| `dat_coc` / `mua_ban` | Hai bên đã mua bán luôn hay mới giữ chỗ? | Mua bán luôn / Mới đặt cọc |
+| `mua_ban` / `ban_xe` | Món đồ có đăng ký (biển số) không? | Có → `ban_xe`; Không → `mua_ban` |
+| `thue_nha` / `dat_coc` | Bạn cần giấy giữ chỗ hay hợp đồng thuê? | Giữ chỗ → `dat_coc`; Thuê luôn → `thue_nha` |
+| `ban_xe` / `dat_coc` | Hai bên mua bán xe luôn hay mới đặt cọc? | Mua bán luôn → `ban_xe`; Mới đặt cọc → `dat_coc` |
+| `uy_quyen_don_gian` / ngoài phạm vi | Uỷ quyền để làm gì? | Nộp/nhận giấy tờ; Nhận tiền, bưu phẩm; Bán hoặc quản lý tài sản → hướng dẫn |
+
+Mỗi cặp khai trong YAML dấu hiệu làm câu phân biệt **hết bỏ ngỏ** (`ro_khi`). Người dùng gọi đúng tên loại thì hết bỏ ngỏ:
+"hợp đồng đặt cọc mua xe" → `dat_coc`.
+
+**Riêng `vay` / `xac_nhan_no`:** có chữ "hợp đồng" ("hợp đồng vay", "hợp đồng cho vay") → `ro`, không hỏi "đưa tiền chưa".
+Gọi là "giấy", "giấy tờ" ("giấy vay tiền", "giấy cho mượn tiền") → `lam_ro`. Luật "giấy thì hỏi lại" **không áp cho loại
+khác**: "giấy bán xe", "giấy xác nhận nợ", "giấy uỷ quyền nộp hồ sơ" vẫn `ro`.
+
+**Vai trò** không làm phát sinh lượt hỏi: suy được ("cho vay", "tôi thuê") thì chọn sẵn; không suy được thì thẻ điền để
+trống ô "Bạn là" và bắt chọn.
+
+**Giới hạn lượt:** thẻ làm rõ mang `luot`. Người dùng gõ chữ thay vì bấm → xét lại với các ứng viên cũ; `luot = 2` mà
+vẫn chưa rõ → danh sách văn bản hỗ trợ.
+
+## 4. Thẻ
+
+SSE của `/rag/stream` thêm một sự kiện, sau đó `done`:
+
+```json
+{"type": "draft", "the": "lam_ro|dien|huong_dan|tu_choi|cap_nhat", "loai": "vay", "vai_tro": "ben_cho_vay",
+ "goi_y": {"so_tien": "50000000", "lai_suat": "12"}, "cau_hoi": "…", "lua_chon": [{"nhan": "…", "loai": "vay"}], "luot": 1}
+```
+
+`goi_y` chỉ chứa trường có `dinh_danh: false`. `/rag/chat` trả cùng nội dung ở trường `draft`. Nhánh `hoi_dap` không có sự
+kiện `draft`: `meta` thêm `soan_loai` để giao diện hiện nút [Soạn văn bản này] (bước 6).
+
+Request thêm hai trường, **không có giá trị nào của thẻ**:
+
+```json
+{"ho_tro_the": true, "the_dang_mo": {"id": "…", "the": "lam_ro|dien", "loai": "vay", "luot": 1, "ung_vien": ["vay", "xac_nhan_no"]}}
+```
+
+Backend không lưu trạng thái thẻ; kiểm `loai`, `ung_vien` thuộc danh mục và `luot` trong 1..2, sai thì coi như không có thẻ.
+`cap_nhat` chỉ trả giá trị mới; trình duyệt mới biết ô đã có giá trị khác hay chưa và hỏi trước khi đè.
+
+Tin nhắn lưu trong chat:
+
+```ts
+{ role: "assistant", kind: "draft", content: "<một câu, không có giá trị>",
+  draft: { id, the, loai, vai_tro, trang_thai: "dang_dien"|"da_tao"|"huy", luot, chon?, phien_ban_mau } }
+```
+
+- `content` là thứ gửi làm `history` cho LLM: chỉ gồm tên loại và trạng thái.
+- Mỗi cuộc trò chuyện tối đa **một** thẻ `dang_dien`. Yêu cầu soạn loại khác → hỏi [Bỏ bản đang điền] / [Giữ lại].
+- `da_tao` thì khoá ô, còn nút [Sửa thông tin].
+- Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo.
+
+**Nhãn nguồn** ở mỗi ô điền sẵn: "Từ bộ nhớ", "Từ tin nhắn của bạn", "Gợi ý". Người dùng sửa thì bỏ nhãn.
+
+**Thứ tự ưu tiên khi điền:** người dùng gõ trong thẻ > tin nhắn hiện tại > bộ nhớ > mặc định của mẫu. Không bao giờ tự
+đè ô người dùng đã sửa.
+
+## 5. Dữ liệu cá nhân
+
+| Dữ liệu | Ở đâu |
+|---|---|
+| Giá trị trong thẻ | `sessionStorage`, khoá `draft:<id>`; mất khi đóng thẻ trình duyệt |
+| Loại, vai trò, trạng thái | Bản lưu chat |
+| Văn bản đã dựng | Chỉ trong trình duyệt; file Word tạo tại chỗ |
+
+- **Người dùng gõ dữ liệu vào ô chat** là chỗ không giữ được lời hứa trên. Giảm bằng: (a) tầng 1 chạy bằng code nên
+  câu rõ không gửi LLM; (b) trước khi gọi tầng 2, che bằng `pii.mask` **và** thay mọi cụm từ 2 chữ viết hoa đầu trở lên
+  bằng `[TEN]`, kể cả ở đầu câu, cùng chữ đứng sau "anh/chị/ông/bà/cô/chú/em/bạn" nếu viết hoa (vì `pii.mask` bỏ sót
+  tên trong câu chat, `01-hien-trang.md`). **Không che hết được**: tên viết thường vẫn lọt; (c) thẻ ghi "Nhập tên,
+  số giấy tờ vào ô bên dưới, không cần gõ vào tin nhắn". Tin nhắn người dùng tự gõ vẫn lưu như chat thường: nói thật
+  điều này trong phần trợ giúp, không ghi "tuyệt đối không lưu".
+- **Tên đoạn chat:** lượt soạn thảo không gọi `/chat/title`; đặt tên bằng code từ loại ("Soạn hợp đồng vay tiền", chưa rõ
+  loại thì "Soạn văn bản"), thay luôn tên tạm cắt từ câu hỏi.
+- **History gửi cho LLM:** tin nhắn của người dùng ở lượt soạn thảo mang dấu `soan: {loai}`. Trước khi gửi `history`,
+  `historyForLLM()` thay nội dung bằng câu chỉ giữ tên loại, vd "Tôi muốn soạn hợp đồng vay tiền." (chưa rõ loại: "Tôi muốn
+  soạn một văn bản."), bỏ mọi giá trị và tên người. Dùng ở cả `onSend` và văn phòng 3D. Bản lưu chat giữ nguyên câu gốc.
+- **Bộ nhớ:** lượt ra thẻ và lượt `cap_nhat` không đi qua bước trích fact (hàm code có test, như `may_remember`).
+  Không ghi gì về bên còn lại.
+- **Điền từ bộ nhớ:** trình duyệt gọi `GET /memory/{uid}/settings` trước; chế độ `off`, lỗi hoặc không có dịch vụ → không đọc
+  tiếp, không điền. Còn lại gọi `GET /memory/{uid}`, đọc **bằng code**, chỉ câu bắt đầu bằng "Người dùng" (không lấy năm
+  sinh của người thân): năm sinh ("Người dùng sinh năm …"); họ tên ("Người dùng tên …") là phần phụ, thường không có.
+  Hai năm sinh khác nhau trong fact (đã gặp: "sinh năm 2005 theo giấy tờ nhưng thực tế 2003") → để trống, ghi "Bộ nhớ có hai năm sinh, hãy nhập theo giấy tờ".
+- **Semantic cache:** không đọc, không ghi ở các nhánh trừ `khong` và `hoi_dap`.
+- **Mẫu viết để che được:** `pii.mask` chỉ nhận một số dạng, nên bản dựng phải ghi "Họ và tên: …", "Số căn cước: …", "Điện
+  thoại: …", "Số tài khoản: …" mỗi mục một dòng, tên ở phần ký đứng sau "Ông/Bà", ô địa chỉ gợi ý nhập "số … đường …".
+  Test: dựng mỗi loại bằng giá trị giả rồi `pii.mask`, `leaked()` phải rỗng với tên và các loại số.
+- **Rà soát bản này:**
+  1. Nút ghi rõ "Bản này sẽ được gửi lên để rà soát, tên và số giấy tờ được che trước khi gửi cho AI". Bấm mới gửi: trình
+     duyệt gọi `POST /review/prepare` với `text` là bản đã dựng. Máy chủ của mình nhận bản đầy đủ, che ngay, chỉ lưu bản
+     đã che 30 phút; không dùng `/review/intake` (ngưỡng 800 ký tự, ba cờ). `/review/prepare` luôn che, không phụ thuộc
+     `DOC_REVIEW_PII_MASK`.
+  2. **Ở lại trang chat:** hiện `PrepareCard` có sẵn dưới tin nhắn thẻ soạn. Người dùng xác nhận **loại hợp đồng, "Bạn là
+     bên nào?", ngày ký** (và giai đoạn hợp đồng nếu bật `DOC_REVIEW_REMEDIES`). Loại và bên chọn sẵn theo thẻ soạn, sửa
+     được. Bấm [Rà soát] mới chạy; [Huỷ] thì quay lại thẻ soạn.
+  3. Chạy `POST /review/analyze` với `draft_id`; tiến trình hiện trong chat (`ReviewProgressCard`).
+  4. **Kết quả là tin nhắn `review_result` trong cùng cuộc trò chuyện** (bản đã che, trình duyệt thay lại giá trị thật).
+     "Xem đầy đủ" mở kết quả ở trang `/review`. Lần rà soát được lưu vào lịch sử rà soát, xoá được.
+  - Phần giao diện của 2–4 hiện nằm sau `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` trong `chat/page.tsx`: bước 4 mở thêm cho
+    `NEXT_PUBLIC_DRAFTING`, không bắt bật các cờ kia.
+  - Nút chỉ hiện khi `GET /drafting/types/{ma}` trả `ra_soat: true`, tức backend bật `DOC_REVIEW_V2` và loại có
+    `scopes/<loai>.yaml` với `ho_tro: true`. `xac_nhan_no`, `uy_quyen_don_gian`, `ban_xe` không có nút.
+- **Tuỳ chọn sau v1:** lưu thông tin của chính người dùng ở `localStorage` khi họ tích chọn, kèm nút xoá.
+
+## 6. Khai báo loại (`types/<ma>.yaml`)
+
+```yaml
+ma: vay
+ten: Hợp đồng vay tiền
+phien_ban: 1
+ai_doi_chieu: null           # {ngay, nguon: [url hoặc mapc]}: AI đã so từng điều khoản với nguyên văn luật
+chu_du_an_duyet: null        # {ten: Nguyễn Đức Hải, ngay}: chủ dự án đã đọc mẫu và bảng đối chiếu, đồng ý cho dùng thử
+nguoi_duyet: null            # {ten, chuyen_mon, ngay}: người có chuyên môn luật; không ghi tên AI
+tu_khoa: ["hợp đồng vay", "hợp đồng cho vay", "vay tiền", "cho vay"]
+loai_tru: ["ngân hàng", "công ty tài chính"]
+scope: vay                               # có → vai_tro lấy từ scopes/vay.yaml; loại chưa có scope thì khai vai_tro tại đây
+vai_tro: [ben_cho_vay, ben_vay]
+truong:
+  - {id: so_tien, ten: Số tiền, kieu: tien, bat_buoc: true, dinh_danh: false}
+  - {id: lai_suat, ten: "Lãi suất (%/năm)", kieu: phan_tram, dinh_danh: false, tran_tu_rule: LAI_SUAT_VAY_TRAN}
+  - {id: a_ho_ten, ten: Họ và tên, kieu: chu, bat_buoc: true, dinh_danh: true, ben: ben_cho_vay, tu_bo_nho: ho_ten}
+dieu_khoan:
+  - {id: khoan_vay, tieu_de: Khoản vay, noi_dung: "Bên A cho Bên B vay {so_tien} đồng (bằng chữ: {so_tien|bang_chu})."}
+  - {id: khong_lai, khi: {trong: lai_suat}, tieu_de: Lãi suất, noi_dung: "Khoản vay không tính lãi."}
+  - {id: co_lai, khi: {co: lai_suat}, tieu_de: Lãi suất, noi_dung: "Lãi suất {lai_suat}%/năm, tính trên nợ gốc còn lại."}
+can_cu: [{so_hieu: "91/2015/QH13", dieu: 463}]
+hinh_thuc: {cong_chung: khong_bat_buoc, tu_ngay: null, den_ngay: null, ghi_chu: "…"}
+```
+
+- `khi` chỉ có `co`, `trong`, `bang`, `va`. Không có biểu thức tự do, không `eval`.
+- `noi_dung` chỉ có `{truong}` và bộ định dạng `bang_chu`, `ngay`, `tien`. Giá trị chèn vào là **chữ thuần**: không diễn
+  giải `{…}`, HTML hay Markdown có trong giá trị.
+- Trường trống → `……………`. Đánh số Điều sau khi lọc điều kiện.
+- `hinh_thuc` có ngày hiệu lực vì yêu cầu công chứng đổi từ 01/01/2027 (Luật 04/2026/QH16).
+- Loader từ chối: trường dùng mà không khai, vai trò không có trong `scopes` (khi có khai `scope`), `tran_tu_rule` không tồn tại, thiếu
+  `can_cu`.
+- Bản đã tạo giữ `phien_ban`; mẫu đổi thì thẻ cũ hiện "mẫu đã cập nhật, tạo lại?".
+
+### Ba mức sẵn sàng của mẫu
+
+| Mức | Điều kiện | Được làm gì |
+|---|---|---|
+| `nhap` | chưa đối chiếu | Chỉ chạy ở máy phát triển |
+| `thu_nghiem` | có `ai_doi_chieu` và `chu_du_an_duyet`, đạt `05-eval.md` | Demo, bảo vệ đồ án, nhóm dùng thử được mời; thẻ, bản xem trước **và file Word** ghi "Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt" |
+| `da_duyet` | có thêm `nguoi_duyet` | Mở cho mọi người dùng, bỏ dòng trên |
+
+Mức do code suy từ ba trường trên, không ghi tay. Đổi `phien_ban` thì xoá cả ba trường và làm lại.
+
+## 7. Dựng và xuất
+
+- Một bộ dựng duy nhất ra danh sách khối (`tieu_de`, `doan`, `dieu`, `ky`); xem trước và Word cùng đọc danh sách đó nên
+  không lệch nhau.
+- Word: thư viện npm `docx` (tạo file từ code), import động. Trước khi thêm: kiểm giấy phép, kích thước gói, chạy trong
+  trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên.
+- Số tiền bằng chữ viết bằng code, có test (0, lẻ, linh/mốt/lăm, hàng tỷ).
+- Tên file: `Hop_dong_vay_tien_2026-12-23.docx`, không có tên người.
+- Cuối bản xem trước (không in vào Word): "Bản nháp để tham khảo. Đọc kỹ trước khi ký."
+
+## 8. Kiểm trường
+
+Kiểm ở trình duyệt bằng khai báo từ máy chủ. Hai mức:
+- **Chặn:** thiếu trường bắt buộc; số tiền ≤ 0; ngày trả trước ngày vay; lãi vượt trần; số căn cước không đủ 12 chữ số
+  (cho phép bỏ trống).
+- **Nhắc:** chưa có số giấy tờ của một bên; số tiền lớn mà trả tiền mặt; thuê nhà không ghi tiền cọc trả lại khi nào.
+
+Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần lấy qua `GET /drafting/types/{ma}` từ `rules/dan_su.yaml`.
+
+## 9. Cờ
+
+| Biến | Bật cái gì |
+|---|---|
+| `DRAFTING` | `intent.py` trong `/rag/stream`, `/rag/chat`; endpoint `/drafting/*` |
+| `DRAFTING_TYPES` | Danh sách mã loại được bật, vd `vay,xac_nhan_no`. Rỗng → chỉ loại `da_duyet`. Loại `thu_nghiem` phải ghi rõ mã ở đây; loại `nhap` không bật được khi chạy production |
+| `NEXT_PUBLIC_DRAFTING` | Giao diện thẻ. Cần `DRAFTING` ở backend |
+
+Nối đủ vào `docker-compose.prod.yml` và `frontend/Dockerfile`; mở rộng `test_flags_wiring.py` cho các cờ này.
+Backend bật mà frontend tắt: sự kiện `draft` bị bỏ qua làm câu trả lời trống → backend chỉ trả `draft` khi request có
+`ho_tro_the: true` do frontend mới gửi.
+
+Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lượt chat (`question_quota` chạy trước khi biết nhánh): chấp nhận
+ở v1. Bấm nút trên thẻ, `GET /drafting/types/{ma}` không trừ.
+
+## 10. An toàn
+
+- Tin nhắn người dùng là dữ liệu trong prompt tầng 2: bọc thẻ ngẫu nhiên như `_doc_tag`.
+- Không dùng `dangerouslySetInnerHTML` cho bản xem trước.
+- Log chỉ có nhánh, mã loại, tầng quyết định, số lượt; không có nội dung tin nhắn.
