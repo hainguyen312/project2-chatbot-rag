@@ -4,6 +4,12 @@ uy_quyen_phuc_tap:
   dau_hieu:
     - 'ủy quyền(?: \w+){0,8} (?:bán|mua|chuyển nhượng|sang tên|tặng|thế chấp|cầm cố|quản lý|định đoạt|cho thuê|khởi kiện|kiện|tố tụng|ra tòa|hầu tòa|đi tòa|tòa án|tranh tụng|vay|ký hợp đồng|điều hành)(?: (?:nhà|đất|xe|tài sản))?'
     - '(?:thay mặt|đại diện|thay)(?: \w+){0,3} (?:ra tòa|đi tòa|hầu tòa|kiện|bán (?:nhà|đất|xe)|quản lý)|(?:lo|theo)(?: \w+){0,2} (?:kiện|tòa)(?: \w+){0,3} thay'
+uy_quyen_luong_huu:                 # tách khỏi uy_quyen_don_gian: nhận tiền, và nơi chi trả có mẫu riêng
+  ten: giấy uỷ quyền nhận lương hưu, trợ cấp
+  loi: "Mình chưa soạn giấy uỷ quyền nhận lương hưu, trợ cấp. Bạn nên dùng mẫu của cơ quan bảo hiểm xã hội: hỏi nơi đang chi trả để lấy mẫu và biết có cần chứng thực không."
+  dau_hieu:
+    - 'ủy quyền(?: \w+){0,8} (?:lương hưu|trợ cấp|chế độ hưu)'
+    - '(?:nhận|lĩnh|lãnh|lấy)(?: \w+){0,2} (?:lương hưu|trợ cấp)(?: \w+){0,3} (?:thay|hộ|giúp|giùm)|(?:thay|hộ|giúp|giùm)(?: \w+){0,4} (?:nhận|lĩnh|lãnh|lấy)(?: \w+){0,2} (?:lương hưu|trợ cấp)'
 di_chuc:
   ten: di chúc, thừa kế
   dau_hieu:

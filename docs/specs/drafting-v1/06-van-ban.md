@@ -27,10 +27,12 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## uy_quyen_don_gian: Giấy uỷ quyền (Điều 138, 140, 562–569; Nghị định 23/2015 Điều 24, Thông tư 01/2020/TT-BTP Điều 14)
 
-- **Trường:** ◆ việc uỷ quyền (nộp hộ/nhận hộ hồ sơ; nhận tiền trợ cấp, bưu phẩm; việc khác: mô tả); ◆ cơ quan nơi làm;
-  thời hạn; được uỷ quyền lại không.
-- **Cổng chặn, hỏi trước khi mở thẻ:** có thù lao? có nghĩa vụ bồi thường? có chuyển quyền sở hữu tài sản hay quyền sử
-  dụng bất động sản? Một câu "có" → chuyển sang hướng dẫn làm hợp đồng uỷ quyền có công chứng/chứng thực giao dịch.
+Đã có mẫu ở mức `nhap`: `types/uy_quyen_don_gian.yaml`, bảng `doi-chieu/uy_quyen_don_gian.md`.
+
+- **Trường:** ◆ loại việc (nộp, nhận giấy tờ; nhận bưu phẩm; nhận hàng), mô tả việc, nơi làm; ◆ thù lao; thời hạn (tối đa 12 tháng, lựa chọn của mẫu);
+  uỷ quyền lại; một hay hai người ký. Lương hưu, trợ cấp là ngoài phạm vi: gợi ý dùng mẫu của cơ quan bảo hiểm xã hội.
+- **Chặn trên thẻ:** có thù lao; mô tả việc hoặc nơi làm nói tới nhận, rút, vay tiền, mua bán, nhà đất, đăng ký xe, ly hôn, kiện tụng. Chữ chưa chắc thì chỉ nhắc.
+- **Rà soát:** chưa có loại uỷ quyền nên không có nút.
 - **Bẫy:** không ghi thời hạn → luật tính 01 năm từ ngày xác lập (Điều 563), nên in rõ. Chữ ký phải ký trước mặt người
   chứng thực: thẻ nhắc **chưa ký trước**. Cơ quan nhận có thể có mẫu riêng: nhắc hỏi trước.
 - Văn bản chứng thực đã sửa bởi Nghị định 280/2025 (từ 01/11/2025) và Nghị định 18/2026: đọc bản hợp nhất.

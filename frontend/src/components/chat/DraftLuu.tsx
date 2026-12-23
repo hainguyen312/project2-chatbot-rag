@@ -10,7 +10,7 @@ import {
 } from "@/lib/draft-luu";
 
 export const SAO_LUU = "Bản sao lưu đã mã hoá còn được giữ tối đa 14 ngày rồi tự xoá; nếu máy chủ đang tắt thì xoá khi máy bật lại.";
-export const NHAC_BEN_KIA = "Thông tin của bên kia không được lưu, bạn điền lại giúp mình.";
+export const NHAC_BEN_KIA = "Thông tin của bên kia và phần bạn tự mô tả không được lưu, bạn điền lại giúp mình.";
 const DOI_VAI = "Bạn đã đổi vai của mình, nên cần lưu thành văn bản mới.";
 
 /** Dòng trạng thái và nút lưu của phiên bản đang xem. Không gửi gì trước khi bấm nút. */

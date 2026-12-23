@@ -9,6 +9,7 @@ import { tenBan, useVanBan } from "@/lib/draft-doc";
 import { timDaLuu, useTinhTrang, type DongLuu, type LayToken } from "@/lib/draft-luu";
 import type { DraftFile } from "@/lib/drafting";
 
+const CACH_IN = "In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối.";
 const hoa = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Dòng kết thúc bằng dòng chấm thì cắt ở mép phải thay vì xuống dòng: màn hẹp vẫn gọn, Word vẫn đủ dài. */
@@ -34,10 +35,11 @@ export function KhoiView({ khoi }: { khoi: Khoi[] }) {
       })}
       {ky.length > 0 && (
         <div className="mt-8 grid grid-cols-2 gap-4 text-center">
+          {ky.length === 1 && <div />}
           {ky.map((k, i) => (
             <div key={i} className="min-w-0">
               {k.chu.split("\n").map((t, j, xs) => (
-                <p key={j} data-dong className={j === 1 ? "italic" : `font-bold ${j === xs.length - 1 ? "mt-20" : ""}`}>{t}</p>
+                <p key={j} data-dong className={j > 0 && j < xs.length - 1 ? "italic" : `font-bold ${j === xs.length - 1 ? "mt-20" : ""}`}>{t}</p>
               ))}
             </div>
           ))}
@@ -210,7 +212,8 @@ export function DraftPanel({ file, uid, token, soDau, onClose, onEdit, onReview,
         {vb && ban && <LuuTaiKhoan key={ban.so} uid={uid} vb={vb} ban={ban} token={token} />}
         {vb && ban && (
           <p className="mt-2 flex items-start gap-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-            <Printer size={15} className="mt-0.5 shrink-0" aria-hidden />In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối.
+            <Printer size={15} className="mt-0.5 shrink-0" aria-hidden />
+            <span className="space-y-1">{(ban.cach_in ?? [CACH_IN]).map((c) => <span key={c} className="block">{c}</span>)}</span>
           </p>
         )}
         {ban?.gui && hoiGui === ban.so && (

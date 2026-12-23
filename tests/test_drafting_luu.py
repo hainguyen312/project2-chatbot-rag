@@ -153,7 +153,7 @@ def goi(kho):
 
 
 def _than(v=None, **k):
-    return {"loai": "xac_nhan_no", "phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "ma_the": str(uuid.uuid4()), "dong_y": 1, "v": {**TOI, **KHOAN} if v is None else v, **k}
+    return {"loai": "xac_nhan_no", "phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "ma_the": str(uuid.uuid4()), "dong_y": 2, "v": {**TOI, **KHOAN} if v is None else v, **k}
 
 
 def _luu(goi, uid="a", **k):
@@ -413,16 +413,51 @@ def test_consent_text_and_proof(goi, kho, moi_truong):
     chu = " ".join(d["doan"])
     assert "Người Phụ Trách, lien.he@example.com" in chu and "{" not in chu and "14 ngày" in chu and "nhạy cảm" in chu
     assert "Không lưu: họ tên" in chu and "đã đồng ý cho bạn" not in chu
-    for dy in (None, 0, 2, True, "1"):
+    for dy in (None, 0, 1, 3, True, "2"):
         assert goi("a", "POST", "/docs", _than(dong_y=dy)).json()["ma"] == "can_dong_y"
     assert _byte(kho.docs) == b""
     did = _luu(goi)
     x = kho.docs.find_one({"_id": did})["dong_y"]
-    assert x["phien_ban"] == 1 and len(x["bam"]) == 64 and x["luc"]
-    moi_truong.setattr(luu, "_cau", lambda: {**yaml.safe_load((ROOT / "services/drafting/dong_y.yaml").read_text(encoding="utf-8")), "phien_ban": 2})
+    assert x["phien_ban"] == 2 and len(x["bam"]) == 64 and x["luc"]
+    moi_truong.setattr(luu, "_cau", lambda: {**yaml.safe_load((ROOT / "services/drafting/dong_y.yaml").read_text(encoding="utf-8")), "phien_ban": 3})
     t = {"phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "so_hien_co": 1, "v": KHOAN}
     assert goi("a", "POST", f"/docs/{did}/versions", t).json()["ma"] == "can_dong_y"      # câu hỏi đã đổi thì hỏi lại
+    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "dong_y": 3}).status_code == 200
+
+
+def test_account_that_agreed_to_text_1_is_asked_again(goi, kho, moi_truong):
+    """Văn bản cũ lưu khi còn câu đồng ý bản 1 (chỉ nói khoản vay): lưu bản sửa thì hỏi lại bằng câu bản 2, chưa đồng ý thì không ghi gì."""
+    that = luu._cau
+    moi_truong.setattr(luu, "_cau", lambda: {**that(), "phien_ban": 1})
+    did = _luu(goi, dong_y=1)
+    assert kho.docs.find_one({"_id": did})["dong_y"]["phien_ban"] == 1
+    moi_truong.setattr(luu, "_cau", that)
+    truoc = _byte(kho.docs)
+    t = {"phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "so_hien_co": 1, "v": {**TOI, "so_tien": "9.000.000"}}
+    for dy in ({}, {"dong_y": 1}):
+        r = goi("a", "POST", f"/docs/{did}/versions", {**t, **dy})
+        assert r.status_code == 409 and r.json()["ma"] == "can_dong_y"
+    assert _byte(kho.docs) == truoc and goi("a", "GET", f"/docs/{did}").status_code == 200       # vẫn mở, vẫn xoá được
+    hoi = goi("a", "GET", "/storage").json()["dong_y"]
+    assert hoi["phien_ban"] == 2 and "phần bạn tự mô tả (như mục đích vay, việc uỷ quyền)" in " ".join(hoi["doan"]) and "nơi làm việc" in " ".join(hoi["doan"])
     assert goi("a", "POST", f"/docs/{did}/versions", {**t, "dong_y": 2}).status_code == 200
+    assert kho.docs.find_one({"_id": did})["dong_y"]["phien_ban"] == 2
+    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "so_hien_co": 2}).status_code == 200   # đã đồng ý bản 2 thì thôi hỏi
+
+
+def test_authorization_paper_stores_own_part_only(goi, kho, moi_truong):
+    moi_truong.setenv(flags.TYPES, "uy_quyen_don_gian")
+    chon = {"loai_viec": "nhan", "thu_lao": "khong", "thoi_han_kieu": "den_ngay", "ngay_het_han": "20/06/2027", "uy_quyen_lai": "khong", "nguoi_ky": "mot"}
+    nguoi = {k: {f"{k}_ho_ten": "Lê Văn Cam Wx", f"{k}_nam_sinh": "1991", f"{k}_can_cuoc": "001090885522", f"{k}_dia_chi": "ngõ Hến Wx", f"{k}_dien_thoai": "0966552233"} for k in ("uq", "duq")}
+    for vai, minh, kia in (("ben_uy_quyen", "uq", "duq"), ("ben_duoc_uy_quyen", "duq", "uq")):
+        k = {"loai": "uy_quyen_don_gian", "vai_tro": vai}
+        for o, g in {**nguoi[kia], "mo_ta_viec": "Trích lục Wx", "noi_lam": "UBND phường Wx"}.items():
+            r = goi("a", "POST", "/docs", _than({**chon, o: g}, **k))
+            assert r.status_code == 422 and r.json()["o"] == [o] and "Wx" not in r.text, o
+        did = _luu(goi, v={**chon, **nguoi[minh]}, **k)
+        d = goi("a", "GET", f"/docs/{did}").json()
+        assert re.fullmatch(r"Giấy uỷ quyền, nhận giấy tờ, \d\d/\d\d/\d{4}", d["ten"])
+        assert set(d["ban"][0]["o_khong_luu"]) == {*nguoi[kia], "mo_ta_viec", "noi_lam"}
 
 
 def test_contact_is_not_hard_coded():

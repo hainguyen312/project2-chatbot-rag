@@ -109,7 +109,7 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <p className="min-w-0 max-w-[34rem] flex-1 basis-64 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-              Văn bản bạn đã lưu vào tài khoản. Thông tin nhận dạng của bên kia, mục đích vay và nơi ký không được lưu. {SAO_LUU.replace("Bản sao lưu", "Khi bạn xoá văn bản, bản sao lưu")}
+              Văn bản bạn đã lưu vào tài khoản. Thông tin nhận dạng của bên kia, phần bạn tự mô tả, nơi ký và nơi làm việc không được lưu. {SAO_LUU.replace("Bản sao lưu", "Khi bạn xoá văn bản, bản sao lưu")}
             </p>
             {!!xs?.length && <button type="button" className={nut} style={nguy} onClick={() => { setLoiXoa(null); setXoa("het"); }}><Trash2 size={16} aria-hidden />Xoá tất cả</button>}
           </div>

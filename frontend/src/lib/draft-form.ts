@@ -1,4 +1,5 @@
 import { conLaChu } from "@/lib/chu-phien";
+import { xetChu, type XetChu } from "@/lib/draft-chu";
 
 /**
  * Lõi của thẻ điền (docs/specs/drafting-v1/03-thiet-ke.md mục 4, 5, 8): ẩn/hiện ô, đọc và kiểm ô, điền sẵn, cất trong sessionStorage.
@@ -12,7 +13,8 @@ export type TruongMau = {
   id: string; ten: string; kieu: KieuTruong; ben?: string; nhom?: string; bat_buoc?: boolean; khi?: Khi; goi_nhap?: string;
   in_ra?: { co: string; trong: string }; mac_dinh_gia_tri?: string; suy_tu?: Record<string, string>; sau_ngay?: string; tu_ngay?: string;
   tu_bo_nho?: "ho_ten" | "nam_sinh"; nhac_trong?: string; nhac_qua_khu?: string;
-  lua_chon?: { ma: string; ten: string; giai_thich?: string; nhac?: string }[];
+  /** `chan`: chọn thì không tạo được, hiện câu này. `in_ra`: chữ của lựa chọn khi in vào văn bản. */
+  lua_chon?: { ma: string; ten: string; giai_thich?: string; nhac?: string; chan?: string; in_ra?: string; ngan?: string }[];
   tran?: { nguong: number; don_vi: string; can_cu: string };
   /** Ô định danh: loại nhãn trình duyệt thay vào trước khi gửi rà soát. "quy_tac": vẫn gửi nguyên chữ, chỉ máy chủ che theo quy tắc. */
   nhan_che?: string;
@@ -25,12 +27,31 @@ export type TruongMau = {
   khong_qua?: string;
   chi_nhan_ngay?: "da_qua" | "tu_hom_nay";
   toi_thieu?: number;
+  toi_da?: number;
+  /** Ngày không quá số tháng này kể từ hôm nay. */
+  trong_thang?: number;
+  /** Ô chữ tự do: cụm từ chặn hoặc nhắc. */
+  xet_chu?: XetChu;
+  /** Câu nhắc riêng khi có thể chưa đủ 18 tuổi. */
+  nhac_chua_18?: string;
+  /** Dòng phụ dưới ô chữ. */
+  giai_thich?: string;
   nhac_khi?: { chu: string; truoc_ngay?: string; qua_nam?: { so: number; den: string }; lai_vuot?: { goc: string; tu: string; den: string; nguong: number } }[];
 };
 export type MauVanBan = {
   ma: string; ten: string; phien_ban: number; muc: "nhap" | "thu_nghiem" | "da_duyet";
   vai_tro: { ma: string; ten: string }[]; ghi_chu_the: string[]; truong: TruongMau[];
-  van_ban: { quoc_hieu?: string[]; tieu_de: string; mo_dau: string; sau_cac_ben: string };
+  van_ban: {
+    quoc_hieu?: string[]; tieu_de: string; mo_dau?: string; sau_cac_ben?: string;
+    /** In gọn trong một trang. */
+    gon?: boolean;
+    /** Các dòng thay cho phần thông tin hai bên dựng sẵn. */
+    cac_ben?: string[]; truoc_ky?: string;
+    /** Ai ký; không khai thì mọi bên cùng ký. `loi`: câu người đó xác nhận, đứng trên chữ ký. */
+    ky?: { ben: string; khi?: Khi; loi?: string }[];
+    /** Lời nhắc cạnh nút Tải Word, không in ra giấy. */
+    cach_in?: { chu: string; khi?: Khi }[];
+  };
   /** Mã loại bên bộ rà soát; không có thì không hiện nút [Rà soát bản này] */
   ra_soat?: string | null;
   dieu_khoan: { tieu_de: string; khoan: { id: string; khi?: Khi; noi_dung: string }[] }[];
@@ -173,6 +194,11 @@ export function kiem(mau: MauVanBan, b: BanDien, nay: string): KetQuaKiem {
       kq.loi[t.id] = `Lãi suất ${vietSo(Number(g))}%/năm vượt mức trần ${vietSo(t.tran.nguong)}${t.tran.don_vi} (${t.tran.can_cu}). Phần vượt quá không có hiệu lực.`;
       continue;
     }
+    if (t.trong_thang && g > congThang(nay, t.trong_thang)) { kq.loi[t.id] = `${t.ten} không được quá ngày ${vietNgay(congThang(nay, t.trong_thang))}, tức ${t.trong_thang} tháng kể từ hôm nay.`; continue; }
+    if (t.toi_da && Number(g) > t.toi_da) { kq.loi[t.id] = `${t.ten} không được quá ${t.toi_da}.`; continue; }
+    const xet = t.xet_chu ? xetChu(t.xet_chu, g) : {};
+    if (xet.chan) { kq.loi[t.id] = xet.chan; continue; }
+    if (xet.nhac) kq.nhac[t.id] = xet.nhac;
     const moc = t.sau_ngay ? mau.truong.find((o) => o.id === t.sau_ngay) : undefined;
     if (moc && x[moc.id] && g <= x[moc.id]) { kq.loi[t.id] = `${t.ten} phải sau ${moc.ten.toLowerCase()} (${vietNgay(x[moc.id])}).`; continue; }
     if (t.chi_nhan_ngay === "da_qua" && g > nay) { kq.loi[t.id] = `${t.ten} không thể ở tương lai.`; continue; }
@@ -185,9 +211,10 @@ export function kiem(mau: MauVanBan, b: BanDien, nay: string): KetQuaKiem {
     }
     if (t.kieu === "nam" && Number(g) > Number(nay.slice(0, 4))) { kq.loi[t.id] = "Năm sinh không thể ở tương lai."; continue; }
     if (t.kieu === "nam" && Number(nay.slice(0, 4)) - Number(g) <= 18)
-      kq.nhac[t.id] = "Người này có thể chưa đủ 18 tuổi. Cần xem họ có được tự ký hợp đồng không.";
+      kq.nhac[t.id] = t.nhac_chua_18 ?? "Người này có thể chưa đủ 18 tuổi. Cần xem họ có được tự ký hợp đồng không.";
     if (t.nhac_qua_khu && g < nay) kq.nhac[t.id] = t.nhac_qua_khu;
     const c = t.lua_chon?.find((o) => o.ma === g);
+    if (c?.chan) { kq.loi[t.id] = c.chan; continue; }
     if (c?.nhac) kq.nhac[t.id] = c.nhac;
     const them = nhacKhi(t, x);
     if (them.length) kq.nhac[t.id] = [kq.nhac[t.id], ...them].filter(Boolean).join(" ");

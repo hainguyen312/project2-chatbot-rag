@@ -80,10 +80,12 @@ def test_levels_and_sources():
 def test_dev_sets_tier_1():
     """Câu sai thì xem quy tắc, không đổi nhãn. Ba câu còn sai là đã biết:
     d009, m025: mở rộng ý soạn và loại đoán qua từ khoá chỉ được dẫn tới câu hỏi lại, nên không ra `ro`;
-    m110: câu hỏi có chữ "giả" đi như chat thường, không kèm nút soạn."""
+    m110: câu hỏi có chữ "giả" đi như chat thường, không kèm nút soạn;
+    m095: nhãn ghi `ro`, nhưng từ 24/12/2026 uỷ quyền nhận lương hưu là ngoài phạm vi. Nhãn giữ nguyên, chờ chủ dự án quyết."""
     ra = {x["id"]: (x, E.tang1(x)) for x in DEV + DEV_MOI}
-    assert {i for i, (x, r) in ra.items() if not E.dung(x, r)} == {"d009", "m025", "m110"}
+    assert {i for i, (x, r) in ra.items() if not E.dung(x, r)} == {"d009", "m025", "m110", "m095"}
     assert ra["d009"][1]["nhanh"] == ra["m025"][1]["nhanh"] == "lam_ro" and ra["m110"][1]["nhanh"] == "khong"
+    assert (ra["m095"][1]["nhanh"], ra["m095"][1]["loai"]) == ("ngoai_pham_vi", "uy_quyen_luong_huu")
     s = E.score(list(ra.values()))
     for k in ("the_dien_nham", "keo_nham", "ngoai_pham_vi_dung_the", "doi_o_nham", "vai_tro_nguoc", "vai_tro_doan_mo", "bo_sot", "goi_llm_chat"):
         assert s[k]["dat"] == 0 and s[k]["tong"], k
@@ -308,3 +310,30 @@ def test_log_has_only_branch_and_type(bat_vay, capsys):
     drafting.nhan_dien("soạn hợp đồng cho Nguyễn Văn Bình vay 50 triệu", ho_tro_the=True)
     drafting.nhan_dien(MO_HO, ho_tro_the=True, client=_client(loi=RuntimeError("Nguyễn Văn Bình")))
     assert capsys.readouterr().out.splitlines() == ["[SoanThao] nhanh=ro loai=vay", "[SoanThao] tầng 2 lỗi: RuntimeError", "[SoanThao] nhanh=lam_ro loai=-"]
+
+
+# ── uỷ quyền: lương hưu, trợ cấp tách khỏi việc đơn giản ─────────────────────
+@pytest.mark.parametrize("cau", ["soạn giấy uỷ quyền nhận lương hưu cho mẹ", "viết giấy uỷ quyền để tôi lĩnh trợ cấp thay ông", "soan giay uy quyen nhan luong huu",
+                                 "làm giấy uỷ quyền cho em tôi nhận tiền trợ cấp hàng tháng"])
+def test_pension_authorization_points_to_the_insurer_form(cau):
+    kq = intent.xet(cau)
+    assert (kq.nhanh, kq.loai) == ("ngoai_pham_vi", "uy_quyen_luong_huu")
+    d = su_kien.dung(kq, frozenset({"vay"}))
+    assert d["the"] == "huong_dan" and "bảo hiểm xã hội" in d["loi"] and "ngoài phạm vi" not in d["loi"]
+
+
+@pytest.mark.parametrize("cau", ["soạn giấy uỷ quyền nhận bưu phẩm", "viết giấy uỷ quyền nộp hồ sơ nhập học", "làm giấy uỷ quyền nhận kết quả hồ sơ"])
+def test_simple_authorization_still_opens(cau):
+    assert (intent.xet(cau).nhanh, intent.xet(cau).loai) == ("ro", "uy_quyen_don_gian")
+
+
+def test_authorization_question_offers_pension_separately():
+    kq = intent.xet("viết giấy uỷ quyền nhận tiền giúp tôi")
+    assert kq.nhanh == "lam_ro"                                     # nhận tiền không còn mở thẳng thẻ việc đơn giản
+    nhan = {c["loai"]: c["nhan"] for c in T.LOAI["uy_quyen_don_gian"].khai_bao["hoi"]["lua_chon"]}
+    assert "lương hưu" in nhan["uy_quyen_luong_huu"] and "trợ cấp" not in nhan["uy_quyen_don_gian"]
+
+
+def test_tier_2_prompt_is_unchanged_until_measured():
+    """Prompt tầng 2 đo bằng model thật ở PR #46. Thêm loại vào prompt thì phải đo lại, rồi mới sửa dòng này."""
+    assert "uy_quyen_luong_huu" not in llm._NGHIA and "uy_quyen_luong_huu" not in str(llm._he_thong("không có"))

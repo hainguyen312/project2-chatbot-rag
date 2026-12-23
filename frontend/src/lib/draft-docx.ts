@@ -12,36 +12,37 @@ export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
   const chu = (s: string, o: { bold?: boolean; italics?: boolean; size?: number } = {}) =>
     s.split("\n").map((t, i) => new d.TextRun({ text: t, ...(i ? { break: 1 } : {}), ...o }));
   const muc = khoi.filter((k) => k.k === "muc"), ky = khoi.filter((k) => k.k === "ky"), qh = khoi.filter((k) => k.k === "quoc_hieu");
+  const gon = khoi.some((k) => k.gon), giua = (x: number) => (gon ? Math.round(x / 4) : x), co = gon ? 24 : CO;      // mẫu gọn: thu khoảng cách để vừa một trang
   const dieuCuoi = khoi.map((k) => k.k).lastIndexOf("dieu");          // đi cùng chỗ ký: không để trang ký đứng một mình, tách khỏi nội dung
   const than = khoi.filter((k) => k.k !== "muc" && k.k !== "ky").flatMap((k) => {
     const keepNext = ky.length > 0 && dieuCuoi >= 0 && khoi.indexOf(k) > dieuCuoi;
     switch (k.k) {
-      case "quoc_hieu": return new d.Paragraph({ alignment: A.CENTER, spacing: { after: k === qh.at(-1) ? 240 : 0 }, children: chu(k.chu, { bold: true }) });
-      case "tieu_de": return new d.Paragraph({ heading: d.HeadingLevel.TITLE, alignment: A.CENTER, spacing: { before: 120, after: 240 }, children: chu(k.chu, { bold: true, size: 32 }) });
+      case "quoc_hieu": return new d.Paragraph({ alignment: A.CENTER, spacing: { after: k === qh.at(-1) ? giua(240) : 0 }, children: chu(k.chu, { bold: true }) });
+      case "tieu_de": return new d.Paragraph({ heading: d.HeadingLevel.TITLE, alignment: A.CENTER, spacing: { before: giua(120), after: giua(240) }, children: chu(k.chu, { bold: true, size: 32 }) });
       case "ben": return new d.Paragraph({ keepNext: true, spacing: { before: 160, after: 60 }, children: chu(k.chu, { bold: true }) });
-      case "dieu": return new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: 200, after: 80 }, children: chu(k.chu, { bold: true }) });
+      case "dieu": return new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: giua(200), after: giua(80) }, children: chu(k.chu, { bold: true }) });
       // Mỗi dòng một đoạn: ngắt dòng bên trong đoạn căn đều hai bên thì Word kéo giãn dòng ngắn
-      case "khoan": return khoanDu(k).split("\n").map((t, i, xs) => new d.Paragraph({ alignment: A.BOTH, keepNext, spacing: { after: i === xs.length - 1 ? 80 : 0 }, children: chu(t) }));
-      default: return new d.Paragraph({ keepNext, spacing: { after: 60 }, children: chu(k.chu) });
+      case "khoan": return khoanDu(k).split("\n").map((t, i, xs) => new d.Paragraph({ alignment: A.BOTH, keepNext, spacing: { after: i === xs.length - 1 ? giua(80) : 0 }, children: chu(t) }));
+      default: return new d.Paragraph({ keepNext, spacing: { after: giua(60) }, children: chu(k.chu) });
     }
   });
   const khongVien = { style: d.BorderStyle.NONE, size: 0, color: "auto" } as const;
   const oKy = (k: Khoi) => new d.TableCell({
     width: { size: 50, type: d.WidthType.PERCENTAGE },
     children: k.chu.split("\n").map((t, i, xs) => new d.Paragraph({
-      alignment: A.CENTER, keepNext: i < xs.length - 1, spacing: { before: i === xs.length - 1 ? 1500 : 0 },   // chỗ trống để ký
-      children: chu(t, { bold: i !== 1, italics: i === 1 }),
+      alignment: A.CENTER, keepNext: i < xs.length - 1, spacing: { before: i === xs.length - 1 ? (gon ? 800 : 1500) : 0 },   // chỗ trống để ký
+      children: chu(t, i > 0 && i < xs.length - 1 ? { bold: false, italics: true } : { bold: true, italics: false }),
     })),
   });
   return new d.Document({
     title: tieuDe, creator: "VNLaw", lastModifiedBy: "VNLaw", description: muc.map((k) => k.chu).join(" "),
     styles: { default: {
-      document: { run: { font: "Times New Roman", size: CO }, paragraph: { spacing: { line: 300 } } },
+      document: { run: { font: "Times New Roman", size: co }, paragraph: { spacing: { line: gon ? 240 : 300 } } },
       title: { run: { font: "Times New Roman", size: 32, color: "000000" } },
-      heading1: { run: { font: "Times New Roman", size: CO, color: "000000" } },
+      heading1: { run: { font: "Times New Roman", size: co, color: "000000" } },
     } },
     sections: [{
-      properties: { page: { size: { width: mm(210), height: mm(297) }, margin: { top: mm(20), bottom: mm(20), left: mm(30), right: mm(20), header: mm(10), footer: mm(10) } } },
+      properties: { page: { size: { width: mm(210), height: mm(297) }, margin: { top: mm(gon ? 16 : 20), bottom: mm(gon ? 15 : 20), left: mm(gon ? 25 : 30), right: mm(20), header: mm(10), footer: mm(10) } } },
       // Ở đầu mọi trang, để tờ nào in ra rời cũng còn dòng này
       headers: { default: new d.Header({ children: muc.map((k) => new d.Paragraph({ alignment: A.CENTER, children: chu(k.chu, { italics: true, size: 20 }) })) }) },
       footers: { default: new d.Footer({ children: [new d.Paragraph({ alignment: A.CENTER, children: [new d.TextRun({ size: 20, children: [d.PageNumber.CURRENT, "/", d.PageNumber.TOTAL_PAGES] })] })] }) },
@@ -50,7 +51,7 @@ export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
         new d.Table({
           width: { size: 100, type: d.WidthType.PERCENTAGE },
           borders: { top: khongVien, bottom: khongVien, left: khongVien, right: khongVien, insideHorizontal: khongVien, insideVertical: khongVien },
-          rows: [new d.TableRow({ cantSplit: true, children: ky.map(oKy) })],
+          rows: [new d.TableRow({ cantSplit: true, children: [...(ky.length === 1 ? [new d.TableCell({ width: { size: 50, type: d.WidthType.PERCENTAGE }, children: [new d.Paragraph({ children: [] })] })] : []), ...ky.map(oKy)] })],
         })] : [])],
     }],
   });

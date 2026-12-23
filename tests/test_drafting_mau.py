@@ -82,7 +82,8 @@ def test_law_references_exist_in_the_store():
         assert i > 0 and f"LQ.{c['dieu']}. " in s[i:i + 400], c
 
 
-@pytest.mark.parametrize("ma, file", [("vay", FIXTURE), ("xac_nhan_no", FIXTURE.with_name("draft-xac-nhan-no.json"))])
+@pytest.mark.parametrize("ma, file", [("vay", FIXTURE), ("xac_nhan_no", FIXTURE.with_name("draft-xac-nhan-no.json")),
+                                      ("uy_quyen_don_gian", FIXTURE.with_name("draft-uy-quyen.json"))])
 def test_fixture_for_frontend_matches_the_api(ma, file):
     """Lệch thì chạy: DRAFTING_FIXTURE=1 python -m pytest tests/test_drafting_mau.py"""
     moi = json.dumps(T.LOAI[ma].xuat(), ensure_ascii=False, indent=1) + "\n"
@@ -299,3 +300,37 @@ def test_drafted_loan_is_fully_masked_before_ai():
         assert m.unmask(m.text).casefold() == t.casefold()
         for giu in ("60.000.000 đồng", "12%/năm", "02/01/2027", "Toà án có thẩm quyền", "Điều 9. Hiệu lực", "xã Yên Bình"):
             assert giu in m.text
+
+
+# ── giấy uỷ quyền ────────────────────────────────────────────────────────────
+def _uq():
+    return yaml.safe_load((Path(T.__file__).parent / "types/uy_quyen_don_gian.yaml").read_text(encoding="utf-8"))
+
+
+def _o(d, ma):
+    return next(t for t in d["truong"] if t["id"] == ma)
+
+
+@pytest.mark.parametrize("sua", [
+    lambda d: _o(d, "loai_viec")["lua_chon"][0].pop("in_ra"),
+    lambda d: _o(d, "thoi_han_thang").update(toi_da=0),
+    lambda d: _o(d, "ngay_het_han").update(trong_thang="12"),
+    lambda d: _o(d, "mo_ta_viec").update(xet_chu={"chan": [{"chu": "x", "mau": ["(chưa đóng"]}]}),
+    lambda d: _o(d, "mo_ta_viec").update(xet_chu={"chan": [{"chu": "x", "mau": ["Nhận Tiền"]}]}),
+    lambda d: _o(d, "mo_ta_viec").update(xet_chu={"la": []}),
+    lambda d: d["van_ban"]["ky"].pop(0),
+    lambda d: d["van_ban"].update(cach_in=[{"khi": {"bang": {"loai_viec": "khong_co"}}, "chu": "x"}]),
+    lambda d: d["van_ban"]["cac_ben"].append("{khong_co}"),
+])
+def test_bad_authorization_template_fails_at_load(sua):
+    d = _uq()
+    T.doc_loai(d)
+    sua(d)
+    with pytest.raises(T.KhaiBaoLoi):
+        T.doc_loai(d)
+
+
+def test_authorization_is_draft_level_and_has_no_review(monkeypatch):
+    t = T.LOAI["uy_quyen_don_gian"]
+    assert t.muc == "nhap" and "scope" not in t.khai_bao                          # bộ rà soát chưa có loại này; không gán tạm vào loại khác
+    assert t.khai_bao["chu_du_an_duyet"] is None and t.khai_bao["nguoi_duyet"] is None

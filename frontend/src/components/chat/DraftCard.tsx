@@ -6,7 +6,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CalendarDays, FileText, X } from "lucide-react";
 import { NHAC_BEN_KIA } from "@/components/chat/DraftLuu";
-import { banGui, bangChu, dongMuc, dungVanBan, phanLuu } from "@/lib/draft-build";
+import { banGui, bangChu, cachIn, dongMuc, dungVanBan, phanLuu } from "@/lib/draft-build";
 import { docVanBan, goBan, themBan } from "@/lib/draft-doc";
 import {
   HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
@@ -178,7 +178,7 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
       }
       setDangTao(true); setBao(null);
       const nhan = Object.fromEntries(hien.filter((t) => x[t.id]).map((t) => [t.id, t.ten]));
-      const so = themBan(uid, { id: card.id, loai: mau.ma, ten, ra_soat: mau.ra_soat ?? null }, { phien_ban_mau: mau.phien_ban, khoi, v: ban.v, nguon: ban.nguon, vai_tro: ban.vai_tro, nhan, gui: banGui(mau, ban.v), luu: phanLuu(mau, ban.vai_tro, ban.v) });
+      const so = themBan(uid, { id: card.id, loai: mau.ma, ten, ra_soat: mau.ra_soat ?? null }, { phien_ban_mau: mau.phien_ban, khoi, v: ban.v, nguon: ban.nguon, vai_tro: ban.vai_tro, nhan, gui: banGui(mau, ban.v), luu: phanLuu(mau, ban.vai_tro, ban.v), cach_in: cachIn(mau, ban.v) });
       if (so === null) setBao({ chu: "Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé.", loi: true });
       else if (await onCreated(card.id)) xoaBan(uid, card.id);
       else { goBan(uid, card.id, so); setBao({ chu: "Chưa tạo được văn bản, bạn thử lại nhé.", loi: true }); }
@@ -263,7 +263,7 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
               <div className="mt-3 grid gap-x-4 gap-y-4 sm:grid-cols-2">
                 {n.o.map((t) => (
                   <O key={t.id} t={t} goc={gid} ban={ban} x={x}
-                    loi={kq.loi[t.id] && (cham[t.id] || daBam || t.tran || t.khong_qua) ? kq.loi[t.id] : daBam && kq.thieu.includes(t.id) ? "Mục này cần điền." : undefined}
+                    loi={kq.loi[t.id] && (cham[t.id] || daBam || t.tran || t.khong_qua || t.xet_chu || t.kieu === "chon") ? kq.loi[t.id] : daBam && kq.thieu.includes(t.id) ? "Mục này cần điền." : undefined}
                     nhac={kq.nhac[t.id] ?? (t.tu_bo_nho === "nam_sinh" && nho.hai_nam_sinh && t.ben === ban.vai_tro && !ban.v[t.id] ? HAI_NAM_SINH : undefined)}
                     onSua={sua} onRoi={(id) => setCham((c) => (c[id] ? c : { ...c, [id]: true }))} />
                 ))}
@@ -345,7 +345,7 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
   const moc = t.tu_ngay && x[t.tu_ngay] && x[t.id] ? `Dự kiến đến hạn ngày ${vietNgay(congThang(x[t.tu_ngay], Number(x[t.id])))}.` : null;
   const phuChu = t.kieu === "tien" && x[t.id] ? bangChu(Number(x[t.id]))
     : t.kieu === "phan_tram" && x[t.id] ? `Tức ${vietSo(Number(x[t.id]))}%/năm, ${vietSo(Number(x[t.id]) / 12)}%/tháng.`
-    : t.tran ? `Tối đa ${vietSo(t.tran.nguong)}${t.tran.don_vi}, ${t.tran.can_cu}.` : moc;
+    : t.tran ? `Tối đa ${vietSo(t.tran.nguong)}${t.tran.don_vi}, ${t.tran.can_cu}.` : t.giai_thich ?? moc;
   const moTa = [phuChu && `${id}-phu`, nhac && `${id}-nhac`, loi && `${id}-loi`].filter(Boolean).join(" ") || undefined;
   const duoi = (
     <>

@@ -1,10 +1,10 @@
 # Câu hỏi đồng ý trước khi lưu một văn bản mới (03-thiet-ke.md mục 12). Đổi chữ thì tăng phien_ban: bản lưu ghi lại phiên bản người dùng
 # đã đồng ý. {ten}, {email}: người chịu trách nhiệm, lấy từ cấu hình máy chủ.
-phien_ban: 1
+phien_ban: 2
 tieu_de: Lưu văn bản này vào tài khoản?
 doan:
-  - "Hệ thống chỉ lưu thông tin của bạn (họ tên, năm sinh, số căn cước, địa chỉ, số điện thoại, tài khoản ngân hàng nếu là của bạn) và nội dung khoản vay (số tiền, ngày, lãi suất, cách trả). Thông tin về khoản vay có thể là dữ liệu cá nhân nhạy cảm."
-  - "Không lưu: họ tên, năm sinh, số căn cước, địa chỉ, số điện thoại, tài khoản ngân hàng của bên kia; mục đích vay; nơi ký. Khi mở lại, bạn điền lại những ô này."
+  - "Hệ thống chỉ lưu thông tin của bạn (họ tên, năm sinh, số căn cước, địa chỉ, số điện thoại, tài khoản ngân hàng nếu là của bạn) và các lựa chọn, số tiền, ngày tháng, thời hạn trong văn bản. Những thông tin này có thể là dữ liệu cá nhân nhạy cảm."
+  - "Không lưu: họ tên, năm sinh, số căn cước, địa chỉ, số điện thoại, tài khoản ngân hàng của bên kia; phần bạn tự mô tả (như mục đích vay, việc uỷ quyền); nơi ký và nơi làm việc. Khi mở lại, bạn điền lại những ô này."
   - "Mục đích duy nhất: để bạn mở lại, sửa và tải văn bản. Không dùng để trả lời chat hay cho việc khác."
   - "Nội dung được mã hoá và lưu trên dịch vụ MongoDB Atlas, máy chủ đặt ở nước ngoài. Người quản trị hệ thống có thể mở được khi cần xử lý sự cố."
   - "Bạn xoá được bất cứ lúc nào ở “Văn bản của tôi”. Bản sao lưu đã mã hoá được giữ tối đa 14 ngày; nếu máy chủ đang tắt thì xoá khi máy bật lại."
