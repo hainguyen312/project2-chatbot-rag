@@ -1,5 +1,5 @@
 """Mascot dê thẩm phán, bản 2 (vẽ theo ảnh mẫu, toạ độ = pixel của ảnh 1024x1024).
-Chạy: python3 mascot_gen.py  ->  mascot.svg, mascot-mark.svg, favicon.svg, mascot-{idle,thinking,answer}.json
+Chạy: python3 mascot_gen.py  ->  mascot.svg, mascot-mark.svg, favicon.svg, mascot-{idle,thinking,answer,hello,wave}.json
 Chạy: python3 mascot_gen.py --icon  ->  thêm favicon.ico, apple-icon.png (cần pip install cairosvg pillow).
 Sửa hình ở đây rồi sinh lại, đừng sửa tay file JSON. Trong L: lớp đứng trước nằm trên; trong mỗi lớp: hình đứng trước nằm trên."""
 import json,re,math,sys
@@ -68,6 +68,7 @@ FACE=[*O(NOSE,PKD,P('M512 514 C520 510 540 509 552 511 C545 517 524 519 512 514 
 SCL=lambda s:[ln('M388 456 C384 416 404 400 430 400 C457 400 470 420 468 456' if s<0 else mir('M388 456 C384 416 404 400 430 400 C457 400 470 420 468 456'),EYE,9),
               ln('M396 487 C408 492 420 493 432 492' if s<0 else mir('M396 487 C408 492 420 493 432 492'),LN,5)]
 SHUT='M389 467 C404 483 456 483 471 467'
+JOY='M390 470 C400 424 458 424 469 470'
 PUP=lambda x:[E(x-10,436,12,12,WH),E(x+10,446,5.5,5.5,WH),E(x+2,474,17,11,EYEB),E(x,451,31,39,EYE)]
 # ---- búa (hệ riêng: tay cầm ở 0,0, cán dựng đứng) rồi xoay về tư thế giơ
 HAND=(265,735);TILT=-24
@@ -85,6 +86,8 @@ SHO=(425,690)
 SLV='M426 652 C396 662 356 694 310 706 C320 746 324 790 314 838 C322 852 342 862 358 859 C386 846 398 800 402 746 C424 734 440 700 434 668 C433 660 431 654 426 652 Z'
 DRAPE='M318 776 L259 781 C255 814 267 842 290 851 C310 858 334 862 350 859 Z'
 ARMR='M650 653 C704 664 730 706 751 750 C773 792 796 830 789 864 C782 897 750 920 715 916 C688 906 652 870 630 836 C640 819 666 802 690 795 C668 768 650 736 644 700 C642 680 643 662 650 653 Z'
+UPW='M650 653 C700 660 762 690 812 726 C846 750 850 800 812 814 C770 826 700 800 646 780 C642 740 642 690 650 653 Z'
+FORE='M764 762 C772 715 790 670 806 634 L886 664 C880 712 866 770 852 794 C836 824 790 826 772 806 C762 794 762 776 764 762 Z'
 BODY=sym('M536 636 C490 634 440 632 418 652 C390 676 384 760 386 882 C430 882 480 882 536 882')
 JAB='M500 676 C488 716 475 758 470 791 C486 801 505 809 527 811 C550 810 567 803 583 794 C578 752 572 712 564 676 Z'
 SHLD='M616 709 C625 716 634 718 644 718 C646 745 641 763 616 776 C591 763 586 745 588 718 C598 718 607 716 616 709 Z'
@@ -102,6 +105,7 @@ L=[
  ('puff',None,(225,230),[E(214,216,15,14,'#FFFFFF',stroke=LN,w=OL),E(246,254,9,8.5,'#FFFFFF',stroke=LN,w=8)]),
  ('hit',None,(BX,868),[sp(30,770,30),sp(234,704,20),sp(20,850,16),ln('M52 836 L30 822 M240 836 L262 820',GO,10)]),
  ('shutL','head',(430,474),[ln(SHUT,EYE,10)]),('shutR','head',(642,474),[ln(mir(SHUT),EYE,10)]),
+ ('joyL','head',(430,450),[ln(JOY,EYE,11)]),('joyR','head',(642,450),[ln(mir(JOY),EYE,11)]),
  ('lidL','blL',(430,450),SCL(-1)),('lidR','blR',(642,450),SCL(1)),
  ('pupL','blL',(436,451),PUP(436)),('pupR','blR',(636,451),PUP(636)),
  ('sclL','blL',(430,450),[E(429,449,41,45,'#FFFFFF')]),('sclR','blR',(642,450),[E(643,449,41,45,'#FFFFFF')]),
@@ -114,6 +118,10 @@ L=[
  ('hornR','head',(642,280),mm(O(HORN,HN,ln(RIDG,HND,6),P(HORNS,HND,op=55),P(HORNH,HNL)))),
  ('earL','head',(356,372),O(EAR,FUR,P(EARI,PK),P(EARS,FURS))),
  ('earR','head',(716,372),mm(O(EAR,FUR,P(EARI,PK),P(EARS,FURS)))),
+ ('foreW','armW',(806,768),[*hoof('M836 590 C826 562 834 528 855 522 C867 520 874 530 876 541 C884 528 899 528 905 543 C913 566 905 596 894 607 C874 614 848 606 836 590 Z',ln('M876 541 C875 556 872 568 867 577','#33261F',6),P('M842 556 C843 542 850 532 858 531 C852 542 849 552 848 564 Z',HFL)),
+   ln(FORE,RLN),ln('M796 664 L875 693',GO,11),ln('M780 742 C790 736 800 734 810 736',RLN,5),P('M868 668 L886 666 C880 712 866 770 852 794 C838 818 812 822 792 816 C840 800 862 730 868 668 Z',RBD),P(FORE,RB),
+   *O('M812 646 C820 616 830 598 842 586 L897 604 C893 632 887 652 881 668 Z',FUR)]),
+ ('armW','body',(664,700),[ln(UPW,RLN),P('M660 776 C710 800 770 822 812 814 C846 802 846 768 832 748 C828 786 770 796 660 776 Z',RBD),P(UPW,RB)]),
  ('grip','armN',HAND,[*FING,*GAVEL]),
  ('sleeve','armN',SHO,[ln(SLV,RLN),ln('M341 700 C350 744 354 800 343 852',GO,11),ln('M412 700 C396 716 384 728 372 736 M396 760 C388 762 380 762 372 760',RLN,5),P('M398 748 C392 800 380 840 358 855 C350 858 340 856 332 852 C362 836 372 790 374 752 Z',RBD),P(SLV,RB)]),
  ('wrist','armN',SHO,[*O('M300 688 C318 720 326 760 320 800 L278 792 C262 770 262 716 282 692 Z',FUR),*O(DRAPE,RBD,c=RLN)]),
@@ -133,7 +141,8 @@ L=[
  ('sparkL',None,(296,250),[sp(290,240,22)]),
 ]
 NUL={'blL':('head',(430,478)),'blR':('head',(642,478)),'armN':('body',SHO),'head':('body',(536,640)),'body':(None,(536,876))}
-EXTRA={'shutL','shutR','rays','bulb','hit','dot1','dot2','dot3','bubble','puff'}
+WAVE=['joyL','joyR','foreW','armW']           # chỉ dùng khi chào
+EXTRA={*WAVE,'shutL','shutR','rays','bulb','hit','dot1','dot2','dot3','bubble','puff'}
 # ---- SVG
 def svgshape(s):
     o=f' opacity="{s["op"]/100:g}"' if s['op']!=100 else ''
@@ -184,8 +193,10 @@ def kf(fr,dim):
             e['o']={'x':[.45]*m,'y':[0]*m} if dim!='p' else {'x':.45,'y':0}
         k.append(e)
     return {'a':1,'k':k}
-def lottie(name,op,anim,hide=()):
-    order=[l[0] for l in L]+list(NUL);ind={n:i+1 for i,n in enumerate(order)};lay=[]
+def lottie(name,op,anim,hide=(),front=()):
+    """front: lớp đưa lên trên cùng (bàn che thân khi nhô lên)"""
+    base=[l[0] for l in L];ind={n:i+1 for i,n in enumerate([*(n for n in base if n not in WAVE),*NUL,*WAVE])}
+    order=[*front,*(n for n in base if n not in front),*NUL];lay=[]
     for n in order:
         sh=next((l for l in L if l[0]==n),None);p,pv=(sh[1],sh[2]) if sh else NUL[n]
         a=anim.get(n,{})
@@ -248,6 +259,24 @@ def main():
      'bulb':{'s':[(0,Z),(6,Z),(14,(108,108)),(20,(94,94)),(25,F),(88,F),(94,(108,108)),(102,Z),(114,Z)],'r':[(0,-12),(14,8),(22,-4),(28,0),(114,0)]},
      'rays':{'s':[(0,Z),(13,Z),(20,(106,106)),(28,(96,96)),(40,(103,103)),(54,(96,96)),(68,(103,103)),(84,F),(92,Z),(114,Z)],'o':[(0,0),(13,0),(17,100),(88,100),(92,0),(114,0)]},
      'sparkA':{'o':[(0,100),(16,40),(30,100),(114,100)]},'sparkB':{'o':[(0,25),(24,100),(84,100),(114,25)]}})
+def hello(name,t0,end,enter):
+    """Vẫy tay chào. enter=True: nhô lên từ sau bàn rồi vẫy; False: đang ngồi sẵn thì giơ tay vẫy. Khung cuối trùng dáng chờ."""
+    w=[(t0+8+i*8,a) for i,a in enumerate((-16,15,-14,15,-14,12))];e=w[-1][0]+7;c=e+9          # c: tay về lại mặt bàn
+    arm=[(0,0),(t0+6,-6),(t0+12,0)] if enter else [(0,30),(t0-4,30),(t0+7,-6),(t0+13,0)]
+    fore=[(0,0)] if enter else [(0,-125),(t0-4,-125)]
+    vis={'o':([(0,100)] if enter else [(0,0),(t0-5,0),(t0-4,100)])+[(c-3,100),(c-1,0),(end,0)]}
+    rest={'o':([(0,0)] if enter else [(0,100),(t0-4,100),(t0-2,0)])+[(c-4,0),(c-2,100),(end,100)],'s':[(0,F),(c-3,F),(c+2,(103,94)),(c+6,F),(end,F)]}
+    j0,j1=t0+20,t0+46                                                                      # cười híp mắt
+    joy={'o':[(0,0),(j0,0),(j0+2,100),(j1,100),(j1+2,0),(end,0)]}
+    bl={'s':[(0,F),(j0-2,F),(j0+1,(104,3)),(j1+1,(104,3)),(j1+4,F),(end,F)]}
+    an={'o':[(0,100),(j0,100),(j0+2,0),(j1,0),(j1+2,100),(end,100)]}
+    a={**{k+x:an for k in('lid','pup','scl') for x in 'LR'},**both('blL','blR',bl),**both('joyL','joyR',joy),'armW':{'r':arm+[(e,0),(c,30),(end,30)],**vis},'foreW':{'r':fore+[*w,(e,0),(c,-125),(end,-125)],**vis},'hand2':rest,
+     'head':{'r':[(0,0),(t0+4,0),(t0+12,5),(t0+30,2),(t0+46,5),(e+2,0),(end,0)],'p':[(0,Z),(t0+8,Z),(t0+14,(0,-8)),(t0+22,Z),(t0+30,(0,-8)),(t0+38,Z),(t0+46,(0,-6)),(t0+54,Z),(end,Z)]},
+     'brows':{'p':[(0,Z),(t0,Z),(t0+8,(0,-14)),(e,(0,-14)),(c,Z),(end,Z)]},
+     'earL':{'r':[(0,0),(t0+4,0),(t0+10,-9),(t0+18,6),(t0+26,-6),(t0+34,0),(end,0)]},'earR':{'r':[(0,0),(t0+4,0),(t0+10,9),(t0+18,-6),(t0+26,6),(t0+34,0),(end,0)]},
+     'beard':{'r':[(0,0),(t0+8,5),(t0+20,-5),(t0+34,4),(t0+48,-3),(e+4,0),(end,0)]}}
+    if enter: a['body']={'p':[(0,(0,900)),(3,(0,900)),(14,Z),(end,Z)],'s':[(0,F),(11,F),(16,(95,107)),(21,(103,96)),(27,F),(end,F)]}
+    lottie(name,end,a,hide=('sparkA','sparkB','sparkL'),front=('hand2','block','desk') if enter else ())
 def icons():
     import cairosvg,io
     from PIL import Image
@@ -256,4 +285,5 @@ def icons():
     a=Image.new('RGBA',(180,180),'#FAF9F6');m=png('mascot-mark.svg',164);a.alpha_composite(m,(8,8));a.convert('RGB').save('apple-icon.png')
 if __name__=='__main__':
     main()
+    hello('mascot-hello',22,104,True);hello('mascot-wave',10,92,False)
     if '--icon' in sys.argv: icons()
