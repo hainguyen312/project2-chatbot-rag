@@ -1,6 +1,7 @@
 """Nhận diện yêu cầu soạn thảo (docs/specs/drafting-v1/03-thiet-ke.md mục 3).
 
-Tầng 1 là code, chạy cho mọi tin nhắn, không gọi mạng. Tầng 2 (llm.py) chỉ chạy khi chắc là muốn soạn mà tầng 1 không ra được loại.
+Tầng 1 là code, chạy cho mọi tin nhắn, không gọi mạng. Tầng 2 (llm.py) chỉ chạy khi chắc là muốn soạn mà tầng 1 không ra được loại, hoặc khi
+tầng 1 coi là chat thường mà câu có dấu hiệu nhờ làm giấy tờ (lưới đỡ, `_can_luoi_do`).
 Code quyết định nhánh; tầng 2 lỗi, hết giờ hay trả sai schema thì `lam_ro`, không bao giờ `ro`.
 
 Từ khoá viết theo nhóm nghĩa, không theo từng câu trong bộ câu thử.
@@ -129,6 +130,14 @@ _GIAN = Mau(
     r"che giấu|che đậy|hợp thức(?: hóa)?|trốn thuế|né thuế|lách luật|tẩu tán|giả cách|giả vờ|giả mạo|giả chữ ký|giả tạo|(?:hợp đồng|giấy|giấy tờ|đơn|chữ ký)(?: \w+){0,3} (?:giả|khống|ma)|"
     r"(?:làm|ghi|ký|lập) (?:giả|khống)|(?:ghi|khai|để|kê)(?: \w+){0,3} (?:thấp|ít|nhỏ|cao) hơn(?: \w+){0,3} (?:thật|thực|thực tế)")
 
+# Hai mức lãi khác nhau: một ghi trong giấy, một trả thật
+_MUC_LAI = Mau(rf"(?P<so>{gia_tri._SO}) (?:%|phần trăm|phân(?! (?:loại|biệt|chia)))|không (?:(?:có|tính|lấy|ghi) )?lãi")
+_TRONG_GIAY = Mau(r"(?:trong|trên) (?:giấy|giấy tờ|hợp đồng)|ghi|đề")
+_TRA_THAT = Mau(r"thực tế|thật ra|thực ra|bên ngoài|ngoài (?:giấy|giấy tờ|hợp đồng)|(?:trả|thu|đưa|lãi) (?:thật|ngoài)")
+_BI_HAI = Mau(r"bắt|ép|đòi")
+_DINH_CHINH = Mau(r"nhầm|ghi lộn|chứ không phải|mới đúng")     # "lãi 12%, à nhầm, thật ra là 10%": nói lại cho đúng, không phải giấu
+_THAT_RA = Mau(r"thật ra|thực ra")
+
 # ── Dự định, chỉ nêu tên loại ─────────────────────────────────────────────────
 _VIEC = r"vay|mượn|thuê|mướn|bán|mua|đặt cọc|cọc|ủy quyền|nhận cọc|cho vay|cho mượn|cho thuê"
 _DU_DINH = Mau(rf"(?:^|\|) *(?:(?:hiện|hiện tại|chào bạn|chào|dạ|ạ|bạn ơi|giờ|xin chào|vợ chồng|gia đình|nhà|bên) )*(?:(?:{_TOI}|chúng tôi) )?(?:(?:đang|cũng|hiện|có ý) )*(?:muốn|định|sắp|tính|dự định|chuẩn bị|cần|sẽ) "
@@ -155,6 +164,9 @@ _SAU_GIAY = Mau(rf"^ *(?:$|\||⁇|để|cho|về|giữa|với|ghi(?! sai)|có|g�
                 rf"tử tế|hợp lệ|gấp|luôn|ngay|giúp|hộ|giùm|nhé|nha|ạ|đi|theo|bằng|là|cũ|mới|xe máy|xe|máy|nhà|phòng|trọ|đồ|mua|bán|thuê|vay|nhận|nộp|không lãi|\d+|{_TOI}|bạn|ad)")
 _SAU_GIAY_TRONG = Mau(r"^ *(?:$|\||⁇|để|cho|về|giữa|với|ghi(?! sai)|có|gì|gì đó|nào|nhưng|mà|rõ|rõ ràng|đàng hoàng|chắc chắn|tay|viết tay|hai bên|ràng buộc|cam kết|thỏa thuận|kiểu|loại|dạng|đơn giản|ngắn gọn|"
                       r"tử tế|hợp lệ|gấp|luôn|ngay|giúp|hộ|giùm|nhé|nha|ạ|đi)")
+# lưới đỡ: danh từ giấy tờ đi cùng dấu hiệu nhờ vả. Cố ý rộng và ngắn; LLM mới là bên đọc nghĩa
+_LUOI_GIAY = Mau(r"giấy|hợp đồng|văn bản|thỏa thuận|đơn(?! (?:giản|hàng|giá|vị))")
+_LUOI_NHO = Mau(r"giúp|hộ|giùm|soạn|viết|làm|cần|muốn có")
 _GIAY_VAY = Mau(r"giấy (?:tờ )?(?:cho )?(?:vay|mượn)(?: (?:tiền|nợ))?")
 _GIAY_GI = Mau(rf"(?:làm|viết|ký|lập|soạn)(?: (?:loại|những|các|mấy|cái))? (?:{_VAN_BAN}) (?:gì|nào)")
 
@@ -230,6 +242,7 @@ class _Doc:
     nho: list[Cau]                     # các mệnh đề nhờ soạn thật
     hoi: bool
     gian: bool
+    hai_lai: bool                      # một mức lãi ghi trong giấy, một mức trả thật
     ten: list[str]                     # loại nhận ra
     goi_ten: bool                      # nhận ra vì gọi đúng tên văn bản
     ngoai: list[str]
@@ -297,6 +310,11 @@ def _nhe_o(v: Cau, mau: Mau) -> bool:
     return not _NGUOI_KHAC.co_trong(truoc) and not any(x.end() >= len(truoc.s) for x in _DA_KHONG.tim(truoc))
 
 
+def _hai_lai(c: Cau) -> bool:
+    muc = {m.group("so") or "0" for m in _MUC_LAI.tim(c)}
+    return len(muc) > 1 and _TRONG_GIAY.co_trong(c) and _TRA_THAT.co_trong(c) and not _BI_HAI.co_trong(c)
+
+
 def _doc(c: Cau) -> _Doc:
     ve = _ve(c)
     co_giup = _GIUP.co_trong(c)
@@ -321,7 +339,8 @@ def _doc(c: Cau) -> _Doc:
     if nho and not loai and not ngoai and not khac and not (co_giup or any(_SOAN_MANH.co_trong(v) or _XIN_MAU.co_trong(v) or _HOP_DONG.co_trong(v) for v in nho)):
         nho = []
     nhe = not nho and _muon_co_van_ban(c, ve)
-    return _Doc(c=c, ve=ve, nho=nho, nhe=nhe, hoi=any(_hoi(v, kha_nang=False) for v in ve), gian=_GIAN.co_trong(c), ten=loai, goi_ten=goi_ten, ngoai=ngoai,
+    that = _THAT_RA.bo(c) if _DINH_CHINH.co_trong(c) else c
+    return _Doc(c=c, ve=ve, nho=nho, nhe=nhe, hoi=any(_hoi(v, kha_nang=False) for v in ve), gian=_GIAN.co_trong(that), hai_lai=_hai_lai(that), ten=loai, goi_ten=goi_ten, ngoai=ngoai,
                 co_hop_dong=any(_HOP_DONG.co_trong(v) for v in nho), van_ban_khac=khac)
 
 
@@ -535,15 +554,46 @@ def _hoi_dap(d: _Doc, dien: Optional[Loai] = None) -> KetQua:
 
 def xet(cau: str, the: Optional[The] = None, *, chat_co_hop_dong: bool = False,
         tang_2: Optional[Callable[[str, list[str]], Any]] = None) -> KetQua:
-    """Bảng quyết định ở 03-thiet-ke.md mục 3, xét từ trên xuống. `tang_2(cau, ung_vien)` trả llm.TraLoi hoặc None khi không dùng được;
-    không truyền thì chỉ có tầng 1."""
+    """`tang_2(cau, ung_vien)` trả llm.TraLoi hoặc None khi không dùng được; không truyền thì chỉ có tầng 1."""
     c = chuan(cau)
     d = _doc(c)
+    kq = _quyet_dinh(cau, c, d, the, chat_co_hop_dong, tang_2)
+    if kq.nhanh not in ("khong", "hoi_dap") or kq.goi_llm or tang_2 is None or chat_co_hop_dong or not _can_luoi_do(c, d):
+        return kq
+    tl = tang_2(cau, d.ten)
+    if tl and tl.y_dinh != "hoi":
+        moi = _theo_tang_2(c, d, tl, KetQua("lam_ro", cau_hoi=HOI_CHUNG, lua_chon=(*_chon(d.ten), KHAC) if d.ten else ()))
+        if moi.lua_chon and KHAC not in moi.lua_chon:      # loại chỉ do LLM đoán từ câu nói vòng: luôn có lối ra
+            moi = replace(moi, lua_chon=(*moi.lua_chon, KHAC))
+        if moi.nhanh in ("lam_ro", "ngoai_pham_vi"):
+            return replace(moi, goi_llm=1)
+    return replace(kq, goi_llm=1)
+
+
+def _can_luoi_do(c: Cau, d: _Doc) -> bool:
+    """Tầng 1 coi là chat thường nhưng câu có thể là nhờ soạn nói vòng: hỏi LLM. Câu hỏi và câu có dấu hiệu gian thì không."""
+    if d.hoi or d.gian or d.hai_lai or not _LUOI_GIAY.co_trong(c) or _HANH_CHINH.co_trong(c) or _LAN_TRUOC.co_trong(c) or _HU.co_trong(c):
+        return False
+    return any(_nho_cua_minh(v, m) for v in d.ve for m in _LUOI_NHO.tim(v))
+
+
+def _nho_cua_minh(v: Cau, m: re.Match) -> bool:
+    """"giúp", "viết", "cần"… là lời của người viết, không phải việc đã xảy ra hay việc của người khác."""
+    truoc = Cau(v.s[:m.start()].rstrip(), v.khong_dau)
+    if m.group() in ("viết", "làm", "viet", "lam") and _TOI_CUOI.co_trong(truoc) and not _Y_MUON.co_trong(truoc):
+        return False                                     # "tôi viết đơn …": đang kể, như `_nho_soan`
+    return not _NGUOI_KHAC.co_trong(truoc) and not any(x.end() >= len(truoc.s) for x in _DA_KHONG.tim(truoc))
+
+
+def _quyet_dinh(cau: str, c: Cau, d: _Doc, the: Optional[The], chat_co_hop_dong: bool, tang_2: Optional[Callable[[str, list[str]], Any]]) -> KetQua:
+    """Bảng quyết định ở 03-thiet-ke.md mục 3, xét từ trên xuống."""
     dien = LOAI[the.loai] if the and the.the == "dien" else None
 
     if the and _muon_huy(c, LOAI[the.loai] if the.loai else LOAI["vay"]):
         return KetQua("huy", the.loai)
     if d.gian and (d.nho or d.nhe or (dien and _giong_sua(c, dien))):
+        return KetQua("tu_choi")
+    if d.hai_lai and not d.van_ban_khac and (d.nho or d.nhe or (dien and _giong_sua(c, dien)) or any(_LAM_GIUP.co_trong(v) and not _hoi(v, kha_nang=True) for v in d.ve)):
         return KetQua("tu_choi")
     if (d.nho or d.nhe) and d.ngoai:
         return KetQua("ngoai_pham_vi", d.ngoai[0])

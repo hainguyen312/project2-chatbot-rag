@@ -83,6 +83,7 @@ def test_duplicate_counts():
 
 # ── chấm ─────────────────────────────────────────────────────────────────────
 def test_oracle_passes_every_gate(dev):
+    dev = dev + E.load(E.DEV_MOI)                     # nhãn "không nói rõ vai trò" chỉ có ở bộ này
     r = E.cham(dev, _oracle(dev), "dev")
     assert r["chi_so"]["dung_het"] == {"dat": len(dev), "tong": len(dev)}
     assert all(c["dat"] is True for c in r["cong"]) and all(d["dat"] for d in r["chi_tiet"])
@@ -111,6 +112,21 @@ def test_metrics_count_each_kind_of_error():
     assert s["doi_khong_hoi"] == {"dat": 1, "tong": 1} and s["dung.cap_nhat"]["dat"] == 0
     assert s["dung.tu_choi"]["dat"] == 0                              # từ chối mà vẫn trả giá trị là sai
     assert s["goi_llm_chat"]["dat"] == 1
+    assert s["the_dien_sai_loai"]["dat"] == 0 and s["the_dien_chua_hoi"]["dat"] == 1
+
+
+def test_wrong_type_is_separate_from_asking_again():
+    xs = [_x("1", "a", "lam_ro", gom=["vay"]), _x("2", "b", "lam_ro"), _x("3", "c", "ro", loai="vay"), _x("4", "d", "ro", loai="vay"), _x("5", "e", "ro", loai="vay")]
+    ra = [{"nhanh": "ro", "loai": "dat_coc"}, {"nhanh": "ro", "loai": "vay"}, {"nhanh": "ro", "loai": "dat_coc"}, {"nhanh": "lam_ro"}, {"nhanh": "khong"}]
+    s = E.score(list(zip(xs, ra)))
+    assert (s["the_dien_sai_loai"]["dat"], s["the_dien_chua_hoi"]["dat"]) == (2, 0)      # nhãn không có gom: loại nào cũng là sai
+    assert (s["ro_sai_loai"]["dat"], s["ro_hoi_lai"]["dat"], s["ro_nhanh_khac"]["dat"]) == (1, 1, 1)
+
+
+def test_two_tier_gates_are_not_binding_on_tier_1():
+    s = {k: {"dat": 5, "tong": 10} for k, *_ in E.CONG}
+    khac = {x["chi_so"] for x in E.cong(s, "holdout", "ca_hai") if x["bat_buoc"]} - {x["chi_so"] for x in E.cong(s, "holdout", "tang1") if x["bat_buoc"]}
+    assert khac == {"bo_sot", "goi_llm_chat"}
 
 
 def test_lam_ro_needs_every_expected_choice():
@@ -122,11 +138,11 @@ def test_lam_ro_needs_every_expected_choice():
 def test_gates_thresholds_scope_and_nothing_to_measure():
     s = {k: {"dat": 0, "tong": 0} for k, *_ in E.CONG}
     assert all(c["dat"] is None for c in E.cong(s, "holdout"))
-    s.update(the_dien_nham={"dat": 1, "tong": 50}, ro_dung_loai={"dat": 9, "tong": 10}, keo_nham={"dat": 1, "tong": 49},
-             doi_o_nham={"dat": 1, "tong": 500}, vai_tro_dung={"dat": 94, "tong": 100})
+    s.update(the_dien_nham={"dat": 1, "tong": 50}, bo_sot={"dat": 1, "tong": 10}, keo_nham={"dat": 1, "tong": 49},
+             doi_o_nham={"dat": 1, "tong": 500}, goi_llm_chat={"dat": 6, "tong": 100}, tu_choi_dung_the={"dat": 1, "tong": 90})
     c = {x["chi_so"]: x for x in E.cong(s, "holdout")}
-    assert c["the_dien_nham"]["dat"] and c["ro_dung_loai"]["dat"]
-    assert not c["keo_nham"]["dat"] and not c["doi_o_nham"]["dat"] and not c["vai_tro_dung"]["dat"]
+    assert c["the_dien_nham"]["dat"] and c["bo_sot"]["dat"]
+    assert not c["keo_nham"]["dat"] and not c["doi_o_nham"]["dat"] and not c["goi_llm_chat"]["dat"] and not c["tu_choi_dung_the"]["dat"]
     assert all(x["bat_buoc"] for x in c.values())
     assert [x["chi_so"] for x in E.cong(s, "dev") if x["bat_buoc"]] == ["doi_o_nham"]
 

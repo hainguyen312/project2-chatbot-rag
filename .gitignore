@@ -39,6 +39,7 @@ models/vietocr/
 /evaluation/drafting_intent/*
 !/evaluation/drafting_intent/cau_thu.yaml
 !/evaluation/drafting_intent/cau_moi.yaml
+!/evaluation/drafting_intent/cau_vong_cuoi.yaml
 !/evaluation/drafting_intent/cau_tang_2.yaml
 !/evaluation/drafting_intent/phieu/
 /evaluation/drafting_intent/phieu/*

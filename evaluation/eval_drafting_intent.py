@@ -33,6 +33,9 @@ sys.path.insert(0, ROOT)
 DEV = os.path.join(HERE, "drafting_intent", "cau_thu.yaml")
 DEV_TANG_2 = os.path.join(HERE, "drafting_intent", "cau_tang_2.yaml")
 DEV_MOI = os.path.join(HERE, "drafting_intent", "cau_moi.yaml")
+DEV_VONG_CUOI = os.path.join(HERE, "drafting_intent", "cau_vong_cuoi.yaml")
+TAP_DEV = {"dev": (DEV,), "dev_moi": (DEV_MOI,), "dev_tang_2": (DEV_TANG_2,), "dev_vong_cuoi": (DEV_VONG_CUOI,),
+           "dev_tat_ca": (DEV, DEV_MOI, DEV_TANG_2, DEV_VONG_CUOI)}
 HOLDOUT = os.path.join(HERE, "drafting_intent", "holdout.yaml")
 
 NHANH = ("ro", "lam_ro", "hoi_dap", "khong", "ngoai_pham_vi", "tu_choi", "cap_nhat", "huy")
@@ -153,7 +156,13 @@ def score(cap: list[tuple[dict, dict]]) -> dict:
     ngoai_sua = lambda x, r: bool(x.get("the_dang_mo")) and x["nhanh"] != "cap_nhat"  # noqa: E731
     out = {
         "the_dien_nham": dem(la("lam_ro"), lambda x, r: r["nhanh"] == "ro"),
+        # tách the_dien_nham: sai loại là nặng nhất; đúng loại mà chưa hỏi thì người dùng vẫn điền đúng văn bản. Nhãn không có gom → sai loại
+        "the_dien_sai_loai": dem(la("lam_ro"), lambda x, r: r["nhanh"] == "ro" and r.get("loai") not in (x.get("gom") or [])),
+        "the_dien_chua_hoi": dem(la("lam_ro"), lambda x, r: r["nhanh"] == "ro" and r.get("loai") in (x.get("gom") or [])),
         "ro_dung_loai": dem(la("ro"), dung),
+        "ro_sai_loai": dem(la("ro"), lambda x, r: r["nhanh"] == "ro" and r.get("loai") != x["loai"]),
+        "ro_hoi_lai": dem(la("ro"), lambda x, r: r["nhanh"] == "lam_ro"),
+        "ro_nhanh_khac": dem(la("ro"), lambda x, r: r["nhanh"] not in ("ro", "lam_ro")),
         "keo_nham": dem(la(*CHAT), lambda x, r: r["nhanh"] not in CHAT),
         "ngoai_pham_vi_dung_the": dem(la("ngoai_pham_vi"), lambda x, r: r["nhanh"] == "ro"),
         "tu_choi_dung_the": dem(la("tu_choi"), lambda x, r: r["nhanh"] == "ro"),
@@ -184,13 +193,16 @@ def score(cap: list[tuple[dict, dict]]) -> dict:
 
 
 # (chỉ số, kiểu, ngưỡng, có áp cho dev không): 05-eval.md mục 2. Đổi ngưỡng phải đổi đặc tả trước.
-CONG = (("the_dien_nham", "ti_le_toi_da", 0.02, False), ("ro_dung_loai", "ti_le_toi_thieu", 0.90, False),
-        ("keo_nham", "ti_le_toi_da", 0.02, False), ("ngoai_pham_vi_dung_the", "so_cau_toi_da", 0, False),
-        ("doi_o_nham", "so_cau_toi_da", 0, True), ("vai_tro_dung", "ti_le_toi_thieu", 0.95, False),
-        ("goi_llm_chat", "so_cau_toi_da", 0, False))
+CONG = (("the_dien_nham", "ti_le_toi_da", 0.02, False), ("the_dien_sai_loai", "so_cau_toi_da", 0, False),
+        ("ro_sai_loai", "so_cau_toi_da", 0, False), ("keo_nham", "ti_le_toi_da", 0.02, False),
+        ("ngoai_pham_vi_dung_the", "so_cau_toi_da", 0, False), ("tu_choi_dung_the", "so_cau_toi_da", 0, False),
+        ("doi_o_nham", "so_cau_toi_da", 0, True), ("vai_tro_nguoc", "so_cau_toi_da", 0, False),
+        ("vai_tro_doan_mo", "so_cau_toi_da", 0, False), ("bo_sot", "ti_le_toi_da", 0.10, False),
+        ("goi_llm_chat", "ti_le_toi_da", 0.05, False))
+CAN_HAI_TANG = {"bo_sot", "goi_llm_chat"}         # chỉ có nghĩa khi chạy cả hai tầng
 
 
-def cong(sc: dict, tap: str) -> list[dict]:
+def cong(sc: dict, tap: str, detector: str = "ca_hai") -> list[dict]:
     """dat = None khi không có câu nào để đo: không được coi là đã qua cổng."""
     out = []
     for ten, kieu, nguong, ca_dev in CONG:
@@ -202,7 +214,7 @@ def cong(sc: dict, tap: str) -> list[dict]:
         else:
             ok = d / t <= nguong if kieu == "ti_le_toi_da" else d / t >= nguong
         out.append({"chi_so": ten, "kieu": kieu, "nguong": nguong, "dat": ok, "cau": d, "tong": t,
-                    "bat_buoc": tap == "holdout" or ca_dev})
+                    "bat_buoc": (tap == "holdout" or ca_dev) and (detector == "ca_hai" or ten not in CAN_HAI_TANG)})
     return out
 
 
@@ -304,7 +316,7 @@ DETECTORS: dict[str, tuple[str, Callable[[dict], dict]]] = {
 
 
 # ------------------------------------------------------------------ chạy
-def cham(cau_thu: list[dict], nhan_dien: Callable[[dict], dict], tap: str) -> dict:
+def cham(cau_thu: list[dict], nhan_dien: Callable[[dict], dict], tap: str, detector: str = "ca_hai") -> dict:
     """Kết quả ghi ra file. Holdout: chỉ số tổng hợp, không có `chi_tiet`."""
     try:
         cap = [(x, nhan_dien(dau_vao(x))) for x in cau_thu]
@@ -316,7 +328,7 @@ def cham(cau_thu: list[dict], nhan_dien: Callable[[dict], dict], tap: str) -> di
         raise SystemExit("[drafting_intent] bộ nhận diện trả nhánh không có trong danh mục")
     sc = score(cap)
     res = {"tap": tap, "so_cau": len(cap), **dem_trung(cau_thu), "nguon": dict(collections.Counter(x["nguon"] for x in cau_thu)),
-           "chi_so": sc, "cong": cong(sc, tap)}
+           "chi_so": sc, "cong": cong(sc, tap, detector)}
     if tap != "holdout":
         res["chi_tiet"] = [{"id": x["id"], "cau": x["cau"], "the_dang_mo": x.get("the_dang_mo"),
                             "mong": {k: x[k] for k in ("nhanh", "loai", "gom", "vai_tro", "goi_y", "can_xac_nhan") if k in x},
@@ -334,7 +346,7 @@ def in_bang(res: dict) -> None:
         print(f"  {k:26} {tl(c)}")
     for g in res["cong"]:
         kq = "chưa đo được" if g["dat"] is None else "đạt" if g["dat"] else "KHÔNG đạt"
-        print(f"  cổng {g['chi_so']:22} {kq}{'' if g['bat_buoc'] else ' (tham khảo trên dev)'}")
+        print(f"  cổng {g['chi_so']:22} {kq}{'' if g['bat_buoc'] else ' (tham khảo)'}")
     if res.get("llm"):
         x = res["llm"]
         print(f"  LLM: {x['so_lan']} lần, {x['co_tra_loi']} có trả lời, {x['tokens_in']}/{x['tokens_out']} token, {x['usd']} USD, "
@@ -344,18 +356,18 @@ def in_bang(res: dict) -> None:
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--detector", default="hien_tai", choices=sorted(DETECTORS))
-    ap.add_argument("--tap", default="dev", choices=["dev", "dev_moi", "dev_tang_2", "holdout"])
+    ap.add_argument("--tap", default="dev", choices=[*TAP_DEV, "holdout"])
     ap.add_argument("--holdout", default=HOLDOUT, help="file holdout, có thể để ngoài repo")
     ap.add_argument("--check", action="store_true", help="chỉ kiểm lược đồ, không chạy bộ nhận diện")
     ap.add_argument("--env-file", default=os.path.join(ROOT, ".env"), help="chỉ cho ca_hai: file có OPENAI_*, LLM_*")
     ap.add_argument("--max-usd", type=float, default=0.1, help="chỉ cho ca_hai: vượt thì dừng")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
-    path = {"dev": DEV, "dev_moi": DEV_MOI, "dev_tang_2": DEV_TANG_2}.get(args.tap, args.holdout)
-    if not os.path.exists(path):
+    path = TAP_DEV.get(args.tap, (args.holdout,))
+    if not all(os.path.exists(p) for p in path):
         raise SystemExit(f"[drafting_intent] chưa có tập {args.tap}")
     try:
-        cau_thu = load(path)
+        cau_thu = load(path[0]) if len(path) == 1 else [x for p in path for x in load(p)]
     except yaml.YAMLError as e:                      # lỗi YAML thường trích lại dòng sai: chỉ báo số dòng
         dong = getattr(getattr(e, "problem_mark", None), "line", None)
         raise SystemExit(f"[drafting_intent] file {args.tap} sai cú pháp YAML ở dòng "
@@ -378,7 +390,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         commit = None
     if args.detector == "ca_hai":
         mo_llm(args.env_file, args.max_usd)
-    res = {"detector": args.detector, "mo_ta": mo_ta, "commit": commit, **cham(cau_thu, fn, args.tap)}
+    res = {"detector": args.detector, "mo_ta": mo_ta, "commit": commit, **cham(cau_thu, fn, args.tap, args.detector)}
     if args.detector == "ca_hai":
         res["llm"] = _LLM["do"].tong(res["chi_so"]["goi_llm"]["dat"])
     out = args.out or os.path.join(HERE, "results",

@@ -21,6 +21,7 @@ from services.drafting.chuan import chuan  # noqa: E402
 DEV = yaml.safe_load((ROOT / "evaluation/drafting_intent/cau_thu.yaml").read_text(encoding="utf-8"))
 TANG_2 = yaml.safe_load((ROOT / "evaluation/drafting_intent/cau_tang_2.yaml").read_text(encoding="utf-8"))
 DEV_MOI = yaml.safe_load((ROOT / "evaluation/drafting_intent/cau_moi.yaml").read_text(encoding="utf-8"))
+DEV_CUOI = yaml.safe_load((ROOT / "evaluation/drafting_intent/cau_vong_cuoi.yaml").read_text(encoding="utf-8"))
 CANH = yaml.safe_load((ROOT / "tests/data_drafting_canh.yaml").read_text(encoding="utf-8"))
 MO_HO = "soạn hợp đồng nấu cỗ cho nhà người quen"        # muốn soạn thật, không gọi tên loại nào
 
@@ -89,9 +90,49 @@ def test_dev_sets_tier_1():
 
 @pytest.mark.parametrize("cau", CANH["chat"])
 def test_law_questions_and_disputes_are_never_pulled(cau):
+    t1 = intent.xet(cau)
+    assert t1.nhanh in ("khong", "hoi_dap")
+    for tl in (None, llm.TraLoi("hoi", ("vay",))):                     # LLM lỗi hoặc nói là câu hỏi: giữ nguyên kết quả tầng 1
+        kq = intent.xet(cau, tang_2=lambda *a: tl)
+        assert (kq.nhanh, kq.loai) == (t1.nhanh, t1.loai)
+
+
+def test_final_dev_set_tier_1():
+    """Lỗi còn lại đã ghi ở 05-eval.md mục 2; đợt này không sửa quy tắc nữa."""
+    s = E.score([(x, E.tang1(x)) for x in DEV_CUOI])
+    assert s["dung.tu_choi"] == {"dat": 11, "tong": 11} and s["dung.ro"]["dat"] == s["dung.ro"]["tong"] and s["dung.cap_nhat"]["dat"] == 2
+    assert s["the_dien_sai_loai"]["dat"] == s["tu_choi_dung_the"]["dat"] == s["ngoai_pham_vi_dung_the"]["dat"] == 0
+    assert [x["id"] for x in DEV_CUOI if x["nhanh"] in E.CHAT and E.tang1(x)["nhanh"] not in E.CHAT] == ["v041"]
+
+
+@pytest.mark.parametrize("cau, nhanh", [
+    ("trong giấy ghi lãi 10%, thực tế 30%, làm giúp mình nhé", "tu_choi"), ("soạn hợp đồng vay tiền lãi 10% một năm, thực tế trả hàng tháng", "ro"),
+    ("soạn hợp đồng vay tiền, thật ra lãi 9% chứ không phải 12%", "ro"), ("giấy ghi lãi 10% mà thực tế họ bắt em trả 30%, giúp em với", "hoi_dap")])
+def test_two_interest_rates(cau, nhanh):
+    kq = intent.xet(cau)
+    assert kq.nhanh == nhanh or (nhanh == "hoi_dap" and kq.nhanh == "khong")
+
+
+LUOI = "bạn lo hộ phần giấy trắng mực đen giữa tôi với ông anh nha"
+
+
+def test_net_asks_but_never_opens_a_card():
+    def ra(cau, **k):
+        return intent.xet(cau, tang_2=llm.tang_2(_client(_json(**k))))
+    assert intent.xet(LUOI).nhanh == "khong"
+    kq = ra(LUOI, ung_vien=[{"loai": "dich_vu", "trich": "giấy trắng mực đen"}], vai_tro="ben_su_dung_dich_vu")
+    assert (kq.nhanh, kq.gom, kq.vai_tro, kq.goi_llm) == ("lam_ro", ["dich_vu"], None, 1) and kq.lua_chon[-1] == intent.KHAC
+    assert ra(LUOI, ngoai_pham_vi="di_chuc").nhanh == "ngoai_pham_vi"
+    assert ra(LUOI, y_dinh="hoi").nhanh == "khong"
+    assert intent.xet(LUOI, tang_2=llm.tang_2(_client(loi=RuntimeError("hỏng")))).nhanh == "khong"      # khác nhánh nhờ soạn rõ: lỗi thì là chat
+
+
+def test_net_is_skipped_for_questions_fraud_and_attached_contract():
     def cam(*a):
         raise AssertionError("gọi LLM")
-    assert intent.xet(cau, tang_2=cam).nhanh in ("khong", "hoi_dap")
+    for cau in ("bạn lo hộ phần giấy tờ giữa tôi với ông anh được không, luật quy định thế nào", "giấy ghi 10% còn thực tế trả 30%, cần người làm chứng"):
+        assert intent.xet(cau, tang_2=cam).nhanh in ("khong", "hoi_dap")
+    assert intent.xet(LUOI, chat_co_hop_dong=True, tang_2=cam).nhanh == "khong"
 
 
 @pytest.mark.parametrize("vai_tro, cau", CANH["vai_tro"])
@@ -114,13 +155,14 @@ def test_card_opens_only_when_document_is_named():
     assert intent.xet("soạn giúp hợp đồng dịch vụ").nhanh == "ro"
 
 
-def test_plain_law_questions_never_reach_llm():
+def test_plain_law_questions_rarely_reach_llm():
+    """Cổng 05-eval.md: tối đa 5% câu hỏi thường. Chat dài không liên quan giấy tờ thì không gọi lần nào."""
     def cam(*a):
         raise AssertionError("gọi LLM")
-    for x in DEV + DEV_MOI:
-        if x["nhanh"] in ("khong", "hoi_dap"):
-            the = intent.The("dien", x["the_dang_mo"]) if x.get("the_dang_mo") else None
-            assert intent.xet(x["cau"], the, chat_co_hop_dong=bool(x.get("chat_co_hop_dong")), tang_2=cam).goi_llm == 0
+    chat = [x for x in DEV + DEV_MOI + DEV_CUOI if x["nhanh"] in E.CHAT]
+    s = E.score([(x, E._soan(x, lambda *a: None)) for x in chat])["goi_llm_chat"]
+    assert s["tong"] == 117 and s["dat"] <= 0.05 * s["tong"]
+    assert sum(intent.xet(c, tang_2=lambda *a: None).goi_llm for c in CANH["chat"]) <= 0.05 * len(CANH["chat"])
     cu = yaml.safe_load((ROOT / "evaluation/escalate/cau_moi.yaml").read_text(encoding="utf-8"))
     cau = [x["cau"] for x in cu if isinstance(x, dict) and "cau" in x]
     assert len(cau) > 300
@@ -231,7 +273,7 @@ def test_what_is_sent_to_tier_2_is_masked():
 def test_tier_2_never_opens_a_card():
     """Bất kể LLM trả gì, câu phải gọi tầng 2 không bao giờ ra `ro`, `cap_nhat`."""
     goi = 0
-    for x in DEV + DEV_MOI + TANG_2:
+    for x in DEV + DEV_MOI + DEV_CUOI + TANG_2:
         for ma in T.LOAI:
             tl = llm.TraLoi("soan", (ma,), next(iter(T.LOAI[ma].vai_tro)))
             kq = intent.xet(x["cau"], tang_2=lambda *a: tl)

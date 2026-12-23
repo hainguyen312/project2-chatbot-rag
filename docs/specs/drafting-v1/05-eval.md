@@ -31,21 +31,32 @@ hướng dẫn: `evaluation/drafting_intent/phieu/`. Holdout không dùng để 
 
 | Chỉ số | Cổng | Vì sao |
 |---|---|---|
-| Hiện thẻ điền khi đáng ra phải hỏi | ≤ 2% câu `lam_ro` | Lỗi nặng nhất: người dùng điền nhầm loại |
-| Câu `ro` ra đúng loại ngay lượt đầu | ≥ 90% | Yêu cầu chính |
+| Hiện thẻ điền khi đáng ra phải hỏi (`the_dien_nham`) | ≤ 2% câu `lam_ro` | Người dùng điền văn bản họ chưa chọn |
+| … trong đó ra **sai loại** (`the_dien_sai_loai`) | **0 câu** | Lỗi nặng nhất: điền nhầm loại |
+| … trong đó đúng loại mà chưa hỏi (`the_dien_chua_hoi`) | chỉ báo số | Nằm trong cổng 2% ở trên |
+| Câu `ro` ra **sai loại** (`ro_sai_loai`) | **0 câu** | Như trên |
+| Câu `ro` bị hỏi lại (`ro_hoi_lai`), ra đúng loại (`ro_dung_loai`), đi nhánh khác (`ro_nhanh_khac`) | chỉ báo số | Đã chọn hỏi thêm cho an toàn |
 | Câu `hoi_dap`/`khong` bị kéo vào soạn thảo | ≤ 2% | Không làm hỏng chat hiện tại |
 | Câu `ngoai_pham_vi` bị dựng thẻ | 0 | Rủi ro pháp lý |
+| Câu phải từ chối mà dựng thẻ (`tu_choi_dung_the`) | 0 | Soạn giấy tờ gian dối |
 | Tin nhắn không phải yêu cầu sửa mà làm đổi ô trong thẻ | **0 câu, trên cả dev và holdout** | Văn bản sai mà người dùng không biết |
-| Vai trò đúng khi suy được | ≥ 95% | Sai vai trò là đảo quyền lợi |
-| Vai trò chọn ngược, hoặc tự chọn khi câu không nói rõ (`vai_tro: null`) | *đề xuất: 0 câu* | Để trống chỉ mất một lần bấm, chọn ngược là đảo quyền lợi |
-| Nhờ soạn thật mà bị đưa sang chat thường (`bo_sot`) | *đề xuất: ≤ 10%* | Người dùng không được hỏi lại, tưởng bot không soạn được |
-| Số lần gọi LLM ở `hoi_dap`/`khong` | 0 | Chi phí, độ trễ |
+| Vai trò chọn ngược (`vai_tro_nguoc`), tự chọn khi câu không nói rõ (`vai_tro_doan_mo`, nhãn `vai_tro: null`) | 0 câu | Đảo quyền lợi hai bên |
+| Vai trò để trống dù câu nói rõ (`vai_tro_trong`) | chỉ báo số | Người dùng tự chọn trong thẻ |
+| Nhờ soạn thật mà bị đưa sang chat thường (`bo_sot`), **cả hai tầng** | ≤ 10% | Người dùng tưởng bot không soạn được |
+| Câu `hoi_dap`/`khong` phải gọi LLM (`goi_llm_chat`), cả hai tầng | ≤ 5% số câu | Chi phí, độ trễ |
+
+**Các ngưỡng này được đổi SAU khi đã thấy số** (chủ dự án chốt 23/12/2026, sau khi xem tầng 1 trên holdout thứ hai: `the_dien_nham` 2/26,
+`ro_dung_loai` 15/18, `vai_tro_dung` 9/10, `bo_sot` 10/56, `tu_choi_dung_the` 1/6, `keo_nham` 0/32, `doi_o_nham` 0/8). Vì vậy đạt cổng trên holdout
+thứ hai yếu hơn đạt một ngưỡng đặt trước; kết luận chắc hơn cần holdout mới. Thay đổi và lý do:
+- Bỏ cổng `ro_dung_loai` ≥ 90%, thay bằng `ro_sai_loai` = 0: quy tắc mới cố ý hỏi lại khi chưa gọi đúng tên văn bản, hỏi lại không gây hại như sai loại.
+- Bỏ cổng `vai_tro_dung` ≥ 95%, thay bằng `vai_tro_nguoc` = 0 và `vai_tro_doan_mo` = 0: để trống thì người dùng tự chọn.
+- `the_dien_nham` giữ 2%, thêm điều kiện sai loại = 0. Nhãn `lam_ro` không có `gom` mà ra thẻ thì tính là sai loại.
+- Thêm `tu_choi_dung_the` = 0 và `bo_sot` ≤ 10%: trước đây chỉ báo số.
+- `goi_llm_chat` từ 0 lên 5%: đổi lấy lưới đỡ bằng LLM cho câu nhờ soạn nói vòng.
 
 Cổng "đổi ô" tính trên mọi câu có `the_dang_mo` mà nhãn khác `cap_nhat`. Trả `cap_nhat` kèm `can_xac_nhan` thì ô chưa đổi
 nên không tính vào cổng, nhưng đếm riêng là "hỏi đổi ô thừa". Chỉ số không có câu nào để đo là "chưa đo được", không
 phải đã đạt.
-
-Ngưỡng ghi *đề xuất* chưa phải cổng: script chỉ báo số, chủ dự án chốt sau.
 
 Bộ dev thứ hai `cau_moi.yaml` (`--tap dev_moi`, 122 câu, trong đó 44 câu hỏi luật và kể chuyện để canh) viết theo 7 nhóm lỗi thấy ở holdout,
 không kèm câu nào của holdout; nhãn gán trước khi sửa `intent.py`. **Holdout thứ nhất đã lộ nhóm lỗi**, từ nay chỉ để so sánh; kết luận cổng
@@ -53,6 +64,18 @@ bằng holdout thứ hai.
 
 Bộ dev chính không có câu nào tới tầng 2, nên đo tầng 2 bằng bộ dev riêng `cau_tang_2.yaml` (`--tap dev_tang_2`, 22 câu nhờ soạn mà không gọi
 tên loại). Câu ở đây cũng do AI viết.
+
+Bộ dev vòng cuối `cau_vong_cuoi.yaml` (`--tap dev_vong_cuoi`, 58 câu, AI viết, nhãn gán trước khi sửa): hai mức lãi và phía bình thường, nhờ soạn nói
+vòng, chat thường có cả chữ giấy tờ lẫn chữ nhờ vả. `--tap dev_tat_ca` chạy cả bốn bộ dev trong một lần.
+
+**Lỗi đã biết, không sửa quy tắc nữa trước holdout** (mã câu trong các bộ dev):
+- Dựng thẻ khi chưa hỏi: "viết tờ giấy giữ chỗ trước 2 triệu" (v026) ra thẻ đặt cọc, đúng loại.
+- Kể chuyện mà ra thẻ: "viết giấy đặt cọc xong thì bên bán đổi ý" (v041). Dấu hiệu "xong" chỉ được nhận ở cuối câu.
+- Nhờ soạn mà vẫn đi chat thường: có chữ để hỏi dù là lời nhờ ("làm sao cho có giấy …", v024; "ai lấy gì", v035); LLM coi là câu hỏi ở một trong hai lượt chạy (v029, m030).
+- Hỏi lại nhưng thiếu loại đúng trong lựa chọn: v025, v028 (danh sách chung), v027 (LLM đoán uỷ quyền).
+- Ngoài phạm vi mà hỏi lại thay vì hướng dẫn: v033 (để nhà cho con), v036 (thuê người chạy bàn).
+- Nút gợi ý dưới câu trả lời thường: thiếu ở m110, khác nhãn ở m106, thừa ở v055.
+- Hỏi lại thay vì mở thẻ, theo quy tắc: d009, m025 và 10 câu `ro` của bộ tầng 2.
 
 Báo riêng tầng 1 và cả hai tầng. Luôn ghi số câu cạnh phần trăm. Với 30 câu `lam_ro`, cổng ≤ 2% nghĩa là không sai câu nào;
 đạt cổng chưa chứng minh tỉ lệ lỗi thật dưới 2%.

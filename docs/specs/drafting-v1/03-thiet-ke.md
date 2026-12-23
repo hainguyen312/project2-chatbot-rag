@@ -90,9 +90,13 @@ chạy đúng như cũ. Log chỉ ghi nhánh và loại.
   trị hoặc tên trường, không phải câu hỏi), không cần `y_soan_that`: "ghi lãi 20% thôi, lãi thật 60% để ngoài".
 - **Chat đang gắn hợp đồng** (request có `review_id` hoặc `intake_id`) mà câu không khớp loại văn bản nào → `khong`, đi tiếp
   như cũ để `breach_guide` và các tool hợp đồng xử lý; không ra `lam_ro` chung chung, không gọi tầng 2.
-- Không rơi vào các trường hợp trên và không có thẻ đang mở → `khong` hoặc `hoi_dap`, **không gọi LLM**.
+- Không rơi vào các trường hợp trên và không có thẻ đang mở → `khong` hoặc `hoi_dap`, không gọi LLM, trừ lưới đỡ bên dưới.
 
-**Tầng 2, LLM, chỉ khi có `y_soan_that` mà tầng 1 không ra đúng một loại.** JSON theo schema:
+**Hai mức lãi** (`hai_lai`): câu nêu hai mức lãi khác nhau (kể cả "không lãi"), có dấu hiệu ghi trong giấy và dấu hiệu trả thật ("thực tế", "thật
+ra", "bên ngoài", "ngoài giấy") → `tu_choi`, dù lời nhờ soạn nằm ở mệnh đề khác. Không tính: lãi theo giai đoạn, lãi trong hạn và quá hạn, đổi
+lãi, nói lại cho đúng ("à nhầm, thật ra là 10%"), và người bị bắt trả cao hơn giấy ("nó bắt tôi trả").
+
+**Tầng 2, LLM, khi có `y_soan_that` mà tầng 1 không ra đúng một loại, và ở lưới đỡ.** JSON theo schema:
 `{y_dinh: soan|hoi|khong_ro, ung_vien: [{loai, trich}], vai_tro, ngoai_pham_vi: ma|null}`.
 `loai` ngoài danh mục hoặc `trich` không có trong tin nhắn → bỏ ứng viên. Không dùng con số "độ tự tin" của LLM.
 Tầng 2 **không bao giờ mở thẻ điền**: ra đúng một loại thì vẫn hỏi [Soạn …] / [Văn bản khác]; nó chỉ rút ngắn danh sách lựa chọn. (Đo trên
@@ -101,19 +105,24 @@ Lỗi, hết giờ (3 giây) hoặc sai schema → `lam_ro` với danh sách t�
 Hai trường hợp không gọi LLM dù chưa ra đúng một loại: các loại khớp đã có câu phân biệt khai trong YAML phủ hết; câu chỉ xin "soạn văn
 bản", "làm hợp đồng" mà không có chi tiết nào khác. Cả hai ra `lam_ro` bằng code.
 
+**Lưới đỡ** (chủ dự án chốt 23/12/2026): tầng 1 ra `khong` hoặc `hoi_dap`, câu không phải câu hỏi, có danh từ giấy tờ (giấy, hợp đồng, văn bản,
+thoả thuận, đơn) đi cùng dấu hiệu nhờ vả (giúp, hộ, giùm, soạn, viết, làm, cần, muốn có) → gọi tầng 2. Để không gọi ở chuyện đang kể, lưới dùng lại
+các dấu hiệu có sẵn của tầng 1: việc đã xảy ra, việc của người khác, giấy tờ hành chính, dấu hiệu gian thì không gọi. Chat gắn hợp đồng cũng không gọi.
+Kết quả tối đa là `lam_ro` (luôn có [Văn bản khác]) hoặc `ngoai_pham_vi`. LLM nói `hoi`, lỗi hoặc hết giờ → giữ nguyên kết quả tầng 1.
+
 **Quyết định, code**
 
 | Điều kiện (xét từ trên xuống) | Nhánh |
 |---|---|
 | Có thẻ đang mở và `muon_huy` | `huy` |
-| `dau_hieu_gian`, có `y_soan_that` hoặc là câu dạng sửa ô khi thẻ `dien` đang mở | `tu_choi`; thẻ đang mở giữ nguyên, không lấy giá trị nào từ tin nhắn này |
+| `dau_hieu_gian`, có `y_soan_that` hoặc là câu dạng sửa ô khi thẻ `dien` đang mở | `tu_choi` (`hai_lai` cũng vậy); thẻ đang mở giữ nguyên, không lấy giá trị nào từ tin nhắn này |
 | `y_soan_that` và khớp loại ngoài phạm vi | `ngoai_pham_vi` |
 | Câu hỏi có `dau_hieu_gian` hoặc về việc ngoài phạm vi | `khong` (chat thường, không có nút soạn) |
 | Thẻ `dien` đang mở, `y_soan_that`, khớp ít nhất một loại, **cùng hay khác** loại của thẻ, kể cả khi có con số | `ro` hoặc `lam_ro`, xét như khi không có thẻ |
 | `yeu_cau_sua` (kể cả dạng hỏi khả năng) | `cap_nhat`, có thể kèm `can_xac_nhan` |
 | Ý định `hoi` | `hoi_dap` khi khớp một loại; không thì `khong` |
 | Chat gắn hợp đồng, không khớp loại nào | `khong` |
-| Không có `y_soan_that` và không phải `chi_neu_ten` | `hoi_dap` khi khớp một loại; không thì `khong`. **Không bao giờ** `ro`, `lam_ro`; không gọi LLM |
+| Không có `y_soan_that` và không phải `chi_neu_ten` | `hoi_dap` khi khớp một loại; không thì `khong`. **Không bao giờ** `ro`; `lam_ro` chỉ qua lưới đỡ |
 | `chi_neu_ten`, hoặc tầng 2 trả `khong_ro` | `lam_ro` [Soạn văn bản] / [Tìm hiểu quy định] |
 | `muon_co_van_ban` (dưới bảng) | `ngoai_pham_vi`, `tu_choi` như trên, còn lại luôn `lam_ro`; không gọi LLM |
 | `y_soan_that`, đúng 1 loại **vì gọi đúng tên văn bản**, loại đó không có câu phân biệt còn bỏ ngỏ | `ro` |

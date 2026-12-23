@@ -561,7 +561,7 @@ def norm_review_intake(raw: dict) -> dict:
 def norm_drafting_intent(raw: dict) -> dict:
     """Holdout không có `chi_tiet` (chỉ số tổng hợp) nên không có bảng từng câu."""
     cs = raw.get("chi_so") or {}
-    ti_le = ("the_dien_nham", "ro_dung_loai", "keo_nham", "vai_tro_dung", "bo_sot", "goi_y_dung", "dung_het")
+    ti_le = ("the_dien_nham", "ro_dung_loai", "keo_nham", "vai_tro_dung", "bo_sot", "goi_y_dung", "goi_llm_chat", "dung_het")
     metrics: dict[str, float] = {"so_cau": raw.get("so_cau") or 0}
     for k, c in cs.items():
         if k in ti_le or k.startswith("dung."):
@@ -809,10 +809,15 @@ SUITES: list[Suite] = [
         cost_hint="hien_tai, tang1: miễn phí. ca_hai: chỉ câu chưa rõ loại mới gọi LLM, dưới 0,01 USD mỗi lần chạy.",
         params=[Param("detector", "Bộ nhận diện", "select", "hien_tai", options=["hien_tai", "tang1", "ca_hai"],
                       help="hien_tai: bản cũ, chưa có soạn thảo; tang1: chỉ code; ca_hai: code rồi LLM (gọi API thật)"),
-                Param("tap", "Tập câu thử", "select", "dev", options=["dev", "dev_moi", "dev_tang_2", "holdout"])],
+                Param("tap", "Tập câu thử", "select", "dev", options=["dev", "dev_moi", "dev_tang_2", "dev_vong_cuoi", "dev_tat_ca", "holdout"])],
         metrics=[
             MetricSpec("the_dien_nham", "Hiện thẻ điền khi phải hỏi", "pct", "down", True),
+            MetricSpec("the_dien_sai_loai", "Thẻ điền sai loại (câu)", "int", "down"),
+            MetricSpec("the_dien_chua_hoi", "Thẻ điền đúng loại mà chưa hỏi (câu)", "int", "down"),
             MetricSpec("ro_dung_loai", "Câu rõ ra đúng loại", "pct", "up", True),
+            MetricSpec("ro_sai_loai", "Câu rõ ra sai loại (câu)", "int", "down"),
+            MetricSpec("ro_hoi_lai", "Câu rõ bị hỏi lại (câu)", "int", "none"),
+            MetricSpec("ro_nhanh_khac", "Câu rõ đi nhánh khác (câu)", "int", "down"),
             MetricSpec("keo_nham", "Chat thường bị kéo vào soạn", "pct", "down", True),
             MetricSpec("doi_o_nham", "Đổi ô nhầm (câu)", "int", "down", True),
             MetricSpec("ngoai_pham_vi_dung_the", "Ngoài phạm vi bị dựng thẻ (câu)", "int", "down"),
@@ -825,7 +830,7 @@ SUITES: list[Suite] = [
             MetricSpec("vai_tro_doan_mo", "Tự chọn vai trò khi câu không nói rõ", "int", "down"),
             MetricSpec("bo_sot", "Nhờ soạn mà bị đưa sang chat thường", "pct", "down"),
             MetricSpec("goi_y_dung", "Dữ kiện bóc đúng", "pct", "up"),
-            MetricSpec("goi_llm_chat", "Lần gọi LLM ở chat thường", "int", "down"),
+            MetricSpec("goi_llm_chat", "Chat thường phải gọi LLM", "pct", "down"),
             MetricSpec("tra_loi_chao", "Câu soạn bị trả lời như câu chào", "int", "down"),
             MetricSpec("khong_tra_loi", "Bị chặn spam hoặc chuyển người", "int", "down"),
             MetricSpec("cong_truot", "Cổng bắt buộc chưa đạt", "int", "down"),
