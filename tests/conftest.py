@@ -174,5 +174,5 @@ def _review_flags_unset(monkeypatch):
     trường chạy: mọi cờ bỏ đặt (= tắt, như mặc định trong code), test nào cần thì tự bật bằng monkeypatch.setenv."""
     from services.contract_review import flags
 
-    for name in flags.MAC_DINH_PRODUCTION:
+    for name in (*flags.MAC_DINH_PRODUCTION, "CHAT_ESCALATE_V2"):
         monkeypatch.delenv(name, raising=False)

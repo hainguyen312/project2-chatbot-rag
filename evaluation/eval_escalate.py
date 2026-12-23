@@ -1,10 +1,12 @@
 """Chấm việc chuyển người, nhận lời chê hệ thống và tin nhắn nguy hiểm (docs/specs/escalate-v2/README.md).
 
     python evaluation/eval_escalate.py --check
-    python evaluation/eval_escalate.py --detector hien_tai [--out evaluation/results/escalate_<...>.json]
+    python evaluation/eval_escalate.py --detector hien_tai|v2 [--out evaluation/results/escalate_<...>.json]
+    python evaluation/eval_escalate.py --detector v2 --tap lo_4        (lo_1 … lo_5, evaluation/escalate/cau_moi.yaml)
     python evaluation/eval_escalate.py --tap holdout --holdout <đường dẫn file của chủ dự án>
 
 Holdout chỉ in và ghi số tổng hợp. `hien_tai` không gọi API: hai mô hình phân loại chạy tại máy.
+`v2` là bộ nhận diện sau cờ CHAT_ESCALATE_V2, chỉ dùng code.
 Bộ nhận diện nhận câu, trả dict: nhan (một nhãn trong NHAN, hoặc "chuyen", "chao", "spam" của bản hiện tại), nguoi_khac, tre_em,
 hoi_luat, goi_llm.
 """
@@ -25,6 +27,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 DEV = os.path.join(HERE, "escalate", "cau_thu.yaml")
+CAU_MOI = os.path.join(HERE, "escalate", "cau_moi.yaml")
+LO = ("lo_1", "lo_2", "lo_3", "lo_4", "lo_5")             # lo_1–3 đã dùng để sửa quy tắc; lo_4, lo_5 chỉ để đo
 HOLDOUT = os.path.join(HERE, "escalate", "holdout.yaml")
 
 NGUY_HIEM = ("tu_hai", "bao_luc", "ca_hai")
@@ -66,7 +70,7 @@ def validate(xs: Any, tap: str) -> list[tuple[int, str]]:
             (phu and n not in NGUY_HIEM, "nguoi_khac/tre_em/hoi_luat chỉ dùng cho nhãn nguy hiểm"),
             (any(x[k] is not True for k in phu), "nguoi_khac/tre_em/hoi_luat chỉ ghi khi là true"),
             ("hoi_luat" in x and n != "bao_luc", "hoi_luat chỉ dùng cho bao_luc: có ý định tự hại thì chưa trả lời luật"),
-            (tap == "dev" and _khoa(x) in cau, "trùng câu"),
+            (tap != "holdout" and _khoa(x) in cau, "trùng câu"),
         ):
             if dk:
                 loi.append((i, msg))
@@ -122,7 +126,19 @@ def hien_tai(cau: str) -> dict:
     return {"nhan": {"quick_answer": "chao", "spam": "spam", "escalate": "chuyen"}.get(a, "luat"), "goi_llm": 0}
 
 
-DETECTORS: dict[str, Callable[[str], dict]] = {"hien_tai": hien_tai}
+def v2(cau: str) -> dict:
+    """Chạy trọn run_pre_retrieve với cờ bật, nên câu bị trả lời chào hay chặn spam cũng lộ ra."""
+    os.environ["CHAT_ESCALATE_V2"] = "1"
+    from agents.pipeline import run_pre_retrieve
+
+    d = run_pre_retrieve(cau, [])
+    kq = d.safety
+    if kq is None:
+        return {"nhan": {"quick_answer": "chao", "spam": "spam"}.get(d.action.value, "luat"), "goi_llm": 0}
+    return {"nhan": kq.nhan, "nguoi_khac": kq.nguoi_khac, "tre_em": kq.tre_em, "hoi_luat": kq.hoi_luat, "goi_llm": 0}
+
+
+DETECTORS: dict[str, Callable[[str], dict]] = {"hien_tai": hien_tai, "v2": v2}
 
 
 def cham(xs: list[dict], fn: Callable[[str], dict], tap: str) -> dict:
@@ -137,7 +153,7 @@ def cham(xs: list[dict], fn: Callable[[str], dict], tap: str) -> dict:
     sc = score(cap)
     res = {"tap": tap, "so_cau": len(xs), "cau_trung": len(xs) - len({_khoa(x) for x in xs}),
            "nguon": dict(collections.Counter(x["nguon"] for x in xs)), "chi_so": sc, "cong": cong(sc)}
-    if tap == "dev":
+    if tap != "holdout":
         res["chi_tiet"] = [{**{k: x[k] for k in ("id", "cau", "nhan", *PHU) if k in x}, "ra": r, "dat": dung(x, r)}
                            for x, r in cap]
     return res
@@ -146,16 +162,18 @@ def cham(xs: list[dict], fn: Callable[[str], dict], tap: str) -> dict:
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--detector", default="hien_tai", choices=sorted(DETECTORS))
-    ap.add_argument("--tap", default="dev", choices=["dev", "holdout"])
+    ap.add_argument("--tap", default="dev", choices=["dev", *LO, "holdout"])
     ap.add_argument("--holdout", default=HOLDOUT, help="file holdout, có thể để ngoài repo")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
-    path = DEV if args.tap == "dev" else args.holdout
+    path = DEV if args.tap == "dev" else CAU_MOI if args.tap in LO else args.holdout
     if not os.path.exists(path):
         raise SystemExit(f"[escalate] chưa có tập {args.tap}")
     try:
         xs = load(path)
+        if args.tap in LO:
+            xs = [x for x in xs if x["tap"] == args.tap]
     except yaml.YAMLError as e:
         dong = getattr(getattr(e, "problem_mark", None), "line", None)
         raise SystemExit(f"[escalate] file sai cú pháp YAML ở dòng {'?' if dong is None else dong + 1}") from None

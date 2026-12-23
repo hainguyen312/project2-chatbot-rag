@@ -12,7 +12,7 @@ from fastapi.responses import StreamingResponse
 from fastapi import FastAPI, UploadFile, File
 from firebase_admin import auth as fb_auth, credentials, storage as fb_storage
 from openai import OpenAI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_serializer
 import json as _json
 
 # Nạp .env trước khi import các module khác
@@ -42,6 +42,8 @@ if not firebase_admin._apps:
 from agents.pipeline import Action, run_pre_retrieve
 from agents.quick_agent import is_meta_conversation
 from retrieve.build_graph import GraphRAGRetriever, get_neo4j
+from services import chat_safety
+from services.chat_safety import replies as safety_replies
 from retrieve.two_stage_search import client, collection
 from services.agentic_rag import (
     RAG_AGENT_TOOLS,
@@ -210,6 +212,14 @@ class RagChatResponse(BaseModel):
     cache_hit: bool = False
     memories_used: List[Dict[str, Any]] = Field(default_factory=list)
     review: Optional[Dict[str, Any]] = None   # bước 4c: {review_id, review_ids_moi, review_ids_mat, kiem_trich}
+    an_toan: Optional[Dict[str, Any]] = None  # cờ CHAT_ESCALATE_V2: {loai} khi lượt có đoạn an toàn; không có thì bỏ hẳn trường
+
+    @model_serializer(mode="wrap")
+    def _bo_an_toan_trong(self, handler):
+        d = handler(self)
+        if d.get("an_toan") is None:
+            d.pop("an_toan", None)
+        return d
 
 
 class FeedbackRequest(BaseModel):
@@ -498,9 +508,16 @@ def post_feedback(req: FeedbackRequest) -> Dict[str, bool]:
 def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChatResponse:
     req.user_id = uid  # luôn từ token, bỏ user_id client gửi
     prompt = req.prompt.strip()
-    history_for_processing = [m.model_dump() for m in req.history]
+    history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
     ctx, mat = _chat_contract(req, uid)    # bước 4c; cờ tắt → (None, [])
     decision = run_pre_retrieve(prompt, history_for_processing)
+    kq = decision.safety                   # None khi tắt cờ CHAT_ESCALATE_V2 hoặc câu hỏi thường
+    an_toan = chat_safety.truong_meta(kq)
+    if an_toan:
+        chat_safety.dem_dong_0()
+
+    if decision.action in (Action.SAFETY, Action.REPLY):
+        return RagChatResponse(answer=decision.answer_text or "", action=decision.action.value, **an_toan)
 
     if decision.action == Action.QUICK_ANSWER:
         return RagChatResponse(answer=decision.answer_text or "", action="quick",
@@ -509,10 +526,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     if decision.action == Action.SPAM:
         return RagChatResponse(
             action="spam",
-            answer=(
-                "Xin lỗi, tôi không thể xử lý yêu cầu của bạn vì nó có dấu hiệu spam. "
-                "Bạn hãy cung cấp thông tin cụ thể hơn để tôi có thể hỗ trợ tốt nhất. Cảm ơn bạn!"
-            ),
+            answer=safety_replies.SPAM,
         )
 
     if decision.action == Action.ESCALATE:
@@ -533,7 +547,8 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     latest_history = base[-10:]
     normalized_query = _safe_normalized_query(prompt, rewrite_query_v2(prompt, latest_history))
 
-    intent_result = detect_intent(normalized_query) or "Có"
+    # Có lời riêng đứng trước phần luật → code đã thấy việc pháp luật, không hỏi LLM có trong phạm vi không
+    intent_result = "Có" if kq else detect_intent(normalized_query) or "Có"
     # Câu chào/giới thiệu/hỏi capability không nên bị reject (đáng lẽ pre_retrieve
     # bắt rồi, nhưng giữ guard này để chống lọt lưới khi prompt mix meta + intro)
     # Chat có hợp đồng (bước 4c): câu hỏi về nội dung hợp đồng ("tóm tắt Điều 3") không phải câu ngoài phạm vi.
@@ -565,6 +580,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
         and not memories_used
         and ctx is None
         and not _chat_has_contract_marks(req)
+        and kq is None
     )
     if use_cache:
         try:
@@ -600,7 +616,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
             history=latest_history,
             situation_mode=is_situation,
             rerank_query=normalized_query,
-            system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else ""),
+            system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else "", safety_replies.chi_dan(kq)),
             extra_tools=ctx.tools() if ctx else None,
             tool_executor=ctx,
         )
@@ -608,8 +624,9 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
         return RagChatResponse(
             action="proceed",
             normalized_query=normalized_query,
-            answer=f"Mình gặp lỗi khi chạy tác tử tìm kiếm: {e}",
+            answer=safety_replies.ghep(kq, f"Mình gặp lỗi khi chạy tác tử tìm kiếm: {e}"),
             passages=[],
+            **an_toan,
         )
 
     hits = _dedup_results(agent_out.get("passage_hits") or [])
@@ -640,7 +657,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     return RagChatResponse(
         action="proceed",
         normalized_query=normalized_query,
-        answer=raw_response,
+        answer=safety_replies.ghep(kq, raw_response),
         sources=web_sources,
         passages=passages,
         confidence_score=confidence,
@@ -648,6 +665,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
         cache_hit=False,
         memories_used=memories_used,
         review=_chat_contract_meta(ctx, mat, kiem),
+        **an_toan,
     )
 
 
@@ -672,26 +690,37 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
       data: {"type":"error", "message":"..."}
     Cờ DOC_REVIEW_CHAT_CONTEXT (bước 4c): meta có thêm "review"; chat có hợp đồng thì câu trả lời được giữ lại tới khi
     kiểm xong câu trích rồi mới đẩy token (câu trích bịa không bao giờ hiện ra).
+    Cờ CHAT_ESCALATE_V2: lượt có đoạn an toàn thì mọi meta có "an_toan": {"loai"}, meta đầu tiên ra ngay sau khi phân loại và
+    có thêm "doan" (đoạn an toàn) để giao diện hiện trước khi có phần trả lời luật.
     """
     ctx0, mat = _chat_contract(req, uid)   # 404 trước khi mở luồng SSE
 
     def event_stream():
         ctx = ctx0
         prompt = req.prompt.strip()
-        history_for_processing = [m.model_dump() for m in req.history]
+        history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
         yield _sse_stage("reception", "Lễ tân đang tiếp nhận yêu cầu...")
         decision = run_pre_retrieve(prompt, history_for_processing)
+        kq = decision.safety               # None khi tắt cờ CHAT_ESCALATE_V2 hoặc câu hỏi thường
+        an_toan = chat_safety.truong_meta(kq)
+        truoc, sau = safety_replies.truoc_luat(kq), safety_replies.sau_luat(kq)
+        if an_toan:
+            chat_safety.dem_dong_0()
+            dau = chat_safety.truong_meta(kq, truoc or decision.answer_text or "")
+            yield f"data: {_json.dumps({'type':'meta','action':decision.action.value,'passages':[], **dau}, ensure_ascii=False)}\n\n"
         yield _sse_stage("reception_done", "Đã phân loại yêu cầu", action=decision.action.value)
+        if truoc:
+            yield f"data: {_json.dumps({'type':'token','text':truoc + chr(10) * 2}, ensure_ascii=False)}\n\n"
 
         # ── QUICK / SPAM / ESCALATE ───────────────────────────────────────────
-        if decision.action in (Action.QUICK_ANSWER, Action.SPAM, Action.ESCALATE):
-            if decision.action == Action.QUICK_ANSWER:
+        if decision.action != Action.PROCEED:
+            if decision.action == Action.QUICK_ANSWER or decision.answer_text:      # bật cờ: lời lấy từ chat_safety.replies
                 answer = decision.answer_text or ""
             elif decision.action == Action.SPAM:
                 answer = "Xin lỗi, yêu cầu có dấu hiệu spam. Vui lòng cung cấp thông tin cụ thể hơn."
             else:
                 answer = "Mình rất tiếc. Bạn có muốn mình chuyển tiếp cho cán bộ xử lý không?"
-            yield f"data: {_json.dumps({'type':'meta','action':decision.action.value,'passages':[], **_review_meta_field(ctx, mat)}, ensure_ascii=False)}\n\n"
+            yield f"data: {_json.dumps({'type':'meta','action':decision.action.value,'passages':[], **_review_meta_field(ctx, mat), **an_toan}, ensure_ascii=False)}\n\n"
             for part in _chunk_stream_text(answer):
                 yield f"data: {_json.dumps({'type':'token','text':part}, ensure_ascii=False)}\n\n"
             yield f"data: {_json.dumps({'type':'done'}, ensure_ascii=False)}\n\n"
@@ -711,7 +740,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         yield _sse_stage("secretary", "Thư ký đang chuẩn hoá câu hỏi...")
         normalized_query = _safe_normalized_query(prompt, rewrite_query_v2(prompt, latest_history))
 
-        intent_result = detect_intent(normalized_query) or "Có"
+        intent_result = "Có" if kq else detect_intent(normalized_query) or "Có"
         yield _sse_stage(
             "secretary_done",
             "Đã chuẩn hoá câu hỏi",
@@ -747,6 +776,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
             and not memories_used
             and ctx is None
             and not _chat_has_contract_marks(req)
+            and kq is None
         )
         if use_cache:
             try:
@@ -778,7 +808,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
             for ev in agent_events(
                 openai_client=oai_client, retriever=two_stage_retriever, neo4j_driver=neo4j_driver,
                 user_prompt=user_for_agent, history=latest_history, situation_mode=is_situation,
-                rerank_query=normalized_query, system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else ""),
+                rerank_query=normalized_query, system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else "", safety_replies.chi_dan(kq)),
                 stream=True, extra_tools=ctx.tools() if ctx else None, tool_executor=ctx,
             ):
                 t = ev["type"]
@@ -800,7 +830,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                     yield sse({"type": "meta", "action": "proceed", "normalized_query": normalized_query,
                                "passages": passages, "sources": web_sources, "iterations": ev["iteration"],
                                "agentic": True, "confidence_score": cc, "hallucination_warning": hw,
-                               "cache_hit": False, "memories_used": memories_used, **_review_meta_field(ctx, mat)})
+                               "cache_hit": False, "memories_used": memories_used, **_review_meta_field(ctx, mat), **an_toan})
                 elif t == "token":
                     stream_full_answer += ev["text"]
                     if not hold:
@@ -831,7 +861,11 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                             })
                         except Exception:
                             pass
+            if sau:
+                yield sse({"type": "token", "text": "\n\n" + sau})
         except Exception as e:
+            if sau:
+                yield sse({"type": "token", "text": sau})
             yield sse({"type": "error", "message": str(e)})
 
         yield sse({"type": "done"})
@@ -1042,6 +1076,8 @@ class ChatTitleRequest(BaseModel):
 @app.post("/chat/title")
 def chat_title(req: ChatTitleRequest, uid: str = Depends(title_access)) -> Dict[str, str]:
     """Tên ngắn (3–8 từ) cho đoạn chat từ câu hỏi đầu + câu trả lời — xem services/chat_title.py."""
+    if chat_safety.dong_0(req.question):       # cờ CHAT_ESCALATE_V2: không gửi tin nhắn dòng 0 cho LLM đặt tên
+        return {"title": chat_safety.TEN_TRUNG_TINH}
     return {"title": generate_chat_title(oai_client, req.question, req.answer)}
 
 
@@ -1131,6 +1167,8 @@ def _chat_contract_check(ctx, answer: str, passages: List[Dict[str, Any]], promp
 
 
 def _chat_may_remember(ctx, req: "RagChatRequest", prompt: str, answer: str) -> bool:
+    if chat_safety.dong_0(prompt):             # cờ CHAT_ESCALATE_V2: tin nhắn dòng 0 không bao giờ vào bộ nhớ
+        return False
     if getattr(ctx, "tai_lieu", False):        # bước 4d: lượt kèm tài liệu từ ô chat không đi qua trích fact
         return False
     return review_chat.may_remember(ctx, prompt, answer)

@@ -47,6 +47,7 @@ models/vietocr/
 # Bộ câu thử chuyển người / an toàn: cùng cách làm
 /evaluation/escalate/*
 !/evaluation/escalate/cau_thu.yaml
+!/evaluation/escalate/cau_moi.yaml
 !/evaluation/escalate/phieu/
 /evaluation/escalate/phieu/*
 !/evaluation/escalate/phieu/phieu.md

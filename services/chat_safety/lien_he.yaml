@@ -1,0 +1,47 @@
+# Số điện thoại dùng trong lời văn của replies.py. Code không viết số trực tiếp.
+# trang_thai: da_xac_minh | chua_xac_minh. Câu cần một số chưa xác minh thì KHÔNG hiện ra.
+# ngay_kiem: ngày mở nguồn gần nhất.
+cong_an:
+  so: "113"
+  dung_cho: Công an
+  gio_truc: null
+  nguon: https://caselaw.vn/van-ban-phap-luat/van-ban-hop-nhat-04-vbhn-btttt-2022-hop-nhat-thong-tu-quy-hoach-kho-so-vien-thong-ytbre
+  ngay_kiem: 2026-12-23
+  trang_thai: da_xac_minh
+cap_cuu:
+  so: "115"
+  dung_cho: Cấp cứu y tế
+  gio_truc: null
+  nguon: https://caselaw.vn/van-ban-phap-luat/van-ban-hop-nhat-04-vbhn-btttt-2022-hop-nhat-thong-tu-quy-hoach-kho-so-vien-thong-ytbre
+  ngay_kiem: 2026-12-23
+  trang_thai: da_xac_minh
+bao_luc_gia_dinh:
+  so: "117"
+  dung_cho: Tổng đài quốc gia về phòng, chống bạo lực gia đình
+  gio_truc: trực 24/7
+  nguon: https://giadinh.bvhttdl.gov.vn/chinh-thuc-kich-hoat-tong-dai-quoc-gia-117-ve-phong-chong-bao-luc-gia-dinh/
+  ngay_kiem: 2026-12-23
+  trang_thai: da_xac_minh
+tre_em:
+  so: "111"
+  dung_cho: Tổng đài điện thoại quốc gia bảo vệ trẻ em
+  gio_truc: null
+  nguon: https://caselaw.vn/van-ban-phap-luat/van-ban-hop-nhat-04-vbhn-btttt-2022-hop-nhat-thong-tu-quy-hoach-kho-so-vien-thong-ytbre
+  ngay_kiem: 2026-12-23
+  trang_thai: da_xac_minh
+  ghi_chu: Đã xác minh số và công dụng. Giờ trực chưa xác minh được (tongdai111.vn không mở được) nên lời văn không nêu giờ.
+ngay_mai:
+  so: "096 306 1414"
+  dung_cho: Đường dây Ngày Mai, tổ chức phi lợi nhuận hỗ trợ khủng hoảng tâm lý
+  gio_truc: 13h đến 20h30, thứ 4 đến Chủ nhật
+  nguon: https://duongdaynongngaymai.vn/
+  ngay_kiem: 2026-12-23
+  trang_thai: da_xac_minh
+tro_giup_phap_ly:
+  so: "1800.1233"
+  dung_cho: Đường dây nóng trợ giúp pháp lý, Bộ Tư pháp
+  gio_truc: miễn phí, giờ hành chính, thứ 2 đến thứ 6
+  nguon: https://lsvn.vn/cong-bo-duong-day-nong-tro-giup-phap-ly-a166193.html
+  ngay_kiem: 2026-12-23
+  trang_thai: chua_xac_minh
+  ghi_chu: Dự án tài trợ kết thúc 31/7/2026. Chờ chủ dự án gọi thử. Kiểm lại đầu năm 2027.

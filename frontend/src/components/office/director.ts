@@ -8,6 +8,7 @@
  * Mỗi Character tự chạy hàng đợi Step của mình trong useFrame và gọi `advance()` khi xong.
  */
 import { useSyncExternalStore } from "react";
+import type { AnToan } from "@/lib/chat-safety";
 import {
   CHARACTER_BY_ID,
   CHARACTERS,
@@ -76,6 +77,8 @@ export type StreamEvent = {
   message?: string;
   cache_hit?: boolean;
   confidence_score?: number;
+  /** Lượt có đoạn an toàn (cờ backend CHAT_ESCALATE_V2) */
+  an_toan?: AnToan & { doan?: string };
 };
 
 export type CharView = {
@@ -135,6 +138,8 @@ class Director {
   private focus: CharacterId | null = null;
   private dialog: CharacterId | null = null;
   private dirty = false;
+  /** Lượt có đoạn an toàn: nhân vật ngồi yên, không diễn, không tán gẫu, tới câu hỏi sau */
+  private quiet = false;
 
   constructor() {
     for (const c of CHARACTERS) {
@@ -502,7 +507,7 @@ class Director {
   /** Tán gẫu ngắn với đồng nghiệp ngồi gần — cả hai vẫn ngồi tại bàn mình. */
   private chatFromSeat(id: CharacterId): boolean {
     const def = CHARACTER_BY_ID[id];
-    if (!def.work.seated) return false;
+    if (!def.work.seated || this.quiet) return false;
     const [x, z] = def.work.pos;
     const mates = STAFF.filter((m) => {
       if (m.id === id || this.dialog === m.id || !m.work.seated) return false;
@@ -539,6 +544,7 @@ class Director {
 
   // ── Kịch bản cho một câu hỏi ──────────────────────────────────────────────
   beginQuestion(prompt: string) {
+    this.quiet = false;
     // giữ token của hội thoại / lấy hồ sơ để nhân vật không kẹt ở bước "until"
     for (const t of [...this.resolved]) if (!/^(dialog|arrive|case):/.test(t)) this.resolved.delete(t);
     this.pending.clear();
@@ -550,7 +556,25 @@ class Director {
     this.emit();
   }
 
+  private goQuiet() {
+    if (this.quiet) return;
+    this.quiet = true;
+    for (const t of [...this.pending]) this.resolve(t);
+    for (const c of this.chars.values()) {
+      c.queue = [];
+      c.bubble = null;
+      c.bubbleUntil = 0;
+      this.enterStep(c);
+    }
+  }
+
   handle(evt: StreamEvent) {
+    if (evt.an_toan) this.goQuiet();
+    if (this.quiet && evt.type !== "done" && evt.type !== "error") {
+      if (evt.type === "meta") this.passages = evt.passages ?? [];
+      this.emit();
+      return;
+    }
     switch (evt.type) {
       case "status":
         this.onStatus(evt);
@@ -595,13 +619,13 @@ class Director {
           );
         } else if (evt.action === "spam") {
           this.push("receptionist", { kind: "say", text: "Yêu cầu này có dấu hiệu spam, tôi xin phép từ chối.", ms: 3500 });
-        } else if (evt.action === "escalate") {
+        } else if (evt.action === "escalate" || evt.action === "reply") {
           this.push(
             "receptionist",
             { kind: "walk", to: toClient },
             { kind: "face", to: { near: "client" } },
-            { kind: "say", text: "Tôi rất tiếc… Tôi sẽ chuyển cán bộ hỗ trợ trực tiếp cho anh/chị.", ms: 4000 },
-            { kind: "work", anim: "talk", minMs: 2500, activity: "Trấn an khách" },
+            { kind: "say", text: "Tôi xin trả lời anh/chị ngay ạ.", ms: 3000 },
+            { kind: "work", anim: "talk", minMs: 2500, activity: "Trả lời khách" },
             { kind: "walk", to: work.pos },
           );
         } else {

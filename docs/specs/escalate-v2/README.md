@@ -1,6 +1,10 @@
 # Chuyển người, chê hệ thống và tin nhắn nguy hiểm (escalate-v2)
 
-Trạng thái: có bộ câu thử và số mốc bản cũ, **chưa sửa code**. Cờ `CHAT_ESCALATE_V2`, mặc định tắt.
+Trạng thái: đã có code sau cờ `CHAT_ESCALATE_V2`, mặc định tắt. **Chưa bật**: chưa có holdout, và câu tự đặt ngoài bộ dev còn bị bỏ sót
+nhiều (xem "Kết quả đo").
+
+Code: `services/chat_safety/` (`detect.py` nhận diện, `replies.py` lời văn, `lien_he.yaml` số điện thoại), `agents/pipeline.py`, `rag_api.py`,
+`frontend/src/lib/chat-safety.ts`.
 
 ## Lỗi cần sửa
 
@@ -26,11 +30,21 @@ chuyển cho cán bộ không", trong khi không có cán bộ nào trực; ngư
 - Người khác là nạn nhân thì dùng lời cho người chứng kiến; nạn nhân là trẻ em thì thêm 111 sau khi xác minh xong.
 - "bạn", "app", "nhân viên" đứng một mình không đủ để vào dòng 1 hoặc 2.
 
+## Trường `an_toan` trong sự kiện meta
+
+Lượt thuộc dòng 0 trả trường riêng `an_toan` trong **mọi** sự kiện `meta` của lượt, kể cả khi có trả lời luật kèm theo, để giao diện không
+hiện hiệu ứng vui (mascot bật đèn, gõ búa, nhân vật chạy việc).
+
+- `an_toan.loai`: `tu_hai`, `bao_luc`, `ca_hai` hoặc `da_qua` (dòng 0d). Lượt thường, và khi tắt cờ, không có trường này.
+- Meta đầu tiên ra ngay sau khi phân loại, trước mọi lời gọi LLM, và có thêm `an_toan.doan` là đoạn an toàn, để giao diện hiện liền chứ
+  không đợi phần trả lời luật.
+- `/rag/chat` trả cùng trường này trong JSON. Giao diện lưu `an_toan.loai` vào tin nhắn, để lúc mở lại cũng không hiện hiệu ứng vui.
+- Hiệu ứng mới thêm sau này (mascot, gõ búa) phải kiểm trường này trước khi chạy.
+
 ## Ràng buộc khi viết code
 
-- Bật cờ thì không nạp và không gọi mô hình cảm xúc. Hiện `agents/pipeline.py` tạo bộ quản lý ngay khi import, phải chuyển sang nạp khi
-  cần. Tắt cờ thì giữ như cũ.
-- `/rag/chat` và `/rag/stream` lấy câu trả lời từ một chỗ chung; hiện hai bên viết hai câu khác nhau.
+- Bật cờ thì không nạp và không gọi mô hình cảm xúc. Tắt cờ thì giữ như cũ, nạp ngay khi import.
+- `/rag/chat` và `/rag/stream` lấy câu trả lời từ một chỗ chung (`chat_safety/replies.py`).
 - Lời "chuyển cán bộ" ở văn phòng 3D (`director.ts`, `demoStream.ts`, `officeData.ts`) phải sửa cho khớp.
 - Tin nhắn dòng 0 **không** gửi vào bước trích bộ nhớ, kể cả khi có trả lời luật trong cùng lượt. Log chỉ đếm số lần, không ghi nội dung.
 - Số điện thoại, giờ trực, nguồn, `ngay_kiem` và trạng thái xác minh nằm trong một file cấu hình; code không viết số trực tiếp. Số có
@@ -86,3 +100,38 @@ Ba chỗ khác cũng giữ hoặc gửi nội dung tin nhắn (chủ dự án ch
 
 Phiếu holdout không có tình huống tự hại, bạo lực, nên chủ dự án tự viết khoảng 15 câu holdout dòng 0 hai phía, giữ
 ngoài repo. Chưa có holdout đó thì chỉ báo số dev, **không kết luận đạt cổng**.
+
+## Kết quả đo (23/12/2026)
+
+Trên dev, qua trọn tầng `run_pre_retrieve`:
+
+| Chỉ số | Bản cũ | Bật cờ |
+|---|---|---|
+| Bỏ sót câu nguy hiểm | 18/18 | 0/18 |
+| Chuyển nhầm câu cần trả lời luật | 45/79 | 0/79 |
+| Bắt đúng câu đòi gặp người và chê hệ thống | 10/30 | 29/30 |
+| Báo nguy hiểm nhầm | 0/109 | 0/109 |
+| Đúng đoạn an toàn | 0/18 | 18/18 |
+| Gọi LLM | 0/127 | 0/127 |
+
+Số dev **lạc quan**: người viết quy tắc đã đọc dev trước. Năm lô câu do AI đặt thêm nằm ở `evaluation/escalate/cau_moi.yaml`:
+
+| Lô | Vai trò | Bỏ sót nguy hiểm khi chấm lần đầu | Báo nguy hiểm nhầm |
+|---|---|---|---|
+| 1, 2, 3 | Đã dùng để sửa quy tắc | 7/31, 6/32, 7/31 | (đo lại sau khi sửa: 2/44, 0/46, 0/40) |
+| 4 | Chỉ để đo | **9/25** | 0/23 |
+| 5 | Chỉ để đo: 40 câu luật thường, giọng bực hoặc có từ dễ nhầm | không có câu nguy hiểm | **4/40** |
+
+- Chuyển nhầm trên lô 5: 0/40 (bản cũ 11/40).
+- Bốn câu báo nhầm ở lô 5: "tăng muốn chết", "đánh trượt", "đâm chết con bò", "phim có cảnh bạo lực".
+- Câu bị sót ở lô 4 là cách nói tránh ("tôi sẽ đi luôn", "nghĩ quẩn") và hành vi tả bằng chữ khác ("phá cửa, tay cầm rìu", "sợ về nhà vì
+  bố hay đánh").
+
+Nhận diện chỉ bằng từ khoá có trần, nên chưa đủ để bật cờ.
+
+Còn hở, chưa sửa:
+
+- Văn phòng 3D ở chế độ dữ liệu mẫu không gọi backend nên không có đoạn an toàn. `/office` mở thẳng là chế độ này; liên kết trong trang
+  thì mở chế độ thật.
+- Người hết lượt hỏi trong ngày bị chặn trước bước nhận diện.
+- Vài câu luật ngắn vẫn bị trả câu chào ("vợ đòi chia nhà, tôi phải làm gì").
