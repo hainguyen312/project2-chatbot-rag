@@ -51,6 +51,15 @@ def phan_tram(trich: str) -> Optional[SoDoc]:
     return SoDoc(_f(m.group(1)), m.group(0))
 
 
+_KHONG_LAI = re.compile(r"(?<!\w)(?:không|miễn)\s+(?:phải\s+)?(?:(?:tính|có|lấy|trả|chịu|thu)\s+)?(?:tiền\s+)?lãi(?!\w)(?!\s+suất\s+(?:cao|vượt|quá|cố định))", re.IGNORECASE)
+_KHONG_LAI_CO_DIEU_KIEN = re.compile(r"%|phần trăm|(?<!\w)(?:đầu|sau đó|sau thời gian|trừ|nếu|chỉ|một phần|khuyến mại|ưu đãi)(?!\w)|\d+\s*(?:tháng|năm|tuần|ngày)(?!\w)", re.IGNORECASE)
+
+
+def khong_tinh_lai(trich: str) -> bool:
+    """Câu ghi rõ không tính lãi, không kèm điều kiện ("3 tháng đầu", "trừ…", "sau đó…") và không nêu mức nào."""
+    return _KHONG_LAI.search(trich) is not None and _KHONG_LAI_CO_DIEU_KIEN.search(trich) is None
+
+
 def so_ngay(trich: str) -> Optional[SoDoc]:
     """Thời gian quy ra ngày (tháng = 30 ngày, ghi rõ quy đổi). Nhiều mức → None."""
     hits = {(m.group(1), m.group(2).lower()) for m in _DAYS.finditer(trich or "")}

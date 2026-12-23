@@ -206,8 +206,13 @@ export function dienSan(mau: MauVanBan, goiY: Record<string, string>, b: BanDien
     if (v[id] !== undefined) return;                       // có rồi, hoặc người dùng đã xoá trống
     v[id] = g; nguon[id] = n;
   };
-  // Tin nhắn có số đã trả ("vay 50 triệu, trả được 10 triệu") thì không rõ số còn lại nói về lúc nào: để người dùng tự nhập các ô liên quan
-  const boQua = new Set(mau.truong.flatMap((t) => (t.tinh ? [t.id, ...(goiY[t.id] ? t.tinh.hieu : [])] : [])));
+  // Ô tự tính không nhận số từ tin nhắn. Tin nhắn có số đã trả ("nợ 50 triệu, trả được 10 triệu") thì "nợ" có thể là số ban đầu:
+  // chỉ điền số còn lại khi ba con số khớp nhau, không khớp thì để trống. Số vay ban đầu đi với "vay" nên vẫn điền.
+  const boQua = new Set(mau.truong.flatMap((t) => {
+    if (!t.tinh) return [];
+    const [dau, con] = t.tinh.hieu, tra = goiY[t.id];
+    return tra && Number(goiY[dau]) - Number(goiY[con]) !== Number(tra) ? [t.id, con] : [t.id];
+  }));
   for (const t of mau.truong) if (goiY[t.id] && !boQua.has(t.id)) dat(t.id, vietVao(t, goiY[t.id]), "tin_nhan");
   for (const t of mau.truong) for (const [k, ma] of Object.entries(t.suy_tu ?? {})) if (goiY[k]) dat(t.id, ma, "tin_nhan");
   for (const t of mau.truong) if (t.mac_dinh_gia_tri) dat(t.id, t.mac_dinh_gia_tri === "hom_nay" ? vietNgay(nay) : t.mac_dinh_gia_tri, "goi_y");

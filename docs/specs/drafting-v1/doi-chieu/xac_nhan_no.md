@@ -113,3 +113,10 @@ lãi, theo luật 10%/năm: 54.789 đồng. Lãi cũ không sinh lãi ở cả h
 > (Điều 429 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)
 >
 > Thời hiệu khởi kiện để yêu cầu Tòa án giải quyết tranh chấp hợp đồng là 03 năm, kể từ ngày người có quyền yêu cầu biết hoặc phải biết quyền và lợi ích hợp pháp của mình bị xâm phạm.
+
+## Điền sẵn từ tin nhắn và rà soát
+
+- Số tiền đi với "vay", "cho vay", "mượn" vào ô số tiền vay ban đầu; chỉ "còn nợ", "nợ", "thiếu" mới vào ô nợ gốc còn lại. Tiền lãi ("mới trả lãi 5 triệu")
+  không vào ô nào. Không rõ thì để trống.
+- Mẫu dành cho hai cá nhân: nợ ngân hàng, công ty thì trả lời ngoài phạm vi (`to_chuc`).
+- `scope: vay`: rà soát như hợp đồng vay. Hai khoản 5c, 5d đúng mức khoản 5 Điều 466 thì bộ rà soát không báo trái luật.

@@ -189,6 +189,67 @@ def test_review_code_only_when_review_is_on(monkeypatch):
     assert drafting.khai_bao("vay")["ra_soat"] == "vay"
 
 
+def test_debt_paper_is_reviewed_as_a_loan(monkeypatch):
+    _bat(monkeypatch, "vay,xac_nhan_no")
+    monkeypatch.setenv("DOC_REVIEW_V2", "1")
+    assert _endpoint()("xac_nhan_no", "u1")["ra_soat"] == "vay"
+    monkeypatch.delenv("DOC_REVIEW_V2")
+    assert _endpoint()("xac_nhan_no", "u1")["ra_soat"] is None
+
+
+def test_debt_paper_review_is_not_skipped_as_other_type(monkeypatch):
+    """Luồng giao diện: /review/prepare đoán "khac", chonSan chọn sẵn `ra_soat`, PrepareCard gửi contract_type đó → phải được rà soát thật."""
+    from services import doc_review as dr
+    from services.contract_review import drafts, v2
+    from tests.conftest import ScriptedChatClient
+    from tests.test_review_v2_prepare import _analysis_llm, _llm
+
+    monkeypatch.setenv("DOC_REVIEW_TYPE_GATE", "1")
+    monkeypatch.setattr(dr, "WEB_MODE", "off")
+    chu = next(c["text"] for c in json.loads((ROOT / "evaluation/drafting_review/xac_nhan_no.json").read_text(encoding="utf-8")) if c["id"] == "no2")
+    khac = _llm({"loai": "khac", "ten_loai_goi_y": "Giấy xác nhận nợ", "trich_loai": "GIẤY XÁC NHẬN NỢ", "ngay_ky_trich": "",
+                 "cac_ben": [{"vai_tro": "Bên cho vay", "nhan": "[CA_NHAN_1]", "trich": "BÊN CHO VAY"}, {"vai_tro": "Bên vay", "nhan": "[CA_NHAN_2]", "trich": "BÊN VAY"}]})
+    kho = drafts.MemoryDrafts()
+    p = v2.prepare(khac, chu, store=kho, owner="u1", source={"type": "text"})
+    loai = T.LOAI["xac_nhan_no"].khai_bao["scope"]
+    assert p["loai_hop_dong"]["ma"] == "khac" and next(t for t in p["cac_loai"] if t["ma"] == loai)["ho_tro"] is True
+    ben = next(b["nhan"] for b in p["cac_ben"] if b["ma"] == "ben_vay")
+
+    def chay(ma, client):
+        return list(v2.analyze_events(dr.review_events, client, lambda q: [], store=kho, owner="u1", draft_id=p["draft_id"], party=ben, contract_type=ma))[-1]
+    assert chay("khac", ScriptedChatClient([]))["trang_thai"] == "chua_ho_tro"          # đúng cái bẫy đã gặp khi đo PR #56
+    client = _analysis_llm()
+    r = chay(loai, client)
+    assert r["type"] == "result" and "trang_thai" not in r and r["loai_hop_dong"]["ma"] == "vay" and len(client.requests) == 2
+
+
+@pytest.mark.parametrize("cau, mong", [
+    ("anh Nam vay tôi 50 triệu", {"goc_ban_dau": "50000000"}), ("cho vay 100 triệu ngày 1/3/2024", {"goc_ban_dau": "100000000"}),
+    ("mượn 20 triệu không lãi", {"goc_ban_dau": "20000000"}), ("vay không lãi 50 triệu", {"goc_ban_dau": "50000000"}), ("anh nam vay toi 50 trieu", {"goc_ban_dau": "50000000"}),
+    ("tôi nợ anh ấy 7 triệu", {"so_tien": "7000000"}), ("bạn tôi thiếu tôi 20 triệu", {"so_tien": "20000000"}), ("giấy xác nhận nợ 40 triệu", {"so_tien": "40000000"}),
+    ("Vay 50 triệu, còn nợ 30 triệu", {"goc_ban_dau": "50000000", "so_tien": "30000000"}), ("vay 50 triệu còn nợ 30 triệu", {"goc_ban_dau": "50000000", "so_tien": "30000000"}),
+    ("còn nợ 30 triệu tiền vay", {"so_tien": "30000000"}), ("vay 50 triệu, trả được 10 triệu", {"goc_ban_dau": "50000000", "da_tra": "10000000"}),
+    ("vay 50 triệu, mới trả lãi 5 triệu", {"goc_ban_dau": "50000000"}), ("mới trả lãi 5 triệu", {}), ("mới trả được 5 triệu tiền lãi", {}), ("còn nợ lãi 5 triệu", {}),
+    ("khoản 40 triệu", {}), ("đổi số tiền thành 60 triệu", {}), ("toi muon lam giay 50 trieu", {}),
+])
+def test_debt_paper_puts_each_amount_in_the_right_box(cau, mong):
+    from services.drafting import gia_tri
+    from services.drafting.chuan import chuan
+    assert gia_tri.goi_y(chuan(cau), T.LOAI["xac_nhan_no"]) == mong
+
+
+@pytest.mark.parametrize("cau, nhanh, loai", [
+    ("soạn giấy nhận nợ ngân hàng", "ngoai_pham_vi", "to_chuc"), ("soan giay nhan no ngan hang", "ngoai_pham_vi", "to_chuc"),
+    ("soạn giấy nhận nợ 50 triệu của ngân hàng", "ngoai_pham_vi", "to_chuc"), ("viết giấy xác nhận nợ giữa tôi và công ty ABC", "ngoai_pham_vi", "to_chuc"),
+    ("soạn giấy xác nhận nợ, chuyển khoản qua ngân hàng", "ro", "xac_nhan_no"), ("soạn giấy xác nhận nợ trả bằng chuyển khoản ngân hàng", "ro", "xac_nhan_no"),
+    ("soạn giấy xác nhận nợ với bạn cùng công ty", "ro", "xac_nhan_no"),
+])
+def test_debt_to_a_bank_or_company_is_out_of_scope(cau, nhanh, loai):
+    from services.drafting import intent
+    kq = intent.xet(cau)
+    assert (kq.nhanh, kq.loai) == (nhanh, loai)
+
+
 def test_debt_paper_identity_fields_all_have_labels():
     t = {x["id"]: x for x in T.LOAI["xac_nhan_no"].xuat()["truong"]}
     assert {i for i, x in t.items() if x["dinh_danh"]} == {f"{b}_{k}" for b in ("cho_vay", "vay") for k in ("ho_ten", "nam_sinh", "can_cuoc", "dia_chi", "dien_thoai")} | {"noi_ky"}

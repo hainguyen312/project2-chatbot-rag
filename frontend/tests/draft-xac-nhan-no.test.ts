@@ -112,10 +112,15 @@ describe("thẻ", () => {
     expect(k({ so_tien: "60.000.001" }).loi).toEqual({ so_tien: "Nợ gốc còn lại không được lớn hơn số tiền vay ban đầu (60.000.000 đồng)." });
     expect(k({ so_tien: "60.000.000" }).loi).toEqual({});
   });
-  it("tin nhắn có số đã trả thì không tự điền các số liên quan; không có thì điền", () => {
+  it("tin nhắn có số đã trả thì không tự điền số còn lại, trừ khi ba số khớp; số vay ban đầu vẫn điền", () => {
     const trong = { v: {}, nguon: {}, vai_tro: null };
     expect(dienSan(NO, { so_tien: "50000000", da_tra: "10000000" }, trong, NAY).v).toEqual({ ngay_ky: "23/12/2026", lai_cham_tra: "theo_luat", tra_truoc_han: "theo_luat" });
     expect(dienSan(NO, { so_tien: "50000000" }, trong, NAY).v.so_tien).toBe("50.000.000");
+    const v = (g: Record<string, string>) => { const x = dienSan(NO, g, trong, NAY).v; return [x.goc_ban_dau, x.so_tien, x.da_tra]; };
+    expect(v({ goc_ban_dau: "50000000", da_tra: "10000000" })).toEqual(["50.000.000", undefined, undefined]);
+    expect(v({ goc_ban_dau: "50000000", so_tien: "40000000", da_tra: "10000000" })).toEqual(["50.000.000", "40.000.000", undefined]);
+    expect(v({ goc_ban_dau: "50000000", so_tien: "30000000", da_tra: "10000000" })).toEqual(["50.000.000", undefined, undefined]);
+    expect(v({ goc_ban_dau: "50000000", so_tien: "30000000" })).toEqual(["50.000.000", "30.000.000", undefined]);
   });
   it("ngày: không lùi ngày ký, ngày đã qua không ở tương lai, ngày trả sau ngày ký", () => {
     expect(k({ ngay_ky: "22/12/2026" }).loi.ngay_ky).toBe("Ngày ký giấy này không được lùi về trước hôm nay (23/12/2026).");

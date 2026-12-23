@@ -176,6 +176,11 @@ Quy tắc của engine:
   luật (BLDS Điều 470 khoản 2). LLM nói khoản đó trái luật → thay bằng một lưu ý mức thấp "luật cho phép, nhưng bất lợi cho bên vay nếu trả sớm",
   không kèm câu sửa; đếm ở `ha_tra_som`. Vay không kỳ hạn, không đọc chắc kỳ hạn hay mức lãi, bên cho vay là tổ chức, hoặc cùng khoản còn phí,
   phạt, bồi thường → giữ nguyên phát hiện của LLM.
+- Rule `kieu: cho_phep` cho lãi chậm trả (`rules/cham_tra.py`), BLDS Điều 466 khoản 5: `VAY_LAI_QUA_HAN_DUNG_MUC` (lãi trên nợ gốc quá hạn không quá
+  150% lãi suất vay) và `VAY_LAI_TREN_LAI_DUNG_MUC` (lãi trên tiền lãi chậm trả theo mức khoản 2 Điều 468, tức 10%/năm). LLM nói **đúng câu đó** trái
+  luật hoặc vượt trần → bỏ, đếm ở `bo_cham_tra`. Chỉ áp khi đọc chắc một mức lãi vay không quá trần. Nhập lãi vào gốc, thu lãi trước, có phạt hay phí đi
+  cùng, còn mức chậm trả khác, bên cho vay là tổ chức hoặc không rõ → giữ nguyên.
+- Rule có `khong_lai_thi_thoi`: khoản ghi rõ "không tính lãi", không kèm điều kiện → `khong_ap_dung`, không hiện "Cần đối chiếu với …".
 - Mỗi rule có ít nhất 3 unit test: vượt ngưỡng, đúng ngưỡng, không áp dụng.
 
 ## 5. Che dữ liệu cá nhân

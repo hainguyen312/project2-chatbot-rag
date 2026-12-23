@@ -50,7 +50,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   if (url === "/api/chats" && method === "GET") return ok({ chats: [chat()] });
   if (url === "/api/chats/c1") { Object.assign(luu, JSON.parse(raw)); return ok({ chat: chat() }); }
   if (url === "/api/drafting/types/vay") return ok({ ...VAY, ra_soat: "vay" });
-  if (url === "/api/drafting/types/xac_nhan_no") return ok({ ...NO, ra_soat: null });
+  if (url === "/api/drafting/types/xac_nhan_no") return ok({ ...NO, ra_soat: "vay" });
   if (url === "/api/review/prepare") return ok(CHUAN_BI);
   if (url === "/api/review") return new Response(`data: ${JSON.stringify(KET_QUA)}\n\n`, { status: 200 });
   if (url.endsWith("/settings")) return ok({ mode: "off" });
@@ -265,7 +265,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
     const khung = await screen.findByRole("dialog", { name: "Giấy xác nhận nợ" });
     for (const s of ["Nợ gốc đã trả: 18.216.020 đồng", "khoản 2.2 chia đều", GIA.vay_ho_ten]) expect(khung.textContent).toContain(s);
-    expect(within(khung).queryByRole("button", { name: "Rà soát bản này" })).toBeNull();
+    within(khung).getByRole("button", { name: "Rà soát bản này" });       // rà soát theo loại vay
     await taiWord(khung, /^Giay xac nhan no \d\d-\d\d-\d{4}\.docx$/);
     sach();
     fireEvent.click(within(khung).getByRole("button", { name: "Sửa thông tin" }));

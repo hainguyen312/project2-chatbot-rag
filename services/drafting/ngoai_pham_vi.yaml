@@ -21,6 +21,7 @@ to_chuc:
   dau_hieu:
     - '(?:hợp đồng|thỏa thuận)(?: \w+){0,2} (?:lao động|thử việc|góp vốn|hợp tác|liên doanh|nhượng quyền|đại lý|thầu|giao thầu|nhân viên|cộng tác viên|bảo mật thông tin|giúp việc|xây dựng|thi công)'
     - '(?:với|của|cho|giữa|từ|bên|tại|là|giữa hai) (?:một |1 |cái |hai )?(?:ngân hàng|công ty|doanh nghiệp|tổ chức|trường học|cơ quan|công ty tài chính|hợp tác xã)'
+    - '(?:nợ|thiếu)(?: (?:tiền|với|của|từ|cho|bên|một|\d+|tỷ|triệu|vay|quá hạn))* (?:ngân hàng|công ty|doanh nghiệp|quỹ tín dụng|hợp tác xã)|nợ(?: \w+){0,6} và (?:ngân hàng|công ty|doanh nghiệp|quỹ tín dụng)'
     - 'vay(?: \w+){0,2} ngân hàng|công ty (?:tôi|mình|em|chúng tôi|bên tôi)|(?:thành lập|điều lệ|cổ phần|góp vốn) (?:công ty|doanh nghiệp)|góp vốn|hợp tác kinh doanh|hợp tác làm ăn'
     - 'trả lương|lương (?:tháng|cứng|theo tháng|\d+)|phục vụ quán|phụ (?:bán|quán)|(?:nhận|tuyển|thuê) nhân viên'
 nha_dat:

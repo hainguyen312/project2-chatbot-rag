@@ -8,6 +8,7 @@ ai_doi_chieu:
   nguon: [docs/specs/drafting-v1/doi-chieu/xac_nhan_no.md, "https://vbpl.vn/van-ban/chi-tiet/95942"]
 chu_du_an_duyet: null
 nguoi_duyet: null
+scope: vay                         # rà soát như hợp đồng vay (thẻ xác nhận chọn sẵn loại này)
 ten_van_ban:
   - '(?:giấy|giấy tờ|biên bản|biên nhận|bản|văn bản|thỏa thuận|hợp đồng|cam kết|đơn)(?: (?:xác nhận|ghi nhận|công nhận|thừa nhận|chốt|nhận|ghi|cam kết|thiếu|mắc|công|khất|đối chiếu|trả|về|còn|đang|đã|khoản|số|tiền))* (?:nợ|công nợ)'
   - '(?:xác nhận|ghi nhận|công nhận|chốt) (?:còn )?(?:khoản |số )?(?:công )?nợ'
@@ -51,7 +52,8 @@ ghi_chu_the:
 truong:                             # khoá riêng của mẫu này: tinh, khong_qua, chi_nhan_ngay, toi_thieu, nhac_khi (03-thiet-ke.md mục 6)
   - {id: ngay_nhan_tien, ten: Ngày bên vay nhận tiền, nhom: Khoản vay ban đầu, kieu: ngay, dinh_danh: false, bat_buoc: true, chi_nhan_ngay: da_qua,
      nhac_khi: [{truoc_ngay: "2017-01-01", chu: "Khoản vay có từ trước ngày 01/01/2017, khi Bộ luật Dân sự năm 2015 chưa có hiệu lực. Một số nội dung có thể phải theo luật cũ, nên hỏi luật sư trước khi ký."}]}
-  - {id: goc_ban_dau, ten: Số tiền vay ban đầu, kieu: tien, dinh_danh: false, bat_buoc: true, goi_nhap: "50.000.000"}
+  - {id: goc_ban_dau, ten: Số tiền vay ban đầu, kieu: tien, dinh_danh: false, ten_goi: ["số tiền vay ban đầu", "số tiền vay", "số vay ban đầu"],
+     dong_tu_goi: ["cho vay", "vay", "vay nợ", "khoản vay", "tiền vay", "cho mượn", "mượn", "mượn nợ"], bat_buoc: true, goi_nhap: "50.000.000"}
   - id: giay_cu
     ten: Lúc vay có làm giấy tờ không?
     kieu: chon
@@ -74,7 +76,9 @@ truong:                             # khoá riêng của mẫu này: tinh, khong
   - {id: ngay_den_han_cu, ten: Quá hạn từ ngày, kieu: ngay, dinh_danh: false, bat_buoc: true, chi_nhan_ngay: da_qua, sau_ngay: ngay_nhan_tien, khi: {bang: {tinh_trang: qua_han}},
      nhac_khi: [{qua_nam: {so: 3, den: ngay_ky}, chu: "Khoản nợ đã quá hạn trên 03 năm. Ký giấy này có thể ảnh hưởng tới quyền khởi kiện của cả hai bên, và cách hiểu luật ở điểm này còn khác nhau. Hai bên nên hỏi luật sư trước khi ký."}]}
   - {id: ngay_ky, ten: Ngày ký giấy này, nhom: Số nợ tính đến ngày ký, kieu: ngay, dinh_danh: false, bat_buoc: true, mac_dinh_gia_tri: hom_nay, chi_nhan_ngay: tu_hom_nay}
-  - {id: so_tien, ten: Nợ gốc còn lại, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền còn nợ", "số tiền nợ", "số tiền", "khoản nợ", "số nợ", "tiền nợ", "tiền"], dong_tu_goi: ["còn nợ", "nợ", "thiếu", "vay", "mượn"],
+  - {id: so_tien, ten: Nợ gốc còn lại, kieu: tien, dinh_danh: false, ten_goi: ["nợ gốc còn lại", "số tiền còn nợ", "số tiền nợ", "khoản nợ", "số nợ", "tiền nợ"],
+     dong_tu_goi: ["còn nợ", "đang nợ", "xác nhận nợ", "nhận nợ", "thiếu nợ", "nợ", "còn thiếu", "thiếu"],      # không có mac_dinh: con số không rõ là tiền gì thì để trống
+    
      bat_buoc: true, khong_qua: goc_ban_dau, goi_nhap: "Không gồm tiền lãi"}
   - {id: da_tra, ten: Nợ gốc đã trả, kieu: tien, dinh_danh: false, ten_goi: ["số tiền đã trả", "số đã trả"], dong_tu_goi: ["đã trả", "trả được", "mới trả"], tinh: {hieu: [goc_ban_dau, so_tien]}}
   - id: lai_cu

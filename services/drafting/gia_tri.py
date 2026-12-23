@@ -152,6 +152,16 @@ def tim(c: Cau) -> list[GiaTri]:
     return sorted(out, key=lambda g: g.dau)
 
 
+# "mới trả lãi 5 triệu", "còn nợ 3 tháng tiền lãi 5 triệu": tiền lãi, không phải gốc. "vay không lãi 50 triệu", "vay lãi 12% 50 triệu" thì vẫn là gốc
+_TIEN_LAI_TRUOC = Mau(r"(?<!không )(?<!không tính )(?<!không có )(?<!không lấy )lãi(?! suất)(?! \d+(?:[·¸]\d+)* (?:%|phần trăm))")
+_TIEN_LAI_SAU = Mau(r"^ *(?:là )?(?:tiền )?lãi(?= *$| (?:rồi|thôi|và|còn|mà|nhé|nha|ạ|của|tháng|cho))")
+_LAN_KHI_BO_DAU = {"mượn", "nợ"}                          # "muon": muốn/mượn; "no": nó/nợ
+
+
+def _la_tien_lai(giua: str, sau: Cau) -> bool:
+    return _TIEN_LAI_TRUOC.co_trong(sau.voi(giua)) or _TIEN_LAI_SAU.co_trong(sau)
+
+
 def _ten(t: Truong) -> list[str]:
     return [*t.ten_goi, *t.dong_tu_goi]
 
@@ -162,10 +172,15 @@ def o_cua(c: Cau, g: GiaTri, loai: Loai) -> tuple[Optional[Truong], bool]:
     if not ung:
         return None, False
     truoc = Cau(c.s[:g.dau].split("|")[-1], c.khong_dau)
+    sau_ve = Cau(c.s[g.cuoi:].split("|")[0], c.khong_dau)
     tot: Optional[tuple[int, int, Truong]] = None
     for t in ung:
         for goi in _ten(t):
+            if c.khong_dau and goi in _LAN_KHI_BO_DAU:
+                continue
             for m in Mau(goi).tim(truoc):
+                if t.kieu == "tien" and "lãi" not in goi and _la_tien_lai(truoc.s[m.end():], sau_ve):
+                    continue
                 if len(truoc.s[m.end():].split()) <= 4 and (tot is None or (m.end(), m.end() - m.start()) > tot[:2]):
                     tot = (m.end(), m.end() - m.start(), t)
     sau = Cau(" " + " ".join(c.s[g.cuoi:].split("|")[0].split()[:3]) + " ", c.khong_dau)

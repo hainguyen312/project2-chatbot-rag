@@ -307,8 +307,7 @@ Tin nhắn lưu trong chat:
      không xoá lần rà soát, hộp xác nhận xoá nói rõ điều này.
   - Chạy được khi `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` tắt. `GET /drafting/types/{ma}` trả `ra_soat` là mã loại bên bộ rà soát khi bật
     `DOC_REVIEW_V2` và bộ rà soát hỗ trợ loại đó; `null` thì không có nút.
-  - Nút chỉ hiện khi `GET /drafting/types/{ma}` trả `ra_soat: true`, tức backend bật `DOC_REVIEW_V2` và loại có
-    `scopes/<loai>.yaml` với `ho_tro: true`. `xac_nhan_no`, `uy_quyen_don_gian`, `ban_xe` không có nút.
+  - Mã đó lấy từ khoá `scope` của mẫu: `xac_nhan_no` khai `scope: vay`, nên được rà soát như hợp đồng vay. `uy_quyen_don_gian`, `ban_xe` chưa có nút.
 - **Tuỳ chọn sau v1:** lưu thông tin của chính người dùng ở `localStorage` khi họ tích chọn, kèm nút xoá.
 
 ## 6. Khai báo loại (`types/<ma>.yaml`)
