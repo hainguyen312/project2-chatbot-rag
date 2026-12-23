@@ -557,6 +557,51 @@ def norm_review_intake(raw: dict) -> dict:
     }
 
 
+# ------------------------------------------------------------------ adapter: nhận diện yêu cầu soạn thảo
+def norm_drafting_intent(raw: dict) -> dict:
+    """Holdout không có `chi_tiet` (chỉ số tổng hợp) nên không có bảng từng câu."""
+    cs = raw.get("chi_so") or {}
+    ti_le = ("the_dien_nham", "ro_dung_loai", "keo_nham", "vai_tro_dung", "goi_y_dung", "dung_het")
+    metrics: dict[str, float] = {"so_cau": raw.get("so_cau") or 0}
+    for k, c in cs.items():
+        if k in ti_le or k.startswith("dung."):
+            if c["tong"]:
+                metrics[k] = c["dat"] / c["tong"]
+        else:
+            metrics[k] = c["dat"]
+    bat_buoc = [c for c in raw.get("cong") or [] if c.get("bat_buoc")]
+    metrics["cong_truot"] = sum(1 for c in bat_buoc if not c.get("dat"))
+    ket_qua = {True: "đạt", False: "không đạt", None: "chưa đo được"}
+
+    def ngan(d: dict) -> str:
+        return " · ".join(str(v) for v in (d.get("nhanh"), d.get("loai"), "cần xác nhận" if d.get("can_xac_nhan") else None) if v)
+
+    rows = [{"id": r["id"], "label": r["cau"], "category": r["mong"]["nhanh"], "pass": r["dat"],
+             "cells": {"mong": ngan(r["mong"]), "ra": ngan(r["ra"]), "duong_cu": r["ra"].get("duong_cu") or "—",
+                       "the": r.get("the_dang_mo") or "—"},
+             "detail": {"mong": r["mong"], "ra": r["ra"]}} for r in raw.get("chi_tiet") or []]
+    llm = (cs.get("goi_llm") or {}).get("dat") or 0
+    cost = _cost_block([], raw.get("so_cau"), "none" if llm else "free",
+                       "Có gọi LLM, chưa ghi token." if llm else "Chạy tại máy, không gọi API.")
+    return {
+        "cost": cost,
+        "metrics": {**metrics, **_cost_metrics(cost)},
+        "variant": f"{raw.get('detector')} · {raw.get('tap')}",
+        "config": {k: raw.get(k) for k in ("detector", "mo_ta", "tap", "nguon", "cau_trung", "trung_khac_nhan", "commit") if raw.get(k)},
+        "tables": [{"title": "Số câu", "columns": ["Số câu", "Trên tổng"],
+                    "rows": [{"label": k, "values": [c["dat"], c["tong"]]} for k, c in cs.items()]},
+                   {"title": "Cổng (05-eval.md)", "columns": ["Kết quả", "Áp cho tập này"],
+                    "rows": [{"label": c["chi_so"], "values": [ket_qua[c["dat"]], "có" if c["bat_buoc"] else "tham khảo"]}
+                             for c in raw.get("cong") or []]}],
+        "groups": [{"id": "cau", "title": "Từng câu (dev)", "columns": [
+            {"key": "mong", "label": "Đúng ra", "fmt": "text"},
+            {"key": "ra", "label": "Kết quả", "fmt": "text"},
+            {"key": "the", "label": "Thẻ đang mở", "fmt": "text"},
+            {"key": "duong_cu", "label": "Đường hiện tại", "fmt": "text"},
+        ], "rows": rows}] if rows else [],
+    }
+
+
 # ------------------------------------------------------------------ registry
 _RET_PIPES = ("hybrid_new", "bm25_only")
 _OPENAI_CHAT = ["gpt-4.1", "gpt-4.1-mini", "gpt-4o", "gpt-4o-mini"]
@@ -751,6 +796,37 @@ SUITES: list[Suite] = [
             MetricSpec("cost.total_usd", "Chi phí", "usd", "down"),
         ],
         normalize=norm_review_intake,
+    ),
+    Suite(
+        id="drafting_intent", kind="eval", name="Nhận diện yêu cầu soạn thảo",
+        description="Tin nhắn chat nào là yêu cầu soạn văn bản, loại nào, khi nào phải hỏi lại "
+                    "(evaluation/drafting_intent, docs/specs/drafting-v1/05-eval.md). Holdout chỉ hiện số tổng hợp.",
+        file_prefix="drafting_intent_", script=["evaluation/eval_drafting_intent.py"],
+        variant_label="Bộ nhận diện · tập",
+        cost_hint="Miễn phí: chạy tại máy, không gọi API.",
+        params=[Param("detector", "Bộ nhận diện", "select", "hien_tai", options=["hien_tai"],
+                      help="hien_tai: bản đang chạy, chưa có soạn thảo; bước 2 thêm tang1 (code) và ca_hai (code + LLM)"),
+                Param("tap", "Tập câu thử", "select", "dev", options=["dev", "holdout"])],
+        metrics=[
+            MetricSpec("the_dien_nham", "Hiện thẻ điền khi phải hỏi", "pct", "down", True),
+            MetricSpec("ro_dung_loai", "Câu rõ ra đúng loại", "pct", "up", True),
+            MetricSpec("keo_nham", "Chat thường bị kéo vào soạn", "pct", "down", True),
+            MetricSpec("doi_o_nham", "Đổi ô nhầm (câu)", "int", "down", True),
+            MetricSpec("ngoai_pham_vi_dung_the", "Ngoài phạm vi bị dựng thẻ (câu)", "int", "down"),
+            MetricSpec("tu_choi_dung_the", "Phải từ chối mà dựng thẻ (câu)", "int", "down"),
+            MetricSpec("hoi_doi_o_thua", "Hỏi đổi ô thừa (câu)", "int", "down"),
+            MetricSpec("doi_khong_hoi", "Phải hỏi mà tự đổi ô (câu)", "int", "down"),
+            MetricSpec("vai_tro_dung", "Vai trò đúng", "pct", "up"),
+            MetricSpec("goi_y_dung", "Dữ kiện bóc đúng", "pct", "up"),
+            MetricSpec("goi_llm_chat", "Lần gọi LLM ở chat thường", "int", "down"),
+            MetricSpec("tra_loi_chao", "Câu soạn bị trả lời như câu chào", "int", "down"),
+            MetricSpec("khong_tra_loi", "Bị chặn spam hoặc chuyển người", "int", "down"),
+            MetricSpec("cong_truot", "Cổng bắt buộc chưa đạt", "int", "down"),
+            MetricSpec("dung_het", "Đạt trên mọi câu", "pct", "up"),
+            MetricSpec("so_cau", "Số câu", "int", "none"),
+            MetricSpec("cost.total_usd", "Chi phí", "usd", "down"),
+        ],
+        normalize=norm_drafting_intent,
     ),
     PytestSuite(
         id="unit_tests", kind="test", name="Unit test (pytest)",
