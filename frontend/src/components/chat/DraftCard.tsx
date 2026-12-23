@@ -4,10 +4,11 @@
  * Giá trị người dùng điền chỉ ở state của thẻ và sessionStorage; các hàm báo ra ngoài (onPatch, onPick…) chỉ mang mã thẻ và trạng thái.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { FileText, X } from "lucide-react";
-import { bangChu } from "@/lib/draft-build";
+import { CalendarDays, FileText, X } from "lucide-react";
+import { bangChu, dongMuc, dungVanBan } from "@/lib/draft-build";
+import { docVanBan, goBan, themBan } from "@/lib/draft-doc";
 import {
-  HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, hieuLuc, homNay, kiem, kyLai, oDauTien,
+  HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
   readMemory, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
 import { HOI_BO, HOI_DONG, type DraftCard } from "@/lib/drafting";
@@ -20,6 +21,8 @@ export type DraftHandlers = {
   openId: string | null;
   /** Đổi trạng thái thẻ điền; false: chưa lưu được. */
   onPatch: (id: string, doi: Partial<DraftCard>) => Promise<boolean>;
+  /** Phiên bản mới đã cất trong trình duyệt: lưu trạng thái vào chat và mở bản xem trước. false: chưa lưu được. */
+  onCreated: (id: string) => Promise<boolean>;
   onPick: (id: string, i: number) => void;
   /** Trả lời câu hỏi đóng thẻ. */
   onClose: (id: string, dong: boolean) => void;
@@ -31,14 +34,14 @@ const nut = "min-h-10 rounded-lg px-3.5 py-2 text-sm font-medium outline-none tr
 const chinh = { background: "var(--accent)", color: "var(--text-on-accent)" };
 const phu = { background: "var(--bg-surface)", border: "1px solid var(--border-strong)", color: "var(--text-primary)" };
 const khung = { background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-primary)" };
-const oNhap = "min-h-10 w-full min-w-0 rounded-lg px-3 py-2 text-base outline-none focus:shadow-[var(--focus-ring)] sm:text-sm [.dark_&]:[color-scheme:dark]";
+const oNhap = "min-h-10 w-full min-w-0 rounded-lg px-3 py-2 text-base outline-none focus:shadow-[var(--focus-ring)] scroll-mb-32 scroll-mt-4 sm:text-sm [.dark_&]:[color-scheme:dark]";
 
 export function DraftCardView({ card, content, ...h }: { card: DraftCard; content: string } & DraftHandlers) {
   if (card.the === "lam_ro") return <Question card={card} content={content} {...h} />;
   if (card.the === "huy") return <CloseQuestion card={card} {...h} />;
   if (card.cho && card.trang_thai === "dang_dien")
     return (
-      <Hoi loi={HOI_BO} nhan="Bỏ bản đang điền?">
+      <Hoi id={card.id} loi={HOI_BO} nhan="Bỏ bản đang điền?">
         <button type="button" disabled={h.busy} className={nut} style={chinh} onClick={() => h.onReplace(card.id, false)}>Giữ lại</button>
         <button type="button" disabled={h.busy} className={nut} style={phu} onClick={() => h.onReplace(card.id, true)}>Bỏ bản đang điền</button>
       </Hoi>
@@ -46,9 +49,9 @@ export function DraftCardView({ card, content, ...h }: { card: DraftCard; conten
   return <FillCard card={card} {...h} />;
 }
 
-function Hoi({ loi, nhan, children }: { loi: string; nhan: string; children?: React.ReactNode }) {
+function Hoi({ id, loi, nhan, children }: { id?: string; loi: string; nhan: string; children?: React.ReactNode }) {
   return (
-    <div className="w-fit max-w-full rounded-xl px-4 py-3 md:max-w-[85%]" role="group" aria-label={nhan} style={khung}>
+    <div id={id && `draft-${id}`} tabIndex={id ? -1 : undefined} className="w-fit max-w-full scroll-mt-4 rounded-xl px-4 py-3 outline-none md:max-w-[85%]" role="group" aria-label={nhan} style={khung}>
       <p className="text-[15px]">{loi}</p>
       {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
     </div>
@@ -84,7 +87,7 @@ function CloseQuestion({ card, busy, openId, onClose }: { card: DraftCard } & Dr
 
 const TRONG: BanCat = { v: {}, nguon: {}, vai_tro: null };
 
-function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } & DraftHandlers) {
+function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: DraftCard } & DraftHandlers) {
   const gid = useId();
   const mo = card.trang_thai === "dang_dien";
   const [ban, setBan] = useState<BanCat>(() => docBan(uid, card.id) ?? TRONG);
@@ -96,7 +99,12 @@ function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } 
   const [nho, setNho] = useState<BoNho>({});
   const [cham, setCham] = useState<Record<string, true>>({});
   const [daBam, setDaBam] = useState(false);
-  const [xong, setXong] = useState(false);
+  /** Câu báo cạnh nút tạo: chưa đổi gì, hoặc chưa cất được. */
+  const [bao, setBao] = useState<{ chu: string; loi?: boolean } | null>(null);
+  const [dangTao, setDangTao] = useState(false);
+  /** Văn bản đã có thì bấm là thêm phiên bản. */
+  const [vanBan] = useState(() => (card.sua ? docVanBan(uid, card.id) : null));
+  const goc = vanBan?.ban.find((b) => b.so === ban.tu_ban) ?? null;
   /** Bản giữ trong bộ nhớ trang sau khi đóng, cho [Hoàn tác]; sessionStorage đã xoá. */
   const [giu, setGiu] = useState<BanCat | null>(null);
   const [luuLoi, setLuuLoi] = useState(false);
@@ -136,16 +144,16 @@ function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } 
   const con = kq ? conThieu(kq) : 0;
 
   const sua = (id: string, g: string) => {
-    setXong(false);
+    setBao(null);
     setBan((b) => { const nguon = { ...b.nguon }; delete nguon[id]; return { ...b, v: { ...b.v, [id]: g }, nguon }; });
   };
-  const chonVaiTro = (ma: string) => { setXong(false); setBan((b) => (mau ? dienBoNho(mau, nho, { ...b, vai_tro: ma }) : b)); };
+  const chonVaiTro = (ma: string) => { setBao(null); setBan((b) => (mau ? dienBoNho(mau, nho, { ...b, vai_tro: ma }) : b)); };
 
   async function dong() {
     const cu = ban;
     setGiu(cu); setLuuLoi(false);
     chuyen.current = true;
-    if (await onPatch(card.id, { trang_thai: "huy" })) xoaBan(uid, card.id);
+    if (await onPatch(card.id, { trang_thai: card.sua ? "da_tao" : "huy" })) xoaBan(uid, card.id);
     else { chuyen.current = false; setLuuLoi(true); }
   }
   async function hoanTac() {
@@ -155,11 +163,25 @@ function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } 
     if (await onPatch(card.id, { trang_thai: "dang_dien" })) setGiu(null);
     else { chuyen.current = false; xoaBan(uid, card.id); setLuuLoi(true); }
   }
-  function tao() {
-    if (!mau || !kq) return;
+  async function tao() {
+    if (!mau || !kq || dangTao) return;
     setDaBam(true);
     const id = oDauTien(mau, kq);
-    if (!id) { setXong(true); return; }
+    if (!id) {
+      const khoi = dungVanBan(mau, ban.v);
+      if (goc && goc.phien_ban_mau === mau.phien_ban && JSON.stringify(goc.khoi) === JSON.stringify(khoi)) {
+        setBao({ chu: `Bạn chưa đổi gì so với Bản ${goc.so} nên mình không tạo bản mới.` });
+        return;
+      }
+      setDangTao(true); setBao(null);
+      const nhan = Object.fromEntries(hien.filter((t) => x[t.id]).map((t) => [t.id, t.ten]));
+      const so = themBan(uid, { id: card.id, loai: mau.ma, ten }, { phien_ban_mau: mau.phien_ban, khoi, v: ban.v, nguon: ban.nguon, vai_tro: ban.vai_tro, nhan });
+      if (so === null) setBao({ chu: "Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé.", loi: true });
+      else if (await onCreated(card.id)) xoaBan(uid, card.id);
+      else { goBan(uid, card.id, so); setBao({ chu: "Chưa tạo được văn bản, bạn thử lại nhé.", loi: true }); }
+      setDangTao(false);
+      return;
+    }
     const khu = document.getElementById(`${gid}${id}`);
     const o = khu?.querySelector<HTMLElement>("input:checked") ?? khu?.querySelector<HTMLElement>("input, select");
     o?.focus();
@@ -169,7 +191,7 @@ function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } 
   if (!mo) {
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" style={{ color: "var(--text-secondary)" }} role="status">
-        <span>{card.trang_thai === "huy" ? `Đã đóng thẻ soạn ${ten}.` : `Đã tạo ${ten}.`}</span>
+        <span>{card.trang_thai === "huy" ? `Đã đóng thẻ soạn ${ten}.` : giu ? "Đã thôi sửa. Văn bản đã tạo vẫn giữ nguyên." : `Đã điền xong ${ten}.`}</span>
         {giu && !openId && <button ref={nutHoanTac} type="button" className={nut} style={phu} onClick={() => void hoanTac()}>Hoàn tác</button>}
         {luuLoi && <span style={{ color: "var(--danger-text)" }}>Chưa lưu được, bạn thử lại nhé.</span>}
       </div>
@@ -183,15 +205,19 @@ function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } 
     else cuoi.o.push(t);
   }
   const tienDo = con ? `Còn ${con} mục cần điền` : "Đã đủ thông tin cần điền";
+  /** Mẫu đổi từ lúc tạo văn bản: nêu tên ô không còn, không lặng lẽ bỏ. */
+  const matO = goc && mau && goc.phien_ban_mau !== mau.phien_ban
+    ? Object.entries(goc.nhan).filter(([id]) => !mau.truong.some((t) => t.id === id)).map(([, n]) => n) : null;
 
   return (
-    <form id={`draft-${card.id}`} noValidate autoComplete="off" aria-label={`Soạn ${ten}`} className="scroll-mt-4 rounded-xl p-4 sm:p-5" style={khung}
-      onSubmit={(e) => { e.preventDefault(); tao(); }}>
+    <form id={`draft-${card.id}`} tabIndex={-1} noValidate autoComplete="off" aria-label={`Soạn ${ten}`} className="scroll-mt-4 rounded-xl p-4 outline-none sm:p-5" style={khung}
+      onSubmit={(e) => { e.preventDefault(); void tao(); }}>
       <div className="flex items-start gap-3">
         <FileText size={20} className="mt-0.5 shrink-0" aria-hidden style={{ color: "var(--accent)" }} />
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-semibold">Soạn {ten}</h3>
-          <p className="mt-0.5 text-[13px]" style={{ color: con ? "var(--text-secondary)" : "var(--ok-text)" }}>{mau ? tienDo : "Đang tải mẫu văn bản…"}</p>
+          <h3 className="text-base font-semibold">{vanBan ? "Sửa" : "Soạn"} {ten}</h3>
+          {goc && <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Đang sửa từ Bản {goc.so}. Cập nhật thì có thêm bản mới, bản cũ giữ nguyên.</p>}
+          {!mau && !taiLoi && <p role="status" className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Đang tải mẫu văn bản…</p>}
         </div>
         <button ref={nutDong} type="button" onClick={() => void dong()} aria-label="Đóng thẻ" title="Đóng thẻ"
           className="-mr-1.5 -mt-1.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md outline-none hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)]">
@@ -213,7 +239,8 @@ function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } 
             {mat && <p role="status" style={{ color: "var(--text-primary)" }}>Phần bạn đã điền trước đây không còn, vì nó chỉ được giữ trong thẻ trình duyệt cũ. Bạn điền lại giúp mình nhé.</p>}
             <p>Nhập tên, số giấy tờ vào ô bên dưới, không cần gõ vào tin nhắn. Thông tin chỉ nằm trên trình duyệt này và mất khi bạn đóng thẻ trình duyệt.</p>
             {mau.ghi_chu_the.map((g) => <p key={g}>{g}</p>)}
-            {mau.muc !== "da_duyet" && <p>Mẫu {mau.muc === "nhap" ? "nháp" : "thử nghiệm"}, chưa được người có chuyên môn luật duyệt.</p>}
+            {dongMuc(mau.muc) && <p>{dongMuc(mau.muc)}.</p>}
+            {matO && <p role="status" style={{ color: "var(--text-primary)" }}>Mẫu đã cập nhật từ lúc bạn tạo văn bản.{matO.length ? ` Mẫu mới không còn mục: ${matO.join(", ")}.` : ""}</p>}
           </div>
 
           <fieldset id={`${gid}${VAI_TRO}`} data-truong={VAI_TRO} className="mt-5 min-w-0" aria-describedby={daBam && kq.thieu.includes(VAI_TRO) ? `${gid}${VAI_TRO}-loi` : undefined}>
@@ -240,10 +267,12 @@ function FillCard({ card, uid, getToken, openId, onPatch }: { card: DraftCard } 
             </section>
           ))}
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
-            <button type="submit" className={nut} style={chinh}>Tạo văn bản</button>
-            <p aria-live="polite" className="text-sm" style={{ color: "var(--text-secondary)" }}>
-              {xong ? "Đã đủ thông tin. Phần xem trước và tải văn bản đang được làm; những gì bạn điền vẫn giữ trên trình duyệt này." : tienDo}
+          {/* Dính ở đáy vùng cuộn của hội thoại, phía trên ô chat. Ô nhập có scroll-margin nên được đưa lên trên thanh này khi nhận tiêu điểm. */}
+          <div data-thanh-tao className="sticky bottom-0 z-[5] -mx-4 -mb-4 mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-xl px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5"
+            style={{ borderTop: "1px solid var(--border)", background: "var(--bg-surface)" }}>
+            <button type="submit" disabled={dangTao} className={nut} style={chinh}>{vanBan ? "Cập nhật" : "Tạo văn bản"}</button>
+            <p aria-live="polite" className="min-w-0 flex-1 basis-40 text-sm" style={{ color: bao?.loi ? "var(--danger-text)" : !con && !bao ? "var(--ok-text)" : "var(--text-secondary)" }}>
+              {bao?.chu ?? tienDo}
             </p>
           </div>
         </>
@@ -264,12 +293,27 @@ function LuaChonRadio({ name, ma, ten, giai_thich, chon, onChon }: {
     <label className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm"
       style={{ border: `1px solid ${chon ? "var(--accent)" : "var(--border-strong)"}`, background: chon ? "var(--accent-light)" : "transparent" }}>
       <input type="radio" name={name} value={ma} checked={chon} onChange={() => onChon(ma)} aria-labelledby={`${name}-${ma}-ten`} aria-describedby={giai_thich ? `${name}-${ma}` : undefined}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]" />
+        className="mt-0.5 h-4 w-4 shrink-0 scroll-mb-40 scroll-mt-12 accent-[var(--accent)]" />
       <span className="min-w-0">
         <span id={`${name}-${ma}-ten`}>{ten}</span>
         {giai_thich && <span id={`${name}-${ma}`} className="mt-0.5 block text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>{giai_thich}</span>}
       </span>
     </label>
+  );
+}
+
+/** Nút mở lịch của trình duyệt. Ô ngày gốc bị ẩn vì nó hiện theo ngôn ngữ máy (có nơi là tháng/ngày); ngày luôn hiện dd/mm/yyyy ở ô chữ. */
+function Lich({ nhan, iso, onChon }: { nhan: string; iso: string; onChon: (iso: string) => void }) {
+  const o = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input ref={o} type="date" tabIndex={-1} aria-hidden value={iso} onChange={(e) => { if (e.target.value) onChon(e.target.value); }}
+        className="pointer-events-none absolute bottom-0 right-0 h-full w-11 opacity-0 [.dark_&]:[color-scheme:dark]" />
+      <button type="button" aria-label={nhan} title={nhan} onClick={() => { try { o.current?.showPicker(); } catch { o.current?.focus(); } }}
+        className="absolute right-0 top-0 inline-flex h-10 w-11 scroll-mb-32 scroll-mt-4 items-center justify-center rounded-lg outline-none hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)]">
+        <CalendarDays size={16} aria-hidden />
+      </button>
+    </>
   );
 }
 
@@ -285,7 +329,6 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
   const moc = t.tu_ngay && x[t.tu_ngay] && x[t.id] ? `Dự kiến đến hạn ngày ${vietNgay(congThang(x[t.tu_ngay], Number(x[t.id])))}.` : null;
   const phuChu = t.kieu === "tien" && x[t.id] ? bangChu(Number(x[t.id]))
     : t.kieu === "phan_tram" && x[t.id] ? `Tức ${vietSo(Number(x[t.id]))}%/năm, ${vietSo(Number(x[t.id]) / 12)}%/tháng.`
-    : t.kieu === "ngay" && x[t.id] ? `Ngày ${vietNgay(x[t.id])}`          // ô ngày hiện theo ngôn ngữ trình duyệt, có khi là tháng/ngày
     : t.tran ? `Tối đa ${vietSo(t.tran.nguong)}${t.tran.don_vi}, ${t.tran.can_cu}.` : moc;
   const moTa = [phuChu && `${id}-phu`, nhac && `${id}-nhac`, loi && `${id}-loi`].filter(Boolean).join(" ") || undefined;
   const duoi = (
@@ -309,13 +352,18 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
     );
   }
 
-  const so = ["tien", "thang", "so", "nam", "can_cuoc", "so_tai_khoan"].includes(t.kieu);
+  const ngay = t.kieu === "ngay";
+  const so = ["tien", "ngay", "thang", "so", "nam", "can_cuoc", "so_tai_khoan"].includes(t.kieu);
   const input = (
-    <input id={`${id}-o`} type={t.kieu === "ngay" ? "date" : "text"} value={g} maxLength={t.kieu === "chu" ? 200 : 30} autoComplete="off" spellCheck={false}
+    <input id={`${id}-o`} type="text" value={ngay && /^\d{4}-/.test(g) ? vietNgay(g) : g} maxLength={t.kieu === "chu" ? 200 : 30} autoComplete="off" spellCheck={false}
       inputMode={so ? "numeric" : t.kieu === "phan_tram" ? "decimal" : t.kieu === "dien_thoai" ? "tel" : undefined}
-      placeholder={t.goi_nhap} aria-required={t.bat_buoc || undefined} aria-invalid={loi ? true : undefined} aria-describedby={moTa}
-      onChange={(e) => onSua(t.id, t.kieu === "tien" && /^[\d.\s]*$/.test(e.target.value) ? chamNghin(e.target.value) : e.target.value)}
-      onBlur={() => onRoi(t.id)} className={oNhap}
+      placeholder={ngay ? "dd/mm/yyyy" : t.goi_nhap} aria-required={t.bat_buoc || undefined} aria-invalid={loi ? true : undefined} aria-describedby={moTa}
+      onChange={(e) => onSua(t.id, ngay ? goNgay(e.target.value, g) : t.kieu === "tien" && /^[\d.\s]*$/.test(e.target.value) ? chamNghin(e.target.value) : e.target.value)}
+      onBlur={() => {
+        const iso = ngay ? ngayISO(g) : null;                 // "5/1/2027" → "05/01/2027"
+        if (iso && vietNgay(iso) !== g) onSua(t.id, vietNgay(iso));
+        onRoi(t.id);
+      }} className={`${oNhap} ${ngay ? "pr-11" : ""}`}
       style={{ background: "var(--bg-input)", border: `1px solid ${loi ? "var(--danger-text)" : "var(--border-strong)"}`, color: "var(--text-primary)" }} />
   );
   const rong = t.kieu === "chu" && !t.tu_bo_nho;
@@ -333,6 +381,11 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
             <option value="nam">% một năm</option>
             <option value="thang">% một tháng</option>
           </select>
+        </div>
+      ) : ngay ? (
+        <div className="relative">
+          {input}
+          <Lich nhan={`Chọn ${t.ten.toLowerCase()} trên lịch`} iso={x[t.id] ?? ""} onChon={(iso) => onSua(t.id, vietNgay(iso))} />
         </div>
       ) : input}
       {duoi}

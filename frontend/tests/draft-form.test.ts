@@ -1,7 +1,7 @@
 /** Lõi thẻ điền: ẩn/hiện, kiểm ô, thứ tự nguồn điền sẵn, bộ nhớ. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  VAI_TRO, chamNghin, conThieu, congThang, dienBoNho, dienSan, doc, docBoNho, hieuLuc, kiem, kyLai, oDauTien, readMemory, type BanDien, type GiaTri, type MauVanBan,
+  VAI_TRO, chamNghin, conThieu, congThang, dienBoNho, dienSan, doc, docBoNho, goNgay, hieuLuc, kiem, kyLai, ngayISO, oDauTien, readMemory, type BanDien, type GiaTri, type MauVanBan,
 } from "@/lib/draft-form";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 
@@ -54,6 +54,21 @@ describe("kiểm ô", () => {
     expect(k({ ngay_giao: NAY }).nhac.ngay_giao).toBeUndefined();
   });
 
+  it("ngày gõ theo ngày/tháng/năm, tự thêm dấu gạch, không bao giờ hiểu thành tháng/ngày", () => {
+    for (const s of ["5/1/2027", "05/01/2027", "05-01-2027", "05.01.2027", "2027-01-05"]) expect(ngayISO(s), s).toBe("2027-01-05");
+    for (const s of ["12/20/2026", "31/02/2027", "5/1/27", "05/01", "abc", "00/01/2027"]) expect(ngayISO(s), s).toBeNull();
+    expect(ngayISO("29/02/2028")).toBe("2028-02-29");
+    let v = "";
+    for (const c of "05012027") v = goNgay(v + c, v);
+    expect(v).toBe("05/01/2027");
+    for (const [s, truoc, ra] of [["5/1/2027", "5/1/202", "5/1/2027"], ["05//", "05/", "05/"], ["05", "05/", "05"], ["05/1/", "05/1", "05/1/"], ["20122026", "", "20/12/2026"]]) expect(goNgay(s, truoc), s).toBe(ra);
+    expect(k({ ngay_giao: "12/25/2026" }).loi.ngay_giao).toContain("ngày/tháng/năm");
+  });
+
+  it("ký tự điều khiển dán vào bị bỏ, để không hỏng file Word", () => {
+    expect(hieuLuc(VAY, { ...DU, vay_ho_ten: "Lê\u0001 Văn\u000b Cam" }).x.vay_ho_ten).toBe("Lê Văn Cam");
+  });
+
   it("căn cước, điện thoại, năm sinh, số tiền", () => {
     expect(k({ vay_can_cuoc: "001 090 054 321" }).loi).toEqual({});
     expect(k({ vay_can_cuoc: "00109005432" }).loi.vay_can_cuoc).toContain("12 chữ số");
@@ -70,10 +85,10 @@ describe("kiểm ô", () => {
 describe("điền sẵn", () => {
   it("tin nhắn > gợi ý; ô suy ra được chọn theo; không đè ô người dùng đã sửa hay đã xoá trống", () => {
     const b = dienSan(VAY, { so_tien: "50000000", lai_suat: "1.5", thoi_han_thang: "6", ngay_ky: "2027-01-01" }, ban({ ngay_giao: "2027-02-02", lai_cham_tra: "" }), NAY);
-    expect(b.v).toMatchObject({ so_tien: "50.000.000", lai_suat: "1,5", thoi_han_kieu: "theo_thang", co_lai: "co", ngay_ky: "2027-01-01", ngay_giao: "2027-02-02", lai_cham_tra: "" });
+    expect(b.v).toMatchObject({ so_tien: "50.000.000", lai_suat: "1,5", thoi_han_kieu: "theo_thang", co_lai: "co", ngay_ky: "01/01/2027", ngay_giao: "2027-02-02", lai_cham_tra: "" });
     expect(b.nguon).toMatchObject({ so_tien: "tin_nhan", co_lai: "tin_nhan", ngay_ky: "tin_nhan", tra_truoc_han: "goi_y" });
     expect(b.nguon.ngay_giao).toBeUndefined();
-    expect(dienSan(VAY, {}, ban({}), NAY).v.ngay_ky).toBe(NAY);
+    expect(dienSan(VAY, {}, ban({}), NAY).v.ngay_ky).toBe("23/12/2026");
     expect(doc(VAY.truong[0], b.v)).toBe("50000000");
   });
 

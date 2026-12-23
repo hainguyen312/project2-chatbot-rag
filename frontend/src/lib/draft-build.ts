@@ -4,8 +4,13 @@
  */
 import { chamNghin, dung, hieuLuc, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
 
-export type Khoi = { k: "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string };
+export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string };
 export const CHAM = "……………";
+/** Chữ của một khoản kèm số, dùng cho cả xem trước và Word. */
+export const khoanDu = (k: Khoi) => `${k.so}. ${k.chu}`;
+/** Dòng nói mẫu chưa được duyệt, có trên thẻ, bản xem trước và mọi trang Word; mẫu đã duyệt thì không có. */
+export const dongMuc = (muc: MauVanBan["muc"]) =>
+  (muc === "da_duyet" ? null : `Mẫu ${muc === "nhap" ? "nháp" : "thử nghiệm"}, chưa được người có chuyên môn luật duyệt`);
 
 const CS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
 function baSo(n: number, du: boolean): string {
@@ -48,7 +53,9 @@ export function dungVanBan(mau: MauVanBan, v: GiaTri): Khoi[] {
   const { x } = hieuLuc(mau, v);
   const o = new Map(mau.truong.map((t) => [t.id, t]));
   const chen = (s: string) => s.replace(/\{([^{}|]+)(?:\|([^{}]+))?\}/g, (_, id: string, dang = "") => viet(o.get(id)!, x[id] ?? "", dang));
+  const muc = dongMuc(mau.muc);
   const ra: Khoi[] = [
+    ...(muc ? [{ k: "muc", chu: muc } as const] : []),
     ...(mau.van_ban.quoc_hieu ?? []).map((chu): Khoi => ({ k: "quoc_hieu", chu })),
     { k: "tieu_de", chu: mau.van_ban.tieu_de }, { k: "doan", chu: chen(mau.van_ban.mo_dau) },
   ];

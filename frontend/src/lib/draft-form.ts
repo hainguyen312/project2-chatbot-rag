@@ -42,6 +42,19 @@ function ngayDung(s: string): boolean {
   return d.toISOString().slice(0, 10) === s;
 }
 export const vietNgay = (s: string) => s.split("-").reverse().join("/");
+/** "5/1/2027", "05-01-2027" hoặc dạng chuẩn "2027-01-05" → "2027-01-05"; không phải ngày có thật thì null. */
+export function ngayISO(s: string): string | null {
+  const m = /^(\d{1,2})[/.\-\s](\d{1,2})[/.\-\s](\d{4})$/.exec(s.trim());
+  const iso = m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : s.trim();
+  return ngayDung(iso) ? iso : null;
+}
+/** Tự thêm dấu gạch khi gõ tới: "2012" → "20/12/". Đang xoá thì để yên. */
+export function goNgay(s: string, truoc: string): string {
+  if (s.length < truoc.length) return s;
+  const m = /^(\d{2})\/?(\d{0,2})\/?(\d{0,4})$/.exec(s);
+  if (!m || /^\d\d\/\d\//.test(s)) return s;
+  return `${m[1]}/${m[2]}${m[2].length === 2 ? `/${m[3]}` : ""}`;
+}
 export function homNay(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -55,7 +68,8 @@ export function congThang(s: string, n: number): string {
 
 /** Giá trị gõ → dạng chuẩn để tính và in; null: không đọc được. */
 export function doc(t: TruongMau, v: GiaTri): string | null {
-  const s = (v[t.id] ?? "").trim();
+  // Ký tự điều khiển (dán từ nơi khác) làm hỏng file Word: bỏ
+  const s = (v[t.id] ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").trim();
   if (!s) return "";
   switch (t.kieu) {
     case "tien": return /^\d{1,15}$/.test(so(s)) && Number(so(s)) > 0 ? String(Number(so(s))) : null;
@@ -64,7 +78,7 @@ export function doc(t: TruongMau, v: GiaTri): string | null {
       return x === null || x <= 0 ? null : String(tron(v[kyLai(t.id)] === "thang" ? x * 12 : x));
     }
     case "thang": case "so": return /^\d{1,4}$/.test(s) && Number(s) >= 1 ? String(Number(s)) : null;
-    case "ngay": return ngayDung(s) ? s : null;
+    case "ngay": return ngayISO(s);
     case "nam": return /^(19|20)\d{2}$/.test(s) ? s : null;
     case "can_cuoc": return /^\d{12}$/.test(so(s)) ? so(s) : null;
     case "dien_thoai": return /^0\d{9}$/.test(so(s)) ? so(s) : null;
@@ -95,7 +109,7 @@ export function hieuLuc(mau: MauVanBan, v: GiaTri): { x: GiaTri; hien: TruongMau
 // ── Kiểm ─────────────────────────────────────────────────────────────────────
 const SAI: Partial<Record<KieuTruong, string>> = {
   tien: "Nhập số tiền lớn hơn 0, chỉ gồm chữ số.", phan_tram: "Nhập một số lớn hơn 0, ví dụ 12 hoặc 1,5.",
-  thang: "Nhập số tháng nguyên, từ 1 trở lên.", so: "Nhập số nguyên, từ 1 trở lên.", ngay: "Ngày này không hợp lệ.",
+  thang: "Nhập số tháng nguyên, từ 1 trở lên.", so: "Nhập số nguyên, từ 1 trở lên.", ngay: "Nhập ngày theo dạng ngày/tháng/năm, ví dụ 05/01/2027.",
   nam: "Nhập năm sinh gồm 4 chữ số.", can_cuoc: "Số căn cước phải đủ 12 chữ số. Chưa có thì để trống.",
   dien_thoai: "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.", so_tai_khoan: "Số tài khoản chỉ gồm chữ số.",
 };
@@ -143,7 +157,7 @@ export function oDauTien(mau: MauVanBan, k: KetQuaKiem): string | null {
 }
 
 // ── Điền sẵn: gõ tay > tin nhắn > bộ nhớ > gợi ý của mẫu ────────────────────
-const vietVao = (t: TruongMau, g: string) => (t.kieu === "tien" ? chamNghin(g) : t.kieu === "phan_tram" ? g.replace(".", ",") : g);
+const vietVao = (t: TruongMau, g: string) => (t.kieu === "tien" ? chamNghin(g) : t.kieu === "phan_tram" ? g.replace(".", ",") : t.kieu === "ngay" ? vietNgay(g) : g);
 
 export function dienSan(mau: MauVanBan, goiY: Record<string, string>, b: BanDien, nay: string): BanDien {
   const v = { ...b.v }, nguon = { ...b.nguon };
@@ -153,7 +167,7 @@ export function dienSan(mau: MauVanBan, goiY: Record<string, string>, b: BanDien
   };
   for (const t of mau.truong) if (goiY[t.id]) dat(t.id, vietVao(t, goiY[t.id]), "tin_nhan");
   for (const t of mau.truong) for (const [k, ma] of Object.entries(t.suy_tu ?? {})) if (goiY[k]) dat(t.id, ma, "tin_nhan");
-  for (const t of mau.truong) if (t.mac_dinh_gia_tri) dat(t.id, t.mac_dinh_gia_tri === "hom_nay" ? nay : t.mac_dinh_gia_tri, "goi_y");
+  for (const t of mau.truong) if (t.mac_dinh_gia_tri) dat(t.id, t.mac_dinh_gia_tri === "hom_nay" ? vietNgay(nay) : t.mac_dinh_gia_tri, "goi_y");
   return { ...b, v, nguon };
 }
 
@@ -209,7 +223,8 @@ const khoa = (uid: string, id: string) => `${TIEN_TO}${uid}:${id}`;
 const kho = (): Storage | null => {
   try { return typeof window === "undefined" ? null : window.sessionStorage; } catch { return null; }
 };
-export type BanCat = BanDien & { goi_y?: Record<string, string> };
+/** `tu_ban`: đang sửa từ phiên bản nào của văn bản đã tạo. */
+export type BanCat = BanDien & { goi_y?: Record<string, string>; tu_ban?: number };
 
 export function docBan(uid: string, id: string): BanCat | null {
   try {

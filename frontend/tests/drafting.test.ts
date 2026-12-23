@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  CHUA_SUA_BANG_LOI, DA_DONG, cardRequest, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markDraft, openCard, patchCard, pickOption, planDraft,
-  readDraft, type DraftEvent, type DraftMessage,
+  CHUA_SUA_BANG_LOI, DA_DONG, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, patchCard, pickOption, planDraft,
+  readDraft, reopenCard, type DraftEvent, type DraftMessage,
 } from "@/lib/drafting";
 
 const E: DraftEvent = { type: "draft", the: "dien", loi: "Bạn muốn soạn hợp đồng vay tiền.", loai: "vay", ten: "hợp đồng vay tiền", goi_y: { so_tien: "50000000" } };
@@ -108,6 +108,35 @@ describe("thẻ trong tin nhắn", () => {
     expect(pickOption(a.messages, "q", 1, "n2", chua).messages).toBe(a.messages);
     expect(pickOption(hoi, "q", 1, "n", chua).messages[1]).toEqual({ role: "assistant", content: "Mình chưa soạn được loại này." });
     expect(pickOption(hoi, "q", 2, "n", chua).hoi).toMatch(/^Khi lập giấy tờ/);
+  });
+
+  it("tạo xong: khoá thẻ, một thẻ file cho mỗi văn bản, tin nhắn không có giá trị", () => {
+    const a = markCreated(mot.messages, "a");
+    expect(a.dau).toBe(true);
+    expect(a.messages.at(-1)).toEqual({ role: "assistant", content: "Đã tạo hợp đồng vay tiền.", kind: "draft_file", draft_file: { id: "a", loai: "vay", ten: "hợp đồng vay tiền" } });
+    expect(openCard(a.messages)).toBeNull();
+    const sua = reopenCard(a.messages, "a", chua).messages, b = markCreated(sua, "a");
+    expect([openCard(sua)?.sua, b.dau, b.messages.length]).toEqual([1, false, a.messages.length]);
+  });
+
+  it("sửa văn bản khi đang điền thẻ khác thì hỏi; giữ lại hoặc đóng thì văn bản về lại trạng thái đã tạo", () => {
+    const a = markCreated(mot.messages, "a").messages, hai = planDraft(a, E, "b", chua).messages;
+    const hoi = reopenCard(hai, "a", co).messages;
+    expect([openCard(hoi)?.id, hoi[0].draft?.cho]).toEqual(["b", "bo_ban_cu"]);
+    expect(closeFill(hoi, "a")[0].draft?.trang_thai).toBe("da_tao");
+    const thay = reopenCard(hai, "a", chua);
+    expect([openCard(thay.messages)?.id, thay.xoa]).toEqual(["a", ["b"]]);
+    expect(reopenCard(thay.messages, "a", co).messages).toBe(thay.messages);
+    // đang sửa mà mở thẻ mới, hoặc nói đóng: không thành "đã huỷ"
+    expect(planDraft(thay.messages, E, "c", chua).messages[0].draft?.trang_thai).toBe("da_tao");
+    expect(planDraft(thay.messages, { ...E, the: "huy" } as DraftEvent, "c", chua).messages[0].draft?.trang_thai).toBe("da_tao");
+  });
+
+  it("tạo văn bản trong lúc chờ trả lời: thẻ file không bị bản chụp cũ xoá mất", () => {
+    const hoi = [...mot.messages, { role: "user" as const, content: "hỏi" }], sau = markCreated(hoi, "a").messages;
+    const luu = keepCards([...hoi, { role: "assistant" as const, content: "trả lời" }] as M[], sau);
+    expect(luu.map((m) => m.kind ?? m.content)).toEqual(["draft", "hỏi", "draft_file", "trả lời"]);
+    expect(keepCards(luu, luu)).toEqual(luu);
   });
 
   it("đóng thẻ trong lúc chờ trả lời thì lượt đó lưu xong thẻ vẫn đóng", () => {
