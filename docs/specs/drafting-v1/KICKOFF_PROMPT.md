@@ -23,8 +23,9 @@ Quy tắc:
 - Mỗi bước là một nhánh, một PR; xong thì báo kết quả và chờ. Hỏi trước khi commit, push, mở PR, chạy eval gọi LLM thật.
 - LLM không viết điều khoản. LLM chỉ nhận diện yêu cầu khi tầng code chưa rõ; code quyết định nhánh.
 - Nhập nhằng thì không được hiện thẻ điền trước khi người dùng chọn.
-- Giá trị người dùng điền trong thẻ không được rời trình duyệt trước khi họ bấm rà soát. Viết test spy cho việc này
-  trước khi viết giao diện.
+- Giá trị người dùng điền trong thẻ không được rời trình duyệt, trừ khi họ bấm rà soát, hoặc đã chọn "Lưu vào tài khoản"
+  rồi bấm tạo văn bản (bước 4b). Phần điền dở không bao giờ rời trình duyệt. Viết test spy cho việc này trước khi viết
+  giao diện.
 - pii.mask bỏ sót tên trong câu chat thường: không coi nó là đủ ở bước nhận diện.
 - Không chép số điều, ngưỡng hay nguyên văn luật từ trí nhớ: mở kho Pháp Điển hoặc văn bản chính thức, ghi nguồn và
   ngày. Chưa xác minh được thì để trống và báo mình, nhất là ban_xe và thue_nha.

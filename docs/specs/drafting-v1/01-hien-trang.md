@@ -48,3 +48,17 @@
 9. `contract_types.norm` không bỏ dấu và không đồng nhất "uỷ/ủy", "thoả/thỏa".
 10. `/rag/stream`, `/rag/chat` qua `question_quota`: mỗi lượt trừ trần chung `DAILY_QUESTION_CAP` (mặc định 300/ngày) trước
     khi vào hàm xử lý.
+11. **Khung căn cứ pháp lý chưa dùng lại nguyên được** (đọc ở `a3ad274`, 23/12/2026). `PassagePanel` rộng `min(28rem, 32vw)`, hẹp
+    cho trang A4. `chat/page.tsx` dựng **hai bản** cùng lúc (máy tính và di động), ẩn một bản bằng CSS. Khung không nhận tiêu
+    điểm khi mở, không đóng bằng Esc, không trả tiêu điểm khi đóng. Trạng thái mở là `selectedPassages`, không có chỗ cho loại
+    khung khác, và không xoá khi đổi đoạn chat.
+12. **`services/review_history.py` là khuôn cho lưu trữ, trừ năm điểm:** (a) lưu bản rõ, không mã hoá; (b) `list` cắt ở 100 mục mà
+    không báo, mục cũ hơn không thấy và không xoá được từ giao diện; (c) `title` lấy từ tên văn bản, có thể chứa tên người; (d)
+    route nhận `user_id` từ query (có token thì bỏ qua); (e) `retag` gắn dữ liệu của mã `demo_…` sang tài khoản. Phần giữ lại: mọi hàm
+    lọc theo `user_id`, của người khác trả 404, trả `Cache-Control: no-store` khi tải.
+13. **uid:** `require_login` lấy uid từ Firebase ID token, không nhận uid từ client. Khách chưa đăng nhập không gửi được tin
+    nhắn chat, nên **không tới được thẻ soạn**; "chưa đăng nhập" chỉ xảy ra khi phiên hết hạn hoặc đăng xuất giữa chừng.
+14. **Sao lưu:** `scripts/backup.sh` chạy `mongodump` cả cơ sở dữ liệu, giữ 7 bản gần nhất, có thể chép sang ổ khác. Xoá trong
+    Mongo không xoá trong bản sao lưu.
+15. `cryptography` đã có trong `requirements.lock.txt` (kéo theo từ thư viện khác), chưa khai trong `requirements.txt`.
+16. Ứng dụng chưa có trang cài đặt; tuỳ chọn duy nhất của người dùng nằm trong `MemoryPanel`. Đăng xuất không xoá `sessionStorage`.

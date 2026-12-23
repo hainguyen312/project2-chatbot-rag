@@ -58,10 +58,31 @@ Vòng này đo hai bộ phận của cùng hệ thống nên **không thay đư�
 ## 4. Test dữ liệu cá nhân
 
 Điền thẻ bằng giá trị giả có dấu riêng; ghi lại mọi `fetch`, bản lưu chat, log backend; khẳng định không giá trị nào xuất
-hiện trước khi bấm rà soát. Sau khi bấm: payload tới LLM chỉ có nhãn.
+hiện trước khi bấm rà soát hoặc trước khi chọn "Lưu vào tài khoản". Sau khi bấm rà soát: payload tới LLM chỉ có nhãn.
 
 Thêm: lượt soạn thảo không gọi `/chat/title`; `history` của lượt sau chỉ còn câu giữ tên loại; bộ nhớ ở chế độ `off` thì
 không gọi `GET /memory/{uid}`; văn bản dựng từ giá trị giả đi qua `pii.mask` không còn tên và số giấy tờ (`leaked()`).
+
+**Lưu trữ (bước 4b), bắt buộc:**
+- Hai uid: A đọc, thêm phiên bản, đổi tên, xoá văn bản của B đều ra 404 và bản ghi của B không đổi; "xoá tất cả" của A không đụng B;
+  gửi kèm uid của B trong query hay body cũng không có tác dụng.
+- Quét mọi byte ghi vào Mongo (kể cả tên văn bản do người dùng đặt): không có giá trị giả nào, cả dạng có dấu lẫn dạng `\uXXXX`.
+- Chọn "Chỉ giữ trên trình duyệt này", hoặc chưa chọn: tạo, sửa, đổi phiên bản, tải Word mà không request nào mang giá trị. Gọi thẳng API ghi
+  khi lựa chọn chưa phải `tai_khoan` → bị từ chối.
+- Tắt `DRAFTING_STORAGE` khi đã có văn bản: `ghi_duoc: false`, `con_van_ban: true`; danh sách, mở, tải Word, xoá một, xoá tất cả vẫn chạy; tạo,
+  thêm phiên bản, đổi tên bị từ chối và Mongo không đổi; mục "Văn bản của tôi" vẫn hiện. Tắt cả `DRAFTING` cũng vậy. Tài khoản chưa
+  có văn bản thì mục đó ẩn.
+- Thiếu khoá khi đã có văn bản: danh sách vẫn đủ mục, có loại và ngày, `mo_duoc: false`, không có tên, giao diện ghi "Không mở được lúc này";
+  xoá một và xoá tất cả vẫn chạy; mở và tải trả lỗi rõ, không trả bản mã. Có một mục dùng khoá không còn thì các mục khác vẫn mở được.
+- Thiếu khoá, khoá sai độ dài → không có lệnh ghi nội dung nào tới Mongo. Đổi khoá: bản cũ vẫn đọc được bằng khoá cũ.
+- Chép bản mã sang uid, văn bản hoặc phiên bản khác → giải mã thất bại, trả lỗi, không trả nội dung.
+- Đổi mẫu rồi mở văn bản cũ: khối và Word giống hệt lúc tạo.
+- Hai cửa sổ cùng cập nhật → một bên nhận 409, không mất phiên bản nào.
+- Người dùng có hơn 100 văn bản: xem được hết, "xoá tất cả" xoá hết. Xoá một văn bản thì không còn phiên bản nào.
+- Bản lưu chat chỉ có mã văn bản và loại. Log, history, bộ nhớ, cache không có giá trị ở mọi thao tác lưu, mở, xoá.
+
+**Khung xem trước (bước 4):** mở văn bản thì khung căn cứ đóng và ngược lại; Esc, [Đóng] trả tiêu điểm về thẻ file; chỉ có một bản xem trước
+trong DOM; đăng xuất thì `sessionStorage` không còn khoá `draft:` và `draft-doc:`.
 
 ## 5. Người dùng thử
 
