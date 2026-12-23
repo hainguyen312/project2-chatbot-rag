@@ -45,11 +45,13 @@ import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import {
-  DRAFTING, cardRequest, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markDraft, openCard, patchCard, pickOption, planDraft,
-  readDraft, type DraftCard, type DraftEvent, type DraftPlan,
+  DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, patchCard, pickOption, planDraft,
+  readDraft, reopenCard, type DraftCard, type DraftEvent, type DraftPlan,
 } from "@/lib/drafting";
 import { catBan, daNhap, xoaBan } from "@/lib/draft-form";
+import { docVanBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
+import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -211,10 +213,14 @@ export default function ChatPage() {
   useEffect(() => { setAnonId(getOrCreateUserId()); }, []);
   // user_id ưu tiên Firebase uid khi đã login, fallback demo id ẩn danh
   const userId = authUser?.uid || anonId;
-  const [selectedPassages, setSelectedPassages] = useState<Passage[] | null>(null);
-  const [selectedMsgIdx, setSelectedMsgIdx]     = useState<number | null>(null);
-  // Điều luật cần cuộn tới trong panel; nonce đổi mỗi lần bấm để bấm lại vẫn cuộn
-  const [passageFocus, setPassageFocus]         = useState<{ index: number; nonce: number } | null>(null);
+  /** Khung bên phải: mỗi lúc một thứ, mở cái này thì cái kia đóng. `focus`: điều luật cần cuộn tới; nonce đổi mỗi lần bấm để bấm lại vẫn cuộn */
+  const [khung, setKhung] = useState<
+    | { loai: "can_cu"; passages: Passage[]; idx: number; focus: { index: number; nonce: number } | null }
+    | { loai: "van_ban"; chatId: string; id: string; nonce: number } | null>(null);
+  const canCu = khung?.loai === "can_cu" ? khung : null;
+  const selectedPassages = canCu?.passages ?? null, selectedMsgIdx = canCu?.idx ?? null, passageFocus = canCu?.focus ?? null;
+  // Đổi đoạn chat thì đóng bản xem trước
+  if (khung?.loai === "van_ban" && khung.chatId !== activeId) setKhung(null);
   const [fullViewPassage, setFullViewPassage]   = useState<Passage | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   // ── Rà soát trong chat (bước 2c, cờ NEXT_PUBLIC_REVIEW_IN_CHAT) ──
@@ -352,8 +358,16 @@ export default function ChatPage() {
   useEffect(() => { setMobileSidebarOpen(false); }, [activeId]);
 
   async function createChat() { await chatActions.createChat(); }
-  async function patchChat(id: string, patch: Partial<Chat>) { await chatActions.patchChat(id, patch); }
-  async function removeChat(id: string) { await chatActions.removeChat(id); }
+  async function patchChat(id: string, patch: Partial<Chat>) {
+    // Nhiều nơi gọi lưu lại bản chụp tin nhắn từ lúc bắt đầu chờ; thẻ soạn thảo có thể đã đổi trong lúc đó
+    const messages = DRAFTING && patch.messages ? keepCards(patch.messages, chatActions.getChat(id)?.messages) : patch.messages;
+    await chatActions.patchChat(id, messages ? { ...patch, messages } : patch);
+  }
+  async function removeChat(id: string) {
+    const the = (chatActions.getChat(id)?.messages ?? []).flatMap((m) => (m.draft ? [m.draft.id] : []));
+    await chatActions.removeChat(id);
+    for (const x of the) { xoaBan(userId, x); xoaVanBan(userId, x); }
+  }
 
   const saveTtsUrl = async (msgIdx: number, url: string) => {
     if (!activeChat) return;
@@ -398,7 +412,7 @@ export default function ChatPage() {
     if (p.messages === chat.messages) return false;
     try {
       if (p.moi) catThe({ moi: p.moi });
-      await patchChat(chatId, { messages: p.messages });
+      await chatActions.patchChat(chatId, { messages: p.messages });
       catThe({ xoa: p.xoa });
       return true;
     } catch (err) {
@@ -410,12 +424,12 @@ export default function ChatPage() {
   }
   const dongThe = (id: string, hoi: boolean) => (ms: Message[]): DraftPlan<Message> => {
     const xs = patchCard(ms, id, { trang_thai: "huy" }, "huy");
-    return hoi ? { messages: patchCard(xs, id, { trang_thai: "huy" }), xoa: [id] } : { messages: xs };
+    return hoi ? { messages: closeFill(xs, id), xoa: [id] } : { messages: xs };
   };
   const thayThe = (id: string, bo: boolean) => (ms: Message[]): DraftPlan<Message> => {
     const cu = openCard(ms)?.id;
-    if (!bo) return { messages: patchCard(ms, id, { trang_thai: "huy", cho: undefined }), xoa: [id] };
-    return { messages: patchCard(cu ? patchCard(ms, cu, { trang_thai: "huy" }) : ms, id, { cho: undefined }), xoa: cu ? [cu] : [] };
+    if (!bo) return { messages: closeFill(ms, id), xoa: [id] };
+    return { messages: patchCard(cu ? closeFill(ms, cu) : ms, id, { cho: undefined }), xoa: cu ? [cu] : [] };
   };
   async function chonLoai(chatId: string, qid: string, i: number) {
     if (sendingRef.current) return;
@@ -424,6 +438,34 @@ export default function ChatPage() {
     if (await doiThe(chatId, (ms) => { const p = pickOption(ms, qid, i, moi, daNhapThe); hoi = p.hoi; return p; }) && hoi) await onSend(undefined, hoi, true);
   }
   const toiThe = (id: string) => document.getElementById(`draft-${id}`)?.scrollIntoView({ block: "start" });
+  const vanBanMo = khung?.loai === "van_ban" ? activeChat?.messages.find((m) => m.draft_file?.id === khung.id)?.draft_file ?? null : null;
+  const moVanBan = (chatId: string, id: string) => setKhung({ loai: "van_ban", chatId, id, nonce: Date.now() });
+  function dongVanBan() {
+    const nut = khung?.loai === "van_ban" ? document.getElementById(maTheFile(khung.id)) : null;
+    setKhung(null);
+    (nut ?? inputRef.current)?.focus();
+  }
+  /** Phiên bản mới đã nằm trong sessionStorage; ở đây chỉ lưu trạng thái thẻ vào chat. Linh vật chỉ mừng lần tạo đầu tiên. */
+  async function daTaoVanBan(chatId: string, id: string): Promise<boolean> {
+    let dau = false;
+    const ok = await doiThe(chatId, (ms) => { const p = markCreated(ms, id); dau = p.dau; return p; });
+    if (!ok) return false;
+    if (dau) setAnswers((n) => n + 1);
+    if (chatActions.getActiveChat()?._id === chatId) moVanBan(chatId, id);
+    return true;
+  }
+  /** `so` null: văn bản không còn trên trình duyệt, điền lại từ đầu. */
+  async function suaVanBan(chatId: string, id: string, so: number | null, dongKhung: boolean) {
+    const b = docVanBan(userId, id)?.ban.find((x) => x.so === so);
+    const dangMo = openCard(chatActions.getChat(chatId)?.messages ?? [])?.id === id;
+    if (!dangMo) {
+      if (b) catBan(userId, id, { v: b.v, nguon: b.nguon, vai_tro: b.vai_tro, tu_ban: b.so });
+      if (!(await doiThe(chatId, (ms) => reopenCard(ms, id, daNhapThe)))) { xoaBan(userId, id); return; }
+    }
+    if (dongKhung) setKhung(null);
+    // Chờ thẻ vẽ xong rồi mới đưa tiêu điểm tới
+    requestAnimationFrame(() => { toiThe(id); document.getElementById(`draft-${id}`)?.focus({ preventScroll: true }); });
+  }
 
   /** `lawIdx`: bấm [Tôi đang hỏi về pháp luật] dưới tin nhắn đó, trả lời luật cho đúng câu hỏi đứng trước. */
   async function onSend(e?: FormEvent, override?: string, plain = false, lawIdx?: number) {
@@ -520,7 +562,7 @@ export default function ChatPage() {
       if (draft && DRAFTING) {
         const p = planDraft(sent, draft, crypto.randomUUID(), daNhapThe);
         catThe({ moi: p.moi });
-        await patchChat(chatId, { messages: p.messages });
+        await chatActions.patchChat(chatId, { messages: p.messages });
         catThe({ xoa: p.xoa });
         return;
       }
@@ -639,7 +681,7 @@ export default function ChatPage() {
       setPendingStatus(null); setPendingChatId(null);
       if (metaAction === "proceed" && fullText.trim() && streamDone && !failed && !safety && !draft && !law) setAnswers((n) => n + 1);
       setSafetyNow(null);
-      if (law) { setSelectedPassages(null); setSelectedMsgIdx(null); setPassageFocus(null); }      // vị trí các tin phía sau đã dịch
+      if (law) setKhung((k) => (k?.loai === "can_cu" ? null : k));      // vị trí các tin phía sau đã dịch
       // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
       const rm = reviewMeta as { review_ids_moi?: string[]; review_ids_mat?: string[] } | null;
       if (rm && (rm.review_ids_moi?.length || rm.review_ids_mat?.length)) {
@@ -1406,7 +1448,7 @@ export default function ChatPage() {
         {/* MAIN CONTENT */}
         <main className="flex flex-1 flex-col overflow-hidden" style={{ background: "var(--bg-main)", minWidth: 0 }}>
           <div className="flex flex-1 overflow-hidden">
-            <div className="@container relative flex flex-1 flex-col overflow-hidden min-w-0" {...dropHandlers}>
+            <div className={`@container relative flex flex-1 flex-col overflow-hidden ${vanBanMo ? "min-w-0 lg:min-w-[22rem]" : "min-w-0"}`} {...dropHandlers}>
               {REVIEW_IN_CHAT && dragOver && (
                 <div className="anim-fade pointer-events-none absolute inset-0 z-30 flex items-center justify-center p-6"
                   style={{ background: "color-mix(in srgb, var(--bg-base) 84%, transparent)", backdropFilter: "blur(2px)" }}>
@@ -1437,7 +1479,8 @@ export default function ChatPage() {
                     {activeChat?.title ?? "Hỏi đáp pháp luật"}
                   </h1>
                 </div>
-                <div className="flex shrink-0 items-center gap-0.5 md:gap-1">
+                {/* Mở bản xem trước thì cột chat hẹp lại: chỉ còn biểu tượng, để nút đổi nền và đăng xuất không bị đẩy ra ngoài */}
+                <div className={`flex shrink-0 items-center gap-0.5 ${vanBanMo ? "[&_a>span]:hidden [&_button>span]:hidden [&_div>span]:hidden" : "md:gap-1"}`}>
                   <a
                     href="/review"
                     title="Tải hợp đồng / văn bản lên để tóm tắt và cảnh báo điều khoản trái luật"
@@ -1482,15 +1525,19 @@ export default function ChatPage() {
                     {activeChat.messages.map((m, idx) => {
                       if (idx === revealHideIdx) return null;
                       const row = DRAFTING && m.kind === "draft" && m.draft ? (
-                        <DraftCardView key={`${m.draft.the}:${m.draft.id}`} card={m.draft} content={m.content} uid={userId} getToken={getIdToken} busy={sending}
+                        <DraftCardView key={`${m.draft.the}:${m.draft.id}:${m.draft.sua ?? 0}`} card={m.draft} content={m.content} uid={userId} getToken={getIdToken} busy={sending}
                           openId={openCard(activeChat.messages)?.id ?? null}
                           onPatch={(id, doi: Partial<DraftCard>) => doiThe(activeChat._id, (ms) => ({ messages: patchCard(ms, id, doi) }))}
+                          onCreated={(id) => daTaoVanBan(activeChat._id, id)}
                           onPick={(id, i) => void chonLoai(activeChat._id, id, i)}
                           onClose={(id, dong) => { void doiThe(activeChat._id, dongThe(id, dong)); if (!dong) toiThe(id); }}
                           onReplace={(id, bo) => {
                             const cu = openCard(activeChat.messages)?.id;
                             void doiThe(activeChat._id, thayThe(id, bo)).then(() => { if (!bo && cu) toiThe(cu); });
                           }} />
+                      ) : DRAFTING && m.kind === "draft_file" && m.draft_file ? (
+                        <DraftFileCard file={m.draft_file} uid={userId} dangXem={vanBanMo?.id === m.draft_file.id}
+                          onOpen={() => moVanBan(activeChat._id, m.draft_file!.id)} onRefill={() => void suaVanBan(activeChat._id, m.draft_file!.id, null, false)} />
                       ) : (
                       <MessageRow
                         m={showMsg(m)} idx={idx} chatId={activeChat._id}
@@ -1498,12 +1545,11 @@ export default function ChatPage() {
                         onSelect={(passages, focusIndex) => {
                           if (focusIndex != null && focusIndex >= 0) {
                             // Bấm chip căn cứ: luôn mở panel và nhảy tới đúng điều luật
-                            setSelectedPassages(passages); setSelectedMsgIdx(idx);
-                            setPassageFocus({ index: focusIndex, nonce: Date.now() });
+                            setKhung({ loai: "can_cu", passages, idx, focus: { index: focusIndex, nonce: Date.now() } });
                           } else if (selectedMsgIdx === idx) {
-                            setSelectedPassages(null); setSelectedMsgIdx(null); setPassageFocus(null);
+                            setKhung(null);
                           } else {
-                            setSelectedPassages(passages); setSelectedMsgIdx(idx); setPassageFocus(null);
+                            setKhung({ loai: "can_cu", passages, idx, focus: null });
                           }
                         }}
                         onSpeak={speak}
@@ -1777,24 +1823,28 @@ export default function ChatPage() {
             {selectedPassages && (
               <>
                 <div className="anim-panel-in hidden md:flex">
-                  <PassagePanel key={passageFocus?.nonce ?? 0} passages={selectedPassages} focusIndex={passageFocus?.index} onClose={() => { setSelectedPassages(null); setSelectedMsgIdx(null); }} />
+                  <PassagePanel key={passageFocus?.nonce ?? 0} passages={selectedPassages} focusIndex={passageFocus?.index} onClose={() => setKhung(null)} />
                 </div>
                 <div className="fixed inset-0 z-50 flex flex-col md:hidden" style={{ background: "var(--bg-sidebar)" }}>
                   <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "0.5px solid var(--border)" }}>
                     <div className="flex items-center gap-2 text-base font-bold" style={{ color: "var(--text-primary)" }}>
                       <BookOpen className="h-5 w-5" style={{ color: "var(--seal-text)" }} aria-hidden />Căn cứ pháp lý
                     </div>
-                    <button onClick={() => { setSelectedPassages(null); setSelectedMsgIdx(null); }}
+                    <button onClick={() => setKhung(null)}
                       className="rounded-lg px-2 py-1 text-sm"
                       style={{ background: "var(--bg-hover)", color: "var(--text-muted)" }}>
                       <X size={18} />
                     </button>
                   </div>
                   <div className="flex-1 overflow-y-auto">
-                    <PassagePanel key={passageFocus?.nonce ?? 0} passages={selectedPassages} focusIndex={passageFocus?.index} onClose={() => { setSelectedPassages(null); setSelectedMsgIdx(null); }} mobileEmbedded />
+                    <PassagePanel key={passageFocus?.nonce ?? 0} passages={selectedPassages} focusIndex={passageFocus?.index} onClose={() => setKhung(null)} mobileEmbedded />
                   </div>
                 </div>
               </>
+            )}
+            {vanBanMo && khung?.loai === "van_ban" && (
+              <DraftPanel key={`${khung.id}:${khung.nonce}`} file={vanBanMo} uid={userId} onClose={dongVanBan}
+                onEdit={(so, toanManHinh) => void suaVanBan(khung.chatId, khung.id, so, toanManHinh)} />
             )}
           </div>
         </main>

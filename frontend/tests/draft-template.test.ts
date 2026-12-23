@@ -95,7 +95,7 @@ describe("mẫu vay: mọi tổ hợp", () => {
     expect(chu).toContain("báo trước cho bên kia một thời gian hợp lý.");
     expect(ks.some((k) => k.chu === `Số căn cước: ${CHAM}`)).toBe(true);
     expect(cua({ ...NEN, muc_dich: "{so_tien} <b>$&</b>" }).chu).toContain("Mục đích vay: {so_tien} <b>$&</b>.");
-    expect(ks.slice(0, 3).map((k) => k.chu)).toEqual(["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc", "HỢP ĐỒNG VAY TIỀN"]);
+    expect(ks.slice(0, 4).map((k) => k.chu)).toEqual(["Mẫu nháp, chưa được người có chuyên môn luật duyệt", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc", "HỢP ĐỒNG VAY TIỀN"]);
   });
 
   it("số tiền bằng chữ", () => {

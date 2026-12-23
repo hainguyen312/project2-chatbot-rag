@@ -70,8 +70,12 @@ export type DraftCard = {
   lua_chon?: DraftOption[]; chon?: number;
   /** Đang hỏi [Bỏ bản đang điền] / [Giữ lại]; chưa hiện ô nào. */
   cho?: "bo_ban_cu";
+  /** Số lần bấm [Sửa thông tin]. Có thì thẻ này đã ra văn bản: đóng thẻ là thôi sửa, văn bản vẫn còn. */
+  sua?: number;
 };
-export type DraftMessage = { role: "user" | "assistant"; content: string; kind?: string; draft?: DraftCard };
+/** Thẻ file: chỉ mã văn bản (trùng mã thẻ điền) và loại. Phiên bản, nội dung đọc từ sessionStorage (lib/draft-doc.ts). */
+export type DraftFile = { id: string; loai: string; ten: string };
+export type DraftMessage = { role: "user" | "assistant"; content: string; kind?: string; draft?: DraftCard; draft_file?: DraftFile };
 
 /** Sửa ô bằng lời là việc của bước 6: nói thật là chưa làm được, không để người dùng tưởng ô đã đổi. */
 export const CHUA_SUA_BANG_LOI = "Mình chưa sửa được ô trong thẻ theo tin nhắn. Bạn sửa thẳng trong thẻ đang mở giúp mình nhé.";
@@ -107,10 +111,26 @@ export function patchCard<T extends DraftMessage>(messages: T[], id: string, doi
     ? messages.map((m) => (m.draft?.id === id && m.draft.the === loai ? { ...m, draft: { ...m.draft, ...doi } } : m)) : messages;
 }
 
-/** Lúc chờ trả lời người dùng vẫn bấm được trên thẻ: giữ trạng thái mới nhất, không ghi đè bằng bản chụp lúc gửi. */
+/** Đóng thẻ điền. Thẻ đang sửa một văn bản đã có thì về lại "đã tạo". */
+export const closeFill = <T extends DraftMessage>(messages: T[], id: string): T[] =>
+  patchCard(messages, id, { trang_thai: messages.some((m) => m.draft?.id === id && m.draft.the === "dien" && m.draft.sua) ? "da_tao" : "huy", cho: undefined });
+
+/** Bấm tạo hoặc cập nhật xong. Mỗi văn bản một thẻ file; `dau`: lần tạo đầu tiên. */
+export function markCreated<T extends DraftMessage>(messages: T[], id: string): { messages: T[]; dau: boolean } {
+  const d = messages.map((m) => the(m)).find((x) => x?.the === "dien" && x.id === id);
+  if (!d?.loai) return { messages, dau: false };
+  const ms = patchCard(messages, id, { trang_thai: "da_tao", cho: undefined }), dau = !messages.some((m) => m.draft_file?.id === id);
+  const ten = d.ten ?? "văn bản";
+  return { messages: dau ? [...ms, { role: "assistant", content: `Đã tạo ${ten}.`, kind: "draft_file", draft_file: { id, loai: d.loai, ten } } as unknown as T] : ms, dau };
+}
+
+/** Lúc chờ trả lời người dùng vẫn bấm được trên thẻ: giữ trạng thái mới nhất và thẻ file mới, không ghi đè bằng bản chụp lúc gửi. */
 export function keepCards<T extends DraftMessage>(messages: T[], latest: DraftMessage[] | undefined): T[] {
   const moi = new Map((latest ?? []).flatMap((m) => (m.draft ? [[`${m.draft.the}:${m.draft.id}`, m.draft] as const] : [])));
-  return moi.size ? messages.map((m) => (m.draft ? { ...m, draft: moi.get(`${m.draft.the}:${m.draft.id}`) ?? m.draft } : m)) : messages;
+  if (!moi.size) return messages;
+  const ra = messages.map((m) => (m.draft ? { ...m, draft: moi.get(`${m.draft.the}:${m.draft.id}`) ?? m.draft } : m));
+  (latest ?? []).forEach((m, i) => { if (m.draft_file && !ra.some((x) => x.draft_file?.id === m.draft_file!.id)) ra.splice(i, 0, m as T); });
+  return ra;
 }
 
 export type DraftPlan<T> = {
@@ -128,14 +148,27 @@ function dongCauHoi<T extends DraftMessage>(messages: T[]): T[] {
     ? { ...m, draft: { ...m.draft, trang_thai: "huy" } } : m));
 }
 
+/** Dọn chỗ cho một thẻ điền sắp mở: bỏ thẻ còn chờ hỏi, đóng thẻ chưa nhập gì; thẻ đã nhập thì để nguyên và phải hỏi. */
+function nhuong<T extends DraftMessage>(messages: T[], daNhap: (id: string) => boolean): { ms: T[]; hoi: boolean; xoa: string[] } {
+  const xoa = messages.flatMap((m) => (m.draft?.cho && m.draft.trang_thai === "dang_dien" ? [m.draft.id] : []));
+  let ms = xoa.reduce((xs, c) => closeFill(xs, c), messages);
+  const cu = openCard(ms), hoi = !!cu && daNhap(cu.id);
+  if (cu && !hoi) { ms = closeFill(ms, cu.id); xoa.push(cu.id); }
+  return { ms, hoi, xoa };
+}
+
+/** [Sửa thông tin] hoặc [Điền lại]: thẻ điền của văn bản mở lại, giá trị do nơi gọi cất trước. Thẻ đang mở sẵn thì giữ nguyên. */
+export function reopenCard<T extends DraftMessage>(messages: T[], id: string, daNhap: (id: string) => boolean): DraftPlan<T> {
+  const d = messages.map(the).find((x) => x?.the === "dien" && x.id === id);
+  if (!d || (d.trang_thai === "dang_dien" && !d.cho)) return { messages };
+  const { ms, hoi, xoa } = nhuong(messages, daNhap);
+  return { messages: patchCard(ms, id, { trang_thai: "dang_dien", sua: (d.sua ?? 0) + 1, cho: hoi ? "bo_ban_cu" : undefined }), xoa: xoa.filter((x) => x !== id) };
+}
+
 /** Mở thẻ điền. Đang có thẻ khác người dùng đã nhập thì hỏi trước, không ô nào của thẻ cũ bị đổi. */
 export function openFill<T extends DraftMessage>(messages: T[], e: Pick<DraftEvent, "loai" | "ten" | "loi" | "goi_y" | "vai_tro">, id: string,
   daNhap: (id: string) => boolean): DraftPlan<T> {
-  // Thẻ mới còn đang chờ hỏi mà lại có yêu cầu mới nữa: bỏ thẻ chờ
-  const cho = messages.flatMap((m) => (m.draft?.cho && m.draft.trang_thai === "dang_dien" ? [m.draft.id] : []));
-  let ms = cho.reduce((xs, c) => patchCard(xs, c, { trang_thai: "huy", cho: undefined }), dongCauHoi(messages));
-  const cu = openCard(ms), hoi = !!cu && daNhap(cu.id), xoa = [...cho];
-  if (cu && !hoi) { ms = patchCard(ms, cu.id, { trang_thai: "huy" }); xoa.push(cu.id); }
+  const { ms, hoi, xoa } = nhuong(dongCauHoi(messages), daNhap);
   const card: DraftCard = { id, the: "dien", loai: e.loai, ten: e.ten, trang_thai: "dang_dien", luot: 1, ...(hoi ? { cho: "bo_ban_cu" } : {}) };
   return { messages: [...ms, tin(e.loi, card) as unknown as T], moi: { id, goi_y: e.goi_y ?? {}, vai_tro: e.vai_tro ?? null }, xoa };
 }
@@ -151,7 +184,7 @@ export function planDraft<T extends DraftMessage>(messages: T[], e: DraftEvent, 
     const cu = openQuestion(messages) ? null : openCard(messages);
     const ms = dongCauHoi(messages);
     if (cu && daNhap(cu.id)) return { messages: them(ms, tin(HOI_DONG, { ...cu, the: "huy" })) };
-    return cu ? { messages: them(patchCard(ms, cu.id, { trang_thai: "huy" }), tin(DA_DONG)), xoa: [cu.id] } : { messages: them(ms, tin(DA_DONG)) };
+    return cu ? { messages: them(closeFill(ms, cu.id), tin(DA_DONG)), xoa: [cu.id] } : { messages: them(ms, tin(DA_DONG)) };
   }
   return { messages: them(messages, tin(e.loi)) };                       // tu_choi, huong_dan: thẻ đang mở giữ nguyên
 }

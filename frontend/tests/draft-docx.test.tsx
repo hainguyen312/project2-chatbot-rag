@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+/** Bản xem trước và file Word cùng đọc một danh sách khối: so từng dòng chữ hai bên. */
+import { cleanup, render } from "@testing-library/react";
+import * as docx from "docx";
+import { strFromU8, unzipSync } from "fflate";
+import { afterEach, describe, expect, it } from "vitest";
+import { KhoiView } from "@/components/chat/DraftDoc";
+import { dungVanBan } from "@/lib/draft-build";
+import { tenBan, tenFile } from "@/lib/draft-doc";
+import { taiLieu } from "@/lib/draft-docx";
+import { dung, hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
+import KHAI_BAO from "./fixtures/draft-vay.json";
+
+const VAY = KHAI_BAO as unknown as MauVanBan;
+const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const NEN: GiaTri = { so_tien: "61.234.567", ngay_giao: "04/01/2027", so_tai_khoan: "19031234567018", thoi_han_thang: "6", ngay_tra: "05/07/2027", lai_suat: "12,5", muc_dich: `sửa <b>nhà</b> & "mua" {so_tien}`,
+  cho_vay_ho_ten: "Trần Thị Bưởi", vay_ho_ten: "Lê Văn Cam", vay_dia_chi: "số 5 ".repeat(30), ngay_ky: "02/01/2027" };
+
+async function moWord(ks: ReturnType<typeof dungVanBan>) {
+  const b64 = await docx.Packer.toBase64String(taiLieu(docx, ks, "hợp đồng vay tiền"));
+  return unzipSync(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+}
+function dongWord(xml: string): string[] {
+  const d = new DOMParser().parseFromString(xml, "application/xml");
+  expect(d.querySelector("parsererror")).toBeNull();
+  return [...d.getElementsByTagNameNS(W, "p")].map((p) => [...p.getElementsByTagNameNS(W, "*")].map((e) => (e.localName === "t" ? e.textContent : e.localName === "br" ? "\n" : "")).join(""))
+    .flatMap((s) => s.split("\n")).filter(Boolean);
+}
+const dongXem = (ks: ReturnType<typeof dungVanBan>) => {
+  const { container } = render(<KhoiView khoi={ks} />);
+  return [...container.querySelectorAll("[data-dong]")].flatMap((e) => e.textContent!.split("\n")).filter(Boolean);
+};
+afterEach(cleanup);
+
+describe("xem trước và Word ra cùng nội dung", () => {
+  it("mọi cách chọn trên thẻ, từng dòng giống nhau và đúng thứ tự", async () => {
+    let xs: GiaTri[] = [NEN];
+    for (const t of VAY.truong) if (t.kieu === "chon") xs = xs.flatMap((v) => (dung(t.khi, hieuLuc(VAY, v).x) ? t.lua_chon!.map((c) => ({ ...v, [t.id]: c.ma })) : [v]));
+    expect(xs.length).toBe(40);
+    for (const v of xs) {
+      const ks = dungVanBan(VAY, v), z = await moWord(ks);
+      const dau = Object.keys(z).filter((f) => /^word\/header\d*\.xml$/.test(f)).flatMap((f) => dongWord(strFromU8(z[f])));
+      const xem = dongXem(ks);
+      expect([...dau, ...dongWord(strFromU8(z["word/document.xml"]))]).toEqual(xem);
+      expect(xem[0]).toBe("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
+      expect(xem.length).toBeGreaterThan(40);
+      cleanup();
+    }
+  }, 30_000);
+
+  it("đoạn căn đều hai bên không có ngắt dòng bên trong (Word sẽ kéo giãn dòng ngắn)", async () => {
+    const xml = strFromU8((await moWord(dungVanBan(VAY, { ...NEN, hinh_thuc_giao: "chuyen_khoan" })))["word/document.xml"]);
+    const deu = xml.match(/<w:p>.*?<\/w:p>/g)!.filter((p) => p.includes('w:val="both"'));
+    expect(deu.some((p) => p.includes("Số tài khoản"))).toBe(true);
+    expect(deu.filter((p) => p.includes("<w:br"))).toEqual([]);
+  });
+
+  it("điều cuối đi cùng chỗ ký, trang ký không đứng một mình", async () => {
+    const xml = strFromU8((await moWord(dungVanBan(VAY, NEN)))["word/document.xml"]);
+    const ps = xml.slice(0, xml.indexOf("<w:tbl>")).match(/<w:p>.*?<\/w:p>/g)!, cuoi = ps.findIndex((p) => p.includes("Điều 9."));
+    expect(cuoi).toBeGreaterThan(0);
+    const giu = (p: string) => /<w:keepNext\/>/.test(p);
+    expect(ps.slice(cuoi).every(giu)).toBe(true);
+    expect(giu(ps[cuoi - 1])).toBe(false);
+  });
+
+  it("khổ A4, Times New Roman 13; thông tin file không có tên người", async () => {
+    const z = await moWord(dungVanBan(VAY, NEN));
+    const xml = strFromU8(z["word/document.xml"]), kieu = strFromU8(z["word/styles.xml"]);
+    expect(xml).toMatch(/w:w="1190\d"/); expect(xml).toMatch(/w:h="1683\d"/);
+    expect(kieu).toContain("Times New Roman"); expect(kieu).toContain('w:sz w:val="26"');
+    for (const f of Object.keys(z).filter((x) => !/^word\/document\.xml$/.test(x))) for (const g of ["Bưởi", "Cam", "61.234.567"]) expect(strFromU8(z[f]).includes(g), `${g} trong ${f}`).toBe(false);
+  });
+
+  it("mẫu đã duyệt thì bỏ dòng mẫu nháp ở cả hai bên", async () => {
+    const ks = dungVanBan({ ...VAY, muc: "da_duyet" }, NEN), z = await moWord(ks);
+    expect(dongXem(ks)[0]).toBe("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM");
+    expect(Object.values(z).map((f) => strFromU8(f)).join("")).not.toMatch(/chưa được người/);
+    expect(dungVanBan({ ...VAY, muc: "thu_nghiem" }, NEN)[0].chu).toMatch(/^Mẫu thử nghiệm/);
+  });
+
+  it("tên file và tên phiên bản", () => {
+    const luc = new Date(2026, 11, 23, 14, 5).toISOString();
+    expect(tenFile("hợp đồng vay tiền", luc)).toBe("Hop dong vay tien 23-12-2026.docx");
+    expect(tenFile("giấy uỷ quyền / đơn giản", luc)).toBe("Giay uy quyen don gian 23-12-2026.docx");
+    expect(tenBan({ so: 2, luc })).toBe("Bản 2, 23/12/2026 14:05");
+  });
+});

@@ -21,12 +21,12 @@ vi.mock("@/components/motion/Mascot", () => ({ Mascot: ({ answers }: { answers: 
 const VAY = KHAI_BAO as unknown as MauVanBan;
 /** Giá trị giả, mỗi ô một dấu riêng, không trùng thứ gì trong giao diện hay tin nhắn. */
 const GIA: Record<string, string> = {
-  so_tien: "73519264", ngay_giao: "2031-08-27", so_tai_khoan: "918273645546372", ngan_hang: "NGANHANGZQ", thoi_han_thang: "37", bao_truoc_ngay: "43", lai_suat: "17,31",
+  so_tien: "73519264", ngay_giao: "27/08/2031", so_tai_khoan: "918273645546372", ngan_hang: "NGANHANGZQ", thoi_han_thang: "37", bao_truoc_ngay: "43", lai_suat: "17,31",
   muc_dich: "MUCDICHZQ", cho_vay_ho_ten: "Tên ZQChoVay", cho_vay_nam_sinh: "1957", cho_vay_can_cuoc: "010203040507", cho_vay_dia_chi: "DIACHIZQMOT", cho_vay_dien_thoai: "0918273641",
-  vay_ho_ten: "Tên ZQVay", vay_nam_sinh: "1963", vay_can_cuoc: "070605040301", vay_dia_chi: "DIACHIZQHAI", vay_dien_thoai: "0987612345", ngay_ky: "2031-08-19", noi_ky: "NOIKYZQ",
+  vay_ho_ten: "Tên ZQVay", vay_nam_sinh: "1963", vay_can_cuoc: "070605040301", vay_dia_chi: "DIACHIZQHAI", vay_dien_thoai: "0987612345", ngay_ky: "19/08/2031", noi_ky: "NOIKYZQ",
 };
 const CHON: Record<string, string> = { hinh_thuc_giao: "chuyen_khoan", thoi_han_kieu: "theo_thang", cach_tra: "hang_thang", co_lai: "co", tra_truoc_han: "den_ngay_tra" };
-const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("-").reverse().join("/"), encodeURIComponent(g), g.normalize("NFD")];
+const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("/").reverse().join("-"), g.split("/").join("-"), encodeURIComponent(g), g.normalize("NFD")];
 /** "37", "43" quá ngắn để tìm trong mọi chuỗi: soi chúng ở các ô JSON riêng. */
 const DAU = Object.values(GIA).filter((g) => g.length > 3).flatMap(dang);
 const MA_O = [...Object.keys(GIA), ...Object.keys(CHON)];
@@ -57,6 +57,11 @@ beforeEach(async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
   Element.prototype.scrollIntoView = () => {};
   for (const k of ["log", "info", "warn", "error", "debug"] as const) vi.spyOn(console, k).mockImplementation((...a) => { log.push(a.map(String).join(" ")); });
+  tep = [];
+  let cho: Blob | null = null;
+  URL.createObjectURL = (b) => { cho = b as Blob; return "blob:thu"; };
+  URL.revokeObjectURL = () => {};
+  HTMLAnchorElement.prototype.click = function () { expect(this.href).toBe("blob:thu"); tep.push({ ten: this.download, blob: cho! }); };
   navigator.sendBeacon = vi.fn((u, d) => { goi.push({ url: String(u), method: "BEACON", toan: `${u} ${d}`, body: null }); return true; });
 });
 afterEach(async () => {
@@ -78,6 +83,15 @@ async function gui(cau: string, ra: object[]) {
   await act(async () => { fireEvent.submit(document.querySelector("form textarea")!.closest("form")!); });
   await waitFor(() => expect(goi.filter((g) => g.url === "/api/stream").length).toBe(truoc + 1));
   return goi.filter((g) => g.url === "/api/stream").at(-1)!.body as Record<string, unknown>;
+}
+let tep: { ten: string; blob: Blob }[] = [];
+async function taiWord(khung: HTMLElement) {
+  const n = tep.length;
+  fireEvent.click(within(khung).getByRole("button", { name: "Tải Word" }));
+  await waitFor(() => expect(tep.length).toBe(n + 1), { timeout: 10_000 });
+  expect(tep[n].ten).toMatch(/^Hop dong vay tien \d\d-\d\d-\d{4}\.docx$/);
+  expect(tep[n].blob.size).toBeGreaterThan(5000);
+  await waitFor(() => expect(within(khung).getByRole("button", { name: "Tải Word" })).toBeTruthy());
 }
 const o = (id: string) => document.querySelector<HTMLInputElement>(`[data-truong="${id}"] input:not([type=radio])`);
 async function dienHet() {
@@ -110,7 +124,33 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     await gui("soạn hợp đồng vay tiền", [DIEN, { type: "done" }]);
     await dienHet();
     fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
-    await screen.findByText(/Phần xem trước và tải văn bản đang được làm/);
+    const khung = await screen.findByRole("dialog", { name: "Hợp đồng vay tiền" });
+    expect(khung.textContent).toContain("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
+    expect(khung.textContent).toContain(GIA.vay_ho_ten);
+    await waitFor(() => { for (const m of screen.getAllByTestId("mascot")) expect(m.dataset.answers).toBe("1"); });
+    // Tải Word: nội dung chỉ nằm trong blob: của trình duyệt, tên file không có tên người
+    await taiWord(khung);
+    sach();
+    // Sửa rồi cập nhật ra Bản 2, xem lại Bản 1, tải Word của Bản 1
+    fireEvent.click(within(khung).getByRole("button", { name: "Sửa thông tin" }));
+    await screen.findByRole("button", { name: "Cập nhật" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.change(o("muc_dich")!, { target: { value: "MUCDICHZQHAI" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+    const hai = await screen.findByRole("dialog", { name: "Hợp đồng vay tiền" });
+    expect(hai.textContent).toContain("MUCDICHZQHAI");
+    fireEvent.change(within(hai).getByRole("combobox", { name: "Phiên bản" }), { target: { value: "1" } });
+    expect(hai.textContent).toContain("Mục đích vay: MUCDICHZQ.");
+    await taiWord(hai);
+    for (const m of screen.getAllByTestId("mascot")) expect(m.dataset.answers).toBe("1");        // cập nhật không mừng lại
+    fireEvent.keyDown(hai, { key: "Escape" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Xem văn bản" }));
+    expect((JSON.stringify(luu).match(/"draft_file":/g) ?? []).length).toBe(1);
+    sach();
+    // Mở thẻ sửa lại để đi tiếp các bước đóng, hoàn tác
+    fireEvent.click(screen.getByRole("button", { name: "Xem văn bản" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Sửa thông tin" }));
+    await screen.findByRole("button", { name: "Cập nhật" });
     // Phép thử có tác dụng: giá trị thật sự đã được nhận và cất ở chỗ duy nhất được phép
     const cat = JSON.stringify({ ...sessionStorage });
     for (const g of Object.values(GIA)) expect(cat.includes(g) || cat.includes(g.replace(/\B(?=(\d{3})+$)/g, ".")), g).toBe(true);
@@ -126,8 +166,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Điền tiếp" }));
     expect(o("vay_ho_ten")!.value).toBe(GIA.vay_ho_ten);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Đóng thẻ" })); });
-    await waitFor(() => expect(JSON.stringify(luu)).toContain('"huy"'));
-    expect(JSON.stringify({ ...sessionStorage })).not.toContain(GIA.vay_ho_ten);
+    await waitFor(() => expect(Object.keys(sessionStorage).some((k) => k.startsWith("draft:"))).toBe(false));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" })); });
     await waitFor(() => expect(o("vay_ho_ten")?.value).toBe(GIA.vay_ho_ten));
     sach();

@@ -211,7 +211,7 @@ với câu hỏi đè giá trị cũ.
 `cap_nhat` chỉ trả giá trị mới; trình duyệt mới biết ô đã có giá trị khác hay chưa và hỏi trước khi đè.
 
 **Đang làm tới đâu (bước 3):** chưa sửa ô bằng tin nhắn được. Nhận `cap_nhat` thì trình duyệt nói thật là chưa làm được và mời sửa trong thẻ;
-hỏi [Đổi] / [Không] làm ở bước 6. Bấm [Tạo văn bản] mới kiểm ô, chưa ra văn bản (bước 4).
+hỏi [Đổi] / [Không] làm ở bước 6. PR 4.1 đã có xem trước, phiên bản và Word; [Rà soát bản này] ở PR 4.2.
 
 Tin nhắn lưu trong chat:
 
@@ -235,7 +235,11 @@ Tin nhắn lưu trong chat:
   và loại; tên, phiên bản, ngày đọc từ nơi lưu. Mỗi văn bản một thẻ file, cập nhật không thêm thẻ mới.
 - [Sửa thông tin] đưa thẻ điền về `dang_dien` với giá trị của phiên bản đang xem; bấm [Cập nhật] ra phiên bản mới. Đang có thẻ khác
   `dang_dien` thì hỏi như yêu cầu soạn mới.
-- Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo.
+- Mã văn bản chính là mã thẻ điền. Nút X khi đang sửa thì bỏ phần sửa, thẻ về `da_tao`, các phiên bản giữ nguyên.
+- Mất `sessionStorage` (đóng thẻ trình duyệt) thì thẻ file nói rõ là không còn văn bản và có nút [Điền lại].
+- Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo. Tiến độ và nút [Tạo văn bản] nằm trên thanh dính ở đáy
+  thẻ; ô đang có tiêu điểm luôn được cuộn lên trên thanh.
+- Ô ngày là ô chữ dd/mm/yyyy ở mọi ngôn ngữ trình duyệt, kèm nút mở lịch của trình duyệt (chữ trong lịch theo ngôn ngữ máy).
 
 **Nhãn nguồn** ở mỗi ô điền sẵn: "Từ bộ nhớ", "Từ tin nhắn của bạn", "Gợi ý". Người dùng sửa thì bỏ nhãn.
 
@@ -349,12 +353,14 @@ Mức do code suy từ ba trường trên, không ghi tay. Đổi `phien_ban` th
 
 ## 7. Dựng và xuất
 
-- Một bộ dựng duy nhất ra danh sách khối (`tieu_de`, `doan`, `dieu`, `ky`); xem trước và Word cùng đọc danh sách đó nên
+- Một bộ dựng duy nhất ra danh sách khối (`quoc_hieu`, `tieu_de`, `doan`, `ben`, `muc`, `dieu`, `khoan`, `ky`); xem trước và Word cùng đọc danh sách đó nên
   không lệch nhau.
 - Word: thư viện npm `docx` (tạo file từ code), import động. Trước khi thêm: kiểm giấy phép, kích thước gói, chạy trong
-  trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên.
+  trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên; điều cuối luôn cùng trang với chỗ ký.
+  `docx` 9.19.0, giấy phép MIT, chunk riêng 98 KB gzip, chỉ tải khi bấm [Tải Word].
+- Mẫu chưa `da_duyet`: dòng "Mẫu nháp, chưa được người có chuyên môn luật duyệt" ở đầu bản xem trước và ở đầu mọi trang Word.
 - Số tiền bằng chữ viết bằng code, có test (0, lẻ, linh/mốt/lăm, hàng tỷ).
-- Tên file: `Hop_dong_vay_tien_2026-12-23.docx`, không có tên người.
+- Tên file: `Hop dong vay tien 23-12-2026.docx`, không có tên người; thuộc tính của file cũng không có.
 - Word tạo từ khối của phiên bản đang xem, ở trình duyệt, kể cả với văn bản đã lưu vào tài khoản.
 - Cuối bản xem trước (không in vào Word): "Bản nháp để tham khảo. Đọc kỹ trước khi ký."
 
@@ -399,10 +405,10 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
 
 - Một trạng thái duy nhất cho khung bên phải, `{ loai: "can_cu" | "van_ban", … } | null`, thay `selectedPassages`: mở cái này thì cái kia đóng.
   Bấm chip căn cứ khi đang xem văn bản → chuyển sang căn cứ; thẻ file mở lại văn bản. Đổi đoạn chat thì đóng khung.
-- `SidePanel` lấy vị trí của `PassagePanel`; nội dung của `PassagePanel` giữ nguyên. Khung văn bản rộng `min(44rem, 50vw)`. Dưới 1024px
+- `SidePanel` lấy vị trí của `PassagePanel`; nội dung của `PassagePanel` giữ nguyên. Khung văn bản rộng `min(44rem, 50vw)`, cột chat giữ ít nhất 22rem. Dưới 1024px
   thì khung văn bản toàn màn hình; khung căn cứ giữ mốc 768px như cũ. Chỉ dựng **một** bản trong DOM, chọn bằng bề ngang.
 - Thanh trên: tên, chọn phiên bản ("Bản 2, 23/12/2026 14:30"), [Tải Word], [Sửa thông tin], [Rà soát bản này] khi `ra_soat: true`, [Đóng].
-  Hẹp thì [Tải Word] và [Đóng] luôn hiện, các nút khác vào menu "…". Mọi nút áp cho **phiên bản đang xem**.
+  Hẹp thì các nút tự xuống hàng thứ hai; menu "…" chỉ thêm ở PR 4.2 nếu ba nút không đủ chỗ. Mọi nút áp cho **phiên bản đang xem**.
 - Xem trước và Word cùng đọc danh sách khối của mục 7, không có bộ dựng thứ hai.
 - [Cập nhật] luôn thêm phiên bản mới, không ghi đè. Không đổi giá trị nào thì không tạo bản mới.
 - Tiêu điểm: mở bằng thao tác của người dùng thì tiêu điểm vào tiêu đề khung; Esc và [Đóng] trả tiêu điểm về thẻ file (thẻ không còn thì
