@@ -6,9 +6,13 @@ chu_du_an_duyet: null
 nguoi_duyet: null
 scope: dich_vu
 ten_van_ban:
-  - '(?:hợp đồng|thỏa thuận|giấy)(?: \w+){0,2} (?:dịch vụ|thiết kế|chụp ảnh|chụp hình|quay phim|dựng phim|gia sư|dạy kèm|dạy học|dạy thêm|sửa chữa|sửa nhà|trang trí|trang điểm|viết bài|viết phần mềm|làm web|làm website|làm app|lập trình|dịch thuật|biên dịch|chăm sóc|vận chuyển|chuyển nhà|tổ chức sự kiện|freelance|thuê thợ|sơn nhà)'
+  - '(?:hợp đồng|thỏa thuận)(?: \w+){0,2} (?:dịch vụ|thiết kế|chụp ảnh|chụp hình|quay phim|dựng phim|gia sư|dạy kèm|dạy học|dạy thêm|sửa chữa|sửa nhà|trang trí|trang điểm|viết bài|viết phần mềm|làm web|làm website|làm app|lập trình|dịch thuật|biên dịch|chăm sóc|vận chuyển|chuyển nhà|tổ chức sự kiện|freelance|thuê thợ|sơn nhà)'
 tu_khoa:
-  - 'dịch vụ|thiết kế|chụp ảnh|chụp hình|quay phim|dựng phim|gia sư|dạy kèm|sửa nhà|trang trí|trang điểm|viết phần mềm|làm web|làm website|làm app|lập trình|dịch thuật|biên dịch|chuyển nhà|tổ chức sự kiện|freelance|thuê thợ'
+  # chữ chỉ công việc đứng một mình không đủ: phải có quan hệ thuê làm hoặc trả công giữa hai bên
+  - 'gia sư|freelance|(?:hợp đồng|bên|người|thuê|cung cấp|cung ứng|sử dụng) dịch vụ'
+  - '(?:thuê|mướn)(?: \w+){0,2} (?:thợ|người|bạn|đội|nhóm|bên|em|anh|chị|cậu)(?: \w+){0,3} (?:sửa|sơn|dọn|chuyển|làm|thiết kế|chụp|quay|dựng|dạy|kèm|viết|lập trình|dịch|trông|chăm sóc|lắp|trang trí|trang điểm|nấu|vẽ|may|giặt|xây|vận chuyển|tổ chức)|(?:thuê|mướn) (?:thợ|gia sư|sửa|sơn|dọn|chuyển|làm|thiết kế|chụp|quay|dựng|dạy|kèm|viết|lập trình|dịch|trông|chăm sóc|lắp|trang trí|trang điểm|nấu|vẽ|may|giặt|xây|vận chuyển|tổ chức)'
+  - '(?:trả công|trả tiền công|trả thù lao|trả tiền)(?: \w+){0,6} (?:sửa|sơn|dọn|chuyển|làm|thiết kế|chụp|quay|dựng|dạy|kèm|viết|lập trình|dịch|trông|chăm sóc|lắp|trang trí|trang điểm|nấu|vẽ|may|giặt|xây|vận chuyển|tổ chức)'
+  - '(?:nhận|sửa|sơn|dọn|chuyển|làm|thiết kế|chụp|quay|dựng|dạy|kèm|viết|lập trình|dịch|trông|chăm sóc|lắp|trang trí|trang điểm|nấu|vẽ|may|giặt|xây|vận chuyển|tổ chức)(?: \w+){0,8} (?:lấy công|tính công|tiền công|thù lao|lấy tiền|cho khách|khách(?: \w+){0,2} trả)'
 hoi: null
 vai_tro:
   - {ma: ben_cung_ung_dich_vu, ten: Bên cung ứng dịch vụ}

@@ -95,6 +95,8 @@ chạy đúng như cũ. Log chỉ ghi nhánh và loại.
 **Tầng 2, LLM, chỉ khi có `y_soan_that` mà tầng 1 không ra đúng một loại.** JSON theo schema:
 `{y_dinh: soan|hoi|khong_ro, ung_vien: [{loai, trich}], vai_tro, ngoai_pham_vi: ma|null}`.
 `loai` ngoài danh mục hoặc `trich` không có trong tin nhắn → bỏ ứng viên. Không dùng con số "độ tự tin" của LLM.
+Tầng 2 **không bao giờ mở thẻ điền**: ra đúng một loại thì vẫn hỏi [Soạn …] / [Văn bản khác]; nó chỉ rút ngắn danh sách lựa chọn. (Đo trên
+dev 23/12/2026: khi còn được mở thẻ, 4/22 câu ra thẻ sai.) Vai trò LLM đoán bị bỏ.
 Lỗi, hết giờ (3 giây) hoặc sai schema → `lam_ro` với danh sách từ tầng 1, hoặc danh sách đầy đủ; không bao giờ ra thẻ điền.
 Hai trường hợp không gọi LLM dù chưa ra đúng một loại: các loại khớp đã có câu phân biệt khai trong YAML phủ hết; câu chỉ xin "soạn văn
 bản", "làm hợp đồng" mà không có chi tiết nào khác. Cả hai ra `lam_ro` bằng code.
@@ -113,10 +115,19 @@ bản", "làm hợp đồng" mà không có chi tiết nào khác. Cả hai ra `
 | Chat gắn hợp đồng, không khớp loại nào | `khong` |
 | Không có `y_soan_that` và không phải `chi_neu_ten` | `hoi_dap` khi khớp một loại; không thì `khong`. **Không bao giờ** `ro`, `lam_ro`; không gọi LLM |
 | `chi_neu_ten`, hoặc tầng 2 trả `khong_ro` | `lam_ro` [Soạn văn bản] / [Tìm hiểu quy định] |
-| `y_soan_that`, đúng 1 loại, loại đó không có câu phân biệt còn bỏ ngỏ | `ro` |
+| `muon_co_van_ban` (dưới bảng) | `ngoai_pham_vi`, `tu_choi` như trên, còn lại luôn `lam_ro`; không gọi LLM |
+| `y_soan_that`, đúng 1 loại **vì gọi đúng tên văn bản**, loại đó không có câu phân biệt còn bỏ ngỏ | `ro` |
 | `y_soan_that`, còn lại | `lam_ro` |
 
 Khớp từ hai loại trở lên ở nhánh `hoi_dap` thì coi như không khớp một loại (`khong`): chưa biết nên hiện nút soạn loại nào.
+
+**`muon_co_van_ban`**: muốn có văn bản mà không có lời nhờ soạn rõ ràng: "cần tờ giấy để …", "nhờ bạn cái giấy …", "muốn làm hợp đồng mà chưa
+biết loại nào". Chỉ được dẫn tới câu hỏi lại, kể cả khi gọi đúng tên văn bản. Chữ đứng sau tên giấy tờ phải thuộc nhóm cho phép (để, cho,
+giữa, với…), nên "giấy ra viện", "văn bản luật …", "giấy tờ nhà" không bị kéo vào.
+
+**Đoán loại qua từ khoá** mà người dùng không gọi tên văn bản ("tôi có phòng trọ cho sinh viên thuê, lập giúp hợp đồng") → `lam_ro` [Soạn hợp
+đồng thuê nhà] / [Văn bản khác]. Loại `dich_vu`: chữ chỉ công việc (sửa, dọn, thiết kế…) đứng một mình không đủ, phải có quan hệ thuê làm
+hoặc trả công.
 
 **Câu phân biệt** khai trong YAML cho cặp loại dễ lẫn, để câu hỏi do người viết chứ không do LLM:
 
@@ -141,7 +152,9 @@ tên loại chưa bật thì trả "Mình chưa soạn được loại này. Hi�
 Danh sách chung ("Bạn muốn soạn loại văn bản nào?") chỉ kể loại đang bật và [Văn bản khác].
 
 **Vai trò** không làm phát sinh lượt hỏi: suy được ("cho vay", "tôi thuê") thì chọn sẵn; không suy được thì thẻ điền để
-trống ô "Bạn là" và bắt chọn.
+trống ô "Bạn là" và bắt chọn. Chỉ chọn sẵn khi người viết gắn trực tiếp với hành động ("tôi vay", "bán cho tôi", "tôi là bên thuê") hoặc cách
+gọi văn bản nói rõ ("hợp đồng cho vay") mà câu không nhắc người thứ ba. Hai bên cùng khớp, hoặc câu gõ không dấu mà không tự nhận là bên
+nào → để trống.
 
 **Giới hạn lượt:** thẻ làm rõ mang `luot`. Người dùng gõ chữ thay vì bấm → xét lại với các ứng viên cũ; `luot = 2` mà
 vẫn chưa rõ → danh sách văn bản hỗ trợ.

@@ -17,7 +17,7 @@ _VIET_TAT = {"hđ": "hợp đồng", "hd": "hợp đồng", "hđồng": "hợp �
              "hok": "không", "khg": "không", "hông": "không", "hong": "không", "đc": "được", "dc": "được", "đk": "được", "mk": "mình",
              "mik": "mình", "mn": "mọi người", "t": "tôi", "ck": "chồng", "vk": "vợ", "ng": "người", "nguoi": "người", "j": "gì", "r": "rồi",
              "cty": "công ty", "nv": "nhân viên", "e": "em", "a": "anh", "c": "chị", "b": "bạn", "bn": "bao nhiêu", "ntn": "như thế nào",
-             "uq": "ủy quyền", "gtờ": "giấy tờ", "vs": "với", "z": "vậy", "dùm": "giùm", "giúm": "giùm", "ô tô": "ô tô", "oke": "ok", "okay": "ok"}
+             "uq": "ủy quyền", "gtờ": "giấy tờ", "vs": "với", "z": "vậy", "dùm": "giùm", "dum": "giùm", "gium": "giùm", "giúm": "giùm", "ô tô": "ô tô", "oke": "ok", "okay": "ok"}
 _SO_TAT = {"k", "tr", "đ", "t"}   # đứng ngay sau con số thì là đơn vị tiền, không phải chữ viết tắt
 
 

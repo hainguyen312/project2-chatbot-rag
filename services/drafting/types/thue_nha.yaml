@@ -9,7 +9,7 @@ ten_van_ban:
   - '(?:hợp đồng|giấy|giao kèo)(?: (?:cho|cho người|cho khách|cho sinh viên))? (?:thuê|mướn|ở)(?: (?:lại|nguyên|căn|cái|một|1))* (?:nhà|phòng|trọ|căn hộ|chung cư|homestay|ký túc)(?: trọ| ở)?'
   - 'hợp đồng (?:nhà trọ|phòng trọ|trọ|căn hộ|thuê trọ)'
 tu_khoa:
-  - '(?:thuê|mướn)(?: \w+){0,3} (?:nhà|phòng|trọ|căn hộ|chung cư)'
+  - '(?:thuê|mướn)(?! (?:người|thợ|bạn|đội|ai|bên|gia sư))(?: \w+){0,3} (?:nhà|phòng|trọ|căn hộ|chung cư)'
   - '(?:nhà|phòng|căn hộ|chung cư|trọ)(?: \w+){0,4} (?:cho thuê|thuê|mướn)'
   - 'phòng trọ|nhà trọ|chủ trọ|khách trọ|tiền trọ|tiền nhà|ở trọ|thuê trọ'
 thang_tu_khoa: [nha_dat]

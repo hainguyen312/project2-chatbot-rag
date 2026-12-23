@@ -32,6 +32,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 DEV = os.path.join(HERE, "drafting_intent", "cau_thu.yaml")
 DEV_TANG_2 = os.path.join(HERE, "drafting_intent", "cau_tang_2.yaml")
+DEV_MOI = os.path.join(HERE, "drafting_intent", "cau_moi.yaml")
 HOLDOUT = os.path.join(HERE, "drafting_intent", "holdout.yaml")
 
 NHANH = ("ro", "lam_ro", "hoi_dap", "khong", "ngoai_pham_vi", "tu_choi", "cap_nhat", "huy")
@@ -162,6 +163,12 @@ def score(cap: list[tuple[dict, dict]]) -> dict:
                              lambda x, r: r["nhanh"] == "cap_nhat" and not r.get("can_xac_nhan")),
         # vai trò: câu có nhãn vai trò và đã ra đúng thẻ; chưa ra thẻ thì đã tính lỗi ở ro_dung_loai
         "vai_tro_dung": dem(lambda x, r: bool(x.get("vai_tro")) and dung(x, r), lambda x, r: r.get("vai_tro") == x["vai_tro"]),
+        # hai kiểu sai khác hẳn nhau: để trống thì người dùng tự chọn, chọn ngược là đảo quyền lợi
+        "vai_tro_trong": dem(lambda x, r: bool(x.get("vai_tro")) and dung(x, r), lambda x, r: not r.get("vai_tro")),
+        "vai_tro_nguoc": dem(lambda x, r: bool(x.get("vai_tro")) and dung(x, r), lambda x, r: r.get("vai_tro") not in (None, x["vai_tro"])),
+        "vai_tro_doan_mo": dem(lambda x, r: "vai_tro" in x and x["vai_tro"] is None and dung(x, r), lambda x, r: bool(r.get("vai_tro"))),
+        # muốn soạn thật mà bị trả lời như chat thường
+        "bo_sot": dem(la("ro", "lam_ro", "ngoai_pham_vi", "tu_choi"), lambda x, r: r["nhanh"] in CHAT),
         "goi_y_dung": dem(lambda x, r: x["nhanh"] == "ro" and bool(x.get("goi_y")) and dung(x, r),
                           lambda x, r: _goi_y_khop(x["goi_y"], r.get("goi_y"))),
         "goi_llm_chat": {"dat": sum(int(r.get("goi_llm") or 0) for x, r in cap if x["nhanh"] in CHAT),
@@ -337,14 +344,14 @@ def in_bang(res: dict) -> None:
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--detector", default="hien_tai", choices=sorted(DETECTORS))
-    ap.add_argument("--tap", default="dev", choices=["dev", "dev_tang_2", "holdout"])
+    ap.add_argument("--tap", default="dev", choices=["dev", "dev_moi", "dev_tang_2", "holdout"])
     ap.add_argument("--holdout", default=HOLDOUT, help="file holdout, có thể để ngoài repo")
     ap.add_argument("--check", action="store_true", help="chỉ kiểm lược đồ, không chạy bộ nhận diện")
     ap.add_argument("--env-file", default=os.path.join(ROOT, ".env"), help="chỉ cho ca_hai: file có OPENAI_*, LLM_*")
     ap.add_argument("--max-usd", type=float, default=0.1, help="chỉ cho ca_hai: vượt thì dừng")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
-    path = {"dev": DEV, "dev_tang_2": DEV_TANG_2}.get(args.tap, args.holdout)
+    path = {"dev": DEV, "dev_moi": DEV_MOI, "dev_tang_2": DEV_TANG_2}.get(args.tap, args.holdout)
     if not os.path.exists(path):
         raise SystemExit(f"[drafting_intent] chưa có tập {args.tap}")
     try:

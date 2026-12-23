@@ -10,6 +10,7 @@ ten_van_ban:
 tu_khoa:
   - co: '(?:còn |đang |thiếu |mắc )?nợ'
     kd: '(?:con|dang|thieu|mac|khoan|tra|doi) no (?:tien|toi|minh|\d+)|no (?:toi|minh|tien) \d*|thieu no|mac no'
+loai_tru: ['nợ (?:tiền )?lương|thiếu lương']
 hoi: null
 vai_tro:
   - {ma: ben_cho_vay, ten: Bên cho vay}

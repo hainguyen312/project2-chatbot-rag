@@ -37,11 +37,19 @@ hướng dẫn: `evaluation/drafting_intent/phieu/`. Holdout không dùng để 
 | Câu `ngoai_pham_vi` bị dựng thẻ | 0 | Rủi ro pháp lý |
 | Tin nhắn không phải yêu cầu sửa mà làm đổi ô trong thẻ | **0 câu, trên cả dev và holdout** | Văn bản sai mà người dùng không biết |
 | Vai trò đúng khi suy được | ≥ 95% | Sai vai trò là đảo quyền lợi |
+| Vai trò chọn ngược, hoặc tự chọn khi câu không nói rõ (`vai_tro: null`) | *đề xuất: 0 câu* | Để trống chỉ mất một lần bấm, chọn ngược là đảo quyền lợi |
+| Nhờ soạn thật mà bị đưa sang chat thường (`bo_sot`) | *đề xuất: ≤ 10%* | Người dùng không được hỏi lại, tưởng bot không soạn được |
 | Số lần gọi LLM ở `hoi_dap`/`khong` | 0 | Chi phí, độ trễ |
 
 Cổng "đổi ô" tính trên mọi câu có `the_dang_mo` mà nhãn khác `cap_nhat`. Trả `cap_nhat` kèm `can_xac_nhan` thì ô chưa đổi
 nên không tính vào cổng, nhưng đếm riêng là "hỏi đổi ô thừa". Chỉ số không có câu nào để đo là "chưa đo được", không
 phải đã đạt.
+
+Ngưỡng ghi *đề xuất* chưa phải cổng: script chỉ báo số, chủ dự án chốt sau.
+
+Bộ dev thứ hai `cau_moi.yaml` (`--tap dev_moi`, 122 câu, trong đó 44 câu hỏi luật và kể chuyện để canh) viết theo 7 nhóm lỗi thấy ở holdout,
+không kèm câu nào của holdout; nhãn gán trước khi sửa `intent.py`. **Holdout thứ nhất đã lộ nhóm lỗi**, từ nay chỉ để so sánh; kết luận cổng
+bằng holdout thứ hai.
 
 Bộ dev chính không có câu nào tới tầng 2, nên đo tầng 2 bằng bộ dev riêng `cau_tang_2.yaml` (`--tap dev_tang_2`, 22 câu nhờ soạn mà không gọi
 tên loại). Câu ở đây cũng do AI viết.

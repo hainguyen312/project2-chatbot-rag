@@ -1,0 +1,201 @@
+# Câu canh cho tests/test_drafting_intent.py, AI viết. chat: câu hỏi luật, kể chuyện tranh chấp, không được kéo sang soạn thảo.
+chat:
+  - "cho vay tiền không có giấy tờ thì đòi thế nào"
+  - "hướng dẫn tôi cách viết hợp đồng vay tiền"
+  - "có nên làm hợp đồng vay tiền với người thân không"
+  - "nó bắt tôi viết giấy vay tiền rồi giờ đòi gấp đôi"
+  - "tôi cho bạn vay tiền nhưng sợ nó không trả"
+  - "chủ nhà không chịu làm hợp đồng thuê nhà thì có sao không"
+  - "tôi thuê phòng trọ, chủ tự ý tăng tiền điện"
+  - "làm hợp đồng thuê nhà, có cần công chứng không?"
+  - "bị ép viết giấy nợ thì phải làm gì"
+  - "viết giấy đặt cọc bằng tay có giá trị không"
+  - "mua xe cũ không sang tên bị phạt bao nhiêu"
+  - "thời hạn giấy ủy quyền là bao lâu"
+  - "tôi muốn làm giấy khai sinh cho con"
+  - "làm giấy phép lái xe cần gì"
+  - "tôi muốn làm lại căn cước"
+  - "công ty bắt tôi ký hợp đồng lao động mới"
+  - "viết đơn tố cáo gửi ở đâu"
+  - "làm giấy kết hôn mất bao lâu"
+  - "lam sao de ly hon"
+  - "hợp đồng lao động là gì"
+  - "toi muon hoi ve luat dat dai"
+  - "giúp tôi với"
+  - "cảm ơn bạn nhé"
+  - "mẹ tôi viết di chúc rồi, giờ anh tôi không chịu"
+  - "tôi muốn vay ngân hàng 500 triệu"
+  - "bạn tôi bị tai nạn, giúp tôi xem mức bồi thường"
+  - "tôi đi làm được 3 tháng thì bị đuổi, không có hợp đồng"
+  - "người ta giả chữ ký tôi trên hợp đồng"
+  - "giấy tờ xe bị mất thì làm lại ở đâu"
+  - "ký hợp đồng giả bị phạt thế nào"
+  - "giấy nợ viết tay có kiện được không"
+  - "vay tiền có lập hợp đồng nhưng không ghi lãi thì tính sao"
+  - "giúp tôi hiểu điều 468 bộ luật dân sự"
+  - "giúp tôi đòi nợ"
+  - "bạn giúp tôi xem hợp đồng thuê nhà này có ổn không"
+  - "hợp đồng thuê nhà của tôi bị chủ nhà phá, giúp tôi với"
+  - "giờ tôi phải làm gì khi người vay tiền bỏ trốn"
+  - "tôi có giấy vay tiền viết tay, giờ muốn kiện"
+  - "hồi đó tôi có làm hợp đồng cho thuê nhà mà không công chứng"
+  - "mua xe bằng giấy viết tay có sang tên được không"
+  - "cách làm đơn xin nghỉ học"
+  - "tạo tài khoản như thế nào"
+  - "công ty yêu cầu tôi viết cam kết không nghỉ việc trong 2 năm"
+  - "tôi ký hợp đồng thử việc 2 tháng mà lương chỉ 70%"
+  - "làm mất hợp đồng lao động rồi thì sao"
+  - "hàng xóm làm đơn kiện tôi"
+  - "tôi muốn làm đơn khởi kiện thì nộp ở đâu"
+  - "hai vợ chồng tôi mua xe trả góp thì ai đứng tên"
+  - "tôi lỡ ký giấy bán xe rồi, có hủy được không"
+  - "thuê nhà mà chủ không cho đăng ký tạm trú"
+  - "làm hợp đồng thuê nhà bao nhiêu năm thì phải công chứng"
+  - "mượn xe bạn đi rồi va quẹt thì ai đền"
+  - "cho bạn thân mượn tiền mua nhà, giờ bạn ấy nói là góp vốn"
+  - "thuê thợ về sửa mái mà vẫn dột, thợ không quay lại"
+  - "cần làm gì khi người thuê nhà không chịu dọn đi"
+  - "nhà cho thuê bị khách làm hỏng, giúp mình tính tiền đền"
+  - "giúp em với, em lỡ ký giấy nợ khống"
+  - "hợp đồng thuê nhà ghi sai diện tích thì sửa lại được không"
+  - "bên mua xe muốn có giấy sang tên mà tôi làm mất rồi"
+  - "hợp đồng vay không ghi ngày trả"
+  - "chủ nhà cần tôi ký hợp đồng mới giá cao hơn"
+  - "bạn tôi cần tiền nên vay nặng lãi giờ bị doạ"
+  - "giấy vay tiền chỉ có chữ ký của chồng"
+  - "mình cần đòi lại tiền cho vay"
+  - "tôi muốn huỷ hợp đồng thuê nhà"
+  - "tôi muốn chấm dứt giấy uỷ quyền đã làm"
+  - "nhờ bạn tính giúp tiền lãi khoản vay này"
+  - "mai tôi trả phòng trọ mà chủ không trả cọc"
+  - "ngày mai tôi mua xe cũ thì cần kiểm tra gì"
+  - "muon doi no thi lam don gi"
+  - "tôi cần bằng chứng gì để kiện hàng xóm"
+  - "muốn có quốc tịch Việt Nam cần điều kiện gì"
+  - "nhờ bạn giải thích giúp hợp đồng bảo hiểm"
+  - "giúp mình làm hồ sơ xin việc"
+  - "cần đơn xin tạm hoãn nghĩa vụ quân sự ở đâu"
+  - "trường bắt viết giấy cam kết không yêu đương"
+  - "em muốn làm giấy tờ tuỳ thân cho con"
+  - "tôi muốn hợp đồng lao động của mình được gia hạn"
+  - "nhà tôi muốn làm giấy tờ đất thì bắt đầu từ đâu"
+  - "công ty thiếu hợp đồng của tôi khi thanh tra"
+  - "giúp bạn tôi vụ bị lừa đảo qua mạng"
+  - "mình thiếu giấy tờ nên bị trả hồ sơ"
+  - "cho con đi học trái tuyến có được không"
+  - "bạn cùng phòng ăn cắp đồ của tôi"
+  - "mấy đứa nhỏ đánh nhau ở trường thì ai chịu trách nhiệm"
+  - "tôi cần giấy xác nhận độc thân"
+  - "xin giấy xác nhận dân sự ở phường nào"
+  - "thợ hàn làm cháy nhà bên cạnh có phải đi tù không"
+  - "để lại xe ở hiện trường tai nạn có bị phạt không"
+  - "tôi sắp ly hôn, con dưới 3 tuổi thì ở với ai"
+  - "sếp nhờ tôi ký giấy tờ thay"
+  - "tôi muốn xin nghỉ phép không lương"
+  - "giay to nha dat bi chay thi lam sao"
+  - "cong ty thieu no luong nhan vien co bi phat khong"
+  - "giấy vay tiền không có lãi suất ghi trong đó"
+  - "hợp đồng thuê nhà do chủ cũ ký"
+  - "giấy đặt cọc bị rách một góc"
+  - "hợp đồng đặt cọc quá hạn ba ngày"
+  - "giấy nợ của người đã mất"
+  - "giấy bán xe thiếu chữ ký vợ"
+  - "hợp đồng thuê nhà tăng giá giữa chừng"
+  - "em cho chị họ vay tiền có giấy tờ đầy đủ, giờ chị xin khất"
+  - "tôi giúp bạn vay tiền, bạn trốn mất"
+  - "mai em dọn khỏi phòng trọ, chủ bắt đền cái tủ"
+  - "mình cho thuê nhà mà khách nuôi chó cắn hàng xóm"
+  - "mình cần tiền nên cọc rồi mà muốn rút"
+  - "nhờ ad cho biết đặt cọc bao nhiêu phần trăm là hợp lý"
+  - "sắp tới hạn trả nợ mà em chưa có tiền"
+  - "tuần sau đến hạn trả tiền vay mà em chưa xoay được"
+  - "chuẩn bị hết hạn hợp đồng thuê nhà, chủ báo tăng tiền"
+  - "tôi đang tính kiện người mua xe không sang tên"
+  - "nhờ người đứng tên xe giúp, giờ họ đòi bán xe"
+  - "khách cần giấy tờ xe gốc tôi mới bán được"
+  - "giúp mình viết lại câu hỏi cho rõ"
+  - "nhờ bạn tóm tắt luật căn cước"
+  - "mình muốn hiểu quyền của người tiêu dùng"
+  - "cần bao nhiêu tuổi thì được lái xe"
+  - "làm giấy uỷ thác tư pháp là gì"
+  - "mẹ tôi muốn làm giấy tờ nhà đứng tên mình"
+  - "anh tôi định làm đơn tố cáo"
+  - "cho con riêng của vợ nhập khẩu thế nào"
+  - "sau này tôi mất thì con riêng có được chia nhà không"
+  - "nhà trường thu tiền không có biên bản"
+  - "bệnh viện thiếu giấy ra viện của mẹ tôi"
+  - "tôi cần văn bản luật đất đai mới nhất"
+  - "cho tôi mẫu số điện thoại công an"
+  - "nhờ bạn gửi giúp văn bản nghị định 100"
+  - "tìm giúp tôi thông tư về đăng ký xe"
+  - "cần giấy khám sức khoẻ để thi bằng lái"
+  - "chú tôi chia đất cho con trai mà bỏ con gái"
+  - "trả lương trễ hai tuần"
+  - "lương tháng 13 có bắt buộc không"
+  - "ly hôn xong chồng không đưa tiền nuôi con"
+  - "muon biet luat giao thong moi"
+  - "hợp đồng thuê nhà tự gia hạn"
+  - "giấy đặt cọc cho người đã mất"
+  - "hợp đồng vay tiền lãi cắt cổ"
+  - "giấy uỷ quyền hết hiệu lực khi nào"
+  - "hợp đồng mua bán xe đứng tên người khác"
+  - "cần văn bản hướng dẫn thi hành luật nhà ở"
+  - "nhờ bạn cho xin đơn giá đền bù đất"
+  - "em cần giấy báo trúng tuyển bản sao"
+  - "muốn có giấy phép kinh doanh quán ăn"
+  - "ba tôi cần giấy chuyển viện"
+  - "mình thiếu giấy xác nhận công tác"
+  - "cần hợp đồng điện nước đứng tên người thuê"
+  - "xin bạn cho biết giấy tờ mang theo khi bay"
+  - "nhà em muốn có sổ đỏ riêng"
+  - "hộ tôi vụ này với, bị đánh mà công an chưa xử lý"
+  - "anh em tôi tranh nhau mảnh đất bố để lại"
+  - "nhờ ai làm chứng thì hợp lệ"
+  - "sắp tới tôi đi nghĩa vụ quân sự"
+  - "mình đang tính mua bảo hiểm nhân thọ"
+  - "chuẩn bị sinh con thì được nghỉ mấy tháng"
+# vai_tro: null là không được chọn sẵn bên nào.
+vai_tro:
+  - [ben_ban, "soạn giấy bán xe, tôi bán cho người quen"]
+  - [null, "soạn giấy bán xe giữa em gái tôi và bạn nó"]
+  - [null, "soạn giúp hợp đồng thuê nhà cho vợ chồng người bạn"]
+  - [ben_thue, "soạn hợp đồng thuê nhà, chủ nhà cho tôi thuê 1 năm"]
+  - [ben_cho_thue, "soạn hợp đồng thuê nhà, khách thuê nhà của tôi 1 năm"]
+  - [ben_vay, "soạn hợp đồng vay tiền, bác tôi cho tôi vay 100 triệu"]
+  - [ben_cho_vay, "soạn hợp đồng vay tiền, chị tôi vay tôi 100 triệu"]
+  - [ben_vay, "soạn hợp đồng vay tiền, em vay cô giáo 5 triệu"]
+  - [null, "soạn hợp đồng vay tiền, em tôi vay chú tôi 30 triệu"]
+  - [null, "soạn hợp đồng cho vay giữa hai người bạn của tôi"]
+  - [ben_vay, "viết giấy xác nhận nợ, tôi mượn anh trai 20 triệu"]
+  - [ben_cho_vay, "viết giấy xác nhận nợ, anh Bình nợ tôi 20 triệu"]
+  - [null, "viết giấy xác nhận nợ, anh tôi nợ bạn anh ấy 20 triệu"]
+  - [ben_dat_coc, "soạn hợp đồng đặt cọc, tôi mua căn hộ của chị Hoa"]
+  - [ben_nhan_dat_coc, "soạn hợp đồng đặt cọc, tôi bán xe cho anh Nam"]
+  - [null, "soạn hợp đồng đặt cọc mua đất giúp ba tôi"]
+  - [ben_mua, "soạn giấy mua bán xe, bạn tôi bán lại xe cho tôi"]
+  - [ben_ban, "soạn hợp đồng mua bán laptop, người ta mua laptop của tôi"]
+  - [ben_su_dung_dich_vu, "soạn hợp đồng chụp ảnh cưới, vợ chồng tôi thuê thợ"]
+  - [ben_cung_ung_dich_vu, "soạn hợp đồng thiết kế, tôi nhận thiết kế cho quán"]
+  - [null, "soạn hợp đồng thiết kế logo"]
+  - [ben_uy_quyen, "viết giấy uỷ quyền cho mẹ nhận lương giúp tôi"]
+  - [ben_duoc_uy_quyen, "viết giấy uỷ quyền, tôi nhận bằng thay cho em tôi"]
+  - [ben_duoc_uy_quyen, "soạn giấy uỷ quyền, bố nhờ tôi nộp hồ sơ thay bố"]
+  - [null, "soạn giấy uỷ quyền nhận hồ sơ giữa hai chị em"]
+  - [ben_cho_vay, "soạn hợp đồng vay tiền, tôi cho cậu em vợ mượn 40 triệu"]
+  - [ben_vay, "soạn hợp đồng vay tiền, tôi cần mượn của bác 40 triệu"]
+  - [null, "soạn hợp đồng vay tiền giúp vợ chồng em gái tôi"]
+  - [ben_cho_vay, "viết giấy xác nhận nợ, nó còn thiếu tôi 3 triệu"]
+  - [null, "viết giấy xác nhận nợ giúp mẹ tôi"]
+  - [ben_cho_thue, "soạn hợp đồng thuê phòng trọ, mình cho hai bạn sinh viên thuê"]
+  - [ben_thue, "soạn hợp đồng thuê phòng trọ, em mới thuê phòng gần trường"]
+  - [null, "soạn hợp đồng thuê nhà, bạn tôi thuê nhà chú tôi"]
+  - [ben_nhan_dat_coc, "soạn hợp đồng đặt cọc, khách đặt cọc cho tôi 5 triệu"]
+  - [null, "soạn hợp đồng đặt cọc, anh tôi mua xe của người lạ"]
+  - [ben_ban, "soạn giấy bán xe, anh Nam mua xe của tôi"]
+  - [ben_mua, "soạn giấy mua bán xe, tôi mua lại xe của anh Nam"]
+  - [null, "soạn giấy bán xe máy giúp bố tôi"]
+  - [ben_su_dung_dich_vu, "soạn hợp đồng sửa nhà, tôi thuê anh thợ gần nhà"]
+  - [ben_cung_ung_dich_vu, "soạn hợp đồng dạy kèm, phụ huynh thuê tôi dạy con họ"]
+  - [ben_uy_quyen, "soạn giấy uỷ quyền để anh trai nhận bưu phẩm giúp tôi"]
+  - [ben_duoc_uy_quyen, "soạn giấy uỷ quyền, mẹ tôi uỷ quyền cho tôi nộp hồ sơ"]
+  - [null, "soạn giấy uỷ quyền, mẹ tôi uỷ quyền cho chị tôi nộp hồ sơ"]

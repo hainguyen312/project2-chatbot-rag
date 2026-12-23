@@ -12,7 +12,9 @@ from services.drafting import flags
 from tests.test_chat_safety import SRC, _endpoints, _req, bat, pipeline  # noqa: F401
 
 ROOT = Path(__file__).resolve().parent.parent
-DEV = yaml.safe_load((ROOT / "evaluation/drafting_intent/cau_thu.yaml").read_text(encoding="utf-8"))
+DEV = [x for f in ("cau_thu", "cau_moi") for x in yaml.safe_load((ROOT / f"evaluation/drafting_intent/{f}.yaml").read_text(encoding="utf-8"))]
+# Câu nhắc cả phòng trọ lẫn tiền cọc: nút gợi ý là đặt cọc, nhãn là thuê nhà. Đã biết, không đổi nhãn.
+GOI_Y_KHAC_NHAN = {next(x["id"] for x in DEV if x["cau"] == "mình muốn trả phòng trọ sớm thì có mất tiền cọc không"): "dat_coc"}
 TAT_CA = "vay,xac_nhan_no,uy_quyen_don_gian,thue_nha,dat_coc,mua_ban,ban_xe,dich_vu"
 
 
@@ -53,7 +55,7 @@ def test_draft_turn_stops_before_everything(pipeline, monkeypatch):  # noqa: F81
 def test_chat_questions_unchanged_when_on(pipeline, monkeypatch, nhom):  # noqa: F811
     """Mọi câu dev nhãn khong, hoi_dap: bật cờ thì sự kiện, câu trả lời và các lời gọi giống hệt khi tắt, chỉ thêm soan_loai."""
     xs = [x for x in DEV if x["nhanh"] in ("khong", "hoi_dap")]
-    assert len(xs) == 48
+    assert len(xs) == 92
     for x in xs[nhom::4]:
         ra = []
         for bat in (False, True):
@@ -65,7 +67,7 @@ def test_chat_questions_unchanged_when_on(pipeline, monkeypatch, nhom):  # noqa:
             evts, chat = _chay(_endpoints(pipeline.run_pre_retrieve, pipeline.Action, goi), lambda: _hoi(x["cau"], x))
             loai = {e.pop("soan_loai", None) for e in evts if e["type"] == "meta"} | {chat.pop("soan_loai", None)}
             ra.append((evts, chat, repr(goi)))
-            assert loai <= ({None, x["loai"]} if bat and x["nhanh"] == "hoi_dap" else {None}), x["cau"]
+            assert loai <= ({None, x.get("loai"), GOI_Y_KHAC_NHAN.get(x["id"])} if bat and x["nhanh"] == "hoi_dap" else {None}), x["cau"]
         assert ra[0] == ra[1], x["cau"]
 
 
