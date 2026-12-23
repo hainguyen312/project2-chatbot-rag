@@ -445,7 +445,7 @@ def goi_y(doc: dict[str, Any]) -> dict[int, Optional[dict[str, Any]]]:
             x0, y0, x1, y1 = doc["khung"][v.id]
             if x1 - x0 < 4 or y1 - y0 < 4:
                 raise ValueError("vùng quá nhỏ")
-            g = V.to_suggestion(V.recognize(V.trim_to_ink(img.crop((x0, y0, x1, y1)))), v.chu_ocr)
+            g = V.to_suggestion(V.recognize(V.trim_to_ink(img.crop((x0, y0, x1, y1)))), v.chu_ocr, v.ly_do)
             cache[v.id] = {"chu_may_doc": g.text, "o_so": g.so, "dien_san": g.dien_san, "doc_kem": g.doc_kem}
         except Exception as e:  # noqa: BLE001 — một vùng lỗi không chặn vùng khác; không log chữ
             print(f"[Handwriting] gợi ý lỗi ở một vùng: {type(e).__name__}")

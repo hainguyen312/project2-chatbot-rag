@@ -46,8 +46,11 @@ MODEL_SHA256 = {
 CONFIG_DIR = Path(__file__).parent / "vietocr_config"
 DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[2] / "models" / "vietocr"
 
-TEXT_LOW_PROB = 0.5    # ô chữ dưới mức này: vẫn điền sẵn nhưng ghi "đọc kém"
-TEXT_MIN_PROB = 0.15   # ô chữ dưới mức này: để trống
+TEXT_LOW_PROB = 0.5    # dưới mức này: ghi "đọc kém"
+# Ô chữ dưới mức này: để trống. Bước 4b mục 5 nâng 0,15 → 0,5 (chọn trên người viết W3, W4; trên W1, W2, W5 giữ lại
+# vẫn có ô số bị VietOCR đọc thành chữ cái với min 0,15–0,46 rồi được điền sẵn: "8%" → "sé p", "15" → "tổ").
+TEXT_MIN_PROB = 0.5
+MIN_CHU_CAI = 2        # điền sẵn phải có ít nhất chừng này chữ cái
 
 # Khung cắt quanh box vùng, theo chiều cao box (P-030 suggest.ts): nét tay hay vượt box OCR (dấu, nét móc);
 # lề ngang rộng hơn sẽ ăn vào chữ in liền kề.
@@ -261,18 +264,21 @@ class GoiY:
     doc_kem: bool
 
 
-def to_suggestion(rec: NhanDang, ocr_text: str = "") -> GoiY:
+def to_suggestion(rec: NhanDang, ocr_text: str = "", ly_do: Sequence[str] = ()) -> GoiY:
+    """Chính sách điền sẵn (03-thiet-ke.md mục 9): ô số không bao giờ; ô chữ chỉ khi đọc chắc (min ≥ TEXT_MIN_PROB),
+    có ít nhất MIN_CHU_CAI chữ cái, và vùng không phải mực Tesseract không đọc ra chữ nào (`khong_doc_duoc`: thường
+    cả dòng lẫn chữ in và chữ tay; VietOCR đọc một dòng nên hay sót phần số, xác nhận gợi ý là mất con số)."""
     text = R.clean_line(_LEADER.sub(" ", rec.text))
     mn = rec.min if text else 0.0
     ocr = "" if ocr_text == R.CHO_TRONG else ocr_text
-    so = bool(re.search(r"\d", text)) or is_numeric_value(text) or is_numeric_value(R.clean_line(_LEADER.sub(" ", ocr)))
+    so = (bool(re.search(r"[\d%]", text)) or is_numeric_value(text)
+          or is_numeric_value(R.clean_line(_LEADER.sub(" ", ocr))))
     if not text:
         return GoiY(text, mn, so, "", True)
-    if so:
+    if (so or mn < TEXT_MIN_PROB or sum(c.isalpha() for c in text) < MIN_CHU_CAI
+            or "khong_doc_duoc" in ly_do):
         return GoiY(text, mn, so, "", mn < TEXT_LOW_PROB)
-    if mn < TEXT_MIN_PROB:
-        return GoiY(text, mn, so, "", True)
-    return GoiY(text, mn, so, text, mn < TEXT_LOW_PROB)
+    return GoiY(text, mn, so, text, False)
 
 
 def goi_y_vung(pages_img: Sequence, regions: Sequence[R.Vung], sessions: Optional[_Sessions] = None) -> dict[int, Optional[GoiY]]:
@@ -288,7 +294,7 @@ def goi_y_vung(pages_img: Sequence, regions: Sequence[R.Vung], sessions: Optiona
             x0, y0, x1, y1 = line_box(r.box, img.width, img.height)
             if x1 - x0 < 4 or y1 - y0 < 4:
                 raise ValueError("vùng quá nhỏ")
-            out[r.id] = to_suggestion(recognize(trim_to_ink(img.crop((x0, y0, x1, y1))), s), r.chu_ocr)
+            out[r.id] = to_suggestion(recognize(trim_to_ink(img.crop((x0, y0, x1, y1))), s), r.chu_ocr, r.ly_do)
         except Exception:  # noqa: BLE001 — một vùng lỗi không chặn các vùng khác
             log.warning("VietOCR lỗi ở một vùng (trang %d)", r.trang)
             out[r.id] = None

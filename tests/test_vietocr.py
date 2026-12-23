@@ -164,13 +164,24 @@ def test_numbers_never_prefilled_even_when_confident():
     assert g.so and g.dien_san == ""
     # Chữ số lẫn trong chữ → ô số
     assert V.to_suggestion(nd("đến 100.000 khi", 0.99)).dien_san == ""
+    # Dấu % (VietOCR đọc "0,6%" ra "%") → ô số
+    g = V.to_suggestion(nd("%", 0.91))
+    assert g.so and g.dien_san == ""
 
 
 def test_text_prefill_thresholds():
     assert V.to_suggestion(nd("Kiên Giang", 0.6)) == V.GoiY("Kiên Giang", 0.6, False, "Kiên Giang", False)
-    assert V.to_suggestion(nd("Kiên Giang", 0.3)).dien_san == "Kiên Giang"
-    assert V.to_suggestion(nd("Kiên Giang", 0.3)).doc_kem
+    # Bước 4b mục 5: đọc kém thì không điền sẵn (ô số bị đọc thành chữ cái có min 0,15–0,46: "8%" → "sé p")
+    g = V.to_suggestion(nd("sé p", 0.46))
+    assert g.dien_san == "" and g.doc_kem and g.text == "sé p"
+    assert V.to_suggestion(nd("Kiên Giang", 0.5)).dien_san == "Kiên Giang"
     assert V.to_suggestion(nd("Kiên Giang", 0.14)).dien_san == ""
+    # Ít hơn 2 chữ cái → không điền sẵn
+    assert V.to_suggestion(nd("Á .", 0.95)).dien_san == ""
+    # Vùng mực Tesseract không đọc ra chữ: có thể lẫn chữ in và số tay trên cùng dòng → không điền sẵn
+    g = V.to_suggestion(nd("Lãi chậm thanh toán mỗi", 0.77), ly_do=["khong_doc_duoc", "low_confidence"])
+    assert g.dien_san == "" and not g.doc_kem
+    assert V.to_suggestion(nd("Kiên Giang", 0.77), ly_do=["low_confidence", "shape"]).dien_san == "Kiên Giang"
     assert V.to_suggestion(nd("..... Thảo ......", 0.7)).text == "Thảo"
     assert V.to_suggestion(nd("", 0.9)) == V.GoiY("", 0.0, False, "", True)
 

@@ -277,8 +277,13 @@ Quy tắc kèm theo:
   đọc chỉ hiện cạnh ô để người dùng đối chiếu ảnh rồi tự gõ. Lý do (P-030 `eval/ocr/results/finetune.md`): model tinh
   chỉnh tự tin như nhau khi đúng và sai (label smoothing dồn xác suất về ~0,93; trên W3, W4 số đúng có `min` 0,72–0,93,
   số sai 0,90–0,93), không ngưỡng nào tách được; với ngưỡng 0,9 cũ vẫn có số sai cùng dạng được điền sẵn
-  (`9018967419` thay cho `9018967174`). Ô chữ điền sẵn khi xác suất ký tự thấp nhất ≥ 0,15 (dưới đó 46 ô chữ trên
-  24 PDF chỉ 1 ô gần đúng, P-030 `browser_suggest.md`), dưới 0,5 ghi "đọc kém". Điền sẵn không phải xác nhận.
+  (`9018967419` thay cho `9018967174`). ~~Ô chữ điền sẵn khi xác suất ký tự thấp nhất ≥ 0,15, dưới 0,5 ghi "đọc
+  kém".~~ **Ô chữ chỉ điền sẵn khi** xác suất ký tự thấp nhất ≥ 0,5, có ít nhất 2 chữ cái, và vùng không phải mực
+  Tesseract không đọc ra chữ (`khong_doc_duoc`); chữ có "%" tính là ô số. Đổi ở 4b mục 5
+  (`evaluation/results/handwriting_flow_step4b_5_*.md`): với ngưỡng 0,15, ô số bị VietOCR đọc thành chữ cái vẫn được
+  điền sẵn ("8%" → "sé p", "15" → "tổ", min 0,15–0,46), và vùng `khong_doc_duoc` cả dòng được điền phần chữ in, bỏ mất
+  số tay cùng dòng ("Lãi chậm thanh toán mỗi" cho dòng có "0,9%"). Ngưỡng chọn trên người viết W3, W4. Điền sẵn không
+  phải xác nhận.
 - Vùng gắn với khoảng offset trong văn bản ghép, để biết phát hiện nào dựa vào vùng nào.
 
 **Ghép và trạng thái:**
