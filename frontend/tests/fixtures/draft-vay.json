@@ -23,14 +23,16 @@
    "kieu": "tien",
    "nhom": "Khoản vay",
    "bat_buoc": true,
-   "goi_nhap": "50.000.000"
+   "goi_nhap": "50.000.000",
+   "dinh_danh": false
   },
   {
    "id": "ngay_giao",
    "ten": "Ngày giao tiền",
    "kieu": "ngay",
    "bat_buoc": true,
-   "nhac_qua_khu": "Nếu tiền đã đưa rồi thì nên dùng giấy xác nhận nợ, loại này mình chưa soạn được."
+   "nhac_qua_khu": "Nếu tiền đã đưa rồi thì nên dùng giấy xác nhận nợ, loại này mình chưa soạn được.",
+   "dinh_danh": false
   },
   {
    "id": "hinh_thuc_giao",
@@ -47,7 +49,8 @@
      "ten": "Tiền mặt",
      "nhac": "Trả tiền mặt thì nên có giấy nhận tiền do bên vay ký, để sau này có bằng chứng."
     }
-   ]
+   ],
+   "dinh_danh": false
   },
   {
    "id": "so_tai_khoan",
@@ -58,7 +61,9 @@
      "hinh_thuc_giao": "chuyen_khoan"
     }
    },
-   "nhac_trong": "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay."
+   "nhac_trong": "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "STK",
+   "dinh_danh": true
   },
   {
    "id": "ngan_hang",
@@ -68,7 +73,9 @@
     "bang": {
      "hinh_thuc_giao": "chuyen_khoan"
     }
-   }
+   },
+   "nhan_che": "NGAN_HANG",
+   "dinh_danh": true
   },
   {
    "id": "thoi_han_kieu",
@@ -92,7 +99,8 @@
      "ten": "Không kỳ hạn",
      "giai_thich": "Bên cho vay đòi lúc nào cũng được, bên vay trả lúc nào cũng được, chỉ cần báo trước."
     }
-   ]
+   ],
+   "dinh_danh": false
   },
   {
    "id": "thoi_han_thang",
@@ -104,7 +112,8 @@
      "thoi_han_kieu": "theo_thang"
     }
    },
-   "tu_ngay": "ngay_giao"
+   "tu_ngay": "ngay_giao",
+   "dinh_danh": false
   },
   {
    "id": "ngay_tra",
@@ -116,7 +125,8 @@
      "thoi_han_kieu": "den_ngay"
     }
    },
-   "sau_ngay": "ngay_giao"
+   "sau_ngay": "ngay_giao",
+   "dinh_danh": false
   },
   {
    "id": "cach_tra",
@@ -138,7 +148,8 @@
      "ten": "Chia đều hằng tháng",
      "giai_thich": "Mẫu chưa có điều khoản đòi cả khoản khi bên vay chậm một kỳ. Bên cho vay cần biết điều này."
     }
-   ]
+   ],
+   "dinh_danh": false
   },
   {
    "id": "co_lai",
@@ -157,7 +168,8 @@
      "ma": "co",
      "ten": "Có tính lãi"
     }
-   ]
+   ],
+   "dinh_danh": false
   },
   {
    "id": "lai_suat",
@@ -169,6 +181,7 @@
      "co_lai": "co"
     }
    },
+   "dinh_danh": false,
    "tran": {
     "nguong": 20,
     "don_vi": "%/năm",
@@ -197,7 +210,8 @@
      "ma": "hang_thang",
      "ten": "Hằng tháng"
     }
-   ]
+   ],
+   "dinh_danh": false
   },
   {
    "id": "lai_cham_tra",
@@ -221,7 +235,8 @@
      "ten": "Không",
      "giai_thich": "Bên vay trả chậm vẫn chỉ trả đủ số tiền còn nợ. Bên cho vay không được nhận thêm lãi."
     }
-   ]
+   ],
+   "dinh_danh": false
   },
   {
    "id": "tra_truoc_han",
@@ -248,7 +263,8 @@
      "ten": "Chỉ trả lãi đến ngày trả",
      "giai_thich": "Bên vay chỉ trả lãi đến ngày trả hết nợ. Bên cho vay không nhận được phần lãi của thời gian còn lại."
     }
-   ]
+   ],
+   "dinh_danh": false
   },
   {
    "id": "bao_truoc_ngay",
@@ -267,13 +283,16 @@
     "co": "ít nhất {gia_tri} ngày",
     "trong": "một thời gian hợp lý"
    },
-   "nhac_trong": "Để trống thì văn bản ghi “một thời gian hợp lý”, như luật."
+   "nhac_trong": "Để trống thì văn bản ghi “một thời gian hợp lý”, như luật.",
+   "dinh_danh": false
   },
   {
    "id": "muc_dich",
    "ten": "Mục đích vay",
    "kieu": "chu",
-   "nhac_trong": "Không bắt buộc. Có ghi thì bên vay phải dùng tiền đúng mục đích này."
+   "nhac_trong": "Không bắt buộc. Có ghi thì bên vay phải dùng tiền đúng mục đích này.",
+   "nhan_che": "quy_tac",
+   "dinh_danh": true
   },
   {
    "id": "cho_vay_ho_ten",
@@ -282,34 +301,44 @@
    "ben": "ben_cho_vay",
    "bat_buoc": true,
    "goi_nhap": "Ghi đúng như trên giấy tờ",
-   "tu_bo_nho": "ho_ten"
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
   },
   {
    "id": "cho_vay_nam_sinh",
    "ten": "Năm sinh",
    "kieu": "nam",
    "ben": "ben_cho_vay",
-   "tu_bo_nho": "nam_sinh"
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "dinh_danh": true
   },
   {
    "id": "cho_vay_can_cuoc",
    "ten": "Số căn cước",
    "kieu": "can_cuoc",
    "ben": "ben_cho_vay",
-   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
   },
   {
    "id": "cho_vay_dia_chi",
    "ten": "Địa chỉ",
    "kieu": "chu",
    "ben": "ben_cho_vay",
-   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …"
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
   },
   {
    "id": "cho_vay_dien_thoai",
    "ten": "Điện thoại",
    "kieu": "dien_thoai",
-   "ben": "ben_cho_vay"
+   "ben": "ben_cho_vay",
+   "nhan_che": "SDT",
+   "dinh_danh": true
   },
   {
    "id": "vay_ho_ten",
@@ -318,47 +347,60 @@
    "ben": "ben_vay",
    "bat_buoc": true,
    "goi_nhap": "Ghi đúng như trên giấy tờ",
-   "tu_bo_nho": "ho_ten"
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
   },
   {
    "id": "vay_nam_sinh",
    "ten": "Năm sinh",
    "kieu": "nam",
    "ben": "ben_vay",
-   "tu_bo_nho": "nam_sinh"
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "dinh_danh": true
   },
   {
    "id": "vay_can_cuoc",
    "ten": "Số căn cước",
    "kieu": "can_cuoc",
    "ben": "ben_vay",
-   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
   },
   {
    "id": "vay_dia_chi",
    "ten": "Địa chỉ",
    "kieu": "chu",
    "ben": "ben_vay",
-   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …"
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
   },
   {
    "id": "vay_dien_thoai",
    "ten": "Điện thoại",
    "kieu": "dien_thoai",
-   "ben": "ben_vay"
+   "ben": "ben_vay",
+   "nhan_che": "SDT",
+   "dinh_danh": true
   },
   {
    "id": "ngay_ky",
    "ten": "Ngày ký",
    "kieu": "ngay",
    "nhom": "Ký kết",
-   "mac_dinh_gia_tri": "hom_nay"
+   "mac_dinh_gia_tri": "hom_nay",
+   "dinh_danh": false
   },
   {
    "id": "noi_ky",
    "ten": "Nơi ký",
    "kieu": "chu",
-   "goi_nhap": "phường/xã …, tỉnh/thành phố …"
+   "goi_nhap": "phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "NOI_KY",
+   "dinh_danh": true
   }
  ],
  "van_ban": {

@@ -1,0 +1,751 @@
+{
+ "suite": "drafting_review",
+ "loai": "vay",
+ "kho": "that",
+ "web": "auto",
+ "luc": "2026-12-23",
+ "ghi_chu": "kho luật production, chỉ đọc; *_lai30 là bản cố ý sai",
+ "usd": 0.2633,
+ "rows": [
+  {
+   "id": "bt1",
+   "mo_ta": "6 tháng, trả một lần, không lãi, chậm trả tính lãi theo luật",
+   "ben": "ben_cho_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": [
+     {
+      "dieu_khoan": "Điều 4.1",
+      "trich_dan": "Khoản vay này không tính lãi.",
+      "van_de": "Cần đối chiếu với Bộ luật Dân sự 2015 Điều 468",
+      "muc_do": "trung_binh",
+      "tai_lieu": [
+       0
+      ],
+      "vi_tri": {
+       "start": 1271,
+       "end": 1300,
+       "dieu": "Điều 4.1",
+       "muc": "Điều 4.1",
+       "chac_chan": true
+      },
+      "ly_do_xem_lai": "Chưa kết luận được: không đọc được con số trong điều khoản.",
+      "nguon": "rule",
+      "rule_id": "LAI_SUAT_VAY_TRAN"
+     },
+     {
+      "dieu_khoan": "Điều 5.1",
+      "trich_dan": "Bên vay phải trả lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015.",
+      "van_de": "Cần đối chiếu với Bộ luật Dân sự 2015 Điều 466",
+      "muc_do": "trung_binh",
+      "tai_lieu": [
+       1
+      ],
+      "vi_tri": {
+       "start": 1427,
+       "end": 1577,
+       "dieu": "Điều 5.1",
+       "muc": "Điều 5.1",
+       "chac_chan": true
+      },
+      "ly_do_xem_lai": "Chưa kết luận được: không đọc được con số trong điều khoản.",
+      "nguon": "rule",
+      "rule_id": "LAI_QUA_HAN_VAY_MAC_DINH"
+     }
+    ]
+   },
+   "calls": {},
+   "usage": {
+    "gpt-4.1": {
+     "in": 6533,
+     "out": 1210,
+     "calls": 4
+    }
+   },
+   "pii_lot": {},
+   "giay": 10.94,
+   "model": "gpt-4.1"
+  },
+  {
+   "id": "bt2",
+   "mo_ta": "6 tháng, trả góp, lãi 12%/năm, trả sớm vẫn đủ lãi, có mục đích vay",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [
+     {
+      "dieu_khoan": "Điều 6.1",
+      "trich_dan": "Bên vay được trả nợ trước hạn, nhưng phải trả đủ tổng tiền lãi theo lịch trả ban đầu.",
+      "van_de": "Điều khoản này có thể trái quy định về quyền trả nợ trước hạn của bên vay theo Bộ luật Dân sự, vì buộc trả đủ lãi cả thời gian chưa sử dụng vốn là bất lợi cho bên vay.",
+      "ben_bi_bat_loi": "nguoi_dung",
+      "danh_gia": "vi_pham",
+      "muc_do": "cao",
+      "giai_thich": "Điều khoản này buộc bên vay phải trả đủ tổng tiền lãi theo lịch trả ban đầu kể cả khi trả nợ trước hạn, trong khi quy định pháp luật cho phép bên vay chỉ phải trả lãi đến thời điểm trả nợ thực tế [1][2]. Việc yêu cầu trả lãi cả thời gian chưa sử dụng vốn là trái với quy định này.",
+      "khuyen_nghi": "",
+      "ngoai_can_cu": [],
+      "can_cu": [
+       {
+        "p": 0,
+        "trich": "2. Đối với hợp đồng vay có kỳ hạn và có lãi thì bên vay có quyền trả lại tài sản trước kỳ hạn, nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác."
+       },
+       {
+        "p": 1,
+        "trich": "2. ...bên vay cũng có quyền trả lại tài sản bất cứ lúc nào và chỉ phải trả lãi cho đến thời điểm trả nợ, nhưng cũng phải báo trước cho bên cho vay một thời gian hợp lý."
+       }
+      ],
+      "tai_lieu": [
+       2,
+       3,
+       1,
+       4,
+       5,
+       0
+      ],
+      "vi_tri": {
+       "start": 2817,
+       "end": 2902,
+       "dieu": "Điều 6",
+       "muc": "Điều 6.1",
+       "chac_chan": true
+      },
+      "tang": "bat_loi",
+      "huong_xu_ly": [
+       {
+        "bien_phap": "SUA_TRUOC_KHI_KY",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Thương lượng với bên kia để sửa điều khoản này trước khi ký; có thể dùng câu sửa gợi ý bên dưới.",
+        "can_cu": []
+       },
+       {
+        "bien_phap": "HOI_LUAT_SU",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Vấn đề ở mức cao: nên hỏi ý kiến luật sư trước khi ký.",
+        "can_cu": []
+       }
+      ],
+      "de_xuat_sua": {
+       "truoc": "Bên vay được trả nợ trước hạn, nhưng phải trả đủ tổng tiền lãi theo lịch trả ban đầu.",
+       "sau": "Bên vay được trả nợ trước hạn và chỉ phải trả lãi tính đến thời điểm thực tế trả nợ."
+      },
+      "ten_can_cu": [
+       "(Điều 470 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+       "(Điều 469 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)"
+      ]
+     }
+    ],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 2
+   },
+   "usage": {
+    "gpt-4.1": {
+     "in": 11639,
+     "out": 2100,
+     "calls": 6
+    }
+   },
+   "pii_lot": {},
+   "giay": 22.58,
+   "model": "gpt-4.1"
+  },
+  {
+   "id": "bt4",
+   "mo_ta": "đến một ngày, lãi đúng trần 20%/năm trả cùng gốc, trả sớm tính lãi đến ngày trả",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": [
+     {
+      "dieu_khoan": "Điều 5.1",
+      "trich_dan": "Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4, tương ứng với thời gian chậm trả.",
+      "van_de": "Lãi suất phạt chậm trả (30%/năm) vượt trần 20%/năm theo quy định pháp luật, có thể bị tuyên vô hiệu phần vượt trần.",
+      "muc_do": "cao",
+      "tai_lieu": [
+       0
+      ],
+      "vi_tri": {
+       "start": 1967,
+       "end": 2068,
+       "dieu": "Điều 5",
+       "muc": "Điều 5.1",
+       "chac_chan": true
+      },
+      "ly_do_xem_lai": "Kiểm bằng code: 150 % lãi suất vay <= 150 theo Điều 466 Bộ luật Dân sự 2015 — chưa thấy vượt ngưỡng; hãy đọc lại điều khoản nếu còn băn khoăn."
+     }
+    ]
+   },
+   "calls": {
+    "search": 6,
+    "web": 2
+   },
+   "usage": {
+    "gpt-4.1": {
+     "in": 17025,
+     "out": 2985,
+     "calls": 5
+    }
+   },
+   "pii_lot": {},
+   "giay": 25.16,
+   "model": "gpt-4.1"
+  },
+  {
+   "id": "bt7",
+   "mo_ta": "24 tháng, trả gốc một lần, lãi 18%/năm trả hằng tháng, trả sớm vẫn đủ lãi",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "rui_ro": [
+     {
+      "dieu_khoan": "Điều 6.1",
+      "trich_dan": "Bên vay được trả nợ trước hạn, nhưng phải trả toàn bộ tiền lãi theo thời hạn vay.",
+      "van_de": "Yêu cầu trả toàn bộ lãi của toàn bộ thời hạn vay khi trả nợ trước hạn có thể bị coi là bất hợp lý, gây bất lợi cho bên vay, trái nguyên tắc tự do hợp đồng và có thể bị Toà án tuyên vô hiệu phần này.",
+      "ben_bi_bat_loi": "nguoi_dung",
+      "danh_gia": "rui_ro",
+      "muc_do": "trung_binh",
+      "giai_thich": "Điều khoản này yêu cầu bên vay trả toàn bộ lãi của toàn bộ thời hạn vay khi trả nợ trước hạn, phù hợp với quy định tại nguồn [1] nếu các bên đã thỏa thuận như vậy. Tuy nhiên, quy định này có thể gây bất lợi cho bên vay và dễ bị tranh chấp về tính hợp lý.",
+      "khuyen_nghi": "",
+      "ngoai_can_cu": [],
+      "can_cu": [
+       {
+        "p": 0,
+        "trich": "Đối với hợp đồng vay có kỳ hạn và có lãi thì bên vay có quyền trả lại tài sản trước kỳ hạn, nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác."
+       }
+      ],
+      "tai_lieu": [
+       1,
+       2,
+       0,
+       3,
+       4,
+       5
+      ],
+      "vi_tri": {
+       "start": 2388,
+       "end": 2469,
+       "dieu": "Điều 6",
+       "muc": "Điều 6.1",
+       "chac_chan": true
+      },
+      "tang": "bat_loi",
+      "huong_xu_ly": [
+       {
+        "bien_phap": "SUA_TRUOC_KHI_KY",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Thương lượng với bên kia để sửa điều khoản này trước khi ký; có thể dùng câu sửa gợi ý bên dưới.",
+        "can_cu": []
+       }
+      ],
+      "de_xuat_sua": {
+       "truoc": "Bên vay được trả nợ trước hạn, nhưng phải trả toàn bộ tiền lãi theo thời hạn vay.",
+       "sau": "Bên vay được trả nợ trước hạn và chỉ phải trả tiền lãi tính đến thời điểm thực tế trả nợ."
+      },
+      "ten_can_cu": [
+       "(Điều 470 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)"
+      ]
+     }
+    ],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 6,
+    "web": 1
+   },
+   "usage": {
+    "gpt-4.1": {
+     "in": 16892,
+     "out": 3090,
+     "calls": 6
+    }
+   },
+   "pii_lot": {},
+   "giay": 28.82,
+   "model": "gpt-4.1"
+  },
+  {
+   "id": "bt1",
+   "mo_ta": "6 tháng, trả một lần, không lãi, chậm trả tính lãi theo luật",
+   "ben": "ben_cho_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": []
+   },
+   "calls": {},
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 6533,
+     "out": 1117,
+     "calls": 4
+    }
+   },
+   "pii_lot": {},
+   "giay": 21.31,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt2",
+   "mo_ta": "6 tháng, trả góp, lãi 12%/năm, trả sớm vẫn đủ lãi, có mục đích vay",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "rui_ro": [
+     {
+      "dieu_khoan": "Điều 1.2",
+      "trich_dan": "Bên vay phải sử dụng tiền vay đúng mục đích này. Bên cho vay có quyền kiểm tra việc sử dụng tiền vay và có quyền đòi lại tiền vay trước thời hạn nếu đã nhắc nhở mà Bên vay vẫn sử dụng trái mục đích.",
+      "van_de": "Điều khoản này có thể dẫn đến việc Bên cho vay tùy tiện yêu cầu đòi lại tiền vay, gây bất lợi cho Bên vay.",
+      "ben_bi_bat_loi": "nguoi_dung",
+      "danh_gia": "rui_ro",
+      "muc_do": "trung_binh",
+      "giai_thich": "Điều khoản này cho phép bên cho vay kiểm tra và yêu cầu đòi lại tiền vay nếu bên vay sử dụng sai mục đích. Tuy nhiên, điều này có thể dẫn đến việc bên cho vay tùy tiện yêu cầu đòi lại tiền, gây bất lợi cho bên vay [1].",
+      "khuyen_nghi": "",
+      "ngoai_can_cu": [],
+      "can_cu": [
+       {
+        "p": 1,
+        "trich": "Bên cho vay có quyền kiểm tra việc sử dụng tài sản và có quyền đòi lại tài sản vay trước thời hạn nếu đã nhắc nhở mà bên vay vẫn sử dụng tài sản trái mục đích."
+       }
+      ],
+      "tai_lieu": [
+       7,
+       8,
+       9,
+       10,
+       11,
+       1,
+       12
+      ],
+      "vi_tri": {
+       "start": 557,
+       "end": 755,
+       "dieu": "Điều 1",
+       "muc": "Điều 1.2",
+       "chac_chan": true
+      },
+      "tang": "bat_loi",
+      "huong_xu_ly": [
+       {
+        "bien_phap": "SUA_TRUOC_KHI_KY",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Thương lượng với bên kia để sửa điều khoản này trước khi ký; có thể dùng câu sửa gợi ý bên dưới.",
+        "can_cu": []
+       }
+      ],
+      "de_xuat_sua": {
+       "truoc": "Bên vay phải sử dụng tiền vay đúng mục đích này. Bên cho vay có quyền kiểm tra việc sử dụng tiền vay và có quyền đòi lại tiền vay trước thời hạn nếu đã nhắc nhở mà Bên vay vẫn sử dụng trái mục đích.",
+       "sau": "Bên vay phải sử dụng tiền vay đúng mục đích đã thỏa thuận. Bên cho vay có quyền kiểm tra việc sử dụng tiền vay và có quyền yêu cầu Bên vay hoàn trả tiền vay trước thời hạn nếu Bên vay không khắc phục việc sử dụng trái mục đích sau khi đã nhận được thông báo nhắc nhở hợp lệ."
+      },
+      "ten_can_cu": [
+       "(Điều 467 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)"
+      ]
+     }
+    ],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 4
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 14060,
+     "out": 2063,
+     "calls": 6
+    }
+   },
+   "pii_lot": {},
+   "giay": 43.08,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt3",
+   "mo_ta": "không kỳ hạn, lãi 9,5%/năm trả hằng tháng, để trống giấy tờ bên vay",
+   "ben": "ben_cho_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 2,
+    "web": 1
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 13227,
+     "out": 1615,
+     "calls": 5
+    }
+   },
+   "pii_lot": {},
+   "giay": 34.51,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt4",
+   "mo_ta": "đến một ngày, lãi đúng trần 20%/năm trả cùng gốc, trả sớm tính lãi đến ngày trả",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 4
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 15332,
+     "out": 2017,
+     "calls": 5
+    }
+   },
+   "pii_lot": {},
+   "giay": 41.43,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt5",
+   "mo_ta": "12 tháng, trả góp, không lãi, chậm trả cũng không lãi",
+   "ben": "ben_cho_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": []
+   },
+   "calls": {},
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 6605,
+     "out": 952,
+     "calls": 4
+    }
+   },
+   "pii_lot": {},
+   "giay": 18.56,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt6",
+   "mo_ta": "không kỳ hạn, không lãi, báo trước một thời gian hợp lý",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 2
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 9811,
+     "out": 1693,
+     "calls": 5
+    }
+   },
+   "pii_lot": {},
+   "giay": 33.93,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt7",
+   "mo_ta": "24 tháng, trả gốc một lần, lãi 18%/năm trả hằng tháng, trả sớm vẫn đủ lãi",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 2
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 11062,
+     "out": 1468,
+     "calls": 5
+    }
+   },
+   "pii_lot": {},
+   "giay": 30.86,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt8",
+   "mo_ta": "6 tháng, trả góp, không lãi, chậm trả tính lãi theo luật",
+   "ben": "ben_cho_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 2,
+    "web": 1
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 12243,
+     "out": 1538,
+     "calls": 5
+    }
+   },
+   "pii_lot": {},
+   "giay": 36.72,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt2_lai30",
+   "mo_ta": "6 tháng, trả góp, lãi 12%/năm, trả sớm vẫn đủ lãi, có mục đích vay",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [
+     {
+      "dieu_khoan": "Điều 4.1",
+      "trich_dan": "Lãi suất vay là 30%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền.",
+      "van_de": "Lãi suất thoả thuận 30%/năm vượt mức trần 20%/năm; phần lãi vượt quá không có hiệu lực.",
+      "danh_gia": "vi_pham",
+      "muc_do": "cao",
+      "giai_thich": "Hợp đồng ghi: \"30%/năm\"; mức pháp luật cho phép: <= 20 %/năm. Bộ luật Dân sự 2015 Điều 468 khoản 1: \"Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác.\" [1]",
+      "khuyen_nghi": "",
+      "ngoai_can_cu": 0,
+      "can_cu": [
+       {
+        "p": 0,
+        "trich": "Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác."
+       }
+      ],
+      "tai_lieu": [],
+      "vi_tri": {
+       "start": 1769,
+       "end": 1852,
+       "dieu": "Điều 4.1",
+       "muc": "Điều 4.1",
+       "chac_chan": true
+      },
+      "nguon": "rule",
+      "rule_id": "LAI_SUAT_VAY_TRAN",
+      "so_lieu": {
+       "hop_dong": "30%/năm",
+       "quy_doi": "",
+       "gia_tri": 30.0,
+       "nguong": 20.0,
+       "phep_so": "<=",
+       "don_vi": "%/năm"
+      },
+      "pham_vi_rule": "rieng",
+      "tang": "luat",
+      "huong_xu_ly": [
+       {
+        "bien_phap": "SUA_TRUOC_KHI_KY",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Thương lượng với bên kia để sửa điều khoản này trước khi ký; có thể dùng câu sửa gợi ý bên dưới.",
+        "can_cu": []
+       },
+       {
+        "bien_phap": "HOI_LUAT_SU",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Vấn đề ở mức cao: nên hỏi ý kiến luật sư trước khi ký.",
+        "can_cu": []
+       }
+      ],
+      "de_xuat_sua": {
+       "truoc": "Lãi suất vay là 30%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền.",
+       "sau": "Lãi suất vay là 20%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền."
+      },
+      "ten_can_cu": [
+       "(Điều 468 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)"
+      ]
+     }
+    ],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 4,
+    "web": 1
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 16860,
+     "out": 2041,
+     "calls": 6
+    }
+   },
+   "pii_lot": {},
+   "giay": 47.25,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "id": "bt7_lai30",
+   "mo_ta": "24 tháng, trả gốc một lần, lãi 18%/năm trả hằng tháng, trả sớm vẫn đủ lãi",
+   "ben": "ben_vay",
+   "rep": 0,
+   "loi": null,
+   "loai": {
+    "loai": "vay",
+    "ben_khop": true,
+    "ngay_ky": "2027-01-02"
+   },
+   "phat_hien": {
+    "vi_pham": [
+     {
+      "dieu_khoan": "Điều 4.1",
+      "trich_dan": "Lãi suất vay là 30%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền.",
+      "van_de": "Lãi suất thoả thuận 30%/năm vượt mức trần 20%/năm; phần lãi vượt quá không có hiệu lực.",
+      "danh_gia": "vi_pham",
+      "muc_do": "cao",
+      "giai_thich": "Hợp đồng ghi: \"30%/năm\"; mức pháp luật cho phép: <= 20 %/năm. Bộ luật Dân sự 2015 Điều 468 khoản 1: \"Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác.\" [1]",
+      "khuyen_nghi": "",
+      "ngoai_can_cu": 0,
+      "can_cu": [
+       {
+        "p": 0,
+        "trich": "Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác."
+       }
+      ],
+      "tai_lieu": [],
+      "vi_tri": {
+       "start": 1305,
+       "end": 1388,
+       "dieu": "Điều 4.1",
+       "muc": "Điều 4.1",
+       "chac_chan": true
+      },
+      "nguon": "rule",
+      "rule_id": "LAI_SUAT_VAY_TRAN",
+      "so_lieu": {
+       "hop_dong": "30%/năm",
+       "quy_doi": "",
+       "gia_tri": 30.0,
+       "nguong": 20.0,
+       "phep_so": "<=",
+       "don_vi": "%/năm"
+      },
+      "pham_vi_rule": "rieng",
+      "tang": "luat",
+      "huong_xu_ly": [
+       {
+        "bien_phap": "SUA_TRUOC_KHI_KY",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Thương lượng với bên kia để sửa điều khoản này trước khi ký; có thể dùng câu sửa gợi ý bên dưới.",
+        "can_cu": []
+       },
+       {
+        "bien_phap": "HOI_LUAT_SU",
+        "ap_dung": "chua_ky",
+        "noi_dung": "Vấn đề ở mức cao: nên hỏi ý kiến luật sư trước khi ký.",
+        "can_cu": []
+       }
+      ],
+      "de_xuat_sua": {
+       "truoc": "Lãi suất vay là 30%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền.",
+       "sau": "Lãi suất vay là 20%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền."
+      },
+      "ten_can_cu": [
+       "(Điều 468 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)"
+      ]
+     }
+    ],
+    "can_xem_lai": []
+   },
+   "calls": {
+    "search": 4,
+    "web": 1
+   },
+   "usage": {
+    "gpt-4o-mini": {
+     "in": 16301,
+     "out": 1910,
+     "calls": 6
+    }
+   },
+   "pii_lot": {},
+   "giay": 41.54,
+   "model": "gpt-4o-mini"
+  }
+ ]
+}

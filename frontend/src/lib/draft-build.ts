@@ -3,6 +3,7 @@
  * Giá trị chèn vào là chữ thuần: {…} hay HTML có trong giá trị không được diễn giải.
  */
 import { chamNghin, dung, hieuLuc, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
+import { maskWith } from "@/lib/review-chat";
 
 export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string };
 /**
@@ -13,6 +14,29 @@ const SO_CHAM: Partial<Record<TruongMau["kieu"], number>> = { can_cuoc: 16, so_t
 export const cham = (kieu: TruongMau["kieu"], giua = false) => "…".repeat(kieu === "chu" ? (giua ? 20 : 28) : SO_CHAM[kieu] ?? 8);
 /** Bản chữ thuần để gửi rà soát: đúng các dòng của bản xem trước, trừ dòng "Mẫu nháp". */
 export const chuThuan = (khoi: Khoi[]) => khoi.filter((k) => k.k !== "muc").map((k) => (k.k === "khoan" ? khoanDu(k) : k.chu)).join("\n");
+export type BanGui = {
+  /** Văn bản gửi rà soát: mọi ô định danh đã là nhãn. */
+  chu: string;
+  /** Nhãn → giá trị thật. Chỉ ở trình duyệt. */
+  anh_xa: Record<string, string>;
+  /** Tên các ô định danh vẫn gửi nguyên chữ vì cần để rà soát (mục đích vay). */
+  con_lai: string[];
+};
+/** Mỗi ô một nhãn riêng, kể cả khi hai ô cùng giá trị: hai bên trùng họ tên vẫn là hai bên khác nhau trong bản gửi. */
+export function banGui(mau: MauVanBan, v: GiaTri): BanGui | undefined {
+  // Có ô không rõ phải che hay không (vd backend cũ chưa trả hai khoá này) thì không có bản gửi, nút rà soát không hiện
+  if (mau.truong.some((t) => t.dinh_danh !== false && !t.nhan_che)) return undefined;
+  const { x, hien } = hieuLuc(mau, v), dem: Record<string, number> = {}, thay: Record<string, string> = {}, anh_xa: Record<string, string> = {};
+  for (const t of hien) {
+    if (!t.nhan_che || t.nhan_che === "quy_tac" || !x[t.id]) continue;
+    dem[t.nhan_che] = (dem[t.nhan_che] ?? 0) + 1;
+    thay[t.id] = `[${t.nhan_che}_${dem[t.nhan_che]}]`;
+    anh_xa[thay[t.id]] = x[t.id];
+  }
+  const gui = hien.filter((t) => t.nhan_che === "quy_tac");
+  for (const t of gui) if (x[t.id]) thay[t.id] = maskWith(x[t.id], anh_xa);       // "cho Lê Văn Cam sửa nhà"
+  return { chu: chuThuan(dungVanBan(mau, v, thay)), anh_xa, con_lai: gui.map((t) => t.ten) };
+}
 /** Chữ của một khoản kèm số, dùng cho cả xem trước và Word. */
 export const khoanDu = (k: Khoi) => `${k.so}. ${k.chu}`;
 /** Dòng nói mẫu chưa được duyệt, có trên thẻ, bản xem trước và mọi trang Word; mẫu đã duyệt thì không có. */
@@ -56,8 +80,9 @@ function viet(t: TruongMau, g: string, dang: string, giua = false): string {
   return g;
 }
 
-export function dungVanBan(mau: MauVanBan, v: GiaTri): Khoi[] {
-  const { x } = hieuLuc(mau, v);
+/** `thay`: chữ in ra thay cho giá trị của một số ô, dùng khi dựng bản gửi rà soát. */
+export function dungVanBan(mau: MauVanBan, v: GiaTri, thay: Record<string, string> = {}): Khoi[] {
+  const x = { ...hieuLuc(mau, v).x, ...thay };
   const o = new Map(mau.truong.map((t) => [t.id, t]));
   const chen = (s: string) => s.replace(/\{([^{}|]+)(?:\|([^{}]+))?\}/g, (cho: string, id: string, dang: string | undefined, o1: number) =>
     viet(o.get(id)!, x[id] ?? "", dang ?? "", !["", "\n"].includes(s.charAt(o1 + cho.length))));

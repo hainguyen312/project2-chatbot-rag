@@ -29,6 +29,8 @@ const CHON: Record<string, string> = { hinh_thuc_giao: "chuyen_khoan", thoi_han_
 const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("/").reverse().join("-"), g.split("/").join("-"), encodeURIComponent(g), g.normalize("NFD")];
 /** "37", "43" quá ngắn để tìm trong mọi chuỗi: soi chúng ở các ô JSON riêng. */
 const DAU = Object.values(GIA).filter((g) => g.length > 3).flatMap(dang);
+/** Ô phải thành nhãn trước khi gửi rà soát. */
+const DINH_DANH = VAY.truong.filter((t) => t.nhan_che && t.nhan_che !== "quy_tac").map((t) => t.id);
 const MA_O = [...Object.keys(GIA), ...Object.keys(CHON)];
 
 type Goi = { url: string; method: string; toan: string; body: unknown };
@@ -50,12 +52,12 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   return ok({});
 }
 
-/** Máy chủ trả bản đã che; bảng ánh xạ chỉ cho trình duyệt. */
+/** Máy chủ chỉ thấy nhãn, không có gì để trả trong anh_xa. */
 const CHUAN_BI = {
   draft_id: "d1", het_han_sau_giay: 1800, loai_hop_dong: { ma: "khac", ten: "Loại khác", phu: [], do_tin_cay: "thap", nguon: "code", trich_dan: null, muc_ho_tro: "chung", ten_goi_y: null },
   cac_loai: [{ ma: "vay", ten: "Hợp đồng vay" }, { ma: "khac", ten: "Loại khác" }], xac_nhan_loai: true, vai_tro_chuan: [], ben_goi_y: "ben_vay", ngay_ky: null, warnings: [], so_nhan: { CA_NHAN: 2 },
   cac_ben: [["ben_cho_vay", "Bên cho vay", 1], ["ben_vay", "Bên vay", 2]].map(([ma, ten, n]) => ({ ma, ten, vai_tro_text: ten, bi_danh: null, nhan: `[CA_NHAN_${n}]`, loai_chu_the: "ca_nhan", trich_dan: "" })),
-  anh_xa: { "[CA_NHAN_1]": GIA.cho_vay_ho_ten, "[CA_NHAN_2]": GIA.vay_ho_ten },
+  anh_xa: {},
 };
 const KET_QUA = { type: "result", version: 2, loai_van_ban: "Hợp đồng vay", tieu_de: "", tom_tat: "[CA_NHAN_1] cho [CA_NHAN_2] vay tiền.", cac_ben: [], y_chinh: [], canh_bao: [], history_id: "0123456789abcdef0123456789abcdef" };
 
@@ -194,7 +196,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     const nut = within(khung).getByRole("button", { name: "Rà soát bản này" });
     fireEvent.click(nut);
     expect(within(khung).getByRole("group", { name: "Gửi Bản 1 để rà soát" }).textContent)
-      .toMatch(/thông tin của hai bên .*sẽ được gửi lên máy chủ và được che trước khi đưa cho AI/);
+      .toMatch(/trình duyệt thay họ tên, năm sinh, số căn cước, địa chỉ, điện thoại, số tài khoản, ngân hàng và nơi ký bằng nhãn .*Giá trị thật ở lại trình duyệt này\..*Ô Mục đích vay vẫn được gửi nguyên chữ vì cần để rà soát/);
     fireEvent.click(within(khung).getByRole("button", { name: "Không gửi" }));
     expect(document.activeElement).toBe(nut);
     expect(goi.some((g) => g.url.startsWith("/api/review"))).toBe(false);
@@ -206,8 +208,14 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     const gui1 = goi.filter((g) => g.url === "/api/review/prepare");
     expect(gui1.length).toBe(1);
     expect(Object.keys(gui1[0].body as object)).toEqual(["text"]);
-    expect((gui1[0].body as { text: string }).text).toContain(GIA.vay_can_cuoc);
-    expect((gui1[0].body as { text: string }).text).not.toContain("Mẫu nháp");
+    const chu = (gui1[0].body as { text: string }).text;
+    for (const id of DINH_DANH) for (const d of dang(GIA[id])) expect(chu.includes(d), `${id} trong bản gửi rà soát`).toBe(false);
+    expect(chu).toContain("Họ và tên: [CA_NHAN_1]");
+    expect(chu).toContain("Ông/Bà [CA_NHAN_2]");
+    expect(chu).toContain(`Mục đích vay: ${GIA.muc_dich}.`);
+    expect(chu).not.toContain("Mẫu nháp");
+    // Tên thật vẫn hiện trên thẻ nhờ bảng nhãn ở trình duyệt, dù máy chủ không trả bảng nào
+    expect(the.textContent).toContain(GIA.vay_ho_ten);
     // Thẻ nằm ngay dưới thẻ file, chọn sẵn loại và bên theo thẻ soạn
     expect(screen.getByRole("button", { name: "Xem văn bản" }).compareDocumentPosition(the) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(the).getByRole<HTMLSelectElement>("combobox").value).toBe("vay");
@@ -216,7 +224,8 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     await act(async () => { fireEvent.click(within(the).getByRole("button", { name: "Rà soát" })); });
     await waitFor(() => expect(JSON.stringify(luu)).toContain("review_result"));
     expect(goi.find((g) => g.url === "/api/review")!.body).toMatchObject({ draft_id: "d1", party: "[CA_NHAN_1]", contract_type: "vay" });
-    goi = goi.filter((g) => g !== gui1[0]);                       // ngoài request đã được đồng ý, mọi chỗ khác vẫn sạch
+    await waitFor(() => expect(document.body.textContent).toContain(`${GIA.cho_vay_ho_ten} cho ${GIA.vay_ho_ten} vay tiền.`));
+    goi = goi.filter((g) => g !== gui1[0]);                       // request đã được đồng ý có các điều khoản và mục đích vay; mọi chỗ khác vẫn sạch
     sach();
   }, 30_000);
 

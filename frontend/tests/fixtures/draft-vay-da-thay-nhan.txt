@@ -1,0 +1,62 @@
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+HỢP ĐỒNG VAY TIỀN
+Hôm nay, ngày 02/01/2027, tại [NOI_KY_1], chúng tôi gồm:
+BÊN CHO VAY
+Họ và tên: [CA_NHAN_1]
+Năm sinh: [NAM_SINH_1]
+Số căn cước: [CCCD_1]
+Địa chỉ: [DIA_CHI_1]
+Điện thoại: [SDT_1]
+BÊN VAY
+Họ và tên: [CA_NHAN_2]
+Năm sinh: [NAM_SINH_2]
+Số căn cước: [CCCD_2]
+Địa chỉ: [DIA_CHI_2]
+Điện thoại: [SDT_2]
+Hai bên tự nguyện thoả thuận như sau:
+Điều 1. Khoản vay
+1.1. Bên cho vay đồng ý cho Bên vay vay số tiền 60.000.000 đồng (bằng chữ: Sáu mươi triệu đồng).
+1.2. Mục đích vay: trả nợ thay cho ông Nguyễn Văn Quýt, số điện thoại 0911111111. Bên vay phải sử dụng tiền vay đúng mục đích này. Bên cho vay có quyền kiểm tra việc sử dụng tiền vay và có quyền đòi lại tiền vay trước thời hạn nếu đã nhắc nhở mà Bên vay vẫn sử dụng trái mục đích.
+1.3. Khoản vay này không có tài sản bảo đảm.
+Điều 2. Giao tiền
+2.1. Bên cho vay giao đủ số tiền vay cho Bên vay vào ngày 04/01/2027.
+2.2. Tiền được chuyển vào tài khoản sau của Bên vay:
+Số tài khoản: [STK_1]
+Ngân hàng: [NGAN_HANG_1]
+Chứng từ chuyển khoản thành công là căn cứ xác nhận Bên vay đã nhận tiền.
+Điều 3. Thời hạn vay và cách trả nợ
+3.1. Thời hạn vay là 6 tháng, tính từ ngày Bên vay nhận đủ tiền.
+3.2. Bên vay trả nợ gốc hằng tháng, chia thành 6 kỳ. Mỗi kỳ trả số tiền bằng số tiền vay chia đều cho số kỳ, làm tròn xuống đến nghìn đồng; phần còn lại trả vào kỳ cuối. Ngày đến hạn của mỗi kỳ là ngày trong tháng trùng với ngày Bên vay nhận đủ tiền, bắt đầu từ tháng liền sau; tháng không có ngày đó thì là ngày cuối tháng.
+3.3. Nếu ngày đến hạn là ngày nghỉ cuối tuần hoặc ngày nghỉ lễ thì ngày đến hạn chuyển sang ngày làm việc tiếp theo.
+3.4. Bên vay trả bằng tiền mặt tại nơi cư trú của Bên cho vay, hoặc chuyển khoản vào tài khoản do Bên cho vay thông báo theo cách nêu tại Điều 7.
+Điều 4. Lãi
+4.1. Lãi suất vay là 12%/năm, tính trên nợ gốc còn lại, kể từ ngày Bên vay nhận đủ tiền. Từ ngày đến hạn của mỗi kỳ, phần nợ gốc quá hạn của kỳ đó tính lãi theo Điều 5, không tính thêm lãi tại Điều này; phần nợ gốc chưa đến hạn vẫn tính lãi tại Điều này.
+4.2. Tiền lãi một tháng bằng nợ gốc còn lại nhân lãi suất năm rồi chia 12. Khoảng thời gian không đủ một tháng thì tính theo số ngày thực tế, mỗi ngày bằng tiền lãi một năm chia 365.
+4.3. Tiền lãi trả hằng tháng, cùng kỳ trả nợ gốc.
+Điều 5. Chậm trả
+5.1. Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4, tương ứng với thời gian chậm trả.
+5.2. Tiền lãi tính theo Điều 4 mà đến hạn chưa trả thì Bên vay phải trả đủ, và phải trả thêm lãi trên số tiền lãi chậm trả theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015.
+5.3. Mỗi kỳ chậm trả được tính lãi chậm trả riêng theo Điều này, trên số tiền chậm trả của kỳ đó, kể từ ngày đến hạn của kỳ đó.
+5.4. Lãi chậm trả tính theo số ngày chậm trả, mỗi ngày bằng tiền lãi một năm chia 365.
+Điều 6. Trả nợ trước hạn
+6.1. Bên vay được trả nợ trước hạn, nhưng phải trả đủ tổng tiền lãi theo lịch trả ban đầu. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản.
+Điều 7. Quyền và nghĩa vụ của các bên
+7.1. Bên cho vay giao đủ tiền, đúng ngày theo Điều 2.
+7.2. Bên cho vay không được yêu cầu Bên vay trả tiền trước thời hạn, trừ trường hợp Bên vay đồng ý, Bên vay sử dụng tiền vay trái mục đích như nêu tại Điều 1, hoặc pháp luật quy định khác.
+7.3. Bên vay trả đủ nợ gốc và tiền lãi (nếu có), đúng hạn theo hợp đồng này.
+7.4. Khi trả nợ, Bên vay có quyền yêu cầu Bên cho vay ký giấy xác nhận số tiền đã nhận.
+7.5. Bên nào thay đổi nơi cư trú hoặc số điện thoại thì báo ngay cho bên kia.
+7.6. Thông báo theo hợp đồng này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu hợp đồng.
+Điều 8. Giải quyết tranh chấp
+8.1. Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật.
+Điều 9. Hiệu lực
+9.1. Hợp đồng có hiệu lực từ thời điểm bên sau cùng ký.
+9.2. Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên.
+9.3. Hợp đồng lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản.
+BÊN CHO VAY
+(Ký, ghi rõ họ tên)
+Ông/Bà [CA_NHAN_1]
+BÊN VAY
+(Ký, ghi rõ họ tên)
+Ông/Bà [CA_NHAN_2]

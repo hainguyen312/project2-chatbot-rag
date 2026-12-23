@@ -93,7 +93,7 @@ export function vungTo(r: KetQuaUi, n: number): VungTo[] {
 }
 
 /** Nhãn che trong văn bản (khớp `LABEL` của review-v2.ts, chỉ dạng có ngoặc vì văn bản đã che luôn có ngoặc). */
-const NHAN = /\[(?:CA_NHAN|HO_KINH_DOANH|DOANH_NGHIEP|TO_CHUC|BEN|CCCD|CMND|HO_CHIEU|SDT|EMAIL|STK|MST|DKKD|BIEN_SO|DIA_CHI)_\d{1,3}\]/g;
+const NHAN = /\[(?:CA_NHAN|HO_KINH_DOANH|DOANH_NGHIEP|TO_CHUC|BEN|CCCD|CMND|HO_CHIEU|SDT|EMAIL|STK|MST|DKKD|BIEN_SO|DIA_CHI|NAM_SINH|NGAN_HANG|NOI_KY)_\d{1,3}\]/g;
 
 export type Doan = { text: string; ids: string[]; loai: LoaiNhom | null };
 

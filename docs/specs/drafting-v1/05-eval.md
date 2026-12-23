@@ -93,6 +93,7 @@ mỗi loại (có lãi/không lãi, trả dần/một lần, bỏ trống trư�
 Công cụ: `evaluation/eval_drafting_review.py`, đầu vào `evaluation/drafting_review/<loai>.json` do `frontend/tests/draft-review-variants.test.ts` dựng
 bằng đúng bộ dựng của trình duyệt. `--kho that` dùng kho luật như production; `--kho html` dùng bản HTML Pháp Điển trong repo (BM25 và embedding, không
 có đồ thị) khi máy không có CSDL, nên kết quả chỉ **gần giống** production. `--lai 30` là bản cố ý sai.
+Production rà soát bằng `OPENAI_AGENT_MODEL` (23/12/2026: `gpt-4.1`), khác mặc định `gpt-4o-mini` của các lần đo; dùng `--model` để nói rõ.
 
 Vòng này đo hai bộ phận của cùng hệ thống nên **không thay được người có chuyên môn duyệt mẫu**.
 
@@ -101,7 +102,8 @@ Vòng này đo hai bộ phận của cùng hệ thống nên **không thay đư�
 ## 4. Test dữ liệu cá nhân
 
 Điền thẻ bằng giá trị giả có dấu riêng; ghi lại mọi `fetch`, bản lưu chat, log backend; khẳng định không giá trị nào xuất
-hiện trước khi bấm rà soát hoặc trước khi chọn "Lưu vào tài khoản". Sau khi bấm rà soát: payload tới LLM chỉ có nhãn.
+hiện trước khi bấm rà soát hoặc trước khi chọn "Lưu vào tài khoản". Sau khi bấm rà soát: thân của `/review/prepare` đã chỉ có nhãn, không giá trị ô định
+danh nào (trừ mục đích vay, gửi có chủ ý).
 
 Thêm: lượt soạn thảo không gọi `/chat/title`; `history` của lượt sau chỉ còn câu giữ tên loại; bộ nhớ ở chế độ `off` thì
 không gọi `GET /memory/{uid}`; văn bản dựng từ giá trị giả đi qua `pii.mask` không còn tên và số giấy tờ (`leaked()`).

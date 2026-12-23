@@ -648,3 +648,65 @@ def test_ten_rule_from_verified_can_cu():
     assert A.ten_rule("KHONG_CO") == "KHONG_CO"
     for r in E.load()[0]:
         assert A.ten_rule(r["id"]) and A.ten_rule(r["id"]) != r["id"]
+
+
+# ── Báo thừa về trần lãi: code đã đọc chắc mức lãi vay thì bỏ phát hiện của LLM ──
+BAO_LAI = "Lãi suất này có thể vượt quá mức lãi suất cho phép theo quy định của pháp luật, gây thiệt hại cho Bên vay."
+
+
+def _gop_lai(cau, van_de=BAO_LAI, *, doc=None, them="", danh_gia="rui_ro", ben=None, trich=None):
+    """Rule đọc `doc` (mặc định cả câu), LLM báo `van_de` ở `trich` → kết quả sau khi gộp."""
+    text = f"HỢP ĐỒNG VAY TIỀN\nĐiều 4. Lãi\n4.1. {cau}\n{them}\nĐiều 5. Chậm trả\n5.1. Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4.\n"
+    doc = doc or cau
+    i = text.index(doc)
+    kq = E.run(loai="vay", cac_ben=ben or VAY_CN, ngay_ky="2026-12-01", fields={"lai_suat_vay": {"trich_dan": doc, "start": i, "end": i + len(doc), "dieu_khoan": "Điều 4"}})
+    tl = {"phat_hien": kq.phat_hien, "can_xem_lai": kq.can_xem_lai, "da_kiem_tra": kq.da_kiem_tra, "warnings": [], "bat_loi": [], "stats": {}}
+    f = {"dieu_khoan": "Điều 4.1", "trich_dan": trich or doc, "van_de": van_de, "danh_gia": danh_gia, "muc_do": "cao", "can_cu": []}
+    res = {"canh_bao": [f] if danh_gia else [], "can_xem_lai": [] if danh_gia else [{k: v for k, v in f.items() if k != "danh_gia"}], "passages": []}
+    return A.merge(res, tl, text)
+
+
+def _bao(r):
+    return r["canh_bao"] + r["can_xem_lai"]
+
+
+@pytest.mark.parametrize("cau", ["Lãi suất vay là 12%/năm, tính trên nợ gốc còn lại.", "Lãi suất vay là 20%/năm.", "Lãi suất 1,5%/tháng."])
+@pytest.mark.parametrize("danh_gia", ["rui_ro", "vi_pham", None])
+def test_false_alarm_on_loan_rate_is_dropped_when_code_read_it(cau, danh_gia):
+    r = _gop_lai(cau, danh_gia=danh_gia)
+    assert _bao(r) == [] and r["tang_luat"]["bo_bao_thua_lai"] == 1
+
+
+@pytest.mark.parametrize("cau", ["Lãi suất vay là 30%/năm.", "Lãi suất 2%/tháng."])
+def test_rate_over_the_ceiling_is_still_reported(cau):
+    r = _gop_lai(cau)
+    assert [(f["nguon"], f["danh_gia"]) for f in r["canh_bao"]] == [("rule", "vi_pham")]
+
+
+@pytest.mark.parametrize("cau, doc, them", [
+    ("Bên vay trả lãi 1%/tháng cộng phí 3%/tháng.", None, ""),                              # đọc cả câu: hai mức, rule không kết luận
+    ("Bên vay trả lãi 1%/tháng cộng phí 3%/tháng.", "lãi 1%/tháng", ""),                    # trích thiếu phần phí
+    ("Lãi suất 1%/tháng.", None, "4.2. Bên vay trả thêm phí quản lý 3%/tháng."),            # phí nằm ở khoản khác
+    ("Lãi suất 1%/tháng.", None, "4.2. Phí hồ sơ: 5.000.000 đồng, trừ thẳng vào tiền vay."),
+    ("Lãi suất 1%/tháng.", None, "4.2. Từ tháng thứ ba, lãi suất là 4%/tháng."),
+    ("Lãi suất 1%/tháng.", None, "4.2. Mỗi tháng Bên vay trả tiền lãi 3.000.000 đồng."),
+    ("Lãi suất 1%.", None, ""), ("Lãi suất theo thoả thuận miệng.", None, ""),              # không đọc chắc được
+])
+def test_unsure_rate_keeps_the_report(cau, doc, them):
+    r = _gop_lai(cau, doc=doc, them=them)
+    assert any(f["van_de"] == BAO_LAI for f in _bao(r))
+
+
+@pytest.mark.parametrize("van_de", [
+    "Lãi chậm trả có thể vượt quá mức pháp luật cho phép.", "Lãi quá hạn 150% có thể vượt trần theo quy định.", "Mức phạt cộng với lãi có thể vượt mức cho phép.",
+    "Lãi suất và phí có thể vượt mức tối đa theo quy định.", "Lãi suất này cao hơn lãi ngân hàng.", "Lãi suất có thể vượt mức cho phép, ngoài ra không rõ ngày trả lãi.",
+    "Trả trước hạn vẫn phải chịu lãi suất vượt quá quy định.",
+])
+def test_other_interest_findings_are_kept(van_de):
+    assert [f["van_de"] for f in _bao(_gop_lai("Lãi suất vay là 12%/năm.", van_de))] == [van_de]
+
+
+def test_report_kept_when_lender_may_be_a_credit_institution_or_other_clause():
+    to_chuc = [{"ma": "ben_cho_vay", "loai_chu_the": "doanh_nghiep"}, {"ma": "ben_vay", "loai_chu_the": "ca_nhan"}]
+    assert len(_bao(_gop_lai("Lãi suất vay là 12%/năm.", ben=to_chuc))) == 1
+    assert len(_bao(_gop_lai("Lãi suất vay là 12%/năm.", trich="Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4."))) == 1

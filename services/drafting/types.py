@@ -18,7 +18,7 @@ THU_TU = ("vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha", "dat_coc", "mua
 KIEU = {"tien", "phan_tram", "thang", "ngay", "chu", "chon", "so", "nam", "can_cuoc", "dien_thoai", "so_tai_khoan"}
 _NHAN_DIEN = {"id", "ten", "kieu", "dinh_danh", "mac_dinh", "theo_thang", "ten_goi", "dong_tu_goi"}      # khoá mà bước nhận diện đọc
 _THE = {"bat_buoc", "nhom", "ben", "khi", "goi_nhap", "in_ra", "lua_chon", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong", "nhac_qua_khu",
-        "tran_tu_rule"}                      # khoá của thẻ điền, xem mau.py
+        "tran_tu_rule", "nhan_che"}                      # khoá của thẻ điền, xem mau.py
 
 
 class KhaiBaoLoi(ValueError):

@@ -12,6 +12,9 @@ export type TruongMau = {
   tu_bo_nho?: "ho_ten" | "nam_sinh"; nhac_trong?: string; nhac_qua_khu?: string;
   lua_chon?: { ma: string; ten: string; giai_thich?: string; nhac?: string }[];
   tran?: { nguong: number; don_vi: string; can_cu: string };
+  /** Ô định danh: loại nhãn trình duyệt thay vào trước khi gửi rà soát. "quy_tac": vẫn gửi nguyên chữ, chỉ máy chủ che theo quy tắc. */
+  nhan_che?: string;
+  dinh_danh?: boolean;
 };
 export type MauVanBan = {
   ma: string; ten: string; phien_ban: number; muc: "nhap" | "thu_nghiem" | "da_duyet";

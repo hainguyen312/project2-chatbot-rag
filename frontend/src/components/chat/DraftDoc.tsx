@@ -144,7 +144,7 @@ export function DraftPanel({ file, uid, onClose, onEdit, onReview, banViec }: {
             </select>
             <TaiWord key={ban.so} khoi={ban.khoi} ten={file.ten} luc={ban.luc} kieu="chinh" />
             <button type="button" className={nut} style={phu} onClick={() => onEdit(ban.so, !cot)}><Pencil size={16} aria-hidden />Sửa thông tin</button>
-            {vb.ra_soat && (
+            {vb.ra_soat && ban.gui && (
               <button ref={nutRaSoat} type="button" className={nut} style={phu} disabled={banViec} aria-expanded={hoiGui === ban.so}
                 onClick={() => setHoiGui(hoiGui === ban.so ? null : ban.so)}><FileSearch size={16} aria-hidden />Rà soát bản này</button>
             )}
@@ -155,13 +155,14 @@ export function DraftPanel({ file, uid, onClose, onEdit, onReview, banViec }: {
             <Printer size={15} className="mt-0.5 shrink-0" aria-hidden />In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối.
           </p>
         )}
-        {ban && hoiGui === ban.so && (
+        {ban?.gui && hoiGui === ban.so && (
           <div role="group" aria-label={`Gửi Bản ${ban.so} để rà soát`} className="mt-3 rounded-lg px-3.5 py-3" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)" }}>
             <p className="text-sm">
-              Nội dung Bản {ban.so}, gồm thông tin của hai bên (họ tên, số giấy tờ, địa chỉ, điện thoại, tài khoản), sẽ được gửi lên máy chủ và được che trước khi đưa cho AI.
+              Trước khi gửi, trình duyệt thay họ tên, năm sinh, số căn cước, địa chỉ, điện thoại, số tài khoản, ngân hàng và nơi ký bằng nhãn như [CA_NHAN_1]. Chỉ các điều khoản của Bản {ban.so} với các nhãn đó được gửi lên máy chủ để AI rà soát. Giá trị thật ở lại trình duyệt này.
             </p>
             <p className="mt-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-              Máy che theo quy tắc nên có thể sót. Mục đích vay, tên ngân hàng, xã và tỉnh không được che. Kết quả rà soát được lưu trong lịch sử rà soát của bạn, ở dạng đã che.
+              {ban.gui.con_lai.length > 0 && <><b className="font-semibold">Ô {ban.gui.con_lai.join(", ")} vẫn được gửi nguyên chữ</b> vì cần để rà soát. Máy chủ che thêm theo quy tắc trước khi đưa cho AI nhưng có thể sót, bạn đừng ghi thông tin riêng ở đó. </>}
+              Kết quả được lưu trong lịch sử rà soát của bạn, ở dạng nhãn.
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button type="button" autoFocus disabled={banViec} className={nut} style={chinh} onClick={() => { setHoiGui(null); onReview(ban.so, !cot); }}>Đồng ý, gửi rà soát</button>
