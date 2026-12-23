@@ -11,9 +11,12 @@ Mã loại ngoài phạm vi: `nha_dat`, `di_chuc`, `tai_san_vo_chong`, `uy_quyen
 Chấm bằng `evaluation/eval_drafting_intent.py`, xem ở tab Đánh giá, bộ "Nhận diện yêu cầu soạn thảo".
 
 Bản nháp hiện có trong PR 0 do người viết đặc tả tự đặt: đủ để chốt cách gán nhãn, **chưa đủ để kết luận chất lượng**.
-Các câu này và câu do AI viết thêm chỉ nằm ở **dev**.
+Các câu này và câu do AI viết đặc tả viết thêm chỉ nằm ở **dev**.
 
-**Holdout do chủ dự án thu**, mục tiêu 6–8 người và **≥ 30 câu `lam_ro`**. Mỗi người nhận phiếu 12 tình huống:
+**Holdout hiện có (23/12/2026)** do **một AI khác viết** (`nguon: ai`), chủ dự án giữ ngoài repo. Không phải câu người thật, nên đạt cổng
+trên tập này chưa nói được chất lượng với người dùng thật; báo kết quả thì ghi rõ điều đó.
+
+**Holdout người thật (chưa thu)**, mục tiêu 6–8 người và **≥ 30 câu `lam_ro`**. Mỗi người nhận phiếu 12 tình huống:
 - ≥ 5 tình huống vốn nhập nhằng; có cả tình huống ngoài phạm vi và câu hỏi pháp luật thường;
 - 2–3 tình huống nhắn tin khi thẻ đang mở: muốn sửa một ô, hỏi luật, kể chuyện có con số, muốn thôi, muốn soạn thứ khác;
 - có tình huống kể chuyện tranh chấp, không nhờ soạn gì;

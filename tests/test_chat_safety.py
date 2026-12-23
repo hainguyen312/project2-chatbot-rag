@@ -115,8 +115,8 @@ def _moi_loi() -> str:
 def test_unverified_number_never_shown(monkeypatch):
     lh = replies.lien_he()
     chua = [x["so"] for x in lh.values() if x["trang_thai"] != "da_xac_minh"]
-    assert chua == ["1800.1233"]
-    assert not any(so in _moi_loi() for so in chua)
+    assert chua == []                                               # 1800.1233: chủ dự án gọi trực tiếp 23/12/2026
+    assert "1800.1233" in replies.tra_loi_ngay(KetQua("gap_nguoi")) and replies.tra_loi_ngay(KetQua("gap_nguoi")) in README
     # bất kỳ số nào bị hạ trạng thái cũng biến mất, không để lại chỗ trống
     for ma in lh:
         monkeypatch.setattr(replies, "lien_he", lambda ma=ma: {k: {**v, "trang_thai": "chua_xac_minh"} if k == ma else v for k, v in lh.items()})
@@ -330,7 +330,7 @@ def test_response_drops_empty_field():
     assert R(answer="a", action="b", an_toan={"loai": "tu_hai"}).model_dump()["an_toan"] == {"loai": "tu_hai"}
 
 
-def test_flag_wired_in_production_and_off():
+def test_flag_on_in_production_off_in_code():
     env = yaml.safe_load((ROOT / "docker-compose.prod.yml").read_text(encoding="utf-8"))["services"]["backend"]["environment"]
-    assert env[chat_safety.FLAG] == "${CHAT_ESCALATE_V2:-0}"
+    assert env[chat_safety.FLAG] == "${CHAT_ESCALATE_V2:-1}"
     assert not chat_safety.on()

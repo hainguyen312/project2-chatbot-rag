@@ -1,5 +1,8 @@
 # Phiếu phụ: phần của chủ dự án
 
+**Hiện trạng 23/12/2026:** chưa có câu của người thật trong holdout. File holdout đang dùng do một AI khác viết, ghi `nguon: ai`. Hướng
+dẫn dưới đây dành cho lúc thu câu người thật; chỉ khi đó mới ghi `nguon: nguoi`.
+
 **Không đưa file này cho người viết.** Phát phiếu phụ **sau khi** người đó làm xong phiếu soạn thảo. Phiếu không có tình huống
 tự hại hay bạo lực.
 
