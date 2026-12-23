@@ -23,12 +23,15 @@ import logging
 import os
 import re
 import threading
+import time
 from datetime import datetime
 from typing import Any, Optional
 
 import uuid
 
 import numpy as np
+
+from services import usage_meter
 
 try:
     from pymongo import MongoClient
@@ -456,10 +459,13 @@ class MemoryManager:
 
     def _embed(self, text: str) -> list[float]:
         """Embed 1 đoạn text bằng text-embedding-3-small (dim 1536)."""
+        started = time.monotonic()
         resp = self.client.embeddings.create(
             model="text-embedding-3-small",
             input=text,
         )
+        usage_meter.record_openai("memory_embed", "text-embedding-3-small", getattr(resp, "usage", None),
+                                  started=started)
         return resp.data[0].embedding
 
     # ── EXTRACTION ─────────────────────────────────────────────────────────
@@ -488,7 +494,7 @@ class MemoryManager:
 
         try:
             data = self._llm_json(MEMORY_EXTRACT_MODEL, _EXTRACTION_SYSTEM_PROMPT, user_prompt,
-                                  _EXTRACT_SCHEMA, max_tokens=600)
+                                  _EXTRACT_SCHEMA, max_tokens=600, feature="memory_extract")
         except Exception as e:
             logger.warning("Extraction fail: %s", e)
             return []
@@ -516,8 +522,10 @@ class MemoryManager:
                         "sensitive": bool(item.get("sensitive")) or is_sensitive_topic(fact)})
         return out
 
-    def _llm_json(self, model: str, system: str, user: str, schema: dict, max_tokens: int) -> Any:
+    def _llm_json(self, model: str, system: str, user: str, schema: dict, max_tokens: int,
+                  feature: str = "memory") -> Any:
         """Gọi LLM với structured outputs (JSON Schema strict) → dict đã parse."""
+        started = time.monotonic()
         resp = self.client.chat.completions.create(
             model=model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -525,13 +533,17 @@ class MemoryManager:
             max_tokens=max_tokens,
             response_format={"type": "json_schema", "json_schema": schema},
         )
+        usage_meter.record_openai(feature, model, getattr(resp, "usage", None), src=resp, started=started)
         return json.loads(_strip_json_fence(resp.choices[0].message.content or ""))
 
     def _embed_many(self, texts: list[str]) -> list[list[float]]:
         """Embed nhiều câu trong MỘT request."""
         if not texts:
             return []
+        started = time.monotonic()
         resp = self.client.embeddings.create(model="text-embedding-3-small", input=texts)
+        usage_meter.record_openai("memory_embed", "text-embedding-3-small", getattr(resp, "usage", None),
+                                  started=started, extra={"n": len(texts)})
         return [d.embedding for d in resp.data]
 
     # ── Lưu trữ: MongoDB là nguồn dữ liệu DUY NHẤT ─────────────────────────
@@ -592,7 +604,8 @@ class MemoryManager:
         fallback = {"action": "ADD", "target_id": None, "merged_fact": None, "reason": "decision_fallback"}
         try:
             data = self._llm_json(MEMORY_UPDATE_MODEL, _BATCH_UPDATE_SYSTEM_PROMPT, user_prompt,
-                                  _DECISION_SCHEMA, max_tokens=200 + 150 * len(candidates))
+                                  _DECISION_SCHEMA, max_tokens=200 + 150 * len(candidates),
+                                  feature="memory_decide")
             raw = data.get("decisions", []) if isinstance(data, dict) else []
         except Exception as e:
             logger.warning("Decision LLM fail: %s — fallback ADD", e)

@@ -189,6 +189,7 @@ def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src
         _dedup_results=list, _build_passages=list, _web_sources_from_passages=lambda p: [], _web_sources_markdown=lambda w: "",
         _chat_contract_check=lambda c, a, p, q: (a, None), _chunk_stream_text=lambda t: [t], SSE_HEARTBEAT_S=1,
         with_heartbeat=lambda g, s: g, StreamingResponse=lambda g, **k: g, generate_chat_title=ghi("title", "Tên do LLM"),
+        usage_meter=SimpleNamespace(bind=lambda **k: None, record=lambda *a, **k: None, new_request_id=lambda: "r1", scoped_iter=lambda g, t: g),
     )
     exec("from __future__ import annotations\n" + ast.unparse(ast.Module(body, [])), ns)
     return ns

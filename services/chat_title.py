@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from typing import Any
+
+from services import usage_meter
 
 TITLE_MODEL = os.getenv("CHAT_TITLE_MODEL", os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
 MAX_TITLE_CHARS = 60
@@ -58,6 +61,7 @@ def generate_title(client: Any, question: str, answer: str = "") -> str:
     user = f"Câu hỏi đầu tiên:\n{question[:1500]}"
     if answer:
         user += f"\n\nTrích câu trả lời:\n{answer[:1200]}"
+    started = time.monotonic()
     try:
         resp = client.chat.completions.create(
             model=TITLE_MODEL,
@@ -65,6 +69,7 @@ def generate_title(client: Any, question: str, answer: str = "") -> str:
             temperature=0.2,
             max_tokens=40,
         )
+        usage_meter.record_openai("title", TITLE_MODEL, getattr(resp, "usage", None), src=resp, started=started)
         title = clean_title(resp.choices[0].message.content or "")
     except Exception as e:
         print(f"[Title] LLM lỗi, dùng tên dự phòng: {e}")

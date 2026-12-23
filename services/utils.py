@@ -6,9 +6,12 @@ Các hàm của giao diện Streamlit cũ (app.py: generate_response*, retrieve_
 rewrite_query*, Elasticsearch…) đã chuyển sang legacy/services/utils.py.
 """
 import os
+import time
 
 from dotenv import load_dotenv
 from services.llm_client import make_client
+
+from services import usage_meter
 
 load_dotenv()
 
@@ -17,15 +20,19 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL")
 client = make_client()     # OpenAI; thêm gateway khi có LLM_GATEWAY_API_KEY (services/llm_client.py)
 
 
-def embed_batch(texts):
+def embed_batch(texts, feature="embed"):
+    started = time.monotonic()
     resp = client.embeddings.create(
         model="text-embedding-3-small",
         input=texts
     )
+    usage_meter.record_openai(feature, "text-embedding-3-small", getattr(resp, "usage", None), started=started,
+                              extra={"n": len(texts)})
     return [item.embedding for item in resp.data]
 
 
-def _openai_chat(messages, model=OPENAI_MODEL, temperature=0.2, max_tokens=600):
+def _openai_chat(messages, model=OPENAI_MODEL, temperature=0.2, max_tokens=600, feature="chat_util"):
+    started = time.monotonic()
     try:
         resp = client.chat.completions.create(
             model=model,
@@ -33,8 +40,10 @@ def _openai_chat(messages, model=OPENAI_MODEL, temperature=0.2, max_tokens=600):
             temperature=temperature,
             max_tokens=max_tokens,
         )
+        usage_meter.record_openai(feature, model or "", getattr(resp, "usage", None), src=resp, started=started)
         return (resp.choices[0].message.content or "").strip()
     except Exception as e:
+        usage_meter.record_openai(feature, model or "", None, src=e, started=started, ok=False)
         print(f"[Lỗi _openai_chat]: {e}")
         return None
 
@@ -63,7 +72,7 @@ def detect_intent(prompt):
                 {"role": "user", "content": user_prompt}
             ]
 
-        return _openai_chat(messages, temperature=0.2, max_tokens=800)
+        return _openai_chat(messages, temperature=0.2, max_tokens=800, feature="intent")
     except Exception as e:
         print(f"[Lỗi phân tích yêu cầu người dùng]: {e}")
 
@@ -145,7 +154,7 @@ def rewrite_query_v2(prompt, history, max_history_turns=3):
             {"role": "user", "content": user_prompt}
         ]
 
-        return _openai_chat(messages, temperature=0.0, max_tokens=200)
+        return _openai_chat(messages, temperature=0.0, max_tokens=200, feature="rewrite")
 
     except Exception as e:
         return f"Lỗi rewrite câu hỏi người dùng: {e}"

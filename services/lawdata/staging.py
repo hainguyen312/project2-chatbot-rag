@@ -232,6 +232,10 @@ def _loop() -> None:
     while True:
         job, iid = _q.get()
         try:
+            from services import usage_meter
+
+            # Chi phí embed khi cập nhật dữ liệu luật tách riêng khỏi chi phí trả lời câu hỏi
+            usage_meter.bind(endpoint=f"lawdata_{job}"[:40], request_id=iid[:40])
             if job == "process":
                 process(iid)
             elif job == "publish":

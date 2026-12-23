@@ -402,7 +402,7 @@ def reindex_mapcs(mapcs: Iterable[str], *, embed_title_only: bool = False,
             if not embed_title_only and r["mapc"].startswith("VB:") and r.get("loai"):
                 t += f" — {r['loai']} {r.get('trich_yeu') or ''}".rstrip()
             texts.append(t[:2000])
-        vecs = embed_batch(texts)
+        vecs = embed_batch(texts, feature="embed_lawdata")
         metas = []
         for r in batch:
             meta = {"mapc": r["mapc"], "tenchude": r["tenchude"], "tendemuc": r["tendemuc"],

@@ -21,17 +21,17 @@ from .suites import DATA_DIR
 PRICING_PATH = os.path.join(DATA_DIR, "pricing.json")
 BATCH_DISCOUNT = 0.5  # Anthropic Message Batches API: -50%
 
-# provider, input $/1M, output $/1M, nguồn
+# provider, input $/1M, output $/1M, cached_in $/1M (token vào được prompt cache; thiếu = giá input), nguồn
 DEFAULT_PRICES: dict[str, dict[str, Any]] = {
     # Claude — đối chiếu tài liệu Anthropic (bảng model, cache 2026-11-03). Haiku 5.5: prompt ≤ 100K token.
     "claude-opus-5-5": {"provider": "anthropic", "in": 4.0, "out": 20.0, "source": "Anthropic docs 2026-11"},
     "claude-sonnet-5-5": {"provider": "anthropic", "in": 2.0, "out": 10.0, "source": "Anthropic docs 2026-11"},
     "claude-haiku-5-5": {"provider": "anthropic", "in": 0.10, "out": 0.50, "source": "Anthropic docs 2026-11"},
     # OpenAI — lấy từ evaluation/eval_tool_calls.py (chưa đối chiếu lại; sửa trên trang admin nếu đổi)
-    "gpt-4.1": {"provider": "openai", "in": 2.0, "out": 8.0, "source": "repo"},
-    "gpt-4.1-mini": {"provider": "openai", "in": 0.40, "out": 1.60, "source": "repo"},
-    "gpt-4o": {"provider": "openai", "in": 2.5, "out": 10.0, "source": "repo"},
-    "gpt-4o-mini": {"provider": "openai", "in": 0.15, "out": 0.60, "source": "repo"},
+    "gpt-4.1": {"provider": "openai", "in": 2.0, "out": 8.0, "cached_in": 0.50, "source": "repo"},
+    "gpt-4.1-mini": {"provider": "openai", "in": 0.40, "out": 1.60, "cached_in": 0.10, "source": "repo"},
+    "gpt-4o": {"provider": "openai", "in": 2.5, "out": 10.0, "cached_in": 1.25, "source": "repo"},
+    "gpt-4o-mini": {"provider": "openai", "in": 0.15, "out": 0.60, "cached_in": 0.075, "source": "repo"},
     # Embedding (bộ nhớ, truy vấn vector) — chưa đối chiếu; provider riêng để không lẫn với model chat khi "đổi model".
     "text-embedding-3-small": {"provider": "openai-embedding", "in": 0.02, "out": 0.0, "source": "chưa đối chiếu"},
 }
@@ -71,6 +71,14 @@ def save_prices(models: dict[str, Optional[dict]]) -> dict[str, dict[str, Any]]:
             raise ValueError(f"{model}: giá ngoài khoảng hợp lệ")
         provider = str(p.get("provider") or "").strip()[:30] or "other"
         clean[model] = {"provider": provider, "in": pin, "out": pout, "source": str(p.get("source") or "admin")[:60]}
+        if p.get("cached_in") not in (None, ""):
+            try:
+                pc = float(p["cached_in"])
+            except (TypeError, ValueError):
+                raise ValueError(f"{model}: giá cached_in phải là số")
+            if not 0 <= pc <= pin:
+                raise ValueError(f"{model}: giá cached_in phải trong [0, giá input]")
+            clean[model]["cached_in"] = pc
     with _lock:
         os.makedirs(os.path.dirname(PRICING_PATH), exist_ok=True)
         tmp = PRICING_PATH + ".tmp"

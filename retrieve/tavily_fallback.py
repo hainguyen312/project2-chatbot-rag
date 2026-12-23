@@ -1,4 +1,5 @@
 import os
+import time
 from dotenv import load_dotenv  # thêm dòng này
 
 load_dotenv()  # load trước khi getenv
@@ -91,17 +92,27 @@ def _filter_and_score(results: list[dict]) -> list[dict]:
 
 
 # ── Public API ────────────────────────────────────────────────
+SEARCH_DEPTH = "advanced"
+CREDITS = {"basic": 1, "advanced": 2}  # Tavily tính credit theo độ sâu tìm kiếm
+
+
 def search_tavily(query: str, top_k: int = MAX_WEB_RESULTS) -> list[dict]:
+    from services import usage_meter
+
+    started = time.monotonic()
     try:
         response = client.search(
             query=f"pháp luật Việt Nam {query}",
-            search_depth="advanced",
+            search_depth=SEARCH_DEPTH,
             max_results=top_k,
             include_answer=True,
         )
     except Exception as e:
         print(f"[Tavily] Lỗi search: {e}")
+        usage_meter.record("web_search", "tavily", provider="tavily", units=0, ok=False, latency_ms=(time.monotonic() - started) * 1000)
         return []
+    usage_meter.record("web_search", "tavily", provider="tavily", units=CREDITS.get(SEARCH_DEPTH, 1),
+                       latency_ms=(time.monotonic() - started) * 1000, extra={"depth": SEARCH_DEPTH})
 
     raw = []
 
