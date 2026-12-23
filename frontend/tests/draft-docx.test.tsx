@@ -55,6 +55,15 @@ describe("xem trước và Word ra cùng nội dung", () => {
     expect(deu.filter((p) => p.includes("<w:br"))).toEqual([]);
   });
 
+  it("điều cuối đi cùng chỗ ký, trang ký không đứng một mình", async () => {
+    const xml = strFromU8((await moWord(dungVanBan(VAY, NEN)))["word/document.xml"]);
+    const ps = xml.slice(0, xml.indexOf("<w:tbl>")).match(/<w:p>.*?<\/w:p>/g)!, cuoi = ps.findIndex((p) => p.includes("Điều 9."));
+    expect(cuoi).toBeGreaterThan(0);
+    const giu = (p: string) => /<w:keepNext\/>/.test(p);
+    expect(ps.slice(cuoi).every(giu)).toBe(true);
+    expect(giu(ps[cuoi - 1])).toBe(false);
+  });
+
   it("khổ A4, Times New Roman 13; thông tin file không có tên người", async () => {
     const z = await moWord(dungVanBan(VAY, NEN));
     const xml = strFromU8(z["word/document.xml"]), kieu = strFromU8(z["word/styles.xml"]);

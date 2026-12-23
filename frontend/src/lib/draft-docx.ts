@@ -12,15 +12,17 @@ export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
   const chu = (s: string, o: { bold?: boolean; italics?: boolean; size?: number } = {}) =>
     s.split("\n").map((t, i) => new d.TextRun({ text: t, ...(i ? { break: 1 } : {}), ...o }));
   const muc = khoi.filter((k) => k.k === "muc"), ky = khoi.filter((k) => k.k === "ky"), qh = khoi.filter((k) => k.k === "quoc_hieu");
+  const dieuCuoi = khoi.map((k) => k.k).lastIndexOf("dieu");          // đi cùng chỗ ký: không để trang ký đứng một mình, tách khỏi nội dung
   const than = khoi.filter((k) => k.k !== "muc" && k.k !== "ky").flatMap((k) => {
+    const keepNext = ky.length > 0 && dieuCuoi >= 0 && khoi.indexOf(k) > dieuCuoi;
     switch (k.k) {
       case "quoc_hieu": return new d.Paragraph({ alignment: A.CENTER, spacing: { after: k === qh.at(-1) ? 240 : 0 }, children: chu(k.chu, { bold: true }) });
       case "tieu_de": return new d.Paragraph({ heading: d.HeadingLevel.TITLE, alignment: A.CENTER, spacing: { before: 120, after: 240 }, children: chu(k.chu, { bold: true, size: 32 }) });
       case "ben": return new d.Paragraph({ keepNext: true, spacing: { before: 160, after: 60 }, children: chu(k.chu, { bold: true }) });
       case "dieu": return new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: 200, after: 80 }, children: chu(k.chu, { bold: true }) });
       // Mỗi dòng một đoạn: ngắt dòng bên trong đoạn căn đều hai bên thì Word kéo giãn dòng ngắn
-      case "khoan": return khoanDu(k).split("\n").map((t, i, xs) => new d.Paragraph({ alignment: A.BOTH, spacing: { after: i === xs.length - 1 ? 80 : 0 }, children: chu(t) }));
-      default: return new d.Paragraph({ spacing: { after: 60 }, children: chu(k.chu) });
+      case "khoan": return khoanDu(k).split("\n").map((t, i, xs) => new d.Paragraph({ alignment: A.BOTH, keepNext, spacing: { after: i === xs.length - 1 ? 80 : 0 }, children: chu(t) }));
+      default: return new d.Paragraph({ keepNext, spacing: { after: 60 }, children: chu(k.chu) });
     }
   });
   const khongVien = { style: d.BorderStyle.NONE, size: 0, color: "auto" } as const;

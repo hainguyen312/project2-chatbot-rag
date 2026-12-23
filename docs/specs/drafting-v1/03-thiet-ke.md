@@ -356,7 +356,7 @@ Mức do code suy từ ba trường trên, không ghi tay. Đổi `phien_ban` th
 - Một bộ dựng duy nhất ra danh sách khối (`quoc_hieu`, `tieu_de`, `doan`, `ben`, `muc`, `dieu`, `khoan`, `ky`); xem trước và Word cùng đọc danh sách đó nên
   không lệch nhau.
 - Word: thư viện npm `docx` (tạo file từ code), import động. Trước khi thêm: kiểm giấy phép, kích thước gói, chạy trong
-  trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên.
+  trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên; điều cuối luôn cùng trang với chỗ ký.
   `docx` 9.19.0, giấy phép MIT, chunk riêng 98 KB gzip, chỉ tải khi bấm [Tải Word].
 - Mẫu chưa `da_duyet`: dòng "Mẫu nháp, chưa được người có chuyên môn luật duyệt" ở đầu bản xem trước và ở đầu mọi trang Word.
 - Số tiền bằng chữ viết bằng code, có test (0, lẻ, linh/mốt/lăm, hàng tỷ).
