@@ -91,6 +91,13 @@ export async function taiGoiY(draftId: string, token: string | null): Promise<Re
 
 export type PrepareCoVung = PrepareResult & { vung_can_xac_nhan?: VungXacNhan[]; goi_y_chu?: boolean };
 
+/** [Rà soát] trong chat từ intake_id: bản scan (có vùng viết tay) → máy chủ trả `anh_xa` của bản nháp mới, dùng bảng
+ *  đó; văn bản thường → máy chủ không trả, dùng bảng trình duyệt đã giữ từ bước intake. */
+export function anhXaTuIntake(data: Partial<PrepareCoVung>, daGiu: Record<string, string> | null): Record<string, string> {
+  if (data.vung_can_xac_nhan?.length && data.anh_xa && Object.keys(data.anh_xa).length) return data.anh_xa;
+  return daGiu ?? {};
+}
+
 /** Gửi trạng thái vùng → bản nháp mới (draft_id, anh_xa mới). Lỗi → ném Error có thông điệp của máy chủ. */
 export async function guiXacNhan(draftId: string, items: MucGui[], token: string | null): Promise<PrepareCoVung> {
   if (!DRAFT.test(draftId)) throw new Error("Bản nháp không hợp lệ");

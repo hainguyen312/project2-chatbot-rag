@@ -151,6 +151,23 @@ def intake(client: Any, raw_text: str, *, store: Any, owner: str, source: dict[s
     }
 
 
+def intake_scan(client: Any, tl: Any, *, store: Any, owner: str, source: dict[str, Any], cau_hoi: str = "",
+                kho: Any = None) -> dict[str, Any]:
+    """Bước 4b qua ô chat: bản scan → nhận diện như `intake` trên văn bản mà mọi vùng viết tay còn để trống (chưa xác
+    nhận, không tin chữ OCR); dữ liệu vùng (ảnh cắt, chữ thô) giữ trong bộ nhớ tiến trình theo `intake_id` để [Rà soát]
+    hiện màn xác nhận vùng như /review."""
+    from services.contract_review import handwriting as H
+
+    hw = {"text": tl.text, "vung": tl.vung, "anh": tl.anh, "khung": tl.khung_vietocr, "trang_thai": {},
+          "source": source, "warnings": list(tl.warnings)}
+    merged, _ = H.ghep(hw["text"], hw["vung"], {})
+    out = intake(client, merged, store=store, owner=owner, source=source, warnings=hw["warnings"], cau_hoi=cau_hoi)
+    if out.get("intake_id"):
+        (kho or H.KHO).put(out["intake_id"], owner, hw)
+        out["vung_viet_tay"] = len(tl.vung)
+    return out
+
+
 def intake_doc(store: Any, owner: str, intake_id: str) -> dict[str, Any] | None:
     """Bản nháp intake của chính người dùng, còn hạn; không có → None (cùng một kết quả cho mã của người khác)."""
     if not intake_id or not re.fullmatch(r"[0-9a-f]{32}", intake_id):
@@ -160,7 +177,7 @@ def intake_doc(store: Any, owner: str, intake_id: str) -> dict[str, Any] | None:
 
 
 def prepare_from_intake(client: Any, *, store: Any, owner: str, intake_id: str, contract_type: str = "",
-                        ten_loai: str = "") -> dict[str, Any]:
+                        ten_loai: str = "", kho: Any = None) -> dict[str, Any]:
     """[Rà soát] trong chat: như `prepare` nhưng lấy bản đã che từ bản nháp intake (người dùng đã bấm nên được gọi LLM
     bóc trường). Không trả `anh_xa`: trình duyệt đã giữ từ bước intake. Loại người dùng chọn ở thẻ → nguồn người dùng."""
     d = intake_doc(store, owner, intake_id)
@@ -169,6 +186,12 @@ def prepare_from_intake(client: Any, *, store: Any, owner: str, intake_id: str, 
     chon = None
     if contract_type and (contract_type in T.codes() or contract_type == T.KHAC):
         chon = (contract_type, (" ".join(ten_loai.split())[:80] or None) if contract_type == T.KHAC else None)
+    from services.contract_review import handwriting as H
+
+    kho = kho or H.KHO
+    hw = kho.get(intake_id, owner)
+    if hw is not None:                     # bản scan (bước 4b): vùng viết tay cần xác nhận, như /review
+        return _prepare_vung(client, {**hw, "loai_chon": chon}, store=store, owner=owner, kho=kho)
     return _prepare_masked(client, d["masked_text"], store=store, owner=owner, source=d["source"],
                            warnings=d.get("warnings"), so_nhan=d.get("so_nhan") or {},
                            truncated=bool(d.get("truncated")), mapping={},
@@ -449,6 +472,29 @@ def doc_scan(data: Optional[bytes], filename: str, content_type: str) -> Any:
         raise dr.ReviewError("Không đọc được bản scan/ảnh này.")
 
 
+def doc_dau_vao(data: Optional[bytes], filename: str, content_type: str, url: str,
+                text: str) -> tuple[Any, str, list[str], dict[str, Any]]:
+    """File / link / chữ dán → (TaiLieu nếu là bản scan, chữ, cảnh báo, nguồn). Link tải MỘT lần rồi đi cùng đường với
+    file (bước 4b: link trỏ tới PDF scan cũng có vùng viết tay cần xác nhận). Không phải scan → như `extract_input`."""
+    from urllib.parse import urlparse
+
+    from services import doc_review as dr
+
+    if data is None and url:
+        body, ct, final_url = dr.fetch_link(url)
+        source = {"type": "url", "url": url}
+        tl = doc_scan(body, urlparse(final_url).path, ct)
+        if tl is not None:
+            return tl, "", [], source
+        raw, warnings = dr.text_from_bytes(body, urlparse(final_url).path, ct)
+        return None, raw, warnings, source
+    tl = doc_scan(data, filename, content_type)
+    if tl is not None:
+        return tl, "", [], {"type": "file", "name": filename}
+    raw, warnings, source = extract_input(data, filename, content_type, url, text)
+    return None, raw, warnings, source
+
+
 def _prepare_vung(client: Any, hw: dict[str, Any], *, store: Any, owner: str, kho: Any) -> dict[str, Any]:
     """Ghép trạng thái vùng → che → bóc trường (như prepare) → draft mới; dữ liệu thô sang draft mới ở `kho`."""
     from services.contract_review import flags as _flags
@@ -465,7 +511,7 @@ def _prepare_vung(client: Any, hw: dict[str, Any], *, store: Any, owner: str, kh
     print(f"[ReviewV2] prepare (scan): che {so_nhan}, vùng {len(ds_m)}")      # chỉ số đếm
     out = _prepare_masked(client, masked.text, store=store, owner=owner, source=hw["source"],
                           warnings=hw["warnings"], so_nhan=so_nhan, truncated=truncated, mapping=masked.mapping,
-                          chars=len(text), vung=H.cong_khai(ds_m) or None)
+                          chars=len(text), vung=H.cong_khai(ds_m) or None, loai_chon=hw.get("loai_chon"))
     kho.put(out["draft_id"], owner, {**hw, "vung_ghep": ds})
     chu = {v.id: H.chuan_chu(v.chu_ocr).strip(H._DAU) for v in hw["vung"]}
     # Chữ Tesseract đọc ở vùng: chỉ trả cho trình duyệt của chính người dùng để đối chiếu với ảnh (không điền sẵn,

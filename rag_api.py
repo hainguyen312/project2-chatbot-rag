@@ -1256,8 +1256,12 @@ async def review_intake_endpoint(
         data = await file.read(doc_review.MAX_UPLOAD_BYTES + 1)
         filename, content_type = file.filename, file.content_type or ""
     try:
-        raw, warnings, source = await asyncio.to_thread(
-            review_v2.extract_input, data, filename, content_type, url.strip(), text.strip())
+        # Bước 4b: bản scan (file hoặc link) → vùng viết tay để trống khi nhận diện, xác nhận ở bước [Rà soát]
+        tl, raw, warnings, source = await asyncio.to_thread(
+            review_v2.doc_dau_vao, data, filename, content_type, url.strip(), text.strip())
+        if tl is not None:
+            return await asyncio.to_thread(review_v2.intake_scan, oai_client, tl, store=_review_drafts(), owner=uid,
+                                           source=source, cau_hoi=cau_hoi.strip()[:500])
         return await asyncio.to_thread(review_v2.intake, oai_client, raw, store=_review_drafts(), owner=uid,
                                        source=source, warnings=warnings, cau_hoi=cau_hoi.strip()[:500])
     except (doc_review.ReviewError, review_v2.V2Error) as e:
@@ -1297,13 +1301,13 @@ async def review_prepare(
         data = await file.read(doc_review.MAX_UPLOAD_BYTES + 1)
         filename, content_type = file.filename, file.content_type or ""
     try:
-        # Bước 4b (cờ DOC_REVIEW_HANDWRITING): PDF scan / ảnh → OCR trên máy chủ, vùng viết tay cần xác nhận
-        tl = await asyncio.to_thread(review_v2.doc_scan, data, filename, content_type)
+        # Bước 4b (cờ DOC_REVIEW_HANDWRITING): PDF scan / ảnh (file hoặc link) → OCR trên máy chủ, vùng viết tay cần
+        # xác nhận
+        tl, raw, warnings, source = await asyncio.to_thread(
+            review_v2.doc_dau_vao, data, filename, content_type, url.strip(), text.strip())
         if tl is not None:
             return await asyncio.to_thread(review_v2.prepare_scan, oai_client, tl, store=_review_drafts(), owner=uid,
-                                           source={"type": "file", "name": filename})
-        raw, warnings, source = await asyncio.to_thread(
-            review_v2.extract_input, data, filename, content_type, url.strip(), text.strip())
+                                           source=source)
         return await asyncio.to_thread(review_v2.prepare, oai_client, raw, store=_review_drafts(), owner=uid,
                                        source=source, warnings=warnings)
     except (doc_review.ReviewError, review_v2.V2Error) as e:

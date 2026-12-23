@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as confirm from "@/app/api/review/drafts/[id]/regions/route";
 import * as image from "@/app/api/review/drafts/[id]/regions/[rid]/route";
 import * as suggest from "@/app/api/review/drafts/[id]/regions/suggestions/route";
-import { conLai, dienSan, type GoiY, laSo, mucGui, type VungXacNhan } from "@/lib/handwriting";
+import { anhXaTuIntake, conLai, dienSan, type GoiY, laSo, mucGui, type VungXacNhan } from "@/lib/handwriting";
 
 const V = (id: number, chu_ocr: string, trang_thai: VungXacNhan["trang_thai"] = "chua_xac_nhan", chu?: string): VungXacNhan =>
   ({ id, trang: 0, loai: "fill", trang_thai, start: 0, end: 1, chu_ocr, ...(chu ? { chu } : {}) });
@@ -90,5 +90,17 @@ describe("route proxy vùng viết tay", () => {
   it("gợi ý lỗi → rỗng (người dùng gõ tay như khi tắt cờ)", async () => {
     reply = () => Response.json({ detail: "x" }, { status: 500 });
     expect(await (await suggest.GET(req("/x"), ctx({ id: ID }))).json()).toEqual({ goi_y: {} });
+  });
+});
+
+describe("anhXaTuIntake (bản scan gửi qua ô chat)", () => {
+  it("bản scan: dùng bảng ánh xạ máy chủ trả cho bản nháp mới", () => {
+    expect(anhXaTuIntake({ vung_can_xac_nhan: [V(1, "")], anh_xa: { "[CA_NHAN_1]": "A" } }, { "[CA_NHAN_1]": "cũ" }))
+      .toEqual({ "[CA_NHAN_1]": "A" });
+  });
+  it("văn bản thường hoặc máy chủ không trả bảng: dùng bảng đã giữ từ bước intake", () => {
+    expect(anhXaTuIntake({ anh_xa: {} }, { "[CA_NHAN_1]": "A" })).toEqual({ "[CA_NHAN_1]": "A" });
+    expect(anhXaTuIntake({ vung_can_xac_nhan: [V(1, "")], anh_xa: {} }, { "[CA_NHAN_1]": "A" })).toEqual({ "[CA_NHAN_1]": "A" });
+    expect(anhXaTuIntake({}, null)).toEqual({});
   });
 });

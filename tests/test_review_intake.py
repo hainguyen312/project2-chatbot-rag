@@ -294,7 +294,7 @@ def test_intake_endpoint_behind_flags():
     s = _src("review_intake_endpoint")
     assert '@app.post("/review/intake")' in SRC
     assert s.index("review_flags.chat_intake()") < s.index("_rate_check(")
-    assert "review_v2.intake," in s and "extract_input" in s
+    assert "review_v2.intake," in s and "review_v2.doc_dau_vao" in s     # doc_dau_vao: scan (4b) hoặc extract_input
 
 
 def test_prepare_accepts_intake_id_only_with_flag():
