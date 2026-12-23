@@ -2,7 +2,7 @@
  * Dựng văn bản từ khai báo mẫu và giá trị trên thẻ, ngay trong trình duyệt. Bản xem trước và Word (bước 4) đọc chung danh sách khối này.
  * Giá trị chèn vào là chữ thuần: {…} hay HTML có trong giá trị không được diễn giải.
  */
-import { chamNghin, dung, hieuLuc, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
+import { chamNghin, dung, hieuLuc, kyLai, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
 import { maskWith } from "@/lib/review-chat";
 
 export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string };
@@ -37,6 +37,35 @@ export function banGui(mau: MauVanBan, v: GiaTri): BanGui | undefined {
   for (const t of gui) if (x[t.id]) thay[t.id] = maskWith(x[t.id], anh_xa);       // "cho Lê Văn Cam sửa nhà"
   return { chu: chuThuan(dungVanBan(mau, v, thay)), anh_xa, con_lai: gui.map((t) => t.ten) };
 }
+// ── Phần được lưu vào tài khoản (03-thiet-ke.md mục 12) ─────────────────────
+/** Ô định danh là của ai; null: ô không định danh; undefined: mẫu không nói rõ. Cùng luật với services/drafting/luu.py `chu_cua`. */
+export function chuCua(mau: MauVanBan, t: TruongMau): string | null | undefined {
+  if (t.dinh_danh === false) return t.kieu === "chu" ? undefined : null;       // chữ tự do có thể chứa tên người
+  if (!t.dinh_danh || !t.ben === !t.cua) return undefined;
+  const c = t.ben ?? t.cua!;
+  return mau.vai_tro.some((r) => r.ma === c) || (!t.ben && c === "ca_hai") ? c : undefined;
+}
+/** Các ô được gửi đi khi lưu: ô đang hiện, của chính người dùng hoặc không định danh. undefined: không rõ vai hay không rõ ô nào của ai → không cho lưu. */
+export function phanLuu(mau: MauVanBan, vaiTro: string | null, v: GiaTri): GiaTri | undefined {
+  if (!mau.vai_tro.some((r) => r.ma === vaiTro) || mau.truong.some((t) => chuCua(mau, t) === undefined)) return undefined;
+  const { x, hien } = hieuLuc(mau, v), ra: GiaTri = {};
+  for (const t of hien) {
+    const c = chuCua(mau, t), g = x[t.id];
+    if (t.tinh || !g || (c !== null && c !== vaiTro)) continue;
+    if (t.kieu === "phan_tram") { ra[t.id] = v[t.id].replace(/[^\d.,]/g, ""); ra[kyLai(t.id)] = v[kyLai(t.id)] === "thang" ? "thang" : "nam"; }
+    else ra[t.id] = t.kieu === "tien" ? chamNghin(g) : t.kieu === "ngay" ? vietNgay(g) : g;
+  }
+  return ra;
+}
+/** Mở lại văn bản đã lưu: tên các ô không được lưu mà đang trống, để nhắc điền lại. */
+export const oConThieu = (mau: MauVanBan, v: GiaTri, khongLuu: string[]): string[] => {
+  const { x, hien } = hieuLuc(mau, v);
+  return hien.filter((t) => khongLuu.includes(t.id) && !x[t.id]).map((t) => {
+    const r = mau.vai_tro.find((b) => b.ma === t.ben);
+    return r ? `${t.ten} (${r.ten})` : t.ten;
+  });
+};
+
 /** Chữ của một khoản kèm số, dùng cho cả xem trước và Word. */
 export const khoanDu = (k: Khoi) => `${k.so}. ${k.chu}`;
 /** Dòng nói mẫu chưa được duyệt, có trên thẻ, bản xem trước và mọi trang Word; mẫu đã duyệt thì không có. */

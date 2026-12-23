@@ -1,3 +1,5 @@
+import { conLaChu } from "@/lib/chu-phien";
+
 /**
  * Lõi của thẻ điền (docs/specs/drafting-v1/03-thiet-ke.md mục 4, 5, 8): ẩn/hiện ô, đọc và kiểm ô, điền sẵn, cất trong sessionStorage.
  * Giá trị chỉ ở trình duyệt. File này không gọi mạng, trừ readMemory() chỉ ĐỌC bộ nhớ của chính người dùng; không ghi log.
@@ -15,6 +17,8 @@ export type TruongMau = {
   /** Ô định danh: loại nhãn trình duyệt thay vào trước khi gửi rà soát. "quy_tac": vẫn gửi nguyên chữ, chỉ máy chủ che theo quy tắc. */
   nhan_che?: string;
   dinh_danh?: boolean;
+  /** Ô định danh ở phần chung là của bên nào; "ca_hai": có thể nhắc tới cả hai bên, không bao giờ lưu vào tài khoản. */
+  cua?: string;
   /** Ô app tự tính, không nhập được: hiệu của hai ô tiền đứng trước. */
   tinh?: { hieu: [string, string] };
   /** Lớn hơn ô này thì chặn. */
@@ -281,6 +285,7 @@ export function docBan(uid: string, id: string): BanCat | null {
   } catch { return null; }
 }
 export function catBan(uid: string, id: string, b: BanCat): void {
+  if (!conLaChu(uid)) return;                               // đã đăng xuất trong lúc chờ
   try { kho()?.setItem(khoa(uid, id), JSON.stringify(b)); } catch { /* bộ nhớ trình duyệt đầy hoặc bị chặn: bản đang điền vẫn còn trên màn hình */ }
 }
 export function xoaBan(uid: string, id: string): void {

@@ -12,11 +12,13 @@
  */
 
 import {
+  Fragment,
   ReactNode,
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import {
@@ -31,6 +33,9 @@ import {
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { donBanNhap } from "@/lib/draft-form";
 import { baoDoiVanBan } from "@/lib/draft-doc";
+import { quenTinhTrang } from "@/lib/draft-luu";
+import { chuPhien, datChuPhien } from "@/lib/chu-phien";
+import { chatActions } from "@/store/chat-store";
 
 type AuthCtx = {
   user: User | null;
@@ -67,17 +72,31 @@ async function claimAnonymousIfNeeded(token: string) {
   }
 }
 
+/** Đăng xuất hoặc đổi tài khoản: xoá bản nháp, văn bản, bảng nhãn và danh sách chat của người trước khỏi bộ nhớ trình duyệt. */
+export function donKhiDoiNguoi(uid: string | null) {
+  datChuPhien(uid);
+  donBanNhap(uid);
+  baoDoiVanBan();
+  quenTinhTrang(uid);
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const configured = isFirebaseConfigured();
   // Chưa cấu hình Firebase → không có gì để chờ (giá trị dựng sẵn lúc build, server = client).
   const [loading, setLoading] = useState(configured);
+  /** Tăng khi một người rời đi: cả trang dựng lại từ đầu, nên thứ đang nằm trong bộ nhớ trang (ô đang gõ, thẻ, bảng nhãn, văn bản đang xem) mất theo. */
+  const [phien, setPhien] = useState(0);
+  const truoc = useRef<string | null>(null);
 
   useEffect(() => {
     if (!configured) return;
     const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (u) => {
-      donBanNhap(u?.uid ?? null); baoDoiVanBan();          // đăng xuất hoặc đổi tài khoản: người sau không thấy bản đang soạn của người trước
+      const moi = u?.uid ?? null;
+      donKhiDoiNguoi(moi);
+      if (truoc.current && truoc.current !== moi) { void chatActions.setUserId(null); setPhien((n) => n + 1); }
+      truoc.current = moi;
       setUser(u);
       setLoading(false);
       if (u) {
@@ -89,7 +108,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     });
-    return () => unsub();
+    // Bấm Quay lại sau khi đăng xuất ở trang khác: trình duyệt có thể dựng lại nguyên trang cũ từ bộ nhớ
+    const veTuBoNho = (e: PageTransitionEvent) => { if (e.persisted && chuPhien() !== (truoc.current ?? "")) window.location.reload(); };
+    window.addEventListener("pageshow", veTuBoNho);
+    return () => { unsub(); window.removeEventListener("pageshow", veTuBoNho); };
   }, [configured]);
 
   const signInEmail = useCallback(async (email: string, password: string) => {
@@ -106,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await fbSignOut(getFirebaseAuth());
-    donBanNhap(null); baoDoiVanBan();
+    donKhiDoiNguoi(null);
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(CLAIM_FLAG);
     }
@@ -126,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user, loading, configured,
       signInEmail, signUpEmail, signInGoogle, signOut, getIdToken,
     }}>
-      {children}
+      <Fragment key={phien}>{children}</Fragment>
     </Ctx.Provider>
   );
 }

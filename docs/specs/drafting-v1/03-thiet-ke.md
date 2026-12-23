@@ -446,6 +446,8 @@ Chốt 23/12/2026. Mặc định văn bản chỉ ở trình duyệt. Người d
 - Chỉ giá trị các ô: ô định danh **của chính người dùng** và ô không định danh (số tiền, ngày, lãi suất, các lựa chọn). Kèm vai trò, phiên bản mẫu, vân tay mẫu.
 - **Không lưu thông tin nhận dạng của bên kia**, không lưu bản chữ đã dựng, không lưu Word. Trình duyệt bỏ các ô đó trước khi gửi; máy chủ kiểm lại và từ chối
   (422 `ben_kia`) nếu còn, kể cả khi ô trống. Chưa rõ người dùng là bên nào thì từ chối.
+- **Vai cố định theo văn bản.** Bản mới có vai khác bản trước → 409 `doi_vai`; không đọc được vai của bản trước → 409 `khong_ro_vai`. Cả hai đều không ghi gì.
+  Giao diện báo "Bạn đã đổi vai của mình, nên cần lưu thành văn bản mới" và hỏi đồng ý lại.
 - Mỗi ô `dinh_danh: true` phải khai đúng một trong `ben` (ô nằm trong phần thông tin của bên đó) hoặc `cua` (ô ở phần khác): mã một bên, hoặc `ca_hai` khi ô có
   thể nhắc tới cả hai bên và không bao giờ lưu. Thiếu thì mẫu không nạp được. Mẫu vay: `so_tai_khoan`, `ngan_hang` là của bên vay; `muc_dich`, `noi_ky` là `ca_hai`.
 - Ô gõ chữ tự do hoặc số giấy tờ phải là `dinh_danh`. Máy chủ kiểm dạng từng ô, nên chữ không lọt được vào ô số, ngày, lựa chọn.
@@ -466,8 +468,8 @@ văn bản mới một lần; bản sửa không hỏi lại, trừ khi câu h�
 | `GET /drafting/storage` | `{ghi_duoc, con_van_ban, dong_y}`. `con_van_ban: null` khi không đọc được Mongo. `dong_y: null` khi `ghi_duoc: false` |
 | `GET /drafting/docs?truoc=…` | 50 văn bản một trang, mới trước; `tiep: null` là hết |
 | `POST /drafting/docs` | `{loai, phien_ban_mau, vai_tro, v, ma_the, dong_y}`. `ma_the`: UUID của thẻ; gửi lại lần hai → 409 `da_luu` kèm `id` |
-| `POST /drafting/docs/{id}/versions` | `{phien_ban_mau, vai_tro, v, so_hien_co}`. Lệch số phiên bản → 409 `ban_cu`, không ghi đè |
-| `GET /drafting/docs/{id}` | Mọi phiên bản, mỗi bản có `v`, `vai_tro`, `mau_da_doi`, `o_khong_luu` |
+| `POST /drafting/docs/{id}/versions` | `{phien_ban_mau, vai_tro, v, so_hien_co}`. Lệch số phiên bản → 409 `ban_cu`, không ghi đè. Khác vai → 409 `doi_vai` / `khong_ro_vai` |
+| `GET /drafting/docs/{id}` | Mọi phiên bản, mỗi bản có `v`, `vai_tro`, `mau_da_doi`, `o_khong_luu`. Kèm `mau`: khai báo hiện tại để dựng lại, có cả khi đã tắt `DRAFTING` |
 | `DELETE /drafting/docs/{id}`, `DELETE /drafting/docs` | Xoá một; xoá tất cả |
 
 - `ghi_duoc` cần đủ: `DRAFTING`, `DRAFTING_STORAGE`, khoá đúng dạng, tên và email liên hệ, uid nằm trong `DRAFTING_STORAGE_USERS`. Thiếu thì chỉ chặn ghi (503);
@@ -499,4 +501,13 @@ drafting_deleted: {_id: mã văn bản đã xoá, luc}
 - Xoá tài khoản: app chưa có, làm PR riêng. Văn bản lâu không mở: chưa tự xoá.
 
 **Trang "Văn bản của tôi"** (`/documents`, PR 4b.2): hiện khi `ghi_duoc` hoặc `con_van_ban` khác `false`, kể cả khi tắt cờ. Mỗi dòng [Mở], [Sửa], [Tải Word], [Xoá];
-đầu trang [Xoá tất cả] và câu về bản sao lưu 14 ngày. [Sửa] mở đoạn chat mới có thẻ điền sẵn.
+đầu trang [Xoá tất cả] và câu về bản sao lưu 14 ngày. [Sửa] mở đoạn chat đã tạo ra văn bản; đoạn đó đã xoá thì mở
+đoạn mới có thẻ điền sẵn. Địa chỉ trang chỉ có mã thẻ và số phiên bản.
+
+**Ở trình duyệt** (`frontend/src/lib/draft-luu.ts`)
+- `phanLuu` (`draft-build.ts`) lọc ô ngay lúc tạo phiên bản, cùng luật với `chu_cua` ở máy chủ. Có một ô không rõ của ai thì không có nút lưu cho cả văn bản.
+- `ma_the` là mã thẻ soạn, chỉ khác hai số cuối khi một thẻ có nhiều văn bản (đổi vai). Nhờ đó tìm được văn bản của một đoạn chat từ máy khác mà không ghi gì vào chat.
+- Mất mạng sau khi máy chủ đã lưu: lần bấm sau nhận `da_luu` hoặc `ban_cu`, giao diện đối chiếu nội dung và nối lại, không tạo bản thứ hai.
+- Chỉ điền lại ô của bên kia thì phần được lưu không đổi, nên vẫn ghi "Đã lưu".
+- Đăng xuất, đổi tài khoản (`lib/chu-phien.ts`, `hooks/useAuth.tsx`): xoá `draft:`, `draft-doc:`, `review-map:` và dựng lại cả trang, nên thứ nằm trong bộ nhớ trang
+  cũng mất. Việc còn chạy dở của người trước không ghi thêm được.

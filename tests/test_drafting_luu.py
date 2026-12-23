@@ -224,6 +224,38 @@ def test_limits(goi, moi_truong):
     assert goi("a", "POST", "/docs", _than({"cho_vay_ho_ten": "x" * luu.MAX_BODY})).status_code == 413
 
 
+def _them(v=None, **k):
+    return {"phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "so_hien_co": 1, "v": KHOAN if v is None else v, **k}
+
+
+def test_role_is_fixed_per_document(goi, kho):
+    did = _luu(goi)
+    truoc = _byte(kho.docs)
+    r = goi("a", "POST", f"/docs/{did}/versions", _them(vai_tro="ben_vay"))
+    assert r.status_code == 409 and r.json()["ma"] == "doi_vai" and r.json()["detail"] == "Bạn đã đổi vai của mình, nên cần lưu thành văn bản mới."
+    # Ô của bên kia theo vai mới thì vẫn báo bên kia, không ghi gì
+    assert goi("a", "POST", f"/docs/{did}/versions", _them({**TOI, **KHOAN}, vai_tro="ben_vay")).json()["ma"] == "ben_kia"
+    assert _byte(kho.docs) == truoc
+    assert goi("a", "POST", f"/docs/{did}/versions", _them()).status_code == 200
+    r = goi("a", "POST", f"/docs/{did}/versions", _them(vai_tro="ben_vay", so_hien_co=2))              # so với bản mới nhất
+    assert r.json()["ma"] == "doi_vai" and len(goi("a", "GET", f"/docs/{did}").json()["ban"]) == 2
+
+
+def test_unreadable_previous_version_refuses_new_one(goi, kho, moi_truong):
+    did = _luu(goi)
+    truoc = _byte(kho.docs)
+    moi_truong.setenv(luu.KEYS, K2)                                                       # mất khoá cũ: không biết vai của bản trước
+    r = goi("a", "POST", f"/docs/{did}/versions", _them())
+    assert r.status_code == 409 and r.json()["ma"] == "khong_ro_vai" and _byte(kho.docs) == truoc
+
+
+def test_open_returns_the_template_even_when_drafting_is_off(goi, moi_truong):
+    did = _luu(goi)
+    moi_truong.setenv(flags.DRAFTING, "0")
+    d = goi("a", "GET", f"/docs/{did}").json()
+    assert d["mau"]["ma"] == "xac_nhan_no" and d["mau"]["dieu_khoan"] and all("dinh_danh" in t for t in d["mau"]["truong"])
+
+
 # ── người khác ────────────────────────────────────────────────────────────────
 def test_other_user_gets_404_everywhere(goi, kho):
     did = _luu(goi, "a")

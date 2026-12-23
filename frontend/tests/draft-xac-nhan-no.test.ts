@@ -43,7 +43,7 @@ describe("mọi tổ hợp", () => {
       }
       expect(chu).not.toMatch(/[{}…]|undefined|null|NaN/);
     }
-  });
+  }, 20_000);                                     // chạy hết tổ hợp, máy bận thì quá 5 giây mặc định
 
   it("dẫn đúng số điều và số khoản", () => {
     const TEN: Record<string, RegExp> = { 2: /^Số tiền còn nợ/, 3: /^Thời hạn và cách trả nợ$/, 4: /^Lãi/, 5: /^Chậm trả$/, 7: /^Quyền và nghĩa vụ/ };

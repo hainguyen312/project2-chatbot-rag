@@ -188,6 +188,9 @@ async function requestJson<T>(input: RequestInfo | URL, init?: RequestInit): Pro
   return data;
 }
 
+/** Người dùng lúc gọi còn đúng khi máy chủ trả lời. Đổi tài khoản giữa chừng thì bỏ kết quả, không đưa đoạn chat của người trước vào danh sách của người sau. */
+const conNguoi = (uid: string | null) => getState().userId === uid;
+
 const DEFAULT_TITLE_PREFIX = "Cuộc trò chuyện";
 
 /**
@@ -229,11 +232,12 @@ export const chatActions = {
     dispatch({ type: "SET_ERROR", payload: null });
     try {
       const data = await requestJson<{ chats: Chat[] }>("/api/chats");
+      if (!conNguoi(current.userId)) return;
       dispatch({ type: "SET_CHATS", payload: data.chats ?? [] });
     } catch (error) {
-      dispatch({ type: "SET_ERROR", payload: String(error) });
+      if (conNguoi(current.userId)) dispatch({ type: "SET_ERROR", payload: String(error) });
     } finally {
-      dispatch({ type: "SET_LOADING", payload: false });
+      if (conNguoi(current.userId)) dispatch({ type: "SET_LOADING", payload: false });
     }
   },
 
@@ -248,7 +252,9 @@ export const chatActions = {
 
   async createChat() {
     dispatch({ type: "SET_ERROR", payload: null });
+    const { userId } = getState();
     const data = await requestJson<{ chat: Chat }>("/api/chats", { method: "POST" });
+    if (!conNguoi(userId)) return data.chat;
     dispatch({ type: "UPSERT_CHAT", payload: data.chat });
     dispatch({ type: "SET_ACTIVE", payload: data.chat._id });
     return data.chat;
@@ -256,11 +262,13 @@ export const chatActions = {
 
   async patchChat(id: string, patch: Partial<Chat>) {
     dispatch({ type: "SET_ERROR", payload: null });
+    const { userId } = getState();
     const data = await requestJson<{ chat: Chat }>(`/api/chats/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
+    if (!conNguoi(userId)) return data.chat;
     dispatch({ type: "UPSERT_CHAT", payload: data.chat });
     return data.chat;
   },

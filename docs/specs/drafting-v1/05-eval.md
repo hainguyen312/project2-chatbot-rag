@@ -120,7 +120,13 @@ không gọi `GET /memory/{uid}`; văn bản dựng từ giá trị giả đi qu
 
 **Lưu trữ, giao diện (bước 4b.2), bắt buộc:**
 - Chưa bấm đồng ý: không request nào mang giá trị. Sau khi đồng ý: thân yêu cầu không có giá trị nào của bên kia, mục đích vay, nơi ký.
+  Thử cả hai vai với cả hai mẫu; ba cách không đồng ý (nút Không, dấu X, Esc).
 - Bản lưu chat chỉ có mã văn bản và loại.
+- Bấm hai lần, mất mạng sau khi máy chủ đã lưu → một văn bản, một bản. Lưu lỗi → bản trên trình duyệt không đổi.
+- Đổi vai → văn bản mới, hỏi đồng ý lại, văn bản cũ không đổi.
+- Xoá văn bản lỗi → đoạn chat còn. Không kiểm được có văn bản hay không → không xoá gì.
+- Đăng xuất, đổi tài khoản → không còn giá trị nào trong trang, `sessionStorage`, `localStorage`.
+- Test: `frontend/tests/draft-luu.test.tsx`. Kiểm tay trước khi merge: đủ vòng với máy chủ thật và Mongo tạm.
 
 **Khung xem trước (bước 4):** mở văn bản thì khung căn cứ đóng và ngược lại; Esc, [Đóng] trả tiêu điểm về thẻ file; chỉ có một bản xem trước
 trong DOM; đăng xuất thì `sessionStorage` không còn khoá `draft:` và `draft-doc:`.
