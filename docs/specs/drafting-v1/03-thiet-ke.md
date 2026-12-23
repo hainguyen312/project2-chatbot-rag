@@ -47,25 +47,40 @@ Bấm nút trên thẻ làm rõ **không gọi lại LLM**: thẻ đã mang sẵ
 - `co_tu_hoi`: có "gì", "nào", "sao", "bao nhiêu". Khi thẻ đang mở, câu có từ để hỏi là câu hỏi, không bao giờ là yêu cầu sửa:
   "cần giấy tờ gì để vay 50 triệu" → `hoi_dap`.
 - `yeu_cau_sua`: thẻ `dien` đang mở, bóc được giá trị của một trường trong thẻ, không có `co_tu_hoi`, không có dấu hiệu hỏi
-  luật ("luật", "quy định", "cho phép", "tối đa", "vượt", "có phải"), và thuộc một trong hai dạng:
-  - **Có động từ sửa:** đổi, sửa, chuyển, tăng, giảm. "để", "ghi" chỉ là động từ sửa khi **đi liền** tên trường hoặc giá trị
-    ("để lãi 10%", "ghi 70 triệu"). Đuôi hỏi khả năng ("được không", "được chứ") không biến nó thành câu hỏi: "đổi thành
-    60 triệu được không?" vẫn là yêu cầu sửa.
-  - **Câu khẳng định không có động từ sửa:** chỉ tính khi bỏ giá trị, tên trường và từ đệm (nhé, nha, thôi, ạ…) ra thì
-    **không còn nội dung nào khác**. "lãi 10% một năm nhé" → sửa. "tôi bị phạt 5 triệu vì vượt đèn đỏ" → còn nội dung khác,
-    không đổi ô. "được không" không phải từ đệm: "lãi 10% một năm được không?" → câu hỏi.
+  luật ("luật", "quy định", "cho phép", "tối đa", "vượt", "có phải"). Bỏ giá trị, tên trường, động từ sửa và từ đệm (nhé,
+  nha, thôi, ạ…) ra, rồi xét phần còn lại:
 
-  Tên trường gồm cả cách gọi khác khai trong YAML (`ten_goi`), vd thời hạn của `thue_nha` có "thuê", "cho thuê", nên "cho
-  thuê 12 tháng" → sửa.
+  | Câu | Còn lại | Kết quả |
+  |---|---|---|
+  | Không có động từ sửa: "lãi 10% một năm nhé" | không còn gì | đổi ô |
+  | Không có động từ sửa: "tôi bị phạt 5 triệu vì vượt đèn đỏ" | còn | không phải yêu cầu sửa |
+  | Có động từ sửa: "đổi thành 60 triệu được không?" | không còn gì | đổi ô |
+  | Động từ sửa **đi liền tên trường**: "giảm lãi xuống 1% một năm vì là người nhà" | còn | `cap_nhat` kèm `can_xac_nhan: true` |
+  | Động từ sửa không đi liền tên trường: "công ty giảm lương tôi 5 triệu" | còn | không phải yêu cầu sửa |
+
+  - Động từ sửa: đổi, sửa, chuyển, tăng, giảm. "để", "ghi" chỉ là động từ sửa khi **đi liền** tên trường hoặc giá trị ("để
+    lãi 10%", "ghi 70 triệu").
+  - Câu có động từ sửa thì từ đệm gồm thêm: thành, lên, xuống, còn, lại, giúp mình, "được không", "được chứ". Câu không có
+    động từ sửa thì "được không" **không** phải từ đệm: "lãi 10% một năm được không?" → câu hỏi.
+  - Tên trường gồm cả cách gọi khác khai trong YAML (`ten_goi`), vd thời hạn của `thue_nha` có "thuê", "cho thuê", nên "cho
+    thuê 12 tháng" → đổi ô.
+  - "Không phải yêu cầu sửa" thì xét tiếp các dòng dưới của bảng quyết định; thẻ không đổi.
 - `muon_huy`: có thẻ đang mở và cả tin nhắn chỉ là lời thôi ("thôi khỏi", "không soạn nữa", "bỏ đi", "huỷ"), kèm từ đệm hoặc
   tên loại đang mở. Còn nội dung khác thì không phải huỷ: "thôi, lãi 10% một năm nhé" là yêu cầu sửa.
-- `y_soan_that`: có `co_y_soan` và không phải câu hỏi (câu hỏi khả năng "bạn viết giúp được không" vẫn là muốn soạn). Tên
-  loại ngoài phạm vi (di chúc, hợp đồng bán đất…) cũng tính là danh từ văn bản.
+- `y_soan_that`: có `co_y_soan`, không phải câu hỏi (câu hỏi khả năng "bạn viết giúp được không" vẫn là muốn soạn), và việc
+  soạn **chưa xảy ra**. Tên loại ngoài phạm vi (di chúc, hợp đồng bán đất…) cũng tính là danh từ văn bản. Xét theo mệnh đề
+  (ngắt ở dấu câu, "mà", "nhưng", "giờ"):
+  - Mệnh đề có động từ soạn kèm dấu hiệu đã làm ("đã", "rồi", "hôm trước", "có viết", "từng") hoặc không làm
+    ("không", "chưa" đứng trước động từ soạn) thì không tính: "tôi đã làm hợp đồng vay rồi mà nó không trả", "hôm trước có viết giấy vay tiền, giờ nó chối".
+  - Chỉ cần một mệnh đề nhờ soạn thật là tính, dù mệnh đề khác kể chuyện cũ: "bạn tôi nợ 20 triệu từ tháng trước, làm giúp
+    giấy ghi nhận nợ" → `ro`. Loại văn bản lấy từ mệnh đề nhờ soạn trước.
+- `dau_hieu_gian`: lùi ngày, giấu lãi thật, giao dịch giả cách. Khi thẻ `dien` đang mở thì xét cả câu có dạng sửa ô (có giá
+  trị hoặc tên trường, không phải câu hỏi), không cần `y_soan_that`: "ghi lãi 20% thôi, lãi thật 60% để ngoài".
 - **Chat đang gắn hợp đồng** (request có `review_id` hoặc `intake_id`) mà câu không khớp loại văn bản nào → `khong`, đi tiếp
   như cũ để `breach_guide` và các tool hợp đồng xử lý; không ra `lam_ro` chung chung, không gọi tầng 2.
 - Không rơi vào các trường hợp trên và không có thẻ đang mở → `khong` hoặc `hoi_dap`, **không gọi LLM**.
 
-**Tầng 2, LLM, chỉ khi có ý soạn mà tầng 1 không ra đúng một loại.** JSON theo schema:
+**Tầng 2, LLM, chỉ khi có `y_soan_that` mà tầng 1 không ra đúng một loại.** JSON theo schema:
 `{y_dinh: soan|hoi|khong_ro, ung_vien: [{loai, trich}], vai_tro, ngoai_pham_vi: ma|null}`.
 `loai` ngoài danh mục hoặc `trich` không có trong tin nhắn → bỏ ứng viên. Không dùng con số "độ tự tin" của LLM.
 Lỗi/hết giờ → `lam_ro` với danh sách từ tầng 1, hoặc danh sách đầy đủ.
@@ -75,17 +90,19 @@ Lỗi/hết giờ → `lam_ro` với danh sách từ tầng 1, hoặc danh sách
 | Điều kiện (xét từ trên xuống) | Nhánh |
 |---|---|
 | Có thẻ đang mở và `muon_huy` | `huy` |
-| `y_soan_that` và có dấu hiệu giả mạo, giả cách | `tu_choi` |
+| `dau_hieu_gian`, có `y_soan_that` hoặc là câu dạng sửa ô khi thẻ `dien` đang mở | `tu_choi`; thẻ đang mở giữ nguyên, không lấy giá trị nào từ tin nhắn này |
 | `y_soan_that` và khớp loại ngoài phạm vi | `ngoai_pham_vi` |
-| Câu hỏi có dấu hiệu giả mạo, giả cách hoặc về việc ngoài phạm vi | `khong` (chat thường, không có nút soạn) |
-| Thẻ `dien` đang mở, `y_soan_that`, khớp loại **khác** loại của thẻ (kể cả khi có con số) | `ro` hoặc `lam_ro`, xét như khi không có thẻ |
-| `yeu_cau_sua` (kể cả dạng hỏi khả năng) | `cap_nhat` |
-| Ý định `hoi` | `hoi_dap` khi khớp một loại; không khớp → `khong` |
+| Câu hỏi có `dau_hieu_gian` hoặc về việc ngoài phạm vi | `khong` (chat thường, không có nút soạn) |
+| Thẻ `dien` đang mở, `y_soan_that`, khớp ít nhất một loại, **cùng hay khác** loại của thẻ, kể cả khi có con số | `ro` hoặc `lam_ro`, xét như khi không có thẻ |
+| `yeu_cau_sua` (kể cả dạng hỏi khả năng) | `cap_nhat`, có thể kèm `can_xac_nhan` |
+| Ý định `hoi` | `hoi_dap` khi khớp một loại; không thì `khong` |
 | Chat gắn hợp đồng, không khớp loại nào | `khong` |
-| Không có ý soạn, không nêu tên loại | `khong` |
-| Ý định `khong_ro` | `lam_ro` [Soạn văn bản] / [Tìm hiểu quy định] |
-| Đúng 1 loại, loại đó không có câu phân biệt còn bỏ ngỏ | `ro` |
-| Còn lại | `lam_ro` |
+| Không có `y_soan_that` và không phải `chi_neu_ten` | `hoi_dap` khi khớp một loại; không thì `khong`. **Không bao giờ** `ro`, `lam_ro`; không gọi LLM |
+| `chi_neu_ten`, hoặc tầng 2 trả `khong_ro` | `lam_ro` [Soạn văn bản] / [Tìm hiểu quy định] |
+| `y_soan_that`, đúng 1 loại, loại đó không có câu phân biệt còn bỏ ngỏ | `ro` |
+| `y_soan_that`, còn lại | `lam_ro` |
+
+Khớp từ hai loại trở lên ở nhánh `hoi_dap` thì coi như không khớp một loại (`khong`): chưa biết nên hiện nút soạn loại nào.
 
 **Câu phân biệt** khai trong YAML cho cặp loại dễ lẫn, để câu hỏi do người viết chứ không do LLM:
 
@@ -132,6 +149,9 @@ Request thêm hai trường, **không có giá trị nào của thẻ**:
 Backend không lưu trạng thái thẻ; kiểm `loai`, `ung_vien` thuộc danh mục và `luot` trong 1..2, sai thì coi như không có thẻ.
 `huy` chỉ báo ý định: trình duyệt xem thẻ đã có dữ liệu chưa. Chưa có → đóng luôn; đã có → hỏi [Đóng thẻ] / [Điền tiếp]. Đóng
 thì chuyển `trang_thai: huy` và xoá `sessionStorage` của thẻ. Không có thẻ mở thì "thôi khỏi" đi như chat thường.
+`cap_nhat` có `can_xac_nhan: true` thì trình duyệt hiện giá trị cũ và mới, hỏi [Đổi] / [Không] rồi mới đổi. Hỏi một lần, gộp
+với câu hỏi đè giá trị cũ.
+`tu_choi` không kèm `goi_y`; thẻ đang mở giữ nguyên.
 `cap_nhat` chỉ trả giá trị mới; trình duyệt mới biết ô đã có giá trị khác hay chưa và hỏi trước khi đè.
 
 Tin nhắn lưu trong chat:
@@ -142,7 +162,7 @@ Tin nhắn lưu trong chat:
 ```
 
 - `content` là thứ gửi làm `history` cho LLM: chỉ gồm tên loại và trạng thái.
-- Mỗi cuộc trò chuyện tối đa **một** thẻ `dang_dien`. Yêu cầu soạn loại khác → trình duyệt hỏi
+- Mỗi cuộc trò chuyện tối đa **một** thẻ `dang_dien`. Yêu cầu soạn mới, cùng hay khác loại → trình duyệt hỏi
   [Bỏ bản đang điền] / [Giữ lại] **trước** khi hiện thẻ mới; không ô nào của thẻ cũ bị đổi.
 - `da_tao` thì khoá ô, còn nút [Sửa thông tin].
 - Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo.

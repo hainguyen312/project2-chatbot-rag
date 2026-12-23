@@ -4,7 +4,11 @@
 
 `evaluation/drafting_intent/cau_thu.yaml`. Mỗi câu: `cau`, `nhanh` (ro | lam_ro | hoi_dap | ngoai_pham_vi | khong |
 tu_choi | cap_nhat | huy), `loai` (với `ro`), `gom` (tập loại phải có trong lựa chọn, với `lam_ro`), `vai_tro`, `goi_y`,
-`the_dang_mo` (loại của thẻ điền đang mở), `chat_co_hop_dong` (chat đang gắn hợp đồng). Bước 1 thêm `id`, `nguon`, `tap`.
+`can_xac_nhan` (với `cap_nhat`: phải hỏi [Đổi] / [Không]), `the_dang_mo` (loại của thẻ điền đang mở), `chat_co_hop_dong`
+(chat đang gắn hợp đồng), `id`, `tap` (dev | holdout), `nguon` (`dac_ta` | `chu_du_an` | `ai` | `nguoi`).
+Mã loại ngoài phạm vi: `nha_dat`, `di_chuc`, `tai_san_vo_chong`, `uy_quyen_phuc_tap`, `to_chuc`.
+
+Chấm bằng `evaluation/eval_drafting_intent.py`, xem ở tab Đánh giá, bộ "Nhận diện yêu cầu soạn thảo".
 
 Bản nháp hiện có trong PR 0 do người viết đặc tả tự đặt: đủ để chốt cách gán nhãn, **chưa đủ để kết luận chất lượng**.
 Các câu này và câu do AI viết thêm chỉ nằm ở **dev**.
@@ -12,11 +16,13 @@ Các câu này và câu do AI viết thêm chỉ nằm ở **dev**.
 **Holdout do chủ dự án thu**, mục tiêu 6–8 người và **≥ 30 câu `lam_ro`**. Mỗi người nhận phiếu 12 tình huống:
 - ≥ 5 tình huống vốn nhập nhằng; có cả tình huống ngoài phạm vi và câu hỏi pháp luật thường;
 - 2–3 tình huống nhắn tin khi thẻ đang mở: muốn sửa một ô, hỏi luật, kể chuyện có con số, muốn thôi, muốn soạn thứ khác;
+- có tình huống kể chuyện tranh chấp, không nhờ soạn gì;
 - phiếu không gợi ý từ khoá, không nói trước tình huống nào nhập nhằng;
 - dặn không dùng tên, số giấy tờ thật; viết như nhắn tin thật, để nguyên lỗi chính tả, không dấu, giọng địa phương.
 
 Người viết `intent.py` (kể cả AI) **không đọc holdout trước khi làm xong `intent.py`**; chủ dự án gán và duyệt nhãn. Script
-chỉ in số tổng hợp của holdout, không in câu sai hay nội dung câu. Holdout không dùng để chỉnh từ khoá.
+chỉ in số tổng hợp của holdout, không in câu sai hay nội dung câu. Chủ dự án giữ file holdout ngoài repo tới lúc đó. Phiếu và
+hướng dẫn: `evaluation/drafting_intent/phieu/`. Holdout không dùng để chỉnh từ khoá.
 
 ## 2. Chỉ số và cổng (trên holdout)
 
@@ -30,7 +36,9 @@ chỉ in số tổng hợp của holdout, không in câu sai hay nội dung câu
 | Vai trò đúng khi suy được | ≥ 95% | Sai vai trò là đảo quyền lợi |
 | Số lần gọi LLM ở `hoi_dap`/`khong` | 0 | Chi phí, độ trễ |
 
-Cổng "đổi ô" tính trên mọi câu có `the_dang_mo` mà nhãn khác `cap_nhat`.
+Cổng "đổi ô" tính trên mọi câu có `the_dang_mo` mà nhãn khác `cap_nhat`. Trả `cap_nhat` kèm `can_xac_nhan` thì ô chưa đổi
+nên không tính vào cổng, nhưng đếm riêng là "hỏi đổi ô thừa". Chỉ số không có câu nào để đo là "chưa đo được", không
+phải đã đạt.
 
 Báo riêng tầng 1 và cả hai tầng. Luôn ghi số câu cạnh phần trăm. Với 30 câu `lam_ro`, cổng ≤ 2% nghĩa là không sai câu nào;
 đạt cổng chưa chứng minh tỉ lệ lỗi thật dưới 2%.

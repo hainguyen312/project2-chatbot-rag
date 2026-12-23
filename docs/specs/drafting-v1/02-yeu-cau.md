@@ -29,15 +29,19 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
 - **D2 Nhập nhằng.** "Soạn hộ cái giấy cho bạn mượn tiền" → thẻ làm rõ (đã đưa tiền chưa?) → chọn → thẻ điền.
 - **D3 Không rõ muốn hỏi hay soạn.** "Hợp đồng vay tiền" → [Soạn văn bản] / [Tìm hiểu quy định].
 - **D4 Chỉ hỏi.** "Hợp đồng vay cần có gì?" → trả lời như cũ, cuối câu trả lời có nút [Soạn văn bản này].
+  Kể chuyện tranh chấp ("tôi cho bạn vay 50 triệu mà nó không trả", "hôm trước có viết giấy vay, giờ nó chối") cũng trả lời
+  như cũ, không hiện thẻ.
 - **D5 Ngoài phạm vi.** "Soạn hợp đồng bán đất" → giải thích vì sao không soạn, giấy tờ cần chuẩn bị, nơi cần đến.
   Chỉ hỏi ("bán đất có cần công chứng không?") → trả lời như chat thường.
 - **D6 Nói kèm dữ kiện.** "… vay 50 triệu, lãi 1%/tháng, 6 tháng" → thẻ điền sẵn số tiền, lãi, thời hạn, ghi "Từ tin
   nhắn của bạn".
 - **D7 Sửa bằng lời.** Thẻ đang mở, nhắn "lãi 10% một năm nhé" hoặc "đổi thành 60 triệu được không?" → ô đổi; đã có giá
   trị khác → hỏi lại trước khi đè. "Lãi 2%/tháng có vượt mức luật không?" là câu hỏi → trả lời, không đổi ô. Kể chuyện
-  có con số ("tôi bị phạt 5 triệu…") → không đổi ô.
+  có con số ("tôi bị phạt 5 triệu…") → không đổi ô. Yêu cầu sửa kèm lý do ("giảm lãi xuống 1% vì là người nhà") → hỏi
+  [Đổi] / [Không].
 - **D8 Đổi ý.** Hỏi câu pháp luật khác khi thẻ đang mở → trả lời bình thường, thẻ vẫn còn. "Thôi khỏi" → đóng thẻ,
-  hỏi xác nhận nếu đã điền. Yêu cầu soạn loại khác → hỏi [Bỏ bản đang điền] / [Giữ lại].
+  hỏi xác nhận nếu đã điền. Yêu cầu soạn mới, cùng hay khác loại → hỏi [Bỏ bản
+  đang điền] / [Giữ lại].
 - **D9 Bộ nhớ.** Năm sinh có trong bộ nhớ → điền sẵn, ghi "Từ bộ nhớ", sửa được. Họ tên: có thì điền, không coi là
   chức năng chính vì bộ nhớ thường không lưu. Mâu thuẫn → để trống. Người dùng đã tắt bộ nhớ → không đọc, không điền.
 - **D10 Xong.** Xem trước → sửa lại hoặc tải Word → [Rà soát bản này] → xác nhận loại, vai trò, ngày ký ngay trong chat →
