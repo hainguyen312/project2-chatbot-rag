@@ -15,6 +15,13 @@ export type TruongMau = {
   /** Ô định danh: loại nhãn trình duyệt thay vào trước khi gửi rà soát. "quy_tac": vẫn gửi nguyên chữ, chỉ máy chủ che theo quy tắc. */
   nhan_che?: string;
   dinh_danh?: boolean;
+  /** Ô app tự tính, không nhập được: hiệu của hai ô tiền đứng trước. */
+  tinh?: { hieu: [string, string] };
+  /** Lớn hơn ô này thì chặn. */
+  khong_qua?: string;
+  chi_nhan_ngay?: "da_qua" | "tu_hom_nay";
+  toi_thieu?: number;
+  nhac_khi?: { chu: string; truoc_ngay?: string; qua_nam?: { so: number; den: string }; lai_vuot?: { goc: string; tu: string; den: string; nguong: number } }[];
 };
 export type MauVanBan = {
   ma: string; ten: string; phien_ban: number; muc: "nhap" | "thu_nghiem" | "da_duyet";
@@ -100,13 +107,19 @@ export function dung(khi: Khi | undefined, x: GiaTri): boolean {
     && Object.entries(khi.bang ?? {}).every(([k, m]) => x[k] === m) && Object.entries(khi.khac ?? {}).every(([k, m]) => x[k] !== m);
 }
 
+/** Giá trị ô tự tính; null khi chưa đủ số hoặc ra số âm. */
+export function tinhRa(t: TruongMau, x: GiaTri): number | null {
+  const [a, b] = t.tinh!.hieu.map((k) => x[k]);
+  return a && b && Number(a) >= Number(b) ? Number(a) - Number(b) : null;
+}
+
 /** Giá trị chuẩn của các ô đang hiện; ô ẩn hoặc sai coi như trống. `khi` chỉ dựa vào ô đứng trước nên đi một lượt là đủ. */
 export function hieuLuc(mau: MauVanBan, v: GiaTri): { x: GiaTri; hien: TruongMau[] } {
   const x: GiaTri = {}, hien: TruongMau[] = [];
   for (const t of mau.truong) {
     if (!dung(t.khi, x)) continue;
     hien.push(t);
-    x[t.id] = doc(t, v) ?? "";
+    x[t.id] = t.tinh ? String(tinhRa(t, x) || "") : doc(t, v) ?? "";      // ô tự tính ra 0 thì coi như trống: "chưa trả"
   }
   return { x, hien };
 }
@@ -128,10 +141,23 @@ export type KetQuaKiem = {
   nhac: Record<string, string>;
 };
 
+function nhacKhi(t: TruongMau, x: GiaTri): string[] {
+  const g = x[t.id];
+  return (t.nhac_khi ?? []).filter((n) => {
+    if (n.truoc_ngay) return g < n.truoc_ngay;
+    if (n.qua_nam) return !!x[n.qua_nam.den] && congThang(g, n.qua_nam.so * 12) < x[n.qua_nam.den];
+    const l = n.lai_vuot;
+    if (!l || !x[l.goc] || !x[l.tu] || !x[l.den]) return false;
+    const ngay = (Date.parse(x[l.den]) - Date.parse(x[l.tu])) / 864e5;
+    return Number(g) > (Number(x[l.goc]) * l.nguong * ngay) / 36500;
+  }).map((n) => n.chu);
+}
+
 export function kiem(mau: MauVanBan, b: BanDien, nay: string): KetQuaKiem {
   const { x, hien } = hieuLuc(mau, b.v);
   const kq: KetQuaKiem = { loi: {}, thieu: mau.vai_tro.some((r) => r.ma === b.vai_tro) ? [] : [VAI_TRO], nhac: {} };
   for (const t of hien) {
+    if (t.tinh) continue;
     const co = !!(b.v[t.id] ?? "").trim(), g = x[t.id];
     if (!co) {
       if (t.bat_buoc) kq.thieu.push(t.id);
@@ -145,12 +171,22 @@ export function kiem(mau: MauVanBan, b: BanDien, nay: string): KetQuaKiem {
     }
     const moc = t.sau_ngay ? mau.truong.find((o) => o.id === t.sau_ngay) : undefined;
     if (moc && x[moc.id] && g <= x[moc.id]) { kq.loi[t.id] = `${t.ten} phải sau ${moc.ten.toLowerCase()} (${vietNgay(x[moc.id])}).`; continue; }
+    if (t.chi_nhan_ngay === "da_qua" && g > nay) { kq.loi[t.id] = `${t.ten} không thể ở tương lai.`; continue; }
+    if (t.chi_nhan_ngay === "tu_hom_nay" && g < nay) { kq.loi[t.id] = `${t.ten} không được lùi về trước hôm nay (${vietNgay(nay)}).`; continue; }
+    if (t.toi_thieu && Number(g) < t.toi_thieu) { kq.loi[t.id] = `${t.ten} phải từ ${t.toi_thieu} trở lên.`; continue; }
+    const tran = t.khong_qua ? mau.truong.find((o) => o.id === t.khong_qua) : undefined;
+    if (tran && x[tran.id] && Number(g) > Number(x[tran.id])) {
+      kq.loi[t.id] = `${t.ten} không được lớn hơn ${tran.ten.toLowerCase()} (${chamNghin(x[tran.id])} đồng).`;
+      continue;
+    }
     if (t.kieu === "nam" && Number(g) > Number(nay.slice(0, 4))) { kq.loi[t.id] = "Năm sinh không thể ở tương lai."; continue; }
     if (t.kieu === "nam" && Number(nay.slice(0, 4)) - Number(g) <= 18)
       kq.nhac[t.id] = "Người này có thể chưa đủ 18 tuổi. Cần xem họ có được tự ký hợp đồng không.";
     if (t.nhac_qua_khu && g < nay) kq.nhac[t.id] = t.nhac_qua_khu;
     const c = t.lua_chon?.find((o) => o.ma === g);
     if (c?.nhac) kq.nhac[t.id] = c.nhac;
+    const them = nhacKhi(t, x);
+    if (them.length) kq.nhac[t.id] = [kq.nhac[t.id], ...them].filter(Boolean).join(" ");
   }
   return kq;
 }
@@ -170,7 +206,9 @@ export function dienSan(mau: MauVanBan, goiY: Record<string, string>, b: BanDien
     if (v[id] !== undefined) return;                       // có rồi, hoặc người dùng đã xoá trống
     v[id] = g; nguon[id] = n;
   };
-  for (const t of mau.truong) if (goiY[t.id]) dat(t.id, vietVao(t, goiY[t.id]), "tin_nhan");
+  // Tin nhắn có số đã trả ("vay 50 triệu, trả được 10 triệu") thì không rõ số còn lại nói về lúc nào: để người dùng tự nhập các ô liên quan
+  const boQua = new Set(mau.truong.flatMap((t) => (t.tinh ? [t.id, ...(goiY[t.id] ? t.tinh.hieu : [])] : [])));
+  for (const t of mau.truong) if (goiY[t.id] && !boQua.has(t.id)) dat(t.id, vietVao(t, goiY[t.id]), "tin_nhan");
   for (const t of mau.truong) for (const [k, ma] of Object.entries(t.suy_tu ?? {})) if (goiY[k]) dat(t.id, ma, "tin_nhan");
   for (const t of mau.truong) if (t.mac_dinh_gia_tri) dat(t.id, t.mac_dinh_gia_tri === "hom_nay" ? vietNgay(nay) : t.mac_dinh_gia_tri, "goi_y");
   return { ...b, v, nguon };

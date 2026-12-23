@@ -149,6 +149,8 @@ def _v2_events(case: dict, doc_review, client, search, web_search):
     xac_nhan = {}
     if p.get("xac_nhan_loai"):                   # bước 4e: thẻ xác nhận loại — người dùng giữ loại hệ thống gợi ý
         xac_nhan = {"contract_type": p["loai_hop_dong"]["ma"], "ten_loai": p["loai_hop_dong"].get("ten_goi_y")}
+    if case.get("chon_loai"):                    # người dùng tự chọn loại trên thẻ (vd giấy xác nhận nợ rà soát theo loại vay)
+        xac_nhan = {"contract_type": case["chon_loai"], "ten_loai": None}
     for ev in v2.analyze_events(doc_review.review_events, client, search, store=store, owner="eval",
                                 draft_id=p["draft_id"], party=party, web_search=web_search, **xac_nhan,
                                 tinh_trang=case.get("tinh_trang")):     # bước 9: nhãn tình trạng (cờ REMEDIES)

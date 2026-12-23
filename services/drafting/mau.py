@@ -14,10 +14,13 @@ PHEP = {"co", "trong", "bang", "khac"}
 DINH_DANG = {"bang_chu"}
 MAC_DINH = {"hom_nay"}                                     # mặc định tính ở trình duyệt; còn lại phải là mã của một lựa chọn
 TU_BO_NHO = {"ho_ten", "nam_sinh"}
+CHI_NHAN_NGAY = {"da_qua", "tu_hom_nay"}                   # ngày không ở tương lai; ngày không lùi về quá khứ
+_NHAC_KHI = {"truoc_ngay", "qua_nam", "lai_vuot"}          # mỗi câu nhắc đúng một điều kiện, trình duyệt xét; chỉ nhắc, không chặn
+KHOAN = "khoan:"                                           # {khoan:2b} in số thứ tự của khoản, vd 2.2
 _CHO = re.compile(r"\{([^{}]*)\}")
 _DAN = re.compile(r"Điều (\d+)\b(?! Bộ luật| Luật)")
 _CO_TRUONG = ("id", "ten", "kieu", "ben", "nhom", "bat_buoc", "khi", "goi_nhap", "in_ra", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong",
-              "nhac_qua_khu", "lua_chon", "nhan_che")
+              "nhac_qua_khu", "lua_chon", "nhan_che", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu")
 QUY_TAC = "quy_tac"                                        # nhan_che: ô vẫn gửi nguyên chữ khi rà soát, chỉ máy chủ che theo quy tắc
 
 
@@ -37,12 +40,41 @@ def _kiem_khi(khi: Any, truong: dict[str, dict], noi: str, can: Callable[[Any, s
                 can(v[k] in {c["ma"] for c in truong[k].get("lua_chon") or []}, f"{noi}: {k} không có lựa chọn {v[k]}")
 
 
-def _kiem_chu(chu: str, truong: dict[str, dict], noi: str, can: Callable[[Any, str], None]) -> None:
+def _kiem_chu(chu: str, truong: dict[str, dict], noi: str, can: Callable[[Any, str], None], khoan: dict[str, dict] | None = None) -> None:
     for x in _CHO.findall(chu):
+        if x.startswith(KHOAN):
+            k = (khoan or {}).get(x[len(KHOAN):])
+            can(k and not k.get("khi"), f"{noi}: dẫn tới khoản không có hoặc có lúc bị ẩn: {x}")
+            continue
         ten, _, dang = x.partition("|")
         can(ten in truong, f"{noi}: trường không khai: {ten}")
         can(not dang or (dang in DINH_DANG and truong[ten]["kieu"] == "tien"), f"{noi}: định dạng lạ: {x}")
     can(not re.search(r"[{}]", _CHO.sub("", chu)), f"{noi}: ngoặc nhọn thừa")
+
+
+def _kiem_nhac(t: dict, truong: dict[str, dict], can: Callable[[Any, str], None]) -> None:
+    noi = f"trường {t['id']}: nhac_khi"
+    ngay = lambda k: truong.get(k, {}).get("kieu") == "ngay"  # noqa: E731
+    for n in t.get("nhac_khi") or []:
+        dk = set(n) - {"chu"}
+        can(n.get("chu") and len(dk) == 1 and dk <= _NHAC_KHI, f"{noi} cần chu và đúng một trong {sorted(_NHAC_KHI)}")
+        if "lai_vuot" in n:
+            v = n["lai_vuot"]
+            can(t["kieu"] == "tien" and truong.get(v.get("goc"), {}).get("kieu") == "tien" and ngay(v.get("tu")) and ngay(v.get("den")), f"{noi}: lai_vuot sai ô")
+            can(isinstance(_rule_tran(v.get("rule")).get("nguong"), (int, float)), f"{noi}: rule không tồn tại")
+        else:
+            can(t["kieu"] == "ngay", f"{noi}: chỉ cho ô ngày")
+            can("truoc_ngay" not in n or re.fullmatch(r"\d{4}-\d\d-\d\d", str(n["truoc_ngay"])), f"{noi}: truoc_ngay sai")
+            can("qua_nam" not in n or (isinstance(n["qua_nam"].get("so"), int) and ngay(n["qua_nam"].get("den"))), f"{noi}: qua_nam sai")
+
+
+def _xuat_nhac(n: dict) -> dict:
+    """Trần của lai_vuot lấy từ rules/*.yaml như tran, điền luôn vào câu nhắc."""
+    if "lai_vuot" not in n:
+        return n
+    v = dict(n["lai_vuot"])
+    r = _rule_tran(v.pop("rule"))
+    return {"chu": n["chu"].replace("{nguong}", f"{r['nguong']}{r['don_vi']}"), "lai_vuot": {**v, "nguong": r["nguong"]}}
 
 
 def kiem(d: dict, vai_tro: dict[str, str], can: Callable[[Any, str], None]) -> None:
@@ -70,20 +102,29 @@ def kiem(d: dict, vai_tro: dict[str, str], can: Callable[[Any, str], None]) -> N
             can(t.get(k) is None or truoc.get(t[k], {}).get("kieu") == "ngay", f"{noi}: {k} phải là ô ngày đứng trước")
         if t.get("tran_tu_rule"):
             can(isinstance(_rule_tran(t["tran_tu_rule"]).get("nguong"), (int, float)), f"{noi}: tran_tu_rule không tồn tại")
+        kieu = {k: x["kieu"] for k, x in truoc.items()}
+        hieu = (t.get("tinh") or {}).get("hieu")
+        can(t.get("tinh") is None or (t["kieu"] == "tien" and set(t["tinh"]) == {"hieu"} and len(hieu) == 2 and all(kieu.get(k) == "tien" for k in hieu)
+                                      and not t.get("bat_buoc") and not t.get("dinh_danh")), f"{noi}: tinh phải là hiệu của hai ô tiền đứng trước")
+        can(t.get("khong_qua") is None or (t["kieu"] == "tien" and kieu.get(t["khong_qua"]) == "tien"), f"{noi}: khong_qua phải là ô tiền đứng trước")
+        can(t.get("chi_nhan_ngay") is None or (t["kieu"] == "ngay" and t["chi_nhan_ngay"] in CHI_NHAN_NGAY), f"{noi}: chi_nhan_ngay sai")
+        can(t.get("toi_thieu") is None or t["kieu"] in ("so", "thang"), f"{noi}: toi_thieu chỉ cho ô số")
         truoc[t["id"]] = t
     for t in d["truong"]:
+        _kiem_nhac(t, truoc, can)
         for k, v in (t.get("suy_tu") or {}).items():
             can(k in truoc and v in {c["ma"] for c in t.get("lua_chon") or []}, f"trường {t['id']}: suy_tu sai")
     _kiem_chu(vb["mo_dau"], truoc, "mo_dau", can)
     ma = [k["id"] for x in dk for k in x["khoan"]]
     can(len(set(ma)) == len(ma), "trùng mã khoản")
+    theo_ma = {k["id"]: k for x in dk for k in x["khoan"]}
     for i, x in enumerate(dk, 1):
         can(x.get("tieu_de") and x.get("khoan"), f"Điều {i}: thiếu tiêu đề hoặc khoản")
         for k in x["khoan"]:
             noi = f"khoản {k['id']}"
             if k.get("khi"):
                 _kiem_khi(k["khi"], truoc, noi, can)
-            _kiem_chu(k["noi_dung"], truoc, noi, can)
+            _kiem_chu(k["noi_dung"], truoc, noi, can, theo_ma)
             can(all(1 <= int(n) <= len(dk) for n in _DAN.findall(k["noi_dung"])), f"{noi}: dẫn tới Điều không có")
 
 
@@ -93,6 +134,8 @@ def xuat(d: dict, vai_tro: dict[str, str], muc: str) -> dict[str, Any]:
     for t in d["truong"]:
         x = {k: t[k] for k in _CO_TRUONG if t.get(k) not in (None, False)}
         x["dinh_danh"] = bool(t.get("dinh_danh"))        # luôn có: trình duyệt không gửi rà soát khi không rõ ô nào phải che
+        if t.get("nhac_khi"):
+            x["nhac_khi"] = [_xuat_nhac(n) for n in t["nhac_khi"]]
         if t.get("tran_tu_rule"):
             r = _rule_tran(t["tran_tu_rule"])
             cc = r["can_cu"]

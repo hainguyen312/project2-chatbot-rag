@@ -343,7 +343,10 @@ dieu_khoan:                              # một điều có nhiều khoản; `k
 - `khi` chỉ có `co`, `trong`, `bang`, `khac`; nhiều phép trong một `khi` là "và". Không có biểu thức tự do, không `eval`. Ô đang ẩn coi như trống.
 - Ô: `khi` để ẩn hiện, `suy_tu` chọn sẵn theo ô khác, `mac_dinh_gia_tri` là gợi ý, `nhac_trong`/`nhac_qua_khu` chỉ nhắc chứ không chặn,
   `tu_ngay` để hiện ngày đến hạn dự kiến, `in_ra` là chữ thay thế khi có giá trị hoặc khi trống.
-- `noi_dung` chỉ có `{truong}` và `{truong|bang_chu}`. Giá trị chèn vào là **chữ thuần**: không diễn giải `{…}`, HTML hay Markdown có trong giá trị.
+- `tinh: {hieu: [a, b]}`: ô app tự tính a − b, chỉ hiện, không nhập; ra 0 thì coi như trống. `khong_qua`: lớn hơn ô kia thì chặn. `chi_nhan_ngay`: `da_qua`
+  hoặc `tu_hom_nay`. `toi_thieu`: số nhỏ nhất. `nhac_khi`: câu nhắc có một điều kiện (`truoc_ngay`, `qua_nam`, `lai_vuot`), không chặn.
+  `nhac_qua_khu_bat`: câu thay cho `nhac_qua_khu` khi loại nêu trong đó đang bật.
+- `noi_dung` chỉ có `{truong}`, `{truong|bang_chu}` và `{khoan:<mã>}` (in số thứ tự khoản, vd 2.2; khoản được dẫn phải luôn hiện). Giá trị chèn vào là **chữ thuần**: không diễn giải `{…}`, HTML hay Markdown có trong giá trị.
 - Trường trống → dòng chấm dài theo loại ô (`cham()` trong `draft-build.ts`; mỗi dấu "…" rộng khoảng 4,6 mm trên Word cỡ 13): căn cước 16 dấu,
   đủ 12 số cách nhau 6 mm; số tài khoản 20; điện thoại 14; năm 6; họ tên và địa chỉ 28, gần hết dòng 160 mm; ô chữ nằm giữa câu 20. Màn hẹp cắt
   dòng chấm ở mép phải thay vì xuống dòng. Mẫu `vay` luôn đủ 9 điều nên chỗ dẫn "Điều 4" không lệch; số khoản đánh sau khi lọc điều kiện.

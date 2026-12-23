@@ -10,6 +10,7 @@ import { tenBan, tenFile } from "@/lib/draft-doc";
 import { taiLieu } from "@/lib/draft-docx";
 import { dung, hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
 import KHAI_BAO from "./fixtures/draft-vay.json";
+import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 
 const VAY = KHAI_BAO as unknown as MauVanBan;
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -44,6 +45,21 @@ describe("xem trước và Word ra cùng nội dung", () => {
       expect([...dau, ...dongWord(strFromU8(z["word/document.xml"]))]).toEqual(xem);
       expect(xem[0]).toBe("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
       expect(xem.length).toBeGreaterThan(40);
+      cleanup();
+    }
+  }, 30_000);
+
+  it("giấy xác nhận nợ: mỗi cách trả và cách tính lãi, từng dòng giống nhau", async () => {
+    const NO = KHAI_BAO_NO as unknown as MauVanBan;
+    const nen: GiaTri = { ...NEN, ngay_nhan_tien: "04/01/2024", goc_ban_dau: "71.234.567", giay_cu: "hop_dong", ngay_giay_cu: "02/01/2024", tinh_trang: "qua_han", ngay_den_han_cu: "04/01/2025", lai_cu: "co", lai_con_no: "1.234.567",
+      han_tra: "05/07/2027", ngay_ky_dau: "05/02/2027", so_ky: "6" };
+    let xs: GiaTri[] = [nen];
+    for (const t of NO.truong) if (t.kieu === "chon" && !nen[t.id]) xs = xs.flatMap((v) => (dung(t.khi, hieuLuc(NO, v).x) ? t.lua_chon!.map((c) => ({ ...v, [t.id]: c.ma })) : [v]));
+    expect(xs.length).toBe(14);
+    for (const v of xs) {
+      const ks = dungVanBan(NO, v), z = await moWord(ks);
+      const dau = Object.keys(z).filter((f) => /^word\/header\d*\.xml$/.test(f)).flatMap((f) => dongWord(strFromU8(z[f])));
+      expect([...dau, ...dongWord(strFromU8(z["word/document.xml"]))]).toEqual(dongXem(ks));
       cleanup();
     }
   }, 30_000);

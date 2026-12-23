@@ -55,7 +55,12 @@ def khai_bao(ma: str) -> Optional[dict[str, Any]]:
     """Khai báo trường và điều khoản của một loại đang bật, cho thẻ điền ở trình duyệt. None: tắt cờ, loại chưa bật hoặc chưa có mẫu."""
     if not flags.on() or ma not in flags.loai_bat() or not LOAI[ma].co_mau:
         return None
-    return {**LOAI[ma].xuat(), "ra_soat": _loai_ra_soat(ma)}
+    d = LOAI[ma].xuat()
+    for t, goc in zip(d["truong"], LOAI[ma].khai_bao["truong"]):
+        khac = goc.get("nhac_qua_khu_bat")                # loại phù hợp hơn đang bật thì mời dùng, chưa bật thì nói chưa soạn được
+        if khac and khac["loai"] in flags.loai_bat():
+            t["nhac_qua_khu"] = khac["chu"]
+    return {**d, "ra_soat": _loai_ra_soat(ma)}
 
 
 def _loai_ra_soat(ma: str) -> Optional[str]:

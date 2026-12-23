@@ -93,6 +93,11 @@ class KhoHtml:
         return [row_to_full_hit(self.dieu[m], score=round(diem[m] * 30, 4)) for m in chon]
 
 
+def contract_types_ho_tro() -> set[str]:
+    from services.contract_review import contract_types
+    return {p.stem for p in (ROOT / "services/contract_review/scopes").glob("*.yaml") if contract_types.ho_tro(p.stem)}
+
+
 def phat_hien(result: dict) -> dict[str, list[dict]]:
     """Mọi cảnh báo theo tầng (vi_pham là "trái luật"), nguyên văn (dữ liệu giả), kèm tên căn cứ."""
     ps, ra = result.get("passages") or [], {"vi_pham": []}
@@ -137,10 +142,12 @@ def main() -> None:
         search = kho.search
         web = None if a.web == "off" else (lambda q: execute_agent_tool("web_search", {"query": q}, retriever=None, neo4j_driver=None, rerank_query=q)[1])
     cases = json.loads((ROOT / f"evaluation/drafting_review/{a.loai}.json").read_text(encoding="utf-8"))
+    if a.loai not in contract_types_ho_tro():
+        cases = [{**c, "chon_loai": "vay"} for c in cases]      # chưa có scope riêng: rà soát như hợp đồng vay
     if a.ids:
         cases = [c for c in cases if c["id"] in a.ids.split(",")]
     if a.lai:
-        cases = [{**c, "id": f"{c['id']}_lai{a.lai}", "text": re.sub(r"(Lãi suất vay là )[\d,]+(%/năm)", rf"\g<1>{a.lai}\g<2>", c["text"])} for c in cases if "Lãi suất vay là " in c["text"]]
+        cases = [{**c, "id": f"{c['id']}_lai{a.lai}", "text": re.sub(r"([Ll]ãi suất vay là )[\d,]+(%/năm)", rf"\g<1>{a.lai}\g<2>", c["text"])} for c in cases if "ãi suất vay là " in c["text"]]
     rows, usd = [], 0.0
     for rep in range(a.repeat):
         for c in cases:
@@ -153,6 +160,8 @@ def main() -> None:
                 raise SystemExit(f"không có giá của model {list(run['usage'])}: dừng để không vượt trần")
             usd = usd + sum(tien) + run["calls"].get("web", 0) * USD_WEB
             r = run["result"] or {}
+            if r.get("trang_thai"):                      # "chưa hỗ trợ loại này": không phải kết quả sạch
+                run["error"] = f"KHÔNG RÀ SOÁT: {r['trang_thai']}"
             ph = phat_hien(r)
             rows.append({"id": c["id"], "mo_ta": c["mo_ta"], "ben": c["ben_nguoi_dung"], "rep": rep, "loi": run["error"], "loai": r.get("prepare"), "phat_hien": ph,
                          "calls": run["calls"], "usage": run["usage"], "pii_lot": run["pii"], "giay": run["latency_s"]})

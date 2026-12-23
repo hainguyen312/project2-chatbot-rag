@@ -17,9 +17,12 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## xac_nhan_no: Giấy xác nhận nợ (Điều 463, 466, 468)
 
-- **Trường:** ◆ số tiền còn nợ; ◆ ngày đã nhận tiền; số đã trả; ◆ hạn trả; lãi; lý do nợ.
-- **Điều khoản:** bên vay xác nhận đã nhận và còn nợ; cam kết trả; lãi; chữ ký **bên vay** là chính, bên cho vay ký nhận.
-- **Kiểm:** đã trả < số tiền vay; ngày nhận không ở tương lai.
+Đã có mẫu ở mức `nhap`: `types/xac_nhan_no.yaml`, bảng `doi-chieu/xac_nhan_no.md`. Một giấy cho một khoản vay.
+
+- **Trường:** ◆ ngày nhận tiền, số vay ban đầu, giấy tờ cũ, hạn cũ; ◆ nợ gốc còn lại, lãi còn nợ tới ngày ký; ◆ cách trả (một lần, chia đều, khi bên cho
+  vay yêu cầu), lãi từ ngày ký. Số đã trả do app tính, không nhập.
+- **Điều khoản:** **cả hai bên ký**. Lãi cũ không cộng vào gốc, không sinh thêm lãi. Có câu nhắc Điều 157 về thời hiệu, không ghi ngày bắt đầu.
+- **Kiểm:** còn lại > ban đầu → chặn; ngày nhận không ở tương lai; quá hạn trên 03 năm → nhắc hỏi luật sư.
 - **Bẫy:** không cho nhập "ngày lập" lùi về quá khứ; ngày nhận tiền là trường riêng.
 
 ## uy_quyen_don_gian: Giấy uỷ quyền (Điều 138, 140, 562–569; Nghị định 23/2015 Điều 24, Thông tư 01/2020/TT-BTP Điều 14)

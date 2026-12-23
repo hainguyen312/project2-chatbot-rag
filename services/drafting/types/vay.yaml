@@ -55,7 +55,8 @@ ghi_chu_the:
 truong:                             # `khi`: chỉ hiện ô khi đúng điều kiện; ô đang ẩn coi như trống. `nhan_che`: nhãn trình duyệt thay vào trước khi gửi rà soát
   - {id: so_tien, ten: Số tiền vay, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền cho vay", "số tiền vay", "số tiền", "tiền vay", "khoản vay", "tiền"], dong_tu_goi: ["cho vay", "vay", "cho mượn", "mượn"], nhom: Khoản vay, bat_buoc: true, goi_nhap: "50.000.000"}
   - {id: ngay_giao, ten: Ngày giao tiền, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao tiền", "ngày đưa tiền", "ngày vay"], bat_buoc: true,
-     nhac_qua_khu: "Nếu tiền đã đưa rồi thì nên dùng giấy xác nhận nợ, loại này mình chưa soạn được."}
+     nhac_qua_khu: "Nếu tiền đã đưa rồi thì nên dùng giấy xác nhận nợ, loại này mình chưa soạn được.",
+     nhac_qua_khu_bat: {loai: xac_nhan_no, chu: "Tiền đã đưa rồi thì nên dùng giấy xác nhận nợ. Bạn nhắn “soạn giấy xác nhận nợ”, mình sẽ mở mẫu đó."}}
   - id: hinh_thuc_giao
     ten: Cách giao tiền
     kieu: chon
