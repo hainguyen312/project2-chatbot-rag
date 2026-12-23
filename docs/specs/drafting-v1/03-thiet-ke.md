@@ -9,6 +9,7 @@ tin nhắn ─► intent.xet() ─┬─ khong ───────────
                           ├─ tu_choi ─────────────► tin nhắn ngắn nêu rủi ro, không dựng thẻ
                           ├─ ngoai_pham_vi ───────► tin nhắn hướng dẫn
                           ├─ cap_nhat ────────────► đổi ô trong thẻ đang mở
+                          ├─ huy ─────────────────► đóng thẻ đang mở (hỏi trước nếu đã có dữ liệu)
                           └─ ro ──────────────────► thẻ điền ─► kiểm (code) ─► xem trước ─► Word / rà soát
 ```
 
@@ -43,11 +44,23 @@ Bấm nút trên thẻ làm rõ **không gọi lại LLM**: thẻ đã mang sẵ
 - `chi_neu_ten`: không có động từ soạn, không phải câu hỏi, mà (a) cả tin nhắn chỉ là tên loại ("hợp đồng vay tiền", "mẫu
   đặt cọc"), hoặc (b) nói dự định "tôi muốn/cần/định/sắp …" kèm từ khoá loại ("tôi muốn cho bạn vay tiền") → `lam_ro`
   [Soạn văn bản] / [Tìm hiểu quy định] bằng code, không gọi LLM.
-- `yeu_cau_sua`: thẻ `dien` đang mở, bóc được giá trị trường, **có động từ sửa** (đổi, sửa, chuyển, tăng, giảm, để, ghi)
-  hoặc là câu khẳng định. Đuôi hỏi khả năng ("được không", "nhé", "được chứ") không biến nó thành câu hỏi: "đổi thành 60
-  triệu được không?" là yêu cầu sửa. Có dấu hiệu hỏi luật ("luật", "quy định", "cho phép", "tối đa", "vượt", "có phải")
-  thì là câu hỏi, kể cả khi có con số. Không có động từ sửa mà kết thúc bằng câu hỏi ("lãi 10% một năm được không?") →
-  câu hỏi: không đổi ô khi chưa chắc.
+- `co_tu_hoi`: có "gì", "nào", "sao", "bao nhiêu". Khi thẻ đang mở, câu có từ để hỏi là câu hỏi, không bao giờ là yêu cầu sửa:
+  "cần giấy tờ gì để vay 50 triệu" → `hoi_dap`.
+- `yeu_cau_sua`: thẻ `dien` đang mở, bóc được giá trị của một trường trong thẻ, không có `co_tu_hoi`, không có dấu hiệu hỏi
+  luật ("luật", "quy định", "cho phép", "tối đa", "vượt", "có phải"), và thuộc một trong hai dạng:
+  - **Có động từ sửa:** đổi, sửa, chuyển, tăng, giảm. "để", "ghi" chỉ là động từ sửa khi **đi liền** tên trường hoặc giá trị
+    ("để lãi 10%", "ghi 70 triệu"). Đuôi hỏi khả năng ("được không", "được chứ") không biến nó thành câu hỏi: "đổi thành
+    60 triệu được không?" vẫn là yêu cầu sửa.
+  - **Câu khẳng định không có động từ sửa:** chỉ tính khi bỏ giá trị, tên trường và từ đệm (nhé, nha, thôi, ạ…) ra thì
+    **không còn nội dung nào khác**. "lãi 10% một năm nhé" → sửa. "tôi bị phạt 5 triệu vì vượt đèn đỏ" → còn nội dung khác,
+    không đổi ô. "được không" không phải từ đệm: "lãi 10% một năm được không?" → câu hỏi.
+
+  Tên trường gồm cả cách gọi khác khai trong YAML (`ten_goi`), vd thời hạn của `thue_nha` có "thuê", "cho thuê", nên "cho
+  thuê 12 tháng" → sửa.
+- `muon_huy`: có thẻ đang mở và cả tin nhắn chỉ là lời thôi ("thôi khỏi", "không soạn nữa", "bỏ đi", "huỷ"), kèm từ đệm hoặc
+  tên loại đang mở. Còn nội dung khác thì không phải huỷ: "thôi, lãi 10% một năm nhé" là yêu cầu sửa.
+- `y_soan_that`: có `co_y_soan` và không phải câu hỏi (câu hỏi khả năng "bạn viết giúp được không" vẫn là muốn soạn). Tên
+  loại ngoài phạm vi (di chúc, hợp đồng bán đất…) cũng tính là danh từ văn bản.
 - **Chat đang gắn hợp đồng** (request có `review_id` hoặc `intake_id`) mà câu không khớp loại văn bản nào → `khong`, đi tiếp
   như cũ để `breach_guide` và các tool hợp đồng xử lý; không ra `lam_ro` chung chung, không gọi tầng 2.
 - Không rơi vào các trường hợp trên và không có thẻ đang mở → `khong` hoặc `hoi_dap`, **không gọi LLM**.
@@ -61,11 +74,15 @@ Lỗi/hết giờ → `lam_ro` với danh sách từ tầng 1, hoặc danh sách
 
 | Điều kiện (xét từ trên xuống) | Nhánh |
 |---|---|
-| Dấu hiệu giả mạo, giả cách | `tu_choi` |
-| Khớp loại ngoài phạm vi | `ngoai_pham_vi` |
+| Có thẻ đang mở và `muon_huy` | `huy` |
+| `y_soan_that` và có dấu hiệu giả mạo, giả cách | `tu_choi` |
+| `y_soan_that` và khớp loại ngoài phạm vi | `ngoai_pham_vi` |
+| Câu hỏi có dấu hiệu giả mạo, giả cách hoặc về việc ngoài phạm vi | `khong` (chat thường, không có nút soạn) |
+| Thẻ `dien` đang mở, `y_soan_that`, khớp loại **khác** loại của thẻ (kể cả khi có con số) | `ro` hoặc `lam_ro`, xét như khi không có thẻ |
 | `yeu_cau_sua` (kể cả dạng hỏi khả năng) | `cap_nhat` |
-| Ý định `hoi` | `hoi_dap` |
+| Ý định `hoi` | `hoi_dap` khi khớp một loại; không khớp → `khong` |
 | Chat gắn hợp đồng, không khớp loại nào | `khong` |
+| Không có ý soạn, không nêu tên loại | `khong` |
 | Ý định `khong_ro` | `lam_ro` [Soạn văn bản] / [Tìm hiểu quy định] |
 | Đúng 1 loại, loại đó không có câu phân biệt còn bỏ ngỏ | `ro` |
 | Còn lại | `lam_ro` |
@@ -99,7 +116,7 @@ vẫn chưa rõ → danh sách văn bản hỗ trợ.
 SSE của `/rag/stream` thêm một sự kiện, sau đó `done`:
 
 ```json
-{"type": "draft", "the": "lam_ro|dien|huong_dan|tu_choi|cap_nhat", "loai": "vay", "vai_tro": "ben_cho_vay",
+{"type": "draft", "the": "lam_ro|dien|huong_dan|tu_choi|cap_nhat|huy", "loai": "vay", "vai_tro": "ben_cho_vay",
  "goi_y": {"so_tien": "50000000", "lai_suat": "12"}, "cau_hoi": "…", "lua_chon": [{"nhan": "…", "loai": "vay"}], "luot": 1}
 ```
 
@@ -113,6 +130,8 @@ Request thêm hai trường, **không có giá trị nào của thẻ**:
 ```
 
 Backend không lưu trạng thái thẻ; kiểm `loai`, `ung_vien` thuộc danh mục và `luot` trong 1..2, sai thì coi như không có thẻ.
+`huy` chỉ báo ý định: trình duyệt xem thẻ đã có dữ liệu chưa. Chưa có → đóng luôn; đã có → hỏi [Đóng thẻ] / [Điền tiếp]. Đóng
+thì chuyển `trang_thai: huy` và xoá `sessionStorage` của thẻ. Không có thẻ mở thì "thôi khỏi" đi như chat thường.
 `cap_nhat` chỉ trả giá trị mới; trình duyệt mới biết ô đã có giá trị khác hay chưa và hỏi trước khi đè.
 
 Tin nhắn lưu trong chat:
@@ -123,7 +142,8 @@ Tin nhắn lưu trong chat:
 ```
 
 - `content` là thứ gửi làm `history` cho LLM: chỉ gồm tên loại và trạng thái.
-- Mỗi cuộc trò chuyện tối đa **một** thẻ `dang_dien`. Yêu cầu soạn loại khác → hỏi [Bỏ bản đang điền] / [Giữ lại].
+- Mỗi cuộc trò chuyện tối đa **một** thẻ `dang_dien`. Yêu cầu soạn loại khác → trình duyệt hỏi
+  [Bỏ bản đang điền] / [Giữ lại] **trước** khi hiện thẻ mới; không ô nào của thẻ cũ bị đổi.
 - `da_tao` thì khoá ô, còn nút [Sửa thông tin].
 - Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo.
 
@@ -151,7 +171,7 @@ Tin nhắn lưu trong chat:
 - **History gửi cho LLM:** tin nhắn của người dùng ở lượt soạn thảo mang dấu `soan: {loai}`. Trước khi gửi `history`,
   `historyForLLM()` thay nội dung bằng câu chỉ giữ tên loại, vd "Tôi muốn soạn hợp đồng vay tiền." (chưa rõ loại: "Tôi muốn
   soạn một văn bản."), bỏ mọi giá trị và tên người. Dùng ở cả `onSend` và văn phòng 3D. Bản lưu chat giữ nguyên câu gốc.
-- **Bộ nhớ:** lượt ra thẻ và lượt `cap_nhat` không đi qua bước trích fact (hàm code có test, như `may_remember`).
+- **Bộ nhớ:** lượt ra thẻ, lượt `cap_nhat` và `huy` không đi qua bước trích fact (hàm code có test, như `may_remember`).
   Không ghi gì về bên còn lại.
 - **Điền từ bộ nhớ:** trình duyệt gọi `GET /memory/{uid}/settings` trước; chế độ `off`, lỗi hoặc không có dịch vụ → không đọc
   tiếp, không điền. Còn lại gọi `GET /memory/{uid}`, đọc **bằng code**, chỉ câu bắt đầu bằng "Người dùng" (không lấy năm

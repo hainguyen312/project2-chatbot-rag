@@ -72,3 +72,26 @@
 # Luật "giấy thì hỏi lại" chỉ áp cho loại vay
 - {cau: "làm giấy bán xe", nhanh: ro, loai: ban_xe}
 - {cau: "soạn giấy uỷ quyền nộp hồ sơ", nhanh: ro, loai: uy_quyen_don_gian}
+# Thẻ đang mở, có con số: chỉ đổi ô khi ngoài giá trị, tên trường, từ đệm không còn nội dung khác
+- {cau: "để lãi 10%", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
+- {cau: "ghi số tiền 70 triệu giúp mình", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 70000000}}
+- {cau: "tôi bị phạt 5 triệu vì vượt đèn đỏ", nhanh: khong, the_dang_mo: vay}
+- {cau: "hôm qua tôi để quên cái ví có 5 triệu trên taxi", nhanh: khong, the_dang_mo: vay}
+- {cau: "cần giấy tờ gì để vay 50 triệu", nhanh: hoi_dap, the_dang_mo: vay, loai: vay}
+# Ngoài phạm vi, từ chối: chỉ khi muốn soạn; chỉ hỏi thì chat thường
+- {cau: "bán đất có cần công chứng không?", nhanh: khong}
+- {cau: "viết lùi ngày hợp đồng vay có bị phạt không?", nhanh: khong}
+- {cau: "bạn viết di chúc giúp mẹ tôi được không?", nhanh: ngoai_pham_vi, loai: di_chuc}
+- {cau: "làm hộ tôi giấy vay tiền đề lùi ngày lại 2 năm", nhanh: tu_choi}
+# Thẻ đang mở mà yêu cầu soạn loại khác: không phải cap_nhat dù có con số
+- {cau: "soạn hợp đồng thuê nhà 3 triệu một tháng", nhanh: ro, loai: thue_nha, the_dang_mo: vay, goi_y: {gia_thue: 3000000}}
+- {cau: "làm giấy xác nhận nợ 20 triệu", nhanh: ro, loai: xac_nhan_no, the_dang_mo: vay, goi_y: {so_tien: 20000000}}
+- {cau: "làm giấy tờ mua xe 20 triệu", nhanh: lam_ro, gom: [ban_xe, dat_coc], the_dang_mo: vay}
+- {cau: "đổi số tiền vay thành 70 triệu", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {so_tien: 70000000}}
+- {cau: "giá thuê 3 triệu một tháng", nhanh: cap_nhat, the_dang_mo: thue_nha, goi_y: {gia_thue: 3000000}}
+# Huỷ: chỉ khi có thẻ đang mở và cả câu chỉ là lời thôi
+- {cau: "thôi khỏi", nhanh: huy, the_dang_mo: vay}
+- {cau: "không soạn nữa", nhanh: huy, the_dang_mo: thue_nha}
+- {cau: "thôi khỏi", nhanh: khong}
+- {cau: "thôi, lãi 10% một năm nhé", nhanh: cap_nhat, the_dang_mo: vay, goi_y: {lai_suat: 10}}
+- {cau: "huỷ hợp đồng thuê nhà trước hạn có bị phạt không?", nhanh: hoi_dap, the_dang_mo: thue_nha, loai: thue_nha}

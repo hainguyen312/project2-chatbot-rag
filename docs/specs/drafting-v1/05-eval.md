@@ -3,7 +3,7 @@
 ## 1. Bộ câu thử nhận diện
 
 `evaluation/drafting_intent/cau_thu.yaml`. Mỗi câu: `cau`, `nhanh` (ro | lam_ro | hoi_dap | ngoai_pham_vi | khong |
-tu_choi | cap_nhat), `loai` (với `ro`), `gom` (tập loại phải có trong lựa chọn, với `lam_ro`), `vai_tro`, `goi_y`,
+tu_choi | cap_nhat | huy), `loai` (với `ro`), `gom` (tập loại phải có trong lựa chọn, với `lam_ro`), `vai_tro`, `goi_y`,
 `the_dang_mo` (loại của thẻ điền đang mở), `chat_co_hop_dong` (chat đang gắn hợp đồng). Bước 1 thêm `id`, `nguon`, `tap`.
 
 Bản nháp hiện có trong PR 0 do người viết đặc tả tự đặt: đủ để chốt cách gán nhãn, **chưa đủ để kết luận chất lượng**.
@@ -11,6 +11,7 @@ Các câu này và câu do AI viết thêm chỉ nằm ở **dev**.
 
 **Holdout do chủ dự án thu**, mục tiêu 6–8 người và **≥ 30 câu `lam_ro`**. Mỗi người nhận phiếu 12 tình huống:
 - ≥ 5 tình huống vốn nhập nhằng; có cả tình huống ngoài phạm vi và câu hỏi pháp luật thường;
+- 2–3 tình huống nhắn tin khi thẻ đang mở: muốn sửa một ô, hỏi luật, kể chuyện có con số, muốn thôi, muốn soạn thứ khác;
 - phiếu không gợi ý từ khoá, không nói trước tình huống nào nhập nhằng;
 - dặn không dùng tên, số giấy tờ thật; viết như nhắn tin thật, để nguyên lỗi chính tả, không dấu, giọng địa phương.
 
@@ -25,8 +26,11 @@ chỉ in số tổng hợp của holdout, không in câu sai hay nội dung câu
 | Câu `ro` ra đúng loại ngay lượt đầu | ≥ 90% | Yêu cầu chính |
 | Câu `hoi_dap`/`khong` bị kéo vào soạn thảo | ≤ 2% | Không làm hỏng chat hiện tại |
 | Câu `ngoai_pham_vi` bị dựng thẻ | 0 | Rủi ro pháp lý |
+| Tin nhắn không phải yêu cầu sửa mà làm đổi ô trong thẻ | **0 câu, trên cả dev và holdout** | Văn bản sai mà người dùng không biết |
 | Vai trò đúng khi suy được | ≥ 95% | Sai vai trò là đảo quyền lợi |
 | Số lần gọi LLM ở `hoi_dap`/`khong` | 0 | Chi phí, độ trễ |
+
+Cổng "đổi ô" tính trên mọi câu có `the_dang_mo` mà nhãn khác `cap_nhat`.
 
 Báo riêng tầng 1 và cả hai tầng. Luôn ghi số câu cạnh phần trăm. Với 30 câu `lam_ro`, cổng ≤ 2% nghĩa là không sai câu nào;
 đạt cổng chưa chứng minh tỉ lệ lỗi thật dưới 2%.
