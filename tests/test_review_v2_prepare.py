@@ -191,6 +191,9 @@ def test_prepare_then_analyze_masked_end_to_end(monkeypatch, capsys):
     for v in PII_VAY04:
         assert v not in blob
     assert '"version": 2' in saved["r"]
+    # Bước 10: bản đã che đi kèm sự kiện kết quả cho trình duyệt tô sáng; kết quả lưu lịch sử không có
+    assert res["van_ban"] == store.get("u1", p["draft_id"])["masked_text"] == saved["t"]
+    assert '"van_ban"' not in saved["r"]
 
 
 def test_analyze_user_choices_win_and_khac_scope_note(monkeypatch):

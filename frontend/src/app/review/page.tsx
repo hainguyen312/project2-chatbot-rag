@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, BookOpen, CircleAlert, Globe, CircleCheck, ClipboardPaste, Download, FileSearch, FileText,
   History, Link2, LoaderCircle, MessageSquareText, Moon, Plus, ScrollText, SearchX, Sun, Trash2, TriangleAlert, Upload, X,
@@ -22,6 +22,10 @@ import { RegionsCard } from "@/components/review/RegionsCard";
 import { type PrepareResult, type V2Meta, recallMap, rememberMap, unmaskDeep } from "@/lib/review-v2";
 import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard";
 import { RemedyBlock } from "@/components/review/RemedyBlock";
+import { DaKiemTraBlock, DanhMucCard, DocHighlight, LocateButton, doanCua, theCua } from "@/components/review/ReviewParts";
+import {
+  type DanhMuc, type TangLuat, type TraCuuPhamVi, TEN_NHOM, daKiemTra, maCanhBao, maDanhMuc, maXemLai, nhomPhatHien, vungTo,
+} from "@/lib/review-ui";
 import type { DeXuatSua, HuongXuLy } from "@/lib/review-remedies";
 
 // ── Kiểu dữ liệu trả về từ /review/analyze ──────────────────────────────────
@@ -43,11 +47,14 @@ type Finding = {
   de_xuat_sua?: DeXuatSua;
   /** Bước 4b: điều khoản chạm chỗ chữ viết tay của bản scan */
   viet_tay?: boolean;
+  /** offset trên văn bản rà soát (v2: bản đã che) — bước 10 tô sáng */
+  vi_tri?: { start?: number | null; end?: number | null } | null;
 };
 type ReviewItem = {
   dieu_khoan: string; trich_dan: string; van_de: string; muc_do: Finding["muc_do"]; tai_lieu: number[];
   /** Lý do chưa kết luận (tầng luật, chữ viết tay chưa xác nhận…) */
   ly_do_xem_lai?: string; viet_tay?: boolean;
+  vi_tri?: { start?: number | null; end?: number | null } | null;
 };
 type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
   /** v2 (bước 4): {ma, ten, …}; bản cũ không có */
@@ -67,7 +74,11 @@ type ReviewResult = Omit<V2Meta, "loai_hop_dong"> & {
   history_error?: string;
   /** Bước 4b: số chỗ viết tay theo trạng thái (không có chữ) */
   vung_viet_tay?: { so_vung: number; chua_xac_nhan: number; xac_nhan: number; sua: number; bo_qua: number };
+  /** Bước 6–8: tầng danh mục, tầng luật, phạm vi tra cứu (chỉ v2) */
+  danh_muc?: DanhMuc; tang_luat?: TangLuat; tra_cuu_pham_vi?: TraCuuPhamVi;
 };
+/** Văn bản để tô sáng: đúng bản mà offset tính trên đó, kèm bảng thay nhãn của tab (nếu có). */
+type DocView = { text: string; map: Record<string, string> | null };
 
 /** Bước 4e (03-thiet-ke.md mục 12): loại hợp đồng chưa hỗ trợ → chỉ thông báo, không có kết luận rà soát. */
 function UnsupportedCard({ r, canChange, onChange, onNew }: {
@@ -266,13 +277,18 @@ function WithMarkers({ text, onMarker, max }: { text: string; onMarker: (n: numb
   );
 }
 
-function FindingCard({ f, passages, onOpen }: { f: Finding; passages: LawPassage[]; onOpen: OpenPassages }) {
+function FindingCard({ f, passages, onOpen, hlId, onLocate, active }: {
+  f: Finding; passages: LawPassage[]; onOpen: OpenPassages;
+  /** bước 10: id nối thẻ ↔ chỗ tô sáng; onLocate chỉ có khi phát hiện có vị trí trên văn bản */
+  hlId?: string; onLocate?: () => void; active?: boolean;
+}) {
   const v = VERDICT[f.danh_gia];
   const Icon = f.danh_gia === "vi_pham" ? TriangleAlert : CircleAlert;
   const openCite = (n: number) => onOpen(f.tai_lieu, f.can_cu[n - 1]?.p);
   const quoted = f.can_cu.map((c, i) => ({ ...c, n: i + 1 })).filter((c) => c.trich);
   return (
-    <article className="rounded-xl p-4" style={{ background: "var(--bg-surface)", border: `1px solid ${f.danh_gia === "vi_pham" ? "var(--danger-border)" : "var(--border)"}` }}>
+    <article id={hlId ? `the-${hlId}` : undefined} className="scroll-mt-24 rounded-xl p-4"
+      style={{ background: "var(--bg-surface)", border: `1px solid ${active ? "var(--accent-text)" : f.danh_gia === "vi_pham" ? "var(--danger-border)" : "var(--border)"}` }}>
       <header className="flex flex-wrap items-center gap-2">
         <Icon size={17} style={{ color: TONE[v.tone].fg }} aria-hidden />
         <h3 className="text-sm font-semibold">{f.dieu_khoan || "Điều khoản"}</h3>
@@ -338,13 +354,17 @@ function FindingCard({ f, passages, onOpen }: { f: Finding; passages: LawPassage
           <BookOpen size={14} aria-hidden />Xem {f.tai_lieu.length} tài liệu đã tra
         </button>
       )}
+      {onLocate && <LocateButton onClick={onLocate} />}
     </article>
   );
 }
 
-function ReviewCard({ item, onOpen }: { item: ReviewItem; onOpen: OpenPassages }) {
+function ReviewCard({ item, onOpen, hlId, onLocate, active }: {
+  item: ReviewItem; onOpen: OpenPassages; hlId?: string; onLocate?: () => void; active?: boolean;
+}) {
   return (
-    <article className="rounded-xl px-4 py-3" style={{ border: "1px dashed var(--border-strong)" }}>
+    <article id={hlId ? `the-${hlId}` : undefined} className="scroll-mt-24 rounded-xl px-4 py-3"
+      style={{ border: `1px dashed ${active ? "var(--accent-text)" : "var(--border-strong)"}` }}>
       <header className="flex flex-wrap items-center gap-2">
         <SearchX size={16} style={{ color: "var(--text-muted)" }} aria-hidden />
         <h3 className="text-sm font-semibold">{item.dieu_khoan || "Điều khoản"}</h3>
@@ -364,14 +384,40 @@ function ReviewCard({ item, onOpen }: { item: ReviewItem; onOpen: OpenPassages }
           <BookOpen size={14} aria-hidden />Xem {item.tai_lieu.length} tài liệu đã tra
         </button>
       )}
+      {onLocate && <LocateButton onClick={onLocate} />}
     </article>
   );
 }
 
-function Result({ r, onOpen }: { r: ReviewResult; onOpen: OpenPassages }) {
+function cuon(el: HTMLElement | null) {
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  el?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+}
+
+function Result({ r, onOpen, doc }: { r: ReviewResult; onOpen: OpenPassages; doc?: DocView | null }) {
   const violations = r.canh_bao.filter((f) => f.danh_gia === "vi_pham").length;
   const src = r.document.type === "file" ? r.document.name : r.document.type === "url" ? r.document.url : "Nội dung dán vào";
   const allIdx = r.passages.map((_, i) => i);
+  // Bước 10 (cờ NEXT_PUBLIC_REVIEW_V2): nhóm theo tầng khi kết quả là v2; lịch sử cũ (không có version) giữ bố cục cũ.
+  const v2 = REVIEW_V2 && r.version === 2;
+  const g = nhomPhatHien(r);
+  const kiem = v2 ? daKiemTra(r) : null;
+  const vung = useMemo(() => (doc ? vungTo(r, doc.text.length) : []), [r, doc]);
+  const located = useMemo(() => new Set(vung.map((v) => v.id)), [vung]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const hl = (id: string) => ({
+    hlId: id, active: activeId === id,
+    onLocate: located.has(id) ? () => { setActiveId(id); cuon(doanCua(id)); } : undefined,
+  });
+  const pick = (id: string) => { setActiveId(id); cuon(theCua(id)); };
+  const cb = (i: number) => <FindingCard key={i} f={r.canh_bao[i]} passages={r.passages} onOpen={onOpen} {...hl(maCanhBao(i))} />;
+  const xl = (i: number) => <ReviewCard key={i} item={r.can_xem_lai[i]} onOpen={onOpen} {...hl(maXemLai(i))} />;
+  const XEM_LAI_NOTE = (
+    <p className="-mt-1 mb-3 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+      Có dấu hiệu bất thường nhưng chưa tìm được căn cứ (Pháp Điển hoặc nguồn web tin cậy) đủ để kết luận — không
+      phải cảnh báo vi phạm. Nên hỏi luật sư hoặc tra cứu thêm.
+    </p>
+  );
   return (
     <div className="pb-16">
       <div className="mt-8 rounded-xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
@@ -405,6 +451,7 @@ function Result({ r, onOpen }: { r: ReviewResult; onOpen: OpenPassages }) {
                 <Pill tone="muted">{r.canh_bao.length} cảnh báo</Pill>
               </>}
           {r.can_xem_lai.length > 0 && <Pill tone="muted">{r.can_xem_lai.length} điều khoản nên xem lại</Pill>}
+          {v2 && g.danh_muc.length > 0 && <Pill tone="muted">{g.danh_muc.length} mục thiếu hoặc chưa đủ</Pill>}
           {r.vung_viet_tay && r.vung_viet_tay.chua_xac_nhan + r.vung_viet_tay.bo_qua > 0 && (
             <Pill tone="muted">{r.vung_viet_tay.chua_xac_nhan + r.vung_viet_tay.bo_qua} chỗ viết tay chưa đọc được</Pill>
           )}
@@ -424,24 +471,64 @@ function Result({ r, onOpen }: { r: ReviewResult; onOpen: OpenPassages }) {
         </div>
       )}
 
-      <Section title="Cảnh báo pháp lý" aside={r.canh_bao.length > 0 && <span className="text-xs" style={{ color: "var(--text-muted)" }}>Mỗi cảnh báo kèm căn cứ từ Pháp Điển hoặc nguồn web</span>}>
-        {r.canh_bao.length === 0 ? (
-          <p className="flex items-center gap-2 text-sm" style={{ color: "var(--ok-text)" }}>
-            <CircleCheck size={16} aria-hidden /> Không phát hiện điều khoản trái luật có căn cứ ở phần đã rà soát.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-3">{r.canh_bao.map((f, i) => <FindingCard key={i} f={f} passages={r.passages} onOpen={onOpen} />)}</div>
-        )}
-      </Section>
-
-      {r.can_xem_lai.length > 0 && (
-        <Section title="Điều khoản nên xem lại">
-          <p className="-mt-1 mb-3 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            Có dấu hiệu bất thường nhưng chưa tìm được căn cứ (Pháp Điển hoặc nguồn web tin cậy) đủ để kết luận — không
-            phải cảnh báo vi phạm. Nên hỏi luật sư hoặc tra cứu thêm.
-          </p>
-          <div className="flex flex-col gap-2">{r.can_xem_lai.map((it, i) => <ReviewCard key={i} item={it} onOpen={onOpen} />)}</div>
+      {doc && (
+        <Section title="Văn bản đã rà soát"
+          aside={vung.length > 0 && <span className="text-xs" style={{ color: "var(--text-muted)" }}>Bấm vào chỗ tô sáng để xem phát hiện</span>}>
+          <DocHighlight text={doc.text} map={doc.map} vung={vung} activeId={activeId} onPick={pick} />
         </Section>
+      )}
+
+      {v2 ? (
+        <>
+          <Section title={TEN_NHOM.trai_luat} aside={g.trai_luat.length > 0 && <span className="text-xs" style={{ color: "var(--text-muted)" }}>Mỗi cảnh báo kèm căn cứ từ Pháp Điển hoặc nguồn web</span>}>
+            {g.trai_luat.length === 0 ? (
+              <p className="flex items-center gap-2 text-sm" style={{ color: "var(--ok-text)" }}>
+                <CircleCheck size={16} aria-hidden /> Không phát hiện điều khoản trái luật có căn cứ ở phần đã rà soát.
+              </p>
+            ) : <div className="flex flex-col gap-3">{g.trai_luat.map(cb)}</div>}
+          </Section>
+          {g.bat_loi.length > 0 && (
+            <Section title={TEN_NHOM.bat_loi}><div className="flex flex-col gap-3">{g.bat_loi.map(cb)}</div></Section>
+          )}
+          {(g.danh_muc.length > 0 || g.thieu_sot.length > 0) && (
+            <Section title={TEN_NHOM.thieu}>
+              {g.danh_muc.length > 0 && r.danh_muc && (
+                <div className="flex flex-col gap-2">
+                  {g.danh_muc.map((i) => <DanhMucCard key={i} f={r.danh_muc!.phat_hien[i]} id={maDanhMuc(i)}
+                    active={activeId === maDanhMuc(i)}
+                    onLocate={located.has(maDanhMuc(i)) ? () => { setActiveId(maDanhMuc(i)); cuon(doanCua(maDanhMuc(i))); } : undefined} />)}
+                </div>
+              )}
+              {g.thieu_sot.length > 0 && (
+                <ul className="list-disc space-y-1 pl-5 text-sm" style={{ color: "var(--text-secondary)" }}>
+                  {g.thieu_sot.map((t, i) => <li key={i}>{t}</li>)}
+                </ul>
+              )}
+            </Section>
+          )}
+          {g.xem_lai.length > 0 && (
+            <Section title={TEN_NHOM.xem_lai}>{XEM_LAI_NOTE}<div className="flex flex-col gap-2">{g.xem_lai.map(xl)}</div></Section>
+          )}
+        </>
+      ) : (
+        <>
+          <Section title="Cảnh báo pháp lý" aside={r.canh_bao.length > 0 && <span className="text-xs" style={{ color: "var(--text-muted)" }}>Mỗi cảnh báo kèm căn cứ từ Pháp Điển hoặc nguồn web</span>}>
+            {r.canh_bao.length === 0 ? (
+              <p className="flex items-center gap-2 text-sm" style={{ color: "var(--ok-text)" }}>
+                <CircleCheck size={16} aria-hidden /> Không phát hiện điều khoản trái luật có căn cứ ở phần đã rà soát.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-3">{r.canh_bao.map((_, i) => cb(i))}</div>
+            )}
+          </Section>
+
+          {r.can_xem_lai.length > 0 && (
+            <Section title="Điều khoản nên xem lại">
+              {XEM_LAI_NOTE}
+              <div className="flex flex-col gap-2">{r.can_xem_lai.map((_, i) => xl(i))}</div>
+            </Section>
+          )}
+        </>
       )}
 
       {r.y_chinh.length > 0 && (
@@ -460,13 +547,15 @@ function Result({ r, onOpen }: { r: ReviewResult; onOpen: OpenPassages }) {
         </Section>
       )}
 
-      {r.thieu_sot.length > 0 && (
+      {!v2 && r.thieu_sot.length > 0 && (
         <Section title="Nội dung nên bổ sung">
           <ul className="list-disc space-y-1 pl-5 text-sm" style={{ color: "var(--text-secondary)" }}>
             {r.thieu_sot.map((t, i) => <li key={i}>{t}</li>)}
           </ul>
         </Section>
       )}
+
+      {kiem && <DaKiemTraBlock k={kiem} />}
 
       <p className="mt-10 border-t pt-4 text-xs leading-relaxed" style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}>
         {r.disclaimer}
@@ -555,8 +644,10 @@ function HistoryList({ items, activeId, loading, error, onOpen, onNew }: {
   );
 }
 
-function SavedBar({ item, onDownload, onDelete, onAskInChat, busy }: {
+function SavedBar({ item, onDownload, onDelete, onAskInChat, busy, hideText }: {
   item: HistoryDetail; onDownload: () => void; onDelete: () => void; onAskInChat?: () => void; busy: boolean;
+  /** bước 10: kết quả bên dưới đã hiện văn bản kèm tô sáng */
+  hideText?: boolean;
 }) {
   const [showText, setShowText] = useState(false);
   return (
@@ -570,7 +661,7 @@ function SavedBar({ item, onDownload, onDelete, onAskInChat, busy }: {
             <Download size={14} aria-hidden />Tải file gốc
           </button>
         )}
-        {item.text && (
+        {item.text && !hideText && (
           <button type="button" onClick={() => setShowText((v) => !v)} aria-expanded={showText}
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
             style={{ border: "1px solid var(--border-strong)" }}>
@@ -638,6 +729,7 @@ export default function ReviewPage() {
   const [drawer, setDrawer] = useState(false);
   /** Panel "Căn cứ pháp lý": nhóm điều luật đang xem + điều cần cuộn tới (nonce để bấm lại vẫn cuộn) */
   const [panel, setPanel] = useState<{ idx: number[]; focus?: number; nonce: number } | null>(null);
+  const [doc, setDoc] = useState<DocView | null>(null);
   const openPassages = useCallback((idx: number[], focus?: number) => {
     setPanel({ idx, focus, nonce: Date.now() });
   }, []);
@@ -662,6 +754,7 @@ export default function ReviewPage() {
       const data: HistoryDetail = await (await historyApi(`/${encodeURIComponent(id)}`)).json();
       const map = recallMap(id);          // v2: bảng ánh xạ của tab này (nếu chính tab này vừa rà soát)
       setSaved(data); setResult(normalizeResult(map ? unmaskDeep(data.result, map) : data.result)); setPanel(null); setUrlId(id);
+      setDoc(data.text ? { text: data.text, map } : null);   // lịch sử lưu đúng văn bản đã rà soát (v2: bản đã che)
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không mở được lượt rà soát");
@@ -736,8 +829,10 @@ export default function ReviewPage() {
       await readSSE(res, (ev) => {
         if (ev.type === "status") setStage(String(ev.stage));
         else if (ev.type === "result") {
-          const raw = ev as unknown as ReviewResult;
-          got = normalizeResult(map ? unmaskDeep(raw, map) : raw); setResult(got);
+          // bước 10: bản đã che tách ra TRƯỚC khi thay nhãn, để offset tô sáng còn đúng
+          const { van_ban, ...raw } = ev as unknown as ReviewResult & { van_ban?: string };
+          got = normalizeResult(map ? unmaskDeep(raw as ReviewResult, map) : raw as ReviewResult); setResult(got);
+          setDoc(typeof van_ban === "string" && van_ban ? { text: van_ban, map } : null);
         }
         else if (ev.type === "error") setError(String(ev.message));
       });
@@ -1029,11 +1124,12 @@ export default function ReviewPage() {
             )}
 
             {saved && !openingId && <SavedBar item={saved} onDownload={downloadFile} onDelete={deleteSaved}
-              onAskInChat={canAskInChat ? askInChat : undefined} busy={actionBusy} />}
+              onAskInChat={canAskInChat ? askInChat : undefined} busy={actionBusy}
+              hideText={REVIEW_V2 && !!doc && result?.trang_thai !== "chua_ho_tro"} />}
             {result && !openingId && (result.trang_thai === "chua_ho_tro"
               ? <UnsupportedCard r={result} canChange={!!prep} onChange={() => setResult(null)}
                   onNew={() => { setResult(null); setPrep(null); }} />
-              : <Result r={result} onOpen={openPassages} />)}
+              : <Result key={saved?.id ?? "moi"} r={result} onOpen={openPassages} doc={REVIEW_V2 ? doc : null} />)}
             {!result && <div className="pb-16" />}
           </div>
         </main>

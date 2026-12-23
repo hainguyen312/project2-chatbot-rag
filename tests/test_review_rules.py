@@ -640,3 +640,11 @@ def test_ben_tuong_doi():
     assert A.ben_tuong_doi("ben_dat_coc", "ben_dat_coc") == "nguoi_dung"
     assert A.ben_tuong_doi("ben_dat_coc", "ben_nhan_dat_coc") == "ben_kia"
     assert A.ben_tuong_doi("ben_dat_coc", "trung_lap") is None and A.ben_tuong_doi("ben_dat_coc", None) is None
+
+
+def test_ten_rule_from_verified_can_cu():
+    """Bước 10: tên rule cho mục "đã kiểm tra những gì" lấy từ căn cứ đã xác minh trong YAML, không viết tay."""
+    assert A.ten_rule("LAI_SUAT_VAY_TRAN") == "Lãi suất (Bộ luật Dân sự 2015, Điều 468 khoản 1)"
+    assert A.ten_rule("KHONG_CO") == "KHONG_CO"
+    for r in E.load()[0]:
+        assert A.ten_rule(r["id"]) and A.ten_rule(r["id"]) != r["id"]
