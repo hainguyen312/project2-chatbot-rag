@@ -4,7 +4,7 @@
  * Linh vật dê thẩm phán ở góc trên bên phải khung chat. Lúc chờ: thở, chớp mắt, gõ búa; đang trả lời: ngước nhìn, hiện bong bóng suy nghĩ;
  * vừa có câu trả lời (`answers` tăng): bóng đèn sáng trên đầu, gõ búa hai cái rồi về dáng chờ.
  * Chuyển động chạy mãi cạnh chỗ đọc nên phải tắt được: bấm vào linh vật để dừng/chạy, nhớ lựa chọn trên trình duyệt.
- * Máy bật "giảm chuyển động" và chưa chọn gì → đứng yên.
+ * Chưa chọn gì thì chạy, kể cả khi máy bật "giảm chuyển động" (như các hình Lottie khác, xem LottiePlayer).
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
@@ -12,23 +12,20 @@ import { LottieSwap } from "./LottieSwap";
 
 const KEY = "mascot-motion";
 const ANSWER_MS = 4200; // mascot-answer.json dài 3,8 giây; khung cuối trùng dáng chờ nên chờ dư một chút không bị giật
-const REDUCE = "(prefers-reduced-motion: reduce)";
 const listeners = new Set<() => void>();
 let chosen: boolean | null = null; // lựa chọn trong phiên, dùng khi localStorage bị chặn
 
 function subscribe(fn: () => void) {
-  const mq = window.matchMedia(REDUCE);
   listeners.add(fn);
-  mq.addEventListener("change", fn);
-  return () => { listeners.delete(fn); mq.removeEventListener("change", fn); };
+  return () => { listeners.delete(fn); };
 }
 function isMoving() {
   if (chosen !== null) return chosen;
   try {
     const saved = localStorage.getItem(KEY);
     if (saved) return saved === "on";
-  } catch { /* không đọc được: theo cài đặt của máy */ }
-  return !window.matchMedia(REDUCE).matches;
+  } catch { /* không đọc được: coi như chưa chọn */ }
+  return true;
 }
 function setMoving(on: boolean) {
   chosen = on;
