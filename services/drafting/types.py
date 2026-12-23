@@ -18,7 +18,7 @@ THU_TU = ("vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha", "dat_coc", "mua
 KIEU = {"tien", "phan_tram", "thang", "ngay", "chu", "chon", "so", "nam", "can_cuoc", "dien_thoai", "so_tai_khoan"}
 _NHAN_DIEN = {"id", "ten", "kieu", "dinh_danh", "mac_dinh", "theo_thang", "ten_goi", "dong_tu_goi"}      # khoá mà bước nhận diện đọc
 _THE = {"bat_buoc", "nhom", "ben", "khi", "goi_nhap", "in_ra", "lua_chon", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong", "nhac_qua_khu",
-        "tran_tu_rule", "nhan_che", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu", "nhac_khi", "nhac_qua_khu_bat"}                      # khoá của thẻ điền, xem mau.py
+        "tran_tu_rule", "nhan_che", "cua", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu", "nhac_khi", "nhac_qua_khu_bat"}                      # khoá của thẻ điền, xem mau.py
 
 
 class KhaiBaoLoi(ValueError):
@@ -106,6 +106,10 @@ def doc_loai(d: dict, scope: Optional[dict] = None) -> Loai:
         can(set(vai_tro) == {v["ma"] for v in scope["vai_tro"]}, "vai_tro không khớp scopes")
     for t in d.get("truong") or []:
         can(set(t) <= _NHAN_DIEN | _THE, f"trường {t.get('id')}: khoá lạ {sorted(set(t) - _NHAN_DIEN - _THE)}")
+        # Bản lưu vào tài khoản chỉ có thông tin của chính người dùng, nên ô định danh nào cũng phải rõ là của ai
+        chu = [x for x in (t.get("ben"), t.get("cua")) if x is not None]
+        can(len(chu) == 1 and chu[0] in {*vai_tro, *([mau.CA_HAI] if t.get("cua") else [])} if t.get("dinh_danh") else t.get("cua") is None,
+            f"trường {t.get('id')}: ô định danh phải khai đúng một trong ben, cua; ô khác không có cua")
     truong = tuple(Truong(**{**{k: v for k, v in t.items() if k in _NHAN_DIEN}, "ten_goi": tuple(t.get("ten_goi") or ()), "dong_tu_goi": tuple(t.get("dong_tu_goi") or ())})
                    for t in d.get("truong") or [])
     can(len({t.id for t in truong}) == len(truong), "trùng mã trường")

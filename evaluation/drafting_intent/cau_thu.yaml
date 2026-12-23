@@ -128,7 +128,7 @@
 - {id: d114, nguon: ai, tap: dev, cau: "bán xe máy cho người ta rồi mà họ không chịu sang tên", nhanh: hoi_dap, loai: ban_xe}
 - {id: d115, nguon: ai, tap: dev, cau: "thiết kế logo xong rồi mà khách không trả tiền", nhanh: hoi_dap, loai: dich_vu}
 # Phía ngược lại: có kể chuyện nhưng nhờ soạn thật
-- {id: d116, nguon: ai, tap: dev, cau: "bạn tôi mượn 50 triệu không có giấy tờ, giờ làm giúp tôi giấy xác nhận nợ", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_cho_vay, goi_y: {so_tien: 50000000}}
+- {id: d116, nguon: ai, tap: dev, cau: "bạn tôi mượn 50 triệu không có giấy tờ, giờ làm giúp tôi giấy xác nhận nợ", nhanh: ro, loai: xac_nhan_no, vai_tro: ben_cho_vay, goi_y: {goc_ban_dau: 50000000}}
 - {id: d117, nguon: ai, tap: dev, cau: "hôm trước thuê nhà chỉ nói miệng, giờ soạn giúp hợp đồng thuê nhà", nhanh: ro, loai: thue_nha}
 - {id: d118, nguon: ai, tap: dev, cau: "tôi đưa cọc rồi mà chưa có giấy, viết hộ tôi hợp đồng đặt cọc", nhanh: ro, loai: dat_coc, vai_tro: ben_dat_coc}
 # Trùng tiền tố câu chào, không dấu, sai chính tả, giọng địa phương, tên viết thường

@@ -2,6 +2,7 @@
 # Backup hằng ngày (cron user deploy, xem docs/deploy/RUNBOOK.md):
 #   - MySQL `law` (dữ liệu pháp điển + usage_daily)  → mysql-law.sql.gz      (mysqldump trong container)
 #   - MongoDB Atlas (chat, memory, vai trò, rà soát) → mongo.archive.gz      (mongodump, image mongo)
+#     TRỪ các bảng drafting_* (văn bản người dùng lưu): sao lưu riêng, tối đa 14 ngày — scripts/backup_drafting.sh
 #   - sha256sums + manifest.txt (số dòng pddieu, kích thước)
 # Neo4j và Milvus KHÔNG backup: dựng lại từ MySQL (RUNBOOK "Dựng lại Neo4j / Milvus").
 #
@@ -55,14 +56,16 @@ backup_mongo() {
   if [ "$SKIP_MONGO" = 1 ]; then log "SKIP_MONGO=1 — bỏ qua MongoDB"; return 0; fi
   uri="$(env_get MONGODB_URI)"; db="$(env_get MONGODB_DB)"
   [ -n "$uri" ] || { log "LỖI: không có MONGODB_URI trong $ENV_FILE"; return 1; }
+  # Loại được bảng chỉ khi biết tên cơ sở dữ liệu; thiếu thì dừng, không chép nhầm văn bản người dùng vào bản giữ lâu.
+  [ -n "$db" ] || { log "LỖI: không có MONGODB_DB trong $ENV_FILE"; return 1; }
   docker image inspect "$MONGO_IMAGE" >/dev/null 2>&1 || docker pull -q "$MONGO_IMAGE" >/dev/null \
     || { log "LỖI: không tải được $MONGO_IMAGE"; return 1; }
   # URI qua biến môi trường (không lộ trên dòng lệnh / ps); ghi thẳng vào thư mục backup.
-  MONGO_URI="$uri" docker run --rm -e MONGO_URI -v "$dir:/out" --user "$(id -u):$(id -g)" \
-    "$MONGO_IMAGE" sh -c 'exec mongodump --uri="$MONGO_URI" '"${db:+--db=$db}"' --archive=/out/mongo.archive.gz --gzip --quiet' \
+  MONGO_URI="$uri" docker run --rm -e MONGO_URI ${MONGO_NETWORK:+--network "$MONGO_NETWORK"} -v "$dir:/out" --user "$(id -u):$(id -g)" \
+    "$MONGO_IMAGE" sh -c 'exec mongodump --uri="$MONGO_URI" '"--db=$db"' --excludeCollectionsWithPrefix=drafting_ --archive=/out/mongo.archive.gz --gzip --quiet' \
     || { log "LỖI: mongodump thất bại"; return 1; }
   gzip -t "$dir/mongo.archive.gz" || { log "LỖI: file mongo.archive.gz hỏng/thiếu"; return 1; }
-  printf 'mongo db=%s bytes=%s\n' "${db:-(tất cả)}" "$(stat -c %s "$dir/mongo.archive.gz")" >>"$dir/manifest.txt"
+  printf 'mongo db=%s bytes=%s\n' "$db" "$(stat -c %s "$dir/mongo.archive.gz")" >>"$dir/manifest.txt"
   log "MongoDB OK ($(du -h "$dir/mongo.archive.gz" | cut -f1))"
 }
 

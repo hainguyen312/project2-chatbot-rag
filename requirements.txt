@@ -16,6 +16,7 @@ scikit-learn==1.5.*
 bm25s>=0.2   # BM25 lexical cho hybrid retrieval (retrieve/lexical_bm25.py)
 
 pymongo
+cryptography                 # mã hoá văn bản lưu vào tài khoản (services/drafting/luu.py)
 PyYAML                # services/contract_review/scopes/*.yaml (loại hợp đồng, vai trò các bên)
 pymysql               # MySQL pddieu (retrieval, agent, đồ thị, BM25, eval)
 firebase-admin        # rag_api: xác thực + TTS (import khi khởi động)

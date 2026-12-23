@@ -155,7 +155,7 @@ truong:                             # khoá riêng của mẫu này: tinh, khong
   - {id: vay_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_vay, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
   - {id: vay_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_vay, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
   - {id: vay_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_vay}
-  - {id: noi_ky, ten: Nơi ký, nhom: Ký kết, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
+  - {id: noi_ky, ten: Nơi ký, nhom: Ký kết, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, cua: ca_hai, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
 van_ban:
   quoc_hieu: ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc"]      # theo thói quen trình bày, không phải luật buộc
   tieu_de: GIẤY XÁC NHẬN NỢ

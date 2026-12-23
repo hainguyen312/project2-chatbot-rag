@@ -63,6 +63,7 @@
    },
    "nhac_trong": "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay.",
    "nhan_che": "STK",
+   "cua": "ben_vay",
    "dinh_danh": true
   },
   {
@@ -75,6 +76,7 @@
     }
    },
    "nhan_che": "NGAN_HANG",
+   "cua": "ben_vay",
    "dinh_danh": true
   },
   {
@@ -292,6 +294,7 @@
    "kieu": "chu",
    "nhac_trong": "Không bắt buộc. Có ghi thì bên vay phải dùng tiền đúng mục đích này.",
    "nhan_che": "quy_tac",
+   "cua": "ca_hai",
    "dinh_danh": true
   },
   {
@@ -400,6 +403,7 @@
    "kieu": "chu",
    "goi_nhap": "phường/xã …, tỉnh/thành phố …",
    "nhan_che": "NOI_KY",
+   "cua": "ca_hai",
    "dinh_danh": true
   }
  ],
