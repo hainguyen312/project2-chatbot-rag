@@ -24,7 +24,8 @@ import {
 import { CHARACTER_BY_ID, STAFF } from "@/components/office/officeData";
 import { TouchControls } from "@/components/office/TouchControls";
 import { useOfficeChat } from "@/components/office/useOfficeChat";
-import { citedPassages } from "@/components/chat/MessageRow";
+import { AskLawButton, citedPassages } from "@/components/chat/MessageRow";
+import { MOCK_LABEL, lawQuestion } from "@/lib/chat-safety";
 import type { Passage as ChatPassage } from "@/store/chat-store";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import "./office.css";
@@ -446,7 +447,7 @@ function OfficePage() {
   const [mock, setMock] = useState(
     searchParams.get("live") !== "1" && !initialChatId && process.env.NEXT_PUBLIC_OFFICE_DATA !== "live",
   );
-  const { messages, busy, status, error, send, stop, reset, chats, activeChat, chatsLoading, openChat } = useOfficeChat(
+  const { messages, busy, status, error, send, askLaw, lawIdx, stop, reset, chats, activeChat, chatsLoading, openChat } = useOfficeChat(
     mock,
     initialChatId,
   );
@@ -650,6 +651,12 @@ function OfficePage() {
               </button>
             )}
           </div>
+          {mock && (
+            <p className="mx-4 mb-2 shrink-0 rounded-md px-3 py-2 text-xs font-medium"
+              style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-text)" }}>
+              {MOCK_LABEL}. Muốn hỏi thật, chọn “Thật” ở thanh trên.
+            </p>
+          )}
           {!mock && tab === "chat" && (
             <div className="flex shrink-0 items-center gap-1.5 truncate px-4 pb-2 text-xs" style={{ color: "var(--text-muted)" }}
               title={activeChat?.title}>
@@ -724,8 +731,13 @@ function OfficePage() {
                         </div>
                       </div>
                     ) : (
-                      <AnswerBlock key={i} content={m.content} passages={m.passages} cacheHit={m.cache_hit}
-                        onOpenDocs={() => setDocsOpen(m.passages ?? [])} />
+                      <div key={i}>
+                        <AnswerBlock content={m.content} passages={m.passages} cacheHit={m.cache_hit} mock={mock}
+                          onOpenDocs={() => setDocsOpen(m.passages ?? [])} />
+                        {!mock && lawQuestion(messages, i) !== null && (
+                          <AskLawButton onClick={() => void askLaw(i, mode)} busy={busy} waiting={lawIdx === i} />
+                        )}
+                      </div>
                     ),
                   )}
                   {busy && (
@@ -815,8 +827,8 @@ function OfficePage() {
 
 /** Câu trả lời của luật sư: cùng kiểu văn bản + thẻ căn cứ với trang chat */
 function AnswerBlock({
-  content, passages, cacheHit, onOpenDocs,
-}: { content: string; passages?: Passage[]; cacheHit?: boolean; onOpenDocs: () => void }) {
+  content, passages, cacheHit, mock, onOpenDocs,
+}: { content: string; passages?: Passage[]; cacheHit?: boolean; mock?: boolean; onOpenDocs: () => void }) {
   const list = passages ?? [];
   const cited = citedPassages(content, list as unknown as ChatPassage[]);
   const web = list.filter((p) => p.source === "web" && p.url);
@@ -826,6 +838,7 @@ function AnswerBlock({
       <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium" style={{ color: "var(--text-muted)" }}>
         <Scale size={13} aria-hidden />LS. Hải{cacheHit ? ", trả lời đã lưu" : ""}
       </div>
+      {mock && <p className="mb-1.5 text-xs font-semibold" style={{ color: "var(--danger-text)" }}>{MOCK_LABEL}</p>}
       <div className="answer-prose office-answer min-w-0 break-words">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
       </div>

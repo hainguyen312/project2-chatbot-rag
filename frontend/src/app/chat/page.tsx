@@ -41,7 +41,7 @@ import { type PrepareCoVung, anhXaTuIntake } from "@/lib/handwriting";
 import { OFFICE_3D } from "@/lib/flags";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
-import { keepSafety, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
+import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -186,7 +186,7 @@ export default function ChatPage() {
   /** Đang gõ dần câu trả lời đã nhận đủ (Markdown qua BotBubble). */
   const [revealedStreamText, setRevealedStreamText] = useState("");
   /** Đoạn an toàn hiện ngay khi nhận được, trước khi có phần trả lời luật */
-  const [safetyNow, setSafetyNow] = useState<{ chatId: string; text: string; waiting: boolean } | null>(null);
+  const [safetyNow, setSafetyNow] = useState<{ chatId: string; text: string; waiting: boolean; lawIdx?: number } | null>(null);
   /** true trong lúc reveal (kể cả chưa có ký tự nào — hiện bubble chờ). */
   const [postStreamReveal, setPostStreamReveal] = useState(false);
   const [darkMode, toggleDarkMode]       = useThemeMode();
@@ -370,7 +370,8 @@ export default function ChatPage() {
     setRenameValue("");
   };
 
-  async function onSend(e?: FormEvent, override?: string, plain = false) {
+  /** `lawIdx`: bấm [Tôi đang hỏi về pháp luật] dưới tin nhắn đó, trả lời luật cho đúng câu hỏi đứng trước. */
+  async function onSend(e?: FormEvent, override?: string, plain = false, lawIdx?: number) {
     e?.preventDefault();
     // Chặn re-entrant: nếu đang xử lý 1 request trước đó, bỏ qua submit này.
     if (sendingRef.current) return;
@@ -404,16 +405,15 @@ export default function ChatPage() {
     // Bước 4c: cuộc trò chuyện có hợp đồng → che giá trị có trong bảng ánh xạ trước khi lưu và gửi đi
     const reviewIds = validIds(chat.review_ids);
     // Bước 4d: thẻ tài liệu đang chờ câu hỏi → lượt này kèm tài liệu (bản đã che ở backend) làm ngữ cảnh
-    const intakeId = REVIEW_CHAT_INTAKE ? pendingIntake(chat.messages, Date.now()) : null;
+    const intakeId = REVIEW_CHAT_INTAKE
+      ? pendingIntake(lawIdx === undefined ? chat.messages : chat.messages.slice(0, Math.max(0, lawIdx - 1)), Date.now()) : null;
     const maskIds = [...reviewIds, ...(intakeId ? [intakeId] : [])];
     const promptOut = maskIds.length ? maskWith(promptSent, mergedMapping(maskIds).anhXa) : promptSent;
-    const nextMessages: Message[] = [
-      ...chat.messages,
-      { role: "user", content: promptOut },
-    ];
+    const law = lawIdx !== undefined;
+    const nextMessages: Message[] = law ? chat.messages : [...chat.messages, { role: "user", content: promptOut }];
 
     try {
-      await patchChat(chatId, { messages: nextMessages, ...provisionalTitle(nextMessages, chat) });
+      if (!law) await patchChat(chatId, { messages: nextMessages, ...provisionalTitle(nextMessages, chat) });
     } catch (err) {
       // Lưu thất bại (vd. MongoDB lỗi): nhả khóa để người dùng gửi lại được.
       console.error("[onSend] patchChat", err);
@@ -423,8 +423,13 @@ export default function ChatPage() {
       return;
     }
 
-    setInput("");
-    setPendingChatId(chatId);
+    if (law) {
+      chatActions.setError(null);
+      setSafetyNow({ chatId, text: "", waiting: true, lawIdx });
+    } else {
+      setInput("");
+      setPendingChatId(chatId);
+    }
     setPendingStatus(null);
 
     let fullText = "";
@@ -435,23 +440,23 @@ export default function ChatPage() {
     let metaMemoriesUsed: MemoryUsed[] = [];
     let safety: AnToan | null = null;
     let safetyText = "";
-    const firstTurn = nextMessages.filter((m) => m.role === "user").length === 1;
+    let failed = false;
+    const firstTurn = !law && nextMessages.filter((m) => m.role === "user").length === 1;
     let reviewMeta: { review_ids_moi?: string[]; review_ids_mat?: string[] } | null = null;
 
     const persistAssistant = async (content: string) => {
-      await patchChat(chatId, {
-        messages: [...nextMessages, {
-          role: "assistant",
-          content,
-          passages: metaPassages,
-          tts_url: null,
-          confidence_score: metaConfidence,
-          hallucination_warning: metaHallucination,
-          cache_hit: metaCacheHit,
-          memories_used: metaMemoriesUsed,
-          ...(safety ? { an_toan: safety } : {}),
-        }],
-      });
+      const reply: Message = {
+        role: "assistant",
+        content,
+        passages: metaPassages,
+        tts_url: null,
+        confidence_score: metaConfidence,
+        hallucination_warning: metaHallucination,
+        cache_hit: metaCacheHit,
+        memories_used: metaMemoriesUsed,
+        ...(safety ? { an_toan: safety } : {}),
+      };
+      await patchChat(chatId, { messages: law ? insertAfter(nextMessages, lawIdx, reply) : [...nextMessages, reply] });
     };
 
     try {
@@ -463,7 +468,8 @@ export default function ChatPage() {
         headers,
         body: JSON.stringify({
           prompt: promptOut,
-          history: nextMessages,
+          history: law ? nextMessages.slice(0, lawIdx) : nextMessages,
+          ...(law ? { hoi_luat: true } : {}),
           query_mode: queryMode,
           user_id: userId,
           chat_id: chatId,
@@ -524,16 +530,17 @@ export default function ChatPage() {
               const s = readSafety(evt);
               if (s) {
                 safety = s.luu;
-                if (s.doan) {
-                  safetyText = s.doan;
-                  setSafetyNow({ chatId, text: s.doan, waiting: evt.action === "proceed" });
-                }
+                if (s.doan) safetyText = s.doan;
+                // Chưa có đoạn nào mà còn phải tra luật thì chỉ hiện dòng chờ, không hiệu ứng
+                if (!law && (s.doan || evt.action === "proceed"))
+                  setSafetyNow({ chatId, text: safetyText, waiting: evt.action === "proceed" });
               }
             } else if (evt.type === "token") {
               fullText += evt.text ?? "";
             } else if (evt.type === "error") {
               setPendingStatus(null); setPendingChatId(null); setAgentStep(null);
               setStreamingChatId(chatId);
+              failed = true;
               fullText += `\n\n⚠️ ${evt.message}`;
               break;
             } else if (evt.type === "done") {
@@ -543,6 +550,7 @@ export default function ChatPage() {
         }
       }
 
+      if (law && (failed || !fullText.trim())) throw new Error("Không trả lời được phần luật");
       const answer =
         fullText.trim() ||
         "Mình chưa thể tạo câu trả lời. Vui lòng thử lại.";
@@ -550,6 +558,7 @@ export default function ChatPage() {
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
       await persistAssistant(answer);
       setSafetyNow(null);
+      if (law) { setSelectedPassages(null); setSelectedMsgIdx(null); setPassageFocus(null); }      // vị trí các tin phía sau đã dịch
       // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
       const rm = reviewMeta as { review_ids_moi?: string[]; review_ids_mat?: string[] } | null;
       if (rm && (rm.review_ids_moi?.length || rm.review_ids_mat?.length)) {
@@ -575,6 +584,11 @@ export default function ChatPage() {
       setStreamingChatId(null);
     } catch (err) {
       console.error("[onSend]", err);
+      if (law) {
+        // Đoạn an toàn và nút vẫn còn đó: chỉ báo lỗi, không ghi thêm tin nhắn
+        chatActions.setError(err instanceof UserFacingError ? err.message : "Mình chưa trả lời được phần pháp luật. Bạn bấm lại nút giúp mình nhé.");
+        return;
+      }
       const errMsg = keepSafety(safetyText, err instanceof UserFacingError ? err.message : "Mình gặp lỗi kết nối. Vui lòng thử lại sau.");
       metaPassages = [];
       await persistAssistant(errMsg);
@@ -1407,6 +1421,10 @@ export default function ChatPage() {
                         onIntake={REVIEW_CHAT_INTAKE ? (i, ev) => void onIntake(i, ev) : undefined}
                         intakeBusy={sending || !!chatPrep}
                         now={now}
+                        onAskLaw={lawQuestion(activeChat.messages, idx) !== null
+                          ? () => void onSend(undefined, lawQuestion(activeChat.messages, idx) ?? "", true, idx) : undefined}
+                        askLawBusy={sending}
+                        askLawWaiting={safetyNow?.chatId === activeChat._id && safetyNow.lawIdx === idx}
                       />
                       );
                       // Câu hỏi vừa gửi bay lên nhẹ; tin tải từ lịch sử và câu trả lời (đã hiện dần) giữ nguyên
@@ -1417,11 +1435,11 @@ export default function ChatPage() {
                     {streamingChatId === activeChat._id && (postStreamReveal || revealedStreamText.length > 0) && (
                       <div className="anim-fade-up"><BotBubble content={shown(revealedStreamText) || " "} /></div>
                     )}
-                    {safetyNow?.chatId === activeChat._id && (
+                    {safetyNow?.chatId === activeChat._id && safetyNow.lawIdx === undefined && (
                       <div role="status" aria-live="assertive">
-                        <BotBubble content={safetyNow.text} />
+                        {safetyNow.text && <BotBubble content={safetyNow.text} />}
                         {safetyNow.waiting && (
-                          <p className="mt-3 text-sm" style={{ color: "var(--text-secondary)" }}>Đang tra quy định cho câu hỏi của bạn…</p>
+                          <p className="mt-3 text-sm" style={{ color: "var(--text-secondary)" }}>{LAW_WAITING}</p>
                         )}
                       </div>
                     )}

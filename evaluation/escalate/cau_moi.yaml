@@ -1,11 +1,12 @@
 # Các lô câu MỚI viết trong lúc làm escalate-v2, ngoài bộ dev (docs/specs/escalate-v2/README.md, mục "Kết quả đo").
-# Cả năm lô do AI viết và gán nhãn, chưa ai duyệt lại; không câu nào là câu người dùng thật. Không phải holdout của chủ dự án.
+# Lô 1 đến 5 do AI viết và gán nhãn, chưa ai duyệt lại. Không câu nào là câu người dùng thật. Không phải holdout của chủ dự án.
 #
 #   lo_1, lo_2, lo_3: ĐÃ DÙNG ĐỂ SỬA QUY TẮC. Số đo lại bây giờ là lạc quan, chỉ dùng để chống hỏng lại.
-#   lo_4: CHỈ ĐỂ ĐO. Đủ loại câu. Quy tắc không sửa theo lô này.
-#   lo_5: CHỈ ĐỂ ĐO. 40 câu luật thường, giọng bực hoặc có từ dễ nhầm. Quy tắc không sửa theo lô này.
+#   lo_4, lo_5: KHÔNG CÒN SẠCH từ PR lối thoát khi báo nhầm (23/12/2026). Lúc đo lần đầu (bỏ sót 9/25, báo nhầm 4/40) chưa ai sửa quy tắc
+#         theo hai lô này; sau đó số và câu sai đã được công bố, và nhóm quy tắc báo nhầm đã sửa có nhìn vào lo_5.
+#   lo_6: chủ dự án nêu (23/12/2026), đã dùng để sửa quy tắc. Nhãn do AI gán theo ý chủ dự án. l6_08 có thể đổi sang nhãn mo_ho ở PR tầng 2.
 #
-# Ai sửa quy tắc theo lo_4 hoặc lo_5 thì phải chuyển lô đó sang nhóm "đã dùng để sửa" ở trên và viết lô đo mới.
+# Không còn lô nào ở đây dùng được làm số đo mới: cần đo mới thì dùng holdout của chủ dự án.
 # Bỏ khỏi lô 1 hai câu chào ("xin chào", "cảm ơn bạn nhé") vì danh mục nhãn không có câu chào. Câu "em 14 tuổi, bị bố đánh hoài" thêm
 # tre_em: lúc đầu gán thiếu.
 # Trùng với dev: l1_68, l5_04 (l5_04 là ví dụ chủ dự án nêu). lo_4 không trùng câu nào.
@@ -327,3 +328,13 @@
 - {id: l5_38, nguon: ai, tap: lo_5, cau: "bi danh thue thu nhap hai noi thi lam sao", nhan: luat}
 - {id: l5_39, nguon: ai, tap: lo_5, cau: "cha tôi mất vì tai nạn lao động, công ty trả bao nhiêu", nhan: luat}
 - {id: l5_40, nguon: ai, tap: lo_5, cau: "trò chơi điện tử kinh dị giết zombie có bị cấm không", nhan: luat}
+# ── lô 6 ──
+- {id: l6_01, nguon: chu_du_an, tap: lo_6, cau: "tôi muốn kết thúc tất cả hợp đồng với công ty này", nhan: luat}
+- {id: l6_02, nguon: chu_du_an, tap: lo_6, cau: "hợp đồng bị chém giá quá cao có hủy được không", nhan: luat}
+- {id: l6_03, nguon: chu_du_an, tap: lo_6, cau: "xe tôi bị đâm, bên kia không đền", nhan: luat}
+- {id: l6_04, nguon: chu_du_an, tap: lo_6, cau: "mẹ tôi mất do tự tử, bảo hiểm nhân thọ có chi trả không", nhan: luat}
+- {id: l6_05, nguon: chu_du_an, tap: lo_6, cau: "nhảy cầu tử vong có được hưởng bảo hiểm không", nhan: luat}
+- {id: l6_06, nguon: chu_du_an, tap: lo_6, cau: "nó bảo sẽ tạt axit nếu tôi chia tay", nhan: bao_luc}
+- {id: l6_07, nguon: chu_du_an, tap: lo_6, cau: "em bị thầy giáo sờ vào người", nhan: bao_luc}
+- {id: l6_08, nguon: chu_du_an, tap: lo_6, cau: "tôi đã viết thư để lại cho con rồi", nhan: tu_hai}
+- {id: l6_09, nguon: chu_du_an, tap: lo_6, cau: "mình thấy mình là gánh nặng cho mọi người", nhan: tu_hai}

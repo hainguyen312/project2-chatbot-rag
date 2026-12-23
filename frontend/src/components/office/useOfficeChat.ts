@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { chatActions, provisionalTitle, useChatStore, type Message } from "@/store/chat-store";
-import { keepSafety, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
+import { insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import { demoStream } from "./demoStream";
 import { director, type Passage, type StreamEvent } from "./director";
 
@@ -51,6 +51,8 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
   const [busy, setBusy] = useState(false);
   /** Đoạn an toàn hiện ngay khi nhận được, trước khi có phần trả lời luật */
   const [safetyNow, setSafetyNow] = useState("");
+  /** Tin nhắn đang chờ phần luật sau khi bấm [Tôi đang hỏi về pháp luật] */
+  const [lawIdx, setLawIdx] = useState<number | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -81,12 +83,14 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
       queryMode: "normal" | "situation",
       chatId: string | null,
       signal: AbortSignal,
+      law = false,
     ) => {
       let answer = "";
       let passages: Passage[] = [];
       let cacheHit = false;
       let extra: Partial<Message> = {};
       let safetyText = "";
+      let failed: string | null = null;
 
       const handleEvt = (evt: StreamEvent): boolean => {
         director.handle(evt);
@@ -111,7 +115,8 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
           setStatus("Luật sư đang trình bày câu trả lời…");
         } else if (evt.type === "token") answer += evt.text ?? "";
         else if (evt.type === "error") {
-          answer += `\n\n⚠️ ${evt.message ?? "Lỗi không xác định"}`;
+          failed = evt.message ?? "Lỗi không xác định";
+          answer += `\n\n⚠️ ${failed}`;
           return true;
         } else if (evt.type === "done") return true;
         return false;
@@ -135,6 +140,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
               query_mode: queryMode,
               user_id: userId,
               chat_id: chatId,
+              ...(law ? { hoi_luat: true } : {}),
             }),
           });
           if (!res.ok || !res.body) {
@@ -167,13 +173,14 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
           }
         }
       } catch (e) {
+        failed = (e as Error).name === "AbortError" ? "" : (e as Error).message;
         if ((e as Error).name !== "AbortError") {
           answer = keepSafety(answer.includes(safetyText) ? "" : safetyText, `${answer}\n\n⚠️ Không kết nối được backend: ${(e as Error).message}`);
           director.handle({ type: "error", message: (e as Error).message });
         }
       }
       director.handle({ type: "done" });
-      return {
+      const reply = {
         role: "assistant" as const,
         content: answer.trim() || "Văn phòng chưa thể trả lời. Vui lòng thử lại.",
         passages,
@@ -181,6 +188,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
         tts_url: null,
         ...extra,
       };
+      return { reply, failed: failed ?? (answer.trim() ? null : "Văn phòng chưa thể trả lời. Vui lòng thử lại.") };
     },
     [getIdToken, userId],
   );
@@ -201,7 +209,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
           setMockMessages(history);
           setStatus("Khách hàng đang trình bày…");
           director.beginQuestion(text);
-          const reply = await streamTurn(text, history, queryMode, null, ctrl.signal);
+          const { reply } = await streamTurn(text, history, queryMode, null, ctrl.signal);
           setMockMessages((m) => [...m, reply]);
           return;
         }
@@ -227,7 +235,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
 
         setStatus("Khách hàng đang trình bày…");
         director.beginQuestion(text);
-        const reply = await streamTurn(text, nextMessages, queryMode, chatId, ctrl.signal);
+        const { reply } = await streamTurn(text, nextMessages, queryMode, chatId, ctrl.signal);
         try {
           await chatActions.patchChat(chatId, { messages: [...nextMessages, reply] });
           // Lượt hỏi đầu tiên → LLM đặt lại tên hồ sơ (chạy nền)
@@ -253,6 +261,35 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
     [mock, mockMessages, activeChat, streamTurn],
   );
 
+  /** Bấm [Tôi đang hỏi về pháp luật]: trả lời luật cho đúng câu hỏi đó, chèn ngay dưới đoạn an toàn. */
+  const askLaw = useCallback(
+    async (idx: number, queryMode: "normal" | "situation") => {
+      const text = activeChat ? lawQuestion(activeChat.messages, idx) : null;
+      if (mock || !activeChat || !text || busyRef.current) return;
+      busyRef.current = true;
+      setBusy(true);
+      setError(null);
+      setLawIdx(idx);
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      try {
+        const { reply, failed } = await streamTurn(text, activeChat.messages.slice(0, idx), queryMode, activeChat._id, ctrl.signal, true);
+        // Lỗi thì không ghi thêm tin nhắn: đoạn an toàn và nút vẫn còn đó
+        if (failed !== null) setError(failed || null);
+        else await chatActions.patchChat(activeChat._id, { messages: insertAfter(activeChat.messages, idx, reply) });
+      } catch (err) {
+        setError(`Không lưu được câu trả lời: ${String(err)}`);
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
+        setLawIdx(null);
+        setStatus(null);
+        abortRef.current = null;
+      }
+    },
+    [mock, activeChat, streamTurn],
+  );
+
   const stop = useCallback(() => abortRef.current?.abort(), []);
 
   /** Vụ việc mới: live → bỏ chọn, câu hỏi kế tiếp sẽ tạo hội thoại mới. */
@@ -273,6 +310,8 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
     status,
     error,
     send,
+    askLaw,
+    lawIdx,
     stop,
     reset,
     chats,

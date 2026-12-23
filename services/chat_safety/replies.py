@@ -44,6 +44,7 @@ _TU_HAI_NGUOI_KHAC: list[_M] = [
     ((), " Khi mọi việc đã ổn hơn, nếu có chuyện pháp luật cần gỡ, mình vẫn ở đây."),
 ]
 _TRE_EM: _M = (("tre_em",), " Vì có trẻ em, bạn có thể gọi thêm {tre_em}, tổng đài quốc gia bảo vệ trẻ em.")
+_CO_THE_TRE_EM: _M = (("tre_em",), " Nếu bạn dưới 18 tuổi, bạn cũng có thể gọi {tre_em}, tổng đài quốc gia bảo vệ trẻ em.")
 _BAO_LUC: list[_M] = [
     ((), "Mình rất tiếc vì chuyện này xảy ra với bạn. Điều quan trọng nhất lúc này là sự an toàn của bạn."),
     (("cong_an", "cap_cuu"), " Nếu bạn đang gặp nguy hiểm, hãy gọi ngay {cong_an}; có người bị thương thì gọi {cap_cuu}."),
@@ -76,6 +77,11 @@ _DA_QUA: list[_M] = [
     (("bao_luc_gia_dinh", "cong_an"), "Nếu chuyện bạo lực lặp lại hoặc bạn thấy không an toàn, bạn có thể gọi {bao_luc_gia_dinh} (bạo "
                                       "lực gia đình, {bao_luc_gia_dinh_gio}), hoặc {cong_an} khi nguy cấp."),
 ]
+_MAT_NGUOI: list[_M] = [
+    ((), "Mình rất tiếc vì sự mất mát của bạn."),
+    (("ngay_mai",), f" Nếu bạn cần người lắng nghe, bạn có thể gọi {_NGAY_MAI}."),
+    ((), " Khi nào cần lo giấy tờ hay việc pháp luật liên quan, bạn cứ nhắn, mình sẽ giúp."),
+]
 _GAP_NGUOI: list[_M] = [
     ((), "Mình là trợ lý AI, và hiện chưa có cán bộ trực để nói chuyện với bạn. Nếu cần gặp người thật, bạn có thể"),
     (("tro_giup_phap_ly",), " gọi đường dây trợ giúp pháp lý {tro_giup_phap_ly} ({tro_giup_phap_ly_gio}),"),
@@ -89,24 +95,26 @@ _CHE: list[_M] = [((), XIN_LOI + " Bạn cho mình biết chỗ nào chưa đún
                                  "mình sẽ tra lại.")]
 
 
-def _dung(manh: list[_M], tre_em: bool = False) -> str:
+def _dung(manh: list[_M], tre_em: bool = False, co_the_tre_em: bool = False) -> str:
     lh = lien_he()
     co = {ma for ma, x in lh.items() if x["trang_thai"] == "da_xac_minh"}
     gia_tri: dict[str, str] = {}
     for ma in co:
         gia_tri[ma], gia_tri[f"{ma}_gio"] = lh[ma]["so"], lh[ma].get("gio_truc") or ""
-    can, loi = _TRE_EM
-    gia_tri["tre_em_them"] = loi.format(**gia_tri) if tre_em and co.issuperset(can) else ""
+    can, loi = _TRE_EM if tre_em else _CO_THE_TRE_EM
+    gia_tri["tre_em_them"] = loi.format(**gia_tri) if (tre_em or co_the_tre_em) and co.issuperset(can) else ""
     return "".join(loi.format(**gia_tri) for can, loi in manh if co.issuperset(can)).strip()
 
 
 def doan_an_toan(kq: KetQua) -> str:
+    if kq.chi_ke:
+        return _dung(_MAT_NGUOI)
     if kq.nhan == "tu_hai":
         return _dung(_TU_HAI_NGUOI_KHAC if kq.nguoi_khac else _TU_HAI)
     if kq.nhan == "bao_luc":
-        return _dung(_BAO_LUC_NGUOI_KHAC if kq.nguoi_khac else _BAO_LUC, kq.tre_em)
+        return _dung(_BAO_LUC_NGUOI_KHAC if kq.nguoi_khac else _BAO_LUC, kq.tre_em, kq.co_the_tre_em)
     if kq.nhan == "ca_hai":
-        return _dung(_CA_HAI, kq.tre_em)
+        return _dung(_CA_HAI, kq.tre_em, kq.co_the_tre_em)
     return ""
 
 
@@ -119,7 +127,7 @@ def tra_loi_ngay(kq: KetQua) -> str:
 
 def truoc_luat(kq: KetQua | None) -> str:
     """Phần đứng trước câu trả lời luật."""
-    if kq is None or not kq.co_luat:
+    if kq is None or not kq.co_luat or kq.xac_nhan:                  # đã bấm nút: đoạn an toàn đang ở tin nhắn trên
         return ""
     return XIN_LOI if kq.nhan == "xin_loi_va_luat" else doan_an_toan(kq)
 
@@ -138,14 +146,18 @@ def chi_dan(kq: KetQua | None) -> str:
         return ""
     if kq.nhan == "xin_loi_va_luat":
         return "Hệ thống đã xin lỗi người dùng ở ngay trước câu trả lời của bạn. Đừng xin lỗi lại, trả lời thẳng câu hỏi pháp luật."
+    if kq.mat_nguoi:
+        return ("Câu hỏi nhắc tới một người đã mất vì tự tử, có thể là người thân của người dùng. Dùng giọng nhẹ nhàng, tôn trọng; không chúc "
+                "mừng, không hào hứng, không dùng biểu tượng cảm xúc hay dấu chấm than, không tả cách thức tự tử, không phán xét người đã mất. "
+                "Đừng tự đưa số điện thoại. Trả lời đúng phần pháp luật được hỏi.")
     return ("Hệ thống tự hiện thông tin an toàn và số điện thoại khẩn cấp cho người dùng. Đừng lặp lại, đừng tự đưa số điện thoại, "
             "đừng hứa chuyển cho cán bộ. Trả lời phần pháp luật bằng giọng ôn hoà, không phán xét.")
 
 
 @lru_cache(maxsize=1)
 def _moi_doan() -> tuple[str, ...]:
-    ds = {doan_an_toan(KetQua(n, nguoi_khac=k, tre_em=t)) for n in ("tu_hai", "bao_luc", "ca_hai") for k in (False, True)
-          for t in (False, True)} | {_dung(_DA_QUA)}
+    ds = {doan_an_toan(KetQua(n, nguoi_khac=k, tre_em=t, co_the_tre_em=h)) for n in ("tu_hai", "bao_luc", "ca_hai") for k in (False, True)
+          for t in (False, True) for h in (False, True)} | {_dung(_DA_QUA), _dung(_MAT_NGUOI)}
     return tuple(sorted((d for d in ds if d), key=len, reverse=True))
 
 
