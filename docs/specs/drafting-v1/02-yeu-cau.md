@@ -44,23 +44,37 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
   đang điền] / [Giữ lại].
 - **D9 Bộ nhớ.** Năm sinh có trong bộ nhớ → điền sẵn, ghi "Từ bộ nhớ", sửa được. Họ tên: có thì điền, không coi là
   chức năng chính vì bộ nhớ thường không lưu. Mâu thuẫn → để trống. Người dùng đã tắt bộ nhớ → không đọc, không điền.
-- **D10 Xong.** Xem trước → sửa lại hoặc tải Word → [Rà soát bản này] → xác nhận loại, vai trò, ngày ký ngay trong chat →
+- **D10 Xong.** Bấm [Tạo văn bản] → bản xem trước mở ở khung bên phải, trong chat còn thẻ file để mở lại → sửa thông tin (ra
+  phiên bản mới, bản cũ còn nguyên) hoặc tải Word → [Rà soát bản này] → xác nhận loại, vai trò, ngày ký ngay trong chat →
   kết quả là thẻ rà soát trong cùng cuộc trò chuyện, có "Xem đầy đủ" (`03-thiet-ke.md` mục 5).
-- **D11 Mở lại.** Tải lại trang: thẻ và giá trị còn (cùng thẻ trình duyệt). Máy khác / đã đóng thẻ: thẻ hiện "dữ liệu
-  đã điền chỉ có ở trình duyệt đã soạn" và [Điền lại].
+- **D11 Mở lại.** Tải lại trang: thẻ và giá trị còn (cùng thẻ trình duyệt). Máy khác / đã đóng thẻ: phần đang điền dở và
+  văn bản "Chỉ giữ trên trình duyệt này" thì mất, thẻ hiện "dữ liệu đã điền chỉ có ở trình duyệt đã soạn" và [Điền lại]. Văn
+  bản đã lưu vào tài khoản thì mở lại được ở mọi máy sau khi đăng nhập.
+- **D12 Chọn nơi lưu.** Lần đầu tạo văn bản → hỏi [Lưu vào tài khoản] / [Chỉ giữ trên trình duyệt này], nói rõ bản lưu có cả
+  thông tin của bên kia. Chưa chọn thì chưa gửi gì. Lần sau không hỏi lại, đổi được ở trang "Văn bản của tôi".
+- **D13 Văn bản của tôi.** Mục ở thanh bên trái → danh sách theo ngày (loại, ngày, tên tự đặt) → mở, đổi tên, tải Word, xoá một,
+  xoá tất cả. Xoá đoạn chat có văn bản đã lưu → hỏi có xoá luôn văn bản không.
 
 ## 3. Tiêu chí chấp nhận
 
 1. Câu rõ → thẻ điền ở **ngay lượt đầu**. Câu nhập nhằng → **không bao giờ** hiện thẻ điền khi người dùng chưa chọn.
 2. Tối đa **2 lượt** làm rõ; sau đó hiện danh sách văn bản hỗ trợ.
-3. Không giá trị nào trong thẻ xuất hiện ở request tới máy chủ, bản lưu chat, log (test spy), trừ khi bấm rà soát.
+3. Không giá trị nào trong thẻ xuất hiện ở bản lưu chat, log, history, bộ nhớ, cache, hay lời gọi LLM. Request tới máy chủ chỉ mang
+   giá trị khi người dùng bấm rà soát, hoặc đã chọn "Lưu vào tài khoản" và bấm tạo/cập nhật văn bản. Chọn "Chỉ giữ trên trình
+   duyệt này" thì không request nào mang giá trị, trừ rà soát (test spy).
 4. Không phần nào của văn bản do LLM viết; trường trống in dòng chấm.
 5. Giá trị trái luật kiểm được bằng code (vd lãi > trần) → báo ngay ở ô, nêu điều luật, không cho tạo bản nháp.
 6. Bản nháp của mọi loại đợt 1 mà bộ rà soát hỗ trợ (`vay`, `thue_nha`), điền đủ, đi qua bộ rà soát: **0 phát hiện "trái
    luật"**; loại còn lại kiểm tay theo danh mục ở `06-van-ban.md`.
 7. Tắt cờ → mọi test hiện có xanh, không sửa kỳ vọng.
-8. Dùng được bằng bàn phím; lỗi đọc được bằng trình đọc màn hình; thẻ dùng được ở bề ngang 360px.
+8. Dùng được bằng bàn phím; lỗi đọc được bằng trình đọc màn hình; thẻ và khung xem trước dùng được ở bề ngang 360px; đóng khung
+   thì tiêu điểm về thẻ file.
+9. Mỗi lúc chỉ mở một khung bên phải: văn bản hoặc căn cứ pháp lý.
+10. Người dùng A không đọc, sửa, đổi tên, xoá được văn bản của B. Dữ liệu trong MongoDB không có bản rõ của giá trị, nội dung hay tên
+    văn bản. Thiếu khoá mã hoá thì không ghi gì.
+11. Mẫu đổi sau này thì văn bản đã tạo mở ra và tải về vẫn đúng như lúc tạo.
 
 ## 4. Không làm ở v1
 
-Ký điện tử, gửi cho bên kia, lưu hồ sơ người dùng trên máy chủ, nhiều người mỗi bên, xuất PDF, soạn từ mẫu của người dùng.
+Ký điện tử, gửi cho bên kia, chia sẻ văn bản, lưu hồ sơ người dùng (thông tin cá nhân dùng lại cho nhiều văn bản) trên máy chủ,
+tìm theo nội dung văn bản đã lưu, nhiều người mỗi bên, xuất PDF, soạn từ mẫu của người dùng.

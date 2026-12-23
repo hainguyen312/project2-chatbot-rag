@@ -10,7 +10,10 @@ tin nhắn ─► intent.xet() ─┬─ khong ───────────
                           ├─ ngoai_pham_vi ───────► tin nhắn hướng dẫn
                           ├─ cap_nhat ────────────► đổi ô trong thẻ đang mở
                           ├─ huy ─────────────────► đóng thẻ đang mở (hỏi trước nếu đã có dữ liệu)
-                          └─ ro ──────────────────► thẻ điền ─► kiểm (code) ─► xem trước ─► Word / rà soát
+                          └─ ro ──────────────────► thẻ điền ─► kiểm (code) ─► [Tạo văn bản]
+                                                                                      │
+          khung bên phải: xem trước, phiên bản, Word, rà soát ◄───────────────────────┤
+          lưu vào tài khoản (chỉ khi đã chọn, mục 12)         ◄───────────────────────┘
 ```
 
 Bấm nút trên thẻ làm rõ **không gọi lại LLM**: thẻ đã mang sẵn mã loại và vai trò của từng lựa chọn.
@@ -28,7 +31,11 @@ Bấm nút trên thẻ làm rõ **không gọi lại LLM**: thẻ đã mang sẵ
 | `frontend/src/lib/drafting.ts` | Kiểu dữ liệu, máy trạng thái thẻ, kiểm trường, sessionStorage, `historyForLLM()` (mục 5) |
 | `frontend/src/lib/drafting-render.ts` | Khai báo + giá trị → danh sách khối văn bản (thuần, test được) |
 | `frontend/src/lib/drafting-docx.ts` | Khối → `.docx`, tải lười khi bấm |
-| `frontend/src/components/chat/DraftCard.tsx` | Thẻ làm rõ, thẻ điền, xem trước |
+| `frontend/src/components/chat/DraftCard.tsx` | Thẻ làm rõ, thẻ điền, thẻ file |
+| `frontend/src/components/chat/SidePanel.tsx` | Khung bên phải dùng chung cho căn cứ pháp lý và văn bản (mục 11) |
+| `frontend/src/components/chat/DraftPreview.tsx` | Nội dung và thanh trên của bản xem trước (mục 11) |
+| `services/drafting/storage.py`, `crypto.py` | Lưu, đọc, xoá văn bản theo uid; mã hoá (mục 12) |
+| `frontend/src/lib/drafting-storage.ts`, `app/documents/page.tsx` | Chọn nơi lưu, gọi API lưu; trang "Văn bản của tôi" (mục 12) |
 
 ## 3. Nhận diện (`intent.py`)
 
@@ -164,7 +171,11 @@ Tin nhắn lưu trong chat:
 - `content` là thứ gửi làm `history` cho LLM: chỉ gồm tên loại và trạng thái.
 - Mỗi cuộc trò chuyện tối đa **một** thẻ `dang_dien`. Yêu cầu soạn mới, cùng hay khác loại → trình duyệt hỏi
   [Bỏ bản đang điền] / [Giữ lại] **trước** khi hiện thẻ mới; không ô nào của thẻ cũ bị đổi.
-- `da_tao` thì khoá ô, còn nút [Sửa thông tin].
+- Bấm [Tạo văn bản] → thẻ chuyển `da_tao`, khoá ô, và chat thêm một **thẻ file**:
+  `{ role: "assistant", kind: "draft_file", content: "Đã tạo hợp đồng vay tiền.", draft_file: { id, loai } }`. Thẻ file chỉ giữ mã văn bản
+  và loại; tên, phiên bản, ngày đọc từ nơi lưu. Mỗi văn bản một thẻ file, cập nhật không thêm thẻ mới.
+- [Sửa thông tin] đưa thẻ điền về `dang_dien` với giá trị của phiên bản đang xem; bấm [Cập nhật] ra phiên bản mới. Đang có thẻ khác
+  `dang_dien` thì hỏi như yêu cầu soạn mới.
 - Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo.
 
 **Nhãn nguồn** ở mỗi ô điền sẵn: "Từ bộ nhớ", "Từ tin nhắn của bạn", "Gợi ý". Người dùng sửa thì bỏ nhãn.
@@ -176,9 +187,14 @@ Tin nhắn lưu trong chat:
 
 | Dữ liệu | Ở đâu |
 |---|---|
-| Giá trị trong thẻ | `sessionStorage`, khoá `draft:<id>`; mất khi đóng thẻ trình duyệt |
-| Loại, vai trò, trạng thái | Bản lưu chat |
-| Văn bản đã dựng | Chỉ trong trình duyệt; file Word tạo tại chỗ |
+| Giá trị đang điền dở | Chỉ `sessionStorage`, khoá `draft:<uid>:<id>`; mất khi đóng thẻ trình duyệt |
+| Loại, vai trò, trạng thái thẻ; mã văn bản | Bản lưu chat |
+| Văn bản đã tạo, chọn "Chỉ giữ trên trình duyệt này" (hoặc chưa chọn) | Chỉ `sessionStorage`, khoá `draft-doc:<uid>:<id>` |
+| Văn bản đã tạo, chọn "Lưu vào tài khoản" | MongoDB, đã mã hoá, theo uid (mục 12) |
+| File Word | Không lưu ở đâu; trình duyệt dựng lại mỗi lần tải |
+
+- Khoá `sessionStorage` gắn uid, và đăng xuất hoặc đổi tài khoản thì xoá hết khoá `draft:` và `draft-doc:`: người dùng sau trên cùng thẻ
+  trình duyệt không thấy văn bản của người trước.
 
 - **Người dùng gõ dữ liệu vào ô chat** là chỗ không giữ được lời hứa trên. Giảm bằng: (a) tầng 1 chạy bằng code nên
   câu rõ không gửi LLM; (b) trước khi gọi tầng 2, che bằng `pii.mask` **và** thay mọi cụm từ 2 chữ viết hoa đầu trở lên
@@ -191,6 +207,7 @@ Tin nhắn lưu trong chat:
 - **History gửi cho LLM:** tin nhắn của người dùng ở lượt soạn thảo mang dấu `soan: {loai}`. Trước khi gửi `history`,
   `historyForLLM()` thay nội dung bằng câu chỉ giữ tên loại, vd "Tôi muốn soạn hợp đồng vay tiền." (chưa rõ loại: "Tôi muốn
   soạn một văn bản."), bỏ mọi giá trị và tên người. Dùng ở cả `onSend` và văn phòng 3D. Bản lưu chat giữ nguyên câu gốc.
+- **Văn bản đã lưu** không bao giờ đi vào history, bộ nhớ, semantic cache, log hay lời gọi LLM; API lưu trữ không gọi các phần đó.
 - **Bộ nhớ:** lượt ra thẻ, lượt `cap_nhat` và `huy` không đi qua bước trích fact (hàm code có test, như `may_remember`).
   Không ghi gì về bên còn lại.
 - **Điền từ bộ nhớ:** trình duyệt gọi `GET /memory/{uid}/settings` trước; chế độ `off`, lỗi hoặc không có dịch vụ → không đọc
@@ -211,7 +228,8 @@ Tin nhắn lưu trong chat:
      được. Bấm [Rà soát] mới chạy; [Huỷ] thì quay lại thẻ soạn.
   3. Chạy `POST /review/analyze` với `draft_id`; tiến trình hiện trong chat (`ReviewProgressCard`).
   4. **Kết quả là tin nhắn `review_result` trong cùng cuộc trò chuyện** (bản đã che, trình duyệt thay lại giá trị thật).
-     "Xem đầy đủ" mở kết quả ở trang `/review`. Lần rà soát được lưu vào lịch sử rà soát, xoá được.
+     "Xem đầy đủ" mở kết quả ở trang `/review`. Lần rà soát được lưu vào lịch sử rà soát (bản đã che), xoá được **riêng**: xoá văn bản
+     không xoá lần rà soát, hộp xác nhận xoá nói rõ điều này.
   - Phần giao diện của 2–4 hiện nằm sau `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` trong `chat/page.tsx`: bước 4 mở thêm cho
     `NEXT_PUBLIC_DRAFTING`, không bắt bật các cờ kia.
   - Nút chỉ hiện khi `GET /drafting/types/{ma}` trả `ra_soat: true`, tức backend bật `DOC_REVIEW_V2` và loại có
@@ -250,7 +268,9 @@ hinh_thuc: {cong_chung: khong_bat_buoc, tu_ngay: null, den_ngay: null, ghi_chu: 
 - `hinh_thuc` có ngày hiệu lực vì yêu cầu công chứng đổi từ 01/01/2027 (Luật 04/2026/QH16).
 - Loader từ chối: trường dùng mà không khai, vai trò không có trong `scopes` (khi có khai `scope`), `tran_tu_rule` không tồn tại, thiếu
   `can_cu`.
-- Bản đã tạo giữ `phien_ban`; mẫu đổi thì thẻ cũ hiện "mẫu đã cập nhật, tạo lại?".
+- Bản đã tạo giữ `phien_ban` của mẫu và các khối đã dựng: mở lại, tải Word luôn dùng khối đã lưu, không dựng lại theo mẫu mới. Mẫu đổi
+  thì chỉ khi bấm [Sửa thông tin] mới báo "mẫu đã cập nhật"; phiên bản tạo ra sau đó dùng mẫu mới, bản cũ giữ nguyên. Trường
+  không còn trong mẫu mới thì nêu tên trường, không lặng lẽ bỏ.
 
 ### Ba mức sẵn sàng của mẫu
 
@@ -270,6 +290,7 @@ Mức do code suy từ ba trường trên, không ghi tay. Đổi `phien_ban` th
   trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên.
 - Số tiền bằng chữ viết bằng code, có test (0, lẻ, linh/mốt/lăm, hàng tỷ).
 - Tên file: `Hop_dong_vay_tien_2026-12-23.docx`, không có tên người.
+- Word tạo từ khối của phiên bản đang xem, ở trình duyệt, kể cả với văn bản đã lưu vào tài khoản.
 - Cuối bản xem trước (không in vào Word): "Bản nháp để tham khảo. Đọc kỹ trước khi ký."
 
 ## 8. Kiểm trường
@@ -288,6 +309,10 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 | `DRAFTING` | `intent.py` trong `/rag/stream`, `/rag/chat`; endpoint `/drafting/*` |
 | `DRAFTING_TYPES` | Danh sách mã loại được bật, vd `vay,xac_nhan_no`. Rỗng → chỉ loại `da_duyet`. Loại `thu_nghiem` phải ghi rõ mã ở đây; loại `nhap` không bật được khi chạy production |
 | `NEXT_PUBLIC_DRAFTING` | Giao diện thẻ. Cần `DRAFTING` ở backend |
+| `DRAFTING_STORAGE` | Lưu văn bản vào tài khoản (mục 12). Mặc định tắt, cần `DRAFTING` và khoá mã hoá |
+| `DRAFTING_STORAGE_KEYS` | Không phải cờ: khoá mã hoá, dạng `<mã khoá>:<32 byte base64>`, nhiều khoá cách nhau dấu phẩy. Bí mật, không có giá trị mặc định, không ghi log |
+
+`DRAFTING_STORAGE` không cần cờ frontend riêng: giao diện hỏi `GET /drafting/storage`.
 
 Nối đủ vào `docker-compose.prod.yml` và `frontend/Dockerfile`; mở rộng `test_flags_wiring.py` cho các cờ này.
 Backend bật mà frontend tắt: sự kiện `draft` bị bỏ qua làm câu trả lời trống → backend chỉ trả `draft` khi request có
@@ -301,3 +326,84 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
 - Tin nhắn người dùng là dữ liệu trong prompt tầng 2: bọc thẻ ngẫu nhiên như `_doc_tag`.
 - Không dùng `dangerouslySetInnerHTML` cho bản xem trước.
 - Log chỉ có nhánh, mã loại, tầng quyết định, số lượt; không có nội dung tin nhắn.
+- Log của phần lưu trữ chỉ có thao tác, mã loại và mã lỗi; không có mã văn bản, tên, giá trị, nội dung. Khoá mã hoá không vào log,
+  thông báo lỗi hay `GET /drafting/storage`.
+
+## 11. Khung xem trước (bước 4)
+
+- Một trạng thái duy nhất cho khung bên phải, `{ loai: "can_cu" | "van_ban", … } | null`, thay `selectedPassages`: mở cái này thì cái kia đóng.
+  Bấm chip căn cứ khi đang xem văn bản → chuyển sang căn cứ; thẻ file mở lại văn bản. Đổi đoạn chat thì đóng khung.
+- `SidePanel` lấy vị trí của `PassagePanel`; nội dung của `PassagePanel` giữ nguyên. Khung văn bản rộng `min(44rem, 50vw)`. Dưới 1024px
+  thì khung văn bản toàn màn hình; khung căn cứ giữ mốc 768px như cũ. Chỉ dựng **một** bản trong DOM, chọn bằng bề ngang.
+- Thanh trên: tên, chọn phiên bản ("Bản 2, 23/12/2026 14:30"), [Tải Word], [Sửa thông tin], [Rà soát bản này] khi `ra_soat: true`, [Đóng].
+  Hẹp thì [Tải Word] và [Đóng] luôn hiện, các nút khác vào menu "…". Mọi nút áp cho **phiên bản đang xem**.
+- Xem trước và Word cùng đọc danh sách khối của mục 7, không có bộ dựng thứ hai.
+- [Cập nhật] luôn thêm phiên bản mới, không ghi đè. Không đổi giá trị nào thì không tạo bản mới.
+- Tiêu điểm: mở bằng thao tác của người dùng thì tiêu điểm vào tiêu đề khung; Esc và [Đóng] trả tiêu điểm về thẻ file (thẻ không còn thì
+  về ô nhập). Toàn màn hình là hộp thoại (`role="dialog"`, `aria-modal`, giữ tiêu điểm bên trong); dạng cột bên phải là `aside` có nhãn,
+  không giữ tiêu điểm.
+- [Sửa thông tin] ở dạng toàn màn hình thì đóng khung rồi đưa tiêu điểm tới thẻ điền.
+- [Rà soát bản này] theo mục 5; `PrepareCard` hiện dưới thẻ file.
+- Tắt `NEXT_PUBLIC_DRAFTING` thì khung căn cứ hiện và chạy như hiện tại.
+
+## 12. Lưu trữ (bước 4b, cờ `DRAFTING_STORAGE`)
+
+**Chọn nơi lưu**
+- Lần đầu bấm [Tạo văn bản]: bản xem trước vẫn mở ngay từ trình duyệt, đầu khung hỏi [Lưu vào tài khoản] / [Chỉ giữ trên trình duyệt này],
+  không chọn sẵn. Lời hỏi: "Lưu vào tài khoản để mở lại ở máy khác. Bản lưu gồm mọi thông tin trong văn bản, **kể cả của bên kia**, được mã
+  hoá. Chỉ giữ trên trình duyệt này thì đóng thẻ trình duyệt là mất." Chưa trả lời thì coi như chỉ giữ ở trình duyệt.
+- Lựa chọn lưu theo uid ở máy chủ (`tai_khoan` | `trinh_duyet`). **Máy chủ cũng kiểm**: chưa chọn `tai_khoan` thì từ chối ghi, để lỗi giao
+  diện không làm lộ giá trị.
+- Đổi được ở đầu trang "Văn bản của tôi" (chưa có trang cài đặt chung). Đổi sang `trinh_duyet` không xoá bản đã lưu: nói rõ và đưa nút
+  [Xoá tất cả]. Đổi sang `tai_khoan` không tự gửi các văn bản cũ; mỗi văn bản có nút [Lưu vào tài khoản].
+- Phiên hết hạn hoặc đã đăng xuất: chỉ còn "Chỉ giữ trên trình duyệt này".
+- `san_sang: false` thì không hỏi, văn bản chỉ ở trình duyệt.
+- Lưu lỗi thì văn bản vẫn còn ở trình duyệt, khung báo "Chưa lưu được" và [Thử lại]; không báo đã lưu.
+
+**API**, mọi route dùng `Depends(require_login)`, không nhận uid từ client; gọi qua proxy Next.js như các route khác:
+
+| Route | Việc |
+|---|---|
+| `GET /drafting/storage` | `{san_sang, lua_chon}`; `san_sang: false` khi tắt cờ, thiếu/sai khoá, hoặc thiếu Mongo |
+| `PUT /drafting/storage` | Ghi lựa chọn |
+| `GET /drafting/docs?truoc=…` | Danh sách, chia trang, báo còn hay hết. Không cắt im lặng |
+| `POST /drafting/docs` | Tạo văn bản cùng phiên bản 1 |
+| `POST /drafting/docs/{id}/versions` | Thêm phiên bản, kèm số phiên bản client đang có; lệch → 409, không ghi đè |
+| `GET /drafting/docs/{id}` | Một văn bản cùng các phiên bản, `Cache-Control: private, no-store` |
+| `PATCH /drafting/docs/{id}` | Đổi tên |
+| `DELETE /drafting/docs/{id}`, `DELETE /drafting/docs` | Xoá một; xoá tất cả |
+
+- Văn bản của người khác và văn bản không tồn tại đều trả 404 như nhau.
+- Kiểm trước khi ghi: `loai` đã bật; trường thuộc khai báo của loại; khối chỉ gồm bốn dạng ở mục 7; mỗi phiên bản ≤ 256 KB; ≤ 50 phiên bản
+  mỗi văn bản. Vượt thì báo lỗi rõ, không cắt bớt.
+
+**Bản ghi**, collection `drafting_docs`, một bản ghi cho một văn bản để xoá một lần là hết mọi phiên bản:
+
+```
+{_id, user_id, loai, created_at, updated_at, so_phien_ban, ten_ma: <mã hoá>,
+ phien_ban: [{so, created_at, phien_ban_mau, khoa: "<mã khoá>", nonce, ma: <mã hoá {gia_tri, khoi}>}]}
+```
+
+- Bản rõ chỉ có: uid, loại, thời điểm, số phiên bản, phiên bản mẫu, mã khoá. **Tên cũng mã hoá**, vì người dùng có thể tự gõ tên người vào.
+- Tên mặc định: tên loại và ngày, "Hợp đồng vay tiền 23/12/2026". Danh sách chỉ hiện loại, ngày, tên.
+- Mã hoá AES-256-GCM của thư viện `cryptography`, nonce ngẫu nhiên mỗi lần ghi. Dữ liệu xác thực kèm theo gồm uid, mã văn bản, số phiên bản,
+  để bản mã chép sang người khác hay văn bản khác thì không giải được.
+- `DRAFTING_STORAGE_KEYS`: khoá đầu dùng để ghi, các khoá sau chỉ để đọc, nhờ đó đổi khoá được. Thiếu khoá hoặc khoá sai dạng → `san_sang:
+  false`, từ chối ghi, **không bao giờ ghi bản rõ**; danh sách và xoá vẫn chạy. **Mất khoá là mất mọi văn bản đã lưu**: khoá phải có bản
+  cất riêng, không để chung thư mục với bản sao lưu MongoDB.
+- Mã hoá này bảo vệ khi lộ cơ sở dữ liệu hoặc bản sao lưu. Máy chủ giữ khoá nên **vẫn đọc được**: không ghi "chỉ bạn đọc được".
+- Không làm `retag` từ mã `demo_…`: văn bản chỉ được tạo dưới uid đã xác thực.
+
+**Xoá**
+- Xoá văn bản là xoá hẳn bản ghi cùng mọi phiên bản, không có thùng rác. Hộp xác nhận nói không khôi phục được. Thẻ file trong chat hiện "Văn
+  bản đã xoá".
+- [Xoá tất cả] phải xác nhận, xoá theo uid bằng một lệnh, không phụ thuộc danh sách đang hiện.
+- Xoá đoạn chat có thẻ file trỏ tới văn bản còn lưu → [Xoá cả văn bản] / [Giữ văn bản] / [Huỷ]. Xoá văn bản trước, chat sau; văn bản xoá
+  lỗi thì giữ chat và báo. Bản ở trình duyệt thì xoá cùng chat.
+- Bản sao lưu MongoDB (giữ 7 bản gần nhất) còn bản **đã mã hoá** cho tới khi bị thay. Trang "Văn bản của tôi" nói rõ điều này.
+  Khôi phục từ sao lưu có thể làm văn bản đã xoá sống lại: ghi vào `docs/deploy/BACKUP.md`.
+
+**Trang "Văn bản của tôi"** (`/documents`, mục ở thanh bên trái, hiện khi `san_sang` hoặc còn văn bản đã lưu)
+- Dùng lại khung ở mục 11 để xem. [Sửa thông tin] và [Rà soát bản này] cần đoạn chat: mở đoạn chat mới có thẻ file của văn bản đó.
+- Chọn "Chỉ giữ trên trình duyệt này" thì trang hiện các văn bản của thẻ trình duyệt này, kèm câu "đóng thẻ trình duyệt là mất".
+- Tắt cờ khi đã có dữ liệu thì người dùng không xem, không xoá được: báo trước và cho họ tải về rồi mới tắt.

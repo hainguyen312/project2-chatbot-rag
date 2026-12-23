@@ -11,7 +11,8 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 | 1 | `eval/drafting-intent` | Script chấm `evaluation/eval_drafting_intent.py`, thêm câu dev, phiếu thu câu holdout, suite trong evalhub (`05-eval.md` mục 1) | 0 | Có số mốc của bản hiện tại (mọi câu soạn đều trượt) |
 | 2 | `feature/drafting-intent` | `flags.py`, `intent.py` (hai tầng, quyết định bằng code), gọi trước `run_pre_retrieve`, sự kiện `draft`, chặn trích fact và cache, tên đoạn chat và `history` (`03-thiet-ke.md` mục 5); `types.py` với khai báo tối thiểu cho mọi loại | 1 | Đạt cổng ở `05-eval.md`; 5 câu ở `01-hien-trang.md` mục 1 không còn bị coi là câu chào; câu hỏi pháp luật thường không gọi thêm LLM (test đếm) |
 | 3 | `feature/drafting-card` | `DraftCard` (làm rõ, điền, hướng dẫn), sessionStorage, điền từ bộ nhớ và tin nhắn, kiểm trường, đóng thẻ bằng lời (`huy`), hỏi trước khi bỏ bản đang điền; `types/vay.yaml` đầy đủ | 2 | Test spy: không giá trị nào trong thẻ có trong request/bản lưu chat; bàn phím và 360px dùng được |
-| 4 | `feature/drafting-render` | Bộ dựng khối, xem trước, Word, số tiền bằng chữ, nút rà soát qua `/review/prepare` và `PrepareCard` trong chat | 3 | Word mở được ở Word và LibreOffice; vòng khép kín soạn → rà soát của `vay` ra 0 "trái luật" |
+| 4 | `feature/drafting-render` | Bộ dựng khối, khung xem trước bên phải và thẻ file (`03-thiet-ke.md` mục 11), phiên bản, Word, số tiền bằng chữ, nút rà soát qua `/review/prepare` và `PrepareCard` trong chat. Văn bản chỉ ở `sessionStorage` | 3 | Word mở được ở Word và LibreOffice; vòng khép kín soạn → rà soát của `vay` ra 0 "trái luật"; mỗi lúc một khung; bàn phím, tiêu điểm và 360px dùng được; sửa rồi cập nhật không ghi đè bản cũ; khung căn cứ chạy như cũ khi tắt cờ |
+| 4b | `feature/drafting-storage` | Lưu vào tài khoản, mã hoá, trang "Văn bản của tôi", xoá (`03-thiet-ke.md` mục 12), cờ `DRAFTING_STORAGE` mặc định tắt | 4 | Test ở `05-eval.md` mục 4: A không chạm được văn bản của B; Mongo không có bản rõ; chọn trình duyệt thì không request nào mang giá trị; thiếu khoá thì không ghi |
 | 5 | `feature/drafting-types-1` | `xac_nhan_no`, `uy_quyen_don_gian`, `thue_nha` | 4 | Mỗi loại: vòng khép kín hoặc danh mục kiểm tay (`05-eval.md`), căn cứ đã xác minh |
 | 6 | `feature/drafting-update` | Sửa ô bằng lời (`cap_nhat`), nút [Soạn văn bản này] sau câu trả lời | 3 | Eval nhóm cập nhật đạt cổng; không đè ô người dùng đã sửa |
 | 7 | `feature/drafting-types-2` | `dat_coc`, `mua_ban`, `ban_xe`, `dich_vu` | 5 | Như bước 5 |
@@ -25,7 +26,16 @@ Bước 3 làm trọn `vay` trước để chốt khuôn; từ bước 5, thêm 
 1. **Người duyệt mẫu.** AI đối chiếu nguồn luật (`ai_doi_chieu`), chủ dự án Nguyễn Đức Hải đọc và
    duyệt từng mẫu (`chu_du_an_duyet`): đủ để demo, dùng thử, bảo vệ đồ án. Trước khi mở rộng rãi vẫn cần một người có
    chuyên môn luật ở `nguoi_duyet`.
-2. **Đóng thẻ trình duyệt thì mất phần đang điền** (`sessionStorage`): chấp nhận như luồng rà soát.
+2. **Đóng thẻ trình duyệt thì mất phần đang điền dở** (`sessionStorage`). Văn bản đã bấm tạo thì lưu được vào tài khoản nếu người dùng
+   chọn (bước 4b); chọn "Chỉ giữ trên trình duyệt này" thì đóng thẻ trình duyệt vẫn mất.
 3. **Thiếu số căn cước thì nhắc, không chặn**; chỗ thiếu in dòng chấm.
 4. **"Viết giấy vay tiền" thì hỏi lại**: sắp vay hay đã đưa tiền (`vay` / `xac_nhan_no`). Chỉ áp cho loại vay.
 5. **Làm trọn hợp đồng vay trước**, rồi mới thêm loại khác.
+6. **Xem trước ở khung bên phải**, dùng chung chỗ với căn cứ pháp lý, mỗi lúc một khung; sửa thì ra phiên bản mới.
+7. **Lưu trữ là lựa chọn của người dùng**, hỏi ở lần tạo đầu tiên; nội dung mã hoá trước khi ghi, thiếu khoá thì không lưu.
+8. **Văn bản đã xoá còn trong bản sao lưu MongoDB ở dạng mã hoá** cho tới khi bản sao lưu bị thay: chấp nhận, nói rõ trên trang.
+9. **Khoá mã hoá do chủ dự án cất riêng một bản**; giao diện không ghi "chỉ bạn đọc được".
+10. **Khai `cryptography` trong `requirements.txt`** ở bước 4b.
+11. **[Sửa thông tin] và [Rà soát bản này] từ trang "Văn bản của tôi"** mở đoạn chat mới có thẻ file của văn bản đó.
+
+Trước khi bật `DRAFTING_STORAGE` ở production: tạo khoá và cất một bản ở chỗ riêng, thử đổi khoá, thử khôi phục sao lưu với khoá đó.
