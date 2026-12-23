@@ -374,7 +374,7 @@ Mức do code suy từ ba trường trên, không ghi tay. Đổi `phien_ban` th
 - Word: thư viện npm `docx` (tạo file từ code), import động. Trước khi thêm: kiểm giấy phép, kích thước gói, chạy trong
   trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên; điều cuối luôn cùng trang với chỗ ký.
   `docx` 9.19.0, giấy phép MIT, chunk riêng 98 KB gzip, chỉ tải khi bấm [Tải Word].
-- Mẫu chưa `da_duyet`: dòng "Mẫu nháp, chưa được người có chuyên môn luật duyệt" ở đầu bản xem trước và ở đầu mọi trang Word.
+- Mẫu chưa `da_duyet`: dòng "Mẫu nháp, …" (`nhap`) hoặc "Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt" (`thu_nghiem`) ở đầu bản xem trước và ở đầu mọi trang Word.
 - Số tiền bằng chữ viết bằng code, có test (0, lẻ, linh/mốt/lăm, hàng tỷ).
 - Tên file: `Hop dong vay tien 23-12-2026.docx`, không có tên người; thuộc tính của file cũng không có.
 - Word tạo từ khối của phiên bản đang xem, ở trình duyệt, kể cả với văn bản đã lưu vào tài khoản.

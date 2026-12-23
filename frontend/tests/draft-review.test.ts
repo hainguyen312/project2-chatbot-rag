@@ -18,7 +18,7 @@ const V: GiaTri = {
 describe("bản gửi rà soát", () => {
   it("đúng các dòng của bản xem trước, không có dòng mẫu nháp, khớp file mẫu mà test bộ che đọc", async () => {
     const ks = dungVanBan(VAY, V), chu = chuThuan(ks);
-    expect(chu).not.toContain("Mẫu nháp");
+    expect(chu).not.toMatch(/Mẫu (nháp|thử nghiệm)/);
     for (const k of ks) if (k.k !== "muc") expect(chu).toContain(k.k === "khoan" ? khoanDu(k) : k.chu);
     await expect(`${chu}\n`).toMatchFileSnapshot("./fixtures/draft-vay-gui-ra-soat.txt");
   });

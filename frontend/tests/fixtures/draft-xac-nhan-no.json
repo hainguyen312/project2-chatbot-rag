@@ -2,7 +2,7 @@
  "ma": "xac_nhan_no",
  "ten": "giấy xác nhận nợ",
  "phien_ban": 1,
- "muc": "nhap",
+ "muc": "thu_nghiem",
  "vai_tro": [
   {
    "ma": "ben_cho_vay",
