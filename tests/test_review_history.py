@@ -174,3 +174,11 @@ def test_on_result_failure_keeps_result():
 def test_content_type_guessed_from_name(h):
     rid = h.save("demo_a", RESULT, file_bytes=b"%PDF", filename="hd.pdf", content_type="application/octet-stream")
     assert h.get_file("demo_a", rid)[2] == "application/pdf"
+
+
+def test_clock_strictly_increasing_at_mongo_precision():
+    from services.review_history import _Clock
+    c = _Clock()
+    ts = [c.now() for _ in range(2000)]               # gọi liền nhau: đồng hồ hệ thống trả trùng nhiều lần
+    assert all(b > a for a, b in zip(ts, ts[1:]))
+    assert all(t.microsecond % 1000 == 0 for t in ts)  # không có phần dưới mili giây Mongo sẽ cắt mất
