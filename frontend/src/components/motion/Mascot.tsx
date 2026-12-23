@@ -8,7 +8,7 @@
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { LottiePlayer } from "./LottiePlayer";
+import { LottiePlayer, preloadLottie } from "./LottiePlayer";
 
 const KEY = "mascot-motion";
 const ANSWER_MS = 4200; // mascot-answer.json dài 3,8 giây; khung cuối trùng dáng chờ nên chờ dư một chút không bị giật
@@ -37,6 +37,26 @@ function setMoving(on: boolean) {
 }
 
 type Phase = "idle" | "thinking" | "answer";
+const PHASES: Phase[] = ["idle", "thinking", "answer"];
+const fileOf = (phase: Phase) => `/lottie/mascot-${phase}.json`;
+
+/** Đổi trạng thái không chớp: hình đang hiện giữ nguyên tới khi hình mới vẽ xong khung đầu; lúc mới vào thì hiện hình tĩnh. */
+function MovingMascot({ phase, run, width, height }: { phase: Phase; /** đổi số thì phát lại từ đầu */ run: number; width: number; height: number }) {
+  const next = { id: `${phase}-${run}`, phase };
+  const [shown, setShown] = useState<typeof next | null>(null);
+  useEffect(() => { PHASES.forEach((p) => preloadLottie(fileOf(p))); }, []);
+
+  const layers = shown && shown.id !== next.id ? [shown, next] : [next];
+  return (
+    <span className="relative block" style={{ width, height }}>
+      {!shown && <Image src="/mascot.svg" alt="" width={width} height={height} unoptimized />}
+      {layers.map((l) => (
+        <LottiePlayer key={l.id} src={fileOf(l.phase)} loop={l.phase !== "answer"} width={width} height={height}
+          className="absolute inset-0" style={{ visibility: l.id === shown?.id ? "visible" : "hidden" }} onReady={() => setShown(l)} />
+      ))}
+    </span>
+  );
+}
 
 export function Mascot({ height, thinking = false, answers = 0, className = "" }: {
   height: number; thinking?: boolean; /** số câu trả lời đã nhận trong phiên */ answers?: number; className?: string;
@@ -62,7 +82,7 @@ export function Mascot({ height, thinking = false, answers = 0, className = "" }
     <button type="button" onClick={() => setMoving(!moving)} title={label} aria-label={label}
       className={`shrink-0 rounded-xl ${className}`} style={{ width, height }}>
       {moving
-        ? <LottiePlayer key={`${phase}-${phase === "answer" ? answers : 0}`} src={`/lottie/mascot-${phase}.json`} loop={phase !== "answer"} width={width} height={height} />
+        ? <MovingMascot phase={phase} run={phase === "answer" ? answers : 0} width={width} height={height} />
         : <Image src="/mascot.svg" alt="" width={width} height={height} unoptimized />}
     </button>
   );
