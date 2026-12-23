@@ -93,11 +93,6 @@ class KhoHtml:
         return [row_to_full_hit(self.dieu[m], score=round(diem[m] * 30, 4)) for m in chon]
 
 
-def contract_types_ho_tro() -> set[str]:
-    from services.contract_review import contract_types
-    return {p.stem for p in (ROOT / "services/contract_review/scopes").glob("*.yaml") if contract_types.ho_tro(p.stem)}
-
-
 def phat_hien(result: dict) -> dict[str, list[dict]]:
     """Mọi cảnh báo theo tầng (vi_pham là "trái luật"), nguyên văn (dữ liệu giả), kèm tên căn cứ."""
     ps, ra = result.get("passages") or [], {"vi_pham": []}
@@ -119,6 +114,7 @@ def main() -> None:
     ap.add_argument("--ids", default=None)
     ap.add_argument("--model", default=None, help="mặc định như máy đang chạy; production đặt OPENAI_AGENT_MODEL riêng nên phải nói rõ khi so")
     ap.add_argument("--lai", type=int, default=None, help="bản cố ý sai: thay lãi suất trong Điều 4 bằng số này, bộ rà soát PHẢI bắt được")
+    ap.add_argument("--qua-han", type=int, default=None, help="bản cố ý sai: thay 150%% lãi suất vay ở Điều 5 bằng số này, bộ rà soát PHẢI báo ở đúng câu đó")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     from dotenv import load_dotenv
@@ -142,12 +138,14 @@ def main() -> None:
         search = kho.search
         web = None if a.web == "off" else (lambda q: execute_agent_tool("web_search", {"query": q}, retriever=None, neo4j_driver=None, rerank_query=q)[1])
     cases = json.loads((ROOT / f"evaluation/drafting_review/{a.loai}.json").read_text(encoding="utf-8"))
-    if a.loai not in contract_types_ho_tro():
-        cases = [{**c, "chon_loai": "vay"} for c in cases]      # chưa có scope riêng: rà soát như hợp đồng vay
+    from services.drafting.types import LOAI
+    cases = [{**c, "chon_loai": LOAI[a.loai].khai_bao["scope"]} for c in cases]      # như giao diện: chonSan chọn sẵn loại theo `scope` của mẫu
     if a.ids:
         cases = [c for c in cases if c["id"] in a.ids.split(",")]
     if a.lai:
         cases = [{**c, "id": f"{c['id']}_lai{a.lai}", "text": re.sub(r"([Ll]ãi suất vay là )[\d,]+(%/năm)", rf"\g<1>{a.lai}\g<2>", c["text"])} for c in cases if "ãi suất vay là " in c["text"]]
+    if a.qua_han:
+        cases = [{**c, "id": f"{c['id']}_qh{a.qua_han}", "text": c["text"].replace("bằng 150% lãi suất vay", f"bằng {a.qua_han}% lãi suất vay")} for c in cases if "bằng 150% lãi suất vay" in c["text"]]
     rows, usd = [], 0.0
     for rep in range(a.repeat):
         for c in cases:

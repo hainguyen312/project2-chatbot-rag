@@ -790,3 +790,97 @@ def test_early_repayment_rule_waits_for_unconfirmed_handwriting():
     for sp in tl["cho_phep"][0]["doc_tu"]:                     # câu trả sớm, kỳ hạn, mức lãi: chỗ nào là chữ viết tay chưa xác nhận cũng thôi
         assert H.chan_rule(tl, [sp])["cho_phep"] == []
     assert len(H.chan_rule(tl, [(0, 3)])["cho_phep"]) == 1
+
+
+# ── Lãi chậm trả đúng mức Điều 466 khoản 5 (rules/cham_tra.py): không trái luật, LLM báo ở đúng câu đó thì bỏ ──
+QH = "Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4, tương ứng với thời gian chậm trả."
+LL = ("Tiền lãi tính theo Điều 4 mà đến hạn chưa trả thì Bên vay phải trả đủ, và phải trả thêm lãi trên số tiền lãi chậm trả đó "
+      "theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015.")
+BAO_QH = "Lãi suất chậm trả 150% của 18%/năm = 27%/năm, vượt trần 20%/năm theo Bộ luật Dân sự, có thể bị vô hiệu phần vượt quá."
+BAO_LL = "Điều khoản này có thể dẫn đến việc tính lãi trên lãi (lãi kép), không phù hợp với quy định pháp luật dân sự về lãi suất chậm trả."
+
+
+def _cham(cho="5.1", van_de=None, *, qh=QH, ll=LL, lai="Lãi suất vay là 18%/năm, tính trên nợ gốc chưa trả.", them="", o="can_xem_lai", danh_gia="vi_pham",
+          cac_ben=None, loai="vay", ngay="2027-01-02", giai_thich="", truong=None):
+    text = f"HỢP ĐỒNG VAY TIỀN\nĐiều 4. Lãi\n4.1. {lai}\nĐiều 5. Chậm trả\n5.1. {qh}\n5.2. {ll}\n{them}\n"
+    tl = A.run(FakeClient({"truong": truong or {}}), text, {"loai_hop_dong": {"ma": loai}, "cac_ben_v2": cac_ben or VAY_CN, "ngay_ky": ngay, "ben_nguoi_dung": "ben_vay"})
+    f = {"dieu_khoan": f"Điều {cho}", "trich_dan": qh if cho == "5.1" else ll, "van_de": van_de or (BAO_QH if cho == "5.1" else BAO_LL), "muc_do": "cao",
+         "giai_thich": giai_thich, "can_cu": [], **({"danh_gia": danh_gia} if o == "canh_bao" else {})}
+    res = {"canh_bao": [], "can_xem_lai": [], "passages": [], "loai_hop_dong": {"ma": loai}, o: [f]}
+    return f, tl, A.merge(res, tl, text)
+
+
+@pytest.mark.parametrize("o", ["canh_bao", "can_xem_lai"])
+@pytest.mark.parametrize("kw", [
+    {}, {"cho": "5.2"}, {"lai": "Lãi suất vay là 20%/năm."}, {"lai": "Lãi suất 1,5%/tháng, trả hằng tháng."}, {"qh": "Nợ gốc quá hạn chịu lãi 27%/năm."},
+    {"qh": "Nợ gốc quá hạn chịu lãi bằng 120% mức lãi suất cho vay."}, {"cho": "5.2", "ll": "Bên vay trả thêm lãi 10%/năm trên số tiền lãi chậm trả."},
+    {"them": "5.3. Tiền lãi còn nợ không được cộng vào nợ gốc và không tính thêm lãi."}, {"them": "5.3. Bên vay không phải chịu phạt hay phí khi chậm trả."},
+    {"cho": "5.2", "giai_thich": "Pháp luật chỉ cho phép tính lãi trên nợ gốc, không cho phép tính lãi trên lãi đã quá hạn."},
+], ids=["150", "lai_tren_lai", "dung_tran", "lai_thang", "ghi_nam", "120", "10_nam", "khong_nhap_goc", "khong_phat", "giai_thich"])
+def test_late_interest_within_article_466_is_not_reported(kw, o):
+    _, tl, out = _cham(o=o, **kw)
+    assert {c["rule_id"] for c in tl["cho_phep"]} == {"VAY_LAI_QUA_HAN_DUNG_MUC", "VAY_LAI_TREN_LAI_DUNG_MUC"}
+    assert out["canh_bao"] == [] and out["can_xem_lai"] == [] and out["tang_luat"]["bo_cham_tra"] == 1
+
+
+@pytest.mark.parametrize("kw", [
+    {"qh": QH.replace("150", "200")}, {"qh": "Nợ gốc quá hạn chịu lãi 28%/năm."}, {"qh": "Nợ gốc quá hạn chịu lãi 0,3%/ngày."},
+    {"lai": "Lãi suất vay là 21%/năm."}, {"lai": "Lãi suất vay là 3%/tháng."}, {"lai": "Lãi suất do hai bên thoả thuận sau."}, {"lai": "Lãi suất vay là 12%/năm, từ tháng thứ tư là 18%/năm."},
+    {"lai": "Lãi suất vay là 12%/năm. Ngoài ra mỗi tháng trả thêm tiền lãi 500.000 đồng."}, {"lai": "Lãi suất vay là 12%/năm. Phí quản lý là 1%/tháng."},
+    {"them": "5.3. Tiền lãi chậm trả được nhập vào nợ gốc để tính lãi kỳ sau."}, {"them": "5.3. Bên vay chịu lãi kép."},
+    {"cho": "5.2", "ll": "Bên vay phải trả thêm lãi 12%/năm trên số tiền lãi chậm trả."}, {"cho": "5.2", "ll": "Bên vay trả lãi trên tiền lãi chậm trả bằng 150% mức quy định tại khoản 2 Điều 468."},
+    {"cho": "5.2", "ll": "Bên vay trả lãi trên tiền lãi chậm trả gấp đôi mức quy định tại khoản 2 Điều 468."}, {"qh": "Nợ gốc và tiền lãi quá hạn chịu lãi bằng 150% lãi suất vay."},
+    {"them": "5.3. Bên vay chậm trả còn chịu phạt 5% số tiền chậm trả."}, {"them": "5.3. Phí nhắc nợ là 200.000 đồng mỗi lần."}, {"them": "Điều 6. Khác\n6.1. Quá hạn 10 ngày thì Bên vay bồi thường 3.000.000 đồng."},
+    {"cac_ben": [{"ma": "ben_cho_vay", "loai_chu_the": "to_chuc"}, {"ma": "ben_vay", "loai_chu_the": "ca_nhan"}]},
+    {"cac_ben": [{"ma": "ben_cho_vay", "loai_chu_the": "khong_ro"}, {"ma": "ben_vay", "loai_chu_the": "ca_nhan"}]},
+    {"ngay": "2016-05-01"}, {"loai": "mua_ban"},
+], ids=["200", "28_nam", "ngay", "vay_21", "vay_36", "khong_ro_lai", "hai_muc", "them_tien_lai", "phi_thang", "nhap_goc", "lai_kep", "lai_lai_12", "lai_lai_150", "gap_doi", "goc_va_lai",
+        "phat", "phi", "boi_thuong", "to_chuc", "khong_ro_ben", "truoc_2017", "loai_khac"])
+def test_late_interest_still_reported_when_over_or_unsure(kw):
+    f, _, out = _cham(o="canh_bao", **kw)
+    assert out["canh_bao"] == [f] and not out["tang_luat"].get("bo_cham_tra")
+
+
+@pytest.mark.parametrize("van_de", [
+    "Lãi quá hạn tạo gánh nặng cho bên vay nếu chậm trả lâu.", "Điều khoản không nêu cách thông báo khi lãi chậm trả phát sinh, có thể trái luật.",
+    "Lãi chậm trả cộng với phí có thể vượt trần.", "Điều khoản này trái luật vì không cho bên vay gia hạn."])
+def test_other_findings_on_late_interest_clause_survive(van_de):
+    f, _, out = _cham(van_de=van_de, o="canh_bao", danh_gia="rui_ro")
+    assert out["canh_bao"] == [f]
+
+
+def test_finding_on_another_clause_survives_late_interest_rule():
+    text_f, tl, _ = _cham()
+    text = f"HỢP ĐỒNG VAY TIỀN\nĐiều 4. Lãi\n4.1. Lãi suất vay là 18%/năm, tính trên nợ gốc chưa trả.\nĐiều 5. Chậm trả\n5.1. {QH}\n5.2. {LL}\n\n"
+    f = {**text_f, "trich_dan": "Lãi suất vay là 18%/năm, tính trên nợ gốc chưa trả.", "dieu_khoan": "Điều 4.1", "danh_gia": "vi_pham"}
+    assert A.merge({"canh_bao": [f], "can_xem_lai": [], "passages": []}, tl, text)["canh_bao"] == [f]
+
+
+def test_overdue_200_percent_is_reported_even_if_llm_is_silent():
+    qh = QH.replace("150", "200")
+    tr = {"lai_qua_han_vay": {"trich": qh, "dieu_khoan": "Điều 5"}}
+    text = f"HỢP ĐỒNG VAY TIỀN\nĐiều 4. Lãi\n4.1. Lãi suất vay là 18%/năm.\nĐiều 5. Chậm trả\n5.1. {qh}\n"
+    tl = A.run(FakeClient({"truong": tr}), text, {"loai_hop_dong": {"ma": "vay"}, "cac_ben_v2": VAY_CN, "ngay_ky": "2027-01-02"})
+    [x] = A.merge({"canh_bao": [], "can_xem_lai": [], "passages": []}, tl, text)["can_xem_lai"]
+    assert x["trich_dan"].startswith("Nợ gốc quá hạn") and "200" in x["ly_do_xem_lai"]
+
+
+def test_late_interest_rule_waits_for_unconfirmed_handwriting():
+    from services.contract_review import handwriting as H
+    _, tl, _ = _cham()
+    for c in tl["cho_phep"]:
+        for sp in c["doc_tu"]:
+            assert all(x["rule_id"] != c["rule_id"] for x in H.chan_rule(tl, [sp])["cho_phep"])
+
+
+@pytest.mark.parametrize("cau, thoi", [
+    ("Khoản vay này không tính lãi.", True), ("Khoản vay này không tính lãi. Trường hợp Bên vay chậm trả thì áp dụng Điều 5.", True),
+    ("Từ ngày ký giấy này đến ngày đến hạn, nợ gốc chưa trả không tính lãi.", True), ("Bên vay không phải trả lãi.", True), ("Vay không lãi.", True),
+    ("Không tính lãi trong 3 tháng đầu.", False), ("Không tính lãi, trừ khi bên cho vay yêu cầu.", False), ("Không tính lãi tháng đầu, sau đó theo thoả thuận.", False),
+    ("Lãi suất do hai bên thoả thuận miệng.", False), ("Lãi suất không cố định.", False)])
+def test_no_interest_clause_needs_no_rate_check(cau, thoi):
+    text = f"HỢP ĐỒNG VAY TIỀN\nĐiều 4. Lãi\n4.1. {cau}\n"
+    tl = A.run(FakeClient({"truong": {"lai_suat_vay": {"trich": cau, "dieu_khoan": "Điều 4"}}}), text,
+               {"loai_hop_dong": {"ma": "vay"}, "cac_ben_v2": VAY_CN, "ngay_ky": "2027-01-02"})
+    out = A.merge({"canh_bao": [], "can_xem_lai": [], "passages": []}, tl, text)
+    assert [x["van_de"] for x in out["can_xem_lai"]] == ([] if thoi else ["Cần đối chiếu với Bộ luật Dân sự 2015 Điều 468"])

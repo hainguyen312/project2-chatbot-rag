@@ -7,7 +7,7 @@
  "model": [
   "gpt-4.1"
  ],
- "ghi_chu": "Kho luật production, chỉ đọc; model rà soát production; mã rà soát gồm cả PR #55. no1 và no5 CHƯA được rà soát (đã chạm trần 0,5 USD). usd gồm 6 lượt đầu bị bộ rà soát bỏ qua vì xếp loại khác. *_lai30 là bản cố ý sai.",
+ "ghi_chu": "Kho luật production, chỉ đọc; model rà soát production; mã rà soát gồm cả PR #55. no1 và no5 CHƯA được rà soát (đã chạm trần 0,5 USD). usd gồm 7 lượt đầu bị bộ rà soát bỏ qua vì xếp loại khác. *_lai30 là bản cố ý sai.",
  "chua_ra_soat": [
   "no1",
   "no5"

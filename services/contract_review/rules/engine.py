@@ -9,7 +9,7 @@ có trong văn bản). Engine đọc số bằng code (parse.py), so ngưỡng t
 Rule `kieu: mac_dinh` (quy định "trừ trường hợp có thoả thuận khác", vd đặt cọc Điều 328 khoản 2): so điều khoản với
 mức mặc định của luật — đúng mặc định → `da_kiem_tra` (kèm `mac_dinh`); lệch → `bat_loi` cho bên chịu thiệt theo
 chiều lệch (không bao giờ "trái luật"); không đọc được → không kết luận.
-Rule `kieu: cho_phep` (điều khoản luật cho phép mà LLM hay báo nhầm) không đọc trường nào: xem tra_som.py.
+Rule `kieu: cho_phep` (điều khoản luật cho phép mà LLM hay báo nhầm) không đọc trường nào: xem tra_som.py, cham_tra.py.
 Ngày ký ngoài khoảng hiệu lực của rule → không áp, ghi `warnings`.
 """
 from __future__ import annotations
@@ -191,6 +191,9 @@ def run(*, loai: str, cac_ben: list[dict], ngay_ky: Optional[str], fields: dict[
                 for so_v, f_v in ve:
                     _kiem_so(out, r, f_v, so_v, ok, ly_do, loai, fields)
                 continue
+        if so is None and r.get("khong_lai_thi_thoi") and Pa.khong_tinh_lai(f.get("trich_dan") or ""):
+            out.da_kiem_tra.append({"rule_id": r["id"], "ket_qua": "khong_ap_dung", "ly_do": "khoản này ghi rõ không tính lãi", **_vi_tri(f)})
+            continue
         if so is None:
             out.can_xem_lai.append(_xem_lai(r, f, loi or "không đọc được con số trong điều khoản"))
             continue

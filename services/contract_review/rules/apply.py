@@ -12,6 +12,7 @@ Nối tầng luật bằng code vào luồng v2 (cờ DOC_REVIEW_RULES, bước 
      trả, phạt, phí);
    - khoản trả nợ trước hạn phải trả đủ lãi, vay có kỳ hạn và có lãi (tra_som.py): LLM nói trái luật → một lưu ý "luật cho phép, nhưng bất lợi
      cho bên vay nếu trả sớm";
+   - lãi chậm trả đúng mức Điều 466 khoản 5 (cham_tra.py): LLM nói trái luật hoặc vượt trần ở đúng câu đó → bỏ;
    - rule chưa kết luận được → "cần xem lại", trừ khi LLM đã cảnh báo đúng chỗ đó;
    - rule `mac_dinh`: điều khoản đúng mức mặc định của luật → bỏ cảnh báo "bất lợi" của LLM cùng câu; lệch mặc định
      → phát hiện "bất lợi" bằng code thay cảnh báo LLM cùng câu, ghi bên chịu thiệt (cờ DOC_REVIEW_PARTY_RISK: bất lợi
@@ -25,6 +26,7 @@ from typing import Any, Optional
 
 from services.contract_review import quotes as Q
 from services.contract_review.clauses import split_clauses
+from services.contract_review.rules import cham_tra as CT
 from services.contract_review.rules import engine as E
 from services.contract_review.rules import parse as Pa
 from services.contract_review.rules import tra_som as TS
@@ -92,7 +94,7 @@ def run(client: Any, text: str, meta: dict[str, Any]) -> dict[str, Any]:
     try:
         fields, stats = extract_fields(client, text, loai)
         kq = E.run(loai=loai, cac_ben=list(meta.get("cac_ben_v2") or []), ngay_ky=meta.get("ngay_ky"), fields=fields)
-        cho_phep = TS.tim(text, loai=loai, cac_ben=list(meta.get("cac_ben_v2") or []), ngay_ky=meta.get("ngay_ky"))
+        cho_phep = [c for m in (TS, CT) for c in m.tim(text, loai=loai, cac_ben=list(meta.get("cac_ben_v2") or []), ngay_ky=meta.get("ngay_ky"))]
     except Exception as e:
         print(f"[DocReview] tầng luật lỗi: {e!r}")
         return {"loi": True, "phat_hien": [], "can_xem_lai": [], "da_kiem_tra": [], "warnings": [], "stats": {}}
@@ -260,7 +262,10 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
     # 0b. khoản trả sớm phải trả đủ lãi mà luật cho phép, LLM nói trái luật → một lưu ý, ghi rõ luật không buộc sửa. Chỉ bất lợi cho bên kia thì bỏ.
     from services.contract_review import flags as _flags
     luu_y, ha_tra_som = [], 0
+    dung_muc = [c for c in tl.get("cho_phep") or [] if c.get("bo")]
     for c in tl.get("cho_phep") or []:
+        if c.get("bo"):
+            continue
         sp, truoc = (c["start"], c["end"]), len(canh_bao) + len(xem_lai)
         canh_bao, xem_lai = ([f for f in ds if not (_cung_cau(_span(f, qi), sp) and TS.bao_nham(f))] for ds in (canh_bao, xem_lai))
         so = truoc - len(canh_bao) - len(xem_lai)
@@ -274,6 +279,10 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
                       "khuyen_nghi": "", "ngoai_can_cu": 0, "can_cu": [{"p": p_of(cc), "trich": cc["trich"]}], "tai_lieu": [],
                       "vi_tri": {"start": c["start"], "end": c["end"], "dieu": c["dieu_khoan"], "muc": c["dieu_khoan"], "chac_chan": True},
                       "nguon": "rule", "rule_id": c["rule_id"], "ben_bi_bat_loi": c.get("ben_bi_bat_loi"), "pham_vi_rule": _pham_vi_rule(c["rule_id"])})
+    # 0c. lãi chậm trả đúng mức Điều 466 khoản 5 → bỏ phát hiện của LLM nói chính mức đó trái luật hoặc vượt trần
+    truoc = len(canh_bao) + len(xem_lai)
+    canh_bao, xem_lai = ([f for f in ds if not (CT.phu(_span(f, qi), dung_muc) and CT.bao_nham(f))] for ds in (canh_bao, xem_lai))
+    bo_cham_tra = truoc - len(canh_bao) - len(xem_lai)
     # 1. code đã kiểm (ĐẠT, hoặc quy định KHÔNG ÁP cho chủ thể này) + LLM "trái luật" cùng chỗ, viện cùng điều
     #    luật → cần xem lại, kèm kết quả kiểm của code
     for d in tl.get("da_kiem_tra") or []:
@@ -349,6 +358,8 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
     # 3. rule chưa kết luận → cần xem lại (trừ khi LLM đã cảnh báo đúng chỗ)
     for r in tl.get("can_xem_lai") or []:
         sp = (r["start"], r["end"])
+        if r["rule_id"] == "LAI_QUA_HAN_VAY_MAC_DINH" and CT.phu(sp, dung_muc):      # không có con số, nhưng cham_tra.py đã đọc chắc
+            continue
         if any(_overlap(_span(f, qi), sp) for f in canh_bao + moi + xem_lai):
             continue
         c = r["can_cu"][0]
@@ -365,7 +376,7 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
                           "da_kiem_tra": [{**{k: d.get(k) for k in ("rule_id", "ket_qua", "gia_tri", "nguong", "ly_do")},
                                            "ten": ten_rule(d["rule_id"])}
                                           for d in tl.get("da_kiem_tra") or []],
-                          "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md, "bo_bao_thua_lai": bo_lai, "ha_tra_som": ha_tra_som,
+                          "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md, "bo_bao_thua_lai": bo_lai, "ha_tra_som": ha_tra_som, "bo_cham_tra": bo_cham_tra,
                           **(tl.get("stats") or {})}}
 
 
