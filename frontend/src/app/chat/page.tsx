@@ -39,6 +39,7 @@ import type { PrepareResult } from "@/lib/review-v2";
 import { RegionsCard } from "@/components/review/RegionsCard";
 import { type PrepareCoVung, anhXaTuIntake } from "@/lib/handwriting";
 import { OFFICE_3D } from "@/lib/flags";
+import { composeText, statusText } from "@/lib/chat-status";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
@@ -181,7 +182,6 @@ export default function ChatPage() {
   const [loadingDots, setLoadingDots]     = useState(".");
   const [pendingStatus, setPendingStatus] = useState<string | null>(null);
   const [pendingChatId, setPendingChatId] = useState<string | null>(null);
-  const [agentStep, setAgentStep] = useState<{ cur: number; max: number } | null>(null);
   const [streamingChatId, setStreamingChatId] = useState<string | null>(null);
   /** Đang gõ dần câu trả lời đã nhận đủ (Markdown qua BotBubble). */
   const [revealedStreamText, setRevealedStreamText] = useState("");
@@ -508,7 +508,7 @@ export default function ChatPage() {
             const evt = JSON.parse(raw) as {
               type: "meta" | "token" | "done" | "error" | "status" | "review";
               text?: string; passages?: Passage[]; message?: string;
-              iteration?: number; max?: number;
+              stage?: string; tool?: string; args?: Record<string, unknown>; count?: number;
               confidence_score?: number; hallucination_warning?: boolean; cache_hit?: boolean;
               memories_used?: MemoryUsed[];
               review?: { review_ids_moi?: string[]; review_ids_mat?: string[] };
@@ -516,11 +516,8 @@ export default function ChatPage() {
             };
             if (evt.review) reviewMeta = evt.review;
             if (evt.type === "status") {
-              setPendingStatus(evt.text ?? "");
-              if (evt.iteration != null && evt.max != null)
-                setAgentStep({ cur: evt.iteration, max: evt.max });
+              setPendingStatus(statusText(evt));
             } else if (evt.type === "meta") {
-              setPendingStatus(null); setPendingChatId(null); setAgentStep(null);
               setStreamingChatId(chatId);
               metaPassages    = evt.passages ?? [];
               metaConfidence  = evt.confidence_score ?? null;
@@ -535,10 +532,13 @@ export default function ChatPage() {
                 if (!law && (s.doan || evt.action === "proceed"))
                   setSafetyNow({ chatId, text: safetyText, waiting: evt.action === "proceed" });
               }
+              // Câu trả lời chỉ hiện khi đã nhận đủ → giữ dòng trạng thái tới lúc đó. Lượt có đoạn an toàn có dòng chờ riêng.
+              if (safety) { setPendingStatus(null); setPendingChatId(null); }
+              else setPendingStatus(composeText(metaPassages.length));
             } else if (evt.type === "token") {
               fullText += evt.text ?? "";
             } else if (evt.type === "error") {
-              setPendingStatus(null); setPendingChatId(null); setAgentStep(null);
+              setPendingStatus(null); setPendingChatId(null);
               setStreamingChatId(chatId);
               failed = true;
               fullText += `\n\n⚠️ ${evt.message}`;
@@ -556,6 +556,7 @@ export default function ChatPage() {
         "Mình chưa thể tạo câu trả lời. Vui lòng thử lại.";
 
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
+      setPendingStatus(null); setPendingChatId(null);
       await persistAssistant(answer);
       setSafetyNow(null);
       if (law) { setSelectedPassages(null); setSelectedMsgIdx(null); setPassageFocus(null); }      // vị trí các tin phía sau đã dịch
@@ -591,6 +592,7 @@ export default function ChatPage() {
       }
       const errMsg = keepSafety(safetyText, err instanceof UserFacingError ? err.message : "Mình gặp lỗi kết nối. Vui lòng thử lại sau.");
       metaPassages = [];
+      setPendingStatus(null); setPendingChatId(null);
       await persistAssistant(errMsg);
       setSafetyNow(null);
       if (safety) {
@@ -607,7 +609,7 @@ export default function ChatPage() {
       setStreamingChatId(null);
     } finally {
       setSending(false); setPendingStatus(null); setPendingChatId(null);
-      setAgentStep(null); setStreamingChatId(null); setSafetyNow(null);
+      setStreamingChatId(null); setSafetyNow(null);
       setRevealedStreamText("");
       setPostStreamReveal(false);
       sendingRef.current = false;
@@ -1460,10 +1462,7 @@ export default function ChatPage() {
                       <div className="anim-fade flex items-center gap-3 text-sm" role="status" aria-live="polite"
                         style={{ color: "var(--text-secondary)" }}>
                         <LottiePlayer src="/lottie/searching.json" loop width={36} height={24} />
-                        <span key={pendingStatus} className="anim-fade">{pendingStatus}</span>
-                        {agentStep != null && (
-                          <span style={{ color: "var(--text-muted)" }}>bước {agentStep.cur}/{agentStep.max}</span>
-                        )}
+                        <span key={pendingStatus} className="anim-fade min-w-0 break-words">{pendingStatus}</span>
                       </div>
                     )}
                     <div ref={bottomRef} />
