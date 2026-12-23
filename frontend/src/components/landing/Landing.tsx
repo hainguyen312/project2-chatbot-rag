@@ -65,10 +65,7 @@ function Reveal({ children, className = "", delay = 0, as: Tag = "div" }: {
 function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg"
-        style={{ background: "#FFFFFF", boxShadow: "0 0 0 1px var(--border)" }}>
-        <Image src="/logo-mark.png" alt="" width={28} height={28} />
-      </span>
+      <Image src="/mascot-mark.svg" alt="" width={34} height={34} unoptimized className="shrink-0" />
       <span className="text-[15px] font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>VNLaw</span>
     </span>
   );
