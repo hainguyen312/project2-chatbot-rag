@@ -44,7 +44,12 @@ import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
-import { draftMark, draftRequest, draftText, draftTitle, historyForLLM, markDraft, readDraft, type DraftEvent } from "@/lib/drafting";
+import {
+  DRAFTING, cardRequest, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markDraft, openCard, patchCard, pickOption, planDraft,
+  readDraft, type DraftCard, type DraftEvent, type DraftPlan,
+} from "@/lib/drafting";
+import { catBan, daNhap, xoaBan } from "@/lib/draft-form";
+import { DraftCardView } from "@/components/chat/DraftCard";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -311,7 +316,10 @@ export default function ChatPage() {
   }, [chatOwner]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Thẻ điền cao hơn màn hình: đưa tới đầu thẻ, không phải cuối thẻ
+    const the = activeChat?.messages.at(-1)?.draft;
+    const o = the?.the === "dien" && the.trang_thai === "dang_dien" ? document.getElementById(`draft-${the.id}`) : null;
+    (o ?? bottomRef.current)?.scrollIntoView({ behavior: "smooth", block: o ? "start" : undefined });
   }, [activeChat?.messages, revealedStreamText]);
 
   // ── Outside-click logic: close the portal menu on any tap/click outside it ──
@@ -375,6 +383,47 @@ export default function ChatPage() {
     setRenameChatId(null);
     setRenameValue("");
   };
+
+  // ── Thẻ soạn thảo (cờ NEXT_PUBLIC_DRAFTING). Chỉ trạng thái thẻ được lưu vào chat; giá trị nằm trong DraftCard và sessionStorage ──
+  const daNhapThe = (id: string) => daNhap(userId, id);
+  function catThe(p: Pick<DraftPlan<Message>, "moi" | "xoa">) {
+    if (p.moi) catBan(userId, p.moi.id, { v: {}, nguon: {}, vai_tro: p.moi.vai_tro, goi_y: p.moi.goi_y });
+    for (const id of p.xoa ?? []) xoaBan(userId, id);
+  }
+  /** Đổi thẻ trên bản mới nhất của cuộc trò chuyện. */
+  async function doiThe(chatId: string, f: (ms: Message[]) => DraftPlan<Message>): Promise<boolean> {
+    const chat = chatActions.getChat(chatId);
+    if (!chat) return false;
+    const p = f(chat.messages);
+    if (p.messages === chat.messages) return false;
+    try {
+      if (p.moi) catThe({ moi: p.moi });
+      await patchChat(chatId, { messages: p.messages });
+      catThe({ xoa: p.xoa });
+      return true;
+    } catch (err) {
+      console.error("[draft]", err instanceof Error ? err.message : "lỗi");
+      if (p.moi) catThe({ xoa: [p.moi.id] });
+      chatActions.setError("Chưa lưu được thay đổi trên thẻ. Bạn thử lại nhé.");
+      return false;
+    }
+  }
+  const dongThe = (id: string, hoi: boolean) => (ms: Message[]): DraftPlan<Message> => {
+    const xs = patchCard(ms, id, { trang_thai: "huy" }, "huy");
+    return hoi ? { messages: patchCard(xs, id, { trang_thai: "huy" }), xoa: [id] } : { messages: xs };
+  };
+  const thayThe = (id: string, bo: boolean) => (ms: Message[]): DraftPlan<Message> => {
+    const cu = openCard(ms)?.id;
+    if (!bo) return { messages: patchCard(ms, id, { trang_thai: "huy", cho: undefined }), xoa: [id] };
+    return { messages: patchCard(cu ? patchCard(ms, cu, { trang_thai: "huy" }) : ms, id, { cho: undefined }), xoa: cu ? [cu] : [] };
+  };
+  async function chonLoai(chatId: string, qid: string, i: number) {
+    if (sendingRef.current) return;
+    let hoi: string | undefined;
+    const moi = crypto.randomUUID();
+    if (await doiThe(chatId, (ms) => { const p = pickOption(ms, qid, i, moi, daNhapThe); hoi = p.hoi; return p; }) && hoi) await onSend(undefined, hoi, true);
+  }
+  const toiThe = (id: string) => document.getElementById(`draft-${id}`)?.scrollIntoView({ block: "start" });
 
   /** `lawIdx`: bấm [Tôi đang hỏi về pháp luật] dưới tin nhắn đó, trả lời luật cho đúng câu hỏi đứng trước. */
   async function onSend(e?: FormEvent, override?: string, plain = false, lawIdx?: number) {
@@ -466,7 +515,15 @@ export default function ChatPage() {
         memories_used: metaMemoriesUsed,
         ...(safety ? { an_toan: safety } : {}),
       };
-      const sent = draft ? markDraft(nextMessages, draftMark(draft)) : nextMessages;
+      const giu = keepCards(nextMessages, chatActions.getChat(chatId)?.messages);
+      const sent = draft ? markDraft(giu, draftMark(draft)) : giu;
+      if (draft && DRAFTING) {
+        const p = planDraft(sent, draft, crypto.randomUUID(), daNhapThe);
+        catThe({ moi: p.moi });
+        await patchChat(chatId, { messages: p.messages });
+        catThe({ xoa: p.xoa });
+        return;
+      }
       await patchChat(chatId, { messages: law ? insertAfter(sent, lawIdx, reply) : [...sent, reply] });
     };
 
@@ -481,6 +538,7 @@ export default function ChatPage() {
           prompt: promptOut,
           history: historyForLLM(law ? nextMessages.slice(0, lawIdx) : nextMessages),
           ...draftRequest(),
+          ...cardRequest(nextMessages),
           ...(law ? { hoi_luat: true } : {}),
           query_mode: queryMode,
           user_id: userId,
@@ -579,7 +637,7 @@ export default function ChatPage() {
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
       await persistAssistant(answer);
       setPendingStatus(null); setPendingChatId(null);
-      if (metaAction === "proceed" && fullText.trim() && streamDone && !failed && !safety && !law) setAnswers((n) => n + 1);
+      if (metaAction === "proceed" && fullText.trim() && streamDone && !failed && !safety && !draft && !law) setAnswers((n) => n + 1);
       setSafetyNow(null);
       if (law) { setSelectedPassages(null); setSelectedMsgIdx(null); setPassageFocus(null); }      // vị trí các tin phía sau đã dịch
       // Bước 4c: agent gắn lại hợp đồng cũ (find_my_contract) hoặc hợp đồng đã gắn bị xoá → cập nhật review_ids
@@ -598,6 +656,7 @@ export default function ChatPage() {
         // Lượt soạn thảo: tên đặt bằng code, không gửi tin nhắn cho LLM đặt tên
         const t = draftTitle(draft, chatActions.getChat(chatId), firstTurn);
         if (t) await patchChat(chatId, t).catch(() => {});
+        if (DRAFTING) return;            // thẻ hiện ngay, không chạy hiệu ứng chữ
       } else if (firstTurn) {
         void chatActions.nameChatWithLLM(chatId, promptOut, answer);
       }
@@ -1422,7 +1481,17 @@ export default function ChatPage() {
                     )}
                     {activeChat.messages.map((m, idx) => {
                       if (idx === revealHideIdx) return null;
-                      const row = (
+                      const row = DRAFTING && m.kind === "draft" && m.draft ? (
+                        <DraftCardView key={`${m.draft.the}:${m.draft.id}`} card={m.draft} content={m.content} uid={userId} getToken={getIdToken} busy={sending}
+                          openId={openCard(activeChat.messages)?.id ?? null}
+                          onPatch={(id, doi: Partial<DraftCard>) => doiThe(activeChat._id, (ms) => ({ messages: patchCard(ms, id, doi) }))}
+                          onPick={(id, i) => void chonLoai(activeChat._id, id, i)}
+                          onClose={(id, dong) => { void doiThe(activeChat._id, dongThe(id, dong)); if (!dong) toiThe(id); }}
+                          onReplace={(id, bo) => {
+                            const cu = openCard(activeChat.messages)?.id;
+                            void doiThe(activeChat._id, thayThe(id, bo)).then(() => { if (!bo && cu) toiThe(cu); });
+                          }} />
+                      ) : (
                       <MessageRow
                         m={showMsg(m)} idx={idx} chatId={activeChat._id}
                         isSelected={selectedMsgIdx === idx}

@@ -1,0 +1,69 @@
+/**
+ * Dựng văn bản từ khai báo mẫu và giá trị trên thẻ, ngay trong trình duyệt. Bản xem trước và Word (bước 4) đọc chung danh sách khối này.
+ * Giá trị chèn vào là chữ thuần: {…} hay HTML có trong giá trị không được diễn giải.
+ */
+import { chamNghin, dung, hieuLuc, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
+
+export type Khoi = { k: "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string };
+export const CHAM = "……………";
+
+const CS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
+function baSo(n: number, du: boolean): string {
+  const t = Math.floor(n / 100), c = Math.floor(n / 10) % 10, d = n % 10, ra: string[] = [];
+  if (t || du) ra.push(CS[t], "trăm");
+  if (c === 1) ra.push("mười"); else if (c > 1) ra.push(CS[c], "mươi"); else if (d && (t || du)) ra.push("linh");
+  if (d) ra.push(d === 1 && c > 1 ? "mốt" : d === 5 && c > 0 ? "lăm" : CS[d]);
+  return ra.join(" ");
+}
+/** 60000000 → "Sáu mươi triệu đồng". Tới dưới một triệu tỷ. */
+export function bangChu(n: number): string {
+  if (!Number.isSafeInteger(n) || n < 0 || n >= 1e15) return "";
+  if (n === 0) return "Không đồng";
+  const doc = (x: number, du: boolean): string => {
+    const ra: string[] = [];
+    let truoc = du;
+    for (const [dv, ten] of [[1e6, "triệu"], [1e3, "nghìn"], [1, ""]] as const) {
+      const p = Math.floor(x / dv) % 1000;
+      if (p) ra.push(`${baSo(p, truoc)}${ten ? ` ${ten}` : ""}`);
+      if (p) truoc = true;
+    }
+    return ra.join(" ");
+  };
+  const ty = Math.floor(n / 1e9), le = n % 1e9;
+  const s = [ty ? `${doc(ty, false)} tỷ` : "", le ? doc(le, ty > 0) : ""].filter(Boolean).join(" ");
+  return `${s[0].toUpperCase()}${s.slice(1)} đồng`;
+}
+
+function viet(t: TruongMau, g: string, dang: string): string {
+  if (t.in_ra) return g ? t.in_ra.co.replace("{gia_tri}", () => g) : t.in_ra.trong;
+  if (!g) return CHAM;
+  if (dang === "bang_chu") return bangChu(Number(g));
+  if (t.kieu === "tien") return chamNghin(g);
+  if (t.kieu === "phan_tram") return vietSo(Number(g));
+  if (t.kieu === "ngay") return vietNgay(g);
+  return g;
+}
+
+export function dungVanBan(mau: MauVanBan, v: GiaTri): Khoi[] {
+  const { x } = hieuLuc(mau, v);
+  const o = new Map(mau.truong.map((t) => [t.id, t]));
+  const chen = (s: string) => s.replace(/\{([^{}|]+)(?:\|([^{}]+))?\}/g, (_, id: string, dang = "") => viet(o.get(id)!, x[id] ?? "", dang));
+  const ra: Khoi[] = [
+    ...(mau.van_ban.quoc_hieu ?? []).map((chu): Khoi => ({ k: "quoc_hieu", chu })),
+    { k: "tieu_de", chu: mau.van_ban.tieu_de }, { k: "doan", chu: chen(mau.van_ban.mo_dau) },
+  ];
+  for (const r of mau.vai_tro) {
+    ra.push({ k: "ben", chu: r.ten.toUpperCase() });
+    for (const t of mau.truong) if (t.ben === r.ma) ra.push({ k: "doan", chu: `${t.ten}: ${viet(t, x[t.id] ?? "", "")}` });
+  }
+  ra.push({ k: "doan", chu: mau.van_ban.sau_cac_ben });
+  mau.dieu_khoan.forEach((d, i) => {
+    ra.push({ k: "dieu", so: String(i + 1), chu: `Điều ${i + 1}. ${d.tieu_de}` });
+    d.khoan.filter((k) => dung(k.khi, x)).forEach((k, j) => ra.push({ k: "khoan", so: `${i + 1}.${j + 1}`, id: k.id, chu: chen(k.noi_dung) }));
+  });
+  for (const r of mau.vai_tro) {
+    const ten = mau.truong.find((t) => t.ben === r.ma && t.tu_bo_nho === "ho_ten");
+    ra.push({ k: "ky", chu: `${r.ten.toUpperCase()}\n(Ký, ghi rõ họ tên)\nÔng/Bà ${ten && x[ten.id] ? x[ten.id] : CHAM}` });
+  }
+  return ra;
+}

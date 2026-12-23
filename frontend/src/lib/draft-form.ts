@@ -1,0 +1,239 @@
+/**
+ * Lõi của thẻ điền (docs/specs/drafting-v1/03-thiet-ke.md mục 4, 5, 8): ẩn/hiện ô, đọc và kiểm ô, điền sẵn, cất trong sessionStorage.
+ * Giá trị chỉ ở trình duyệt. File này không gọi mạng, trừ readMemory() chỉ ĐỌC bộ nhớ của chính người dùng; không ghi log.
+ */
+
+/** Bốn phép, mọi vế nối bằng "và". */
+export type Khi = { co?: string[]; trong?: string[]; bang?: Record<string, string>; khac?: Record<string, string> };
+export type KieuTruong = "tien" | "phan_tram" | "thang" | "ngay" | "chu" | "chon" | "so" | "nam" | "can_cuoc" | "dien_thoai" | "so_tai_khoan";
+export type TruongMau = {
+  id: string; ten: string; kieu: KieuTruong; ben?: string; nhom?: string; bat_buoc?: boolean; khi?: Khi; goi_nhap?: string;
+  in_ra?: { co: string; trong: string }; mac_dinh_gia_tri?: string; suy_tu?: Record<string, string>; sau_ngay?: string; tu_ngay?: string;
+  tu_bo_nho?: "ho_ten" | "nam_sinh"; nhac_trong?: string; nhac_qua_khu?: string;
+  lua_chon?: { ma: string; ten: string; giai_thich?: string; nhac?: string }[];
+  tran?: { nguong: number; don_vi: string; can_cu: string };
+};
+export type MauVanBan = {
+  ma: string; ten: string; phien_ban: number; muc: "nhap" | "thu_nghiem" | "da_duyet";
+  vai_tro: { ma: string; ten: string }[]; ghi_chu_the: string[]; truong: TruongMau[];
+  van_ban: { quoc_hieu?: string[]; tieu_de: string; mo_dau: string; sau_cac_ben: string };
+  dieu_khoan: { tieu_de: string; khoan: { id: string; khi?: Khi; noi_dung: string }[] }[];
+};
+
+/** Giá trị đúng như người dùng gõ (tiền đã chấm nhóm nghìn). Lãi nhập theo tháng: `<id>:ky` = "thang". */
+export type GiaTri = Record<string, string>;
+export type Nguon = "tin_nhan" | "bo_nho" | "goi_y";
+export const NHAN_NGUON: Record<Nguon, string> = { tin_nhan: "Từ tin nhắn của bạn", bo_nho: "Từ bộ nhớ", goi_y: "Gợi ý" };
+/** `nguon`: ô điền sẵn và chưa ai sửa. Ô không có nguồn mà có giá trị là do người dùng nhập. */
+export type BanDien = { v: GiaTri; nguon: Record<string, Nguon>; vai_tro: string | null };
+export const VAI_TRO = "vai_tro";
+export const kyLai = (id: string) => `${id}:ky`;
+
+// ── Đọc giá trị ──────────────────────────────────────────────────────────────
+const so = (s: string) => s.replace(/[\s.]/g, "");
+export const chamNghin = (s: string) => so(s).replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+$)/g, ".");
+const phanTram = (s: string): number | null => (/^\d{1,4}([.,]\d{1,4})?$/.test(s.trim()) ? Number(s.trim().replace(",", ".")) : null);
+const tron = (x: number) => Math.round(x * 1e6) / 1e6;
+export const vietSo = (x: number) => String(tron(x)).replace(".", ",");
+function ngayDung(s: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m || Number(m[1]) < 1900 || Number(m[1]) > 2200) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.toISOString().slice(0, 10) === s;
+}
+export const vietNgay = (s: string) => s.split("-").reverse().join("/");
+export function homNay(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Ngày tương ứng sau `n` tháng; tháng không có ngày đó thì lấy ngày cuối tháng (Điều 148 khoản 3 Bộ luật Dân sự). */
+export function congThang(s: string, n: number): string {
+  const [y, m, d] = s.split("-").map(Number), t = m - 1 + n;
+  const cuoi = new Date(Date.UTC(y, t + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, t, Math.min(d, cuoi))).toISOString().slice(0, 10);
+}
+
+/** Giá trị gõ → dạng chuẩn để tính và in; null: không đọc được. */
+export function doc(t: TruongMau, v: GiaTri): string | null {
+  const s = (v[t.id] ?? "").trim();
+  if (!s) return "";
+  switch (t.kieu) {
+    case "tien": return /^\d{1,15}$/.test(so(s)) && Number(so(s)) > 0 ? String(Number(so(s))) : null;
+    case "phan_tram": {
+      const x = phanTram(s);
+      return x === null || x <= 0 ? null : String(tron(v[kyLai(t.id)] === "thang" ? x * 12 : x));
+    }
+    case "thang": case "so": return /^\d{1,4}$/.test(s) && Number(s) >= 1 ? String(Number(s)) : null;
+    case "ngay": return ngayDung(s) ? s : null;
+    case "nam": return /^(19|20)\d{2}$/.test(s) ? s : null;
+    case "can_cuoc": return /^\d{12}$/.test(so(s)) ? so(s) : null;
+    case "dien_thoai": return /^0\d{9}$/.test(so(s)) ? so(s) : null;
+    case "so_tai_khoan": return /^\d{4,24}$/.test(so(s)) ? so(s) : null;
+    case "chon": return t.lua_chon?.some((c) => c.ma === s) ? s : null;
+    default: return s.replace(/\s+/g, " ");
+  }
+}
+
+// ── Ẩn/hiện ──────────────────────────────────────────────────────────────────
+export function dung(khi: Khi | undefined, x: GiaTri): boolean {
+  if (!khi) return true;
+  return (khi.co ?? []).every((k) => !!x[k]) && (khi.trong ?? []).every((k) => !x[k])
+    && Object.entries(khi.bang ?? {}).every(([k, m]) => x[k] === m) && Object.entries(khi.khac ?? {}).every(([k, m]) => x[k] !== m);
+}
+
+/** Giá trị chuẩn của các ô đang hiện; ô ẩn hoặc sai coi như trống. `khi` chỉ dựa vào ô đứng trước nên đi một lượt là đủ. */
+export function hieuLuc(mau: MauVanBan, v: GiaTri): { x: GiaTri; hien: TruongMau[] } {
+  const x: GiaTri = {}, hien: TruongMau[] = [];
+  for (const t of mau.truong) {
+    if (!dung(t.khi, x)) continue;
+    hien.push(t);
+    x[t.id] = doc(t, v) ?? "";
+  }
+  return { x, hien };
+}
+
+// ── Kiểm ─────────────────────────────────────────────────────────────────────
+const SAI: Partial<Record<KieuTruong, string>> = {
+  tien: "Nhập số tiền lớn hơn 0, chỉ gồm chữ số.", phan_tram: "Nhập một số lớn hơn 0, ví dụ 12 hoặc 1,5.",
+  thang: "Nhập số tháng nguyên, từ 1 trở lên.", so: "Nhập số nguyên, từ 1 trở lên.", ngay: "Ngày này không hợp lệ.",
+  nam: "Nhập năm sinh gồm 4 chữ số.", can_cuoc: "Số căn cước phải đủ 12 chữ số. Chưa có thì để trống.",
+  dien_thoai: "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.", so_tai_khoan: "Số tài khoản chỉ gồm chữ số.",
+};
+
+export type KetQuaKiem = {
+  /** Ô có giá trị nhưng sai: không cho tạo. */
+  loi: Record<string, string>;
+  /** Ô bắt buộc còn trống, theo thứ tự trên thẻ (kể cả vai trò). */
+  thieu: string[];
+  /** Nhắc, vẫn cho đi tiếp. */
+  nhac: Record<string, string>;
+};
+
+export function kiem(mau: MauVanBan, b: BanDien, nay: string): KetQuaKiem {
+  const { x, hien } = hieuLuc(mau, b.v);
+  const kq: KetQuaKiem = { loi: {}, thieu: mau.vai_tro.some((r) => r.ma === b.vai_tro) ? [] : [VAI_TRO], nhac: {} };
+  for (const t of hien) {
+    const co = !!(b.v[t.id] ?? "").trim(), g = x[t.id];
+    if (!co) {
+      if (t.bat_buoc) kq.thieu.push(t.id);
+      else if (t.nhac_trong) kq.nhac[t.id] = t.nhac_trong;
+      continue;
+    }
+    if (!g) { kq.loi[t.id] = SAI[t.kieu] ?? "Giá trị này không hợp lệ."; continue; }
+    if (t.tran && Number(g) > t.tran.nguong) {
+      kq.loi[t.id] = `Lãi suất ${vietSo(Number(g))}%/năm vượt mức trần ${vietSo(t.tran.nguong)}${t.tran.don_vi} (${t.tran.can_cu}). Phần vượt quá không có hiệu lực.`;
+      continue;
+    }
+    const moc = t.sau_ngay ? mau.truong.find((o) => o.id === t.sau_ngay) : undefined;
+    if (moc && x[moc.id] && g <= x[moc.id]) { kq.loi[t.id] = `${t.ten} phải sau ${moc.ten.toLowerCase()} (${vietNgay(x[moc.id])}).`; continue; }
+    if (t.kieu === "nam" && Number(g) > Number(nay.slice(0, 4))) { kq.loi[t.id] = "Năm sinh không thể ở tương lai."; continue; }
+    if (t.kieu === "nam" && Number(nay.slice(0, 4)) - Number(g) <= 18)
+      kq.nhac[t.id] = "Người này có thể chưa đủ 18 tuổi. Cần xem họ có được tự ký hợp đồng không.";
+    if (t.nhac_qua_khu && g < nay) kq.nhac[t.id] = t.nhac_qua_khu;
+    const c = t.lua_chon?.find((o) => o.ma === g);
+    if (c?.nhac) kq.nhac[t.id] = c.nhac;
+  }
+  return kq;
+}
+export const conThieu = (k: KetQuaKiem) => k.thieu.length + Object.keys(k.loi).length;
+
+/** Ô đầu tiên cần sửa khi bấm tạo, theo thứ tự trên thẻ. */
+export function oDauTien(mau: MauVanBan, k: KetQuaKiem): string | null {
+  return [VAI_TRO, ...mau.truong.map((t) => t.id)].find((id) => k.thieu.includes(id) || id in k.loi) ?? null;
+}
+
+// ── Điền sẵn: gõ tay > tin nhắn > bộ nhớ > gợi ý của mẫu ────────────────────
+const vietVao = (t: TruongMau, g: string) => (t.kieu === "tien" ? chamNghin(g) : t.kieu === "phan_tram" ? g.replace(".", ",") : g);
+
+export function dienSan(mau: MauVanBan, goiY: Record<string, string>, b: BanDien, nay: string): BanDien {
+  const v = { ...b.v }, nguon = { ...b.nguon };
+  const dat = (id: string, g: string, n: Nguon) => {
+    if (v[id] !== undefined) return;                       // có rồi, hoặc người dùng đã xoá trống
+    v[id] = g; nguon[id] = n;
+  };
+  for (const t of mau.truong) if (goiY[t.id]) dat(t.id, vietVao(t, goiY[t.id]), "tin_nhan");
+  for (const t of mau.truong) for (const [k, ma] of Object.entries(t.suy_tu ?? {})) if (goiY[k]) dat(t.id, ma, "tin_nhan");
+  for (const t of mau.truong) if (t.mac_dinh_gia_tri) dat(t.id, t.mac_dinh_gia_tri === "hom_nay" ? nay : t.mac_dinh_gia_tri, "goi_y");
+  return { ...b, v, nguon };
+}
+
+export type BoNho = { ho_ten?: string; nam_sinh?: string; hai_nam_sinh?: boolean };
+export const HAI_NAM_SINH = "Bộ nhớ có hai năm sinh, hãy nhập theo giấy tờ.";
+
+/** Đọc bằng code, chỉ câu nói về chính người dùng. */
+export function docBoNho(facts: string[]): BoNho {
+  const kq: BoNho = {}, nam = new Set<string>(), ten = new Set<string>();
+  for (const f of facts.map((s) => s.normalize("NFC").trim())) {
+    if (/^Người dùng sinh /.test(f)) for (const y of f.match(/\b(?:19|20)\d{2}\b/g) ?? []) nam.add(y);
+    const m = /^Người dùng (?:có )?(?:họ )?tên (?:là )?((?:\p{Lu}\p{Ll}*)(?: \p{Lu}\p{Ll}*){1,5})\.?$/u.exec(f);
+    if (m) ten.add(m[1]);
+  }
+  if (nam.size === 1) kq.nam_sinh = [...nam][0];
+  if (nam.size > 1) kq.hai_nam_sinh = true;
+  if (ten.size === 1) kq.ho_ten = [...ten][0];
+  return kq;
+}
+
+/** Chỉ điền cho bên của người dùng. Đổi vai trò thì gỡ ô bộ nhớ ở bên cũ; ô người dùng đã sửa giữ nguyên. */
+export function dienBoNho(mau: MauVanBan, nho: BoNho, b: BanDien): BanDien {
+  const v = { ...b.v }, nguon = { ...b.nguon };
+  for (const t of mau.truong) {
+    if (!t.tu_bo_nho) continue;
+    if (nguon[t.id] === "bo_nho" && t.ben !== b.vai_tro) { delete v[t.id]; delete nguon[t.id]; }
+    const g = nho[t.tu_bo_nho];
+    if (g && t.ben === b.vai_tro && v[t.id] === undefined) { v[t.id] = g; nguon[t.id] = "bo_nho"; }
+  }
+  return { ...b, v, nguon };
+}
+
+/** Tắt bộ nhớ, lỗi hoặc không có dịch vụ → không đọc, không điền. */
+export async function readMemory(uid: string, token: string | null): Promise<BoNho> {
+  try {
+    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+    const goc = `/api/memory/${encodeURIComponent(uid)}`;
+    const cd = await fetch(`${goc}/settings`, { headers });
+    const mode = cd.ok ? ((await cd.json()) as { mode?: string }).mode : undefined;
+    if (mode !== "no_sensitive" && mode !== "full") return {};
+    const r = await fetch(goc, { headers });
+    if (!r.ok) return {};
+    const d = (await r.json()) as { memories?: { fact?: string }[] };
+    return docBoNho((d.memories ?? []).map((m) => m.fact ?? ""));
+  } catch {
+    return {};
+  }
+}
+
+// ── Cất trong thẻ trình duyệt ────────────────────────────────────────────────
+const TIEN_TO = "draft:";
+const khoa = (uid: string, id: string) => `${TIEN_TO}${uid}:${id}`;
+const kho = (): Storage | null => {
+  try { return typeof window === "undefined" ? null : window.sessionStorage; } catch { return null; }
+};
+export type BanCat = BanDien & { goi_y?: Record<string, string> };
+
+export function docBan(uid: string, id: string): BanCat | null {
+  try {
+    const b = JSON.parse(kho()?.getItem(khoa(uid, id)) ?? "null") as BanCat | null;
+    return b && typeof b.v === "object" && b.v && typeof b.nguon === "object" && b.nguon ? b : null;
+  } catch { return null; }
+}
+export function catBan(uid: string, id: string, b: BanCat): void {
+  try { kho()?.setItem(khoa(uid, id), JSON.stringify(b)); } catch { /* bộ nhớ trình duyệt đầy hoặc bị chặn: bản đang điền vẫn còn trên màn hình */ }
+}
+export function xoaBan(uid: string, id: string): void {
+  try { kho()?.removeItem(khoa(uid, id)); } catch { /* như trên */ }
+}
+/** Người dùng đã tự nhập ô nào chưa (không tính ô điền sẵn). */
+export function daNhap(uid: string, id: string): boolean {
+  const b = docBan(uid, id);
+  return !!b && Object.entries(b.v).some(([k, g]) => !!g && !k.includes(":") && !b.nguon[k]);
+}
+/** Đăng xuất (uid null) hoặc đổi tài khoản: xoá bản nháp không thuộc `uid`, để người dùng sau không thấy. */
+export function donBanNhap(uid: string | null): void {
+  const s = kho();
+  if (!s) return;
+  try {
+    for (const k of Object.keys(s))
+      if ((k.startsWith(TIEN_TO) || k.startsWith("draft-doc:")) && !(uid && k.split(":")[1] === uid)) s.removeItem(k);
+  } catch { /* như trên */ }
+}

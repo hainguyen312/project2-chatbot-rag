@@ -76,6 +76,8 @@ vòng, chat thường có cả chữ giấy tờ lẫn chữ nhờ vả. `--tap 
 - Ngoài phạm vi mà hỏi lại thay vì hướng dẫn: v033 (để nhà cho con), v036 (thuê người chạy bàn).
 - Nút gợi ý dưới câu trả lời thường: thiếu ở m110, khác nhãn ở m106, thừa ở v055.
 - Hỏi lại thay vì mở thẻ, theo quy tắc: d009, m025 và 10 câu `ro` của bộ tầng 2.
+- Holdout, chỉ tầng 1 (chủ dự án chạy 23/12/2026): `bo_sot` 8/66 (bộ thứ nhất) và 10/56 (bộ thứ hai), chưa đạt cổng 10%. Chưa chạy `ca_hai` trên holdout,
+  nên cổng `bo_sot` (tính trên cả hai tầng) chưa có kết luận.
 
 Báo riêng tầng 1 và cả hai tầng. Luôn ghi số câu cạnh phần trăm. Với 30 câu `lam_ro`, cổng ≤ 2% nghĩa là không sai câu nào;
 đạt cổng chưa chứng minh tỉ lệ lỗi thật dưới 2%.

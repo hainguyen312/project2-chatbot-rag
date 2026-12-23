@@ -1117,6 +1117,15 @@ def _enforce_user_match(path_user_id: str, authorization: Optional[str]) -> str:
         raise HTTPException(status_code=e.status, detail=e.detail)
 
 
+@app.get("/drafting/types/{ma}")
+def drafting_type(ma: str, uid: str = Depends(require_login)) -> Dict[str, Any]:
+    """Cờ DRAFTING: khai báo của một loại văn bản cho thẻ điền. Không nhận giá trị nào của thẻ, không trừ lượt hỏi."""
+    d = drafting.khai_bao(ma)
+    if d is None:
+        raise HTTPException(status_code=404, detail="Mình chưa soạn được loại văn bản này.")
+    return d
+
+
 @app.get("/memory/{user_id}")
 def list_memories(user_id: str, authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
     """Liệt kê toàn bộ memory chưa xoá của user_id (sắp xếp mới → cũ)."""

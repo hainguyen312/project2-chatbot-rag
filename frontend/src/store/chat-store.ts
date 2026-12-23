@@ -41,10 +41,12 @@ export interface Message {
   /** Lượt soạn thảo: tin nhắn này không gửi nguyên văn cho LLM ở lượt sau (lib/drafting.ts historyForLLM). */
   soan?: import("@/lib/drafting").DraftMark;
   /** Rà soát trong chat (bước 2c): tin nhắn kết quả rà soát. Không có → tin nhắn thường. */
-  kind?: "review_result" | "intake";
+  kind?: "review_result" | "intake" | "draft";
   review?: import("@/lib/review-in-chat").ReviewSummary;
   /** Bước 4d: thẻ "Rà soát hợp đồng này?" sau khi gửi tài liệu vào ô chat (không có nội dung văn bản). */
   intake?: import("@/lib/review-intake").IntakeCard;
+  /** Thẻ soạn thảo: loại và trạng thái, không có giá trị nào người dùng điền. */
+  draft?: import("@/lib/drafting").DraftCard;
   /** Tài liệu người dùng gửi kèm (chỉ thông tin mô tả; nội dung không lưu trong chat). */
   attachment?: { type: "file" | "url" | "text"; name?: string; url?: string; size?: number; chars?: number };
 }

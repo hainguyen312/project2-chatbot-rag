@@ -66,13 +66,14 @@ def test_levels_and_sources():
     goc = yaml.safe_load((ROOT / "services/drafting/types/vay.yaml").read_text(encoding="utf-8"))
     assert all(t.muc == "nhap" for t in T.LOAI.values())             # chưa mẫu nào được chủ dự án duyệt
     assert T.doc_loai(goc).muc == "nhap"
-    duyet = {**goc, "ai_doi_chieu": "2026-12-23", "chu_du_an_duyet": "2026-12-23"}
+    assert goc["ai_doi_chieu"] and goc["chu_du_an_duyet"] is None and goc["nguoi_duyet"] is None       # AI đối chiếu xong vẫn là nhap
+    duyet = {**goc, "chu_du_an_duyet": "2026-12-23"}
     with pytest.raises(T.KhaiBaoLoi, match="can_cu"):
-        T.doc_loai(duyet)
-    assert T.doc_loai({**duyet, "can_cu": ["x"]}).muc == "thu_nghiem"
-    assert T.doc_loai({**duyet, "can_cu": ["x"], "nguoi_duyet": "A"}).muc == "da_duyet"
+        T.doc_loai({**duyet, "can_cu": None})
+    assert T.doc_loai(duyet).muc == "thu_nghiem"
+    assert T.doc_loai({**duyet, "nguoi_duyet": "A"}).muc == "da_duyet"
     with pytest.raises(T.KhaiBaoLoi):
-        T.doc_loai({**goc, "can_cu": ["x"], "nguoi_duyet": "A"})
+        T.doc_loai({**goc, "nguoi_duyet": "A"})
 
 
 # ── tầng 1 ───────────────────────────────────────────────────────────────────
