@@ -1,5 +1,5 @@
 {
- "nguon": "Kho Pháp Điển (MySQL pddieu), đọc 22/12/2026 bằng /tmp/verify_law.py trong container backend",
+ "nguon": "Kho Pháp Điển (MySQL pddieu), đọc 22/12/2026 bằng /tmp/verify_law.py trong container backend; Điều 470 BLDS: bản HTML trong repo, đọc 23/12/2026",
  "dieu": {
   "09001000000000003000001500000000000000000004000000000000000035700000000000000000": {
    "ten": "Điều 9.1.LQ.357. Trách nhiệm do chậm thực hiện nghĩa vụ trả tiền",
@@ -70,6 +70,11 @@
    "ten": "Điều 9.1.LQ.328. Đặt cọc",
    "vbqppl": "(Điều 328 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
    "noidung": "1. Đặt cọc là việc một bên (sau đây gọi là bên đặt cọc) giao cho bên kia (sau đây gọi là bên nhận đặt cọc) một khoản tiền hoặc kim khí quý, đá quý hoặc vật có giá trị khác (sau đây gọi chung là tài sản đặt cọc) trong một thời hạn để bảo đảm giao kết hoặc thực hiện hợp đồng.\n\n2. Trường hợp hợp đồng được giao kết, thực hiện thì tài sản đặt cọc được trả lại cho bên đặt cọc hoặc được trừ để thực hiện nghĩa vụ trả tiền; nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thoả thuận khác."
+  },
+  "09001000000000003000001600000000000000000004000000000000000047000000000000000000": {
+   "ten": "Điều 9.1.LQ.470. Thực hiện hợp đồng vay có kỳ hạn",
+   "vbqppl": "(Điều 470 Bộ luật số 91/2015/QH13, có hiệu lực thi hành kể từ ngày 01/01/2017)",
+   "noidung": "1. Đối với hợp đồng vay có kỳ hạn và không có lãi thì bên vay có quyền trả lại tài sản bất cứ lúc nào, nhưng phải báo trước cho bên cho vay một thời gian hợp lý, còn bên cho vay chỉ được đòi lại tài sản trước kỳ hạn, nếu được bên vay đồng ý.\n2. Đối với hợp đồng vay có kỳ hạn và có lãi thì bên vay có quyền trả lại tài sản trước kỳ hạn, nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác."
   }
  }
 }

@@ -42,7 +42,7 @@ def test_can_cu_trich_is_verbatim_from_phapdien_snapshot(rule):
     for part in [p for p in c["trich"].split("; 2. ") if p]:
         part = norm(part.rstrip(";"))
         assert part in norm(art["noidung"]) or norm("2. " + part) in norm(art["noidung"]), part
-    if rule["doc"] == "co_mat":
+    if rule.get("kieu") == "cho_phep" or rule["doc"] == "co_mat":
         return
     if rule.get("kieu") == "mac_dinh":        # mức mặc định phải là nguyên văn của chính điều luật căn cứ
         assert norm(rule["mac_dinh_trich"]) in norm(art["noidung"]) and "thoả thuận khác" in art["noidung"]
@@ -710,3 +710,83 @@ def test_report_kept_when_lender_may_be_a_credit_institution_or_other_clause():
     to_chuc = [{"ma": "ben_cho_vay", "loai_chu_the": "doanh_nghiep"}, {"ma": "ben_vay", "loai_chu_the": "ca_nhan"}]
     assert len(_bao(_gop_lai("Lãi suất vay là 12%/năm.", ben=to_chuc))) == 1
     assert len(_bao(_gop_lai("Lãi suất vay là 12%/năm.", trich="Nợ gốc quá hạn chưa trả chịu lãi bằng 150% lãi suất vay tại Điều 4."))) == 1
+
+
+# ── Trả nợ trước hạn phải trả đủ lãi: luật cho phép khi vay có kỳ hạn và có lãi (BLDS Điều 470 khoản 2) ──
+BAO_TRA_SOM = "Điều khoản này có thể trái quy định về quyền trả nợ trước hạn của bên vay, vì buộc trả đủ lãi cả thời gian chưa sử dụng vốn."
+CAU_TRA_SOM = "Bên vay được trả nợ trước hạn, nhưng phải trả toàn bộ tiền lãi theo thời hạn vay."
+
+
+def _tra_som(cau=CAU_TRA_SOM, van_de=BAO_TRA_SOM, *, ky="Thời hạn vay là 6 tháng, tính từ ngày Bên vay nhận đủ tiền.", lai="Lãi suất vay là 12%/năm.",
+             them="", danh_gia="vi_pham", ben="ben_vay", cac_ben=None, trich=None, loai="vay", ngay="2026-12-01", giai_thich=""):
+    text = f"HỢP ĐỒNG VAY TIỀN\nĐiều 3. Thời hạn vay và cách trả nợ\n3.1. {ky}\nĐiều 4. Lãi\n4.1. {lai}\nĐiều 6. Trả nợ trước hạn\n6.1. {cau}\n{them}\n"
+    meta = {"loai_hop_dong": {"ma": loai}, "cac_ben_v2": cac_ben or VAY_CN, "ngay_ky": ngay, "ben_nguoi_dung": ben}
+    tl = A.run(FakeClient({"truong": {}}), text, meta)
+    f = {"dieu_khoan": "Điều 6.1", "trich_dan": trich or cau, "van_de": van_de, "giai_thich": giai_thich, "muc_do": "cao", "can_cu": [], "danh_gia": danh_gia}
+    res = {"canh_bao": [f], "can_xem_lai": [], "passages": [], "loai_hop_dong": {"ma": loai}}
+    return f, tl, A.merge(res, tl, text)
+
+
+@pytest.mark.parametrize("kw", [
+    {}, {"cau": "Bên vay được trả nợ trước hạn, nhưng phải trả đủ tổng tiền lãi theo lịch trả ban đầu. Trả trước một phần thì hai bên thoả thuận lại lịch trả bằng văn bản."},
+    {"cau": "Bên B được trả nợ trước hạn nhưng phải trả toàn bộ tiền lãi của thời hạn vay còn lại."},
+    {"ky": "Thời hạn vay tính từ ngày Bên vay nhận đủ tiền đến hết ngày 04/07/2027."}, {"lai": "Lãi suất 1%/tháng, trả hằng tháng."},
+    {"danh_gia": "rui_ro", "van_de": "Trả toàn bộ lãi khi trả nợ trước hạn trái nguyên tắc tự do hợp đồng và có thể bị Toà án tuyên vô hiệu."},
+], ids=["mau", "tra_gop", "vay_02", "den_ngay", "lai_thang", "bat_loi_nhung_noi_vo_hieu"])
+def test_full_interest_on_early_repayment_becomes_a_note(kw):
+    _, _, out = _tra_som(**kw)
+    [x] = out["canh_bao"]
+    assert x["danh_gia"] == "rui_ro" and x["rule_id"] == "VAY_TRA_SOM_DU_LAI" and x["dieu_khoan"] == "Điều 6.1" and out["tang_luat"]["ha_tra_som"] == 1
+    assert "Luật cho phép" in x["van_de"] and "bất lợi cho bên vay" in x["van_de"] and "không buộc phải sửa" in x["giai_thich"]
+    assert "Điều 470" in out["passages"][x["can_cu"][0]["p"]]["vbqppl"] and x["can_cu"][0]["trich"] in SNAP["dieu"][out["passages"][0]["mapc"]]["noidung"]
+    assert out["tang_luat"]["phat_hien"] == 0                 # không đếm là "trái luật"
+
+
+@pytest.mark.parametrize("kw", [
+    {"ky": "Khoản vay này không có kỳ hạn. Bên cho vay có quyền đòi lại tiền vay bất cứ lúc nào."},
+    {"ky": "Thời hạn vay là 6 tháng.", "them": "6.2. Bên cho vay được quyền đòi lại toàn bộ số tiền vay vào bất kỳ thời điểm nào."},
+    {"ky": "Bên vay trả hết nợ khi bên cho vay yêu cầu."},
+    {"ky": "Hai bên sẽ bàn về ngày trả sau."},
+    {"ky": "Thời hạn vay là 6 tháng.", "them": "Phụ lục: thời hạn vay là 12 tháng."},
+    {"lai": "Tiền lãi do hai bên tự thoả thuận miệng."},
+    {"lai": "Nợ quá hạn chịu lãi 10%/năm."},
+    {"cac_ben": [{"ma": "ben_cho_vay", "loai_chu_the": "to_chuc"}, {"ma": "ben_vay", "loai_chu_the": "ca_nhan"}]},
+    {"ngay": "2016-05-01"}, {"loai": "mua_ban"},
+], ids=["khong_ky_han", "doi_luc_nao_cung_duoc", "khi_yeu_cau", "khong_ghi_ky_han", "hai_ky_han", "khong_ro_lai", "chi_co_lai_qua_han", "to_chuc", "truoc_2017", "loai_khac"])
+def test_early_repayment_rule_not_applied_when_unsure(kw):
+    f, tl, out = _tra_som(**kw)
+    assert not tl.get("cho_phep") and out["canh_bao"] == [f]
+
+
+@pytest.mark.parametrize("kw", [
+    {"cau": "Bên B được trả nợ trước hạn, nhưng phải thanh toán toàn bộ tiền lãi của cả thời hạn vay và một khoản phí trả trước hạn bằng 5% số tiền gốc trả trước.",
+     "van_de": "Phí trả trước hạn 5% cộng toàn bộ lãi là trái luật."},
+    {"cau": CAU_TRA_SOM + " Ngoài ra Bên vay chịu phạt 10% số tiền trả sớm.", "trich": "Ngoài ra Bên vay chịu phạt 10% số tiền trả sớm.", "van_de": "Mức phạt trả sớm trái luật."},
+    {"cau": CAU_TRA_SOM + " Ngoài ra Bên vay chịu phạt 10% số tiền trả sớm."},
+    {"them": "6.2. Phí trả nợ trước hạn là 5% số tiền trả trước.", "trich": "Phí trả nợ trước hạn là 5% số tiền trả trước.", "van_de": "Phí trả nợ trước hạn cộng thêm lãi là trái luật."},
+    {"van_de": "Buộc trả đủ lãi khi trả nợ trước hạn là trái luật, và mức lãi vượt trần 20%/năm."},
+    {"van_de": "Điều khoản không nói cách thông báo.", "danh_gia": "rui_ro"},
+    {"van_de": "Trả nợ trước hạn vẫn phải trả đủ lãi, bất lợi cho bên vay.", "danh_gia": "rui_ro"},
+], ids=["phi_cung_cau", "phat_cau_khac", "cung_khoan_co_phat", "phi_khoan_khac", "lai_vuot_tran", "chuyen_khac", "bat_loi_dung_muc"])
+def test_early_repayment_other_findings_survive(kw):
+    f, _, out = _tra_som(**kw)
+    assert out["canh_bao"] == [f] and not out["tang_luat"].get("ha_tra_som")
+
+
+def test_early_repayment_note_has_no_forced_edit(monkeypatch):
+    """Lưu ý không kèm câu sửa, không kèm "sửa điều khoản này trước khi ký"; bất lợi cho bên kia thì không hiện (cờ theo bên)."""
+    from services.contract_review import remedies as R
+    _, _, out = _tra_som()
+    for tt in ("chua_ky", "da_ky", "tranh_chap", "khong_ro"):
+        [x] = R.apply(out, tt)["canh_bao"]
+        assert {h["bien_phap"] for h in x["huong_xu_ly"]} == {"TRA_SOM_THUONG_LUONG"} and not R.can_sua(x)
+    monkeypatch.setenv("DOC_REVIEW_PARTY_RISK", "1")
+    assert _tra_som(ben="ben_cho_vay")[2]["canh_bao"] == [] and len(_tra_som(ben="trung_lap")[2]["canh_bao"]) == 1
+
+
+def test_early_repayment_rule_waits_for_unconfirmed_handwriting():
+    from services.contract_review import handwriting as H
+    _, tl, _ = _tra_som()
+    for sp in tl["cho_phep"][0]["doc_tu"]:                     # câu trả sớm, kỳ hạn, mức lãi: chỗ nào là chữ viết tay chưa xác nhận cũng thôi
+        assert H.chan_rule(tl, [sp])["cho_phep"] == []
+    assert len(H.chan_rule(tl, [(0, 3)])["cho_phep"]) == 1

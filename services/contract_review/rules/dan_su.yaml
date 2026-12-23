@@ -41,6 +41,24 @@ rules:
       trich: "Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác."
     hieu_luc_tu: "2017-01-01"
 
+  - id: VAY_TRA_SOM_DU_LAI                    # rules/tra_som.py: điều khoản luật cho phép; không bao giờ ra "trái luật"
+    kieu: cho_phep
+    bien_phap: [TRA_SOM_THUONG_LUONG]
+    loai_hop_dong: [vay]
+    dieu_kien: ben_cho_vay_khong_phai_to_chuc
+    ben_thiet: ben_vay
+    muc_do: thap
+    thong_diep: "Trả nợ trước hạn vẫn phải trả đủ lãi cả kỳ hạn. Luật cho phép thoả thuận như vậy, nhưng bất lợi cho bên vay nếu trả sớm."
+    can_cu:                                   # mở trong kho Pháp Điển HTML ngày 23/12/2026
+      so_hieu: 91/2015/QH13
+      ten_van_ban: Bộ luật Dân sự 2015
+      dieu: 470
+      khoan: 2
+      mapc: "09001000000000003000001600000000000000000004000000000000000047000000000000000000"
+      ten: "Điều 9.1.LQ.470. Thực hiện hợp đồng vay có kỳ hạn"
+      trich: "Đối với hợp đồng vay có kỳ hạn và có lãi thì bên vay có quyền trả lại tài sản trước kỳ hạn, nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác."
+    hieu_luc_tu: "2017-01-01"
+
   - id: LAI_CHAM_TRA_TRAN
     loai_hop_dong: [tat_ca]
     khong_ap_cho: [vay]                          # vay: lãi quá hạn theo BLDS 466 k5, không theo rule này

@@ -139,6 +139,11 @@ def _rule(rule_id: str | None) -> Optional[dict[str, Any]]:
     return next((r for r in E.load()[0] if r["id"] == rule_id), None)
 
 
+def _cho_phep(f: dict[str, Any]) -> bool:
+    """Lưu ý ở điều khoản luật cho phép: không gợi ý câu sửa, chỉ dùng biện pháp riêng của rule."""
+    return f.get("nguon") == "rule" and (_rule(f.get("rule_id")) or {}).get("kieu") == "cho_phep"
+
+
 def tang_cua(f: dict[str, Any]) -> str:
     """Tầng của một mục `canh_bao`: chỉ "trái luật" do rule kết luận mới là tầng luật."""
     return "luat" if f.get("nguon") == "rule" and f.get("danh_gia") == "vi_pham" and _rule(f.get("rule_id")) else "bat_loi"
@@ -164,11 +169,14 @@ def apply(result: dict[str, Any], tt: str) -> dict[str, Any]:
     for f in result.get("canh_bao") or []:
         f = dict(f)
         tang = tang_cua(f)
-        r = _rule(f.get("rule_id")) if tang == "luat" else None
+        cho_phep = _cho_phep(f)
+        r = _rule(f.get("rule_id")) if tang == "luat" or cho_phep else None
         f["tang"] = tang
         f["huong_xu_ly"] = chon(tang, tt, loai=loai, muc_do=f.get("muc_do"), vai_tro=vai_tro,
                                 rule_bien_phap=tuple((r or {}).get("bien_phap") or ()),
                                 rule_can_cu=(r or {}).get("can_cu"))
+        if cho_phep:
+            f["huong_xu_ly"] = [x for x in f["huong_xu_ly"] if x["bien_phap"] in r["bien_phap"]]
         f["khuyen_nghi"] = ""
         cb.append(f)
     out["canh_bao"] = cb
@@ -223,7 +231,7 @@ def _gioi_han(f: dict[str, Any]) -> str:
 
 
 def can_sua(f: dict[str, Any]) -> bool:
-    return bool((f.get("trich_dan") or "").strip()) and f.get("danh_gia") in ("vi_pham", "rui_ro")
+    return bool((f.get("trich_dan") or "").strip()) and f.get("danh_gia") in ("vi_pham", "rui_ro") and not _cho_phep(f)
 
 
 def kiem_sau(f: dict[str, Any], sau: Any, masked_text: str) -> tuple[Optional[str], str]:
