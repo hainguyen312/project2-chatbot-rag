@@ -309,7 +309,7 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 | `DRAFTING` | `intent.py` trong `/rag/stream`, `/rag/chat`; endpoint `/drafting/*` |
 | `DRAFTING_TYPES` | Danh sách mã loại được bật, vd `vay,xac_nhan_no`. Rỗng → chỉ loại `da_duyet`. Loại `thu_nghiem` phải ghi rõ mã ở đây; loại `nhap` không bật được khi chạy production |
 | `NEXT_PUBLIC_DRAFTING` | Giao diện thẻ. Cần `DRAFTING` ở backend |
-| `DRAFTING_STORAGE` | Lưu văn bản vào tài khoản (mục 12). Mặc định tắt, cần `DRAFTING` và khoá mã hoá |
+| `DRAFTING_STORAGE` | Cho **ghi** văn bản vào tài khoản (mục 12). Mặc định tắt, cần `DRAFTING` và khoá mã hoá. Tắt thì chỉ chặn ghi mới; xem, tải, xoá văn bản đã lưu vẫn chạy, kể cả khi `DRAFTING` tắt |
 | `DRAFTING_STORAGE_KEYS` | Không phải cờ: khoá mã hoá, dạng `<mã khoá>:<32 byte base64>`, nhiều khoá cách nhau dấu phẩy. Bí mật, không có giá trị mặc định, không ghi log |
 
 `DRAFTING_STORAGE` không cần cờ frontend riêng: giao diện hỏi `GET /drafting/storage`.
@@ -357,14 +357,14 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
 - Đổi được ở đầu trang "Văn bản của tôi" (chưa có trang cài đặt chung). Đổi sang `trinh_duyet` không xoá bản đã lưu: nói rõ và đưa nút
   [Xoá tất cả]. Đổi sang `tai_khoan` không tự gửi các văn bản cũ; mỗi văn bản có nút [Lưu vào tài khoản].
 - Phiên hết hạn hoặc đã đăng xuất: chỉ còn "Chỉ giữ trên trình duyệt này".
-- `san_sang: false` thì không hỏi, văn bản chỉ ở trình duyệt.
+- `ghi_duoc: false` thì không hỏi, văn bản chỉ ở trình duyệt.
 - Lưu lỗi thì văn bản vẫn còn ở trình duyệt, khung báo "Chưa lưu được" và [Thử lại]; không báo đã lưu.
 
 **API**, mọi route dùng `Depends(require_login)`, không nhận uid từ client; gọi qua proxy Next.js như các route khác:
 
 | Route | Việc |
 |---|---|
-| `GET /drafting/storage` | `{san_sang, lua_chon}`; `san_sang: false` khi tắt cờ, thiếu/sai khoá, hoặc thiếu Mongo |
+| `GET /drafting/storage` | `{ghi_duoc, con_van_ban, lua_chon}`. `ghi_duoc: false` khi tắt cờ, thiếu/sai khoá, hoặc thiếu Mongo. `con_van_ban`: tài khoản này còn văn bản đã lưu, không phụ thuộc cờ và khoá; không đọc được Mongo thì `null`, không trả `false` |
 | `PUT /drafting/storage` | Ghi lựa chọn |
 | `GET /drafting/docs?truoc=…` | Danh sách, chia trang, báo còn hay hết. Không cắt im lặng |
 | `POST /drafting/docs` | Tạo văn bản cùng phiên bản 1 |
@@ -373,6 +373,8 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
 | `PATCH /drafting/docs/{id}` | Đổi tên |
 | `DELETE /drafting/docs/{id}`, `DELETE /drafting/docs` | Xoá một; xoá tất cả |
 
+- `ghi_duoc: false` chỉ chặn các route ghi: tạo văn bản, thêm phiên bản, đổi tên (503, không ghi gì). `GET` và `DELETE` luôn chạy, không phụ
+  thuộc `DRAFTING_STORAGE` hay `DRAFTING`.
 - Văn bản của người khác và văn bản không tồn tại đều trả 404 như nhau.
 - Kiểm trước khi ghi: `loai` đã bật; trường thuộc khai báo của loại; khối chỉ gồm bốn dạng ở mục 7; mỗi phiên bản ≤ 256 KB; ≤ 50 phiên bản
   mỗi văn bản. Vượt thì báo lỗi rõ, không cắt bớt.
@@ -388,8 +390,9 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
 - Tên mặc định: tên loại và ngày, "Hợp đồng vay tiền 23/12/2026". Danh sách chỉ hiện loại, ngày, tên.
 - Mã hoá AES-256-GCM của thư viện `cryptography`, nonce ngẫu nhiên mỗi lần ghi. Dữ liệu xác thực kèm theo gồm uid, mã văn bản, số phiên bản,
   để bản mã chép sang người khác hay văn bản khác thì không giải được.
-- `DRAFTING_STORAGE_KEYS`: khoá đầu dùng để ghi, các khoá sau chỉ để đọc, nhờ đó đổi khoá được. Thiếu khoá hoặc khoá sai dạng → `san_sang:
-  false`, từ chối ghi, **không bao giờ ghi bản rõ**; danh sách và xoá vẫn chạy. **Mất khoá là mất mọi văn bản đã lưu**: khoá phải có bản
+- `DRAFTING_STORAGE_KEYS`: khoá đầu dùng để ghi, các khoá sau chỉ để đọc, nhờ đó đổi khoá được. Thiếu khoá hoặc khoá sai dạng → `ghi_duoc:
+  false`, từ chối ghi, **không bao giờ ghi bản rõ**. Danh sách và xoá vẫn chạy: mục không giải mã được trả `mo_duoc: false`, không có tên,
+  giao diện hiện loại, ngày và "Không mở được lúc này"; mở hoặc tải trả lỗi rõ. Một mục hỏng không làm hỏng cả danh sách. **Mất khoá là mất mọi văn bản đã lưu**: khoá phải có bản
   cất riêng, không để chung thư mục với bản sao lưu MongoDB.
 - Mã hoá này bảo vệ khi lộ cơ sở dữ liệu hoặc bản sao lưu. Máy chủ giữ khoá nên **vẫn đọc được**: không ghi "chỉ bạn đọc được".
 - Không làm `retag` từ mã `demo_…`: văn bản chỉ được tạo dưới uid đã xác thực.
@@ -403,7 +406,9 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
 - Bản sao lưu MongoDB (giữ 7 bản gần nhất) còn bản **đã mã hoá** cho tới khi bị thay. Trang "Văn bản của tôi" nói rõ điều này.
   Khôi phục từ sao lưu có thể làm văn bản đã xoá sống lại: ghi vào `docs/deploy/BACKUP.md`.
 
-**Trang "Văn bản của tôi"** (`/documents`, mục ở thanh bên trái, hiện khi `san_sang` hoặc còn văn bản đã lưu)
+**Trang "Văn bản của tôi"** (`/documents`, mục ở thanh bên trái, hiện khi `ghi_duoc` hoặc `con_van_ban` khác `false`)
 - Dùng lại khung ở mục 11 để xem. [Sửa thông tin] và [Rà soát bản này] cần đoạn chat: mở đoạn chat mới có thẻ file của văn bản đó.
 - Chọn "Chỉ giữ trên trình duyệt này" thì trang hiện các văn bản của thẻ trình duyệt này, kèm câu "đóng thẻ trình duyệt là mất".
-- Tắt cờ khi đã có dữ liệu thì người dùng không xem, không xoá được: báo trước và cho họ tải về rồi mới tắt.
+- Tắt `DRAFTING_STORAGE` khi đã có dữ liệu: mục này vẫn hiện, văn bản cũ vẫn xem, tải và xoá được; chỉ không lưu mới, không cập nhật, không
+  đổi tên. Trang nói rõ "Hiện chưa lưu thêm được". Giao diện của trang không nằm sau `NEXT_PUBLIC_DRAFTING`, chỉ nút soạn và sửa mới nằm sau
+  cờ đó.

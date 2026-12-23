@@ -70,7 +70,7 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
 8. Dùng được bằng bàn phím; lỗi đọc được bằng trình đọc màn hình; thẻ và khung xem trước dùng được ở bề ngang 360px; đóng khung
    thì tiêu điểm về thẻ file.
 9. Mỗi lúc chỉ mở một khung bên phải: văn bản hoặc căn cứ pháp lý.
-10. Người dùng A không đọc, sửa, đổi tên, xoá được văn bản của B. Dữ liệu trong MongoDB không có bản rõ của giá trị, nội dung hay tên
+10. Văn bản đã lưu luôn xoá được, kể cả khi tắt lưu trữ hoặc thiếu khoá mã hoá. Người dùng A không đọc, sửa, đổi tên, xoá được văn bản của B. Dữ liệu trong MongoDB không có bản rõ của giá trị, nội dung hay tên
     văn bản. Thiếu khoá mã hoá thì không ghi gì.
 11. Mẫu đổi sau này thì văn bản đã tạo mở ra và tải về vẫn đúng như lúc tạo.
 

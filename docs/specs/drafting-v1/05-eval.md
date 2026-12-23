@@ -69,7 +69,12 @@ không gọi `GET /memory/{uid}`; văn bản dựng từ giá trị giả đi qu
 - Quét mọi byte ghi vào Mongo (kể cả tên văn bản do người dùng đặt): không có giá trị giả nào, cả dạng có dấu lẫn dạng `\uXXXX`.
 - Chọn "Chỉ giữ trên trình duyệt này", hoặc chưa chọn: tạo, sửa, đổi phiên bản, tải Word mà không request nào mang giá trị. Gọi thẳng API ghi
   khi lựa chọn chưa phải `tai_khoan` → bị từ chối.
-- Thiếu khoá, khoá sai độ dài → không có lệnh ghi nào tới Mongo. Đổi khoá: bản cũ vẫn đọc được bằng khoá cũ.
+- Tắt `DRAFTING_STORAGE` khi đã có văn bản: `ghi_duoc: false`, `con_van_ban: true`; danh sách, mở, tải Word, xoá một, xoá tất cả vẫn chạy; tạo,
+  thêm phiên bản, đổi tên bị từ chối và Mongo không đổi; mục "Văn bản của tôi" vẫn hiện. Tắt cả `DRAFTING` cũng vậy. Tài khoản chưa
+  có văn bản thì mục đó ẩn.
+- Thiếu khoá khi đã có văn bản: danh sách vẫn đủ mục, có loại và ngày, `mo_duoc: false`, không có tên, giao diện ghi "Không mở được lúc này";
+  xoá một và xoá tất cả vẫn chạy; mở và tải trả lỗi rõ, không trả bản mã. Có một mục dùng khoá không còn thì các mục khác vẫn mở được.
+- Thiếu khoá, khoá sai độ dài → không có lệnh ghi nội dung nào tới Mongo. Đổi khoá: bản cũ vẫn đọc được bằng khoá cũ.
 - Chép bản mã sang uid, văn bản hoặc phiên bản khác → giải mã thất bại, trả lỗi, không trả nội dung.
 - Đổi mẫu rồi mở văn bản cũ: khối và Word giống hệt lúc tạo.
 - Hai cửa sổ cùng cập nhật → một bên nhận 409, không mất phiên bản nào.

@@ -37,5 +37,6 @@ Bước 3 làm trọn `vay` trước để chốt khuôn; từ bước 5, thêm 
 9. **Khoá mã hoá do chủ dự án cất riêng một bản**; giao diện không ghi "chỉ bạn đọc được".
 10. **Khai `cryptography` trong `requirements.txt`** ở bước 4b.
 11. **[Sửa thông tin] và [Rà soát bản này] từ trang "Văn bản của tôi"** mở đoạn chat mới có thẻ file của văn bản đó.
+12. **Tắt `DRAFTING_STORAGE` chỉ chặn ghi mới**: xem, tải, xoá văn bản đã lưu vẫn chạy.
 
 Trước khi bật `DRAFTING_STORAGE` ở production: tạo khoá và cất một bản ở chỗ riêng, thử đổi khoá, thử khôi phục sao lưu với khoá đó.
