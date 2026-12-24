@@ -20,7 +20,7 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 | 6.2 | `feature/drafting-update` | Sửa ô bằng lời, chỉ bằng code: bảng trước → sau, nhiều thay đổi, hoàn tác (mục 8) | 6.1 | Như trên; sau đó chủ dự án chạy holdout |
 | 6.3 | `feature/drafting-buttons` | Nút [Soạn văn bản] trên ô chat, nút [Soạn văn bản này] sau câu trả lời | 6.2 | |
 | 6.4 | `feature/drafting-llm-edit` | Quy tắc lãi dưới 5%, số viết bằng chữ, giữ câu có ý sửa mà chưa hiểu, chặn agent nói "đã đổi"; mô hình cho câu code chưa hiểu sau cờ `DRAFTING_SUA_LLM` (`07-sua-bang-loi.md` mục 8, 10, 11) | 6.2 | Bảng ngưỡng ở `05-eval.md` mục 6 trên bộ dev, báo riêng code và code + mô hình; sau đó chủ dự án chạy holdout mới |
-| 6.4b | `feature/drafting-llm-route` | Mọi câu code chưa hiểu (trừ câu hỏi, kể chuyện) tới được mô hình; ba bản lời dặn và script so có trần tiền, chưa chạy; kiểm nhãn trước khi đo | 6.4 | Chờ duyệt tối đa 0,5 USD để chạy |
+| 6.4b | `feature/drafting-llm-route` | Mọi câu code chưa hiểu (trừ câu hỏi, kể chuyện) tới được mô hình; ba bản lời dặn và script so có trần tiền; kiểm nhãn trước khi đo | 6.4 | Đã so 24/12/2026, chọn v2. Holdout 2 **chưa đạt ngưỡng** (`05-eval.md` mục 6), xem "Đã chốt" 13 |
 | 7 | `feature/drafting-types-2` | `dat_coc`, `mua_ban`, `ban_xe`, `dich_vu` | 5 | Như bước 5 |
 | 8.1 | `feature/drafting-guide-c` | Hướng dẫn cho nhóm C, đơn và tờ khai chỉ một câu (`08-loai-chua-co-mau.md`), cờ `DRAFTING_HUONG_DAN` | 2 | Mọi mục có căn cứ, ngày kiểm; chủ dự án duyệt từng mục ở `09-cau-chu-huong-dan.md` |
 | 8.2 | `feature/drafting-guide-b` | Nhóm B: nội dung nên ghi, nút [Tôi có bản sẵn, rà soát giúp]; loại có trong kế hoạch mà chưa bật mẫu | 8.1 | Như trên |
@@ -51,6 +51,12 @@ lưu lựa chọn, số tiền, ngày tháng, thời hạn; không lưu phần t
 10. **Khai `cryptography` trong `requirements.txt`** ở bước 4b.1.
 11. **[Sửa thông tin] và [Rà soát bản này] từ trang "Văn bản của tôi"** mở đoạn chat mới có thẻ file của văn bản đó.
 12. **Tắt `DRAFTING_STORAGE` chỉ chặn ghi mới**: xem, tải, xoá văn bản đã lưu vẫn chạy.
+
+Chốt thêm 24/12/2026, sau khi có số Holdout 2:
+
+13. **`DRAFTING_SUA_LLM` mặc định vẫn 0.** Chủ dự án tự bật khi dùng thử cho riêng mình. Chưa mở cho người khác.
+14. **Không làm phần hỏi mô hình song song với chat** (`07-sua-bang-loi.md` mục 13).
+15. **Không sửa quy tắc hay lời dặn để cố đạt ngưỡng.** Số chưa đạt thì ghi là chưa đạt.
 
 Trước khi bật `DRAFTING_STORAGE` ở production: tạo khoá và cất một bản ở chỗ riêng, cài timer sao lưu riêng, thử khôi phục (`docs/deploy/BACKUP.md`). Lúc đầu chỉ
 bật cho tài khoản của chủ dự án với dữ liệu giả; mở cho người khác sau khi hỏi người có chuyên môn về hồ sơ đánh giá tác động (Luật 91/2025/QH15 Điều 20, 21).

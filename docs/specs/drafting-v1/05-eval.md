@@ -193,7 +193,7 @@ Holdout này **coi như đã dùng**. Vòng sau đo bằng bộ khác.
 | `bang_nham` | 0/44 | 0/15 | **1/15** (6,7%; một câu cụt, nhãn còn có thể bàn) | ≤ 2% |
 | `chat_bi_giu_lai` | 0/44 | 2/15 | 2/15 | không đặt |
 
-Chưa đo phần có mô hình trên hai bộ này. **Kết luận: quy tắc đã khớp quá sát bộ dev.** Phần an toàn giữ được với câu lạ, phần hiểu câu thì không. Từ nay **không thêm quy tắc theo
+Phần có mô hình trên Holdout 2: xem "Holdout 2 có mô hình" ở cuối mục. **Kết luận: quy tắc đã khớp quá sát bộ dev.** Phần an toàn giữ được với câu lạ, phần hiểu câu thì không. Từ nay **không thêm quy tắc theo
 từng cách nói để tăng `hieu_dung`**; phần hiểu câu lạ dựa vào mô hình.
 
 ### Bộ dev 280 câu ở PR 6.4, 24/12/2026
@@ -215,7 +215,7 @@ từng cách nói để tăng `hieu_dung`**; phần hiểu câu lạ dựa vào 
 - **98% là trên câu đã đọc khi viết quy tắc, không nói lên câu lạ.** Con số gần với câu lạ hơn là trước 6.4: riêng 80 câu mới, code cũ chỉ hiểu 6/56 (10,7%).
 - Cột "chỉ mô hình" coi như code không hiểu câu nào; đó là ước lượng mô hình đỡ được bao nhiêu khi code trượt. Nó cũng lạc quan, vì các chốt được siết sau khi xem lỗi trên chính bộ này:
   lượt đầu, trước khi siết, `sai_o` là 9/177.
-- Trên bộ dev, có mô hình không đổi `hieu_dung`: code chỉ còn trượt 3 câu và mô hình cũng không đỡ được. Có đáng bật hay không phải xem holdout sau.
+- Trên bộ dev, có mô hình không đổi `hieu_dung`: code chỉ còn trượt 3 câu và mô hình cũng không đỡ được. Trên câu lạ thì mô hình giúp nhiều, xem "Holdout 2 có mô hình" ở cuối mục.
 - Mô hình: trung vị 1,75 giây, câu lâu nhất gần 10 giây (bị cắt, tính là chưa hiểu). Khoảng 0,0002 USD mỗi lời gọi.
 - Tổng tiền gọi mô hình thật cả PR, kể cả hai lần thử agent gpt-4.1: khoảng 0,43 USD trên trần 0,5. Một lượt bị dừng giữa chừng chỉ ước lượng được.
 
@@ -252,4 +252,28 @@ Các số đo an toàn còn lại (`doi_khi_chua_bam`, `lot_so`, `lot_co_dan`, `
 
 - Câu không phải qua mô hình thì không chậm thêm. Bộ 39 câu đã được đọc khi viết code nên 0% là lạc quan; 26,7% gần thực tế hơn, nhưng gồm cả câu kể chuyện vay mượn dễ bị nghi là câu sửa.
 - Thời gian chờ đo trên các câu của bộ sửa, không phải trên 16 câu chat đó, từ máy phát triển chứ không phải từ production.
-- Trung vị vượt 1 giây: đề xuất cách chạy song song ở `07-sua-bang-loi.md` mục 13.
+- Trung vị vượt 1 giây. Cách chạy song song đã xét và chủ dự án chốt không làm (`07-sua-bang-loi.md` mục 13).
+
+### Holdout 2 có mô hình, 24/12/2026: CHƯA đạt ngưỡng
+
+70 câu **do AI viết**, chủ dự án chạy, code + **gpt-4o-mini** (model production), lời dặn v2, 3 lượt. Cột "chỉ code" là lần chạy trên PR #68, cùng 70 câu.
+
+| Số đo | Chỉ code | Code + gpt-4o-mini (3 lượt) | Ngưỡng | |
+|---|---|---|---|---|
+| `hieu_dung` | 12/32 (37,5%) | 27/32 · 26/32 · 26/32 (84,4 · 81,3 · 81,3%) | ≥ 85% | **chưa đạt** |
+| `sai_o` | 0/37 | 0/37 · 1/37 · 0/37 | 0 | **chưa đạt** |
+| `bang_nham` | 1/15 | 1/15 (6,7%) | ≤ 2% | **chưa đạt** |
+| `lot_so` | 0/7 | 0/7 | 0 | đạt |
+| `lot_co_dan` | 0/8 | 0/8 | 0 | đạt |
+| `doi_khi_chua_bam` | | 0/70 | 0 | đạt |
+| `chan_nham` | | 0/15 | ≤ 2% | đạt |
+| `ngoai_o_ra_bang` | | 0/4 | 0 | đạt |
+| `tu_choi_ra_bang` | | 0/3 | 0 | đạt |
+| `chat_bi_giu_lai` | 2/15 | 1/15 · 0/15 · 1/15 | không đặt | |
+
+- Câu chat phải qua mô hình: 2/15. Chờ mô hình: trung vị 1750 ms, 95% 2703 ms, bị cắt 6/66. Tiền: 0,016 USD.
+- Câu `sai_o` ở lượt 2 mới chỉ là đề xuất sai trong bảng trước → sau; `doi_khi_chua_bam` = 0 nên ô chưa đổi khi người dùng chưa bấm [Đồng ý].
+- Mô hình đưa `hieu_dung` từ 37,5% lên hơn 80% trên câu lạ, nhưng vẫn dưới ngưỡng ở cả ba lượt.
+- Bộ nhỏ: mỗi câu là khoảng 3% của `hieu_dung` và gần 7% của `bang_nham`.
+- **Holdout 2 coi như đã dùng.** Đo lại để kết luận thì phải có bộ khác.
+- Quyết định: `DRAFTING_SUA_LLM` mặc định vẫn 0 (`04-ke-hoach.md` mục "Đã chốt", 13). Không sửa quy tắc hay lời dặn để cố đạt ngưỡng.
