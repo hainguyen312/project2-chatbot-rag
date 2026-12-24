@@ -19,6 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 THAT = os.getenv("DRAFTING_MONGO_TEST") == "1"
 IMAGE = "mongo:8.0.34"
+# mongod 8.0.34 tự thoát trên nhân Linux của runner GitHub (7.0.0-*-azure): SERVER-121912, docker-library/mongo#765, actions/runner-images#15005.
+# Biến này là cách tránh được nêu ở docker-library/mongo#758; chỉ dùng cho container thử. Bỏ được khi IMAGE lên 8.0.37 trở lên (SERVER-131779);
+# đổi IMAGE thì đổi cùng lúc MONGO_IMAGE ở scripts/backup.sh và scripts/lib/backup_common.sh.
+TRANH_LOI_NHAN = ("-e", "GLIBC_TUNABLES=glibc.pthread.rseq=1")
 
 can_bash = pytest.mark.skipif(os.name == "nt" or any(shutil.which(t) is None for t in ("bash", "flock", "gzip", "sha256sum")), reason="cần Linux có bash, flock, gzip, sha256sum")
 can_mongo = pytest.mark.skipif(not THAT, reason="đặt DRAFTING_MONGO_TEST=1 để chạy với Mongo thật")
@@ -152,7 +156,7 @@ def mongo():
     _d("network", "create", ten)
     try:
         # Không --rm: container chết thì còn log để đọc; `finally` gỡ nó
-        _d("run", "-d", "--name", ten, "--network", ten, "--memory", "1g", "-p", "127.0.0.1::27017", IMAGE)
+        _d("run", "-d", "--name", ten, "--network", ten, "--memory", "1g", *TRANH_LOI_NHAN, "-p", "127.0.0.1::27017", IMAGE)
         uri = _doi_mongo(ten)
         yield ten, uri
     finally:
