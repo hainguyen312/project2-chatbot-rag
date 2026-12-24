@@ -69,10 +69,15 @@ sys.exit(rc)
 class _Api(BaseHTTPRequestHandler):
     ci_ok: set = set()
     public_code = 200
+    api_tra: tuple | None = None       # (mã HTTP, thân) để giả lỗi của GitHub API
 
     def do_GET(self):  # noqa: N802
         u = urlparse(self.path)
-        if u.path.endswith("/actions/workflows/ci.yml/runs"):
+        if u.path.endswith("/actions/workflows/ci.yml/runs") and self.api_tra:
+            self.send_response(self.api_tra[0])
+            self.end_headers()
+            self.wfile.write(self.api_tra[1])
+        elif u.path.endswith("/actions/workflows/ci.yml/runs"):
             sha = parse_qs(u.query).get("head_sha", [""])[0]
             body = json.dumps({"total_count": 1 if sha in self.ci_ok else 0}).encode()
             self.send_response(200)
@@ -116,6 +121,7 @@ def env(tmp_path):
     class Api(_Api):
         ci_ok = set()
         public_code = 200
+        api_tra = None
     srv = HTTPServer(("127.0.0.1", 0), Api)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_port}"
@@ -204,6 +210,29 @@ def test_noop_when_unchanged(env):
     assert r.returncode == 0 and r.stdout == ""
     assert len(env.docker()["calls"]) == n_calls
     assert len(env.log()) == n_log
+
+
+@pytest.mark.parametrize("tra, mong", [
+    ((403, b'{"message": "rate limit BIMAT"}'), "(HTTP 403, curl 22)"),
+    ((502, b"<html>BIMAT</html>"), "(HTTP 502, curl 22)"),
+    ((200, b"<html>BIMAT</html>"), "(HTTP 200, curl 0, nội dung trả về không đọc được)"),
+    ((200, b'{"message": "BIMAT"}'), "(HTTP 200, curl 0, nội dung trả về không đọc được)"),
+])
+def test_github_api_error_logs_codes_only(env, tra, mong):
+    env.commit("A")
+    env.api.api_tra = tra
+    r = env.run()
+    assert env.calls("build") == [] and env.state("current_tag") is None
+    assert f"Gọi GitHub API thất bại {mong}\n" in env.log()
+    assert "BIMAT" not in env.log() + r.stdout + r.stderr
+
+
+def test_github_api_unreachable_logs_curl_code_without_token(env):
+    env.commit("A")
+    r = env.run(GITHUB_API="http://x:TOKENBIMAT@127.0.0.1:1", GITHUB_TOKEN="TOKENBIMAT", GH_TOKEN="TOKENBIMAT")
+    assert env.calls("build") == []
+    assert "Gọi GitHub API thất bại (HTTP 000, curl 7)\n" in env.log()
+    assert "TOKENBIMAT" not in env.log() + r.stdout + r.stderr
 
 
 def test_waits_for_ci_and_logs_once(env):

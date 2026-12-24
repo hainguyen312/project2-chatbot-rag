@@ -103,13 +103,16 @@ state_set() { printf '%s\n' "$2" >"$STATE/$1.tmp" && mv "$STATE/$1.tmp" "$STATE/
 
 # CI (workflow ci.yml) đã success trên đúng sha? GitHub API công khai, không token.
 ci_success() {
-  local sha="$1" gh n
+  local sha="$1" gh n ra rc=0
   [ "$SKIP_CI_CHECK" = 1 ] && { log "SKIP_CI_CHECK=1 — bỏ kiểm CI"; return 0; }
   gh="$(github_repo)"
   [ -n "$gh" ] || { log "Không suy ra được owner/repo GitHub từ $(repo_url)"; return 1; }
-  n="$(curl -fsS --max-time 20 -H 'Accept: application/vnd.github+json' \
-        "$GITHUB_API/repos/$gh/actions/workflows/$CI_WORKFLOW/runs?head_sha=$sha&status=success&per_page=1" \
-        | jq -r '.total_count // 0')" || { log "Gọi GitHub API thất bại"; return 1; }
+  # Dòng cuối là mã HTTP (000: chưa nhận được trả lời). Log chỉ có hai mã, không có địa chỉ, header hay nội dung trả về.
+  ra="$(curl -fsS --max-time 20 -w '\n%{http_code}' -H 'Accept: application/vnd.github+json' \
+        "$GITHUB_API/repos/$gh/actions/workflows/$CI_WORKFLOW/runs?head_sha=$sha&status=success&per_page=1")" || rc=$?
+  [ "$rc" = 0 ] || { log "Gọi GitHub API thất bại (HTTP ${ra##*$'\n'}, curl $rc)"; return 1; }
+  n="$(jq -er '.total_count | numbers' 2>/dev/null <<<"${ra%$'\n'*}")" \
+    || { log "Gọi GitHub API thất bại (HTTP ${ra##*$'\n'}, curl 0, nội dung trả về không đọc được)"; return 1; }
   [ "${n:-0}" -gt 0 ]
 }
 
