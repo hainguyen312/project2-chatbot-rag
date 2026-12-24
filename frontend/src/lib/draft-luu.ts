@@ -71,6 +71,21 @@ export async function taiTinhTrang(uid: string, token: LayToken): Promise<TinhTr
   if (tt?.uid === uid) dat(uid, d);
   return d;
 }
+/**
+ * Quyền soạn trước khi gửi tin: đang hỏi máy chủ thì chờ câu trả lời đó, tối đa `ms`. Hết giờ hay lỗi thì trả điều đang biết.
+ * Không gửi thêm request nào, để người ngoài danh sách không thấy gì khác.
+ */
+export function choDuocSoan(uid: string, ms = 3000): boolean | Promise<boolean> {
+  const biet = () => tt?.uid === uid && tt.d !== null;
+  const nay = () => duocSoan(tt?.uid === uid ? tt.d : null, uid);
+  if (!DRAFTING) return false;
+  if (biet() || nay()) return nay();
+  return new Promise((xong) => {
+    const f = () => { if (biet()) het(); }, het = () => { clearTimeout(t); nghe.delete(f); xong(nay()); };
+    const t = setTimeout(het, ms);
+    nghe.add(f);
+  });
+}
 /** null: chưa biết. `uid` null: chưa đăng nhập, không hỏi. */
 export function useTinhTrang(uid: string | null, token: LayToken): TinhTrang | null {
   useEffect(() => {

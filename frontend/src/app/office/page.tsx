@@ -28,6 +28,8 @@ import { AskLawButton, citedPassages } from "@/components/chat/MessageRow";
 import { MOCK_LABEL, lawQuestion } from "@/lib/chat-safety";
 import type { Passage as ChatPassage } from "@/store/chat-store";
 import { useThemeMode } from "@/hooks/useThemeMode";
+import { ChanTin, DaGiu } from "@/components/chat/ChanTin";
+import { openCard } from "@/lib/drafting";
 import "./office.css";
 
 const OfficeScene = dynamic(() => import("@/components/office/OfficeScene"), {
@@ -447,7 +449,7 @@ function OfficePage() {
   const [mock, setMock] = useState(
     searchParams.get("live") !== "1" && !initialChatId && process.env.NEXT_PUBLIC_OFFICE_DATA !== "live",
   );
-  const { messages, busy, status, error, send, askLaw, lawIdx, stop, reset, chats, activeChat, chatsLoading, openChat } = useOfficeChat(
+  const { messages, busy, status, error, send, askLaw, lawIdx, stop, reset, chats, activeChat, chatsLoading, openChat, chan, guiSauKhiHoi, catVaoThe, dongChan, nhanDaGiu } = useOfficeChat(
     mock,
     initialChatId,
   );
@@ -491,8 +493,9 @@ function OfficePage() {
     // mobile: thu khung chat để xem văn phòng làm việc, mở lại khi có câu trả lời
     const isMobile = window.matchMedia("(max-width: 1023px)").matches;
     if (isMobile) setSheetOpen(false);
-    send(text, mode).then(() => {
-      if (isMobile) setSheetOpen(true);
+    send(text, mode).then((kq) => {
+      if (kq === "dung") setInput(text);
+      if (isMobile || kq === "dung") setSheetOpen(true);
     });
   };
 
@@ -724,11 +727,12 @@ function OfficePage() {
                 <div className="space-y-6 pt-4">
                   {messages.map((m, i) =>
                     m.role === "user" ? (
-                      <div key={i} className="flex justify-end">
+                      <div key={i} className="flex flex-col items-end">
                         <div className="w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md px-3.5 py-2 text-[15px] leading-relaxed"
                           style={{ background: "var(--bg-msg-user)" }}>
                           {m.content}
                         </div>
+                        {nhanDaGiu.some((n) => m.content.includes(n)) && <DaGiu />}
                       </div>
                     ) : (
                       <div key={i}>
@@ -770,6 +774,11 @@ function OfficePage() {
 
           {/* Ô nhập — giống trang chat */}
           <form className="shrink-0 px-4 pb-3 pt-2" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            {chan && (
+              <ChanTin kq={chan.kq} ban={busy} onDien={activeChat && openCard(activeChat.messages) ? () => { const d = catVaoThe(); if (d) window.location.assign(d); } : undefined}
+                onGuiNhan={() => { setInput(""); void guiSauKhiHoi(false); }} onCuGui={() => { setInput(""); void guiSauKhiHoi(true); }}
+                onSua={() => { dongChan(); inputRef.current?.focus(); }} />
+            )}
             <div className="mb-2">
               <Segmented label="Kiểu câu hỏi" value={mode} onChange={setMode}
                 options={[{ value: "normal", label: "Hỏi đáp" }, { value: "situation", label: "Phân tích tình huống" }]} />
@@ -781,6 +790,7 @@ function OfficePage() {
                 value={input}
                 onChange={(e) => {
                   setInput(e.target.value);
+                  if (chan) dongChan();
                   e.target.style.height = "auto";
                   e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
                 }}

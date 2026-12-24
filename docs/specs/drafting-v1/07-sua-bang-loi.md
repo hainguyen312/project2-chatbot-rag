@@ -44,6 +44,8 @@ thông tin cá nhân trên trình duyệt của bạn." Giá trị vào khay c�
 
 Nhãn giống bên rà soát (`[CA_NHAN_1]`, `[CCCD_1]`…), số thứ tự chạy tiếp trong cả đoạn chat, kể cả nhãn của hợp đồng đã rà soát, để một nhãn không chỉ hai người.
 
+Ở máy chủ, nhãn được coi như một từ, không phải chỗ ngắt câu (`chuan.py`), để "hợp đồng cho [CA_NHAN_1] vay" vẫn nhận ra như câu gốc.
+
 ## 5. Khay
 
 Cất ở `sessionStorage`, khoá `draft:<uid>:giu:<mã đoạn chat>`, xoá khi đăng xuất, đổi tài khoản, xoá đoạn chat. Thẻ điền hiện từng giá trị kèm nút cho từng ô nhận được.
@@ -67,6 +69,7 @@ Trang chat hiện không có nút sửa tin cũ; "sửa rồi gửi" nghĩa là 
 - Mục đích vay, nơi ký, tên ngân hàng gõ trong câu mà không hiểu trọn.
 - Số tiền, lãi, ngày trong câu hỏi luật: vẫn gửi, vì cần để trả lời.
 - Bản đã lưu trên máy chủ từ trước.
+- Chưa hỏi được máy chủ tài khoản này có được soạn không (chờ tối đa 3 giây) và trình duyệt chưa từng thấy tài khoản được soạn: coi như người ngoài.
 
 Giao diện nói "Mình chặn khi nhận ra thông tin cá nhân", không nói "không bao giờ gửi".
 

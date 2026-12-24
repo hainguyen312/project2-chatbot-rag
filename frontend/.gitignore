@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 firebase-credentials.json
+
+# Bảng số đo của npm run do:sua
+/.do-sua/

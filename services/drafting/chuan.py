@@ -44,8 +44,12 @@ class Cau:
         return [w for w in self.s.split() if w not in ("|", "⁇")]
 
 
+_NHAN = re.compile(r"\[[A-Z][A-Z_]*_\d+\]")
+
+
 def chuan(text: str) -> Cau:
-    s = dat_dau(text or "").lower()
+    # Trình duyệt đã thay tên, số giấy tờ bằng nhãn "[CA_NHAN_1]": coi như một từ, không phải chỗ ngắt câu ("hợp đồng cho [CA_NHAN_1] vay")
+    s = _NHAN.sub(" nhan_che ", dat_dau(text or "")).lower()
     s = re.sub(r"(?<=\d)\.(?=\d)", "·", s)
     s = re.sub(r"(?<=\d),(?=\d)", "¸", s)
     s = re.sub(r"\?+", " ⁇ | ", s)
