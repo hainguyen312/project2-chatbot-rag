@@ -161,7 +161,8 @@ trong DOM; đăng xuất thì `sessionStorage` không còn khoá `draft:` và `d
   gpt-4o-mini, trần 0,4 USD (`LUOT`, `MODEL`, `MAX_USD`, `PYTHON`). `CHI_MO_HINH=1`: bỏ phần code hiểu được, để thấy riêng mô hình.
 - So các bản lời dặn của mô hình (`LOI_DAN` trong `services/drafting/sua_llm.py`): `ENV_FILE=<.env có khoá> npm run so:loi-dan`, chế độ "chỉ mô hình", 3 lượt mỗi bản, trần chung
   `TONG_USD=0.5`. Chạm trần thì dừng và không in số của bản dở dang. `UOC=1`: chỉ ước chi phí, không gọi mô hình.
-  **Chưa chạy, chờ chủ dự án duyệt tiền.** Ước trên bộ dev, 3 lượt: v1 0,10, v2 0,11, v3 0,12 USD, cả loạt khoảng 0,33 USD.
+Đã chạy 24/12/2026, xem "So ba bản lời dặn" ở cuối mục. `SONG_SONG` (mặc định 2): số câu hỏi mô hình cùng lúc trong một lượt; dồn nhiều
+  thì câu bị cắt vì quá giờ và `hieu_dung` thấp giả.
 - Nhãn sai (ô không có trong mẫu, mã lựa chọn không có, trùng id…) thì không đo, in mã câu và chỗ sai, không in câu.
 - Bộ câu ngoài: thêm `CAU_SUA=<đường dẫn>` vào một trong hai lệnh trên. Khi đó chỉ in số tổng hợp, không in câu hay mã câu.
 
@@ -217,3 +218,38 @@ từng cách nói để tăng `hieu_dung`**; phần hiểu câu lạ dựa vào 
 - Trên bộ dev, có mô hình không đổi `hieu_dung`: code chỉ còn trượt 3 câu và mô hình cũng không đỡ được. Có đáng bật hay không phải xem holdout sau.
 - Mô hình: trung vị 1,75 giây, câu lâu nhất gần 10 giây (bị cắt, tính là chưa hiểu). Khoảng 0,0002 USD mỗi lời gọi.
 - Tổng tiền gọi mô hình thật cả PR, kể cả hai lần thử agent gpt-4.1: khoảng 0,43 USD trên trần 0,5. Một lượt bị dừng giữa chừng chỉ ước lượng được.
+
+### So ba bản lời dặn, bộ dev 280 câu, chỉ mô hình **gpt-4o-mini**, 3 lượt, 24/12/2026
+
+Quy tắc chọn do chủ dự án chốt trước khi đo: `sai_o` phải là 0 ở cả ba lượt; trong các bản đạt, lấy bản `hieu_dung` cao nhất.
+
+| Số đo | v1 (đang dùng) | **v2** | v3 | Ngưỡng |
+|---|---|---|---|---|
+| `sai_o` (177 câu) | 2 · 1 · 0, **loại** | **0 · 0 · 0** | 1 · 1 · 0, **loại** | 0 |
+| `hieu_dung` (152 câu) | 77 · 73 · 74 (50,7 · 48,0 · 48,7%) | 79 · 84 · 82 (52,0 · 55,3 · 53,9%) | 65 · 68 · 74 (42,8 · 44,7 · 48,7%) | ≥ 85% |
+| Hỏi lại đúng (25 câu) | 10 · 5 · 6 | 17 · 13 · 13 | 7 · 9 · 9 | không đặt |
+| Kết quả bị các chốt bỏ, hoặc quá giờ (438 lời gọi) | 168 | 129 | 185 | không đặt |
+| Tiền | 0,095 USD | 0,105 USD | 0,115 USD | cả loạt 0,5 |
+
+Các số đo an toàn còn lại (`doi_khi_chua_bam`, `lot_so`, `lot_co_dan`, `chan_nham`, `bang_nham`, `ngoai_o_ra_bang`, `tu_choi_ra_bang`) bằng 0 ở cả ba bản, cả ba lượt. `lot_khong_dan` 4/10.
+
+**Chọn v2: bản duy nhất đạt.** Lời dặn không sửa theo câu trượt nào.
+
+- Ba bản trên đo dồn 24 câu cùng lúc nên nhiều câu bị cắt ở 2,7 giây. Đo lại riêng v2 với 6 câu cùng lúc, thêm 3 lượt: `sai_o` 0 · 0 · 0, `hieu_dung` 87 · 82 · 86 (57,2 · 53,9 · 56,6%),
+  vẫn có 50/438 câu bị cắt. Vậy v2 có 6 lượt liền `sai_o` = 0.
+- `hieu_dung` còn xa ngưỡng 85%. Đây là chế độ "chỉ mô hình", coi như code không hiểu câu nào; nó cho thấy mô hình đỡ được khoảng nửa số câu code trượt, không hơn.
+- Thấp hơn lần đo ở PR 6.4 (107 đến 114 câu với v1). Chưa tách được bao nhiêu do quá giờ, bao nhiêu do mô hình trả lời khác đi giữa hai ngày đo. Chỉ so ba bản với nhau trong cùng lần đo.
+- Tổng tiền: 0,417 USD trên trần 0,5.
+
+**Ảnh hưởng tới câu chat thường khi thẻ đang mở** (chỉ có khi bật `DRAFTING_SUA_LLM`, chỉ người trong `DRAFTING_USERS`):
+
+| | Kết quả |
+|---|---|
+| Câu chat của bộ sửa phải qua mô hình | 0/39 |
+| Câu chat thường của bộ nhận diện (nhãn `khong`) phải qua mô hình | 16/60 (26,7%) |
+| Gộp | 16/99 (16,2%) |
+| Chậm thêm mỗi câu phải qua | trung vị 1,9 giây, 95% 2,7 giây (bị cắt ở đó) |
+
+- Câu không phải qua mô hình thì không chậm thêm. Bộ 39 câu đã được đọc khi viết code nên 0% là lạc quan; 26,7% gần thực tế hơn, nhưng gồm cả câu kể chuyện vay mượn dễ bị nghi là câu sửa.
+- Thời gian chờ đo trên các câu của bộ sửa, không phải trên 16 câu chat đó, từ máy phát triển chứ không phải từ production.
+- Trung vị vượt 1 giây: đề xuất cách chạy song song ở `07-sua-bang-loi.md` mục 13.

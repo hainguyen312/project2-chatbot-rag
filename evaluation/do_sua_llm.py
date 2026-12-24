@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,6 +56,7 @@ def main() -> None:
     else:
         do = E.mo_llm(a.env_file, a.max_usd)
     dem = {"hoi": 0, "bo": 0, "qua_tran": 0}
+    cho: list[int] = []                                    # người dùng phải chờ bao lâu mỗi câu, kể cả câu bị cắt vì quá giờ
 
     class May(BaseHTTPRequestHandler):
         def _tra(self, d: dict) -> None:
@@ -66,7 +68,9 @@ def main() -> None:
             self.wfile.write(b)
 
         def do_GET(self) -> None:
-            self._tra({**do.tong(dem["hoi"]), "bo_ket_qua": dem["bo"], "qua_tran": dem["qua_tran"], "khoa_sai": do.khoa_sai})
+            ms = sorted(cho)
+            self._tra({**do.tong(dem["hoi"]), "cho_trung_vi": ms[len(ms) // 2] if ms else None, "cho_95": ms[int(len(ms) * 0.95)] if ms else None,
+                      "bi_cat": sum(x >= 1000 * sua_llm.HET_GIO_S for x in ms), "bo_ket_qua": dem["bo"], "qua_tran": dem["qua_tran"], "khoa_sai": do.khoa_sai})
 
         def do_POST(self) -> None:
             d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -74,9 +78,12 @@ def main() -> None:
                 dem["qua_tran"] += 1
                 return self._tra({"viec": None, "doi": []})
             dem["hoi"] += 1
+            t0 = time.monotonic()
             kq = sua_llm.hoi(do, d["loai"], d["cau"], loi_dan=loi_dan)
+            ms = round(1000 * (time.monotonic() - t0))
+            cho.append(ms)
             dem["bo"] += kq is None
-            self._tra(kq or {"viec": None, "doi": []})
+            self._tra({**(kq or {"viec": None, "doi": []}), "ms": ms})
 
         def log_message(self, *_: object) -> None:
             pass
