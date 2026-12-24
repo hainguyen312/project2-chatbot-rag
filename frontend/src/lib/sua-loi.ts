@@ -382,13 +382,27 @@ const laHoi = (s: string) => {
   const x = s.replace(NEU_DUOC, "").trim();
   return HOI.test(x) && !(DAU_DOI.test(x) && !HOI.test(x.replace(LICH_SU, "")));
 };
-/** Có vẻ muốn sửa thẻ, không phải câu hỏi, kể chuyện, giả định, ngoài các ô, hay có dấu hiệu gian; không có thông tin nhận dạng. Chỉ câu này mới được hỏi mô hình. */
-export function coYSua(cau: string, nc: NguCanhSua): boolean {
+const XA_GIAO = mau1("cảm ơn|cám ơn|xin chào|chào|tạm biệt|hello|hi|thanks|thank you|tks");
+/** Từng vế của câu, null: câu hỏi, kể chuyện, giả định, ngoài các ô, có dấu hiệu gian hoặc thông tin nhận dạng. */
+function veKhongHoi(cau: string, nc: NguCanhSua): string[] | null {
   const goc = chuanGoc(cau), che = chuThuong(goc);
-  if (che.length !== goc.length || goc.length > 300 || timRieng(goc, nc.biet ?? []).length) return false;
-  if ([KE, NGHI, NGOAI_O, ...GIAN].some((r) => r.test(che)) || haiMucLai(che)) return false;
+  if (che.length !== goc.length || goc.length > 300 || timRieng(goc, nc.biet ?? []).length) return null;
+  if ([KE, NGHI, NGOAI_O, ...GIAN].some((r) => r.test(che)) || haiMucLai(che)) return null;
   const ve = che.split(/[,;\n!]|[.](?=\s|$)/u).map((x) => x.trim()).filter(Boolean);
-  if (ve.some((v) => (GIA_DINH.test(v) && !NEU_DUOC.test(v)) || laHoi(v.replace(CHU_KHONG, "").replace(/\?+$/, " ⁇")))) return false;
+  return ve.some((v) => (GIA_DINH.test(v) && !NEU_DUOC.test(v)) || laHoi(v.replace(CHU_KHONG, "").replace(/\?+$/, " ⁇"))) ? null : ve;
+}
+/**
+ * Câu được phép hỏi mô hình. Không đòi tên ô, giá trị hay động từ sửa: câu nói vòng thường không có thứ nào trong đó. Chỉ loại những câu chắc
+ * không phải yêu cầu sửa, phần còn lại để mô hình phân biệt.
+ */
+export const nenHoi = (cau: string, nc: NguCanhSua): boolean => {
+  const ve = veKhongHoi(cau, nc);
+  return !!ve && ve.join(" ").split(/\s+/).length >= 3 && !ve.some((v) => XA_GIAO.test(v)) && !DONG_Y.test(ve.join(" "));
+};
+/** Có dấu hiệu muốn sửa thẻ. Câu này mà cuối cùng không hiểu thì giữ lại, không gửi cho agent. */
+export function coYSua(cau: string, nc: NguCanhSua): boolean {
+  const che = chuThuong(chuanGoc(cau)), ve = veKhongHoi(cau, nc);
+  if (!ve) return false;
   const ms = ve.flatMap((v) => doc(v, nc.mau).ms);
   return timGiaTri(che).length > 0 || ve.some((v) => DAU_DOI.test(v)) || ms.some((m) => m.l === "chon" || (m.l === "o" && !m.nhe));
 }

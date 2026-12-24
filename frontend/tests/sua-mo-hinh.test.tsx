@@ -111,6 +111,47 @@ describe("trên trang chat", () => {
       await dongMay(); dungMay();
     }
   });
+  describe("câu không có dấu hiệu sửa nào", () => {
+    const VONG = "cho bên kia dễ thở hơn xíu nha";
+    it("mô hình thấy yêu cầu sửa: ra bảng, chưa gửi đi", async () => {
+      may.moHinh = async () => sua(d("cach_tra", "hang_thang", "dat", "dễ thở hơn"));
+      const id = await mo();
+      await guiCau(VONG);
+      await waitFor(() => expect(bang()).toBeTruthy());
+      expect(docBan("u1", id)!.v.cach_tra).toBe("mot_lan");
+      expect(luong()).toEqual([]);
+    });
+    it.each([["không phải yêu cầu sửa", { viec: "khong", doi: [] }], ["ngoài các ô", { viec: "ngoai_o", doi: [] }], ["không dùng được", { viec: null, doi: [] }], ["lỗi", null]])("mô hình trả %s: đi như chat thường", async (_, tra) => {
+      may.moHinh = async () => tra;
+      await mo();
+      await guiCau(VONG);
+      await waitFor(() => expect(luong()).toHaveLength(1));
+      expect(goiMH()).toHaveLength(1);
+      expect(bang()).toBeNull();
+    });
+    it("cờ tắt: đi như chat thường, không gọi", async () => {
+      await mo();
+      await guiCau(VONG);
+      await waitFor(() => expect(luong()).toHaveLength(1));
+      expect(goiMH()).toEqual([]);
+    });
+  });
+  it("câu hỏi luật, kể chuyện, cảm ơn: đi thẳng vào chat, không hỏi mô hình", async () => {
+    may.moHinh = async () => sua(d("co_lai", "khong"));
+    await mo();
+    const cau = ["vay không có giấy tờ thì đòi thế nào?", "hồi trước tôi cho người quen vay mà không giấy tờ gì", "cảm ơn bạn nhiều nha", "ok được rồi bạn"];
+    for (const c of cau) await guiCau(c);
+    await waitFor(() => expect(luong()).toHaveLength(cau.length));
+    expect(goiMH()).toEqual([]);
+  });
+  it("câu bị giữ lại: có nút gửi như câu hỏi ngay tại đó, bấm là gửi nguyên câu", async () => {
+    await mo();
+    await guiCau(LA);
+    expect(luong()).toEqual([]);
+    await bam("Gửi như câu hỏi");
+    await waitFor(() => expect(luong()).toHaveLength(1));
+    expect(JSON.stringify(luong()[0].body)).toContain(LA);
+  });
   it("quá 3 giây: thôi chờ, nói chưa hiểu", async () => {
     may.moHinh = () => new Promise(() => {});
     await mo();

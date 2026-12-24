@@ -486,7 +486,7 @@ văn bản mới một lần; bản sửa không hỏi lại, trừ khi câu h�
 
 | Route | Việc |
 |---|---|
-| `GET /drafting/storage` | `{ghi_duoc, con_van_ban, dong_y}`, thêm `soan: true` cho người được soạn (mục 9). `con_van_ban: null` khi không đọc được Mongo. `dong_y: null` khi `ghi_duoc: false` |
+| `GET /drafting/storage` | `{ghi_duoc, con_van_ban, dong_y}`, thêm `soan: true` và `loai` (loại đang bật: mã, tên, một dòng giải thích) cho người được soạn (mục 9). `con_van_ban: null` khi không đọc được Mongo. `dong_y: null` khi `ghi_duoc: false` |
 | `GET /drafting/docs?truoc=…` | 50 văn bản một trang, mới trước; `tiep: null` là hết |
 | `POST /drafting/docs` | `{loai, phien_ban_mau, vai_tro, v, ma_the, dong_y}`. `ma_the`: UUID của thẻ; gửi lại lần hai → 409 `da_luu` kèm `id` |
 | `POST /drafting/docs/{id}/versions` | `{phien_ban_mau, vai_tro, v, so_hien_co}`. Lệch số phiên bản → 409 `ban_cu`, không ghi đè. Khác vai → 409 `doi_vai` / `khong_ro_vai` |

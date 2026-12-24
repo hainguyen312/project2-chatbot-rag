@@ -14,6 +14,7 @@ import { useTTS } from "@/hooks/useTTS";
 import { useSTT } from "@/hooks/useSTT";
 import { MessageRow, BotBubble, citationOf } from "@/components/chat/MessageRow";
 import { PassagePanel, PassageFullModal } from "@/components/chat/PassagePanel";
+import { DanhSachSoan, NutSoan, NutSoanNay } from "@/components/chat/SoanMenu";
 import { LiveWaveform } from "@/components/chat/LiveWaveform";
 import { VoiceMessage } from "@/components/chat/VoiceMessage";
 import { MemoryPanelButton } from "@/components/chat/MemoryPanel";
@@ -46,7 +47,7 @@ import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import {
-  DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, patchCard, pickOption, planDraft,
+  DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, openFill, patchCard, pickOption, planDraft,
   openQuestion, readDraft, reopenCard, type DraftCard, type DraftEvent, type DraftPlan,
 } from "@/lib/drafting";
 import { catBan, daNhap, homNay, xoaBan } from "@/lib/draft-form";
@@ -58,7 +59,7 @@ import { thoiDoi, xetSua, type Doi } from "@/lib/sua-loi";
 import { hoiMoHinh, hopVoi } from "@/lib/sua-mo-hinh";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { XoaChat } from "@/components/chat/DraftLuu";
-import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang } from "@/lib/draft-luu";
+import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang, type LoaiSoan } from "@/lib/draft-luu";
 import { chuPhien } from "@/lib/chu-phien";
 import { ChanTin, DaGiu } from "@/components/chat/ChanTin";
 import {
@@ -231,6 +232,7 @@ export default function ChatPage() {
     | { loai: "can_cu"; passages: Passage[]; idx: number; focus: { index: number; nonce: number } | null }
     | { loai: "van_ban"; chatId: string; id: string; nonce: number } | null>(null);
   const tinhTrang = useTinhTrang(authUser?.uid ?? null, getIdToken), coVanBan = hienMuc(tinhTrang);
+  const [menuSoan, setMenuSoan] = useState(false), loaiSoan = tinhTrang?.loai ?? [];
   /** Tài khoản này được soạn văn bản. Không thì trang chat như bản tắt cờ: thẻ cũ chỉ còn là chữ. */
   const soanDuoc = duocSoan(tinhTrang, userId);
   /** Đoạn chat đang hỏi "xoá cả văn bản đã lưu không". */
@@ -476,6 +478,29 @@ export default function ChatPage() {
     const moi = crypto.randomUUID();
     if (await doiThe(chatId, (ms) => { const p = pickOption(ms, qid, i, moi, daNhapThe); hoi = p.hoi; return p; }) && hoi) await onSend(undefined, hoi, true);
   }
+  /** [Soạn văn bản], [Soạn văn bản này]: mở thẻ ngay trên trình duyệt, không gọi mô hình. Đang điền dở loại khác thì thẻ mới hỏi trước. */
+  async function moLoai(l: Pick<LoaiSoan, "ma" | "ten">) {
+    if (sendingRef.current) return;
+    const dang = openCard((chatActions.getActiveChat() ?? activeChat)?.messages ?? []);
+    const toi = (id: string) => requestAnimationFrame(() => { toiThe(id); document.getElementById(`draft-${id}`)?.focus({ preventScroll: true }); });
+    if (dang?.loai === l.ma && !dang.cho) { toi(dang.id); return; }
+    sendingRef.current = true; setSending(true);
+    try {
+      chatActions.setError(null);
+      const chat = chatActions.getActiveChat() ?? activeChat ?? (await chatActions.createChat()), id = crypto.randomUUID(), dau = !chat.messages.length;
+      const e = { loai: l.ma, ten: l.ten, loi: `Bạn muốn soạn ${l.ten}.`, goi_y: {}, vai_tro: null };
+      if (!(await doiThe(chat._id, (ms) => openFill(ms, e, id, daNhapThe)))) return;
+      const ten = draftTitle({ ...e, type: "draft", the: "dien" }, chat, dau);
+      if (ten) await chatActions.patchChat(chat._id, ten).catch(() => {});
+      if (chatActions.getActiveChat()?._id === chat._id) toi(id);
+    } catch (err) {
+      console.error("[draft]", err instanceof Error ? err.message : "lỗi");
+      chatActions.setError("Chưa mở được thẻ soạn văn bản. Bạn thử lại nhé.");
+    } finally {
+      setSending(false);
+      sendingRef.current = false;
+    }
+  }
   const toiThe = (id: string) => document.getElementById(`draft-${id}`)?.scrollIntoView({ block: "start" });
   const vanBanMo = khung?.loai === "van_ban" ? activeChat?.messages.find((m) => m.draft_file?.id === khung.id)?.draft_file ?? null : null;
   const moVanBan = (chatId: string, id: string) => setKhung({ loai: "van_ban", chatId, id, nonce: Date.now() });
@@ -695,7 +720,7 @@ export default function ChatPage() {
     let metaMemoriesUsed: MemoryUsed[] = [];
     let safety: AnToan | null = null;
     let safetyText = "";
-    let draft: DraftEvent | null = null;
+    let draft: DraftEvent | null = null, soanLoai = "";
     let failed = false;
     const firstTurn = !law && nextMessages.filter((m) => m.role === "user").length === 1;
     let reviewMeta: { review_ids_moi?: string[]; review_ids_mat?: string[] } | null = null;
@@ -711,6 +736,7 @@ export default function ChatPage() {
         cache_hit: metaCacheHit,
         memories_used: metaMemoriesUsed,
         ...(safety ? { an_toan: safety } : {}),
+        ...(soanLoai ? { soan_loai: soanLoai } : {}),
       };
       const giu = keepCards(nextMessages, chatActions.getChat(chatId)?.messages);
       const sent = draft ? markDraft(giu, draftMark(draft)) : giu;
@@ -782,7 +808,7 @@ export default function ChatPage() {
               confidence_score?: number; hallucination_warning?: boolean; cache_hit?: boolean;
               memories_used?: MemoryUsed[];
               review?: { review_ids_moi?: string[]; review_ids_mat?: string[] };
-              action?: string; an_toan?: AnToan & { doan?: string };
+              action?: string; soan_loai?: string; an_toan?: AnToan & { doan?: string };
             };
             if (evt.review) reviewMeta = evt.review;
             const d = readDraft(evt);
@@ -798,6 +824,7 @@ export default function ChatPage() {
               setStreamingChatId(chatId);
               metaPassages    = evt.passages ?? [];
               metaAction      = evt.action ?? "";
+              if (DRAFTING && typeof evt.soan_loai === "string") soanLoai = evt.soan_loai;
               metaConfidence  = evt.confidence_score ?? null;
               metaHallucination = evt.hallucination_warning ?? false;
               metaCacheHit    = evt.cache_hit ?? false;
@@ -920,13 +947,14 @@ export default function ChatPage() {
       const d = traLoi(cau, cung.hoi, mau, cu.vai_tro);
       if (d) k = { kieu: "sua", doi: [...cung.hoi.doi, d], luat: null, sot: [] };
     }
-    // Code chưa hiểu, hoặc mới hiểu một phần: hỏi mô hình bằng câu đã thay giá trị (cờ DRAFTING_SUA_LLM). Kết quả vẫn qua đúng bảng bên dưới
-    if (tinhTrang?.sua_llm && !validIds(chat.review_ids).length && (k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length > 0))) {
+    // Code chưa hiểu, không thấy dấu hiệu sửa, hoặc mới hiểu một phần: hỏi mô hình bằng câu đã thay giá trị (cờ DRAFTING_SUA_LLM). Kết quả vẫn qua
+    // đúng bảng bên dưới. Câu không có dấu hiệu sửa thì chỉ giữ lại khi mô hình thấy có yêu cầu sửa, còn lại đi như chat thường
+    if (tinhTrang?.sua_llm && !validIds(chat.review_ids).length && (k.kieu === "khong" || k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length > 0))) {
       const m = await hoiMoHinh(cau, { mau, vai_tro: cu.vai_tro, coBang }, cu.v, getIdToken);
       if ((chatActions.getActiveChat()?._id ?? null) !== chatId || banCuaDich(userId, dich) === null) return false;
       // Mô hình nói không phải câu sửa: chỉ đi như chat thường khi code cũng chỉ đoán
       if (m?.kieu === "khong") { if (k.kieu === "chua_hieu" && k.yeu) return false; }
-      else if (m && hopVoi(k, m)) k = m;
+      else if (m && (k.kieu !== "khong" || m.kieu === "sua" || m.kieu === "hoi") && hopVoi(k, m)) k = m;
     }
     if (k.kieu === "khong" || k.kieu === "tu_choi") return false;
     if (k.kieu === "nhac_bam") { setInput(""); setChoSua({ ...truoc!, nhac: true }); return true; }
@@ -1874,6 +1902,7 @@ export default function ChatPage() {
                           ? () => void onSend(undefined, lawQuestion(activeChat.messages, idx) ?? "", true, idx) : undefined}
                         askLawBusy={sending}
                         askLawWaiting={safetyNow?.chatId === activeChat._id && safetyNow.lawIdx === idx}
+                        duoi={(() => { const l = soanDuoc && m.soan_loai ? loaiSoan.find((x) => x.ma === m.soan_loai) : null; return l ? <NutSoanNay ten={l.ten} ban={sending} onClick={() => void moLoai(l)} /> : null; })()}
                       />
                       );
                       const daGiu = soanDuoc && m.role === "user" && Object.keys(khay.bang).some((n) => m.content.includes(n));
@@ -1959,6 +1988,7 @@ export default function ChatPage() {
                       </button>
                     ))}
                   </div>
+                  {soanDuoc && loaiSoan.length > 0 && <NutSoan mo={menuSoan} ban={sending || recording} onClick={() => setMenuSoan((x) => !x)} />}
                   {queryMode === "situation" && (
                     <span className="hidden text-[13px] sm:inline" style={{ color: "var(--text-muted)" }}>
                       Kể rõ ai, đã làm gì, trong hoàn cảnh nào và hậu quả ra sao.
@@ -1979,6 +2009,12 @@ export default function ChatPage() {
                 <Mascot height={88} thinking={sending && !safetyTurn} answers={answers} className="absolute bottom-0 right-4 hidden @min-[40rem]:block" />
                 </div>
 
+                {/* Báo lỗi vốn chỉ nằm trong thanh bên: trên điện thoại hoặc khi thu thanh bên thì không thấy */}
+                {soanDuoc && error && (
+                  <p role="alert" className={`mb-2 rounded-lg px-3 py-2 text-sm ${sidebarOpen ? "md:hidden" : ""}`}
+                    style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-text)" }}>{error}</p>
+                )}
+                {soanDuoc && menuSoan && loaiSoan.length > 0 && <DanhSachSoan loai={loaiSoan} ban={sending} onDong={() => setMenuSoan(false)} onChon={(l) => { setMenuSoan(false); void moLoai(l); }} />}
                 {soanDuoc && chanTin && (
                   <ChanTin kq={chanTin.kq} ban={sending} onDien={chanTin.kq.coThe ? () => void dienTuTin() : undefined}
                     onGuiNhan={() => guiSauKhiHoi(false)} onSua={suaLaiTin} onCuGui={() => guiSauKhiHoi(true)} />

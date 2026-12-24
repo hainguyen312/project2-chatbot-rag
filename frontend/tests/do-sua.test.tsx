@@ -21,7 +21,10 @@ vi.mock("@/lib/sua-loi", async (goc) => {
   const g = await goc<typeof import("@/lib/sua-loi")>();
   if (!process.env.CHI_MO_HINH) return g;
   // Coi như code không hiểu câu nào, để đo riêng mô hình
-  return { ...g, xetSua: (cau: string, nc: Parameters<typeof g.xetSua>[1]) => (g.coYSua(cau, nc) ? { kieu: "chua_hieu", yeu: true } : g.xetSua(cau, nc)) };
+  return { ...g, xetSua: (cau: string, nc: Parameters<typeof g.xetSua>[1]) => {
+    const k = g.xetSua(cau, nc);
+    return g.coYSua(cau, nc) ? { kieu: "chua_hieu", yeu: true } : k.kieu === "sua" || k.kieu === "hoi" ? { kieu: "khong" } : k;
+  } };
 });
 
 const CONG = process.env.CONG_MO_HINH, fetchThat = globalThis.fetch;
@@ -41,11 +44,36 @@ beforeAll(async () => {
     const loai = c.the === undefined ? "vay" : c.the;
     if (!loai) return [];
     const nc = { mau: MAU[loai], vai_tro: c.vai === null ? null : loai === "uy_quyen_don_gian" ? "ben_uy_quyen" : "ben_cho_vay", coBang: false }, k = xetSua(c.cau, nc), cn = thayGiaTri(c.cau, nc, V_MAU[loai]);
-    return cn && (k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length)) ? [{ loai, cau: cn.cau }] : [];
+    return cn && (k.kieu === "khong" || k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length)) ? [{ loai, cau: cn.cau }] : [];
   });
   await Promise.all(Array.from({ length: 8 }, async () => { for (let x = cho.pop(); x; x = cho.pop()) await goiMay(x); }));
 }, 240_000);
 type Ket = { c: CauSua; chan: boolean; lotSo: string[]; lotDan: string[]; lotKhong: string[]; bang: Record<string, string> | null; tai: string; doiSom: boolean; luat: boolean; /** Các ô bảng nói là do người dùng yêu cầu. */ goi: string[] };
+/** Nhãn gõ sai (ô không có trong mẫu, mã lựa chọn không có) thì báo mã câu và chỗ sai, không in câu. */
+function nhanSai(): string[] {
+  const VIEC = ["sua", "hoi", "ngoai_o", "chan", "soan", "tu_choi", "hoan_tac", "nhac_bam", "chat"], HOI = ["don_vi", "gia_tri", "ben", "hai_gia_tri"], ra: string[] = [], co = new Set<string>();
+  CAU.forEach((c, i) => {
+    const bao = (s: string) => ra.push(`${typeof c.id === "string" && c.id ? c.id : `dòng thứ ${i + 1}`}: ${s}`), mau = c.the === null ? null : MAU[c.the ?? "vay"];
+    if (typeof c.id !== "string" || co.has(c.id)) bao("thiếu id hoặc trùng id"); else co.add(c.id);
+    if (typeof c.cau !== "string" || !c.cau) bao("thiếu cau");
+    if (!VIEC.includes(c.viec)) bao(`viec không có: ${String(c.viec)}`);
+    if (mau === undefined) return bao(`the không có mẫu: ${String(c.the)}`);
+    if (c.viec === "sua" && !Object.keys(c.o ?? {}).length) bao("viec sua mà thiếu o");
+    if (c.viec === "hoi" && !HOI.includes(c.hoi ?? "")) bao(`hoi không có: ${String(c.hoi)}`);
+    if (c.rieng?.some((r) => !Array.isArray(r) || (r[0] !== "so" && r[0] !== "chu") || typeof r[1] !== "string" || typeof r[2] !== "boolean")) bao("rieng sai dạng");
+    for (const [id, g] of Object.entries(c.o ?? {})) {
+      const t = mau?.truong.find((x) => x.id === id);
+      if (!t) bao(`ô không có trong mẫu: ${id}`);
+      else if (t.kieu === "chon" && !t.lua_chon!.some((x) => x.ma === String(g))) bao(`mã lựa chọn không có ở ô ${id}: ${String(g)}`);
+    }
+  });
+  return ra;
+}
+const SAI = nhanSai();
+if (SAI.length) {
+  if (process.env.RA_JSON) writeFileSync(process.env.RA_JSON, JSON.stringify({ nhan_sai: SAI }));
+  throw new Error(`Bộ câu có nhãn sai:\n${SAI.join("\n")}`);
+}
 const kets: Ket[] = [];
 
 const khungSua = () => screen.queryByRole("group", { name: "Sửa bằng lời" });

@@ -72,6 +72,15 @@ def test_qua_gio_thi_bo():
     assert time.monotonic() - t < 0.8
 
 
+def test_cac_ban_loi_dan():
+    assert sua_llm.LOI_DAN_DUNG == "v1" and len(set(sua_llm.LOI_DAN.values())) == len(sua_llm.LOI_DAN) == 3
+    for ban in sua_llm.LOI_DAN:
+        m = May(_sua(_doi("lai_suat", "[PHAN_TRAM_1]")))
+        assert sua_llm.hoi(m, "vay", CAU, loi_dan=ban)["viec"] == "sua"
+        he = m.goi[0]["messages"][0]["content"]
+        assert "{ten}" not in he and "{o}" not in he and "{the}" not in he
+
+
 def test_nhieu_nguoi_cung_luc_khong_xep_hang():
     from concurrent.futures import ThreadPoolExecutor
     m = May(_sua(_doi("lai_suat", "[PHAN_TRAM_1]")), cho=0.4)

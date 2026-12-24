@@ -96,7 +96,7 @@ export function AskLawButton({ onClick, busy, waiting }: { onClick: () => void; 
 // ── Một lượt hội thoại ───────────────────────────────────────────────────────
 export function MessageRow({
   m, idx, isSelected, onSelect, onSpeak, isSpeaking, isLoadingTTS, chatId, onSaveTtsUrl, onSaveFeedback,
-  onIntake, intakeBusy = false, now = 0, onAskLaw, askLawBusy = false, askLawWaiting = false,
+  onIntake, intakeBusy = false, now = 0, onAskLaw, askLawBusy = false, askLawWaiting = false, duoi,
 }: {
   m: Message;
   idx: number;
@@ -117,6 +117,8 @@ export function MessageRow({
   now?: number;
   /** Có khi lượt chỉ có đoạn an toàn: người dùng nói mình đang hỏi về pháp luật */
   onAskLaw?: () => void;
+  /** Đặt ngay dưới câu trả lời. */
+  duoi?: React.ReactNode;
   askLawBusy?: boolean;
   askLawWaiting?: boolean;
 }) {
@@ -152,6 +154,7 @@ export function MessageRow({
     <article className="min-w-0" aria-label="Câu trả lời">
       <BotBubble content={m.content} />
       {onAskLaw && <AskLawButton onClick={onAskLaw} busy={askLawBusy} waiting={askLawWaiting} />}
+      {duoi}
 
       {m.hallucination_warning && (
         <p className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm"

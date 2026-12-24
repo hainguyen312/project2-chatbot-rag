@@ -16,6 +16,8 @@ export const TEN = { vay: "hợp đồng vay tiền", xac_nhan_no: "giấy xác 
 export type Goi = { url: string; method: string; toan: string; body: Record<string, unknown> | null };
 export const may = {
   goi: [] as Goi[], log: [] as string[], chats: new Map<string, Record<string, unknown>>(), suKien: [] as object[], soan: true, hong: false, soChat: 0, cho: null as Promise<void> | null,
+  /** Danh sách loại cho nút [Soạn văn bản]. */
+  loai: null as { ma: string; ten: string; mo_ta: string }[] | null,
   /** Trả lời của /api/drafting/edit. Có thì tài khoản này được hỏi mô hình. */
   moHinh: null as ((than: { loai: string; cau: string }) => Promise<unknown>) | null,
 };
@@ -38,7 +40,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
     if (method === "PATCH" || method === "PUT") Object.assign(may.chats.get(m[1])!, JSON.parse(raw));
     return ok({ chat: { ...may.chats.get(m[1])! } });
   }
-  if (url === "/api/drafting/storage") { if (may.cho) await may.cho; return may.soan ? ok({ ghi_duoc: false, con_van_ban: false, dong_y: null, soan: true, ...(may.moHinh ? { sua_llm: true } : {}) }) : ok({ detail: "Not Found" }, 404); }
+  if (url === "/api/drafting/storage") { if (may.cho) await may.cho; return may.soan ? ok({ ghi_duoc: false, con_van_ban: false, dong_y: null, soan: true, ...(may.loai ? { loai: may.loai } : {}), ...(may.moHinh ? { sua_llm: true } : {}) }) : ok({ detail: "Not Found" }, 404); }
   const t = /^\/api\/drafting\/types\/(\w+)$/.exec(url);
   if (t) return ok({ ...MAU[t[1]], ra_soat: null });
   if (url === "/api/drafting/edit") { const d = may.moHinh ? await may.moHinh(JSON.parse(raw)) : null; return d ? ok(d) : ok({ detail: "Not Found" }, 404); }
@@ -48,7 +50,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
 }
 
 export function dungMay(): void {
-  Object.assign(may, { goi: [], log: [], chats: new Map(), suKien: TRA_LOI, soan: true, hong: false, soChat: 0, cho: null, moHinh: null });
+  Object.assign(may, { goi: [], log: [], chats: new Map(), suKien: TRA_LOI, soan: true, hong: false, soChat: 0, cho: null, moHinh: null, loai: null });
   sessionStorage.clear(); localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(mayChu));
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));      // giảm chuyển động: câu trả lời hiện ngay

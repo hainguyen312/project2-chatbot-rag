@@ -5,7 +5,7 @@
 import { goiLuu, type LayToken } from "@/lib/draft-luu";
 import type { GiaTri, MauVanBan } from "@/lib/draft-form";
 import { chuThuong, chuanGoc } from "@/lib/rieng-tu";
-import { apDoi, coYSua, datGiaTri, hopO, noiToi, timGiaTri, type Doi, type KetSua, type Mieng, type NguCanhSua } from "@/lib/sua-loi";
+import { apDoi, coYSua, datGiaTri, hopO, nenHoi, noiToi, timGiaTri, type Doi, type KetSua, type Mieng, type NguCanhSua } from "@/lib/sua-loi";
 
 type Gt = Extract<Mieng, { l: "gt" }>;
 type Nhan = { tu: number; den: number; ten: string; m?: Gt; chu?: string };
@@ -16,7 +16,7 @@ const HOA = /(?<![\p{L}\p{N}])\p{Lu}[\p{L}\p{N}]*(?:\s+\p{Lu}[\p{L}\p{N}]*)*/gu;
 /** null: câu này không được gửi (câu hỏi, có thông tin nhận dạng, dấu hiệu gian…) hoặc còn sót chữ số. */
 export function thayGiaTri(cau: string, nc: NguCanhSua, v: GiaTri): CauNhan | null {
   const goc = chuanGoc(cau), che = chuThuong(goc);
-  if (!coYSua(cau, nc)) return null;
+  if (!nenHoi(cau, nc)) return null;
   const ds: Omit<Nhan, "ten">[] = timGiaTri(che).filter(({ m }) => m.k !== "ky" || m.v !== "1").map(({ tu, den, m }) => ({ tu, den, m }));
   const them = (tu: number, den: number) => { if (den > tu && !ds.some((d) => tu < d.den && d.tu < den)) ds.push({ tu, den, chu: goc.slice(tu, den) }); };
   // Chữ đang có trong các ô chữ của thẻ, rồi mọi chữ viết hoa không đứng đầu câu: có thể là tên người, nơi chốn

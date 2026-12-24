@@ -20,6 +20,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -250,6 +251,7 @@ class DoLLM:
 
     def __init__(self, client: Any, max_usd: float):
         self._c, self.max_usd, self.usd, self.goi, self.khoa_sai = client, max_usd, 0.0, [], False
+        self._khoa = threading.Lock()                 # do_sua_llm.py gọi từ nhiều luồng
         self.chat = self.completions = self
 
     def create(self, **kw: Any) -> Any:
@@ -267,7 +269,8 @@ class DoLLM:
         _, model = da_chay(r, kw["model"])
         u = r.usage
         usd = usage_meter.price_usd(model, u.prompt_tokens, 0, u.completion_tokens) or 0.0
-        self.usd += usd
+        with self._khoa:
+            self.usd += usd
         self.goi.append({"model": model, "tokens_in": u.prompt_tokens, "tokens_out": u.completion_tokens, "usd": usd,
                          "ms": round(1000 * (time.monotonic() - t0))})
         return r
