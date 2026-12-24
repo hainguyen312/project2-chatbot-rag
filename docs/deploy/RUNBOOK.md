@@ -5,7 +5,7 @@ Máy chủ: Windows 11 + WSL2 Ubuntu 24.04, Docker Engine (không Docker Desktop
 
 Tài liệu liên quan: `SURVEY.md` (quyết định) · `SETUP_WINDOWS.md` (chuẩn bị máy) ·
 `CD.md` (CI/CD, deploy, rollback) · `SECURITY.md` (bảo mật, trần chi tiêu) ·
-`BACKUP.md` (backup/khôi phục) · `MIGRATE_DATA.md` (chuyển/dựng lại dữ liệu).
+`BACKUP.md` (backup/khôi phục) · `BAT-SOAN-THAO.md` (bật soạn thảo văn bản) · `MIGRATE_DATA.md` (chuyển/dựng lại dữ liệu).
 
 ## 0. Vào máy
 
