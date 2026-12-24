@@ -18,8 +18,9 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 | 5 | `feature/drafting-types-1` | `xac_nhan_no`, `uy_quyen_don_gian`, `thue_nha` | 4 | Mỗi loại: vòng khép kín hoặc danh mục kiểm tay (`05-eval.md`), căn cứ đã xác minh |
 | 6.1 | `feature/drafting-privacy` | Chặn thông tin nhận dạng ở ô chat, trước khi lưu và gửi; khay giá trị trên thẻ; nhắc khi ghi âm (`07-sua-bang-loi.md` mục 1–7) | 4c | Bảng ngưỡng ở `05-eval.md` mục 6 trên bộ dev; test theo dõi request |
 | 6.2 | `feature/drafting-update` | Sửa ô bằng lời, chỉ bằng code: bảng trước → sau, nhiều thay đổi, hoàn tác (mục 8) | 6.1 | Như trên; sau đó chủ dự án chạy holdout |
-| 6.3 | | Nút [Soạn văn bản] trên ô chat, nút [Soạn văn bản này] sau câu trả lời | 6.2 | |
+| 6.3 | `feature/drafting-buttons` | Nút [Soạn văn bản] trên ô chat, nút [Soạn văn bản này] sau câu trả lời | 6.2 | |
 | 6.4 | `feature/drafting-llm-edit` | Quy tắc lãi dưới 5%, số viết bằng chữ, giữ câu có ý sửa mà chưa hiểu, chặn agent nói "đã đổi"; mô hình cho câu code chưa hiểu sau cờ `DRAFTING_SUA_LLM` (`07-sua-bang-loi.md` mục 8, 10, 11) | 6.2 | Bảng ngưỡng ở `05-eval.md` mục 6 trên bộ dev, báo riêng code và code + mô hình; sau đó chủ dự án chạy holdout mới |
+| 6.4b | `feature/drafting-llm-route` | Mọi câu code chưa hiểu (trừ câu hỏi, kể chuyện) tới được mô hình; ba bản lời dặn và script so có trần tiền, chưa chạy; kiểm nhãn trước khi đo | 6.4 | Chờ duyệt tối đa 0,5 USD để chạy |
 | 7 | `feature/drafting-types-2` | `dat_coc`, `mua_ban`, `ban_xe`, `dich_vu` | 5 | Như bước 5 |
 | 8 | `feature/drafting-guides` | `guides.yaml` đầy đủ cho loại ngoài phạm vi | 2 | Mọi hướng dẫn có căn cứ và ngày kiểm |
 | 9 | `chore/drafting-enable` | Bật ở production theo từng loại qua `DRAFTING_TYPES` | tất cả | Mở cho mọi người dùng: chỉ loại `da_duyet`; nhóm dùng thử: `thu_nghiem` kèm dòng cảnh báo |

@@ -14,6 +14,17 @@ from .types import LOAI, NGOAI, LuaChon
 TU_CHOI = ("Mình không giúp soạn giấy tờ ghi lùi ngày, giấu lãi thật hoặc che một giao dịch khác. Giấy như vậy có thể bị coi là vô hiệu và "
            "gây bất lợi cho chính bạn khi có tranh chấp. Bạn kể đúng sự việc, mình sẽ giúp tìm quy định liên quan.")
 NGOAI_PHAM_VI = "Mình chưa soạn được loại văn bản này. Bạn có thể hỏi mình về thủ tục và giấy tờ cần chuẩn bị."
+# Một dòng cho danh sách ở nút [Soạn văn bản]. Để ở đây, không thêm khoá vào mẫu: đổi mẫu thì dấu duyệt hết hiệu lực.
+MO_TA = {"vay": "Dùng khi sắp giao tiền: hai bên thoả thuận số tiền, thời hạn và có tính lãi hay không.",
+         "xac_nhan_no": "Dùng khi đã giao tiền từ trước: người vay xác nhận còn nợ bao nhiêu và hẹn ngày trả.",
+         "uy_quyen_don_gian": "Nhờ người khác nộp, nhận giấy tờ hoặc nhận hàng thay bạn."}
+
+
+def danh_sach(bat: list[str]) -> list[dict[str, str]]:
+    """Loại đang bật và mở được thẻ điền ngay."""
+    return [{"ma": x, "ten": LOAI[x].ten, "mo_ta": MO_TA.get(x, "")} for x in bat if LOAI[x].co_mau]
+
+
 HUY = "Mình đã nhận yêu cầu dừng soạn văn bản."
 CAP_NHAT = "Mình đã nhận yêu cầu sửa văn bản đang soạn."
 

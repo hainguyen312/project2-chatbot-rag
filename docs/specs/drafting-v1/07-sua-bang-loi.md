@@ -108,7 +108,7 @@ trong đó. Trước đây các câu ấy rơi thẳng xuống chat, mô hình k
 - Có dấu hiệu sửa: mô hình không hiểu nốt thì giữ câu lại (mục 8).
 - Không có dấu hiệu sửa: chỉ giữ lại khi mô hình thấy có yêu cầu sửa; mọi kết quả khác, kể cả lỗi và quá giờ, thì đi như chat thường.
 
-Vẫn **không** tới được mô hình: câu vừa sửa vừa hỏi mà code không hiểu phần sửa; câu sửa có nhắc chuyện đã qua ("hồi trước…"); câu trên 300 chữ; câu dưới ba tiếng. Chấp nhận, vì mở ra
+Vẫn **không** tới được mô hình: câu vừa sửa vừa hỏi mà code không hiểu phần sửa; câu sửa có nhắc chuyện đã qua ("hồi trước…") hoặc người thân ("anh em tôi…"); câu trên 300 chữ; câu dưới ba tiếng. Chấp nhận, vì mở ra
 thì câu hỏi luật và kể chuyện dễ bị hiểu thành yêu cầu sửa.
 
 **Gửi đi:** mã mẫu và câu đã thay **mọi** giá trị bằng nhãn: `[TIEN_1]`, `[PHAN_TRAM_1]`, `[NGAY_1]`, `[THOI_GIAN_1]`, `[SO_1]`, `[CHU_1]` (tên riêng, chữ đang có trong thẻ). Máy chủ
@@ -140,3 +140,17 @@ hợp đồng khác trong chat và hỏi họ tên, số căn cước. Ba lớp 
    ("Luật này đã được sửa đổi") giữ nguyên.
 
 Lớp 3 dựa trên cách nói, nên vẫn có thể sót một cách nói lạ. Lượt có thẻ không dùng semantic cache. Người ngoài `DRAFTING_USERS`: câu trả lời giữ nguyên từng byte.
+
+## 12. Hai nút mở thẻ (bước 6.3)
+
+- **[Soạn văn bản]** cạnh "Kiểu câu hỏi", ngay trên ô chat. Bấm thì hiện danh sách loại đang bật, mỗi loại một dòng giải thích (`MO_TA` ở `su_kien.py`; không để trong mẫu, vì đổi mẫu là mất dấu duyệt).
+- **[Soạn văn bản này]** ngay dưới câu trả lời về một loại đang bật. Máy chủ đã gửi `meta.soan_loai` cho nhánh hỏi đáp từ bước 1; nay trang chat lưu mã loại vào tin nhắn (`soan_loai`), nên tải lại trang nút vẫn còn.
+- Bấm là mở thẻ ngay trên trình duyệt. Không gọi mô hình, không gửi tin nào, không tính lượt hỏi. Đoạn chat mới được đặt tên "Soạn …".
+- Đang mở thẻ cùng loại thì cuộn về thẻ đó. Đang điền dở loại khác thì thẻ mới hỏi trước như khi nhờ soạn bằng lời; thẻ cũ giữ nguyên tới khi người dùng chọn.
+- Danh sách nằm trong trả lời của `/drafting/storage` (`loai`), chỉ có khi người đó được soạn. Người ngoài `DRAFTING_USERS` nhận trả lời cũ, không thấy nút, kể cả ở đoạn chat từng có `soan_loai`. Tắt một loại thì nút của
+  loại đó biến mất.
+- Bàn phím: mở danh sách thì tiêu điểm vào loại đầu; Esc hoặc nút đóng thì đóng và trả tiêu điểm về nút.
+- Lỗi (mất mạng, không lưu được) hiện ngay trên ô chat. Trước đây chỉ nằm trong thanh bên, nên trên điện thoại không thấy gì. Người ngoài danh sách vẫn như cũ.
+- Văn phòng 3D chưa có hai nút này.
+
+Ảnh ở 360px, dữ liệu giả: [danh sách loại](anh/nut-soan-360.png); [câu bị giữ lại có nút Gửi như câu hỏi](anh/giu-cau-360.png) (mục 8, 10).

@@ -16,7 +16,7 @@ import yaml
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.testclient import TestClient
 
-from services.drafting import flags, luu, luu_api, types as T
+from services.drafting import flags, luu, luu_api, su_kien, types as T
 
 ROOT = Path(__file__).resolve().parents[1]
 K1, K2 = (f"k{i}:" + base64.b64encode(bytes([i]) * 32).decode() for i in (1, 2))          # khoá giả
@@ -254,6 +254,16 @@ def test_open_returns_the_template_even_when_drafting_is_off(goi, moi_truong):
     moi_truong.setenv(flags.DRAFTING, "0")
     d = goi("a", "GET", f"/docs/{did}").json()
     assert d["mau"]["ma"] == "xac_nhan_no" and d["mau"]["dieu_khoan"] and all("dinh_danh" in t for t in d["mau"]["truong"])
+
+
+def test_storage_lists_only_types_that_open_a_card(goi, moi_truong):
+    """Nút [Soạn văn bản]: chỉ loại đang bật và có mẫu, mỗi loại một dòng giải thích."""
+    moi_truong.setenv(flags.TYPES, "vay,xac_nhan_no,uy_quyen_don_gian,thue_nha")
+    moi_truong.setenv(flags.ALLOW_NHAP, "1")
+    ds = goi("a", "GET", "/storage").json()["loai"]
+    assert [x["ma"] for x in ds] == ["vay", "xac_nhan_no", "uy_quyen_don_gian"] and all(x["ten"] and x["mo_ta"] for x in ds)
+    moi_truong.setenv(flags.TYPES, "vay")
+    assert [x["ma"] for x in goi("a", "GET", "/storage").json()["loai"]] == ["vay"]
 
 
 def test_user_who_left_the_list_keeps_saved_documents(goi, moi_truong):
@@ -523,7 +533,7 @@ def test_logs_and_errors_hold_no_value(goi, kho, capfd, caplog):
             r = goi("a", cach, duong, than)
             assert r.status_code == 503 and r.json()["ma"] == "tam_loi"
             ra.append(r.text)
-        assert goi("a", "GET", "/storage").json() == {"ghi_duoc": False, "con_van_ban": None, "dong_y": None, "soan": True}
+        assert goi("a", "GET", "/storage").json() == {"ghi_duoc": False, "con_van_ban": None, "dong_y": None, "soan": True, "loai": [{"ma": x, "ten": T.LOAI[x].ten, "mo_ta": su_kien.MO_TA[x]} for x in flags.loai_bat() if T.LOAI[x].co_mau]}
     o = capfd.readouterr()
     chu = " ".join([*ra, o.out, o.err, *(r.getMessage() for r in caplog.records if not r.name.startswith("httpx"))])      # httpx: máy khách của test
     for s in [*MOI, K1.split(":")[1]]:

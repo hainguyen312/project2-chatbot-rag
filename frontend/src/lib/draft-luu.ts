@@ -10,7 +10,9 @@ import { hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
 
 export type DongY = { phien_ban: number; tieu_de: string; doan: string[]; dong_y: string; khong: string };
 /** `soan`: tài khoản này được soạn văn bản (DRAFTING_USERS ở backend); null: chưa hỏi được. */
-export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null; soan: boolean | null; /** Được hỏi mô hình khi chưa hiểu câu sửa (DRAFTING_SUA_LLM). */ sua_llm?: boolean };
+/** Loại soạn được, cho nút [Soạn văn bản]. */
+export type LoaiSoan = { ma: string; ten: string; mo_ta: string };
+export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null; soan: boolean | null; /** Được hỏi mô hình khi chưa hiểu câu sửa (DRAFTING_SUA_LLM). */ sua_llm?: boolean; loai?: LoaiSoan[] };
 export type DongLuu = { id: string; ma_the: string; loai: string; ten: string; tao_luc: string; sua_luc: string; so_phien_ban: number; mo_duoc: boolean };
 type BanLuu = { so: number; luc: string; mo_duoc: boolean; vai_tro?: string; v?: GiaTri; mau_da_doi?: boolean; o_khong_luu?: string[] };
 export type VanBanLuu = DongLuu & { ban: BanLuu[]; mau: MauVanBan | null };
@@ -63,6 +65,7 @@ const cauDung = (c: unknown): c is DongY => {
 };
 /** Tăng mỗi lần đổi người hoặc đăng xuất: câu trả lời về muộn hơn thì không được ghi lại dấu vết của người trước. */
 let luotNguoi = 0;
+const docLoai = (x: unknown): LoaiSoan[] => (Array.isArray(x) ? (x as LoaiSoan[]).filter((l) => !!l && typeof l.ma === "string" && typeof l.ten === "string" && !!l.ten).map((l) => ({ ma: l.ma, ten: l.ten, mo_ta: typeof l.mo_ta === "string" ? l.mo_ta : "" })) : []);
 export async function taiTinhTrang(uid: string, token: LayToken): Promise<TinhTrang> {
   const luot = luotNguoi;
   const r = await goiLuu<TinhTrang>(token, "GET", "storage");
@@ -71,7 +74,7 @@ export async function taiTinhTrang(uid: string, token: LayToken): Promise<TinhTr
   if (r.ok && luot === luotNguoi) ghiNho(uid, soan ? "soan" : r.d.con_van_ban === true || (r.d.con_van_ban !== false && nho) ? "van" : null);
   // Chưa kiểm được còn văn bản hay không: chỉ coi là có thể còn khi trình duyệt này từng thấy tài khoản được soạn hoặc có văn bản
   const dongY = cauDung(r.d.dong_y) ? r.d.dong_y : null;
-  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan, ...(r.ok && soan && r.d.sua_llm === true ? { sua_llm: true } : {}) };
+  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan, ...(r.ok && soan && r.d.sua_llm === true ? { sua_llm: true } : {}), ...(r.ok && soan ? { loai: docLoai(r.d.loai) } : {}) };
   if (tt?.uid === uid) dat(uid, d);
   return d;
 }
