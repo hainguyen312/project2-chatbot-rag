@@ -3,23 +3,20 @@
 Hai phần bật riêng: **soạn** (chat ra thẻ điền, xem trước, tải Word) và **lưu** (nút [Lưu vào tài khoản], trang "Văn bản của tôi").
 Tài liệu này chưa được chạy ở production. Bí mật và cách vào máy: `RUNBOOK.md`.
 
-## Đọc trước: phần soạn chưa giới hạn được theo tài khoản
+## Đọc trước: ai thấy phần soạn
 
 | Biến | Giới hạn theo tài khoản | Đổi thì phải làm gì |
 |---|---|---|
-| `DRAFTING`, `DRAFTING_TYPES` | **Không.** Bật là mọi người dùng trang web đều dùng được | Tạo lại backend, không build |
-| `NEXT_PUBLIC_DRAFTING` | **Không.** Nằm trong file giao diện, chung cho mọi người | **Build lại giao diện** |
-| `DRAFTING_STORAGE` và bốn biến đi kèm | **Có**, qua `DRAFTING_STORAGE_USERS` | Tạo lại backend, không build |
+| `DRAFTING`, `DRAFTING_TYPES` | Không, nhưng chỉ có tác dụng với người trong `DRAFTING_USERS` | Tạo lại backend, không build |
+| `DRAFTING_USERS` | **Có**: danh sách uid. Trống là không ai, đúng một dấu `*` là mọi người | Tạo lại backend, không build |
+| `NEXT_PUBLIC_DRAFTING` | Không. Nằm trong file giao diện, chung cho mọi người | **Build lại giao diện** |
+| `DRAFTING_STORAGE` và bốn biến đi kèm | **Có**: phải ở cả `DRAFTING_USERS` lẫn `DRAFTING_STORAGE_USERS` | Tạo lại backend, không build |
 
-Phải bật cả `DRAFTING` và `NEXT_PUBLIC_DRAFTING` thì mới có thẻ. Bật một mình `DRAFTING` thì chat chạy như cũ, vì giao diện không báo là hiện được thẻ.
-Vì vậy **không có cách đặt cờ nào hiện tại để chỉ tài khoản của bạn thấy phần soạn.** Có ba cách:
+Người ngoài danh sách nhận câu trả lời như lúc tắt cờ, trang chat không hiện gì về phần soạn, không lấy được mẫu. Mẫu `thu_nghiem` chỉ mở cho nhóm dùng thử:
+**đừng đặt `*` khi còn mẫu `thu_nghiem`**. Đừng ghi `*` lẫn với uid; khi đó chỉ các uid ghi rõ được soạn.
 
-1. **Nên làm: thêm biến `DRAFTING_USERS`** (danh sách uid, chưa có trong code, cần một PR nhỏ). Backend chỉ nhận diện và chỉ trả mẫu cho uid trong danh sách;
-   người khác hỏi gì cũng nhận câu trả lời như hiện nay, dù giao diện đã build kèm phần soạn. Muốn mở cho mọi người thì phải ghi rõ `*`, để trống là không ai.
-2. **Chạy thử trên máy phát triển** với dữ liệu giả, chưa đụng production.
-3. **Chấp nhận mọi người đều thấy**, với dòng "Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt". Không nên: kế hoạch chỉ mở mẫu `thu_nghiem` cho nhóm dùng thử.
-
-Các bước dưới viết cho lúc đã có cách 1. Chưa có thì **dừng ở đây**, trừ khi bạn chọn cách 3; khi đó bỏ dòng `DRAFTING_USERS`.
+Thêm người: thêm uid, tạo lại backend, người đó tải lại trang. Bớt người: xoá uid, tạo lại backend; họ vẫn mở, tải và xoá được văn bản đã lưu, nhưng văn bản chưa lưu trong
+thẻ trình duyệt thì không mở lại được từ chat. Báo họ lưu hoặc tải Word trước.
 
 ## Chuẩn bị
 
@@ -65,7 +62,8 @@ Chạy xong thì đặt lại `IMAGE_TAG` như ở phần chuẩn bị.
 3. Điền dữ liệu giả, tạo văn bản, tải Word. Dòng "Mẫu thử nghiệm…" có ở đầu bản xem trước và đầu mọi trang Word.
 4. Gõ "soạn hợp đồng thuê nhà". Phải trả lời là chưa soạn được loại này, không ra thẻ điền.
 5. Hỏi "lãi suất vay tối đa là bao nhiêu". Phải trả lời có căn cứ như trước.
-6. Đăng nhập **tài khoản khác**, gõ lại câu ở mục 2. Không được có thẻ. Có thẻ thì tắt ngay (mục "Tắt lại").
+6. Đăng nhập **tài khoản khác**, gõ lại câu ở mục 2. Phải được trả lời như trước khi bật, không có thẻ, thanh bên không có "Văn bản của tôi". Có thẻ thì tắt ngay
+   (mục "Tắt lại") rồi xem lại `DRAFTING_USERS`.
 
 Chưa bật lưu thì đóng thẻ trình duyệt là mất văn bản. Đó là đúng thiết kế.
 
@@ -113,6 +111,7 @@ Trước khi thêm uid của người khác: hỏi người có chuyên môn v�
 | Muốn | Sửa `.env.prod` | Chạy |
 |---|---|---|
 | Ngừng soạn ngay | `DRAFTING=0` | `$C up -d --no-build backend` |
+| Ngừng với một người | bỏ uid khỏi `DRAFTING_USERS` | `$C up -d --no-build backend` |
 | Chỉ ngừng một loại | bỏ mã khỏi `DRAFTING_TYPES` | `$C up -d --no-build backend` |
 | Ngừng lưu mới | `DRAFTING_STORAGE=0` | `$C up -d --no-build backend` |
 | Bỏ hẳn khỏi giao diện | `DRAFTING=0` và `NEXT_PUBLIC_DRAFTING=0` | `FORCE=1 $D/bin/deploy.sh` |

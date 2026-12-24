@@ -278,9 +278,9 @@ def _classify(req: "RagChatRequest", prompt: str, history: List[Dict[str, Any]])
     return d
 
 
-def _nhan_dien_soan(req: "RagChatRequest", prompt: str):
-    """Yêu cầu soạn thảo, xét trước run_pre_retrieve. None: tắt cờ hoặc không áp dụng, chat chạy như cũ."""
-    return drafting.nhan_dien(prompt, ho_tro_the=req.ho_tro_the, the=req.the_dang_mo, hoi_luat=req.hoi_luat, client=oai_client,
+def _nhan_dien_soan(req: "RagChatRequest", prompt: str, uid: str):
+    """Yêu cầu soạn thảo, xét trước run_pre_retrieve. None: tắt cờ, ngoài DRAFTING_USERS hoặc không áp dụng, chat chạy như cũ."""
+    return drafting.nhan_dien(prompt, uid=uid, ho_tro_the=req.ho_tro_the, the=req.the_dang_mo, hoi_luat=req.hoi_luat, client=oai_client,
                               chat_co_hop_dong=bool(req.review_id or req.review_ids or req.intake_id))
 
 
@@ -566,7 +566,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
     prompt = req.prompt.strip()
     history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
     ctx, mat = _chat_contract(req, uid)    # bước 4c; cờ tắt → (None, [])
-    soan = _nhan_dien_soan(req, prompt)
+    soan = _nhan_dien_soan(req, prompt, uid)
     if drafting.ra_the(soan):              # dừng ở đây: không bộ nhớ, không semantic cache, không agent
         the = drafting.the_draft(soan)
         return RagChatResponse(answer=the["loi"], action="draft", draft=the)
@@ -766,7 +766,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         prompt = req.prompt.strip()
         history_for_processing = chat_safety.history_cho_llm([m.model_dump() for m in req.history])
         yield _sse_stage("reception", "Lễ tân đang tiếp nhận yêu cầu...")
-        soan = _nhan_dien_soan(req, prompt)
+        soan = _nhan_dien_soan(req, prompt, uid)
         if drafting.ra_the(soan):          # dừng ở đây: không bộ nhớ, không semantic cache, không agent
             yield _sse_stage("reception_done", "Đã phân loại yêu cầu", action="draft")
             yield f"data: {_json.dumps(drafting.the_draft(soan), ensure_ascii=False)}\n\n"
@@ -1120,7 +1120,7 @@ def _enforce_user_match(path_user_id: str, authorization: Optional[str]) -> str:
 @app.get("/drafting/types/{ma}")
 def drafting_type(ma: str, uid: str = Depends(require_login)) -> Dict[str, Any]:
     """Cờ DRAFTING: khai báo của một loại văn bản cho thẻ điền. Không nhận giá trị nào của thẻ, không trừ lượt hỏi."""
-    d = drafting.khai_bao(ma)
+    d = drafting.khai_bao(ma, uid)
     if d is None:
         raise HTTPException(status_code=404, detail="Mình chưa soạn được loại văn bản này.")
     return d

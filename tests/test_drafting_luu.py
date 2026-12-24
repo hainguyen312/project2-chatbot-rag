@@ -118,7 +118,7 @@ def _byte(bang) -> bytes:
 
 @pytest.fixture
 def moi_truong(monkeypatch):
-    for k, v in {flags.DRAFTING: "1", flags.TYPES: "vay,xac_nhan_no", flags.ALLOW_NHAP: "1", luu.STORAGE: "1", luu.USERS: "a, b", luu.KEYS: K1,
+    for k, v in {flags.DRAFTING: "1", flags.USERS: "a,b", flags.TYPES: "vay,xac_nhan_no", flags.ALLOW_NHAP: "1", luu.STORAGE: "1", luu.USERS: "a, b", luu.KEYS: K1,
                  luu.CONTACT_NAME: "Người Phụ Trách", luu.CONTACT_EMAIL: "lien.he@example.com"}.items():
         monkeypatch.setenv(k, v)
     return monkeypatch
@@ -256,6 +256,24 @@ def test_open_returns_the_template_even_when_drafting_is_off(goi, moi_truong):
     assert d["mau"]["ma"] == "xac_nhan_no" and d["mau"]["dieu_khoan"] and all("dinh_danh" in t for t in d["mau"]["truong"])
 
 
+def test_user_who_left_the_list_keeps_saved_documents(goi, moi_truong):
+    """Rời DRAFTING_USERS: vẫn xem (kèm mẫu để dựng lại, tải Word), xoá; không lưu mới, và trả lời giống hệt khi tắt cờ."""
+    did, bo = _luu(goi), _luu(goi)
+    assert goi("a", "GET", "/storage").json()["soan"] is True
+    ra = []
+    for bien, gt in ((flags.DRAFTING, "0"), (flags.USERS, "b")):
+        with moi_truong.context() as m:
+            m.setenv(bien, gt)
+            ra.append([goi("a", "GET", d).json() for d in ("/storage", "/docs", f"/docs/{did}")])
+            assert goi("a", "POST", "/docs", _than()).status_code == 503
+    assert ra[0] == ra[1] and "soan" not in ra[1][0] and ra[1][0]["con_van_ban"] is True and ra[1][0]["ghi_duoc"] is False
+    moi_truong.setenv(flags.USERS, "b")
+    d = goi("a", "GET", f"/docs/{did}").json()
+    assert d["ban"][0]["v"]["so_tien"] == KHOAN["so_tien"] and d["mau"]["dieu_khoan"]
+    assert goi("a", "DELETE", f"/docs/{bo}").status_code == 200 and goi("a", "DELETE", "/docs").json()["da_xoa"] == 1
+    assert goi("b", "GET", "/storage").json()["soan"] is True
+
+
 # ── người khác ────────────────────────────────────────────────────────────────
 def test_other_user_gets_404_everywhere(goi, kho):
     did = _luu(goi, "a")
@@ -384,7 +402,7 @@ def test_key_rotation(goi, kho, moi_truong):
         assert goi("a", "GET", f"/docs/{did}").json()["ban"][0]["v"]["so_tien"] == KHOAN["so_tien"]
 
 
-@pytest.mark.parametrize("bien, gt", [(luu.STORAGE, "0"), (flags.DRAFTING, "0"), (luu.CONTACT_NAME, ""), (luu.CONTACT_EMAIL, ""), (luu.CONTACT_EMAIL, "khong-phai-email"), (luu.USERS, ""), (luu.USERS, "b")])
+@pytest.mark.parametrize("bien, gt", [(luu.STORAGE, "0"), (flags.DRAFTING, "0"), (flags.USERS, ""), (flags.USERS, "b"), (luu.CONTACT_NAME, ""), (luu.CONTACT_EMAIL, ""), (luu.CONTACT_EMAIL, "khong-phai-email"), (luu.USERS, ""), (luu.USERS, "b")])
 def test_flag_off_blocks_writes_only(goi, kho, moi_truong, bien, gt):
     did = _luu(goi)
     truoc = _byte(kho.docs)
@@ -505,7 +523,7 @@ def test_logs_and_errors_hold_no_value(goi, kho, capfd, caplog):
             r = goi("a", cach, duong, than)
             assert r.status_code == 503 and r.json()["ma"] == "tam_loi"
             ra.append(r.text)
-        assert goi("a", "GET", "/storage").json() == {"ghi_duoc": False, "con_van_ban": None, "dong_y": None}
+        assert goi("a", "GET", "/storage").json() == {"ghi_duoc": False, "con_van_ban": None, "dong_y": None, "soan": True}
     o = capfd.readouterr()
     chu = " ".join([*ra, o.out, o.err, *(r.getMessage() for r in caplog.records if not r.name.startswith("httpx"))])      # httpx: máy khách của test
     for s in [*MOI, K1.split(":")[1]]:

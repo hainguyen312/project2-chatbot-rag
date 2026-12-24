@@ -13,6 +13,7 @@ Yêu cầu nhập nhằng thì bot **làm rõ bằng nút chọn trước**, ng�
 | [04-ke-hoach.md](04-ke-hoach.md) | Chia PR, điều kiện xong |
 | [05-eval.md](05-eval.md) | Bộ câu thử, chỉ số, cổng |
 | [06-van-ban.md](06-van-ban.md) | Từng loại văn bản: trường, điều khoản, luật kiểm, căn cứ cần xác minh |
+| [07-sua-bang-loi.md](07-sua-bang-loi.md) | Bước 6: chặn thông tin cá nhân ở ô chat, sửa ô bằng lời |
 
 ## Nguyên tắc
 

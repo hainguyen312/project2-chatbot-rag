@@ -6,17 +6,21 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CalendarDays, FileText, X } from "lucide-react";
 import { NHAC_BEN_KIA } from "@/components/chat/DraftLuu";
-import { banGui, bangChu, cachIn, dongMuc, dungVanBan, phanLuu } from "@/lib/draft-build";
-import { docVanBan, goBan, themBan } from "@/lib/draft-doc";
+import { bangChu, dongMuc, dungVanBan } from "@/lib/draft-build";
+import { docVanBan, goBan } from "@/lib/draft-doc";
 import {
   HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
-  readMemory, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
+  readMemory, theoDoiBan, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
 import { useTinhTrang } from "@/lib/draft-luu";
+import { botKhay, oNhan, tuDien, useKhay, type MucKhay } from "@/lib/chan-gui";
+import { TEN_LOAI } from "@/lib/rieng-tu";
+import { taoBan } from "@/lib/sua-bang";
 import { HOI_BO, HOI_DONG, type DraftCard } from "@/lib/drafting";
 
 export type DraftHandlers = {
   uid: string;
+  chatId: string;
   getToken: () => Promise<string | null>;
   busy: boolean;
   /** Mã thẻ điền đang mở trong cuộc trò chuyện (tối đa một). */
@@ -89,7 +93,7 @@ function CloseQuestion({ card, busy, openId, onClose }: { card: DraftCard } & Dr
 
 const TRONG: BanCat = { v: {}, nguon: {}, vai_tro: null };
 
-function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: DraftCard } & DraftHandlers) {
+function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: { card: DraftCard } & DraftHandlers) {
   const gid = useId();
   const mo = card.trang_thai === "dang_dien";
   const [ban, setBan] = useState<BanCat>(() => docBan(uid, card.id) ?? TRONG);
@@ -141,6 +145,20 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
 
   useEffect(() => { if (mo && mau) catBan(uid, card.id, ban); }, [mo, mau, uid, card.id, ban]);
 
+  // Người dùng bấm [Đồng ý] ở bảng sửa bằng lời: lấy lại bản vừa được sửa
+  useEffect(() => (mo ? theoDoiBan(() => { const b = docBan(uid, card.id); if (b) { setBao(null); setBan(b); } }) : undefined), [mo, uid, card.id]);
+
+  // Giá trị giữ lại từ tin nhắn: chỉ tự điền khi chắc là của bên nào, không đè ô đã có
+  const khay = useKhay(uid, chatId).muc;
+  useEffect(() => {
+    if (!mo || !mau || !khay.length) return;
+    const ds = tuDien(mau, khay, ban.v, ban.vai_tro);
+    if (!ds.length) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- giá trị đến từ kho ngoài React (sessionStorage), điền xong thì lấy khỏi kho
+    setBan((b) => ({ ...b, v: { ...b.v, ...Object.fromEntries(ds.map((d) => [d.id, d.muc.chu])) }, nguon: { ...b.nguon, ...Object.fromEntries(ds.map((d) => [d.id, "tin_nhan" as const])) } }));
+    botKhay(uid, chatId, ds.map((d) => d.muc));
+  }, [mo, mau, khay, ban.v, ban.vai_tro, uid, chatId]);
+
   const nay = homNay();
   const kq = useMemo(() => (mau ? kiem(mau, ban, nay) : null), [mau, ban, nay]);
   const { hien, x } = useMemo(() => (mau ? hieuLuc(mau, ban.v) : { hien: [] as TruongMau[], x: {} as Record<string, string> }), [mau, ban.v]);
@@ -177,8 +195,7 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
         return;
       }
       setDangTao(true); setBao(null);
-      const nhan = Object.fromEntries(hien.filter((t) => x[t.id]).map((t) => [t.id, t.ten]));
-      const so = themBan(uid, { id: card.id, loai: mau.ma, ten, ra_soat: mau.ra_soat ?? null }, { phien_ban_mau: mau.phien_ban, khoi, v: ban.v, nguon: ban.nguon, vai_tro: ban.vai_tro, nhan, gui: banGui(mau, ban.v), luu: phanLuu(mau, ban.vai_tro, ban.v), cach_in: cachIn(mau, ban.v) });
+      const so = taoBan(uid, { id: card.id, ten }, mau, ban);
       if (so === null) setBao({ chu: "Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé.", loi: true });
       else if (await onCreated(card.id)) xoaBan(uid, card.id);
       else { goBan(uid, card.id, so); setBao({ chu: "Chưa tạo được văn bản, bạn thử lại nhé.", loi: true }); }
@@ -247,6 +264,8 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
             {matO && <p role="status" style={{ color: "var(--text-primary)" }}>Mẫu đã cập nhật từ lúc bạn tạo văn bản.{matO.length ? ` Mẫu mới không còn mục: ${matO.join(", ")}.` : ""}</p>}
           </div>
 
+          {khay.length > 0 && <KhayGiu mau={mau} khay={khay} v={ban.v} hien={hien} onDien={(id, m) => { sua(id, m.chu); botKhay(uid, chatId, [m]); }} onBo={(m) => botKhay(uid, chatId, [m])} />}
+
           <fieldset id={`${gid}${VAI_TRO}`} data-truong={VAI_TRO} className="mt-5 min-w-0" aria-describedby={daBam && kq.thieu.includes(VAI_TRO) ? `${gid}${VAI_TRO}-loi` : undefined}>
             <legend className="text-sm font-medium">Bạn là bên nào?<BatBuoc /></legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -282,6 +301,42 @@ function FillCard({ card, uid, getToken, openId, onPatch, onCreated }: { card: D
         </>
       )}
     </form>
+  );
+}
+
+/** Các giá trị lấy ra từ tin nhắn, chờ người dùng bấm vào đúng ô. */
+function KhayGiu({ mau, khay, v, hien, onDien, onBo }: {
+  mau: MauVanBan; khay: MucKhay[]; v: Record<string, string>; hien: TruongMau[]; onDien: (id: string, m: MucKhay) => void; onBo: (m: MucKhay) => void;
+}) {
+  const nhan = (t: TruongMau) => { const ben = mau.vai_tro.find((r) => r.ma === t.ben)?.ten; return ben ? `${ben}: ${t.ten.toLowerCase()}` : t.ten; };
+  /** Ô chưa hiện thì nói cách làm nó hiện, không tự đổi lựa chọn khác. */
+  const cachHien = (t: TruongMau) => Object.entries(t.khi?.bang ?? {}).map(([k, ma]) => {
+    const o = mau.truong.find((x) => x.id === k);
+    return `Ô ${t.ten.toLowerCase()} hiện ra khi bạn chọn “${o?.lua_chon?.find((c) => c.ma === ma)?.ten ?? ma}” ở mục ${o?.ten.toLowerCase() ?? k}.`;
+  }).join(" ");
+  return (
+    <section aria-label="Thông tin lấy từ tin nhắn" className="mt-4 rounded-lg px-3.5 py-3" style={{ background: "var(--bg-hover)" }}>
+      <h4 className="text-sm font-semibold">Thông tin lấy từ tin nhắn của bạn</h4>
+      <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Chỉ nằm trên trình duyệt này. Bấm để điền vào đúng ô.</p>
+      <ul className="mt-1">
+        {khay.map((m) => {
+          const os = oNhan(mau, m.loai), an = os.filter((t) => !hien.some((h) => h.id === t.id));
+          return (
+            <li key={`${m.loai}${m.cua}${m.chu}`} className="py-2 text-sm">
+              <span style={{ color: "var(--text-secondary)" }}>{TEN_LOAI[m.loai][0].toUpperCase() + TEN_LOAI[m.loai].slice(1)}:</span> <b className="break-words font-semibold">{m.chu}</b>
+              {!os.length && <span className="block text-[13px]" style={{ color: "var(--text-secondary)" }}>Mẫu này không có ô cho {TEN_LOAI[m.loai]}.</span>}
+              {an.map((t) => <span key={t.id} className="block text-[13px]" style={{ color: "var(--text-secondary)" }}>{cachHien(t)}</span>)}
+              <span className="mt-1.5 flex flex-wrap gap-2">
+                {os.filter((t) => !an.includes(t)).map((t) => (
+                  <button key={t.id} type="button" className={nut} style={phu} onClick={() => onDien(t.id, m)}>{nhan(t)}{(v[t.id] ?? "").trim() ? " (thay giá trị đang có)" : ""}</button>
+                ))}
+                <button type="button" className={nut} style={{ color: "var(--text-secondary)" }} onClick={() => onBo(m)} aria-label={`Bỏ ${TEN_LOAI[m.loai]} này`}>Bỏ</button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

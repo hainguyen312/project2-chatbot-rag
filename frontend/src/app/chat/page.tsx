@@ -47,15 +47,23 @@ import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import {
   DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, patchCard, pickOption, planDraft,
-  readDraft, reopenCard, type DraftCard, type DraftEvent, type DraftPlan,
+  openQuestion, readDraft, reopenCard, type DraftCard, type DraftEvent, type DraftPlan,
 } from "@/lib/drafting";
-import { catBan, daNhap, xoaBan } from "@/lib/draft-form";
-import { docVanBan, xoaVanBan } from "@/lib/draft-doc";
+import { catBan, daNhap, homNay, xoaBan } from "@/lib/draft-form";
+import { docVanBan, goBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
+import { BangSua, CHUA_HIEU_CHU, DaSua, KHONG_CO_HOAN, NGOAI_O_CHU, type ChoSua } from "@/components/chat/BangSua";
+import { apVaoThe, banCuaDich, dungHoan, gopDoi, hoanThe, hoanVanBan, layMau, taoBan, tenO, timDich, tinSua, traLoi, type Bang, type Dich, type LanSua } from "@/lib/sua-bang";
+import { thoiDoi, xetSua, type Doi } from "@/lib/sua-loi";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { XoaChat } from "@/components/chat/DraftLuu";
-import { cungThe, doiMa, hienMuc, useTinhTrang } from "@/lib/draft-luu";
+import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang } from "@/lib/draft-luu";
 import { chuPhien } from "@/lib/chu-phien";
+import { ChanTin, DaGiu } from "@/components/chat/ChanTin";
+import {
+  NHAC_GHI_AM, boChan, chanGui, coTheHayVanBan, daNhacMic, lichSuGui, nhoDaChan, nhoNhacMic, themKhay, useKhay, xoaKhay, type KetQuaChan,
+} from "@/lib/chan-gui";
+import { nhanDoc } from "@/lib/rieng-tu";
 import { TypeText } from "@/components/motion/TypeText";
 
 /** Câu hỏi mẫu ở màn hình trống — câu thật, mỗi câu một lĩnh vực người dân hay hỏi. */
@@ -222,8 +230,22 @@ export default function ChatPage() {
     | { loai: "can_cu"; passages: Passage[]; idx: number; focus: { index: number; nonce: number } | null }
     | { loai: "van_ban"; chatId: string; id: string; nonce: number } | null>(null);
   const tinhTrang = useTinhTrang(authUser?.uid ?? null, getIdToken), coVanBan = hienMuc(tinhTrang);
+  /** Tài khoản này được soạn văn bản. Không thì trang chat như bản tắt cờ: thẻ cũ chỉ còn là chữ. */
+  const soanDuoc = duocSoan(tinhTrang, userId);
   /** Đoạn chat đang hỏi "xoá cả văn bản đã lưu không". */
   const [xoaChat, setXoaChat] = useState<{ id: string; ten: string; the: string[] } | null>(null);
+  /** Tin có thông tin nhận dạng, đang dừng chờ người dùng chọn. Chưa lưu, chưa gửi gì. */
+  const [chanTin, setChanTin] = useState<{ chatId: string | null; cau: string; kq: KetQuaChan; plain: boolean } | null>(null);
+  if (chanTin && chanTin.chatId !== activeId) setChanTin(null);
+  const khay = useKhay(userId, activeId ?? "");
+  /** Sửa bằng lời: bảng trước → sau hoặc câu hỏi đang chờ. Chỉ ở trình duyệt; chưa bấm Đồng ý thì chưa đổi gì. */
+  const [choSua, setChoSua] = useState<ChoSua | null>(null);
+  if (choSua && choSua.chatId !== activeId) setChoSua(null);
+  const maSua = useRef(0);
+  /** Lần sửa bằng lời gần nhất của từng đoạn chat, để hoàn tác. Tải lại trang thì hết. */
+  const [lanSua, setLanSua] = useState<Record<string, LanSua | undefined>>({});
+  /** Đang nhắc trước khi ghi âm (một lần cho mỗi thẻ). */
+  const [nhacMic, setNhacMic] = useState<string | null>(null);
   const canCu = khung?.loai === "can_cu" ? khung : null;
   const selectedPassages = canCu?.passages ?? null, selectedMsgIdx = canCu?.idx ?? null, passageFocus = canCu?.focus ?? null;
   // Đổi đoạn chat thì đóng bản xem trước
@@ -270,6 +292,8 @@ export default function ChatPage() {
   const shown = (s: string) => unmaskWith(s, chatMap.anhXa);
   const showMsg = (m: Message): Message => (mapIds.length
     ? { ...m, content: shown(m.content), review: m.review ? mapStrings(m.review, shown) : m.review } : m);
+  /** Người được soạn thì thấy nhãn dưới dạng đọc được; người khác không đổi gì. */
+  const hienTin = (m: Message): Message => { const x = showMsg(m); return soanDuoc ? { ...x, content: nhanDoc(x.content) } : x; };
   const missingMapNote = !!mapIds.length && chatMap.thieu
     && !!activeChat?.messages.some((m) => hasLabels(m.content));
 
@@ -374,6 +398,7 @@ export default function ChatPage() {
   async function removeChat(id: string, giu: { ma_the: string }[] = []): Promise<boolean> {
     const the = (chatActions.getChat(id)?.messages ?? []).flatMap((m) => (m.draft ? [m.draft.id] : []));
     try { await chatActions.removeChat(id); } catch { chatActions.setError("Chưa xoá được đoạn chat, bạn thử lại nhé."); return false; }
+    xoaKhay(userId, id);
     for (const x of the) { xoaBan(userId, x); if (!giu.some((d) => cungThe(d.ma_the, x))) xoaVanBan(userId, x); }
     return true;
   }
@@ -510,11 +535,11 @@ export default function ChatPage() {
   }, []);
   useEffect(() => {
     const s = suaRef.current;
-    if (!DRAFTING || !s || !initialized || !authUser) return;
+    if (!soanDuoc || !s || !initialized || !authUser) return;
     suaRef.current = null;
     void suaTuTrang(s.ma, s.so);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chạy một lần khi danh sách chat đã tải
-  }, [initialized, authUser]);
+  }, [initialized, authUser, soanDuoc]);
 
   /** Người dùng đã đồng ý gửi: gửi đúng phiên bản đang xem, đã thay nhãn, tới /review/prepare, rồi hiện thẻ xác nhận dưới thẻ file. */
   async function raSoatVanBan(chatId: string, id: string, so: number, dongKhung: boolean) {
@@ -549,17 +574,63 @@ export default function ChatPage() {
   }
 
   /** `lawIdx`: bấm [Tôi đang hỏi về pháp luật] dưới tin nhắn đó, trả lời luật cho đúng câu hỏi đứng trước. */
-  async function onSend(e?: FormEvent, override?: string, plain = false, lawIdx?: number) {
+  async function onSend(e?: FormEvent, override?: string, plain = false, lawIdx?: number, daXet?: string) {
     e?.preventDefault();
     // Chặn re-entrant: nếu đang xử lý 1 request trước đó, bỏ qua submit này.
     if (sendingRef.current) return;
-    const promptSent = (override ?? input).trim();
+    let promptSent = (daXet ?? override ?? input).trim();
     if (!promptSent && !(REVIEW_IN_CHAT && attached && !plain)) return;
     if (needLogin) {
       chatActions.setError("Vui lòng đăng nhập để đặt câu hỏi.");
       return;
     }
+    // Chặn thông tin nhận dạng trước mọi việc lưu và gửi, chỉ cho người được soạn văn bản. Chữ dán dài có thể là hợp đồng gửi rà soát:
+    // để bước nhận diện bên dưới xem trước, không phải hợp đồng thì mới xét
+    let giuLai: KetQuaChan | null = null, soanTin = false;
+    const doanDich = () => (REVIEW_CHAT_INTAKE ? (chatActions.getActiveChat() ?? activeChat) : activeChat);
+    if (DRAFTING && authUser) {
+      const q = choDuocSoan(userId);
+      if (typeof q === "boolean") soanTin = q;
+      else {
+        const doan = chatActions.getActiveChat()?._id ?? null;
+        sendingRef.current = true; setSending(true);
+        soanTin = await q;
+        sendingRef.current = false; setSending(false);
+        if ((chatActions.getActiveChat()?._id ?? null) !== doan) return;          // đã sang đoạn chat khác trong lúc chờ: chữ còn trong ô nhập
+      }
+    }
+    /** true: đã dừng, chờ người dùng chọn. */
+    const xetTin = (): boolean => {
+      if (!soanTin || daXet !== undefined) return false;
+      const dich = doanDich(), kq = chanGui(userId, dich, promptSent, dich ? mergedMapping([...validIds(dich.review_ids), ...(REVIEW_CHAT_INTAKE ? intakeIds(dich.messages) : [])]).anhXa : {});
+      if (kq.kieu === "gui") return false;
+      if (kq.kieu === "hoi" && lawIdx === undefined) {
+        nhoDaChan(userId, kq.rieng);
+        chatActions.setError(null);
+        setInput(promptSent);
+        setChanTin({ chatId: activeId, cau: promptSent, kq, plain: plain || override !== undefined });
+        return true;
+      }
+      promptSent = kq.chu;
+      giuLai = kq;
+      return false;
+    };
+    const danDai = REVIEW_IN_CHAT && !plain && override === undefined && !attached && promptSent.length >= PASTE_MIN_CHARS;
+    // Yêu cầu sửa thẻ hoặc văn bản: xử lý ngay trên trình duyệt, trước bước chặn, vì câu sửa được phép có tên và số giấy tờ
+    if (soanTin && !plain && override === undefined && daXet === undefined && lawIdx === undefined && !attached && !danDai) {
+      const q = xetSuaTin(doanDich(), promptSent);
+      if (q) {
+        const doan = chatActions.getActiveChat()?._id ?? null;
+        sendingRef.current = true; setSending(true);
+        const xong = await q.catch(() => false);
+        sendingRef.current = false; setSending(false);
+        if (xong || (chatActions.getActiveChat()?._id ?? null) !== doan) return;
+      }
+    }
+    if (!danDai && xetTin()) return;
     if (REVIEW_IN_CHAT && !plain && override === undefined && (await routeToReview(promptSent))) return;
+    if (danDai && xetTin()) return;
+    setChanTin(null);
 
     sendingRef.current = true;
     setSending(true);
@@ -580,6 +651,8 @@ export default function ChatPage() {
     }
 
     const chatId = chat._id;
+    const giu = giuLai as KetQuaChan | null;
+    if (giu) themKhay(userId, chatId, giu.kieu === "giu" ? giu.rieng : [], giu.bang);
     // Bước 4c: cuộc trò chuyện có hợp đồng → che giá trị có trong bảng ánh xạ trước khi lưu và gửi đi
     const reviewIds = validIds(chat.review_ids);
     // Bước 4d: thẻ tài liệu đang chờ câu hỏi → lượt này kèm tài liệu (bản đã che ở backend) làm ngữ cảnh
@@ -591,7 +664,7 @@ export default function ChatPage() {
     const nextMessages: Message[] = law ? chat.messages : [...chat.messages, { role: "user", content: promptOut }];
 
     try {
-      if (!law) await patchChat(chatId, { messages: nextMessages, ...provisionalTitle(nextMessages, chat) });
+      if (!law) await patchChat(chatId, { messages: nextMessages, ...provisionalTitle(soanTin ? nextMessages.map((m) => ({ ...m, content: nhanDoc(m.content) })) : nextMessages, chat) });
     } catch (err) {
       // Lưu thất bại (vd. MongoDB lỗi): nhả khóa để người dùng gửi lại được.
       console.error("[onSend] patchChat", err);
@@ -641,6 +714,7 @@ export default function ChatPage() {
       const giu = keepCards(nextMessages, chatActions.getChat(chatId)?.messages);
       const sent = draft ? markDraft(giu, draftMark(draft)) : giu;
       if (draft && DRAFTING) {
+        daSoan(userId);
         const p = planDraft(sent, draft, crypto.randomUUID(), daNhapThe);
         catThe({ moi: p.moi });
         await chatActions.patchChat(chatId, { messages: p.messages });
@@ -654,14 +728,16 @@ export default function ChatPage() {
       const token = await getIdToken();
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
+      const lichSu = law ? nextMessages.slice(0, lawIdx) : nextMessages;
       const res = await fetch("/api/stream", {
         method: "POST",
         headers,
         body: JSON.stringify({
           prompt: promptOut,
-          history: historyForLLM(law ? nextMessages.slice(0, lawIdx) : nextMessages),
-          ...draftRequest(),
-          ...cardRequest(nextMessages),
+          history: historyForLLM(soanTin ? lichSuGui(userId, { _id: chatId, messages: nextMessages }, lichSu) : lichSu),
+          // Chưa biết có được soạn không thì vẫn gửi, máy chủ quyết định; biết là không thì gửi như bản tắt cờ
+          ...draftRequest(DRAFTING && tinhTrang?.soan !== false),
+          ...cardRequest(nextMessages, DRAFTING && tinhTrang?.soan !== false),
           ...(law ? { hoi_luat: true } : {}),
           query_mode: queryMode,
           user_id: userId,
@@ -822,6 +898,126 @@ export default function ChatPage() {
       setPostStreamReveal(false);
       sendingRef.current = false;
     }
+  }
+
+  // ── Sửa bằng lời ────────────────────────────────────────────────────────────
+  const datCho = (c: Omit<ChoSua, "ma">) => { setChanTin(null); setChoSua({ ...c, ma: ++maSua.current }); };
+  const dongCho = (c: ChoSua) => setChoSua(c.luat ? { chatId: c.chatId, ma: ++maSua.current, cau: c.cau, luat: c.luat } : null);
+  /** false: đoạn chat không có gì để sửa. Promise trả true: đã xử lý tại chỗ, không lưu và không gửi câu này. */
+  function xetSuaTin(chat: Chat | null | undefined, cau: string, chon?: Dich): Promise<boolean> | false {
+    if (!chat || openQuestion(chat.messages)) return false;
+    const ds = chon ? [chon] : timDich(userId, chat.messages, vanBanMo?.id ?? null), dich = ds.at(-1);
+    return dich ? xetVoiMau(chat, cau, dich, ds) : false;
+  }
+  async function xetVoiMau(chat: Chat, cau: string, dich: Dich, ds: Dich[]): Promise<boolean> {
+    const mau = await layMau(dich.loai, getIdToken), cu = banCuaDich(userId, dich);
+    if (!mau || !cu || (chatActions.getActiveChat()?._id ?? null) !== chat._id) return false;
+    const chatId = chat._id, truoc = choSua?.chatId === chatId ? choSua : null, coBang = !!(truoc?.doi || truoc?.hoan), cung = truoc?.dich?.id === dich.id ? truoc : null;
+    if (truoc && !truoc.loi && thoiDoi(cau)) { setInput(""); dongCho(truoc); return true; }
+    let k = xetSua(cau, { mau, vai_tro: cu.vai_tro, coBang });
+    if (cung?.hoi && (k.kieu === "khong" || k.kieu === "chua_hieu")) {
+      const d = traLoi(cau, cung.hoi, mau, cu.vai_tro);
+      if (d) k = { kieu: "sua", doi: [...cung.hoi.doi, d], luat: null, sot: [] };
+    }
+    if (k.kieu === "khong" || k.kieu === "tu_choi") return false;
+    if (k.kieu === "nhac_bam") { setInput(""); setChoSua({ ...truoc!, nhac: true }); return true; }
+    if (k.kieu === "hoan_tac") { setInput(""); moHoanTac(chatId); return true; }
+    if (k.kieu !== "sua" && k.kieu !== "hoi") {
+      // Đoạn chat có hợp đồng đang rà soát: câu này có thể nói về hợp đồng đó, để đi đường thường
+      if (validIds(chat.review_ids).length) return false;
+      datCho({ chatId, cau, loi: { chu: k.kieu === "ngoai_o" ? NGOAI_O_CHU : CHUA_HIEU_CHU, gui: true } });
+      if (k.kieu === "ngoai_o") setInput(""); else setInput(cau);
+      return true;
+    }
+    setInput("");
+    if (ds.length > 1) { datCho({ chatId, cau, chonVanBan: ds }); return true; }
+    const luat = k.luat ?? cung?.luat;
+    if (k.kieu === "hoi") datCho({ chatId, cau, dich, mau, hoi: { ...k, doi: gopDoi(mau, cu.v, cung?.doi ?? [], k.doi) }, luat, sot: k.sot });
+    else datCho({ chatId, cau, dich, mau, doi: gopDoi(mau, cu.v, cung?.doi ?? [], k.doi), luat, sot: k.sot });
+    return true;
+  }
+  function moHoanTac(chatId: string) {
+    const l = lanSua[`${userId}:${chatId}`];
+    datCho(l && dungHoan(userId, l, homNay()) ? { chatId, cau: "", dich: l.dich, mau: l.mau, hoan: l } : { chatId, cau: "", loi: { chu: KHONG_CO_HOAN, gui: false } });
+  }
+  const ghiLanSua = (chatId: string, l: LanSua | undefined) => setLanSua((x) => ({ ...x, [`${userId}:${chatId}`]: l }));
+  /** Chat chỉ nhận tên ô. */
+  const themTin = (chatId: string, tin: ReturnType<typeof tinSua>, truoc?: (ms: Message[]) => DraftPlan<Message>) =>
+    doiThe(chatId, (ms) => { const p = truoc?.(ms) ?? { messages: ms }; return { ...p, messages: [...p.messages, ...(tin as Message[])] }; });
+  /** Chỉ gọi từ nút [Đồng ý] của bảng. */
+  async function dongYSua(c: ChoSua, doi: Doi[], bang: Bang, mo: boolean) {
+    const { dich, mau } = c, cu = dich && banCuaDich(userId, dich);
+    if (!dich || !mau || !cu || sendingRef.current) return;
+    sendingRef.current = true; setSending(true);
+    try {
+      const ten = doi.map((d) => tenO(mau, d.id)), nguon = Object.fromEntries(Object.entries(cu.nguon).filter(([k]) => cu.v[k] === bang.moi[k]));
+      if (dich.la === "the") {
+        if (!(await themTin(c.chatId, tinSua(ten, {})))) return;
+        if (!apVaoThe(userId, dich.id, cu.v, bang.moi)) { chatActions.setError("Chưa đổi được trên thẻ. Bạn sửa thẳng trên thẻ giúp mình nhé."); return; }
+        ghiLanSua(c.chatId, { dich, mau, truoc: cu.v, sau: bang.moi, nguon: cu.nguon });
+      } else if (mo) {
+        catBan(userId, dich.id, { v: bang.moi, nguon, vai_tro: cu.vai_tro, tu_ban: cu.so });
+        if (!(await themTin(c.chatId, tinSua(ten, { mo: true }), (ms) => reopenCard(ms, dich.id, daNhapThe)))) { xoaBan(userId, dich.id); return; }
+        ghiLanSua(c.chatId, undefined);
+        setKhung(null);
+        requestAnimationFrame(() => { toiThe(dich.id); document.getElementById(`draft-${dich.id}`)?.focus({ preventScroll: true }); });
+      } else {
+        const so = taoBan(userId, dich, mau, { v: bang.moi, nguon, vai_tro: cu.vai_tro });
+        if (so === null) { chatActions.setError("Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé."); return; }
+        if (!(await themTin(c.chatId, tinSua(ten, { so })))) { goBan(userId, dich.id, so); return; }
+        ghiLanSua(c.chatId, { dich, mau, truoc: cu.v, sau: bang.moi, nguon: cu.nguon, so_truoc: cu.so, so_sau: so });
+        if (vanBanMo?.id === dich.id) moVanBan(c.chatId, dich.id);
+      }
+      dongCho(c);
+    } finally { sendingRef.current = false; setSending(false); }
+  }
+  async function dongYHoan(c: ChoSua, l: LanSua, bang: Bang) {
+    if (sendingRef.current) return;
+    sendingRef.current = true; setSending(true);
+    try {
+      const ten = bang.dong.filter((d) => d.cu !== d.moi).map((d) => d.ten);
+      if (l.dich.la === "the") {
+        if (!(await themTin(c.chatId, tinSua(ten, { hoan: true })))) return;
+        if (!hoanThe(userId, l, bang.moi)) { chatActions.setError("Chưa hoàn tác được trên thẻ. Bạn sửa thẳng trên thẻ giúp mình nhé."); return; }
+      } else {
+        const so = hoanVanBan(userId, l);
+        if (so === null) { chatActions.setError("Chưa hoàn tác được, bạn thử lại nhé."); return; }
+        if (!(await themTin(c.chatId, tinSua(ten, { hoan: true, so })))) { goBan(userId, l.dich.id, so); return; }
+        if (vanBanMo?.id === l.dich.id) moVanBan(c.chatId, l.dich.id);
+      }
+      ghiLanSua(c.chatId, undefined);
+      setChoSua(null);
+    } finally { sendingRef.current = false; setSending(false); }
+  }
+
+  // ── Hộp hỏi khi tin nhắn có thông tin nhận dạng ─────────────────────────────
+  function guiSauKhiHoi(boQua: boolean) {
+    const c = chanTin;
+    if (!c || sendingRef.current) return;
+    if (boQua) boChan(userId, c.kq.rieng);
+    else if (c.chatId) themKhay(userId, c.chatId, [], c.kq.bang);
+    void onSend(undefined, c.plain ? c.cau : undefined, c.plain, undefined, boQua ? c.cau : c.kq.chu);
+  }
+  async function dienTuTin() {
+    const c = chanTin, ms = activeChat?.messages ?? [];
+    if (!c?.chatId || sendingRef.current) return;
+    themKhay(userId, c.chatId, c.kq.rieng);
+    setChanTin(null);
+    setInput("");
+    const mo = openCard(ms);
+    if (mo) { toiThe(mo.id); document.getElementById(`draft-${mo.id}`)?.focus({ preventScroll: true }); return; }
+    const f = vanBanMo ?? ms.filter((m) => m.kind === "draft_file").at(-1)?.draft_file;
+    if (f) await suaVanBan(c.chatId, f.id, docVanBan(userId, f.id)?.ban.at(-1)?.so ?? null, true);
+  }
+  function suaLaiTin() {
+    setChanTin(null);
+    inputRef.current?.focus();
+  }
+  /** Đoạn chat có thẻ hoặc văn bản: nhắc một lần cho mỗi thẻ trước khi ghi âm. */
+  function batGhiAm() {
+    const ms = activeChat?.messages ?? [], the = soanDuoc && coTheHayVanBan(ms) ? openCard(ms)?.id ?? ms.filter((m) => m.draft_file).at(-1)!.draft_file!.id : null;
+    if (the && !daNhacMic(userId, the)) { setNhacMic(the); return; }
+    void startRecording();
   }
 
   // ── Rà soát trong chat ──────────────────────────────────────────────────────
@@ -1608,7 +1804,8 @@ export default function ChatPage() {
               {/* Hội thoại + ô nhập. Trống: lời chào, ô nhập, gợi ý đứng giữa; có tin: ô nhập trượt xuống đáy */}
               <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? "justify-center overflow-y-auto py-8" : ""}`}>
               {!isEmpty && activeChat ? (
-              <div className="flex-1 overflow-y-auto">
+              // "relative": chữ ẩn cho trình đọc màn hình trên thẻ nằm trong vùng cuộn này; không có thì chúng kéo dài cả trang và trang bị trượt lên
+              <div className={`${soanDuoc ? "relative " : ""}flex-1 overflow-y-auto`}>
                 <div key={activeChat._id} className="anim-fade mx-auto w-full px-4 py-6 md:py-10" style={{ maxWidth: "var(--reading-width)" }}>
                   <div className="space-y-8">
                     {missingMapNote && (
@@ -1617,8 +1814,10 @@ export default function ChatPage() {
                     )}
                     {activeChat.messages.map((m, idx) => {
                       if (idx === revealHideIdx) return null;
-                      const row = DRAFTING && m.kind === "draft" && m.draft ? (
-                        <DraftCardView key={`${m.draft.the}:${m.draft.id}:${m.draft.sua ?? 0}`} card={m.draft} content={m.content} uid={userId} getToken={getIdToken} busy={sending}
+                      const row = soanDuoc && m.kind === "draft_sua" && m.role === "assistant" ? (
+                        <DaSua chu={m.content} onHoan={lanSua[`${userId}:${activeChat._id}`] && idx === activeChat.messages.findLastIndex((x) => x.kind === "draft_sua") ? () => moHoanTac(activeChat._id) : undefined} />
+                      ) : soanDuoc && m.kind === "draft" && m.draft ? (
+                        <DraftCardView key={`${m.draft.the}:${m.draft.id}:${m.draft.sua ?? 0}`} card={m.draft} content={m.content} uid={userId} chatId={activeChat._id} getToken={getIdToken} busy={sending}
                           openId={openCard(activeChat.messages)?.id ?? null}
                           onPatch={(id, doi: Partial<DraftCard>) => doiThe(activeChat._id, (ms) => ({ messages: patchCard(ms, id, doi) }))}
                           onCreated={(id) => daTaoVanBan(activeChat._id, id)}
@@ -1628,7 +1827,7 @@ export default function ChatPage() {
                             const cu = openCard(activeChat.messages)?.id;
                             void doiThe(activeChat._id, thayThe(id, bo)).then(() => { if (!bo && cu) toiThe(cu); });
                           }} />
-                      ) : DRAFTING && m.kind === "draft_file" && m.draft_file ? (
+                      ) : soanDuoc && m.kind === "draft_file" && m.draft_file ? (
                         <>
                         <DraftFileCard file={m.draft_file} uid={userId} token={getIdToken} onEdit={(so) => void suaVanBan(activeChat._id, m.draft_file!.id, so, false)} dangXem={vanBanMo?.id === m.draft_file.id}
                           onOpen={() => moVanBan(activeChat._id, m.draft_file!.id)} onRefill={() => void suaVanBan(activeChat._id, m.draft_file!.id, null, false)} />
@@ -1641,7 +1840,7 @@ export default function ChatPage() {
                         </>
                       ) : (
                       <MessageRow
-                        m={showMsg(m)} idx={idx} chatId={activeChat._id}
+                        m={hienTin(m)} idx={idx} chatId={activeChat._id}
                         isSelected={selectedMsgIdx === idx}
                         onSelect={(passages, focusIndex) => {
                           if (focusIndex != null && focusIndex >= 0) {
@@ -1668,13 +1867,14 @@ export default function ChatPage() {
                         askLawWaiting={safetyNow?.chatId === activeChat._id && safetyNow.lawIdx === idx}
                       />
                       );
+                      const daGiu = soanDuoc && m.role === "user" && Object.keys(khay.bang).some((n) => m.content.includes(n));
                       // Câu hỏi vừa gửi bay lên nhẹ; tin tải từ lịch sử và câu trả lời (đã hiện dần) giữ nguyên
                       return idx >= freshFrom && m.role === "user"
-                        ? <div key={idx} className="anim-msg-in">{row}</div>
-                        : <Fragment key={idx}>{row}</Fragment>;
+                        ? <div key={idx} className="anim-msg-in">{row}{daGiu && <DaGiu />}</div>
+                        : <Fragment key={idx}>{row}{daGiu && <DaGiu />}</Fragment>;
                     })}
                     {streamingChatId === activeChat._id && (postStreamReveal || revealedStreamText.length > 0) && (
-                      <div className="anim-fade-up"><BotBubble content={shown(revealedStreamText) || " "} /></div>
+                      <div className="anim-fade-up"><BotBubble content={(soanDuoc ? nhanDoc(shown(revealedStreamText)) : shown(revealedStreamText)) || " "} /></div>
                     )}
                     {safetyNow?.chatId === activeChat._id && safetyNow.lawIdx === undefined && (
                       <div role="status" aria-live="assertive">
@@ -1703,6 +1903,14 @@ export default function ChatPage() {
                         <LottiePlayer src="/lottie/searching.json" loop width={36} height={24} />
                         <span key={pendingStatus} className="anim-fade min-w-0 break-words">{pendingStatus}</span>
                       </div>
+                    )}
+                    {soanDuoc && choSua && choSua.chatId === activeChat._id && (
+                      <BangSua cho={choSua} uid={userId} ban={sending} onDong={() => dongCho(choSua)}
+                        onDongY={(doi, bang, mo) => void dongYSua(choSua, doi, bang, mo)} onHoan={(l, bang) => void dongYHoan(choSua, l, bang)}
+                        onTraLoi={(d) => { const { hoi, ...c } = choSua; datCho({ ...c, doi: gopDoi(c.mau!, banCuaDich(userId, c.dich!)?.v ?? {}, hoi!.doi, [d]) }); }}
+                        onChonVanBan={(d) => void xetSuaTin(activeChat, choSua.cau, d)}
+                        onHoiLuat={(c) => { setChoSua(choSua.doi || choSua.hoi ? { ...choSua, luat: null } : null); void onSend(undefined, c, true); }}
+                        onGuiCau={() => { const c = choSua.cau; setChoSua(null); void onSend(undefined, c, true); }} />
                     )}
                     <div ref={bottomRef} />
                   </div>
@@ -1762,6 +1970,22 @@ export default function ChatPage() {
                 <Mascot height={88} thinking={sending && !safetyTurn} answers={answers} className="absolute bottom-0 right-4 hidden @min-[40rem]:block" />
                 </div>
 
+                {soanDuoc && chanTin && (
+                  <ChanTin kq={chanTin.kq} ban={sending} onDien={chanTin.kq.coThe ? () => void dienTuTin() : undefined}
+                    onGuiNhan={() => guiSauKhiHoi(false)} onSua={suaLaiTin} onCuGui={() => guiSauKhiHoi(true)} />
+                )}
+                {soanDuoc && nhacMic && !recording && (
+                  <div role="group" aria-label="Trước khi ghi âm" className="mb-2 rounded-xl px-4 py-3" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)" }}>
+                    <p role="alert" className="text-[15px]">{NHAC_GHI_AM} Phần này mình không chặn được.</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button type="button" className="min-h-10 rounded-lg px-3.5 py-2 text-sm font-medium" style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}
+                        onClick={() => { nhoNhacMic(userId, nhacMic); setNhacMic(null); void startRecording(); }}>Ghi âm</button>
+                      <button type="button" className="min-h-10 rounded-lg px-3.5 py-2 text-sm font-medium" style={{ border: "1px solid var(--border-strong)" }} onClick={() => setNhacMic(null)}>Thôi</button>
+                    </div>
+                  </div>
+                )}
+                {soanDuoc && recording && <p role="status" className="mb-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>{NHAC_GHI_AM}</p>}
+
                 {REVIEW_IN_CHAT && offer && (
                   <div className="mb-2 rounded-xl px-3.5 py-3" role="group" aria-label="Đề nghị rà soát"
                     style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
@@ -1812,6 +2036,7 @@ export default function ChatPage() {
                       value={input}
                       onChange={(e) => {
                         setInput(e.target.value);
+                        if (chanTin) setChanTin(null);                  // chữ đã khác: xét lại khi gửi
                         e.target.style.height = "auto";
                         e.target.style.height = `${Math.min(e.target.scrollHeight, 200)}px`;
                       }}
@@ -1869,7 +2094,7 @@ export default function ChatPage() {
                     </>
                   )}
                   {sttSupported && !needLogin && !recording && !audioBlob && (
-                    <button type="button" onClick={startRecording} title="Hỏi bằng giọng nói" aria-label="Hỏi bằng giọng nói"
+                    <button type="button" onClick={batGhiAm} title="Hỏi bằng giọng nói" aria-label="Hỏi bằng giọng nói"
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)]"
                       style={{ color: "var(--text-secondary)" }}>
                       <Mic size={18} />

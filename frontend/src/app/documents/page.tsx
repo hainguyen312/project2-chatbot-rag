@@ -1,5 +1,6 @@
 "use client";
-/** "Văn bản của tôi": văn bản đã lưu vào tài khoản (docs/specs/drafting-v1/03-thiet-ke.md mục 12). Tắt cờ lưu vẫn xem, tải và xoá được. */
+/** "Văn bản của tôi": văn bản đã lưu vào tài khoản (docs/specs/drafting-v1/03-thiet-ke.md mục 12). Tắt cờ lưu vẫn xem, tải và xoá được.
+ *  Tài khoản không có mục này (cùng điều kiện với thanh bên) thì trang không nói gì về nó, chỉ đưa về trang hỏi đáp. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,21 +12,28 @@ import { HopThoai, chinh, nguy, nut, phu } from "@/components/chat/HopThoai";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { docVanBan, moiVanBan } from "@/lib/draft-doc";
-import { banDangGiu, chuLoi, trang, xoaDaLuu, type DongLuu, type LayToken } from "@/lib/draft-luu";
-import { DRAFTING, type DraftFile } from "@/lib/drafting";
+import { banDangGiu, chuLoi, duocSoan, hienMuc, trang, useTinhTrang, xoaDaLuu, type DongLuu, type LayToken } from "@/lib/draft-luu";
+import { type DraftFile } from "@/lib/drafting";
 
 const luc = (s: string) => new Date(s).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
 
 export default function DocumentsPage() {
   const { user, loading, getIdToken } = useAuth();
   const [toi, doiNen] = useThemeMode();
+  const router = useRouter();
+  const uid = user?.uid ?? null, tinhTrang = useTinhTrang(uid, getIdToken);
+  const [daHien, setDaHien] = useState<string | null>(null);        // xoá văn bản cuối cùng thì vẫn ở lại trang để thấy câu báo
+  const co = !!uid && (daHien === uid || hienMuc(tinhTrang)), khong = !!uid && !!tinhTrang && !co;
+  if (co && daHien !== uid) setDaHien(uid);
+  useEffect(() => { if (khong) router.replace("/chat"); }, [khong, router]);
+  useEffect(() => { if (co) document.title = "Văn bản của tôi — VNLaw"; }, [co]);
   return (
     <div className="flex h-dvh flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
       <header className="flex h-14 shrink-0 items-center justify-between gap-2 px-3 md:px-5" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="flex min-w-0 items-center gap-1">
           <Link href="/chat" aria-label="Về trang hỏi đáp" title="Về trang hỏi đáp"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md outline-none hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)]"><ArrowLeft size={18} aria-hidden /></Link>
-          <h1 className="truncate text-[15px] font-medium">Văn bản của tôi</h1>
+          {co && <h1 className="truncate text-[15px] font-medium">Văn bản của tôi</h1>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={doiNen} aria-label={toi ? "Chuyển sang nền sáng" : "Chuyển sang nền tối"} title={toi ? "Nền sáng" : "Nền tối"}
@@ -33,8 +41,8 @@ export default function DocumentsPage() {
           <AuthButton />
         </div>
       </header>
-      {user ? <DanhSach key={user.uid} uid={user.uid} token={getIdToken} />
-        : <p role="status" className="mx-auto w-full max-w-3xl px-4 py-8 text-sm" style={{ color: "var(--text-secondary)" }}>{loading ? "Đang tải…" : "Bạn đăng nhập để xem văn bản đã lưu trong tài khoản."}</p>}
+      {co ? <DanhSach key={uid} uid={uid!} token={getIdToken} />
+        : <p role="status" className="mx-auto w-full max-w-3xl px-4 py-8 text-sm" style={{ color: "var(--text-secondary)" }}>{loading || uid ? "Đang tải…" : "Bạn đăng nhập để tiếp tục."}</p>}
     </div>
   );
 }
@@ -58,6 +66,7 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
   const [loiXoa, setLoiXoa] = useState<string | null>(null);
   const [bao, setBao] = useState("");
   const { lay, hop } = useMoDaLuu(uid, token);
+  const soanDuoc = duocSoan(useTinhTrang(uid, token), uid);          // không được soạn nữa: vẫn mở, tải, xoá; không sửa
   const dau = useRef<HTMLParagraphElement>(null);
 
   const tai = useCallback(async (truoc = "") => {
@@ -119,7 +128,7 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
           {xs?.length === 0 && !loi && (
             <div className="mt-4 rounded-xl px-5 py-8 text-center" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
               <p className="text-[15px] font-medium">Chưa có văn bản nào</p>
-              <p className="mx-auto mt-1 max-w-sm text-sm" style={{ color: "var(--text-secondary)" }}>Văn bản bạn soạn trong đoạn chat chỉ nằm trên trình duyệt cho tới khi bạn bấm “Lưu vào tài khoản”.</p>
+              {soanDuoc && <p className="mx-auto mt-1 max-w-sm text-sm" style={{ color: "var(--text-secondary)" }}>Văn bản bạn soạn trong đoạn chat chỉ nằm trên trình duyệt cho tới khi bạn bấm “Lưu vào tài khoản”.</p>}
               <Link href="/chat" className={`${nut} mt-4`} style={chinh}>Về trang hỏi đáp</Link>
             </div>
           )}
@@ -144,7 +153,7 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
                     {!d.mo_duoc && <p className="mt-2 text-[13px]" style={{ color: "var(--danger-text)" }}>Hiện không mở được bản mới nhất của văn bản này. Văn bản vẫn còn trong tài khoản, bạn thử lại sau hoặc xoá.</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
                       {o("mo", d.mo_duoc ? "Mở" : "Thử mở lại", <Eye size={16} aria-hidden />, () => void xem(d))}
-                      {d.mo_duoc && DRAFTING && o("sua", "Sửa", <Pencil size={16} aria-hidden />, () => void lam(d, "sua", sua))}
+                      {d.mo_duoc && soanDuoc && o("sua", "Sửa", <Pencil size={16} aria-hidden />, () => void lam(d, "sua", sua))}
                       {d.mo_duoc && o("tai", "Tải Word", <Download size={16} aria-hidden />, () => void taiVe(d))}
                       <button type="button" className={nut} style={{ ...phu, color: "var(--danger-text)" }} aria-label={`Xoá ${d.ten}`} onClick={() => { setLoiXoa(null); setXoa(d); }}><Trash2 size={16} aria-hidden />Xoá</button>
                     </div>
@@ -166,10 +175,10 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
       {mo && (
         <DraftPanel key={`${mo.file.id}:${mo.so}`} file={mo.file} uid={uid} token={token} soDau={mo.so} banViec={false}
           onClose={() => { const { dong } = mo; setMo(null); requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-dong="${dong}"] button`)?.focus()); }}
-          onEdit={DRAFTING ? (so) => sua(mo.file.id, so) : undefined} />
+          onEdit={soanDuoc ? (so) => sua(mo.file.id, so) : undefined} />
       )}
       {hoiTai && (
-        <HoiThieu thieu={hoiTai.thieu} onDong={() => setHoiTai(null)} onDien={DRAFTING ? () => sua(hoiTai.id, hoiTai.so) : undefined}
+        <HoiThieu thieu={hoiTai.thieu} onDong={() => setHoiTai(null)} onDien={soanDuoc ? () => sua(hoiTai.id, hoiTai.so) : undefined}
           onTai={() => { const { d, id, so } = hoiTai; void word(id, so).catch(() => setViec({ d, loi: "Chưa tạo được file Word, bạn thử lại nhé." })); }} />
       )}
       {hop}

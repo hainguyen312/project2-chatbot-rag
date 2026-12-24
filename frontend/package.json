@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "do:sua": "node -e \"require('node:child_process').spawnSync('npx vitest run tests/do-sua.test.tsx',{shell:true,stdio:'inherit',env:{...process.env,IN_BANG:'1'}})\""
   },
   "dependencies": {
     "@react-three/drei": "^10.0.7",

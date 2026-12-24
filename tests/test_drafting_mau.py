@@ -29,7 +29,7 @@ NO = yaml.safe_load((ROOT / "services/drafting/types/xac_nhan_no.yaml").read_tex
 
 
 def _bat(monkeypatch, loai="vay", nhap="1"):
-    for k, v in ((flags.DRAFTING, "1"), (flags.TYPES, loai), (flags.ALLOW_NHAP, nhap)):
+    for k, v in ((flags.DRAFTING, "1"), (flags.USERS, "u1"), (flags.TYPES, loai), (flags.ALLOW_NHAP, nhap)):
         monkeypatch.setenv(k, v)
 
 
@@ -121,12 +121,12 @@ def test_debt_template_is_trial_level_and_reads_the_ceiling():
 
 
 def test_past_loan_reminder_offers_the_debt_paper_only_when_enabled(monkeypatch):
-    nhac = lambda: _truong(drafting.khai_bao("vay"), "ngay_giao")["nhac_qua_khu"]  # noqa: E731
+    nhac = lambda: _truong(drafting.khai_bao("vay", "u1"), "ngay_giao")["nhac_qua_khu"]  # noqa: E731
     _bat(monkeypatch, "vay")
     assert nhac().endswith("loại này mình chưa soạn được.")
     _bat(monkeypatch, "vay,xac_nhan_no")
     assert "soạn giấy xác nhận nợ" in nhac() and "chưa soạn được" not in nhac()
-    assert "nhac_qua_khu_bat" not in json.dumps(drafting.khai_bao("vay"))
+    assert "nhac_qua_khu_bat" not in json.dumps(drafting.khai_bao("vay", "u1"))
     from services.drafting import intent
     kq = intent.xet("soạn giấy xác nhận nợ")               # đúng câu mà lời nhắc bảo người dùng nhắn
     assert (kq.nhanh, kq.loai) == ("ro", "xac_nhan_no")
@@ -166,8 +166,9 @@ def test_endpoint_follows_the_flags(monkeypatch):
     goi = _endpoint()
     duyet = T.LOAI["vay"]
     monkeypatch.setitem(T.LOAI, "vay", dataclasses.replace(duyet, muc="nhap"))
-    for bien in ({}, {flags.DRAFTING: "1"}, {flags.DRAFTING: "1", flags.TYPES: "vay"}, {flags.TYPES: "vay", flags.ALLOW_NHAP: "1"}):
-        for k in (flags.DRAFTING, flags.TYPES, flags.ALLOW_NHAP):
+    for bien in ({}, {flags.DRAFTING: "1"}, {flags.DRAFTING: "1", flags.TYPES: "vay"}, {flags.TYPES: "vay", flags.ALLOW_NHAP: "1"},
+                 *({flags.DRAFTING: "1", flags.TYPES: "vay", flags.ALLOW_NHAP: "1", **ai} for ai in ({}, {flags.USERS: ""}, {flags.USERS: "u2"}, {flags.USERS: "*,u2"}))):
+        for k in (flags.DRAFTING, flags.USERS, flags.TYPES, flags.ALLOW_NHAP):
             monkeypatch.delenv(k, raising=False)
         for k, v in bien.items():
             monkeypatch.setenv(k, v)
@@ -189,12 +190,12 @@ def test_endpoint_follows_the_flags(monkeypatch):
 
 def test_review_code_only_when_review_is_on(monkeypatch):
     from services import drafting
-    for k, v in (("DRAFTING", "1"), ("DRAFTING_TYPES", "vay"), ("DRAFTING_ALLOW_NHAP", "1")):
+    for k, v in (("DRAFTING", "1"), ("DRAFTING_USERS", "u1"), ("DRAFTING_TYPES", "vay"), ("DRAFTING_ALLOW_NHAP", "1")):
         monkeypatch.setenv(k, v)
     monkeypatch.delenv("DOC_REVIEW_V2", raising=False)
-    assert drafting.khai_bao("vay")["ra_soat"] is None
+    assert drafting.khai_bao("vay", "u1")["ra_soat"] is None
     monkeypatch.setenv("DOC_REVIEW_V2", "1")
-    assert drafting.khai_bao("vay")["ra_soat"] == "vay"
+    assert drafting.khai_bao("vay", "u1")["ra_soat"] == "vay"
 
 
 def test_debt_paper_is_reviewed_as_a_loan(monkeypatch):

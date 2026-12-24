@@ -19,7 +19,7 @@ const chuyenTrang = vi.hoisted(() => vi.fn());
 vi.mock("react", async (goc) => ({ ...(await goc<typeof import("react")>()), ViewTransition: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/lib/firebase", () => ({ getFirebaseAuth: () => ({}), googleProvider: () => ({}), isFirebaseConfigured: () => true }));
 vi.mock("firebase/auth", () => ({ onAuthStateChanged: (_a: unknown, f: (u: unknown) => void) => { auth.nghe = f; return () => {}; }, signOut: async () => { auth.nghe?.(null); }, signInWithPopup: async () => {} }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: chuyenTrang }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: chuyenTrang, replace: chuyenTrang }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/" }));
 vi.mock("@/components/auth/AuthButton", () => ({ AuthButton: () => null }));
 vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, preloadLottie: () => {} }));
 vi.mock("@/components/motion/Mascot", () => ({ Mascot: () => null }));
@@ -45,7 +45,7 @@ const DONG_Y = { phien_ban: 7, tieu_de: "CÂU HỎI TỪ MÁY CHỦ?", doan: ["�
 
 type Goi = { url: string; method: string; toan: string; body: Record<string, never> & { v?: Record<string, string>; ma_the?: string } };
 type Doc = { id: string; ma_the: string; loai: Loai; mo_duoc: boolean; ban: { so: number; vai_tro: string; v: Record<string, string>; phien_ban_mau: number }[] };
-let goi: Goi[] = [], log: string[] = [], chats: Record<string, unknown>[] = [], docs: Doc[] = [], suKien: object[] = [], ghiDuoc = true, mau = MAU, tep: string[] = [], n = 0;
+let goi: Goi[] = [], log: string[] = [], chats: Record<string, unknown>[] = [], docs: Doc[] = [], suKien: object[] = [], ghiDuoc = true, duoc = true, mau = MAU, tep: string[] = [], n = 0;
 /** Trả về Response hoặc ném lỗi mạng để chen vào trước máy chủ; "sau": làm xong rồi mới mất mạng. */
 let chen: (g: Goi) => Response | "sau" | void = () => {};
 const tra = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { "Content-Type": "application/json" } });
@@ -53,7 +53,7 @@ const dongCua = (d: Doc) => ({ id: d.id, ma_the: d.ma_the, loai: d.loai, ten: TE
 
 function luuTru(g: Goi): Response {
   const p = g.url.replace("/api/drafting/", ""), b = g.body as Record<string, never>;
-  if (p === "storage") return tra({ ghi_duoc: ghiDuoc, con_van_ban: docs.length > 0, dong_y: ghiDuoc ? { ...DONG_Y, phien_ban: banHoi } : null });
+  if (p === "storage") return tra({ ghi_duoc: ghiDuoc, con_van_ban: docs.length > 0, dong_y: ghiDuoc ? { ...DONG_Y, phien_ban: banHoi } : null, ...(duoc ? { soan: true } : {}) });
   if (p === "docs" && g.method === "GET") return tra({ van_ban: docs.map(dongCua), tiep: null });
   if (p === "docs" && g.method === "DELETE") { const da_xoa = docs.length; docs = []; return tra({ da_xoa }); }
   if (p === "docs") {
@@ -91,7 +91,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
     return tra({ chat: { ...chat } });
   }
   const t = /types\/(\w+)$/.exec(url);
-  if (t) return tra({ ...mau[t[1]], ra_soat: "vay" });
+  if (t) return duoc ? tra({ ...mau[t[1]], ra_soat: "vay" }) : tra({ detail: "x" }, 404);
   if (url.endsWith("/settings")) return tra({ mode: "off" });
   if (url === "/api/stream") return new Response(suKien.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), { status: 200 });
   return tra({});
@@ -99,7 +99,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
 
 beforeEach(() => {
   coDinhNguon();
-  goi = []; log = []; docs = []; tep = []; ghiDuoc = true; mau = MAU; chen = () => {}; banHoi = DONG_Y.phien_ban;
+  goi = []; log = []; docs = []; tep = []; ghiDuoc = true; duoc = true; mau = MAU; chen = () => {}; banHoi = DONG_Y.phien_ban;
   chats = [{ _id: "c1", title: "Chat một", title_source: "auto", pinned: false, messages: [] }];
   chuyenTrang.mockReset();
   sessionStorage.clear(); localStorage.clear(); window.history.replaceState(null, "", "/");
@@ -533,4 +533,117 @@ describe("đổi người dùng trên cùng máy", () => {
     expect(khoLuuTru()).not.toContain("draft-doc");
     expect(doiMa("u1", "0", "1")).toBe(false);
   });
+});
+
+describe("DRAFTING_USERS: tài khoản không được soạn, trên bản build có bật soạn thảo", () => {
+  const TRA_LOI = [{ type: "meta", action: "proceed", passages: [] }, { type: "token", text: "Theo quy định thì được." }, { type: "done" }];
+  const DAU_VET = /soạn|văn bản của tôi|lưu vào tài khoản|sửa thông tin|xem văn bản|mẫu (?:thử nghiệm|nháp)/i;
+  /** Mọi chữ người dùng thấy hoặc máy đọc màn hình đọc, kể cả nhãn và gợi ý trong ô nhập. */
+  const chuTrang = () => [document.body.textContent, ...[...document.querySelectorAll("*")].flatMap((e) => ["aria-label", "title", "placeholder"].map((a) => e.getAttribute(a) ?? ""))].join("\n");
+  const roiTrang = async () => { await act(async () => { auth.nghe?.(null); }); cleanup(); };
+  async function hoi(cau: string) {
+    suKien = TRA_LOI;
+    const truoc = goi.filter((g) => g.url === "/api/stream").length;
+    await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")?.disabled).toBe(false), { timeout: 5000 });
+    fireEvent.change(document.querySelector("form textarea")!, { target: { value: cau } });
+    await act(async () => { fireEvent.submit(document.querySelector("form textarea")!.closest("form")!); });
+    await waitFor(() => expect(goi.filter((g) => g.url === "/api/stream").length).toBe(truoc + 1));
+    return goi.filter((g) => g.url === "/api/stream").at(-1)!.body as Record<string, unknown>;
+  }
+
+  it.each([["máy chủ trả lời", false], ["hỏi quyền bị lỗi", true]] as const)("người chưa từng được soạn, %s: không dấu vết, không lấy mẫu", async (_t, loi) => {
+    duoc = false; ghiDuoc = false;
+    if (loi) chen = (g) => (g.url === "/api/drafting/storage" ? tra({}, 503) : undefined);
+    await mo("chat");
+    await waitFor(() => expect(goi.some((g) => g.url === "/api/drafting/storage")).toBe(true));
+    await act(async () => {});
+    expect(chuTrang()).not.toMatch(DAU_VET);
+    const body = await hoi("Vay tiền không trả thì sao?");
+    if (!loi) for (const k of ["ho_tro_the", "the_dang_mo"]) expect(k in body, k).toBe(false);       // đúng như bản tắt cờ
+    await waitFor(() => expect(JSON.stringify(chats)).toContain("Theo quy định thì được."), { timeout: 5000 });
+    expect(chuTrang()).not.toMatch(DAU_VET);
+    expect(goi.some((g) => g.url.includes("/types/"))).toBe(false);
+    expect(JSON.stringify({ ...localStorage })).not.toContain("draft");
+  }, 30_000);
+
+  it("người đã rời danh sách: chat không còn thẻ; trang văn bản vẫn mở, tải, xoá, không sửa", async () => {
+    await mo("chat");
+    await soan("vay", "Bên cho vay");
+    await luuDau();
+    await screen.findByText("Đã lưu Bản 1");
+    await roiTrang();
+
+    duoc = false; ghiDuoc = false; goi = [];
+    await mo("chat");
+    await screen.findAllByRole("link", { name: "Văn bản của tôi" });
+    expect(await screen.findByText("Đã tạo hợp đồng vay tiền.")).toBeTruthy();                       // tin nhắn cũ còn là chữ thường
+    expect(document.querySelector("[data-truong]")).toBeNull();
+    for (const ten of [/Xem văn bản/, /Sửa thông tin/, /Tải Word/, /Lưu vào tài khoản/]) expect(screen.queryByRole("button", { name: ten }), String(ten)).toBeNull();
+    const body = await hoi("Vay tiền không trả thì sao?");
+    for (const k of ["ho_tro_the", "the_dang_mo"]) expect(k in body, k).toBe(false);
+    expect(goi.some((g) => g.url.includes("/types/"))).toBe(false);
+    await roiTrang();
+
+    sessionStorage.clear();                                                                         // máy khác: phải dựng lại từ tài khoản
+    await mo("documents");
+    const dong = await screen.findByRole("listitem");
+    expect(within(dong).getAllByRole("button").map((b) => b.textContent)).toEqual(["Mở", "Tải Word", "Xoá"]);
+    await bam(/^Mở/, dong);
+    const khung = await screen.findByRole("dialog", { name: "Hợp đồng vay tiền" });
+    expect(khung.textContent).toContain(CHO_VAY.cho_vay_ho_ten);
+    expect(within(khung).queryByRole("button", { name: /Sửa/ })).toBeNull();
+    await bam("Tải Word", khung);
+    const thieu = screen.queryAllByRole("dialog").find((d) => d !== khung);
+    if (thieu) await act(async () => { fireEvent.click(within(thieu).getAllByRole("button").find((b) => /^(?:Vẫn )?[Tt]ải/.test(b.textContent!))!); });
+    await waitFor(() => expect(tep.length).toBe(1), { timeout: 10_000 });
+    await bam(/^Xoá Hợp đồng/, dong);
+    await bam("Xoá", await screen.findByRole("dialog", { name: "Xoá văn bản này?" }));
+    await screen.findByText("Chưa có văn bản nào");
+    expect(docs).toEqual([]);
+    expect(document.body.textContent).not.toMatch(/bạn soạn trong đoạn chat/i);
+  }, 60_000);
+
+  it("người ngoài danh sách gõ thẳng /documents: về chat, không nhắc gì tới văn bản, không hỏi danh sách", async () => {
+    ghiDuoc = false; duoc = false;
+    let tha = () => {};
+    const cho = new Promise<void>((ok) => { tha = ok; });
+    vi.stubGlobal("fetch", vi.fn(async (i: RequestInfo | URL, init?: RequestInit) => { if (String(i) === "/api/drafting/storage") await cho; return mayChu(i, init); }));
+    const [{ AuthProvider }, { default: Trang }] = await Promise.all([import("@/hooks/useAuth"), import("@/app/documents/page")]);
+    render(<AuthProvider><Trang /></AuthProvider>);
+    const sach = () => expect(document.body.textContent).not.toMatch(/văn bản|soạn/i);
+    sach();                                                                     // chưa đăng nhập
+    await act(async () => { auth.nghe!(nguoi("u1")); });
+    sach(); expect(chuyenTrang).not.toHaveBeenCalled();                          // đang hỏi máy chủ
+    await act(async () => { tha(); });
+    await waitFor(() => expect(chuyenTrang).toHaveBeenCalledWith("/chat"));
+    sach(); expect(goi.some((g) => g.url.startsWith("/api/drafting/docs"))).toBe(false);
+  }, 40_000);
+
+  it("người được soạn đăng xuất, người ngoài danh sách vào cùng trình duyệt: không còn dấu vết", async () => {
+    await mo("chat");
+    await soan("vay", "Bên cho vay");
+    await roiTrang();
+    expect(Object.keys({ ...localStorage, ...sessionStorage }).filter((k) => /draft/.test(k))).toEqual([]);
+    duoc = false; ghiDuoc = false; chats = []; goi = [];
+    await mo("chat", "u2");
+    await waitFor(() => expect(goi.some((g) => g.url === "/api/drafting/storage")).toBe(true));
+    await act(async () => {});
+    expect(chuTrang()).not.toMatch(DAU_VET);
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toMatch(/draft|u1/);
+  }, 40_000);
+
+  it("người được soạn: hỏi quyền bị lỗi thì thẻ và mục văn bản vẫn còn", async () => {
+    await mo("chat");
+    await soan("vay", "Bên cho vay");
+    const nho = localStorage.getItem("draft-quyen:u1");
+    expect(nho).toBe("soan");
+    await roiTrang();
+    localStorage.setItem("draft-quyen:u1", nho!);                                                    // tải lại trang, không phải đăng xuất
+    chen = (g) => (g.url === "/api/drafting/storage" ? tra({}, 503) : undefined);
+    goi = [];
+    await mo("chat");
+    expect(await screen.findByRole("group", { name: "Hợp đồng vay tiền" })).toBeTruthy();              // thẻ file, không phải chữ thường
+    expect((await screen.findAllByRole("link", { name: "Văn bản của tôi" })).length).toBeGreaterThan(0);
+    expect((await hoi("Vay tiền không trả thì sao?")).ho_tro_the).toBe(true);
+  }, 40_000);
 });

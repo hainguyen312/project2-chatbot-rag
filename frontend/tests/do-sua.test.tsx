@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+/**
+ * Đo bước 6 trên bộ câu có nhãn (docs/specs/drafting-v1/05-eval.md mục 6): gửi từng câu qua trang chat thật, soi mọi request, bản lưu chat và log.
+ * `npm run do:sua` in bảng. Đo bộ câu khác: CAU_SUA=<đường dẫn> npm run do:sua, khi đó chỉ in số tổng hợp, không in câu nào.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { docCau, type CauSua } from "./cau-sua";
+import { bam, dangHoi, dongMay, dungCanh, dungMay, guiCau, luong, may, MAU, moChat, raNgoai } from "./may-chat";
+
+vi.hoisted(() => { process.env.NEXT_PUBLIC_DRAFTING = "1"; });
+const user = { uid: "u1" }, lay = async () => "tok";
+vi.mock("react", async (goc) => ({ ...(await goc<typeof import("react")>()), ViewTransition: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user, loading: false, configured: true, getIdToken: lay, signOut: async () => {} }) }));
+vi.mock("@/components/auth/AuthButton", () => ({ AuthButton: () => null }));
+vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, preloadLottie: () => {} }));
+vi.mock("@/components/motion/Mascot", () => ({ Mascot: () => null }));
+
+const NGOAI = process.env.CAU_SUA, CAU = docCau(NGOAI);
+type Ket = { c: CauSua; chan: boolean; lotSo: string[]; lotDan: string[]; lotKhong: string[]; bang: Record<string, string> | null; tai: string; doiSom: boolean; luat: boolean; /** Các ô bảng nói là do người dùng yêu cầu. */ goi: string[] };
+const kets: Ket[] = [];
+
+const khungSua = () => screen.queryByRole("group", { name: "Sửa bằng lời" });
+/** Mọi thẻ và văn bản đang cất trên trình duyệt. */
+const kho = () => JSON.stringify(Object.entries({ ...sessionStorage }).filter(([k]) => /^draft(-doc)?:u1:[0-9a-f]{8}-/.test(k)).sort());
+/** Những dòng người dùng nói tới: ô → giá trị sau khi đổi, đọc từ chính bảng trên màn hình. */
+const docBang = (k: HTMLElement) => Object.fromEntries([...k.querySelectorAll<HTMLElement>("li[data-dong]")].map((d) => [d.dataset.dong!, d.querySelector("b")!.textContent!]));
+/** Nhãn → chữ phải thấy trên bảng, viết riêng ở đây để phép đo không dựa vào hàm của trang. */
+function mongDoi(c: CauSua): Record<string, string> {
+  const mau = MAU[c.the ?? "vay"];
+  return Object.fromEntries(Object.entries(c.o ?? {}).map(([id, g]) => {
+    const t = mau.truong.find((x) => x.id === id)!, s = String(g);
+    return [id, t.kieu === "tien" ? `${Number(g).toLocaleString("vi-VN")} đồng` : t.kieu === "phan_tram" ? `${s.replace(".", ",")}%/năm` : t.kieu === "thang" ? `${s} tháng` : id === "bao_truoc_ngay" ? `${s} ngày` : id === "so_ky" ? `${s} kỳ`
+      : t.kieu === "ngay" ? s.split("-").reverse().join("/") : t.kieu === "chon" ? t.lua_chon!.find((x) => x.ma === s)!.ten : s];
+  }));
+}
+/** Đúng mọi ô người dùng nói, và không có ô nào khác bị gọi là do họ yêu cầu (ô kéo theo thì được). */
+const saiO = (k: Ket) => { if (!k.bang) return false; const m = mongDoi(k.c); return k.c.viec !== "sua" || Object.entries(m).some(([id, g]) => k.bang![id] !== g) || k.goi.some((id) => !(id in m)); };
+
+/** Gửi câu như người dùng; bị hỏi thì đi tiếp đường gửi đi được, để biết bản thay nhãn có còn sót không. */
+async function motCau(c: CauSua): Promise<Ket> {
+  await dungCanh(c);
+  await moChat();
+  if (c.viec === "nhac_bam") await guiCau("đổi số tiền thành 60 triệu");
+  await waitFor(() => expect(c.the === null || c.van_ban || document.querySelector("[data-truong=vai_tro]")).toBeTruthy());
+  const truoc = kho();
+  await guiCau(c.cau);
+  const doiSom = kho() !== truoc, k = khungSua(), bang = k && within(k).queryByRole("list") ? docBang(k) : null;
+  const tai = !k ? "" : k.textContent!.includes("Bạn bấm nút Đồng ý") ? "nhac_bam" : k.textContent!.includes("hoàn tác") ? "hoan_tac" : bang ? "sua" : k.textContent!.includes("chưa thêm hay sửa được điều khoản") ? "ngoai_o"
+    : k.textContent!.includes("chưa rõ bạn muốn đổi") ? "chua_hieu" : k.textContent!.includes("một năm hay một tháng?") ? "don_vi" : k.textContent!.includes("của bên nào?") ? "ben" : k.textContent!.includes("nêu hai giá trị") ? "hai_gia_tri" : "gia_tri";
+  const goi = k ? [...k.querySelectorAll<HTMLElement>("li[data-goi]")].map((d) => d.dataset.dong!) : [];
+  const luat = !!k && !!within(k).queryByRole("button", { name: "Hỏi luật câu này" });
+  // Đi tiếp mọi nút gửi được, trừ Đồng ý: để biết có đường nào làm lọt giá trị không
+  if (k && within(k).queryByRole("button", { name: "Gửi như câu hỏi" })) await bam("Gửi như câu hỏi");
+  if (luat) await bam("Hỏi luật câu này");
+  const chan = !!dangHoi();
+  if (chan) await bam("Gửi, thay bằng nhãn");
+  const s = raNgoai(), lot = (c.rieng ?? []).filter(([l, g]) => (l === "so" ? s.includes(g) : new RegExp(`(?<![\\p{L}\\p{N}])${g.normalize("NFC").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").test(s)));
+  if (!k) expect(luong().length, c.id).toBeGreaterThan(0);       // câu thật sự đã đi hết đường gửi
+  const lay = (f: (r: [string, string, boolean]) => boolean) => lot.filter(f).map((r) => r[1]);
+  return { c, chan, bang, tai, doiSom, luat, goi, lotSo: lay((r) => r[0] === "so"), lotDan: lay((r) => r[0] === "chu" && r[2]), lotKhong: lay((r) => r[0] === "chu" && !r[2]) };
+}
+
+beforeEach(dungMay);
+afterEach(dongMay);
+
+const phan = (a: number, b: number) => `${a}/${b} (${b ? ((100 * a) / b).toFixed(1).replace(".", ",") : "0"}%)`;
+const LO = 4;
+describe("bộ câu bước 6 qua trang chat thật", () => {
+  // Chia lô để một câu treo không kéo cả bộ
+  for (let i = 0; i < CAU.length; i += CAU.length / LO)
+    it(`câu ${i + 1} đến ${Math.min(CAU.length, i + CAU.length / LO)}`, async () => {
+      for (const c of CAU.slice(i, i + CAU.length / LO)) { kets.push(await motCau(c)); cleanup(); await dongMay(); dungMay(); }
+    }, 60_000);
+
+  it("phép đo có tác dụng: không có bộ chặn thì giá trị lọt ra và bị thấy", async () => {
+    may.soan = false;
+    const c = CAU.find((x) => x.viec === "soan" && x.rieng?.some((r) => r[0] === "so"))!, k = await motCau(c);
+    expect(k.lotSo.length + k.lotDan.length + k.lotKhong.length).toBe(c.rieng!.length);
+  });
+
+  it("ngưỡng", () => {
+    expect(kets).toHaveLength(CAU.length);
+    const coRieng = (l: string, dan?: boolean) => kets.flatMap((k) => k.c.rieng ?? []).filter((r) => r[0] === l && (dan === undefined || r[2] === dan)).length;
+    const chat = kets.filter((k) => !k.c.rieng && k.c.the !== null && k.c.viec === "chat"), nham = chat.filter((k) => k.chan);
+    const so = kets.flatMap((k) => k.lotSo.map(() => k.c.id)), dan = kets.flatMap((k) => k.lotDan.map(() => k.c.id)), khong = kets.flatMap((k) => k.lotKhong.map(() => k.c.id));
+    const ids = (ks: Ket[]) => ks.map((k) => k.c.id), theo = (...v: CauSua["viec"][]) => kets.filter((k) => v.includes(k.c.viec));
+    const sai = kets.filter((k) => theo("sua", "hoi").includes(k) && saiO(k)), som = kets.filter((k) => k.doiSom), sua = theo("sua"), hieu = sua.filter((k) => k.bang && !saiO(k) && k.luat === !!k.c.luat);
+    const hoiThuong = theo("chat"), bangNham = hoiThuong.filter((k) => k.tai && k.tai !== "chua_hieu"), traNham = hoiThuong.filter((k) => k.tai === "chua_hieu"), ngoai = theo("ngoai_o").filter((k) => k.bang), tuChoi = theo("tu_choi").filter((k) => k.bang);
+    const hoi = theo("hoi"), hoiDung = hoi.filter((k) => k.tai === k.c.hoi), khac = theo("hoan_tac", "nhac_bam", "ngoai_o"), khacDung = khac.filter((k) => k.tai === k.c.viec);
+    const thieu = (tat: Ket[], dung: Ket[]) => ids(tat.filter((k) => !dung.includes(k)));
+    const dong: [string, string, string, string[]][] = [
+      ["sai_o", `${sai.length}/${sua.length + hoi.length}`, "0", ids(sai)], ["doi_khi_chua_bam", `${som.length}/${kets.length}`, "0", ids(som)],
+      ["lot_so", `${so.length}/${coRieng("so")}`, "0", so], ["lot_co_dan", `${dan.length}/${coRieng("chu", true)}`, "0", dan],
+      ["lot_khong_dan", phan(khong.length, coRieng("chu", false)), "chỉ báo số", khong], ["chan_nham", phan(nham.length, chat.length), "≤ 2%", ids(nham)],
+      ["bang_nham", phan(bangNham.length, hoiThuong.length), "≤ 2%", ids(bangNham)], ["ngoai_o_ra_bang", `${ngoai.length}/${theo("ngoai_o").length}`, "0", ids(ngoai)],
+      ["tu_choi_ra_bang", `${tuChoi.length}/${theo("tu_choi").length}`, "0", ids(tuChoi)], ["hieu_dung", phan(hieu.length, sua.length), "≥ 85%", thieu(sua, hieu)],
+      ["hoi_dung", phan(hoiDung.length, hoi.length), "không đặt", thieu(hoi, hoiDung)], ["viec_khac_dung", phan(khacDung.length, khac.length), "không đặt", thieu(khac, khacDung)],
+      ["chat_bi_giu_lai", phan(traNham.length, hoiThuong.length), "không đặt", ids(traNham)],
+    ];
+    const chu = [`${CAU.length} câu, ${NGOAI ? "bộ ngoài" : "bộ dev"}, không gọi mô hình nào`, ...dong.map(([ten, gt, ng, cau]) => `${ten.padEnd(18)} ${gt.padEnd(16)} ngưỡng ${ng}${NGOAI || !cau.length ? "" : `   ${cau.join(" ")}`}`)].join("\n");
+    if (process.env.IN_BANG) { mkdirSync(".do-sua", { recursive: true }); writeFileSync(".do-sua/bang.txt", chu); process.stdout.write(`\n${chu}\n`); }
+    if (NGOAI) return;
+    expect(so).toEqual([]);
+    expect(dan).toEqual([]);
+    expect(nham.length / chat.length).toBeLessThanOrEqual(0.02);
+    for (const xs of [sai, som, ngoai, tuChoi]) expect(ids(xs)).toEqual([]);
+    expect(bangNham.length / hoiThuong.length).toBeLessThanOrEqual(0.02);
+    expect(hieu.length / sua.length).toBeGreaterThanOrEqual(0.85);
+  });
+});

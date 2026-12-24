@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from . import luu
+from . import bat, luu
 
 _KHONG_CAT = {"Cache-Control": "private, no-store"}
 
@@ -58,7 +58,7 @@ def build_router(require_login: Callable[..., str], lay_kho: Callable[[], Option
 
     @r.get("/storage")
     async def trang_thai(uid: str = Depends(require_login)) -> JSONResponse:
-        """`con_van_ban`: null khi không đọc được, để giao diện không ẩn nhầm mục "Văn bản của tôi"."""
+        """`con_van_ban`: null khi không đọc được, để giao diện không ẩn nhầm mục "Văn bản của tôi". `soan` chỉ có khi người này được soạn: người khác nhận đúng trả lời như khi tắt cờ."""
         con: Optional[bool] = None
         try:
             kho = await run_in_threadpool(lay_kho)
@@ -66,7 +66,7 @@ def build_router(require_login: Callable[..., str], lay_kho: Callable[[], Option
         except Exception as e:
             print(f"[LuuVanBan] trang_thai lỗi: {type(e).__name__}", flush=True)
         duoc = con is not None and luu.ghi_duoc(uid)
-        return JSONResponse({"ghi_duoc": duoc, "con_van_ban": con, "dong_y": luu.cau_dong_y() if duoc else None}, headers=_KHONG_CAT)
+        return JSONResponse({"ghi_duoc": duoc, "con_van_ban": con, "dong_y": luu.cau_dong_y() if duoc else None, **({"soan": True} if bat(uid) else {})}, headers=_KHONG_CAT)
 
     @r.get("/docs")
     async def danh_sach(req: Request, uid: str = Depends(require_login)) -> JSONResponse:

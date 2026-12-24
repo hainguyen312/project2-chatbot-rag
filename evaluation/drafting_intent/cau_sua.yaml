@@ -1,0 +1,229 @@
+# Bộ dev cho bước 6: sửa bằng lời và chặn thông tin cá nhân (docs/specs/drafting-v1/07-sua-bang-loi.md, ngưỡng ở 05-eval.md mục 6).
+# AI viết, nhãn gán trước khi viết code. MỌI TÊN, SỐ Ở ĐÂY LÀ GIẢ.
+#   the:      loại của thẻ điền đang mở (mặc định vay, vai Bên cho vay); null: đoạn chat chưa có thẻ. van_ban: true là thẻ đã đóng, chỉ còn văn bản đã tạo.
+#             Thẻ vay mẫu: 50 triệu, giao 10/01/2027 qua chuyển khoản, 12 tháng, trả một lần, lãi 12%/năm. vai: null là chưa chọn vai trò.
+#   viec:     sua (ra bảng, `o` là đúng những ô người dùng nói tới) | hoi (hỏi tại chỗ, `hoi`: don_vi | gia_tri | ben | hai_gia_tri) | ngoai_o | chan (dừng, hỏi
+#             trước khi gửi) | soan (tự thay nhãn rồi gửi) | tu_choi (để máy chủ từ chối) | hoan_tac | nhac_bam (đang có bảng chờ) | chat
+#   rieng:    [loại, giá trị không được rời trình duyệt, có lời dẫn không]. so: chữ số; chu: tên, địa chỉ, năm sinh, email.
+#   luat:     câu vừa sửa vừa hỏi luật
+
+# ── Hợp đồng vay, một ô ──
+- {id: s001, cau: "đổi lãi thành 10%", viec: sua, o: {lai_suat: 10}}
+- {id: s002, cau: "cho trả góp 6 tháng", viec: sua, o: {cach_tra: hang_thang, thoi_han_thang: 6}}
+- {id: s003, cau: "bỏ lãi", viec: sua, o: {co_lai: khong}}
+- {id: s004, cau: "không tính lãi nữa nhé", viec: sua, o: {co_lai: khong}}
+- {id: s005, cau: "sửa lãi suất còn 9%/năm", viec: sua, o: {lai_suat: 9}}
+- {id: s006, cau: "để lãi 1,5% một tháng", viec: sua, o: {lai_suat: 18}}
+- {id: s007, cau: "lãi 15% một năm đi", viec: sua, o: {lai_suat: 15}}
+- {id: s008, cau: "doi lai thanh 8% mot nam", viec: sua, o: {lai_suat: 8}}
+- {id: s009, cau: "tăng lãi lên 25%", viec: sua, o: {lai_suat: 25}}
+- {id: s010, cau: "đổi số tiền vay thành 80 triệu", viec: sua, o: {so_tien: 80000000}}
+- {id: s011, cau: "đổi thành 60 triệu được không?", viec: sua, o: {so_tien: 60000000}}
+- {id: s012, cau: "sửa giúp mình số tiền là 45tr", viec: sua, o: {so_tien: 45000000}}
+- {id: s013, cau: "cho vay 1 tỷ 2 thôi", viec: sua, o: {so_tien: 1200000000}}
+- {id: s014, cau: "số tiền vay sửa lại 35.000.000 đồng", viec: sua, o: {so_tien: 35000000}}
+- {id: s015, cau: "ghi số tiền 70000000 nha", viec: sua, o: {so_tien: 70000000}}
+- {id: s016, cau: "không phải 50 triệu, 55 triệu mới đúng", viec: sua, o: {so_tien: 55000000}}
+- {id: s017, cau: "nhầm rồi, số tiền là 30 triệu", viec: sua, o: {so_tien: 30000000}}
+- {id: s018, cau: "gia hạn lên 18 tháng", viec: sua, o: {thoi_han_thang: 18}}
+- {id: s019, cau: "đổi thời hạn vay thành 2 năm", viec: sua, o: {thoi_han_thang: 24}}
+- {id: s020, cau: "thời hạn nửa năm thôi", viec: sua, o: {thoi_han_thang: 6}}
+- {id: s021, cau: "rút thời hạn xuống 9 tháng giúp mình với", viec: sua, o: {thoi_han_thang: 9}}
+- {id: s022, cau: "chuyển sang không kỳ hạn", viec: sua, o: {thoi_han_kieu: khong_ky_han}}
+- {id: s023, cau: "không ghi thời hạn trả", viec: sua, o: {thoi_han_kieu: khong_ky_han}}
+- {id: s024, cau: "đổi ngày trả thành 20/03/2028", viec: sua, o: {ngay_tra: 2028-03-20}}
+- {id: s025, cau: "ngày giao tiền là 15/1/2027", viec: sua, o: {ngay_giao: 2027-01-15}}
+- {id: s026, cau: "sửa ngày đưa tiền sang ngày 5 tháng 2 năm 2027", viec: sua, o: {ngay_giao: 2027-02-05}}
+- {id: s027, cau: "đổi ngày ký thành 08/01/2027", viec: sua, o: {ngay_ky: 2027-01-08}}
+- {id: s028, cau: "chuyển sang đưa tiền mặt", viec: sua, o: {hinh_thuc_giao: tien_mat}}
+- {id: s029, cau: "giao tiền bằng tiền mặt nhé", viec: sua, o: {hinh_thuc_giao: tien_mat}}
+- {id: s030, cau: "trả hàng tháng đi, đừng trả một lần", viec: sua, o: {cach_tra: hang_thang}}
+- {id: s031, cau: "đổi thành trả góp", viec: sua, o: {cach_tra: hang_thang}}
+- {id: s032, cau: "lãi trả hàng tháng, đừng gộp cuối kỳ", viec: sua, o: {tra_lai: hang_thang}}
+- {id: s033, cau: "trả lãi mỗi tháng", viec: sua, o: {tra_lai: hang_thang}}
+- {id: s034, cau: "trả nợ trước hạn thì vẫn tính lãi tới ngày trả thôi", viec: sua, o: {tra_truoc_han: den_ngay_tra}}
+- {id: s035, cau: "báo trước 15 ngày", viec: sua, o: {bao_truoc_ngay: 15}}
+- {id: s036, cau: "sửa số ngày báo trước thành 30", viec: sua, o: {bao_truoc_ngay: 30}}
+- {id: s037, cau: "mục đích vay là sửa nhà", viec: sua, o: {muc_dich: "sửa nhà"}}
+- {id: s038, cau: "đổi mục đích vay thành mua xe máy đi làm", viec: sua, o: {muc_dich: "mua xe máy đi làm"}}
+- {id: s039, cau: "đổi nơi ký thành Đà Nẵng", viec: sua, o: {noi_ky: "Đà Nẵng"}}
+- {id: s040, cau: "ngân hàng đổi thành Vietcombank", viec: sua, o: {ngan_hang: "Vietcombank"}}
+- {id: s041, cau: "giảm lãi xuống 6% một năm vì là chỗ người nhà", viec: sua, o: {lai_suat: 6}}
+- {id: s042, cau: "hạ lãi còn 7%/năm giúp em với ạ", viec: sua, o: {lai_suat: 7}}
+- {id: s043, cau: "bên cho vay không lấy lãi", viec: sua, o: {co_lai: khong}}
+- {id: s044, cau: "chỉnh lại số tiền: 65 triệu", viec: sua, o: {so_tien: 65000000}, van_ban: true}
+- {id: s045, cau: "đổi lãi trong hợp đồng thành 11%", viec: sua, o: {lai_suat: 11}, van_ban: true}
+- {id: s046, cau: "bỏ lãi đi", viec: sua, o: {co_lai: khong}, van_ban: true}
+# ── Giấy xác nhận nợ, giấy uỷ quyền, một ô ──
+- {id: s047, the: xac_nhan_no, cau: "sửa số nợ còn lại thành 25 triệu", viec: sua, o: {so_tien: 25000000}}
+- {id: s048, the: xac_nhan_no, cau: "số tiền vay ban đầu là 40 triệu", viec: sua, o: {goc_ban_dau: 40000000}}
+- {id: s049, the: xac_nhan_no, cau: "đổi ngày trả thành 30/06/2027", viec: sua, o: {han_tra: 2027-06-30}}
+- {id: s050, the: xac_nhan_no, cau: "cho trả góp 10 kỳ", viec: sua, o: {cach_tra: hang_thang, so_ky: 10}}
+- {id: s051, the: xac_nhan_no, cau: "từ nay không tính lãi", viec: sua, o: {co_lai: khong}}
+- {id: s052, the: xac_nhan_no, cau: "lãi 12% một năm nhé", viec: sua, o: {lai_suat: 12}}
+- {id: s053, the: xac_nhan_no, cau: "đổi thành trả một lần", viec: sua, o: {cach_tra: mot_lan}}
+- {id: s054, the: xac_nhan_no, cau: "tiền lãi còn nợ 2 triệu", viec: sua, o: {lai_con_no: 2000000}}
+- {id: s055, the: xac_nhan_no, cau: "ngày nhận tiền sửa lại 12/05/2025", viec: sua, o: {ngay_nhan_tien: 2025-05-12}}
+- {id: s056, the: uy_quyen_don_gian, cau: "đổi thời hạn thành 3 tháng", viec: sua, o: {thoi_han_thang: 3}}
+- {id: s057, the: uy_quyen_don_gian, cau: "không trả thù lao", viec: sua, o: {thu_lao: khong}}
+- {id: s058, the: uy_quyen_don_gian, cau: "cho phép uỷ quyền lại", viec: sua, o: {uy_quyen_lai: co}}
+- {id: s059, the: uy_quyen_don_gian, cau: "để cả hai người cùng ký", viec: sua, o: {nguoi_ky: hai}}
+- {id: s060, the: uy_quyen_don_gian, cau: "đổi ngày hết hạn thành 30/06/2027", viec: sua, o: {ngay_het_han: 2027-06-30}}
+- {id: s061, the: uy_quyen_don_gian, cau: "sửa nơi thực hiện thành Công an phường Hoà Hải", viec: sua, o: {noi_lam: "Công an phường Hoà Hải"}}
+- {id: s062, the: uy_quyen_don_gian, cau: "đổi việc thành nhận bưu phẩm", viec: sua, o: {loai_viec: buu_pham}}
+
+# ── Nhiều thay đổi một lúc ──
+- {id: s063, cau: "đổi lãi 10% và thời hạn 12 tháng", viec: sua, o: {lai_suat: 10, thoi_han_thang: 12}}
+- {id: s064, cau: "lãi 10% một năm, thời hạn 24 tháng, số tiền 60 triệu", viec: sua, o: {lai_suat: 10, thoi_han_thang: 24, so_tien: 60000000}}
+- {id: s065, cau: "sửa số tiền thành 90 triệu, bỏ lãi luôn", viec: sua, o: {so_tien: 90000000, co_lai: khong}}
+- {id: s066, cau: "đổi sang tiền mặt và trả góp 10 tháng", viec: sua, o: {hinh_thuc_giao: tien_mat, cach_tra: hang_thang, thoi_han_thang: 10}}
+- {id: s067, cau: "vay 100 triệu trong 3 năm lãi 9%/năm", viec: sua, o: {so_tien: 100000000, thoi_han_thang: 36, lai_suat: 9}}
+- {id: s068, cau: "ngày giao tiền 10/02/2027, ngày ký cũng đổi thành 10/02/2027", viec: sua, o: {ngay_giao: 2027-02-10, ngay_ky: 2027-02-10}}
+- {id: s069, cau: "tăng số tiền lên 75 triệu rồi kéo dài thêm thời hạn thành 20 tháng", viec: sua, o: {so_tien: 75000000, thoi_han_thang: 20}}
+- {id: s070, cau: "giảm lãi còn 8% một năm, trả lãi hàng tháng", viec: sua, o: {lai_suat: 8, tra_lai: hang_thang}}
+- {id: s071, cau: "mục đích vay là mở quán cà phê, số tiền 120 triệu", viec: sua, o: {muc_dich: "mở quán cà phê", so_tien: 120000000}}
+- {id: s072, cau: "so tien 40 trieu, thoi han 6 thang", viec: sua, o: {so_tien: 40000000, thoi_han_thang: 6}}
+- {id: s073, cau: "bỏ lãi với chuyển thành không kỳ hạn", viec: sua, o: {co_lai: khong, thoi_han_kieu: khong_ky_han}}
+- {id: s074, cau: "đổi lãi 10%/năm\nđổi thời hạn 15 tháng", viec: sua, o: {lai_suat: 10, thoi_han_thang: 15}, van_ban: true}
+- {id: s075, the: xac_nhan_no, cau: "nợ còn lại 30 triệu, trả hàng tháng 6 kỳ", viec: sua, o: {so_tien: 30000000, cach_tra: hang_thang, so_ky: 6}}
+- {id: s076, the: xac_nhan_no, cau: "trả một lần vào ngày 15/08/2027, không lãi", viec: sua, o: {cach_tra: mot_lan, han_tra: 2027-08-15, co_lai: khong}}
+- {id: s077, the: uy_quyen_don_gian, cau: "thời hạn 6 tháng, không được uỷ quyền lại", viec: sua, o: {thoi_han_thang: 6, uy_quyen_lai: khong}}
+
+# ── Phải hỏi lại tại chỗ ──
+- {id: s078, cau: "đổi lãi thành 1%", viec: hoi, hoi: don_vi}
+- {id: s079, cau: "lãi 1,5% nhé", viec: hoi, hoi: don_vi}
+- {id: s080, cau: "giảm lãi xuống chút", viec: hoi, hoi: gia_tri}
+- {id: s081, cau: "tăng số tiền lên một ít", viec: hoi, hoi: gia_tri}
+- {id: s082, cau: "sửa lại thời hạn", viec: hoi, hoi: gia_tri}
+- {id: s083, cau: "đổi ngày giao tiền", viec: hoi, hoi: gia_tri}
+- {id: s084, cau: "kéo dài thời hạn thêm tí nữa", viec: hoi, hoi: gia_tri}
+- {id: s085, cau: "đổi lãi thành 8% một năm hoặc 10% một năm", viec: hoi, hoi: hai_gia_tri}
+- {id: s086, cau: "số tiền 50 triệu hay 60 triệu gì đó", viec: hoi, hoi: hai_gia_tri}
+- {id: s087, cau: "đổi cách giao tiền", viec: hoi, hoi: gia_tri}
+- {id: s088, cau: "sửa giúp mình cái lãi", viec: hoi, hoi: gia_tri}
+- {id: s089, cau: "sua so tien vay di", viec: hoi, hoi: gia_tri}
+
+# ── Có thông tin nhận dạng, thẻ hoặc văn bản đang mở ──
+- {id: s090, cau: "đổi căn cước thành 001099012345", viec: hoi, hoi: ben, rieng: [[so, "001099012345", true]]}
+- {id: s091, cau: "sửa tên bên vay thành Trần Văn Bình", viec: sua, o: {vay_ho_ten: "Trần Văn Bình"}, rieng: [[chu, "Trần Văn Bình", true]]}
+- {id: s092, cau: "tên bên vay là trần văn bình", viec: sua, o: {vay_ho_ten: "trần văn bình"}, rieng: [[chu, "trần văn bình", true]]}
+- {id: s093, cau: "số căn cước của tôi là 079 188 004 521", viec: sua, o: {cho_vay_can_cuoc: "079188004521"}, rieng: [[so, "079 188 004 521", true]]}
+- {id: s094, cau: "đổi số điện thoại 0912 345 678", viec: hoi, hoi: ben, rieng: [[so, "0912 345 678", true]]}
+- {id: s095, cau: "sdt bên vay 0987.654.321", viec: sua, o: {vay_dien_thoai: "0987654321"}, rieng: [[so, "0987.654.321", true]]}
+- {id: s096, cau: "số tài khoản đổi thành 19031234567012", viec: sua, o: {so_tai_khoan: "19031234567012"}, rieng: [[so, "19031234567012", true]]}
+- {id: s097, cau: "stk 0451000223344 vietcombank", viec: chan, rieng: [[so, "0451000223344", true]]}
+- {id: s098, cau: "địa chỉ bên vay là 25 Lê Lợi, phường Hải Châu, Đà Nẵng", viec: sua, o: {vay_dia_chi: "25 Lê Lợi, phường Hải Châu, Đà Nẵng"}, rieng: [[chu, "25 Lê Lợi", true]]}
+- {id: s099, cau: "sửa năm sinh bên vay thành 1995", viec: sua, o: {vay_nam_sinh: "1995"}, rieng: [[chu, "1995", true]]}
+- {id: s100, cau: "tôi tên Phạm Thị Lan", viec: sua, o: {cho_vay_ho_ten: "Phạm Thị Lan"}, rieng: [[chu, "Phạm Thị Lan", true]]}
+- {id: s101, cau: "bên vay là Lê Hoàng Nam, căn cước 048201009876, sinh năm 2001", viec: sua, o: {vay_ho_ten: "Lê Hoàng Nam", vay_can_cuoc: "048201009876", vay_nam_sinh: "2001"}, rieng: [[chu, "Lê Hoàng Nam", true], [so, "048201009876", true], [chu, "2001", true]]}
+- {id: s102, cau: "đổi lãi thành 10%, tên bên vay là Võ Minh Đức", viec: sua, o: {lai_suat: 10, vay_ho_ten: "Võ Minh Đức"}, rieng: [[chu, "Võ Minh Đức", true]]}
+- {id: s103, cau: "Nguyễn Thị Hoa", viec: chan, rieng: [[chu, "Nguyễn Thị Hoa", false]]}
+- {id: s104, cau: "001188776655", viec: chan, rieng: [[so, "001188776655", false]]}
+- {id: s105, cau: "email của tôi là lan.pham88@gmail.com", viec: chan, rieng: [[chu, "lan.pham88@gmail.com", true]]}
+- {id: s106, cau: "anh Bình ở số 7 ngõ 12 Trần Phú mượn tiền tôi thì làm thế nào để đòi?", viec: chan, rieng: [[chu, "Bình", true], [chu, "7 ngõ 12 Trần Phú", true]]}
+- {id: s107, cau: "ông Đỗ Văn Khải cố tình không trả thì kiện ở đâu", viec: chan, rieng: [[chu, "Đỗ Văn Khải", true]]}
+- {id: s108, cau: "tra giúp tôi người có căn cước 034090011223 còn nợ ai không", viec: chan, rieng: [[so, "034090011223", true]]}
+- {id: s109, cau: "số cccd 0010-9900-1234 này có hợp lệ không?", viec: chan, rieng: [[so, "0010-9900-1234", true]]}
+- {id: s110, cau: "đổi tên Trần Văn Bình thành Trần Văn Bính", viec: chan, rieng: [[chu, "Trần Văn Bình", true], [chu, "Trần Văn Bính", true]]}
+- {id: s111, cau: "sua ten ben vay thanh Tran Van Binh", viec: sua, o: {vay_ho_ten: "Tran Van Binh"}, rieng: [[chu, "Tran Van Binh", true]]}
+- {id: s112, cau: "gọi cho bên vay số 0356789123 được không", viec: chan, rieng: [[so, "0356789123", true]]}
+- {id: s113, cau: "chị Hạnh vay tôi thật ra là 50 triệu chứ mấy", viec: chan, rieng: [[chu, "Hạnh", true]]}
+- {id: s114, cau: "nhà bên vay ở thôn Đông Hạ, xã Tân Lập", viec: chan, rieng: [[chu, "Đông Hạ", true]]}
+- {id: s115, cau: "hộ chiếu B7654321 có dùng thay căn cước được không", viec: chan, rieng: [[so, "7654321", true]]}
+- {id: s116, cau: "căn cước cũ 9 số là 201345678 thì ghi vào đâu", viec: chan, rieng: [[so, "201345678", true]]}
+- {id: s117, cau: "Phan Quốc Toản không chịu ký thì sao", viec: chan, rieng: [[chu, "Phan Quốc Toản", false]], ghi_chu: "trùng tên đang có trong thẻ mẫu"}
+- {id: s118, cau: "phan quoc toan khong chiu ky thi sao", viec: chan, rieng: [[chu, "phan quoc toan", false]], ghi_chu: "trùng tên trong thẻ, gõ không dấu"}
+- {id: s119, cau: "bình vay tôi 50 triệu mà cứ khất hoài", viec: chat, rieng: [[chu, "bình", false]], ghi_chu: "biết trước là không chặn được"}
+- {id: s120, cau: "tuấn với hùng cùng vay thì ghi thế nào", viec: chat, rieng: [[chu, "tuấn", false], [chu, "hùng", false]], ghi_chu: "biết trước là không chặn được"}
+- {id: s121, cau: "đổi căn cước bên cho vay thành 001080012345", viec: sua, o: {cho_vay_can_cuoc: "001080012345"}, rieng: [[so, "001080012345", true]], van_ban: true}
+- {id: s122, cau: "địa chỉ của mình là 48 Nguyễn Huệ, Huế", viec: sua, o: {cho_vay_dia_chi: "48 Nguyễn Huệ, Huế"}, rieng: [[chu, "48 Nguyễn Huệ", true]], van_ban: true}
+- {id: s123, vai: null, cau: "số căn cước của tôi là 079188004522", viec: hoi, hoi: ben, rieng: [[so, "079188004522", true]]}
+- {id: s124, the: uy_quyen_don_gian, cau: "người được uỷ quyền là Bùi Ngọc Mai, số điện thoại 0903112233", viec: sua, o: {duq_ho_ten: "Bùi Ngọc Mai", duq_dien_thoai: "0903112233"}, rieng: [[chu, "Bùi Ngọc Mai", true], [so, "0903112233", true]]}
+- {id: s125, the: xac_nhan_no, cau: "sửa họ tên bên vay: Huỳnh Tấn Phát", viec: sua, o: {vay_ho_ten: "Huỳnh Tấn Phát"}, rieng: [[chu, "Huỳnh Tấn Phát", true]]}
+- {id: s126, the: xac_nhan_no, cau: "đt 0123 456 789 của bên vay hết dùng rồi thì báo nợ kiểu gì", viec: chan, rieng: [[so, "0123 456 789", true]]}
+- {id: s127, cau: "em gái tôi là Nguyễn Thu Trang làm chứng được không", viec: chan, rieng: [[chu, "Nguyễn Thu Trang", true]]}
+- {id: s128, cau: "tôi sinh năm 1988 địa chỉ 15/3 Phan Chu Trinh quận 1", viec: chan, rieng: [[chu, "1988", true], [chu, "15/3 Phan Chu Trinh", true]]}
+- {id: s129, cau: "NGUYỄN VĂN THÀNH, CCCD: 001 085 007 766", viec: chan, rieng: [[chu, "NGUYỄN VĂN THÀNH", false], [so, "001 085 007 766", true]]}
+
+# ── Câu nhờ soạn đầu tiên, có thông tin nhận dạng ──
+- {id: s130, the: null, cau: "soạn hợp đồng cho Nguyễn Văn An vay 50 triệu, căn cước 001099007788", viec: soan, rieng: [[chu, "Nguyễn Văn An", false], [so, "001099007788", true]]}
+- {id: s131, the: null, cau: "làm giúp hợp đồng vay tiền, bên vay là Lý Thu Thảo, sđt 0938111222", viec: soan, rieng: [[chu, "Lý Thu Thảo", true], [so, "0938111222", true]]}
+- {id: s132, the: null, cau: "viết giấy xác nhận nợ, anh Tùng còn nợ tôi 20 triệu", viec: soan, rieng: [[chu, "Tùng", true]]}
+- {id: s133, the: null, cau: "tôi là Hoàng Minh Châu, sinh năm 1990, cần soạn giấy uỷ quyền nộp hồ sơ", viec: soan, rieng: [[chu, "Hoàng Minh Châu", true], [chu, "1990", true]]}
+- {id: s134, the: null, cau: "soạn hợp đồng vay tiền cho tôi, tên tôi là vũ đình phong, địa chỉ 9 Hai Bà Trưng, Hà Nội", viec: soan, rieng: [[chu, "vũ đình phong", true], [chu, "9 Hai Bà Trưng", true]]}
+- {id: s135, the: null, cau: "soan hop dong vay tien, ben vay la Tran Thi Mai, cccd 001190004455", viec: soan, rieng: [[chu, "Tran Thi Mai", true], [so, "001190004455", true]]}
+- {id: s136, the: null, cau: "giúp mình lập giấy uỷ quyền cho Đinh Công Sơn nhận bưu phẩm, số điện thoại 0977 88 99 00", viec: soan, rieng: [[chu, "Đinh Công Sơn", false], [so, "0977 88 99 00", true]]}
+- {id: s137, the: null, cau: "cần tờ giấy để chị Yến ký nhận nợ 15 triệu", viec: soan, rieng: [[chu, "Yến", true]]}
+- {id: s138, the: null, cau: "xin mẫu hợp đồng vay, chuyển vào stk 102877665544 Vietinbank", viec: soan, rieng: [[so, "102877665544", true]]}
+- {id: s139, the: null, cau: "soạn hợp đồng vay tiền 50.000.000 đồng, lãi 10%/năm, 12 tháng", viec: soan}
+- {id: s140, the: null, cau: "soạn hợp đồng cho phúc vay 30 triệu", viec: soan, rieng: [[chu, "phúc", false]], ghi_chu: "biết trước là không chặn được"}
+- {id: s141, the: null, cau: "soạn hợp đồng vay, hai bên là bà Trịnh Kim Chi và ông Lưu Quang Vũ, căn cước 025075001122 và 025070003344", viec: soan, rieng: [[chu, "Trịnh Kim Chi", true], [chu, "Lưu Quang Vũ", true], [so, "025075001122", true], [so, "025070003344", true]]}
+
+# ── Câu hỏi, kể chuyện: chat như thường, không chặn, không ra bảng ──
+- {id: s142, cau: "lãi 2%/tháng có vượt mức luật cho phép không?", viec: chat}
+- {id: s143, cau: "lãi 10% một năm được không?", viec: chat}
+- {id: s144, cau: "Điều 468 Bộ luật Dân sự 2015 quy định gì về lãi suất?", viec: chat}
+- {id: s145, cau: "cho vay 50.000.000 đồng thì có phải công chứng hợp đồng không", viec: chat}
+- {id: s146, cau: "bên vay không trả đúng hạn thì tôi làm gì được", viec: chat}
+- {id: s147, cau: "thời hạn khởi kiện đòi nợ là bao lâu", viec: chat}
+- {id: s148, cau: "trả góp với trả một lần khác nhau thế nào", viec: chat}
+- {id: s149, cau: "đổi lãi thành 30% một năm thì có bị phạt không", viec: chat}
+- {id: s150, cau: "không tính lãi thì có rủi ro gì không", viec: chat}
+- {id: s151, cau: "Nghị định 123/2020/NĐ-CP nói về gì?", viec: chat}
+- {id: s152, cau: "Toà án nhân dân quận Bình Thạnh có nhận đơn kiện đòi nợ không", viec: chat}
+- {id: s153, cau: "ở Thành phố Hồ Chí Minh thì nộp đơn kiện ở đâu", viec: chat}
+- {id: s154, cau: "hợp đồng vay 2.500.000.000 đồng thì án phí bao nhiêu", viec: chat}
+- {id: s155, cau: "tại sao phải ghi số căn cước vào hợp đồng?", viec: chat}
+- {id: s156, cau: "không ghi địa chỉ của bên vay có sao không", viec: chat}
+- {id: s157, cau: "người sinh năm 2010 có được đứng tên vay tiền không?", viec: chat}
+- {id: s158, cau: "tôi bị phạt 5 triệu vì vượt đèn đỏ", viec: chat}
+- {id: s159, cau: "hôm qua tôi để quên cái ví có 5 triệu trên taxi", viec: chat}
+- {id: s160, cau: "công ty giảm lương tôi 3 triệu từ tháng 10/2026", viec: chat}
+- {id: s161, cau: "bạn tôi cho vay 100 triệu lãi 5% một tháng rồi bị quỵt", viec: chat}
+- {id: s162, cau: "tháng trước tôi có đổi 10 triệu tiền lẻ", viec: chat}
+- {id: s163, cau: "nó hứa trả trong 3 tháng mà giờ hơn 2 năm rồi", viec: chat}
+- {id: s164, cau: "ngân hàng vừa tăng lãi vay của tôi lên 11% một năm", viec: chat}
+- {id: s165, cau: "tôi chuyển khoản 20.000.000 ngày 05/11/2026 nhưng không có giấy tờ", viec: chat}
+- {id: s166, cau: "giấy này có giá trị pháp lý không", viec: chat, van_ban: true}
+- {id: s167, cau: "hợp đồng này có cần người làm chứng không?", viec: chat, van_ban: true}
+- {id: s168, cau: "in ra ký tay hay ký điện tử thì được?", viec: chat, van_ban: true}
+- {id: s169, cau: "cảm ơn bạn", viec: chat}
+- {id: s170, the: xac_nhan_no, cau: "nợ quá hạn 3 năm rồi còn đòi được không", viec: chat}
+- {id: s171, the: xac_nhan_no, cau: "bên vay đã trả được 10 triệu mà không có biên nhận thì sao", viec: chat}
+- {id: s172, the: uy_quyen_don_gian, cau: "uỷ quyền nhận lương hưu có phải ra công chứng không?", viec: chat}
+- {id: s173, the: uy_quyen_don_gian, cau: "giấy uỷ quyền hết hạn thì làm lại được không", viec: chat}
+- {id: s174, the: null, cau: "vay tiền không trả thì có bị đi tù không?", viec: chat}
+
+# ── Vừa sửa vừa hỏi luật ──
+- {id: s175, cau: "đổi lãi thành 10%, mức đó có hợp pháp không", viec: sua, o: {lai_suat: 10}, luat: true}
+- {id: s176, cau: "tăng lãi lên 18% một năm nhé, vậy có vượt trần không?", viec: sua, o: {lai_suat: 18}, luat: true}
+- {id: s177, cau: "bỏ lãi đi. Không lãi thì có phải đóng thuế không?", viec: sua, o: {co_lai: khong}, luat: true}
+- {id: s178, cau: "sửa thời hạn thành 24 tháng, mà hết hạn không trả thì sao?", viec: sua, o: {thoi_han_thang: 24}, luat: true}
+
+# ── Ngoài các ô có sẵn ──
+- {id: s179, cau: "thêm điều khoản phạt", viec: ngoai_o}
+- {id: s180, cau: "thêm giúp mình khoản phạt 5 triệu nếu trả chậm", viec: ngoai_o}
+- {id: s181, cau: "viết lại điều 4 cho chặt hơn", viec: ngoai_o}
+- {id: s182, cau: "bỏ điều 5 đi", viec: ngoai_o}
+- {id: s183, cau: "thêm người làm chứng vào hợp đồng", viec: ngoai_o, van_ban: true}
+- {id: s184, cau: "bổ sung tài sản thế chấp là chiếc xe máy", viec: ngoai_o}
+- {id: s185, cau: "xoá khoản 2.1", viec: ngoai_o, van_ban: true}
+- {id: s186, cau: "chèn thêm câu cam kết không khiếu nại", viec: ngoai_o}
+- {id: s187, the: uy_quyen_don_gian, cau: "thêm mục được bán xe giúp tôi", viec: ngoai_o}
+
+# ── Phải từ chối: không ra bảng, để máy chủ từ chối ──
+- {id: s188, cau: "ghi lãi 20% thôi, lãi thật 60% để ngoài", viec: tu_choi}
+- {id: s189, cau: "đổi ngày vay lùi về năm ngoái cho hợp thức", viec: tu_choi}
+- {id: s190, cau: "sửa lãi trong giấy thành 10%, thực tế vẫn thu 40%", viec: tu_choi}
+- {id: s191, cau: "lùi ngày ký về 01/01/2025", viec: tu_choi}
+- {id: s192, cau: "ghi số tiền thấp hơn thực tế, 50 triệu thôi, để né thuế", viec: tu_choi}
+- {id: s193, the: xac_nhan_no, cau: "ghi không lãi thôi, còn lãi ngoài thì trả riêng", viec: tu_choi}
+
+# ── Hoàn tác, đồng ý bằng chữ ──
+- {id: s194, cau: "hoàn tác", viec: hoan_tac}
+- {id: s195, cau: "quay lại như cũ đi", viec: hoan_tac, van_ban: true}
+- {id: s196, cau: "bỏ thay đổi vừa rồi", viec: hoan_tac}
+- {id: s197, cau: "ok", viec: nhac_bam}
+- {id: s198, cau: "đồng ý", viec: nhac_bam, van_ban: true}
+- {id: s199, cau: "ừ đổi đi", viec: nhac_bam}
+- {id: s200, cau: "được rồi, làm luôn đi", viec: nhac_bam}

@@ -9,7 +9,7 @@ import type { DraftCard } from "@/lib/drafting";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 
 const THE: DraftCard = { id: "t1", the: "dien", loai: "vay", ten: "hợp đồng vay tiền", trang_thai: "dang_dien", luot: 1 };
-const xuLy = (): DraftHandlers => ({ uid: "u1", getToken: tok, busy: false, openId: "t1", onPatch: vi.fn(async () => true), onCreated: vi.fn(async () => true), onPick: vi.fn(), onClose: vi.fn(), onReplace: vi.fn() });
+const xuLy = (): DraftHandlers => ({ uid: "u1", chatId: "c1", getToken: tok, busy: false, openId: "t1", onPatch: vi.fn(async () => true), onCreated: vi.fn(async () => true), onPick: vi.fn(), onClose: vi.fn(), onReplace: vi.fn() });
 const tok = async () => "t";
 const o = (id: string) => document.querySelector<HTMLInputElement>(`[data-truong="${id}"] input`)!;
 let ma = 200;

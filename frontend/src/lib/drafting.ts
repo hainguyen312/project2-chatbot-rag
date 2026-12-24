@@ -51,11 +51,12 @@ export function markDraft<T extends { role: string }>(messages: T[], mark: Draft
 
 /**
  * Lịch sử gửi cho LLM: tin nhắn của lượt soạn thảo chỉ còn tên loại, không có tên người hay con số. Bản lưu chat giữ câu gốc.
+ * Hai dòng ghi lại một lần sửa bằng lời (`draft_sua`) không vào lịch sử.
  * Không phụ thuộc cờ: tắt cờ sau khi đã dùng thì các lượt cũ vẫn được lọc. Không có dấu nào thì trả nguyên mảng.
  */
 export function historyForLLM<T extends { role: string; content: string; soan?: DraftMark }>(messages: T[]): T[] {
-  if (!messages.some((m) => m.soan)) return messages;
-  return messages.map((m) =>
+  if (!messages.some((m) => m.soan || (m as { kind?: string }).kind === "draft_sua")) return messages;
+  return messages.filter((m) => (m as { kind?: string }).kind !== "draft_sua").map((m) =>
     m.role === "user" && m.soan ? { ...m, content: m.soan.ten ? `Tôi muốn soạn ${m.soan.ten}.` : "Tôi muốn soạn một văn bản." } : m);
 }
 

@@ -35,10 +35,11 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
   Chỉ hỏi ("bán đất có cần công chứng không?") → trả lời như chat thường.
 - **D6 Nói kèm dữ kiện.** "… vay 50 triệu, lãi 1%/tháng, 6 tháng" → thẻ điền sẵn số tiền, lãi, thời hạn, ghi "Từ tin
   nhắn của bạn".
-- **D7 Sửa bằng lời.** Thẻ đang mở, nhắn "lãi 10% một năm nhé" hoặc "đổi thành 60 triệu được không?" → ô đổi; đã có giá
-  trị khác → hỏi lại trước khi đè. "Lãi 2%/tháng có vượt mức luật không?" là câu hỏi → trả lời, không đổi ô. Kể chuyện
-  có con số ("tôi bị phạt 5 triệu…") → không đổi ô. Yêu cầu sửa kèm lý do ("giảm lãi xuống 1% vì là người nhà") → hỏi
-  [Đổi] / [Không].
+- **D7 Sửa bằng lời.** Thẻ hoặc văn bản đang mở, nhắn "lãi 10% một năm nhé" hoặc "đổi thành 60 triệu được không?" → bảng trước → sau, **kể cả khi ô đang
+  trống**; chỉ bấm [Đồng ý] mới đổi, gõ "ok" thì nhắc bấm nút. Văn bản đã tạo thì ra bản mới. "Lãi 2%/tháng có vượt mức luật không?" là câu hỏi → trả lời, không
+  hiện bảng. Kể chuyện có con số ("tôi bị phạt 5 triệu…") → không hiện bảng. Yêu cầu ngoài các ô có sẵn ("thêm điều khoản phạt") → nói rõ chưa làm được. Xem `07-sua-bang-loi.md`.
+- **D7b Thông tin cá nhân trong ô chat.** "Đổi căn cước thành 0010…" → không gửi đi; hỏi của bên nào, hoặc cho chọn điền vào thẻ, gửi bản thay nhãn, sửa lại tin. Câu nhờ soạn
+  đầu tiên có tên, số giấy tờ → tự thay nhãn, báo một dòng, giá trị hiện trên thẻ để bấm điền.
 - **D8 Đổi ý.** Hỏi câu pháp luật khác khi thẻ đang mở → trả lời bình thường, thẻ vẫn còn. "Thôi khỏi" → đóng thẻ,
   hỏi xác nhận nếu đã điền. Yêu cầu soạn mới, cùng hay khác loại → hỏi [Bỏ bản
   đang điền] / [Giữ lại].
@@ -59,7 +60,7 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
 
 1. Câu rõ → thẻ điền ở **ngay lượt đầu**. Câu nhập nhằng → **không bao giờ** hiện thẻ điền khi người dùng chưa chọn.
 2. Tối đa **2 lượt** làm rõ; sau đó hiện danh sách văn bản hỗ trợ.
-3. Không giá trị nào trong thẻ xuất hiện ở bản lưu chat, log, history, bộ nhớ, cache, hay lời gọi LLM. Request tới máy chủ chỉ mang
+3. Thông tin nhận dạng nhận ra được trong tin nhắn không rời trình duyệt (`07-sua-bang-loi.md` mục 2, 7). Không giá trị nào trong thẻ xuất hiện ở bản lưu chat, log, history, bộ nhớ, cache, hay lời gọi LLM. Request tới máy chủ chỉ mang
    giá trị khi người dùng bấm rà soát, hoặc bấm [Lưu vào tài khoản] / [Lưu bản mới] sau khi đã đồng ý; khi lưu, request không có
    thông tin nhận dạng của bên kia. Chưa đồng ý lưu thì không request nào mang giá trị, trừ rà soát (test spy).
 4. Không phần nào của văn bản do LLM viết; trường trống in dòng chấm.

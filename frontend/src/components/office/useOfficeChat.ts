@@ -4,7 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { chatActions, provisionalTitle, useChatStore, type Message } from "@/store/chat-store";
 import { insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
-import { historyForLLM } from "@/lib/drafting";
+import { DRAFTING, historyForLLM } from "@/lib/drafting";
+import { boChan, chanGui, lichSuGui, nhoDaChan, themKhay, useKhay, type KetQuaChan } from "@/lib/chan-gui";
+import { choDuocSoan, duocSoan, useTinhTrang } from "@/lib/draft-luu";
+import { mergedMapping, validIds } from "@/lib/review-chat";
+import { nhanDoc } from "@/lib/rieng-tu";
 import { demoStream } from "./demoStream";
 import { director, type Passage, type StreamEvent } from "./director";
 
@@ -15,6 +19,8 @@ export type OfficeMessage = {
   cache_hit?: boolean;
   an_toan?: AnToan;
 };
+
+const chatOwnerId = (u: { uid: string } | null) => u?.uid ?? null;
 
 /** Cùng key/format với trang chat chính → dùng chung danh sách hội thoại. */
 function getOrCreateAnonUserId(): string | null {
@@ -48,6 +54,12 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
   const { chats, activeId, loading, initialized } = useChatStore((s) => s);
   const activeChat = useMemo(() => chats.find((c) => c._id === activeId) ?? null, [chats, activeId]);
 
+  // Chặn thông tin nhận dạng: cùng một hàm với trang chat (lib/chan-gui.ts), chỉ cho người được soạn văn bản
+  const soan = duocSoan(useTinhTrang(DRAFTING && !mock ? chatOwnerId(user) : null, getIdToken), user?.uid ?? null) && !mock;
+  const khay = useKhay(user?.uid ?? "", activeId ?? "");
+  const [chan, setChan] = useState<{ chatId: string | null; cau: string; mode: "normal" | "situation"; kq: KetQuaChan } | null>(null);
+  if (chan && chan.chatId !== activeId) setChan(null);
+
   const [mockMessages, setMockMessages] = useState<OfficeMessage[]>([]);
   const [busy, setBusy] = useState(false);
   /** Đoạn an toàn hiện ngay khi nhận được, trước khi có phần trả lời luật */
@@ -73,7 +85,8 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
     if (chats.some((c) => c._id === initialChatId)) chatActions.setActiveChat(initialChatId);
   }, [initialized, initialChatId, chats]);
 
-  const saved: OfficeMessage[] = mock ? mockMessages : ((activeChat?.messages ?? []) as OfficeMessage[]);
+  const saved: OfficeMessage[] = mock ? mockMessages : soan ? ((activeChat?.messages ?? []) as OfficeMessage[]).map((m) => ({ ...m, content: nhanDoc(m.content) }))
+    : ((activeChat?.messages ?? []) as OfficeMessage[]);
   const messages: OfficeMessage[] =
     safetyNow && saved.at(-1)?.role === "user" ? [...saved, { role: "assistant", content: safetyNow }] : saved;
 
@@ -195,12 +208,14 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
   );
 
   const send = useCallback(
-    async (prompt: string, queryMode: "normal" | "situation") => {
-      const text = prompt.trim();
+    /** `daXet`: bản người dùng đã chọn gửi ở hộp hỏi. Trả "dung": chưa lưu, chưa gửi gì, chữ phải còn trong ô nhập. */
+    async (prompt: string, queryMode: "normal" | "situation", daXet?: string): Promise<"dung" | undefined> => {
+      let text = (daXet ?? prompt).trim();
       if (!text || busyRef.current) return;
       busyRef.current = true;
       setBusy(true);
       setError(null);
+      setChan(null);
       const ctrl = new AbortController();
       abortRef.current = ctrl;
 
@@ -215,6 +230,20 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
           return;
         }
 
+        const uid = user?.uid ?? "";
+        const quyen = uid ? choDuocSoan(uid) : false, soanTin = typeof quyen === "boolean" ? quyen : await quyen;
+        if (typeof quyen !== "boolean" && (chatActions.getActiveChat()?._id ?? null) !== (activeChat?._id ?? null)) return "dung";
+        let giu: KetQuaChan | null = null;
+        if (soanTin && daXet === undefined) {
+          const kq = chanGui(uid, activeChat, text, mergedMapping(validIds(activeChat?.review_ids)).anhXa);
+          if (kq.kieu === "hoi") {
+            nhoDaChan(uid, kq.rieng);
+            setChan({ chatId: activeId, cau: text, mode: queryMode, kq });
+            return "dung";
+          }
+          if (kq.kieu === "giu") { giu = kq; text = kq.chu; }
+        }
+
         // Live: giống luồng chat chính — chưa có hội thoại thì tạo mới.
         let chat = activeChat;
         if (!chat) {
@@ -226,9 +255,10 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
           }
         }
         const chatId = chat._id;
+        if (giu) themKhay(uid, chatId, giu.rieng, giu.bang);
         const nextMessages: Message[] = [...chat.messages, { role: "user", content: text }];
         try {
-          await chatActions.patchChat(chatId, { messages: nextMessages, ...provisionalTitle(nextMessages, chat) });
+          await chatActions.patchChat(chatId, { messages: nextMessages, ...provisionalTitle(soanTin ? nextMessages.map((m) => ({ ...m, content: nhanDoc(m.content) })) : nextMessages, chat) });
         } catch (err) {
           setError(`Không lưu được tin nhắn: ${String(err)}`);
           return;
@@ -236,7 +266,8 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
 
         setStatus("Khách hàng đang trình bày…");
         director.beginQuestion(text);
-        const { reply } = await streamTurn(text, nextMessages, queryMode, chatId, ctrl.signal);
+        const { reply } = await streamTurn(
+          text, soanTin ? lichSuGui(uid, { _id: chatId, messages: nextMessages }, nextMessages) : nextMessages, queryMode, chatId, ctrl.signal);
         try {
           await chatActions.patchChat(chatId, { messages: [...nextMessages, reply] });
           // Lượt hỏi đầu tiên → LLM đặt lại tên hồ sơ (chạy nền)
@@ -259,14 +290,29 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
         abortRef.current = null;
       }
     },
-    [mock, mockMessages, activeChat, streamTurn],
+    [mock, mockMessages, activeChat, activeId, user, streamTurn],
   );
+
+  /** [Gửi, thay bằng nhãn] hoặc [Không phải, cứ gửi]. */
+  const guiSauKhiHoi = useCallback((boQua: boolean) => {
+    if (!chan || !user || busyRef.current) return;
+    if (boQua) boChan(user.uid, chan.kq.rieng);
+    else if (chan.chatId) themKhay(user.uid, chan.chatId, [], chan.kq.bang);
+    return send(chan.cau, chan.mode, boQua ? chan.cau : chan.kq.chu);
+  }, [chan, user, send]);
+  /** Cất vào khay của đoạn chat; thẻ chỉ có ở trang chat nên trả về đường dẫn tới đó. */
+  const catVaoThe = useCallback((): string | null => {
+    if (!chan?.chatId || !user) return null;
+    themKhay(user.uid, chan.chatId, chan.kq.rieng);
+    setChan(null);
+    return `/chat?id=${encodeURIComponent(chan.chatId)}`;
+  }, [chan, user]);
 
   /** Bấm [Tôi đang hỏi về pháp luật]: trả lời luật cho đúng câu hỏi đó, chèn ngay dưới đoạn an toàn. */
   const askLaw = useCallback(
     async (idx: number, queryMode: "normal" | "situation") => {
-      const text = activeChat ? lawQuestion(activeChat.messages, idx) : null;
-      if (mock || !activeChat || !text || busyRef.current) return;
+      const goc = activeChat ? lawQuestion(activeChat.messages, idx) : null;
+      if (mock || !activeChat || !goc || busyRef.current) return;
       busyRef.current = true;
       setBusy(true);
       setError(null);
@@ -274,7 +320,11 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       try {
-        const { reply, failed } = await streamTurn(text, activeChat.messages.slice(0, idx), queryMode, activeChat._id, ctrl.signal, true);
+        const uid = user?.uid ?? "", soanTin = uid ? await choDuocSoan(uid) : false;
+        const kq = soanTin ? chanGui(uid, activeChat, goc, mergedMapping(validIds(activeChat.review_ids)).anhXa) : null;
+        if (kq && kq.kieu !== "gui") themKhay(uid, activeChat._id, [], kq.bang);
+        const { reply, failed } = await streamTurn(
+          kq?.chu ?? goc, soanTin ? lichSuGui(uid, activeChat, activeChat.messages.slice(0, idx)) : activeChat.messages.slice(0, idx), queryMode, activeChat._id, ctrl.signal, true);
         // Lỗi thì không ghi thêm tin nhắn: đoạn an toàn và nút vẫn còn đó
         if (failed !== null) setError(failed || null);
         else await chatActions.patchChat(activeChat._id, { messages: insertAfter(activeChat.messages, idx, reply) });
@@ -288,7 +338,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
         abortRef.current = null;
       }
     },
-    [mock, activeChat, streamTurn],
+    [mock, activeChat, user, streamTurn],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);
@@ -311,6 +361,12 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
     status,
     error,
     send,
+    chan: soan ? chan : null,
+    guiSauKhiHoi,
+    catVaoThe,
+    dongChan: () => setChan(null),
+    /** Các nhãn đã đặt trong đoạn chat này, để biết tin nào đã được giữ lại thông tin. */
+    nhanDaGiu: soan ? Object.keys(khay.bang).map(nhanDoc) : [],
     askLaw,
     lawIdx,
     stop,

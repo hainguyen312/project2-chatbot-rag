@@ -18,8 +18,8 @@ GOI_Y_KHAC_NHAN = {next(x["id"] for x in DEV if x["cau"] == "mình muốn trả 
 TAT_CA = "vay,xac_nhan_no,uy_quyen_don_gian,thue_nha,dat_coc,mua_ban,ban_xe,dich_vu"
 
 
-def _bat(monkeypatch, loai="vay"):
-    for k, v in ((flags.DRAFTING, "1"), (flags.TYPES, loai), (flags.ALLOW_NHAP, "1")):
+def _bat(monkeypatch, loai="vay", ai="u1"):
+    for k, v in ((flags.DRAFTING, "1"), (flags.USERS, ai), (flags.TYPES, loai), (flags.ALLOW_NHAP, "1")):
         monkeypatch.setenv(k, v)
 
 
@@ -79,6 +79,35 @@ def test_off_or_unsupported_client_is_the_old_path(pipeline, monkeypatch):  # no
     _bat(monkeypatch)
     assert _chay(ns, lambda: _hoi(cau, ho_tro=False)) == cu           # bật cờ, trình duyệt cũ
     assert not any(e["type"] == "draft" for e in cu[0]) and "draft" not in cu[1]
+
+
+@pytest.mark.parametrize("nhom", range(4))
+def test_user_outside_the_list_is_the_flag_off_path(pipeline, monkeypatch, nhom):  # noqa: F811
+    """Mọi câu dev, kể cả câu nhờ soạn: người ngoài DRAFTING_USERS nhận đúng sự kiện, câu trả lời và các lời gọi như khi tắt cờ."""
+    from services.drafting import intent, llm
+
+    def cam(*a, **k):
+        raise AssertionError("không được nhận diện hay gọi mô hình cho người ngoài danh sách")
+    monkeypatch.setattr(intent, "xet", cam)
+    monkeypatch.setattr(llm, "tang_2", cam)
+    for x in DEV[nhom::4]:
+        ra = []
+        for ai in (None, "", "u2, u3", "u1x", "*,u2"):
+            if ai is None:
+                monkeypatch.delenv(flags.DRAFTING, raising=False)
+            else:
+                _bat(monkeypatch, TAT_CA, ai)
+            goi: dict = {}
+            ra.append((*_chay(_endpoints(pipeline.run_pre_retrieve, pipeline.Action, goi), lambda: _hoi(x["cau"], x)), repr(goi)))
+        assert all(r == ra[0] for r in ra[1:]), x["cau"]
+        assert "soan_loai" not in json.dumps(ra[0][0]) and not ra[0][1].get("draft")
+
+
+def test_star_or_uid_in_the_list_gets_the_card(pipeline, monkeypatch):  # noqa: F811
+    for ai in ("*", " * ", "u1", "u2, u1"):
+        _bat(monkeypatch, ai=ai)
+        ns = _endpoints(pipeline.run_pre_retrieve, pipeline.Action, {})
+        assert _chay(ns, lambda: _hoi("soạn hợp đồng vay tiền"))[1]["action"] == "draft", ai
 
 
 def test_five_current_failures_are_no_longer_greetings(pipeline, monkeypatch):  # noqa: F811
