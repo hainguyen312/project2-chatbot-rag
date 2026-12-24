@@ -22,7 +22,7 @@ Tài liệu liên quan: `SURVEY.md` (quyết định) · `SETUP_WINDOWS.md` (chu
 | Repo đang chạy (CD, sau khi cài) | `/home/deploy/deploy/repo` (detached ở sha đang chạy) |
 | Bí mật | `/home/deploy/apps/chatbot/.env.prod`, `firebase-credentials.json` (symlink từ `/home/deploy/deploy/secrets/`) |
 | Trạng thái/log deploy | `/home/deploy/deploy/state/`, `/home/deploy/deploy/logs/deploy.log` |
-| Backup | `/home/deploy/backups/` (+ `backup.log`) |
+| Backup | `/home/deploy/backups/` (+ `backup.log`; bản thiếu ở `thieu/`), timer `chatbot-backup` — BACKUP.md |
 | Dữ liệu (volume Docker, project `chatbot`) | `chatbot_mysql_data`, `chatbot_neo4j_data`, `chatbot_milvus_data`, `chatbot_minio_data`, `chatbot_etcd_data`, `chatbot_hf_cache` (model 2.1 GB), `chatbot_bm25_cache`, `chatbot_lawdata` |
 
 Viết tắt dùng trong tài liệu (chạy trong thư mục repo — làm việc hoặc deploy):
