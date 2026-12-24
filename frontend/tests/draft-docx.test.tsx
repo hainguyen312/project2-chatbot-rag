@@ -43,7 +43,7 @@ describe("xem trước và Word ra cùng nội dung", () => {
       const dau = Object.keys(z).filter((f) => /^word\/header\d*\.xml$/.test(f)).flatMap((f) => dongWord(strFromU8(z[f])));
       const xem = dongXem(ks);
       expect([...dau, ...dongWord(strFromU8(z["word/document.xml"]))]).toEqual(xem);
-      expect(xem[0]).toBe("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
+      expect(xem[0]).toBe("Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt");
       expect(xem.length).toBeGreaterThan(40);
       cleanup();
     }

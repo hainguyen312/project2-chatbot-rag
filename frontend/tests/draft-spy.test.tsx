@@ -6,6 +6,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MauVanBan } from "@/lib/draft-form";
+import { coDinhNguon, nguonSach, soiChuoi, soiGoi, traNguon, type Cap } from "./khong-lot";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 import KHAI_BAO_UQ from "./fixtures/draft-uy-quyen.json";
@@ -41,7 +42,7 @@ let VAI = "Bên cho vay";
 let GIA = GIA_VAY, CHON = CHON_VAY;
 const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("/").reverse().join("-"), g.split("/").join("-"), encodeURIComponent(g), g.normalize("NFD")];
 /** "37", "43" quá ngắn để tìm trong mọi chuỗi: soi chúng ở các ô JSON riêng. */
-const DAU = [...Object.values(GIA_VAY), ...Object.values(GIA_NO), ...Object.values(GIA_UQ), "18216020"].filter((g) => g.length > 3).flatMap(dang);      // 18216020: số đã trả mà app tự tính
+const DAU: Cap[] = [...Object.entries(GIA_VAY), ...Object.entries(GIA_NO), ...Object.entries(GIA_UQ), ["da_tra", "18216020"] as const].filter(([, g]) => g.length > 3).flatMap(([o, g]) => dang(g).map((d) => [o, d] as const));      // 18216020: số đã trả mà app tự tính
 /** Ô phải thành nhãn trước khi gửi rà soát. */
 const DINH_DANH = VAY.truong.filter((t) => t.nhan_che && t.nhan_che !== "quy_tac").map((t) => t.id);
 const MA_O = [GIA_VAY, GIA_NO, GIA_UQ, CHON_VAY, CHON_NO, CHON_UQ].flatMap((x) => Object.keys(x)).concat("da_tra");
@@ -80,6 +81,7 @@ const DIEN = { type: "draft", the: "dien", loai: "vay", ten: "hợp đồng vay 
 const TRA_LOI = [{ type: "meta", action: "proceed", passages: [] }, { type: "token", text: "Theo quy định thì được." }, { type: "done" }];
 
 beforeEach(async () => {
+  coDinhNguon();
   GIA = GIA_VAY; CHON = CHON_VAY; VAI = "Bên cho vay";
   goi = []; log = []; luu = { messages: [] };
   sessionStorage.clear(); localStorage.clear();
@@ -98,6 +100,7 @@ afterEach(async () => {
   cleanup();
   const { chatActions } = await import("@/store/chat-store");
   await chatActions.setUserId(null);
+  traNguon();
   vi.unstubAllGlobals(); vi.restoreAllMocks();
 });
 
@@ -141,21 +144,23 @@ function khoaJson(x: unknown): string[] {
 function sach() {
   const khongMayChu = goi.filter((g) => !g.url.startsWith("/api/drafting/types/"));
   expect(khongMayChu.length).toBeGreaterThan(3);
-  for (const g of goi) for (const d of DAU) expect(g.toan.includes(d), `${d} lọt vào ${g.method} ${g.url}`).toBe(false);
+  soiGoi(goi, DAU);
   for (const g of goi) for (const k of khoaJson(g.body)) expect(MA_O.includes(k), `khoá ô ${k} trong ${g.url}`).toBe(false);
-  for (const d of DAU) expect(JSON.stringify(luu).includes(d), `${d} trong bản lưu chat`).toBe(false);
-  for (const d of DAU) expect(log.join("\n").includes(d), `${d} trong log`).toBe(false);
-  for (const d of DAU) expect(JSON.stringify({ ...localStorage }).includes(d), `${d} trong localStorage`).toBe(false);
+  soiChuoi("bản lưu chat", JSON.stringify(luu), DAU);
+  soiChuoi("log", log.join("\n"), DAU);
+  soiChuoi("localStorage", JSON.stringify({ ...localStorage }), DAU);
 }
 
 describe("giá trị trong thẻ không rời trình duyệt", () => {
+  it("UUID và giờ máy cố định không chứa giá trị giả nào", () => nguonSach(DAU));
+
   it("điền mọi ô, bấm tạo, hỏi tiếp, nói đóng, bấm đóng, hoàn tác", async () => {
     await moTrang();
     await gui("soạn hợp đồng vay tiền", [DIEN, { type: "done" }]);
     await dienHet();
     fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
     const khung = await screen.findByRole("dialog", { name: "Hợp đồng vay tiền" });
-    expect(khung.textContent).toContain("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
+    expect(khung.textContent).toContain("Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt");
     expect(khung.textContent).toContain(GIA.vay_ho_ten);
     await waitFor(() => { for (const m of screen.getAllByTestId("mascot")) expect(m.dataset.answers).toBe("1"); });
     // Tải Word: nội dung chỉ nằm trong blob: của trình duyệt, tên file không có tên người
@@ -225,11 +230,11 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     expect(gui1.length).toBe(1);
     expect(Object.keys(gui1[0].body as object)).toEqual(["text"]);
     const chu = (gui1[0].body as { text: string }).text;
-    for (const id of DINH_DANH) for (const d of dang(GIA[id])) expect(chu.includes(d), `${id} trong bản gửi rà soát`).toBe(false);
+    soiChuoi("bản gửi rà soát", chu, DINH_DANH.flatMap((id) => dang(GIA[id]).map((d) => [id, d] as const)));
     expect(chu).toContain("Họ và tên: [CA_NHAN_1]");
     expect(chu).toContain("Ông/Bà [CA_NHAN_2]");
     expect(chu).toContain(`Mục đích vay: ${GIA.muc_dich}.`);
-    expect(chu).not.toContain("Mẫu nháp");
+    expect(chu).not.toMatch(/Mẫu (nháp|thử nghiệm)/);
     // Tên thật vẫn hiện trên thẻ nhờ bảng nhãn ở trình duyệt, dù máy chủ không trả bảng nào
     expect(the.textContent).toContain(GIA.vay_ho_ten);
     // Thẻ nằm ngay dưới thẻ file, chọn sẵn loại và bên theo thẻ soạn

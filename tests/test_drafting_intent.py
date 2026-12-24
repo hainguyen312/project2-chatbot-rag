@@ -1,6 +1,7 @@
 """Nhận diện soạn thảo (services/drafting): cờ, khai báo loại, hai tầng, che dữ liệu trước khi gửi LLM."""
 from __future__ import annotations
 
+import dataclasses
 import json
 import sys
 import time
@@ -51,6 +52,7 @@ def bat_vay(monkeypatch):
 
 # ── cờ và khai báo ───────────────────────────────────────────────────────────
 def test_off_by_default_and_draft_level_needs_dev_flag(monkeypatch):
+    monkeypatch.setitem(T.LOAI, "vay", dataclasses.replace(T.LOAI["vay"], muc="nhap"))      # không phụ thuộc mẫu nào đang được duyệt
     assert not drafting.bat()
     monkeypatch.setenv(flags.DRAFTING, "1")
     monkeypatch.setenv(flags.TYPES, "vay")
@@ -62,11 +64,21 @@ def test_off_by_default_and_draft_level_needs_dev_flag(monkeypatch):
     assert flags.loai_bat() == []                                   # rỗng: chỉ loại da_duyet
 
 
+def test_trial_level_runs_only_when_named(monkeypatch):
+    """Mẫu chủ dự án đã duyệt chạy được ở production khi ghi rõ mã; không ghi mã thì vẫn chưa bật."""
+    monkeypatch.setenv(flags.DRAFTING, "1")
+    monkeypatch.delenv(flags.ALLOW_NHAP, raising=False)
+    monkeypatch.setenv(flags.TYPES, "vay,xac_nhan_no,thue_nha")
+    assert flags.loai_bat() == ["vay", "xac_nhan_no"]
+    monkeypatch.setenv(flags.TYPES, "")
+    assert flags.loai_bat() == [] and not drafting.bat()
+
+
 def test_levels_and_sources():
-    goc = yaml.safe_load((ROOT / "services/drafting/types/vay.yaml").read_text(encoding="utf-8"))
-    assert all(t.muc == "nhap" for t in T.LOAI.values())             # chưa mẫu nào được chủ dự án duyệt
-    assert T.doc_loai(goc).muc == "nhap"
-    assert goc["ai_doi_chieu"] and goc["chu_du_an_duyet"] is None and goc["nguoi_duyet"] is None       # AI đối chiếu xong vẫn là nhap
+    assert {ma for ma, t in T.LOAI.items() if t.muc == "thu_nghiem"} == {"vay", "xac_nhan_no"}         # chủ dự án duyệt 24/12/2026
+    assert all(t.khai_bao["nguoi_duyet"] is None for t in T.LOAI.values())                             # chưa có người có chuyên môn luật
+    goc = {**yaml.safe_load((ROOT / "services/drafting/types/vay.yaml").read_text(encoding="utf-8")), "chu_du_an_duyet": None}
+    assert goc["ai_doi_chieu"] and T.doc_loai(goc).muc == "nhap"                                        # AI đối chiếu xong vẫn là nhap
     duyet = {**goc, "chu_du_an_duyet": "2026-12-23"}
     with pytest.raises(T.KhaiBaoLoi, match="can_cu"):
         T.doc_loai({**duyet, "can_cu": None})

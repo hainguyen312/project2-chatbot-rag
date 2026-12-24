@@ -24,6 +24,12 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("thẻ điền", () => {
+  it("mẫu chủ dự án đã duyệt: thẻ ghi thử nghiệm, không còn ghi nháp", async () => {
+    render(<DraftCardView card={THE} content="" {...xuLy()} />);
+    expect(await screen.findByText("Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt.")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Mẫu nháp");
+  });
+
   it("vai trò trống thì bắt chọn; bấm tạo đưa tiêu điểm tới ô thiếu; Enter cũng tạo", async () => {
     render(<DraftCardView card={THE} content="" {...xuLy()} />);
     const tao = await screen.findByRole("button", { name: "Tạo văn bản" });

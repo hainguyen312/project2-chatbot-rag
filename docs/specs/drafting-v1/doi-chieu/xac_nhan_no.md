@@ -1,7 +1,9 @@
 # Bảng đối chiếu: giấy xác nhận nợ
 
-Mẫu: `services/drafting/types/xac_nhan_no.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 23/12/2026; chủ dự án chưa duyệt; chưa có người có
-chuyên môn luật đọc.
+Mẫu: `services/drafting/types/xac_nhan_no.yaml`, phiên bản 1, mức `thu_nghiem`. AI đối chiếu ngày 23/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 24/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Phạm vi:** một khoản vay tiền Việt Nam giữa hai cá nhân, không có tài sản bảo đảm. Không dùng cho mua chịu, tiền công, bồi thường.
 
@@ -60,6 +62,17 @@ chuyên môn luật đọc.
 
 Còn 40 triệu, 6 kỳ, lãi cũ 3,5 triệu, trễ kỳ đầu 30 ngày. Mỗi kỳ 6.666.000, kỳ cuối 6.670.000. Có lãi 12%/năm: gốc trễ chịu 18%/năm, 98.620 đồng. Không
 lãi, theo luật 10%/năm: 54.789 đồng. Lãi cũ không sinh lãi ở cả hai trường hợp. Test: `frontend/tests/draft-xac-nhan-no.test.ts`.
+
+## Chủ dự án đã chấp nhận (24/12/2026)
+
+Đây là lựa chọn của chủ dự án khi duyệt mẫu để thử nghiệm, không phải ý kiến của người có chuyên môn luật.
+
+- Ngoài số ghi trong giấy, bên vay không còn nợ khoản nào khác từ khoản vay này (2đ).
+- Hạn trả mới thay hạn cũ (3d).
+- Tiền lãi cũ không cộng vào gốc và không sinh thêm lãi (4d).
+- Thừa nhận nợ là căn cứ để bắt đầu lại thời hiệu khởi kiện (7g). Mẫu không ghi ngày bắt đầu.
+- Như mẫu vay: trễ gốc chịu lãi 150% (5c); lãi tính từ ngày ký mà trả trễ thì chịu thêm lãi theo khoản 2 Điều 468 (5d); không lãi mà trễ thì mặc định
+  có lãi chậm trả (5a); trả sớm mặc định đủ lãi cả kỳ (6b, 6b_ky); trễ một kỳ thì chưa được đòi cả khoản (5đ).
 
 ## Chưa xác minh được
 
