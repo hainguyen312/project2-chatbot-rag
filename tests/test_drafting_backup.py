@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -18,6 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 THAT = os.getenv("DRAFTING_MONGO_TEST") == "1"
 IMAGE = "mongo:8.0.34"
+# mongod 8.0.34 tự thoát trên nhân Linux của runner GitHub (7.0.0-*-azure): SERVER-121912, docker-library/mongo#765, actions/runner-images#15005.
+# Biến này là cách tránh được nêu ở docker-library/mongo#758; chỉ dùng cho container thử. Bỏ được khi IMAGE lên 8.0.37 trở lên (SERVER-131779);
+# đổi IMAGE thì đổi cùng lúc MONGO_IMAGE ở scripts/backup.sh và scripts/lib/backup_common.sh.
+TRANH_LOI_NHAN = ("-e", "GLIBC_TUNABLES=glibc.pthread.rseq=1")
 
 can_bash = pytest.mark.skipif(os.name == "nt" or any(shutil.which(t) is None for t in ("bash", "flock", "gzip", "sha256sum")), reason="cần Linux có bash, flock, gzip, sha256sum")
 can_mongo = pytest.mark.skipif(not THAT, reason="đặt DRAFTING_MONGO_TEST=1 để chạy với Mongo thật")
@@ -121,23 +126,41 @@ def _d(*a, **k):
     return subprocess.run(["docker", *a], capture_output=True, text=True, timeout=180, check=True, **k).stdout.strip()
 
 
+def _doi_mongo(ten: str, giay: float = 60) -> str:
+    """URI của container khi đã trả lời. Container chết hoặc hết giờ thì báo ngay kèm log: chạy tiếp chỉ ra lỗi "Connection refused" khó hiểu."""
+    from pymongo import MongoClient
+    han, loi = time.monotonic() + giay, ""
+    while True:
+        tt = _d("inspect", "-f", "{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}", ten)
+        if not tt.startswith("running"):
+            ly_do = f"container đã dừng ({tt})"
+            break
+        if time.monotonic() > han:
+            ly_do = f"quá {giay:g} giây chưa kết nối được ({tt}; {loi})"
+            break
+        try:
+            uri = "mongodb://" + _d("port", ten, "27017").splitlines()[0]
+            with MongoClient(uri, serverSelectionTimeoutMS=1000) as c:
+                c.admin.command("ping")
+            return uri
+        except Exception as e:
+            loi = f"{type(e).__name__}: {str(e)[:200]}"
+            time.sleep(0.5)
+    log = subprocess.run(["docker", "logs", "--tail", "60", ten], capture_output=True, text=True, timeout=60)
+    pytest.fail(f"Mongo thử ({IMAGE}) không chạy: {ly_do}. Nhân Linux {platform.release()}.\n--- log container ---\n{log.stdout}{log.stderr}", pytrace=False)
+
+
 @pytest.fixture(scope="module")
 def mongo():
-    from pymongo import MongoClient
     ten = f"thu-drafting-{uuid.uuid4().hex[:8]}"
     _d("network", "create", ten)
     try:
-        _d("run", "-d", "--rm", "--name", ten, "--network", ten, "--memory", "1g", "-p", "127.0.0.1::27017", IMAGE)
-        uri = "mongodb://" + _d("port", ten, "27017").splitlines()[0]
-        for _ in range(60):
-            try:
-                MongoClient(uri, serverSelectionTimeoutMS=1000).admin.command("ping")
-                break
-            except Exception:
-                time.sleep(1)
+        # Không --rm: container chết thì còn log để đọc; `finally` gỡ nó
+        _d("run", "-d", "--name", ten, "--network", ten, "--memory", "1g", *TRANH_LOI_NHAN, "-p", "127.0.0.1::27017", IMAGE)
+        uri = _doi_mongo(ten)
         yield ten, uri
     finally:
-        subprocess.run(["docker", "rm", "-f", ten], capture_output=True)
+        subprocess.run(["docker", "rm", "-f", "-v", ten], capture_output=True)
         subprocess.run(["docker", "network", "rm", ten], capture_output=True)
 
 
@@ -171,6 +194,17 @@ def that(mongo, tmp_path, monkeypatch):
 
     yield C()
     C.goc.drop_database(db)
+
+
+@pytest.mark.parametrize("trang_thai, mong", [("exited exit=139 oom=false", "container đã dừng (exited exit=139"), ("running exit=0 oom=false", "quá 0.2 giây chưa kết nối được")])
+def test_dead_or_silent_mongo_fails_at_once_with_its_log(monkeypatch, trang_thai, mong):
+    monkeypatch.setitem(globals(), "_d", lambda *a, **k: trang_thai if a[0] == "inspect" else "127.0.0.1:1")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, "LOG-CUA-CONTAINER", ""))
+    dau = time.monotonic()
+    with pytest.raises(pytest.fail.Exception) as e:
+        _doi_mongo("x", 0.2)
+    assert mong in str(e.value) and "LOG-CUA-CONTAINER" in str(e.value) and platform.release() in str(e.value)
+    assert time.monotonic() - dau < 10
 
 
 @can_mongo
