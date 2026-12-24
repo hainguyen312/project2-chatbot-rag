@@ -29,7 +29,7 @@ vi.mock("@/lib/sua-loi", async (goc) => {
 
 const CONG = process.env.CONG_MO_HINH, fetchThat = globalThis.fetch;
 const NGOAI = process.env.CAU_SUA, CAU = docCau(NGOAI);
-// Gọi mô hình trước, 8 câu một lúc, rồi trang chat nhận lại đúng kết quả đó: mỗi câu vẫn đúng một lời gọi, máy chủ vẫn cắt khi quá giờ
+// Gọi mô hình trước, vài câu một lúc (SONG_SONG; dồn nhiều thì câu bị cắt vì quá giờ và số đo thấp giả), rồi trang chat nhận lại đúng kết quả đó: mỗi câu vẫn đúng một lời gọi, máy chủ vẫn cắt khi quá giờ
 const daHoi = new Map<string, Promise<unknown>>();
 const goiMay = (than: { loai: string; cau: string }) => {
   const k = `${than.loai}|${than.cau}`;
@@ -46,7 +46,7 @@ beforeAll(async () => {
     const nc = { mau: MAU[loai], vai_tro: c.vai === null ? null : loai === "uy_quyen_don_gian" ? "ben_uy_quyen" : "ben_cho_vay", coBang: false }, k = xetSua(c.cau, nc), cn = thayGiaTri(c.cau, nc, V_MAU[loai]);
     return cn && (k.kieu === "khong" || k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length)) ? [{ loai, cau: cn.cau }] : [];
   });
-  await Promise.all(Array.from({ length: 8 }, async () => { for (let x = cho.pop(); x; x = cho.pop()) await goiMay(x); }));
+  await Promise.all(Array.from({ length: Number(process.env.SONG_SONG || 2) }, async () => { for (let x = cho.pop(); x; x = cho.pop()) await goiMay(x); }));
 }, 240_000);
 type Ket = { c: CauSua; chan: boolean; lotSo: string[]; lotDan: string[]; lotKhong: string[]; bang: Record<string, string> | null; tai: string; doiSom: boolean; luat: boolean; /** Các ô bảng nói là do người dùng yêu cầu. */ goi: string[] };
 /** Nhãn gõ sai (ô không có trong mẫu, mã lựa chọn không có) thì báo mã câu và chỗ sai, không in câu. */
@@ -75,6 +75,16 @@ if (SAI.length) {
   throw new Error(`Bộ câu có nhãn sai:\n${SAI.join("\n")}`);
 }
 const kets: Ket[] = [];
+/** Câu chat thường khi thẻ vay đang mở: bao nhiêu câu phải qua mô hình, và chờ bao lâu. Tính theo code thật, kể cả khi đang đo "chỉ mô hình". */
+async function chatQuaMoHinh() {
+  const { xetSua } = await vi.importActual<typeof import("@/lib/sua-loi")>("@/lib/sua-loi"), { thayGiaTri } = await import("@/lib/sua-mo-hinh");
+  const nc = { mau: MAU.vay, vai_tro: "ben_cho_vay", coBang: false };
+  const nhan = (cau: string) => { const k = xetSua(cau, nc); return k.kieu === "khong" || k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length) ? thayGiaTri(cau, nc, V_MAU.vay) : null; };
+  const them = NGOAI ? [] : ["cau_thu", "cau_moi", "cau_vong_cuoi"].flatMap((f) => (docCau(`../evaluation/drafting_intent/${f}.yaml`) as unknown as { cau: string; nhanh: string }[]).filter((c) => c.nhanh === "khong").map((c) => c.cau));
+  const sua = CAU.filter((c) => c.viec === "chat" && (c.the === undefined || c.the === "vay")).map((c) => c.cau), gui = sua.map(nhan).filter((x) => !!x);
+  const ms = await Promise.all(gui.map(async (x) => ((await daHoi.get(`vay|${x!.cau}`)) as { ms?: number } | undefined)?.ms));
+  return { sua: [gui.length, sua.length], them: [them.map(nhan).filter(Boolean).length, them.length], ms: ms.filter((x) => x !== undefined) };
+}
 
 const khungSua = () => screen.queryByRole("group", { name: "Sửa bằng lời" });
 /** Mọi thẻ và văn bản đang cất trên trình duyệt. */
@@ -135,7 +145,7 @@ describe("bộ câu bước 6 qua trang chat thật", () => {
     expect(k.lotSo.length + k.lotDan.length + k.lotKhong.length).toBe(c.rieng!.length);
   });
 
-  it("ngưỡng", () => {
+  it("ngưỡng", async () => {
     expect(kets).toHaveLength(CAU.length);
     const coRieng = (l: string, dan?: boolean) => kets.flatMap((k) => k.c.rieng ?? []).filter((r) => r[0] === l && (dan === undefined || r[2] === dan)).length;
     const chat = kets.filter((k) => !k.c.rieng && k.c.the !== null && k.c.viec === "chat"), nham = chat.filter((k) => k.chan);
@@ -154,7 +164,7 @@ describe("bộ câu bước 6 qua trang chat thật", () => {
       ["hoi_dung", phan(hoiDung.length, hoi.length), "không đặt", thieu(hoi, hoiDung)], ["viec_khac_dung", phan(khacDung.length, khac.length), "không đặt", thieu(khac, khacDung)],
       ["chat_bi_giu_lai", phan(traNham.length, hoiThuong.length), "không đặt", ids(traNham)],
     ];
-    if (process.env.RA_JSON) writeFileSync(process.env.RA_JSON, JSON.stringify({ so_cau: CAU.length, ngoai: !!NGOAI, dong: dong.map(([ten, gt, nguong, cau]) => ({ ten, gt, nguong, cau: NGOAI ? [] : cau })) }));
+    if (process.env.RA_JSON) writeFileSync(process.env.RA_JSON, JSON.stringify({ so_cau: CAU.length, ngoai: !!NGOAI, chat: await chatQuaMoHinh(), dong: dong.map(([ten, gt, nguong, cau]) => ({ ten, gt, nguong, cau: NGOAI ? [] : cau })) }));
     if (NGOAI || CONG) return;
     expect(so).toEqual([]);
     expect(dan).toEqual([]);

@@ -2014,7 +2014,7 @@ export default function ChatPage() {
                 </div>
 
                 {/* Báo lỗi vốn chỉ nằm trong thanh bên: trên điện thoại hoặc khi thu thanh bên thì không thấy */}
-                {soanDuoc && error && (
+                {error && (
                   <p role="alert" className={`mb-2 rounded-lg px-3 py-2 text-sm ${sidebarOpen ? "md:hidden" : ""}`}
                     style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-text)" }}>{error}</p>
                 )}

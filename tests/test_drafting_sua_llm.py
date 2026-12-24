@@ -73,7 +73,7 @@ def test_qua_gio_thi_bo():
 
 
 def test_cac_ban_loi_dan():
-    assert sua_llm.LOI_DAN_DUNG == "v1" and len(set(sua_llm.LOI_DAN.values())) == len(sua_llm.LOI_DAN) == 3
+    assert sua_llm.LOI_DAN_DUNG == "v2" and len(set(sua_llm.LOI_DAN.values())) == len(sua_llm.LOI_DAN) == 3
     for ban in sua_llm.LOI_DAN:
         m = May(_sua(_doi("lai_suat", "[PHAN_TRAM_1]")))
         assert sua_llm.hoi(m, "vay", CAU, loi_dan=ban)["viec"] == "sua"
