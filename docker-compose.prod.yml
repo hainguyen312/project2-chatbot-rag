@@ -218,7 +218,9 @@ services:
       CHAT_ESCALATE_V2: ${CHAT_ESCALATE_V2:-1}
       # Soạn thảo văn bản trong chat (docs/specs/drafting-v1). Mặc định tắt. DRAFTING_TYPES: mã loại được bật, vd vay,xac_nhan_no;
       # rỗng thì chỉ loại đã được người có chuyên môn duyệt. Mẫu chưa đối chiếu không bật được ở đây.
+      # DRAFTING_USERS: uid Firebase được soạn, cách nhau dấu phẩy; rỗng là không ai, đúng một dấu * là mọi người.
       DRAFTING: ${DRAFTING:-0}
+      DRAFTING_USERS: ${DRAFTING_USERS:-}
       DRAFTING_TYPES: ${DRAFTING_TYPES:-}
       # Lưu văn bản vào tài khoản (03-thiet-ke.md mục 12). Mặc định tắt; thiếu một biến dưới đây thì không lưu gì, tên biến thiếu ghi ở log lúc khởi động.
       DRAFTING_STORAGE: ${DRAFTING_STORAGE:-0}

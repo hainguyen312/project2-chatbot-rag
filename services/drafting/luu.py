@@ -114,7 +114,7 @@ def thieu() -> list[str]:
     """Tên các biến còn thiếu hoặc sai khi đã bật DRAFTING_STORAGE; không bao giờ có giá trị."""
     if not flags._on(STORAGE):
         return []
-    return [ten for ten, ok in ((flags.DRAFTING, flags.on()), (KEYS, doc_khoa()[1]), (f"{CONTACT_NAME}/{CONTACT_EMAIL}", lien_he()), (USERS, _duoc_phep())) if not ok]
+    return [ten for ten, ok in ((flags.DRAFTING, flags.on()), (flags.USERS, flags.ai()), (KEYS, doc_khoa()[1]), (f"{CONTACT_NAME}/{CONTACT_EMAIL}", lien_he()), (USERS, _duoc_phep())) if not ok]
 
 
 def _duoc_phep() -> set[str]:
@@ -122,7 +122,8 @@ def _duoc_phep() -> set[str]:
 
 
 def ghi_duoc(uid: str) -> bool:
-    return flags._on(STORAGE) and not thieu() and uid in _duoc_phep()
+    """Lưu mới cần được soạn. Người đã rời DRAFTING_USERS chỉ còn mở, tải và xoá văn bản cũ."""
+    return flags._on(STORAGE) and not thieu() and flags.cho(uid) and uid in _duoc_phep()
 
 
 @lru_cache(maxsize=1)
@@ -357,10 +358,10 @@ class Kho:
             ban.append(x)
         if not any(b["mo_duoc"] for b in ban):
             raise Loi(503, *KHONG_MO)
-        # Kèm mẫu hiện tại để dựng lại: tắt DRAFTING hay bỏ loại khỏi DRAFTING_TYPES thì văn bản đã lưu vẫn mở được
+        # Kèm mẫu hiện tại để dựng lại: tắt DRAFTING, bỏ loại khỏi DRAFTING_TYPES hay đưa người này khỏi DRAFTING_USERS thì văn bản đã lưu vẫn mở được
         from . import khai_bao
 
-        return {**tom, "ban": ban, "mau": (khai_bao(d["loai"]) or {**LOAI[d["loai"]].xuat(), "ra_soat": None}) if co else None}
+        return {**tom, "ban": ban, "mau": (khai_bao(d["loai"], uid) or {**LOAI[d["loai"]].xuat(), "ra_soat": None}) if co else None}
 
     # xoá: ghi dấu đã xoá trước, để lỗi giữa chừng cũng không khiến bản sao lưu làm văn bản sống lại
     def _danh_dau(self, ids: list[str]) -> None:

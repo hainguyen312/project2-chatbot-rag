@@ -54,7 +54,7 @@ import { docVanBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { XoaChat } from "@/components/chat/DraftLuu";
-import { cungThe, doiMa, hienMuc, useTinhTrang } from "@/lib/draft-luu";
+import { cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang } from "@/lib/draft-luu";
 import { chuPhien } from "@/lib/chu-phien";
 import { TypeText } from "@/components/motion/TypeText";
 
@@ -222,6 +222,8 @@ export default function ChatPage() {
     | { loai: "can_cu"; passages: Passage[]; idx: number; focus: { index: number; nonce: number } | null }
     | { loai: "van_ban"; chatId: string; id: string; nonce: number } | null>(null);
   const tinhTrang = useTinhTrang(authUser?.uid ?? null, getIdToken), coVanBan = hienMuc(tinhTrang);
+  /** Tài khoản này được soạn văn bản. Không thì trang chat như bản tắt cờ: thẻ cũ chỉ còn là chữ. */
+  const soanDuoc = duocSoan(tinhTrang, userId);
   /** Đoạn chat đang hỏi "xoá cả văn bản đã lưu không". */
   const [xoaChat, setXoaChat] = useState<{ id: string; ten: string; the: string[] } | null>(null);
   const canCu = khung?.loai === "can_cu" ? khung : null;
@@ -510,11 +512,11 @@ export default function ChatPage() {
   }, []);
   useEffect(() => {
     const s = suaRef.current;
-    if (!DRAFTING || !s || !initialized || !authUser) return;
+    if (!soanDuoc || !s || !initialized || !authUser) return;
     suaRef.current = null;
     void suaTuTrang(s.ma, s.so);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chạy một lần khi danh sách chat đã tải
-  }, [initialized, authUser]);
+  }, [initialized, authUser, soanDuoc]);
 
   /** Người dùng đã đồng ý gửi: gửi đúng phiên bản đang xem, đã thay nhãn, tới /review/prepare, rồi hiện thẻ xác nhận dưới thẻ file. */
   async function raSoatVanBan(chatId: string, id: string, so: number, dongKhung: boolean) {
@@ -641,6 +643,7 @@ export default function ChatPage() {
       const giu = keepCards(nextMessages, chatActions.getChat(chatId)?.messages);
       const sent = draft ? markDraft(giu, draftMark(draft)) : giu;
       if (draft && DRAFTING) {
+        daSoan(userId);
         const p = planDraft(sent, draft, crypto.randomUUID(), daNhapThe);
         catThe({ moi: p.moi });
         await chatActions.patchChat(chatId, { messages: p.messages });
@@ -660,8 +663,9 @@ export default function ChatPage() {
         body: JSON.stringify({
           prompt: promptOut,
           history: historyForLLM(law ? nextMessages.slice(0, lawIdx) : nextMessages),
-          ...draftRequest(),
-          ...cardRequest(nextMessages),
+          // Chưa biết có được soạn không thì vẫn gửi, máy chủ quyết định; biết là không thì gửi như bản tắt cờ
+          ...draftRequest(DRAFTING && tinhTrang?.soan !== false),
+          ...cardRequest(nextMessages, DRAFTING && tinhTrang?.soan !== false),
           ...(law ? { hoi_luat: true } : {}),
           query_mode: queryMode,
           user_id: userId,
@@ -1617,7 +1621,7 @@ export default function ChatPage() {
                     )}
                     {activeChat.messages.map((m, idx) => {
                       if (idx === revealHideIdx) return null;
-                      const row = DRAFTING && m.kind === "draft" && m.draft ? (
+                      const row = soanDuoc && m.kind === "draft" && m.draft ? (
                         <DraftCardView key={`${m.draft.the}:${m.draft.id}:${m.draft.sua ?? 0}`} card={m.draft} content={m.content} uid={userId} getToken={getIdToken} busy={sending}
                           openId={openCard(activeChat.messages)?.id ?? null}
                           onPatch={(id, doi: Partial<DraftCard>) => doiThe(activeChat._id, (ms) => ({ messages: patchCard(ms, id, doi) }))}
@@ -1628,7 +1632,7 @@ export default function ChatPage() {
                             const cu = openCard(activeChat.messages)?.id;
                             void doiThe(activeChat._id, thayThe(id, bo)).then(() => { if (!bo && cu) toiThe(cu); });
                           }} />
-                      ) : DRAFTING && m.kind === "draft_file" && m.draft_file ? (
+                      ) : soanDuoc && m.kind === "draft_file" && m.draft_file ? (
                         <>
                         <DraftFileCard file={m.draft_file} uid={userId} token={getIdToken} onEdit={(so) => void suaVanBan(activeChat._id, m.draft_file!.id, so, false)} dangXem={vanBanMo?.id === m.draft_file.id}
                           onOpen={() => moVanBan(activeChat._id, m.draft_file!.id)} onRefill={() => void suaVanBan(activeChat._id, m.draft_file!.id, null, false)} />

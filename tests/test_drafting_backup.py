@@ -171,7 +171,7 @@ def that(mongo, tmp_path, monkeypatch):
     from services.drafting import flags, luu
     ten, uri = mongo
     db = f"thu_{uuid.uuid4().hex[:8]}"
-    for k, v in {flags.DRAFTING: "1", flags.TYPES: "xac_nhan_no", flags.ALLOW_NHAP: "1", luu.STORAGE: "1", luu.USERS: "a,b", luu.KEYS: "k1:" + base64.b64encode(b"\7" * 32).decode(),
+    for k, v in {flags.DRAFTING: "1", flags.USERS: "*", flags.TYPES: "xac_nhan_no", flags.ALLOW_NHAP: "1", luu.STORAGE: "1", luu.USERS: "a,b", luu.KEYS: "k1:" + base64.b64encode(b"\7" * 32).decode(),
                  luu.CONTACT_NAME: "Người Phụ Trách", luu.CONTACT_EMAIL: "lien.he@example.com", "MONGODB_URI": uri, "MONGODB_DB": db}.items():
         monkeypatch.setenv(k, v)
     (tmp_path / "env").write_text(f"MONGODB_URI=mongodb://{ten}:27017\nMONGODB_DB={db}\n")

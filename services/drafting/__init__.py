@@ -1,6 +1,6 @@
 """Soạn thảo văn bản trong chat (docs/specs/drafting-v1), cờ DRAFTING. Bước 2: chỉ nhận diện và trả sự kiện `draft`.
 
-`nhan_dien` là cửa vào duy nhất của rag_api: trả None thì chat chạy đúng như khi tắt cờ.
+`nhan_dien` là cửa vào duy nhất của rag_api: trả None thì chat chạy đúng như khi tắt cờ. Người ngoài DRAFTING_USERS luôn nhận None.
 """
 from __future__ import annotations
 
@@ -15,15 +15,16 @@ from .types import LOAI
 CHAT = ("khong", "hoi_dap")            # hai nhánh đi tiếp như chat hiện tại
 
 
-def bat() -> bool:
-    return flags.on() and bool(flags.loai_bat())
+def bat(uid: str) -> bool:
+    """Người này được soạn và có ít nhất một loại đang bật."""
+    return flags.cho(uid) and bool(flags.loai_bat())
 
 
-def nhan_dien(cau: str, *, ho_tro_the: bool, the: Any = None, chat_co_hop_dong: bool = False, hoi_luat: bool = False,
+def nhan_dien(cau: str, *, uid: str, ho_tro_the: bool, the: Any = None, chat_co_hop_dong: bool = False, hoi_luat: bool = False,
               client: Any = None) -> Optional[KetQua]:
-    """None khi tắt cờ, trình duyệt không hỗ trợ thẻ, người dùng vừa bấm [Tôi đang hỏi về pháp luật], hoặc chat_safety có nhãn khác
+    """None khi tắt cờ, người dùng ngoài danh sách, trình duyệt không hỗ trợ thẻ, người dùng vừa bấm [Tôi đang hỏi về pháp luật], hoặc chat_safety có nhãn khác
     "luat" (đòi gặp người, chê câu trả lời, tin nhắn nguy hiểm). chat_safety xét bằng code nên vẫn xét khi tắt CHAT_ESCALATE_V2."""
-    if not ho_tro_the or hoi_luat or not bat():
+    if not ho_tro_the or hoi_luat or not bat(uid):
         return None
     try:
         an_toan = chat_safety.xet(cau)
@@ -51,9 +52,9 @@ def the_draft(kq: KetQua) -> dict[str, Any]:
     return su_kien.dung(kq, flags.loai_bat())
 
 
-def khai_bao(ma: str) -> Optional[dict[str, Any]]:
-    """Khai báo trường và điều khoản của một loại đang bật, cho thẻ điền ở trình duyệt. None: tắt cờ, loại chưa bật hoặc chưa có mẫu."""
-    if not flags.on() or ma not in flags.loai_bat() or not LOAI[ma].co_mau:
+def khai_bao(ma: str, uid: str) -> Optional[dict[str, Any]]:
+    """Khai báo trường và điều khoản của một loại đang bật, cho thẻ điền ở trình duyệt. None: tắt cờ, người dùng ngoài danh sách, loại chưa bật hoặc chưa có mẫu."""
+    if not flags.cho(uid) or ma not in flags.loai_bat() or not LOAI[ma].co_mau:
         return None
     d = LOAI[ma].xuat()
     for t, goc in zip(d["truong"], LOAI[ma].khai_bao["truong"]):

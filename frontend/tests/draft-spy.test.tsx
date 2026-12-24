@@ -57,6 +57,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   const chat = () => ({ _id: "c1", title: "Cuộc trò chuyện 1", title_source: "auto", pinned: false, ...luu });
   if (url === "/api/chats" && method === "GET") return ok({ chats: [chat()] });
   if (url === "/api/chats/c1") { Object.assign(luu, JSON.parse(raw)); return ok({ chat: chat() }); }
+  if (url === "/api/drafting/storage") return ok({ ghi_duoc: false, con_van_ban: false, dong_y: null, soan: true });
   if (url === "/api/drafting/types/vay") return ok({ ...VAY, ra_soat: "vay" });
   if (url === "/api/drafting/types/xac_nhan_no") return ok({ ...NO, ra_soat: "vay" });
   if (url === "/api/drafting/types/uy_quyen_don_gian") return ok({ ...KHAI_BAO_UQ, ra_soat: null });

@@ -404,6 +404,7 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 | Biến | Bật cái gì |
 |---|---|
 | `DRAFTING` | `intent.py` trong `/rag/stream`, `/rag/chat`; endpoint `/drafting/*` |
+| `DRAFTING_USERS` | uid Firebase được soạn, cách nhau dấu phẩy. Rỗng = không ai; đúng một dấu `*` = mọi người; `*` lẫn với uid thì chỉ tính các uid ghi rõ. Xem dưới bảng |
 | `DRAFTING_TYPES` | Danh sách mã loại được bật, vd `vay,xac_nhan_no`. Rỗng → chỉ loại `da_duyet`. Loại `thu_nghiem` phải ghi rõ mã ở đây; loại `nhap` không bật được khi chạy production |
 | `DRAFTING_ALLOW_NHAP` | Chỉ ở máy phát triển: cho chạy mẫu mức `nhap` đã ghi mã ở `DRAFTING_TYPES`. Không có trong `docker-compose.prod.yml` (test giữ) |
 | `NEXT_PUBLIC_DRAFTING` | Giao diện thẻ. Cần `DRAFTING` ở backend |
@@ -413,6 +414,16 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 | `DRAFTING_STORAGE_KEYS` | Không phải cờ: khoá mã hoá, dạng `<mã khoá>:<32 byte base64>`, nhiều khoá cách nhau dấu phẩy. Bí mật, không có giá trị mặc định, không ghi log |
 
 `DRAFTING_STORAGE` không cần cờ frontend riêng: giao diện hỏi `GET /drafting/storage`.
+
+**Người ngoài `DRAFTING_USERS`**, trên cùng bản build có `NEXT_PUBLIC_DRAFTING=1`:
+
+- Backend dừng ở `flags.cho(uid)` trước mọi bước nhận diện: câu trả lời và các lời gọi giống hệt lúc tắt `DRAFTING`, không thêm lời gọi mô hình. `/drafting/types/{ma}` trả 404.
+- `GET /drafting/storage` có `soan: true` chỉ khi được soạn; người khác nhận đúng trả lời như khi tắt cờ. Giao diện dựa vào đó: không vẽ thẻ, không gửi `ho_tro_the`,
+  thẻ cũ trong đoạn chat chỉ còn là chữ. Trình duyệt nhớ lần trả lời gần nhất (`localStorage`, khoá `draft-quyen:<uid>`, chỉ có chữ `soan` hoặc `van`) để mất mạng thì
+  người được soạn không mất thẻ, người khác không thấy mục lạ.
+- Người đã rời danh sách: "Văn bản của tôi" vẫn mở, tải, xoá được; không sửa, không lưu mới. Mẫu của đúng văn bản đó vẫn đi kèm để dựng lại. Bản chưa lưu còn trong thẻ trình
+  duyệt thì không mở lại được từ chat.
+- File JavaScript của trang vẫn chứa mã phần soạn thảo: ai mở công cụ của trình duyệt đọc được chữ trong đó, nhưng không lấy được mẫu và không chạy được.
 
 Nối đủ vào `docker-compose.prod.yml` và `frontend/Dockerfile`; mở rộng `test_flags_wiring.py` cho các cờ này.
 Backend bật mà frontend tắt: sự kiện `draft` bị bỏ qua làm câu trả lời trống → backend chỉ trả `draft` khi request có
@@ -475,14 +486,14 @@ văn bản mới một lần; bản sửa không hỏi lại, trừ khi câu h�
 
 | Route | Việc |
 |---|---|
-| `GET /drafting/storage` | `{ghi_duoc, con_van_ban, dong_y}`. `con_van_ban: null` khi không đọc được Mongo. `dong_y: null` khi `ghi_duoc: false` |
+| `GET /drafting/storage` | `{ghi_duoc, con_van_ban, dong_y}`, thêm `soan: true` cho người được soạn (mục 9). `con_van_ban: null` khi không đọc được Mongo. `dong_y: null` khi `ghi_duoc: false` |
 | `GET /drafting/docs?truoc=…` | 50 văn bản một trang, mới trước; `tiep: null` là hết |
 | `POST /drafting/docs` | `{loai, phien_ban_mau, vai_tro, v, ma_the, dong_y}`. `ma_the`: UUID của thẻ; gửi lại lần hai → 409 `da_luu` kèm `id` |
 | `POST /drafting/docs/{id}/versions` | `{phien_ban_mau, vai_tro, v, so_hien_co}`. Lệch số phiên bản → 409 `ban_cu`, không ghi đè. Khác vai → 409 `doi_vai` / `khong_ro_vai` |
 | `GET /drafting/docs/{id}` | Mọi phiên bản, mỗi bản có `v`, `vai_tro`, `mau_da_doi`, `o_khong_luu`. Kèm `mau`: khai báo hiện tại để dựng lại, có cả khi đã tắt `DRAFTING` |
 | `DELETE /drafting/docs/{id}`, `DELETE /drafting/docs` | Xoá một; xoá tất cả |
 
-- `ghi_duoc` cần đủ: `DRAFTING`, `DRAFTING_STORAGE`, khoá đúng dạng, tên và email liên hệ, uid nằm trong `DRAFTING_STORAGE_USERS`. Thiếu thì chỉ chặn ghi (503);
+- `ghi_duoc` cần đủ: `DRAFTING`, uid nằm trong `DRAFTING_USERS`, `DRAFTING_STORAGE`, khoá đúng dạng, tên và email liên hệ, uid nằm trong `DRAFTING_STORAGE_USERS`. Thiếu thì chỉ chặn ghi (503);
   danh sách, mở, xoá luôn chạy. Lúc khởi động, log nêu **tên** biến còn thiếu.
 - Văn bản của người khác và văn bản không tồn tại trả 404 như nhau.
 - Lỗi trả câu cố định, chỉ nêu mã ô có trong mẫu, không bao giờ nhắc lại giá trị. Không dùng mô hình pydantic: lỗi 422 mặc định của FastAPI chép lại giá trị.

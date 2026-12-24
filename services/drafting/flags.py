@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 
 DRAFTING = "DRAFTING"
+USERS = "DRAFTING_USERS"              # uid Firebase được soạn, cách nhau dấu phẩy; rỗng → không ai; đúng một dấu "*" → mọi người
 TYPES = "DRAFTING_TYPES"              # mã loại được bật, cách nhau dấu phẩy; rỗng → chỉ loại da_duyet
 ALLOW_NHAP = "DRAFTING_ALLOW_NHAP"    # chỉ ở máy phát triển: cho chạy mẫu mức nhap. KHÔNG nối vào docker-compose.prod.yml
 
@@ -14,6 +15,16 @@ def _on(name: str) -> bool:
 
 def on() -> bool:
     return _on(DRAFTING)
+
+
+def ai() -> set[str]:
+    return {x.strip() for x in os.getenv(USERS, "").split(",") if x.strip()}
+
+
+def cho(uid: str) -> bool:
+    """Người này được soạn. "*" lẫn với uid thì không coi là mọi người: gõ nhầm không được mở cho tất cả."""
+    ds = ai()
+    return on() and bool(uid) and (ds == {"*"} or (uid != "*" and uid in ds))
 
 
 def loai_bat() -> list[str]:

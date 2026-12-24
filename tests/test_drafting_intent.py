@@ -45,19 +45,34 @@ def _json(**k):
 @pytest.fixture
 def bat_vay(monkeypatch):
     monkeypatch.setenv(flags.DRAFTING, "1")
+    monkeypatch.setenv(flags.USERS, "u1")
     monkeypatch.setenv(flags.TYPES, "vay")
     monkeypatch.setenv(flags.ALLOW_NHAP, "1")
+
+
+@pytest.mark.parametrize("ds, duoc, khong", [
+    (None, "", "a"), ("", "", "a"), (" , ,", "", "a"), ("a,b", "ab", "c"), (" a , b ", "ab", "c*"), ("*", "ab", ""), (" * ", "ab", ""),
+    ("*,a", "a", "b*"), ("a,*", "a", "b*"), ("**", "", "a"),            # "*" lẫn với uid: chỉ uid ghi rõ
+])
+def test_who_may_draft(monkeypatch, ds, duoc, khong):
+    monkeypatch.setenv(flags.DRAFTING, "1")
+    if ds is not None:
+        monkeypatch.setenv(flags.USERS, ds)
+    assert all(flags.cho(u) for u in duoc) and not any(flags.cho(u) for u in khong) and not flags.cho("")
+    monkeypatch.setenv(flags.DRAFTING, "0")
+    assert not any(flags.cho(u) for u in duoc)
 
 
 # ── cờ và khai báo ───────────────────────────────────────────────────────────
 def test_off_by_default_and_draft_level_needs_dev_flag(monkeypatch):
-    assert not drafting.bat()
+    assert not drafting.bat("u1")
     monkeypatch.setenv(flags.DRAFTING, "1")
+    monkeypatch.setenv(flags.USERS, "u1")
     monkeypatch.setenv(flags.TYPES, "vay")
-    assert flags.loai_bat() == [] and not drafting.bat()           # mẫu mức nhap: bật nhầm ở production cũng không chạy
-    assert drafting.nhan_dien("soạn hợp đồng vay tiền", ho_tro_the=True) is None
+    assert flags.loai_bat() == [] and not drafting.bat("u1")           # mẫu mức nhap: bật nhầm ở production cũng không chạy
+    assert drafting.nhan_dien("soạn hợp đồng vay tiền", uid="u1", ho_tro_the=True) is None
     monkeypatch.setenv(flags.ALLOW_NHAP, "1")
-    assert flags.loai_bat() == ["vay"] and drafting.bat()
+    assert flags.loai_bat() == ["vay"] and drafting.bat("u1") and not drafting.bat("u2")
     monkeypatch.setenv(flags.TYPES, "")
     assert flags.loai_bat() == []                                   # rỗng: chỉ loại da_duyet
 
@@ -194,16 +209,16 @@ def test_wrong_card_state_is_ignored():
 
 # ── loại chưa bật ────────────────────────────────────────────────────────────
 def test_type_not_enabled_stays_in_the_question(bat_vay):
-    kq = drafting.nhan_dien("Viết giấy vay tiền", ho_tro_the=True)
+    kq = drafting.nhan_dien("Viết giấy vay tiền", uid="u1", ho_tro_the=True)
     e = drafting.the_draft(kq)
     assert e["the"] == "lam_ro" and "đưa" in e["cau_hoi"] and [c["loai"] for c in e["lua_chon"]] == ["vay", "xac_nhan_no"]
     loi = "Mình chưa soạn được loại này. Hiện mình soạn được: hợp đồng vay tiền."
     assert "loi" not in e["lua_chon"][0] and e["lua_chon"][1]["loi"] == loi
-    e = drafting.the_draft(drafting.nhan_dien("làm giúp tôi giấy xác nhận nợ", ho_tro_the=True))
+    e = drafting.the_draft(drafting.nhan_dien("làm giúp tôi giấy xác nhận nợ", uid="u1", ho_tro_the=True))
     assert e["the"] == "huong_dan" and e["loai"] == "xac_nhan_no" and e["loi"] == loi and "goi_y" not in e
     # gõ chữ trả lời câu hỏi cũng vậy: không tự dẫn sang vay
     the = {"id": "a", "the": "lam_ro", "loai": None, "luot": 1, "ung_vien": ["vay", "xac_nhan_no"]}
-    e = drafting.the_draft(drafting.nhan_dien("rồi, đưa rồi", ho_tro_the=True, the=the))
+    e = drafting.the_draft(drafting.nhan_dien("rồi, đưa rồi", uid="u1", ho_tro_the=True, the=the))
     assert e["the"] == "huong_dan" and e["loai"] == "xac_nhan_no"
 
 
@@ -288,25 +303,25 @@ def test_tier_2_never_opens_a_card():
                                  "chồng tôi đang đánh tôi, viết giấy vay tiền giúp tôi"])
 def test_safety_label_goes_first(bat_vay, cau):
     for the in (None, {"id": "a", "the": "dien", "loai": "vay", "luot": 1}):
-        assert drafting.nhan_dien(cau, ho_tro_the=True, the=the) is None
+        assert drafting.nhan_dien(cau, uid="u1", ho_tro_the=True, the=the) is None
 
 
 def test_entry_guards_and_errors(bat_vay, monkeypatch, capsys):
     cau = "soạn hợp đồng vay tiền"
-    assert drafting.nhan_dien(cau, ho_tro_the=True).nhanh == "ro"
-    assert drafting.nhan_dien(cau, ho_tro_the=False) is None and drafting.nhan_dien(cau, ho_tro_the=True, hoi_luat=True) is None
+    assert drafting.nhan_dien(cau, uid="u1", ho_tro_the=True).nhanh == "ro"
+    assert drafting.nhan_dien(cau, uid="u1", ho_tro_the=False) is None and drafting.nhan_dien(cau, uid="u1", ho_tro_the=True, hoi_luat=True) is None
 
     def hong(*a, **k):
         raise ValueError(cau)
     monkeypatch.setattr(intent, "xet", hong)
     capsys.readouterr()
-    assert drafting.nhan_dien(cau, ho_tro_the=True) is None
+    assert drafting.nhan_dien(cau, uid="u1", ho_tro_the=True) is None
     assert cau not in capsys.readouterr().out
 
 
 def test_log_has_only_branch_and_type(bat_vay, capsys):
-    drafting.nhan_dien("soạn hợp đồng cho Nguyễn Văn Bình vay 50 triệu", ho_tro_the=True)
-    drafting.nhan_dien(MO_HO, ho_tro_the=True, client=_client(loi=RuntimeError("Nguyễn Văn Bình")))
+    drafting.nhan_dien("soạn hợp đồng cho Nguyễn Văn Bình vay 50 triệu", uid="u1", ho_tro_the=True)
+    drafting.nhan_dien(MO_HO, uid="u1", ho_tro_the=True, client=_client(loi=RuntimeError("Nguyễn Văn Bình")))
     assert capsys.readouterr().out.splitlines() == ["[SoanThao] nhanh=ro loai=vay", "[SoanThao] tầng 2 lỗi: RuntimeError", "[SoanThao] nhanh=lam_ro loai=-"]
 
 

@@ -9,7 +9,8 @@ import { DRAFTING } from "@/lib/drafting";
 import { hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
 
 export type DongY = { phien_ban: number; tieu_de: string; doan: string[]; dong_y: string; khong: string };
-export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null };
+/** `soan`: tài khoản này được soạn văn bản (DRAFTING_USERS ở backend); null: chưa hỏi được. */
+export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null; soan: boolean | null };
 export type DongLuu = { id: string; ma_the: string; loai: string; ten: string; tao_luc: string; sua_luc: string; so_phien_ban: number; mo_duoc: boolean };
 type BanLuu = { so: number; luc: string; mo_duoc: boolean; vai_tro?: string; v?: GiaTri; mau_da_doi?: boolean; o_khong_luu?: string[] };
 export type VanBanLuu = DongLuu & { ban: BanLuu[]; mau: MauVanBan | null };
@@ -40,6 +41,21 @@ const nghe = new Set<() => void>();
 const bao = () => nghe.forEach((f) => f());
 const dat = (uid: string, d: TinhTrang | null) => { tt = { uid, d }; bao(); };
 
+// Lần gần nhất máy chủ trả lời: "soan" được soạn, "van" chỉ còn văn bản đã lưu, không có gì thì chưa từng thấy. Dùng khi đang hỏi hoặc mất
+// mạng, để người được soạn không mất thẻ đang điền dở và người ngoài danh sách không thấy mục lạ.
+const khoaNho = (uid: string) => `draft-quyen:${uid}`;
+function docNho(uid: string): string | null { try { return localStorage.getItem(khoaNho(uid)); } catch { return null; } }
+function ghiNho(uid: string, d: "soan" | "van" | null): void {
+  try { if (d) localStorage.setItem(khoaNho(uid), d); else localStorage.removeItem(khoaNho(uid)); } catch { /* không nhớ được thì lần sau hỏi lại */ }
+}
+/** Được hiện thẻ và nút soạn cho tài khoản này. */
+export const duocSoan = (d: TinhTrang | null, uid: string | null): boolean => DRAFTING && (d?.soan ?? (!!uid && docNho(uid) === "soan"));
+/** Máy chủ vừa trả thẻ soạn cho tài khoản này. */
+export function daSoan(uid: string): void {
+  ghiNho(uid, "soan");
+  if (tt?.uid === uid && tt.d && !tt.d.soan) dat(uid, { ...tt.d, soan: true });
+}
+
 const cauDung = (c: unknown): c is DongY => {
   const d = c as DongY | null;
   return !!d && typeof d.phien_ban === "number" && Array.isArray(d.doan) && d.doan.length > 0 && [d.tieu_de, d.dong_y, d.khong, ...d.doan].every((x) => typeof x === "string" && !!x);
@@ -47,9 +63,11 @@ const cauDung = (c: unknown): c is DongY => {
 export async function taiTinhTrang(uid: string, token: LayToken): Promise<TinhTrang> {
   const r = await goiLuu<TinhTrang>(token, "GET", "storage");
   const khong = r.status === 404 || r.status === 401;              // máy chủ chưa có tính năng này, hoặc hết phiên đăng nhập
-  // Chưa kiểm được: bản build có soạn thảo thì coi là có thể còn văn bản; bản tắt cờ thì không tự nhiên hiện thêm mục mới
+  const nho = docNho(uid), soan = r.ok ? r.d.soan === true : khong ? false : nho === "soan" ? true : null;
+  if (r.ok) ghiNho(uid, soan ? "soan" : r.d.con_van_ban === true || (r.d.con_van_ban !== false && nho) ? "van" : null);
+  // Chưa kiểm được còn văn bản hay không: chỉ coi là có thể còn khi trình duyệt này từng thấy tài khoản được soạn hoặc có văn bản
   const dongY = cauDung(r.d.dong_y) ? r.d.dong_y : null;
-  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING ? null : false) };
+  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan };
   if (tt?.uid === uid) dat(uid, d);
   return d;
 }
