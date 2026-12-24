@@ -104,6 +104,17 @@ describe("trang chat, đã có thẻ", () => {
     sach(TEN, SO, "0912345678");
   });
 
+  it("gửi lại đúng số đã nằm trong khay: vẫn không có nút cứ gửi", async () => {
+    await dungCanh({ the: null });
+    may.suKien = DIEN();
+    await moChat();
+    await guiCau(`soạn hợp đồng vay tiền, bên kia có căn cước ${SO}`);
+    await screen.findByRole("button", { name: "Tạo văn bản" });
+    await guiCau(`${SO} là số gì`);
+    expect(dangHoi()?.textContent).toContain("số căn cước");
+    expect(screen.queryByRole("button", { name: "Không phải, cứ gửi" })).toBeNull();
+  });
+
   it("giá trị đang nằm trong thẻ, gõ không dấu, cũng bị chặn", async () => {
     await dungCanh({});
     await moChat();

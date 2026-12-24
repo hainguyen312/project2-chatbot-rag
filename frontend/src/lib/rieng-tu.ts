@@ -8,7 +8,7 @@ export const TEN_LOAI: Record<LoaiRieng, string> = {
 };
 /** `cua`: mã bên, "toi" là chính người dùng, null là câu không nói rõ. `chac`: không cho bỏ chặn. */
 export type Rieng = { loai: LoaiRieng; tu: number; den: number; chu: string; cua: string | null; chac: boolean };
-/** Giá trị đã biết là thông tin nhận dạng. `chac` false: trước đó chỉ nghi, vẫn cho bỏ chặn. */
+/** Giá trị đã biết là thông tin nhận dạng. `chac` false: trước đó chỉ nghi, vẫn cho bỏ chặn; số giấy tờ, điện thoại, tài khoản, email thì không bao giờ. */
 export type BietSan = { loai: LoaiRieng; chu: string; chac?: boolean };
 
 export const boDau = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D");
@@ -112,7 +112,7 @@ export function timRieng(cau: string, biet: BietSan[] = [], chiBiet = false): Ri
     const laSo = /^[\d\s.+-]+$/.test(b.chu), n = chuSo(b.chu), chu = boDau(chuThuong(chuanGoc(b.chu))).trim();
     if (laSo ? n.length < 6 : chu.length < 5 || !/\s/.test(chu)) continue;
     const m = laSo ? n.split("").join("[ .\\-–_]{0,2}") : chu.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-    moi(new RegExp(`(?<![\\p{L}\\p{N}])${m}(?![\\p{L}\\p{N}])`, "gu"), khongDau, (x) => lay(b.loai, x.index, x.index + x[0].length, b.chac !== false));
+    moi(new RegExp(`(?<![\\p{L}\\p{N}])${m}(?![\\p{L}\\p{N}])`, "gu"), khongDau, (x) => lay(b.loai, x.index, x.index + x[0].length, b.chac !== false || !/^(?:CA_NHAN|DIA_CHI|NAM_SINH)$/.test(b.loai)));
   }
   if (chiBiet) return ra.sort((a, b) => a.tu - b.tu).map((d) => ({ ...d, cua: null }));
 
