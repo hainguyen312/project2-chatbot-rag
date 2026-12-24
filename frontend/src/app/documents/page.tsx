@@ -1,5 +1,6 @@
 "use client";
-/** "Văn bản của tôi": văn bản đã lưu vào tài khoản (docs/specs/drafting-v1/03-thiet-ke.md mục 12). Tắt cờ lưu vẫn xem, tải và xoá được. */
+/** "Văn bản của tôi": văn bản đã lưu vào tài khoản (docs/specs/drafting-v1/03-thiet-ke.md mục 12). Tắt cờ lưu vẫn xem, tải và xoá được.
+ *  Tài khoản không có mục này (cùng điều kiện với thanh bên) thì trang không nói gì về nó, chỉ đưa về trang hỏi đáp. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,7 @@ import { HopThoai, chinh, nguy, nut, phu } from "@/components/chat/HopThoai";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { docVanBan, moiVanBan } from "@/lib/draft-doc";
-import { banDangGiu, chuLoi, duocSoan, trang, useTinhTrang, xoaDaLuu, type DongLuu, type LayToken } from "@/lib/draft-luu";
+import { banDangGiu, chuLoi, duocSoan, hienMuc, trang, useTinhTrang, xoaDaLuu, type DongLuu, type LayToken } from "@/lib/draft-luu";
 import { type DraftFile } from "@/lib/drafting";
 
 const luc = (s: string) => new Date(s).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
@@ -19,13 +20,20 @@ const luc = (s: string) => new Date(s).toLocaleString("vi-VN", { hour: "2-digit"
 export default function DocumentsPage() {
   const { user, loading, getIdToken } = useAuth();
   const [toi, doiNen] = useThemeMode();
+  const router = useRouter();
+  const uid = user?.uid ?? null, tinhTrang = useTinhTrang(uid, getIdToken);
+  const [daHien, setDaHien] = useState<string | null>(null);        // xoá văn bản cuối cùng thì vẫn ở lại trang để thấy câu báo
+  const co = !!uid && (daHien === uid || hienMuc(tinhTrang)), khong = !!uid && !!tinhTrang && !co;
+  if (co && daHien !== uid) setDaHien(uid);
+  useEffect(() => { if (khong) router.replace("/chat"); }, [khong, router]);
+  useEffect(() => { if (co) document.title = "Văn bản của tôi — VNLaw"; }, [co]);
   return (
     <div className="flex h-dvh flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
       <header className="flex h-14 shrink-0 items-center justify-between gap-2 px-3 md:px-5" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="flex min-w-0 items-center gap-1">
           <Link href="/chat" aria-label="Về trang hỏi đáp" title="Về trang hỏi đáp"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md outline-none hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)]"><ArrowLeft size={18} aria-hidden /></Link>
-          <h1 className="truncate text-[15px] font-medium">Văn bản của tôi</h1>
+          {co && <h1 className="truncate text-[15px] font-medium">Văn bản của tôi</h1>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={doiNen} aria-label={toi ? "Chuyển sang nền sáng" : "Chuyển sang nền tối"} title={toi ? "Nền sáng" : "Nền tối"}
@@ -33,8 +41,8 @@ export default function DocumentsPage() {
           <AuthButton />
         </div>
       </header>
-      {user ? <DanhSach key={user.uid} uid={user.uid} token={getIdToken} />
-        : <p role="status" className="mx-auto w-full max-w-3xl px-4 py-8 text-sm" style={{ color: "var(--text-secondary)" }}>{loading ? "Đang tải…" : "Bạn đăng nhập để xem văn bản đã lưu trong tài khoản."}</p>}
+      {co ? <DanhSach key={uid} uid={uid!} token={getIdToken} />
+        : <p role="status" className="mx-auto w-full max-w-3xl px-4 py-8 text-sm" style={{ color: "var(--text-secondary)" }}>{loading || uid ? "Đang tải…" : "Bạn đăng nhập để tiếp tục."}</p>}
     </div>
   );
 }

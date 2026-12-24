@@ -419,7 +419,7 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 
 - Backend dừng ở `flags.cho(uid)` trước mọi bước nhận diện: câu trả lời và các lời gọi giống hệt lúc tắt `DRAFTING`, không thêm lời gọi mô hình. `/drafting/types/{ma}` trả 404.
 - `GET /drafting/storage` có `soan: true` chỉ khi được soạn; người khác nhận đúng trả lời như khi tắt cờ. Giao diện dựa vào đó: không vẽ thẻ, không gửi `ho_tro_the`,
-  thẻ cũ trong đoạn chat chỉ còn là chữ. Trình duyệt nhớ lần trả lời gần nhất (`localStorage`, khoá `draft-quyen:<uid>`, chỉ có chữ `soan` hoặc `van`) để mất mạng thì
+  thẻ cũ trong đoạn chat chỉ còn là chữ. Trình duyệt nhớ lần trả lời gần nhất (`localStorage`, khoá `draft-quyen:<uid>`, chỉ có chữ `soan` hoặc `van`, xoá khi đăng xuất hoặc đổi người) để mất mạng thì
   người được soạn không mất thẻ, người khác không thấy mục lạ.
 - Người đã rời danh sách: "Văn bản của tôi" vẫn mở, tải, xoá được; không sửa, không lưu mới. Mẫu của đúng văn bản đó vẫn đi kèm để dựng lại. Bản chưa lưu còn trong thẻ trình
   duyệt thì không mở lại được từ chat.
@@ -521,7 +521,7 @@ drafting_deleted: {_id: mã văn bản đã xoá, luc}
 - Xoá đoạn chat có thẻ file trỏ tới văn bản còn lưu → [Xoá cả văn bản] / [Giữ văn bản] / [Huỷ]. Xoá văn bản trước, chat sau; văn bản xoá lỗi thì giữ chat và báo.
 - Xoá tài khoản: app chưa có, làm PR riêng. Văn bản lâu không mở: chưa tự xoá.
 
-**Trang "Văn bản của tôi"** (`/documents`, PR 4b.2): hiện khi `ghi_duoc` hoặc `con_van_ban` khác `false`, kể cả khi tắt cờ. Mỗi dòng [Mở], [Sửa], [Tải Word], [Xoá];
+**Trang "Văn bản của tôi"** (`/documents`, PR 4b.2): hiện khi `ghi_duoc` hoặc `con_van_ban` khác `false`, kể cả khi tắt cờ; không thì gõ thẳng địa chỉ cũng chỉ được đưa về `/chat`, trang không nhắc gì tới văn bản. Mỗi dòng [Mở], [Sửa], [Tải Word], [Xoá];
 đầu trang [Xoá tất cả] và câu về bản sao lưu 14 ngày. [Sửa] mở đoạn chat đã tạo ra văn bản; đoạn đó đã xoá thì mở
 đoạn mới có thẻ điền sẵn. Địa chỉ trang chỉ có mã thẻ và số phiên bản.
 

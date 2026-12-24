@@ -82,7 +82,9 @@ export function useTinhTrang(uid: string | null, token: LayToken): TinhTrang | n
 }
 /** Mục "Văn bản của tôi" còn hiện khi đã tắt cờ lưu mà tài khoản còn văn bản, hoặc chưa kiểm được. */
 export const hienMuc = (d: TinhTrang | null) => !!d && (d.ghi_duoc || d.con_van_ban !== false);
+/** Đổi người hoặc đăng xuất: quên mọi tài khoản khác `uid`, kể cả điều trình duyệt nhớ về họ. */
 export function quenTinhTrang(uid: string | null): void {
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith(khoaNho("")) && k !== khoaNho(uid ?? "")) localStorage.removeItem(k); } catch { /* không có bộ nhớ thì không có gì để quên */ }
   if (tt && tt.uid !== uid) tt = null;
   if (ds && ds.uid !== uid) ds = null;
   bao();

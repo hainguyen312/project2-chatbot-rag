@@ -19,7 +19,7 @@ const chuyenTrang = vi.hoisted(() => vi.fn());
 vi.mock("react", async (goc) => ({ ...(await goc<typeof import("react")>()), ViewTransition: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/lib/firebase", () => ({ getFirebaseAuth: () => ({}), googleProvider: () => ({}), isFirebaseConfigured: () => true }));
 vi.mock("firebase/auth", () => ({ onAuthStateChanged: (_a: unknown, f: (u: unknown) => void) => { auth.nghe = f; return () => {}; }, signOut: async () => { auth.nghe?.(null); }, signInWithPopup: async () => {} }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: chuyenTrang }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: chuyenTrang, replace: chuyenTrang }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/" }));
 vi.mock("@/components/auth/AuthButton", () => ({ AuthButton: () => null }));
 vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, preloadLottie: () => {} }));
 vi.mock("@/components/motion/Mascot", () => ({ Mascot: () => null }));
@@ -603,10 +603,42 @@ describe("DRAFTING_USERS: tài khoản không được soạn, trên bản build
     expect(document.body.textContent).not.toMatch(/bạn soạn trong đoạn chat/i);
   }, 60_000);
 
-  it("người được soạn: hỏi quyền bị lỗi thì thẻ và mục văn bản vẫn còn", async () => {
+  it("người ngoài danh sách gõ thẳng /documents: về chat, không nhắc gì tới văn bản, không hỏi danh sách", async () => {
+    ghiDuoc = false; duoc = false;
+    let tha = () => {};
+    const cho = new Promise<void>((ok) => { tha = ok; });
+    vi.stubGlobal("fetch", vi.fn(async (i: RequestInfo | URL, init?: RequestInit) => { if (String(i) === "/api/drafting/storage") await cho; return mayChu(i, init); }));
+    const [{ AuthProvider }, { default: Trang }] = await Promise.all([import("@/hooks/useAuth"), import("@/app/documents/page")]);
+    render(<AuthProvider><Trang /></AuthProvider>);
+    const sach = () => expect(document.body.textContent).not.toMatch(/văn bản|soạn/i);
+    sach();                                                                     // chưa đăng nhập
+    await act(async () => { auth.nghe!(nguoi("u1")); });
+    sach(); expect(chuyenTrang).not.toHaveBeenCalled();                          // đang hỏi máy chủ
+    await act(async () => { tha(); });
+    await waitFor(() => expect(chuyenTrang).toHaveBeenCalledWith("/chat"));
+    sach(); expect(goi.some((g) => g.url.startsWith("/api/drafting/docs"))).toBe(false);
+  }, 40_000);
+
+  it("người được soạn đăng xuất, người ngoài danh sách vào cùng trình duyệt: không còn dấu vết", async () => {
     await mo("chat");
     await soan("vay", "Bên cho vay");
     await roiTrang();
+    expect(Object.keys({ ...localStorage, ...sessionStorage }).filter((k) => /draft/.test(k))).toEqual([]);
+    duoc = false; ghiDuoc = false; chats = []; goi = [];
+    await mo("chat", "u2");
+    await waitFor(() => expect(goi.some((g) => g.url === "/api/drafting/storage")).toBe(true));
+    await act(async () => {});
+    expect(chuTrang()).not.toMatch(DAU_VET);
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toMatch(/draft|u1/);
+  }, 40_000);
+
+  it("người được soạn: hỏi quyền bị lỗi thì thẻ và mục văn bản vẫn còn", async () => {
+    await mo("chat");
+    await soan("vay", "Bên cho vay");
+    const nho = localStorage.getItem("draft-quyen:u1");
+    expect(nho).toBe("soan");
+    await roiTrang();
+    localStorage.setItem("draft-quyen:u1", nho!);                                                    // tải lại trang, không phải đăng xuất
     chen = (g) => (g.url === "/api/drafting/storage" ? tra({}, 503) : undefined);
     goi = [];
     await mo("chat");
