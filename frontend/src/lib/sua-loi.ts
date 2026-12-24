@@ -293,7 +293,7 @@ export function xetSua(cau: string, nc: NguCanhSua): KetSua {
 
   const ds = co.map((v) => ({ v, k: docVe(goc, v.s, nc, rieng, v.tu) }));
   const doiVe = ds.flatMap((d) => (d.k.l === "doi" ? [d.k] : [])), la = ds.filter((d) => d.k.l === "la"), hoi = ds.filter((d) => d.k.l === "hoi");
-  if (la.some((d) => d.v.s.includes("¤"))) return { kieu: "khong" };                      // còn thông tin nhận dạng chưa hiểu: để bộ chặn lo
+  if ([...la, ...hoi].some((d) => d.v.s.includes("¤"))) return { kieu: "khong" };                      // còn thông tin nhận dạng chưa hiểu: để bộ chặn lo
   if (!doiVe.length) {
     if (!rieng.length && !hoi.length && co.length && THEM_DAU.test(co[0].s.trim())) return { kieu: "ngoai_o" };
     return { kieu: !hoi.length && la.some((d) => (d.k as { goi?: boolean }).goi) ? "chua_hieu" : "khong" };

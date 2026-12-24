@@ -64,6 +64,9 @@ describe("đọc câu sửa", () => {
   it("vừa sửa vừa hỏi: tách đúng câu hỏi", () => {
     expect(xet("sửa số tiền thành 60 triệu và cho hỏi lãi tối đa là bao nhiêu")).toMatchObject({ kieu: "sua", doi: [{ id: "so_tien" }], luat: "cho hỏi lãi tối đa là bao nhiêu" });
   });
+  it("câu hỏi kèm thông tin nhận dạng thì để bộ chặn lo, không đưa vào phần hỏi luật", () => {
+    expect(xet("đổi lãi thành 10%/năm, căn cước 001099012345 của bên vay có đúng không").kieu).toBe("khong");
+  });
   it("chữ đồng ý chỉ được nhắc khi đang có bảng", () => {
     expect(xet("ok bạn").kieu).toBe("khong");
     for (const c of ["ok", "đồng ý", "ừ đổi đi"]) expect(xet(c, "vay", "ben_cho_vay", true).kieu, c).toBe("nhac_bam");
