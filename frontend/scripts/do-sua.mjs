@@ -4,6 +4,8 @@
  *   CO_MO_HINH=1 ENV_FILE=<.env có khoá> npm run do:sua                thêm mô hình, GỌI LLM THẬT, 3 lượt
  *   CAU_SUA=<bộ câu ngoài>                                            dùng được với cả hai cách trên
  *   LUOT=3  MAX_USD=0.4  MODEL=gpt-4o-mini  PYTHON=python              đổi được khi có mô hình
+ *   LOI_DAN=v1                                                        bản lời dặn trong services/drafting/sua_llm.py
+ *   UOC=1 (kèm CO_MO_HINH=1)                                          không gọi mô hình, chỉ ước chi phí
  *   CHI_MO_HINH=1 (kèm CO_MO_HINH=1)                                  bỏ phần code hiểu được, để thấy riêng sức của mô hình
  */
 import { spawn } from "node:child_process";
@@ -14,7 +16,7 @@ const co = process.env.CO_MO_HINH === "1", luot = co ? Number(process.env.LUOT |
 let py = null, cong = "";
 if (co) {
   if (!process.env.ENV_FILE) { console.error("Thiếu ENV_FILE=<file .env có khoá API>."); process.exit(2); }
-  py = spawn(process.env.PYTHON || "python", ["evaluation/do_sua_llm.py", "--env-file", process.env.ENV_FILE, "--model", process.env.MODEL || "gpt-4o-mini", "--max-usd", process.env.MAX_USD || "0.4"],
+  py = spawn(process.env.PYTHON || "python", ["evaluation/do_sua_llm.py", "--env-file", process.env.ENV_FILE, "--model", process.env.MODEL || "gpt-4o-mini", "--max-usd", process.env.MAX_USD || "0.4", ...(process.env.LOI_DAN ? ["--loi-dan", process.env.LOI_DAN] : []), ...(process.env.UOC === "1" ? ["--uoc"] : [])],
     { cwd: resolve(".."), env: { ...process.env, PYTHONUTF8: "1" }, stdio: ["ignore", "pipe", "pipe"] });
   var loi = "";
   py.stderr.on("data", (d) => { loi = (loi + d).slice(-1500); });
@@ -33,11 +35,19 @@ const chay = (i) => new Promise((ok) => {
 const kq = await Promise.all(Array.from({ length: luot }, (_, i) => chay(i + 1)));
 const tong = co ? await fetch(`http://127.0.0.1:${cong}/`).then((r) => r.json()).catch(() => null) : null;
 py?.kill();
+const nhanSai = kq.find((k) => k?.nhan_sai)?.nhan_sai;
+if (nhanSai) { console.error(`Bộ câu có ${nhanSai.length} nhãn sai, chưa đo:\n${nhanSai.map((x) => `  ${x}`).join("\n")}`); process.exit(1); }
+if (process.env.UOC === "1") {
+  if (!tong || kq.some((k) => !k)) { console.error("Không ước được."); process.exit(1); }
+  console.log(`Ước ${tong.so_lan} lời gọi, khoảng ${tong.usd} USD (${tong.model.join(", ")}, ${process.env.LOI_DAN || "lời dặn đang dùng"}, ${luot} lượt). Chưa gọi mô hình nào.`);
+  process.exit(0);
+}
+if (tong?.qua_tran) { console.error(`Đã chạm trần ${process.env.MAX_USD || "0.4"} USD nên dừng: ${tong.qua_tran} câu chưa được hỏi. Không in số vì sẽ sai. Đã tiêu ${tong.usd} USD.`); process.exit(3); }
 if (kq.some((k) => !k)) { console.error(`Có lượt không chạy trọn, không in số.\n${process.env.CAU_SUA ? "" : loi ?? ""}`); process.exit(1); }
 const model = co ? (tong?.model.join(", ") || "không có lời gọi nào") : "không gọi mô hình";
-console.log(`\n${kq[0].so_cau} câu, ${kq[0].ngoai ? "bộ ngoài" : "bộ dev"}, ${process.env.CHI_MO_HINH ? "chỉ mô hình" : co ? "code + mô hình" : "chỉ code"}, ${model}${co ? `, ${luot} lượt` : ""}`);
+console.log(`\n${kq[0].so_cau} câu, ${kq[0].ngoai ? "bộ ngoài" : "bộ dev"}, ${process.env.CHI_MO_HINH ? "chỉ mô hình" : co ? "code + mô hình" : "chỉ code"}, ${model}${co ? `, ${luot} lượt, lời dặn ${process.env.LOI_DAN || "đang dùng"}` : ""}`);
 for (const [j, d] of kq[0].dong.entries()) {
   const ma = [...new Set(kq.flatMap((k) => k.dong[j].cau))];
   console.log(`${d.ten.padEnd(18)} ${kq.map((k) => k.dong[j].gt.padEnd(17)).join(" ")} ngưỡng ${d.nguong}${ma.length ? `   ${ma.join(" ")}` : ""}`);
 }
-if (tong) console.log(`lời gọi ${tong.so_lan}, có trả lời ${tong.co_tra_loi}, bỏ kết quả ${tong.bo_ket_qua}, ${tong.usd} USD, trung vị ${tong.ms_trung_vi} ms, lâu nhất ${tong.ms_cao_nhat} ms${tong.qua_tran ? `, QUÁ TRẦN TIỀN: bỏ ${tong.qua_tran} lời gọi` : ""}${tong.khoa_sai ? ", KHOÁ API SAI" : ""}`);
+if (tong) console.log(`lời gọi ${tong.so_lan}, có trả lời ${tong.co_tra_loi}, bỏ kết quả ${tong.bo_ket_qua}, ${tong.usd} USD, trung vị ${tong.ms_trung_vi} ms, lâu nhất ${tong.ms_cao_nhat} ms${tong.khoa_sai ? ", KHOÁ API SAI" : ""}`);

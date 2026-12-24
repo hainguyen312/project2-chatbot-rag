@@ -101,13 +101,21 @@ Chốt 24/12/2026, **trước khi có số đo nào**. Xem `05-eval.md` mục 6.
 
 ## 10. Mô hình cho câu code chưa hiểu (PR 6.4, cờ `DRAFTING_SUA_LLM`, mặc định tắt)
 
-Chỉ cho người trong `DRAFTING_USERS`. Gọi khi phần code trả "chưa hiểu", hoặc mới hiểu một phần câu. Trình duyệt chờ tối đa 3 giây.
+Chỉ cho người trong `DRAFTING_USERS`. Trình duyệt chờ tối đa 3 giây.
+
+**Câu nào được hỏi:** mọi câu mà phần code chưa hiểu trọn, trừ những câu ở "Không gọi" bên dưới. Không đòi câu phải có tên ô, giá trị hay động từ sửa: câu nói vòng thường không có thứ nào
+trong đó. Trước đây các câu ấy rơi thẳng xuống chat, mô hình không bao giờ thấy. Kết quả chia hai trường hợp:
+- Có dấu hiệu sửa: mô hình không hiểu nốt thì giữ câu lại (mục 8).
+- Không có dấu hiệu sửa: chỉ giữ lại khi mô hình thấy có yêu cầu sửa; mọi kết quả khác, kể cả lỗi và quá giờ, thì đi như chat thường.
+
+Vẫn **không** tới được mô hình: câu vừa sửa vừa hỏi mà code không hiểu phần sửa; câu sửa có nhắc chuyện đã qua ("hồi trước…"); câu trên 300 chữ; câu dưới ba tiếng. Chấp nhận, vì mở ra
+thì câu hỏi luật và kể chuyện dễ bị hiểu thành yêu cầu sửa.
 
 **Gửi đi:** mã mẫu và câu đã thay **mọi** giá trị bằng nhãn: `[TIEN_1]`, `[PHAN_TRAM_1]`, `[NGAY_1]`, `[THOI_GIAN_1]`, `[SO_1]`, `[CHU_1]` (tên riêng, chữ đang có trong thẻ). Máy chủ
 ghép thêm danh sách ô và lựa chọn từ mẫu, trừ ô nhận dạng. Không gửi giá trị đang có trong thẻ, không gửi lịch sử chat. Hai chốt: còn chữ số ngoài nhãn thì trình duyệt không gửi,
 máy chủ không nhận.
 
-**Không gọi:** câu có thông tin nhận dạng; câu hỏi luật, kể chuyện, chat thường; câu có dấu hiệu lùi ngày, giấu lãi, ghi khống số tiền; đoạn chat có hợp đồng đang rà soát.
+**Không gọi:** câu có thông tin nhận dạng; câu hỏi, kể chuyện, chào hỏi, cảm ơn, "ok"; câu có dấu hiệu lùi ngày, giấu lãi, ghi khống số tiền; đoạn chat có hợp đồng đang rà soát.
 
 **Nhận về:** mỗi thay đổi gồm mã ô, nhãn hoặc mã lựa chọn, và cụm từ trong câu làm căn cứ. Kiểm ở máy chủ rồi kiểm lại từ đầu ở trình duyệt. **Sai một chỗ là bỏ cả kết quả:**
 - ô lạ, ô nhận dạng, nhãn lạ, lựa chọn lạ, giá trị tự nghĩ ra, nhãn sai kiểu với ô, một ô hoặc một nhãn dùng hai lần;
@@ -118,7 +126,8 @@ máy chủ không nhận.
 
 Kết quả dùng được thì đi qua đúng `kiem()`, quy tắc 5% và bảng trước → sau như phần code; chỉ [Đồng ý] mới áp dụng. Lỗi, quá giờ hoặc bị bỏ: nói chưa hiểu, mời sửa trên thẻ.
 
-Log chỉ ghi loại kết quả. Model là `OPENAI_MODEL` (production: gpt-4o-mini). Mỗi lời gọi tính vào hạn mức câu hỏi trong ngày của người dùng.
+Log chỉ ghi loại kết quả. Model là `OPENAI_MODEL` (production: gpt-4o-mini). Mỗi lời gọi tính vào hạn mức câu hỏi trong ngày của người dùng; câu được hỏi
+mô hình rồi đi tiếp như chat thường thì tốn hai lượt và chậm thêm tối đa 3 giây.
 
 ## 11. Agent không được nói "đã đổi" khi không đổi gì
 

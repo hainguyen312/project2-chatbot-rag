@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "do:sua": "node scripts/do-sua.mjs"
+    "do:sua": "node scripts/do-sua.mjs",
+    "so:loi-dan": "node scripts/so-loi-dan.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.7",

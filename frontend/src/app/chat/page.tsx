@@ -920,13 +920,14 @@ export default function ChatPage() {
       const d = traLoi(cau, cung.hoi, mau, cu.vai_tro);
       if (d) k = { kieu: "sua", doi: [...cung.hoi.doi, d], luat: null, sot: [] };
     }
-    // Code chưa hiểu, hoặc mới hiểu một phần: hỏi mô hình bằng câu đã thay giá trị (cờ DRAFTING_SUA_LLM). Kết quả vẫn qua đúng bảng bên dưới
-    if (tinhTrang?.sua_llm && !validIds(chat.review_ids).length && (k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length > 0))) {
+    // Code chưa hiểu, không thấy dấu hiệu sửa, hoặc mới hiểu một phần: hỏi mô hình bằng câu đã thay giá trị (cờ DRAFTING_SUA_LLM). Kết quả vẫn qua
+    // đúng bảng bên dưới. Câu không có dấu hiệu sửa thì chỉ giữ lại khi mô hình thấy có yêu cầu sửa, còn lại đi như chat thường
+    if (tinhTrang?.sua_llm && !validIds(chat.review_ids).length && (k.kieu === "khong" || k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length > 0))) {
       const m = await hoiMoHinh(cau, { mau, vai_tro: cu.vai_tro, coBang }, cu.v, getIdToken);
       if ((chatActions.getActiveChat()?._id ?? null) !== chatId || banCuaDich(userId, dich) === null) return false;
       // Mô hình nói không phải câu sửa: chỉ đi như chat thường khi code cũng chỉ đoán
       if (m?.kieu === "khong") { if (k.kieu === "chua_hieu" && k.yeu) return false; }
-      else if (m && hopVoi(k, m)) k = m;
+      else if (m && (k.kieu !== "khong" || m.kieu === "sua" || m.kieu === "hoi") && hopVoi(k, m)) k = m;
     }
     if (k.kieu === "khong" || k.kieu === "tu_choi") return false;
     if (k.kieu === "nhac_bam") { setInput(""); setChoSua({ ...truoc!, nhac: true }); return true; }

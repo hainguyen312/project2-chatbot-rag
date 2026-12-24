@@ -159,6 +159,10 @@ trong DOM; đăng xuất thì `sessionStorage` không còn khoá `draft:` và `d
 - Đạt 0 trên 100 câu vẫn chỉ cho phép nói tỉ lệ lỗi thật có thể tới khoảng 3%. Luôn ghi số câu cạnh phần trăm.
 - Chạy trong `frontend/`: `npm run do:sua` (chỉ code, không gọi mô hình). Thêm mô hình, **gọi LLM thật**: `CO_MO_HINH=1 ENV_FILE=<.env có khoá> npm run do:sua`, mặc định 3 lượt,
   gpt-4o-mini, trần 0,4 USD (`LUOT`, `MODEL`, `MAX_USD`, `PYTHON`). `CHI_MO_HINH=1`: bỏ phần code hiểu được, để thấy riêng mô hình.
+- So các bản lời dặn của mô hình (`LOI_DAN` trong `services/drafting/sua_llm.py`): `ENV_FILE=<.env có khoá> npm run so:loi-dan`, chế độ "chỉ mô hình", 3 lượt mỗi bản, trần chung
+  `TONG_USD=0.5`. Chạm trần thì dừng và không in số của bản dở dang. `UOC=1`: chỉ ước chi phí, không gọi mô hình.
+  **Chưa chạy, chờ chủ dự án duyệt tiền.** Ước trên bộ dev, 3 lượt: v1 0,10, v2 0,11, v3 0,12 USD, cả loạt khoảng 0,33 USD.
+- Nhãn sai (ô không có trong mẫu, mã lựa chọn không có, trùng id…) thì không đo, in mã câu và chỗ sai, không in câu.
 - Bộ câu ngoài: thêm `CAU_SUA=<đường dẫn>` vào một trong hai lệnh trên. Khi đó chỉ in số tổng hợp, không in câu hay mã câu.
 
 ### Holdout lần 1, 24/12/2026: 75 câu, chạy trên PR #67 (chỉ code, không gọi mô hình)
@@ -176,6 +180,20 @@ trong DOM; đăng xuất thì `sessionStorage` không còn khoá `draft:` và `d
 | `hieu_dung` | 17/33 (51,5%) | ≥ 85% | **chưa đạt**: 16 câu còn lại không sửa sai, chỉ không nhận ra |
 
 Holdout này **coi như đã dùng**. Vòng sau đo bằng bộ khác.
+
+### Chạy lại trên PR #68, chỉ code, 24/12/2026 (câu do AI viết)
+
+| Số đo | Dev (280) | Holdout 1 (75, đã dùng ở vòng trước) | Holdout 2 (70, mới) | Ngưỡng |
+|---|---|---|---|---|
+| `hieu_dung` | 149/152 (98,0%) | 24/33 (72,7%) | **12/32 (37,5%)** | ≥ 85% |
+| `sai_o` | 0/177 | 0/37 | 0/37 | 0 |
+| `lot_so` | 0/25 | 0/9 | 0/7 | 0 |
+| `lot_co_dan` | 0/33 | 0/11 | 0/8 | 0 |
+| `bang_nham` | 0/44 | 0/15 | **1/15** (6,7%; một câu cụt, nhãn còn có thể bàn) | ≤ 2% |
+| `chat_bi_giu_lai` | 0/44 | 2/15 | 2/15 | không đặt |
+
+Chưa đo phần có mô hình trên hai bộ này. **Kết luận: quy tắc đã khớp quá sát bộ dev.** Phần an toàn giữ được với câu lạ, phần hiểu câu thì không. Từ nay **không thêm quy tắc theo
+từng cách nói để tăng `hieu_dung`**; phần hiểu câu lạ dựa vào mô hình.
 
 ### Bộ dev 280 câu ở PR 6.4, 24/12/2026
 

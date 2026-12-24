@@ -59,13 +59,32 @@ Ví dụ (mã ô chỉ để minh hoạ):
 "thời gian ngắn quá, nới ra" → {"viec":"sua","doi":[{"o":"thoi_han_thang","gia_tri":null,"cach":"chua_noi","trich":"nới ra"}],"bo":[]}
 "chú tôi từng vay [TIEN_1] rồi im luôn" → {"viec":"khong","doi":[],"bo":[]}"""
 
+# Các bản lời dặn để so ở chế độ "chỉ mô hình" (evaluation: `npm run so:loi-dan`). Production dùng LOI_DAN_DUNG; chỉ đổi khi đã có số đo.
+_BUOC = """
+Làm lần lượt, không viết các bước ra:
+1. Người nhắn đang muốn văn bản khác đi, hay chỉ hỏi, kể, than, chào? Không muốn khác đi: khong.
+2. Họ nói tới ô nào? So nghĩa của câu với tên ô và tên các lựa chọn, không cần trùng chữ. Không ô nào chứa được điều họ muốn: ngoai_o.
+3. Với từng ô: họ đã nói giá trị mới chưa? Chưa thì "chua_noi". Lựa chọn nào khớp nghĩa thì dùng mã của nó.
+4. Đọc lại câu: còn nhãn hay ý muốn đổi nào chưa nằm trong "doi" hoặc "bo" không?
+5. Hai cách hiểu đều hợp lý: chua_ro."""
+_NOI_VONG = """
+Thêm ví dụ về cách nói vòng:
+"đưa tận tay cho gọn, khỏi qua nhà băng" → {"viec":"sua","doi":[{"o":"hinh_thuc_giao","gia_tri":"tien_mat","cach":"dat","trich":"đưa tận tay"}],"bo":[]}
+"mỗi tháng gửi lại một ít là được" → {"viec":"sua","doi":[{"o":"cach_tra","gia_tri":"hang_thang","cach":"dat","trich":"mỗi tháng gửi lại một ít"}],"bo":[]}
+"chỗ thân tình nên tiền lời khỏi cần" → {"viec":"sua","doi":[{"o":"co_lai","gia_tri":"khong","cach":"dat","trich":"tiền lời khỏi cần"}],"bo":[]}
+"tiền lời vậy hơi nặng tay" → {"viec":"sua","doi":[{"o":"lai_suat","gia_tri":null,"cach":"chua_noi","trich":"tiền lời vậy hơi nặng tay"}],"bo":[]}
+"nới cho người ta [THOI_GIAN_1] nữa" → {"viec":"sua","doi":[{"o":"thoi_han_thang","gia_tri":"[THOI_GIAN_1]","cach":"them_bot","trich":"nới cho người ta [THOI_GIAN_1] nữa"}],"bo":[]}
+"để mình bàn lại với người nhà đã" → {"viec":"khong","doi":[],"bo":[]}"""
+LOI_DAN = {"v1": _HE_THONG, "v2": _HE_THONG + _BUOC, "v3": _HE_THONG + _NOI_VONG}
+LOI_DAN_DUNG = "v1"
 
-def _he_thong(ma: str, the: str) -> str:
+
+def _he_thong(ma: str, the: str, loi_dan: str = LOI_DAN_DUNG) -> str:
     dong = []
     for t in o_cua(ma):
         chon = "; ".join(f"{c['ma']} = {c['ten']}" for c in t.get("lua_chon") or [])
         dong.append(f"- {t['id']}: {t['ten']} ({KIEU[t['kieu']]}{': ' + chon if chon else ''})")
-    return _HE_THONG.replace("{ten}", LOAI[ma].ten).replace("{the}", the).replace("{o}", "\n".join(dong))
+    return LOI_DAN[loi_dan].replace("{ten}", LOAI[ma].ten).replace("{the}", the).replace("{o}", "\n".join(dong))
 
 
 def _gon(s: str) -> str:
@@ -113,7 +132,7 @@ def doc_tra_loi(raw: Any, ma: str, cau: str) -> Optional[dict[str, Any]]:
     return {"viec": "sua", "doi": ra} if dung >= co else None
 
 
-def hoi(client: Any, ma: str, cau: str, het_gio: float = HET_GIO_S) -> Optional[dict[str, Any]]:
+def hoi(client: Any, ma: str, cau: str, het_gio: float = HET_GIO_S, loi_dan: str = LOI_DAN_DUNG) -> Optional[dict[str, Any]]:
     """None: không dùng được (lỗi, quá giờ, câu không được phép gửi, kết quả sai). Không ghi câu hay kết quả vào log."""
     if ma not in LOAI or not cau_hop_le(cau) or intent.xet(cau, intent.The("dien", ma)).nhanh == "tu_choi":
         return None
@@ -123,7 +142,7 @@ def hoi(client: Any, ma: str, cau: str, het_gio: float = HET_GIO_S) -> Optional[
         t0 = time.monotonic()
         r = client.chat.completions.create(
             model=model, temperature=0, max_tokens=400, timeout=het_gio, response_format={"type": "json_object"},
-            messages=[{"role": "system", "content": _he_thong(ma, the)}, {"role": "user", "content": f"<{the}>\n{cau.strip()}\n</{the}>"}])
+            messages=[{"role": "system", "content": _he_thong(ma, the, loi_dan)}, {"role": "user", "content": f"<{the}>\n{cau.strip()}\n</{the}>"}])
         usage_meter.record_openai("draft_edit", model, getattr(r, "usage", None), src=r, started=t0)
         return r.choices[0].message.content or ""
 
