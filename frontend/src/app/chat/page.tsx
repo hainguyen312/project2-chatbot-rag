@@ -1694,7 +1694,8 @@ export default function ChatPage() {
               {/* Hội thoại + ô nhập. Trống: lời chào, ô nhập, gợi ý đứng giữa; có tin: ô nhập trượt xuống đáy */}
               <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? "justify-center overflow-y-auto py-8" : ""}`}>
               {!isEmpty && activeChat ? (
-              <div className="flex-1 overflow-y-auto">
+              // "relative": chữ ẩn cho trình đọc màn hình trên thẻ nằm trong vùng cuộn này; không có thì chúng kéo dài cả trang và trang bị trượt lên
+              <div className={`${soanDuoc ? "relative " : ""}flex-1 overflow-y-auto`}>
                 <div key={activeChat._id} className="anim-fade mx-auto w-full px-4 py-6 md:py-10" style={{ maxWidth: "var(--reading-width)" }}>
                   <div className="space-y-8">
                     {missingMapNote && (
