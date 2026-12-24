@@ -1,0 +1,6 @@
+# Vân tay nội dung của từng phiên bản mẫu mà chủ dự án đã duyệt (tests/test_drafting_da_duyet.py).
+# Chỉ thêm dòng cho phiên bản mới, SAU KHI chủ dự án đã đọc và tự điền chu_du_an_duyet. Không sửa dòng đã có: sửa là hợp thức hoá một thay đổi chưa ai đọc.
+vay:
+  1: f71dd0c015acd0de43dd21546cecba24fe55344e43a0b880e16c7b7d6b15b110
+xac_nhan_no:
+  1: 824d8443973132e058465afcd457aa64ca59764ff7eacaf2bcc4a4d6fe19d6bc

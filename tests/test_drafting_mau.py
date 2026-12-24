@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import dataclasses
 import json
 import os
 import re
@@ -111,8 +112,8 @@ def test_bad_debt_template_fails_at_load(loi, sua):
         T.doc_loai(d)
 
 
-def test_debt_template_is_draft_level_and_reads_the_ceiling():
-    assert T.LOAI["xac_nhan_no"].muc == "nhap" and NO["chu_du_an_duyet"] is None and NO["nguoi_duyet"] is None
+def test_debt_template_is_trial_level_and_reads_the_ceiling():
+    assert T.LOAI["xac_nhan_no"].muc == "thu_nghiem" and NO["chu_du_an_duyet"] and NO["nguoi_duyet"] is None
     n = _truong(T.LOAI["xac_nhan_no"].xuat(), "lai_con_no")["nhac_khi"][0]
     assert n["lai_vuot"]["nguong"] == 20 and "20%/năm" in n["chu"] and "rule" not in n["lai_vuot"]
     assert "20%" not in (ROOT / "services/drafting/types/xac_nhan_no.yaml").read_text(encoding="utf-8")
@@ -162,6 +163,8 @@ def _endpoint():
 
 def test_endpoint_follows_the_flags(monkeypatch):
     goi = _endpoint()
+    duyet = T.LOAI["vay"]
+    monkeypatch.setitem(T.LOAI, "vay", dataclasses.replace(duyet, muc="nhap"))
     for bien in ({}, {flags.DRAFTING: "1"}, {flags.DRAFTING: "1", flags.TYPES: "vay"}, {flags.TYPES: "vay", flags.ALLOW_NHAP: "1"}):
         for k in (flags.DRAFTING, flags.TYPES, flags.ALLOW_NHAP):
             monkeypatch.delenv(k, raising=False)
@@ -173,6 +176,10 @@ def test_endpoint_follows_the_flags(monkeypatch):
     _bat(monkeypatch, "vay,thue_nha")
     d = goi("vay", "u1")
     assert d["muc"] == "nhap" and len(d["dieu_khoan"]) == 9
+    monkeypatch.setitem(T.LOAI, "vay", duyet)
+    monkeypatch.delenv(flags.ALLOW_NHAP)
+    assert goi("vay", "u1")["muc"] == "thu_nghiem"                # đã duyệt để thử nghiệm: không cần cờ của máy phát triển
+    monkeypatch.setenv(flags.ALLOW_NHAP, "1")
     assert not re.search(r"chu_du_an_duyet|tu_khoa|ten_goi|mapc", json.dumps(d))
     for ma in ("thue_nha", "khong_co", "../vay"):                 # bật rồi mà chưa có điều khoản thì cũng không mở thẻ
         with pytest.raises(HTTPException):

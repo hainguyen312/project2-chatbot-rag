@@ -151,7 +151,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     await dienHet();
     fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
     const khung = await screen.findByRole("dialog", { name: "Hợp đồng vay tiền" });
-    expect(khung.textContent).toContain("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
+    expect(khung.textContent).toContain("Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt");
     expect(khung.textContent).toContain(GIA.vay_ho_ten);
     await waitFor(() => { for (const m of screen.getAllByTestId("mascot")) expect(m.dataset.answers).toBe("1"); });
     // Tải Word: nội dung chỉ nằm trong blob: của trình duyệt, tên file không có tên người
@@ -225,7 +225,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     expect(chu).toContain("Họ và tên: [CA_NHAN_1]");
     expect(chu).toContain("Ông/Bà [CA_NHAN_2]");
     expect(chu).toContain(`Mục đích vay: ${GIA.muc_dich}.`);
-    expect(chu).not.toContain("Mẫu nháp");
+    expect(chu).not.toMatch(/Mẫu (nháp|thử nghiệm)/);
     // Tên thật vẫn hiện trên thẻ nhờ bảng nhãn ở trình duyệt, dù máy chủ không trả bảng nào
     expect(the.textContent).toContain(GIA.vay_ho_ten);
     // Thẻ nằm ngay dưới thẻ file, chọn sẵn loại và bên theo thẻ soạn

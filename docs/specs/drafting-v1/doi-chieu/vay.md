@@ -1,7 +1,9 @@
 # Bảng đối chiếu: hợp đồng vay tiền
 
-Mẫu: `services/drafting/types/vay.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 23/12/2026; chủ dự án chưa duyệt; chưa có người có chuyên
-môn luật đọc.
+Mẫu: `services/drafting/types/vay.yaml`, phiên bản 1, mức `thu_nghiem`. AI đối chiếu ngày 23/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 24/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Nguồn:** kho Pháp Điển trong repo, mở ngày 23/12/2026.
 - Bộ luật Dân sự 91/2015/QH13 (BLDS): `law-crawler/phap-dien/demuc/eb0e4753-243e-4344-90e6-70aaf5188a6d.html`
@@ -68,6 +70,17 @@ test: `frontend/tests/draft-template.test.ts`.
 | Không lãi, một lần, tính lãi chậm trả theo luật | 0 | 493.151 | 0 |
 | Không lãi, chia đều, trễ kỳ cuối | 0 | 82.192 | 0 |
 | Không lãi, không tính lãi chậm trả | 0 | 0 | 0 |
+
+## Chủ dự án đã chấp nhận (24/12/2026)
+
+Đây là lựa chọn của chủ dự án khi duyệt mẫu để thử nghiệm, không phải ý kiến của người có chuyên môn luật.
+
+- Trễ hạn trả gốc thì gốc quá hạn chịu lãi bằng 150% lãi suất vay (5c).
+- Trễ hạn trả lãi thì tiền lãi đó chịu thêm lãi theo khoản 2 Điều 468 (5d).
+- Vay không lãi mà trả chậm thì mặc định có lãi chậm trả theo luật (5a); người dùng đổi được sang không tính (5b).
+- Vay có lãi mà trả sớm thì mặc định vẫn đủ lãi cả kỳ (6b); người dùng đổi được sang chỉ trả lãi đến ngày trả (6c).
+- Trả hằng tháng mà trễ một kỳ thì bên cho vay chưa được đòi cả khoản. Mẫu không có điều khoản này, thẻ báo trước cho bên cho vay.
+- Dùng tiền sai mục đích đã ghi thì bên cho vay được đòi trước hạn (1b).
 
 ## Chưa xác minh được
 
