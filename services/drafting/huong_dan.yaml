@@ -1,0 +1,411 @@
+# Hướng dẫn cho loại chưa có mẫu (docs/specs/drafting-v1/08-loai-chua-co-mau.md), cờ DRAFTING_HUONG_DAN.
+# Chủ dự án duyệt từng mục: tự điền chu_du_an_duyet, vd {ten: ..., ngay: 2026-12-25}. Chưa điền thì mục không hiện ở production. AI không điền hộ.
+# Mọi câu ở đây hiện nguyên văn cho người dùng. Đổi một chữ của mục đã duyệt thì đưa chu_du_an_duyet về null và tăng phien_ban
+# (tests/test_drafting_huong_dan.py). Bản gộp để đọc duyệt: docs/specs/drafting-v1/09-cau-chu-huong-dan.md, sinh từ file này.
+#
+# cho: mã loại (ngoai_pham_vi.yaml hoặc types/) mà mục này trả lời. khi: chỉ dùng khi câu khớp. tru: khớp thì thôi. nhan: tự nhận từ câu, khi chưa loại nào nhận.
+# phu: căn cứ chỉ ghi trong file duyệt, không hiện cho người dùng để vừa màn hình điện thoại.
+# ra_soat: mã loại bên bộ rà soát; có thì mời bấm [Tôi có bản sẵn, rà soát giúp]. moi: câu đứng trên nút đó, không ghi thì dùng câu chung trong huong_dan.py.
+# mac_dinh: dùng khi người dùng bấm lựa chọn, không có câu để xét. het_han: ngày cuối còn đúng luật; qua ngày này mục tự ẩn. Một câu khớp mục đang ẩn thì hiện câu cũ.
+nguon:
+  dat_dai:
+    ten: Luật Đất đai 2024
+    so_hieu: 31/2024/QH15
+    ban: Văn bản hợp nhất 44/VBHN-VPQH ngày 16/03/2026, Công báo
+    link: https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-44-vbhn-vpqh-469129.htm
+    ngay_mo: 2026-12-24
+    ghi_chu: Điều 27, 45, 133 chưa bị sửa. Luật Đất đai 47/2026/QH16 thay luật này từ 01/07/2027 (Điều 109 luật mới), nên mục dẫn luật này hết hạn 30/06/2027.
+  nha_o:
+    ten: Luật Nhà ở 2023
+    so_hieu: 27/2023/QH15
+    ban: Văn bản hợp nhất 79/VBHN-VPQH ngày 26/03/2026, Công báo
+    link: https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-79-vbhn-vpqh-469209.htm
+    ngay_mo: 2026-12-24
+  cong_chung:
+    ten: Luật Công chứng 2024
+    so_hieu: 46/2024/QH15
+    ban: Văn bản hợp nhất 50/VBHN-VPQH (đang áp dụng) và 109/VBHN-VPQH (từ 01/01/2027, theo Luật 04/2026/QH16), Công báo
+    link: https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-50-vbhn-vpqh-469180.htm
+    ngay_mo: 2026-12-24
+    ghi_chu: Trích theo bản đang áp dụng. Từ 01/01/2027 câu chữ Điều 42, 44, 57 đổi, nhưng các ý dùng ở đây không đổi. Bản mới ở https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-109-vbhn-vpqh-469574.htm
+  chung_thuc:
+    ten: Nghị định 23/2015/NĐ-CP
+    so_hieu: 23/2015/NĐ-CP
+    ban: Văn bản hợp nhất 753/VBHN-BTP năm 2026 (đã gồm Nghị định 07/2025, 280/2025, 18/2026)
+    link: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/753-vbhn-btp.pdf
+    ngay_mo: 2026-12-24
+  dan_su:
+    ten: Bộ luật Dân sự 2015
+    so_hieu: 91/2015/QH13
+    ban: Kho Pháp Điển trong repo (law-crawler/phap-dien), đề mục Dân sự
+    link: https://vbpl.vn/van-ban/chi-tiet/95942
+    ngay_mo: 2026-12-24
+    ghi_chu: Nguyên văn đọc trong kho; link là trang gốc của Bộ Tư pháp, mở 23/12/2026 khi làm mẫu vay.
+  hon_nhan:
+    ten: Luật Hôn nhân và gia đình 2014
+    so_hieu: 52/2014/QH13
+    ban: Văn bản hợp nhất 121/VBHN-VPQH ngày 27/08/2025, Công báo
+    link: https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-121-vbhn-vpqh-46059.htm
+    ngay_mo: 2026-12-24
+
+muc:
+- ma: nha_dat
+  nhom: C
+  cho: nha_dat
+  mac_dinh: true
+  tru: ['(?:thuê|mướn)(?: \w+){0,2} (?:đất|nhà)', 'góp vốn|đổi (?:đất|nhà)']
+  ten: Mua bán, tặng cho, thế chấp nhà đất
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  het_han: 2027-06-30
+  mo_dau: Mình chưa soạn được hợp đồng nhà đất. Giữa cá nhân thì phải công chứng hoặc chứng thực, giấy tay là chưa đủ.
+  buoc:
+    - "Kiểm tra: có sổ chưa, đất có đang tranh chấp hay bị kê biên không."
+    - Đến tổ chức hành nghề công chứng cùng tỉnh, thành phố, hoặc UBND xã, phường nơi có nhà đất.
+    - Mua bán, tặng cho thì đăng ký biến động trong 30 ngày.
+  mang: giấy tờ tuỳ thân, giấy chứng nhận.
+  can_cu:
+    - {nguon: dat_dai, dieu: 27, trich: "3. […] a) Hợp đồng chuyển nhượng, tặng cho, thế chấp, góp vốn bằng quyền sử dụng đất, quyền sử dụng đất và tài sản gắn liền với đất phải được công chứng hoặc chứng thực, trừ trường hợp quy định tại điểm b khoản này;"}
+    - {nguon: dat_dai, dieu: 45, phu: true, trich: "a) Có Giấy chứng nhận quyền sử dụng đất […] b) Đất không có tranh chấp hoặc tranh chấp đã được giải quyết bởi cơ quan nhà nước có thẩm quyền, […] c) Quyền sử dụng đất không bị kê biên, áp dụng biện pháp khác để bảo đảm thi hành án"}
+    - {nguon: dat_dai, dieu: 133, trich: "a) Người sử dụng đất, chủ sở hữu tài sản gắn liền với đất thực hiện các quyền chuyển đổi, chuyển nhượng, thừa kế, tặng cho quyền sử dụng đất, tài sản gắn liền với đất; […] 3. Các trường hợp đăng ký biến động quy định tại các điểm a, b, i, k, l, m và q khoản 1 Điều này thì trong thời hạn 30 ngày kể từ ngày có biến động, người sử dụng đất phải đăng ký biến động tại cơ quan có thẩm quyền"}
+    - {nguon: nha_o, dieu: 164, trich: "1. Trường hợp mua bán, thuê mua, tặng cho, đổi, góp vốn, thế chấp nhà ở thì phải thực hiện công chứng hoặc chứng thực hợp đồng, trừ trường hợp quy định tại khoản 2 Điều này."}
+    - {nguon: dan_su, dieu: 503, phu: true, trich: "Việc chuyển quyền sử dụng đất có hiệu lực kể từ thời điểm đăng ký theo quy định của Luật đất đai."}
+    - {nguon: cong_chung, dieu: 42, phu: true, trich: "b) Bản sao giấy tờ tùy thân của người yêu cầu công chứng, […] c) Bản sao giấy chứng nhận quyền sở hữu, quyền sử dụng tài sản"}
+    - {nguon: cong_chung, dieu: 44, phu: true, trich: "Công chứng viên của tổ chức hành nghề công chứng chỉ được công chứng giao dịch về bất động sản trong phạm vi tỉnh, thành phố trực thuộc trung ương nơi tổ chức hành nghề công chứng đặt trụ sở"}
+    - {nguon: chung_thuc, dieu: 5, phu: true, trich: "6. Việc chứng thực các giao dịch liên quan đến quyền của người sử dụng đất được thực hiện tại Ủy ban nhân dân cấp xã nơi có đất, việc chứng thực các giao dịch về nhà ở được thực hiện tại Ủy ban nhân dân cấp xã nơi có nhà"}
+
+- ma: chia_di_san
+  nhom: C
+  cho: di_chuc
+  khi: ['(?:chia|phân chia|khai nhận|từ chối|nhận|hưởng|khước từ)(?: \w+){0,4} (?:di sản|thừa kế)|(?:thừa kế|di sản)[^⁇]{0,60} (?:đã mất|mới mất|vừa mất|mất rồi|đã chết|đã qua đời|mới qua đời)|(?:đã mất|mới mất|vừa mất|mất rồi|đã qua đời|mới qua đời)[^⁇]{0,60} (?:thừa kế|di sản)']
+  tru: ['di chúc|chúc thư']
+  ten: Chia di sản thừa kế
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: Mình chưa soạn được văn bản chia hay từ chối nhận di sản. Bạn có thể làm ở tổ chức hành nghề công chứng.
+  buoc:
+    - Có nhà đất thì chọn nơi cùng tỉnh, thành phố, và nên công chứng để làm căn cứ sang tên.
+    - Chia di sản thì phải niêm yết xong, không có khiếu nại, tố cáo mới công chứng.
+  mang: giấy tờ tuỳ thân, giấy chứng tử, di chúc hoặc giấy tờ chứng minh quan hệ, giấy tờ tài sản.
+  can_cu:
+    - {nguon: cong_chung, dieu: 44, phu: true, trich: "Công chứng viên của tổ chức hành nghề công chứng chỉ được công chứng giao dịch về bất động sản trong phạm vi tỉnh, thành phố trực thuộc trung ương nơi tổ chức hành nghề công chứng đặt trụ sở"}
+    - {nguon: cong_chung, dieu: 59, trich: "a) Giấy chứng tử hoặc giấy tờ khác theo quy định của pháp luật chứng minh người để lại di sản đã chết; b) Di chúc trong trường hợp thừa kế theo di chúc; giấy tờ chứng minh quan hệ giữa người để lại di sản và người được hưởng di sản […] c) Giấy tờ chứng minh quyền sử dụng đất, quyền sở hữu tài sản của người để lại di sản […] 4. Tổ chức hành nghề công chứng có trách nhiệm niêm yết việc tiếp nhận công chứng văn bản phân chia di sản. Công chứng viên chỉ được công chứng văn bản phân chia di sản sau khi có xác nhận về việc đã hoàn thành việc niêm yết và không nhận được khiếu nại, tố cáo nào liên quan đến việc phân chia đó. […] 6. Văn bản phân chia di sản đã được công chứng là căn cứ để cơ quan nhà nước có thẩm quyền đăng ký việc chuyển quyền sử dụng đất, quyền sở hữu tài sản cho người được hưởng di sản."}
+    - {nguon: cong_chung, dieu: 60, phu: true, trich: "1. Người thừa kế có thể yêu cầu công chứng văn bản từ chối nhận di sản theo quy định của Bộ luật Dân sự."}
+
+- ma: di_chuc
+  nhom: C
+  cho: di_chuc
+  mac_dinh: true
+  ten: Di chúc
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: Mình không soạn di chúc, vì sai hình thức thì có thể không hợp pháp.
+  buoc:
+    - Tự đến tổ chức hành nghề công chứng hoặc UBND xã, phường bất kỳ, không uỷ quyền được.
+    - Không đi được thì mời công chứng viên tới.
+    - Không biết chữ hoặc bị hạn chế về thể chất thì phải có người làm chứng lập văn bản, và phải công chứng hoặc chứng thực.
+  mang: giấy tờ tuỳ thân, giấy tờ tài sản.
+  can_cu:
+    - {nguon: dan_su, dieu: 630, trich: "b) Nội dung của di chúc không vi phạm điều cấm của luật, không trái đạo đức xã hội; hình thức di chúc không trái quy định của luật. […] 3. Di chúc của người bị hạn chế về thể chất hoặc của người không biết chữ phải được người làm chứng lập thành văn bản và có công chứng hoặc chứng thực. 4. Di chúc bằng văn bản không có công chứng, chứng thực chỉ được coi là hợp pháp, nếu có đủ các điều kiện được quy định tại khoản 1 Điều này."}
+    - {nguon: dan_su, dieu: 635, phu: true, trich: "Người lập di chúc có thể yêu cầu công chứng hoặc chứng thực bản di chúc."}
+    - {nguon: dan_su, dieu: 636, phu: true, trich: "Công chứng viên hoặc người có thẩm quyền chứng thực của Uỷ ban nhân dân cấp xã phải ghi chép lại nội dung mà người lập di chúc đã tuyên bố. Người lập di chúc ký hoặc điểm chỉ vào bản di chúc sau khi xác nhận bản di chúc đã được ghi chép chính xác và thể hiện đúng ý chí của mình."}
+    - {nguon: dan_su, dieu: 639, phu: true, trich: "1. Người lập di chúc có thể yêu cầu công chứng viên tới chỗ ở của mình để lập di chúc."}
+    - {nguon: cong_chung, dieu: 44, phu: true, trich: "trừ trường hợp công chứng di chúc"}
+    - {nguon: cong_chung, dieu: 58, trich: "1. Người lập di chúc không được ủy quyền cho người khác mà phải tự mình ký hoặc ký và điểm chỉ vào bản di chúc được công chứng."}
+    - {nguon: chung_thuc, dieu: 5, phu: true, trich: "5. Việc chứng thực không phụ thuộc vào nơi cư trú của người yêu cầu chứng thực thực hiện trong các trường hợp sau đây: […] c) Chứng thực di chúc, chứng thực văn bản từ chối nhận di sản;"}
+    - {nguon: chung_thuc, dieu: 36, phu: true, trich: "b) Giấy chứng nhận quyền sở hữu, quyền sử dụng hoặc giấy tờ thay thế được pháp luật quy định đối với tài sản mà pháp luật quy định phải đăng ký quyền sở hữu, quyền sử dụng"}
+
+- ma: ly_hon
+  nhom: C
+  cho: tai_san_vo_chong
+  khi: ['ly hôn|ly dị|ly thân|chia tay|đường ai nấy đi|nuôi con|cấp dưỡng|(?:vợ|chồng) cũ']
+  ten: Ly hôn
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: Mình chưa soạn được đơn ly hôn hay thoả thuận khi ly hôn. Việc này do Toà án giải quyết.
+  buoc:
+    - "Hỏi Toà án gần nơi ở: nộp đơn ở toà nào, mẫu đơn đang dùng, giấy tờ kèm theo."
+    - Cả hai cùng muốn ly hôn thì nên thống nhất trước việc chia tài sản và nuôi con. Toà công nhận khi hai bên thật sự tự nguyện và quyền lợi của vợ và con được bảo đảm.
+  can_cu:
+    - {nguon: hon_nhan, dieu: 55, trich: "Trong trường hợp vợ chồng cùng yêu cầu ly hôn, nếu xét thấy hai bên thật sự tự nguyện ly hôn và đã thỏa thuận về việc chia tài sản, việc trông nom, nuôi dưỡng, chăm sóc, giáo dục con trên cơ sở bảo đảm quyền lợi chính đáng của vợ và con thì Tòa án công nhận thuận tình ly hôn; nếu không thỏa thuận được hoặc có thỏa thuận nhưng không bảo đảm quyền lợi chính đáng của vợ và con thì Tòa án giải quyết việc ly hôn."}
+
+- ma: tai_san_vo_chong
+  nhom: C
+  cho: tai_san_vo_chong
+  mac_dinh: true
+  ten: Thoả thuận về tài sản vợ chồng
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: Mình chưa soạn được thoả thuận này. Bạn nên làm ở tổ chức hành nghề công chứng.
+  buoc:
+    - "Chưa kết hôn: muốn tự chọn chế độ tài sản thì lập văn bản trước khi kết hôn, phải công chứng hoặc chứng thực."
+    - "Đã kết hôn: có thể chia tài sản chung bằng văn bản. Có nhà đất thì hỏi trước có bắt buộc công chứng không."
+  mang: giấy tờ tuỳ thân, giấy kết hôn nếu có, giấy tờ tài sản.
+  luu_y:
+    - Chia tài sản để trốn nợ, trốn cấp dưỡng thì vô hiệu.
+  can_cu:
+    - {nguon: hon_nhan, dieu: 38, trich: "1. Trong thời kỳ hôn nhân, vợ chồng có quyền thỏa thuận chia một phần hoặc toàn bộ tài sản chung, trừ trường hợp quy định tại Điều 42 của Luật này; […] 2. Thỏa thuận về việc chia tài sản chung phải lập thành văn bản. Văn bản này được công chứng theo yêu cầu của vợ chồng hoặc theo quy định của pháp luật."}
+    - {nguon: hon_nhan, dieu: 42, trich: "Việc chia tài sản chung trong thời kỳ hôn nhân bị vô hiệu khi thuộc một trong các trường hợp sau đây: 1. Ảnh hưởng nghiêm trọng đến lợi ích của gia đình; quyền, lợi ích hợp pháp của con chưa thành niên, […] 2. Nhằm trốn tránh thực hiện các nghĩa vụ sau đây: a) Nghĩa vụ nuôi dưỡng, cấp dưỡng; […] d) Nghĩa vụ trả nợ cho cá nhân, tổ chức;"}
+    - {nguon: hon_nhan, dieu: 47, trich: "Trong trường hợp hai bên kết hôn lựa chọn chế độ tài sản theo thỏa thuận thì thỏa thuận này phải được lập trước khi kết hôn, bằng hình thức văn bản có công chứng hoặc chứng thực."}
+    - {nguon: cong_chung, dieu: 42, phu: true, trich: "b) Bản sao giấy tờ tùy thân của người yêu cầu công chứng, […] c) Bản sao giấy chứng nhận quyền sở hữu, quyền sử dụng tài sản […] d) Bản sao giấy tờ khác có liên quan đến giao dịch mà pháp luật quy định phải có."}
+
+- ma: uy_quyen_tai_san
+  nhom: C
+  cho: uy_quyen_phuc_tap
+  khi: ['(?:bán|mua|chuyển nhượng|sang tên|tặng|thế chấp|cầm cố|quản lý|định đoạt|cho thuê)']
+  tru: ['tòa|tòa án|kiện|khởi kiện|tố tụng|tranh tụng|vay|điều hành']
+  ten: Uỷ quyền bán hoặc quản lý tài sản
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: Mình chưa soạn được giấy uỷ quyền này.
+  buoc:
+    - "Thống nhất trước: việc được làm, tài sản, thời hạn. Không ghi thời hạn thì thường chỉ có hiệu lực 1 năm."
+    - "Hỏi nơi nhận: cần công chứng hay chứng thực."
+    - Không đến cùng một nơi được thì hai bên có thể công chứng ở hai nơi.
+    - Mua nhà đất mà chỉ cầm giấy uỷ quyền thì chưa được sang tên.
+  mang: giấy tờ tuỳ thân, giấy tờ tài sản.
+  can_cu:
+    - {nguon: dan_su, dieu: 562, phu: true, trich: "Hợp đồng uỷ quyền là sự thỏa thuận giữa các bên, theo đó bên được uỷ quyền có nghĩa vụ thực hiện công việc nhân danh bên uỷ quyền"}
+    - {nguon: dan_su, dieu: 563, trich: "Thời hạn ủy quyền do các bên thoả thuận hoặc do pháp luật quy định; nếu không có thoả thuận và pháp luật không có quy định thì hợp đồng ủy quyền có hiệu lực 01 năm, kể từ ngày xác lập việc ủy quyền."}
+    - {nguon: dan_su, dieu: 503, phu: true, trich: "Việc chuyển quyền sử dụng đất có hiệu lực kể từ thời điểm đăng ký theo quy định của Luật đất đai."}
+    - {nguon: cong_chung, dieu: 42, phu: true, trich: "b) Bản sao giấy tờ tùy thân của người yêu cầu công chứng, […] c) Bản sao giấy chứng nhận quyền sở hữu, quyền sử dụng tài sản"}
+    - {nguon: cong_chung, dieu: 57, trich: "1. Trong trường hợp bên ủy quyền và bên được ủy quyền không thể cùng đến một tổ chức hành nghề công chứng thì bên ủy quyền được yêu cầu công chứng viên của tổ chức hành nghề công chứng mà mình lựa chọn chứng nhận việc đề nghị ủy quyền trong hợp đồng ủy quyền; bên được ủy quyền được yêu cầu công chứng viên của tổ chức hành nghề công chứng mà mình lựa chọn chứng nhận tiếp vào bản gốc của hợp đồng ủy quyền đó"}
+
+- ma: don_to_khai
+  nhom: A
+  nhan: ['đơn(?! (?:giản|hàng|giá|vị|phương|thuốc|đặt))']
+  tru: ['đơn(?: (?:xin|đề nghị|nhờ|cho))* (?:vay|mượn|bán|mua|thuê|cọc|xác nhận nợ|nhận nợ|nợ|ủy quyền)']      # nhiều người gọi giấy vay, giấy nợ là đơn: để hỏi lại như cũ
+  to_khai: true                        # "soạn tờ khai …": bộ nhận diện coi là chat thường, xem huong_dan.gan
+  ten: Đơn, tờ khai
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: Mình chưa soạn được đơn, tờ khai. Bạn nên hỏi mẫu ở nơi nhận hồ sơ, vì mỗi nơi có thể dùng mẫu riêng.
+  luu_y:
+    - Khi hỏi, bạn hỏi luôn phải kèm giấy tờ gì và nộp ở đâu.
+    - Bạn cũng có thể hỏi mình về quy định liên quan.
+  khong_can_cu: Chỉ nói mình chưa làm được và chỉ chỗ hỏi, không nêu quy định nào.
+
+# ── Nhóm B: chưa có mẫu, tự viết được ──
+- ma: hop_tac
+  nhom: B
+  cho: to_chuc
+  khi: ['hợp tác|góp vốn|làm ăn chung']
+  tru: ['công ty|doanh nghiệp|ngân hàng|hợp tác xã|tổ chức|cơ quan|trường học|cổ phần']
+  ten: Hợp tác làm ăn
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được hợp đồng hợp tác. Hợp đồng này phải lập thành văn bản, nên ghi:"
+  noi_dung:
+    - "Mục đích, thời hạn hợp tác."
+    - "Họ tên, nơi cư trú từng người."
+    - "Ai góp gì: tiền, đồ, công sức."
+    - "Cách chia lãi, chịu lỗ."
+    - "Quyền và việc của từng người, ai đại diện."
+    - "Khi nào vào thêm, rút ra, chấm dứt."
+  luu_y:
+    - "Góp tiền chậm phải trả lãi và bồi thường thiệt hại."
+  can_cu:
+    - {nguon: dan_su, dieu: 504, trich: "Hợp đồng hợp tác là sự thỏa thuận giữa các cá nhân, pháp nhân về việc cùng đóng góp tài sản, công sức để thực hiện công việc nhất định, cùng hưởng lợi và cùng chịu trách nhiệm. 2. Hợp đồng hợp tác phải được lập thành văn bản."}
+    - {nguon: dan_su, dieu: 505, trich: "Hợp đồng hợp tác có nội dung chủ yếu sau đây: 1. Mục đích, thời hạn hợp tác; 2. Họ, tên, nơi cư trú của cá nhân; tên, trụ sở của pháp nhân; 3. Tài sản đóng góp, nếu có; 4. Đóng góp bằng sức lao động, nếu có; 5. Phương thức phân chia hoa lợi, lợi tức; 6. Quyền, nghĩa vụ của thành viên hợp tác; 7. Quyền, nghĩa vụ của người đại diện, nếu có; 8. Điều kiện tham gia và rút khỏi hợp đồng hợp tác của thành viên, nếu có; 9. Điều kiện chấm dứt hợp tác."}
+    - {nguon: dan_su, dieu: 506, trich: "Trường hợp có thỏa thuận về góp tiền mà thành viên hợp tác chậm thực hiện thì phải có trách nhiệm trả lãi đối với phần tiền chậm trả theo quy định tại Điều 357 của Bộ luật này và phải bồi thường thiệt hại."}
+
+- ma: lao_dong
+  nhom: B
+  cho: to_chuc
+  khi: ['lao động|thử việc|nhân viên|giúp việc|lương|phục vụ quán|phụ (?:bán|quán)']
+  tru: ['ngân hàng|vay|nợ']
+  ten: Hợp đồng lao động
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: lao_dong
+  mo_dau: "Mình chưa hỗ trợ soạn hợp đồng lao động. Bạn có thể hỏi mình về quy định liên quan."
+  khong_can_cu: "chỉ nói chưa hỗ trợ (chủ dự án chốt điểm 5, 24/12/2026)."
+
+- ma: to_chuc
+  nhom: B
+  cho: to_chuc
+  mac_dinh: true
+  ten: Hợp đồng với công ty, ngân hàng và loại tương tự
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: vay
+  moi: "Đã có bản sẵn? Mình rà soát được hợp đồng thuê nhà, đặt cọc, mua bán, dịch vụ, vay, lao động."
+  mo_dau: "Mình chưa hỗ trợ soạn loại hợp đồng này. Nếu bên kia là công ty, ngân hàng thì bạn nên xin bản của họ để đọc trước khi ký."
+  khong_can_cu: "chỉ nói chưa hỗ trợ (chủ dự án chốt điểm 5, 24/12/2026)."
+
+- ma: muon_do
+  nhom: B
+  nhan: ['mượn']
+  tru: ['mượn(?: \w+){0,4} (?:tiền|triệu|nghìn|ngàn|tỷ|củ|vàng|nhà|đất|phòng|căn hộ|mặt bằng|sổ|tên|danh)|vay']
+  ten: Mượn đồ
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được giấy mượn đồ. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Ai cho mượn, ai mượn."
+    - "Đồ gì, tình trạng, đang hỏng chỗ nào."
+    - "Mượn để làm gì, ngày trả."
+    - "Có được cho người khác mượn lại không."
+    - "Mất, hỏng thì đền thế nào."
+  luu_y:
+    - "Không hẹn ngày trả thì bên mượn phải trả ngay khi dùng xong việc."
+  can_cu:
+    - {nguon: dan_su, dieu: 494, phu: true, trich: "bên cho mượn giao tài sản cho bên mượn để sử dụng trong một thời hạn mà không phải trả tiền"}
+    - {nguon: dan_su, dieu: 496, trich: "2. Không được cho người khác mượn lại, nếu không có sự đồng ý của bên cho mượn. 3. Trả lại tài sản mượn đúng thời hạn; nếu không có thoả thuận về thời hạn trả lại tài sản thì bên mượn phải trả lại tài sản ngay sau khi mục đích mượn đã đạt được. 4. Bồi thường thiệt hại, nếu làm mất, hư hỏng tài sản mượn."}
+    - {nguon: dan_su, dieu: 498, trich: "1. Cung cấp thông tin cần thiết về việc sử dụng tài sản và khuyết tật của tài sản, nếu có."}
+
+- ma: gia_cong
+  nhom: B
+  nhan: ['gia công']
+  ten: Gia công
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được hợp đồng gia công. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Sản phẩm, số lượng, chất lượng."
+    - "Ai lo nguyên vật liệu, khi nào giao."
+    - "Tiền công, cách trả."
+    - "Ngày và nơi giao sản phẩm."
+    - "Xử lý hàng lỗi, nguyên liệu thừa."
+  luu_y:
+    - "Bên nhận làm chịu trách nhiệm về chất lượng, trừ khi lỗi do nguyên vật liệu hoặc chỉ dẫn không hợp lý của bên đặt."
+  can_cu:
+    - {nguon: dan_su, dieu: 544, trich: "1. Cung cấp nguyên vật liệu theo đúng số lượng, chất lượng, thời hạn và địa điểm đã thỏa thuận cho bên nhận gia công; […] 3. Trả tiền công theo đúng thoả thuận."}
+    - {nguon: dan_su, dieu: 546, trich: "3. Giao sản phẩm cho bên đặt gia công đúng số lượng, chất lượng, phương thức, thời hạn và địa điểm đã thoả thuận. […] 5. Chịu trách nhiệm về chất lượng sản phẩm, trừ trường hợp sản phẩm không bảo đảm chất lượng do nguyên vật liệu mà bên đặt gia công cung cấp hoặc do sự chỉ dẫn không hợp lý của bên đặt gia công. 6. Hoàn trả nguyên vật liệu còn lại cho bên đặt gia công sau khi hoàn thành hợp đồng."}
+
+- ma: dat_coc
+  nhom: B
+  cho: dat_coc
+  mac_dinh: true
+  ten: Đặt cọc
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: dat_coc
+  mo_dau: "Mình chưa soạn được hợp đồng đặt cọc. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Hai bên là ai, cọc cho việc gì."
+    - "Số tiền cọc, ngày và cách giao."
+    - "Giá đã chốt, hạn ký hợp đồng chính."
+    - "Ai đổi ý thì xử lý tiền cọc ra sao."
+  luu_y:
+    - "Không thoả thuận khác thì bên đặt đổi ý sẽ mất cọc; bên nhận đổi ý phải trả lại cọc và thêm một khoản bằng tiền cọc."
+  can_cu:
+    - {nguon: dan_su, dieu: 328, trich: "để bảo đảm giao kết hoặc thực hiện hợp đồng. […] nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thoả thuận khác."}
+
+- ma: mua_ban
+  nhom: B
+  cho: mua_ban
+  mac_dinh: true
+  ten: Mua bán đồ dùng
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: mua_ban
+  mo_dau: "Mình chưa soạn được hợp đồng mua bán. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Hai bên là ai."
+    - "Món đồ, số lượng, tình trạng."
+    - "Giá, ngày và cách trả tiền."
+    - "Ngày, nơi giao."
+    - "Đồ lỗi thì đổi, trả hay sửa."
+  luu_y:
+    - "Không hẹn ngày trả tiền thì bên mua phải trả ngay khi nhận đồ."
+  can_cu:
+    - {nguon: dan_su, dieu: 398, trich: "2. Hợp đồng có thể có các nội dung sau đây: a) Đối tượng của hợp đồng; b) Số lượng, chất lượng; c) Giá, phương thức thanh toán; d) Thời hạn, địa điểm, phương thức thực hiện hợp đồng;"}
+    - {nguon: dan_su, dieu: 434, trich: "Nếu không xác định hoặc xác định không rõ ràng thời gian thanh toán thì bên mua phải thanh toán ngay tại thời điểm nhận tài sản mua hoặc nhận giấy tờ chứng nhận quyền sở hữu tài sản."}
+
+- ma: ban_xe
+  nhom: B
+  cho: ban_xe
+  mac_dinh: true
+  ten: Mua bán xe
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được giấy bán xe. Trước khi giao tiền, bạn nên hỏi cơ quan đăng ký xe về giấy tờ và thủ tục sang tên. Hai bên nên ghi rõ:"
+  noi_dung:
+    - "Bên bán, bên mua là ai."
+    - "Xe: biển số, số khung, số máy, tình trạng."
+    - "Giá, ngày và cách trả tiền."
+    - "Ngày giao xe, giấy tờ xe."
+    - "Ai lo sang tên, ai trả phí."
+  luu_y:
+    - "Người bán phải là chủ xe hoặc có quyền bán."
+  can_cu:
+    - {nguon: dan_su, dieu: 398, trich: "2. Hợp đồng có thể có các nội dung sau đây: a) Đối tượng của hợp đồng; b) Số lượng, chất lượng; c) Giá, phương thức thanh toán; d) Thời hạn, địa điểm, phương thức thực hiện hợp đồng;"}
+    - {nguon: dan_su, dieu: 431, trich: "2. Tài sản bán thuộc sở hữu của người bán hoặc người bán có quyền bán."}
+
+- ma: dich_vu
+  nhom: B
+  cho: dich_vu
+  mac_dinh: true
+  ten: Dịch vụ, thuê người làm một việc
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: dich_vu
+  mo_dau: "Mình chưa soạn được hợp đồng dịch vụ. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Việc phải làm, thế nào là đạt."
+    - "Hạn xong, nơi làm."
+    - "Tiền công, trả mấy lần."
+    - "Ai đưa tài liệu, phương tiện."
+    - "Có phải giữ bí mật không."
+  luu_y:
+    - "Làm không đạt hoặc trễ hạn thì bên thuê có quyền giảm tiền và yêu cầu bồi thường."
+  can_cu:
+    - {nguon: dan_su, dieu: 515, phu: true, trich: "1. Cung cấp cho bên cung ứng dịch vụ thông tin, tài liệu và các phương tiện cần thiết để thực hiện công việc, nếu có thoả thuận hoặc việc thực hiện công việc đòi hỏi."}
+    - {nguon: dan_su, dieu: 517, trich: "1. Thực hiện công việc đúng chất lượng, số lượng, thời hạn, địa điểm và thoả thuận khác. […] 5. Giữ bí mật thông tin mà mình biết được trong thời gian thực hiện công việc, nếu có thoả thuận hoặc pháp luật có quy định."}
+    - {nguon: dan_su, dieu: 519, trich: "4. Trường hợp dịch vụ được cung ứng không đạt được như thoả thuận hoặc công việc không được hoàn thành đúng thời hạn thì bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại."}
+
+- ma: thue_nha
+  nhom: B
+  cho: thue_nha
+  mac_dinh: true
+  ten: Thuê nhà, phòng ở
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  het_han: 2027-06-30
+  ra_soat: thue_nha
+  mo_dau: "Mình chưa soạn được hợp đồng thuê nhà ở. Hợp đồng này phải lập thành văn bản, không bắt buộc công chứng. Nên ghi:"
+  noi_dung:
+    - "Họ tên, địa chỉ hai bên."
+    - "Nhà ở đâu, đặc điểm."
+    - "Giá thuê, ngày và cách trả."
+    - "Ngày giao nhà, thời hạn thuê."
+    - "Quyền, nghĩa vụ, tiền cọc."
+    - "Ngày ký, ngày có hiệu lực, chữ ký."
+  can_cu:
+    - {nguon: nha_o, dieu: 163, trich: "Hợp đồng về nhà ở do các bên thỏa thuận và phải được lập thành văn bản bao gồm các nội dung sau đây: 1. Họ và tên của cá nhân, tên của tổ chức và địa chỉ của các bên; 2. Mô tả đặc điểm của nhà ở giao dịch […] 4. Thời hạn và phương thức thanh toán tiền nếu là trường hợp mua bán, cho thuê mua, cho thuê nhà ở; 5. Thời gian giao nhận nhà ở; […] 6. Quyền và nghĩa vụ của các bên. […] 9. Thời điểm có hiệu lực của hợp đồng; 10. Ngày, tháng, năm ký kết hợp đồng; 11. Chữ ký và ghi rõ họ, tên của các bên"}
+    - {nguon: nha_o, dieu: 164, trich: "2. […] thuê, mượn, ở nhờ, ủy quyền quản lý nhà ở thì không phải thực hiện công chứng, chứng thực hợp đồng, trừ trường hợp các bên có nhu cầu."}

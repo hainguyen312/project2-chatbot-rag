@@ -223,6 +223,7 @@ services:
       DRAFTING_USERS: ${DRAFTING_USERS:-}
       DRAFTING_TYPES: ${DRAFTING_TYPES:-}
       DRAFTING_SUA_LLM: ${DRAFTING_SUA_LLM:-0}                      # 1: hỏi mô hình khi chưa hiểu câu sửa (câu đã thay mọi giá trị bằng nhãn)
+      DRAFTING_HUONG_DAN: ${DRAFTING_HUONG_DAN:-0}                  # 1: hướng dẫn cho loại chưa có mẫu; chỉ hiện mục chủ dự án đã duyệt (huong_dan.yaml)
       # Lưu văn bản vào tài khoản (03-thiet-ke.md mục 12). Mặc định tắt; thiếu một biến dưới đây thì không lưu gì, tên biến thiếu ghi ở log lúc khởi động.
       DRAFTING_STORAGE: ${DRAFTING_STORAGE:-0}
       DRAFTING_STORAGE_USERS: ${DRAFTING_STORAGE_USERS:-}          # uid Firebase được phép lưu

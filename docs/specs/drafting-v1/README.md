@@ -14,7 +14,8 @@ Yêu cầu nhập nhằng thì bot **làm rõ bằng nút chọn trước**, ng�
 | [05-eval.md](05-eval.md) | Bộ câu thử, chỉ số, cổng |
 | [06-van-ban.md](06-van-ban.md) | Từng loại văn bản: trường, điều khoản, luật kiểm, căn cứ cần xác minh |
 | [07-sua-bang-loi.md](07-sua-bang-loi.md) | Bước 6: chặn thông tin cá nhân ở ô chat, sửa ô bằng lời |
-| [08-loai-chua-co-mau.md](08-loai-chua-co-mau.md) | Bước 8: loại chưa có mẫu thì hướng dẫn gì (đề xuất, chưa chốt) |
+| [08-loai-chua-co-mau.md](08-loai-chua-co-mau.md) | Bước 8: loại chưa có mẫu thì hướng dẫn gì (đã chốt 24/12/2026) |
+| [09-cau-chu-huong-dan.md](09-cau-chu-huong-dan.md) | Toàn bộ câu chữ hướng dẫn kèm trích luật, để chủ dự án duyệt (sinh từ YAML) |
 
 ## Nguyên tắc
 

@@ -42,6 +42,8 @@ export interface Message {
   soan?: import("@/lib/drafting").DraftMark;
   /** Câu trả lời về một loại văn bản soạn được: mã loại, để hiện nút [Soạn văn bản này]. */
   soan_loai?: string;
+  /** Hướng dẫn cho loại chưa có mẫu: câu đứng trên nút [Tôi có bản sẵn, rà soát giúp]. */
+  moi_ra_soat?: string;
   /** Rà soát trong chat (bước 2c): tin nhắn kết quả rà soát. Không có → tin nhắn thường. */
   kind?: "review_result" | "intake" | "draft" | "draft_file" | "draft_sua";
   review?: import("@/lib/review-in-chat").ReviewSummary;

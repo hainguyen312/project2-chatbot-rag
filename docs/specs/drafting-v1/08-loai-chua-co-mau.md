@@ -1,6 +1,6 @@
 # Bước 8: người dùng nhờ soạn loại chưa có mẫu
 
-**Trạng thái: đề xuất, chủ dự án CHƯA chốt. Chưa có dòng code nào.** Các điểm cần chốt ở mục 9.
+**Trạng thái: chủ dự án đã chốt 24/12/2026** (kết quả ở mục 9). Nhóm C (PR 8.1) và nhóm B (PR 8.2) đã có code, sau cờ `DRAFTING_HUONG_DAN`. Câu chữ để duyệt: `09-cau-chu-huong-dan.md`.
 
 ## 1. Hiện nay
 
@@ -84,7 +84,19 @@ Nhóm B và hợp đồng của nhóm C có nút **[Tôi có bản sẵn, rà so
 - Dùng để chọn loại làm mẫu tiếp theo.
 - Chỉ đếm người trong `DRAFTING_USERS`, nên lúc thử ít người con số chưa nói lên nhu cầu thật.
 
-## 9. Điểm cần chủ dự án chốt
+## 9. Điểm đã chốt
+
+Chủ dự án chốt 24/12/2026: điểm 1 đồng ý; điểm 2 AI đối chiếu, chủ dự án duyệt từng mục; điểm 4, 5, 6 theo đề xuất; điểm 7 làm C rồi B.
+Nhóm A và máy kiểm link là hướng phát triển sau, nên điểm 3 chưa cần. Trong lúc đó, gặp đơn, tờ khai thì nói chưa soạn được và nên hỏi mẫu ở nơi nhận hồ sơ.
+
+Khác bản đề xuất: câu chữ rút ngắn cho vừa một màn hình điện thoại, căn cứ phụ và trích luật chỉ nằm trong file duyệt.
+Chưa xác minh được nên để trống: toà nào nhận đơn ly hôn, nơi nộp từng tờ khai, uỷ quyền ra toà, thủ tục sang tên xe, điều tương ứng trong Luật Đất đai 47/2026/QH16. Mục nhà đất và thuê nhà tự ẩn sau 30/06/2027.
+
+Nút [Tôi có bản sẵn, rà soát giúp] chỉ có ở loại bộ rà soát đang nhận: thuê nhà, đặt cọc, mua bán, dịch vụ, lao động, và hợp đồng với công ty, ngân hàng.
+Không có ở mượn đồ, hợp tác, gia công, bán xe và cả nhóm C: bấm vào sẽ nhận câu "chưa hỗ trợ rà soát". Bộ rà soát nhận thêm loại nào thì thêm `ra_soat` cho mục đó.
+Loại đã bật mẫu thì ra thẻ điền, không ra hướng dẫn.
+
+Các câu hỏi đã đặt ra:
 
 1. Đồng ý ba nhóm A, B, C và "không soạn, không lấy mẫu trên mạng"? Đề xuất: đồng ý.
 2. Ai mở và xem link, điều luật định kỳ? Dự án không có chuyên viên pháp lý. Đề xuất: AI đối chiếu và ghi nguồn, chủ dự án duyệt từng mục như duyệt mẫu.
@@ -100,7 +112,14 @@ Nhóm B và hợp đồng của nhóm C có nút **[Tôi có bản sẵn, rà so
 |---|---|---|
 | 8.1 | File hướng dẫn, thẻ cho nhóm C; test mỗi mục có nguồn và ngày | Chủ dự án duyệt từng mục |
 | 8.2 | Nhóm B, nút mời rà soát | Như trên |
-| 8.3 | Nhóm A, danh sách tên miền, máy kiểm link | Có người mở từng link |
-| 8.4 | Đếm mã loại | Test chứng minh không ghi câu, người, đoạn chat |
+| 8.3 (để sau) | Nhóm A, danh sách tên miền, máy kiểm link | Có người mở từng link |
+| 8.4 (chưa làm) | Đếm mã loại | Test chứng minh không ghi câu, người, đoạn chat |
 
 Tất cả sau cờ riêng, mặc định tắt, chỉ cho người trong `DRAFTING_USERS`.
+
+## 11. Đo độ dài
+
+Chrome thật, khung 360×740: phần chat nhìn thấy cao 482 px (đã trừ thanh trên và ô nhập). Mục tiêu là mỗi mục nằm gọn trong đó.
+Đo lại 24/12/2026 sau khi chủ dự án sửa ba câu: nhà đất 485 px, uỷ quyền tài sản 490 px, di chúc 515 px (dài hơn một dòng). Giữ nguyên câu chữ theo ý chủ dự án.
+`TOI_DA_CHU` trong `services/drafting/huong_dan.py` là trần số chữ rút ra từ lần đo này; sửa câu chữ dài sát trần thì đo lại.
+Điện thoại bật chữ lớn hoặc màn hình thấp hơn thì vẫn phải cuộn.

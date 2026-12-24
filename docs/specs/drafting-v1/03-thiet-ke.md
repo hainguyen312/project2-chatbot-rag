@@ -407,6 +407,7 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 | `DRAFTING_USERS` | uid Firebase được soạn, cách nhau dấu phẩy. Rỗng = không ai; đúng một dấu `*` = mọi người; `*` lẫn với uid thì chỉ tính các uid ghi rõ. Xem dưới bảng |
 | `DRAFTING_TYPES` | Danh sách mã loại được bật, vd `vay,xac_nhan_no`. Rỗng → chỉ loại `da_duyet`. Loại `thu_nghiem` phải ghi rõ mã ở đây; loại `nhap` không bật được khi chạy production |
 | `DRAFTING_ALLOW_NHAP` | Chỉ ở máy phát triển: cho chạy mẫu mức `nhap` đã ghi mã ở `DRAFTING_TYPES`. Không có trong `docker-compose.prod.yml` (test giữ) |
+| `DRAFTING_HUONG_DAN` | Hướng dẫn cho loại chưa có mẫu (`services/drafting/huong_dan.yaml`). Chỉ hiện mục đã có `chu_du_an_duyet` và chưa hết hạn; mục khác thì câu trả lời như khi tắt cờ. Mặc định tắt |
 | `NEXT_PUBLIC_DRAFTING` | Giao diện thẻ. Cần `DRAFTING` ở backend |
 | `DRAFTING_STORAGE` | Cho **ghi** văn bản vào tài khoản (mục 12). Mặc định tắt. Tắt thì chỉ chặn ghi mới; xem, xoá vẫn chạy, kể cả khi `DRAFTING` tắt |
 | `DRAFTING_STORAGE_USERS` | uid Firebase được phép lưu, cách nhau dấu phẩy; rỗng = không ai |

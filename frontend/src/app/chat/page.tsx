@@ -14,7 +14,7 @@ import { useTTS } from "@/hooks/useTTS";
 import { useSTT } from "@/hooks/useSTT";
 import { MessageRow, BotBubble, citationOf } from "@/components/chat/MessageRow";
 import { PassagePanel, PassageFullModal } from "@/components/chat/PassagePanel";
-import { DanhSachSoan, NutSoan, NutSoanNay } from "@/components/chat/SoanMenu";
+import { DanhSachSoan, NutSoan, NutSoanNay, MoiRaSoat } from "@/components/chat/SoanMenu";
 import { LiveWaveform } from "@/components/chat/LiveWaveform";
 import { VoiceMessage } from "@/components/chat/VoiceMessage";
 import { MemoryPanelButton } from "@/components/chat/MemoryPanel";
@@ -1902,7 +1902,11 @@ export default function ChatPage() {
                           ? () => void onSend(undefined, lawQuestion(activeChat.messages, idx) ?? "", true, idx) : undefined}
                         askLawBusy={sending}
                         askLawWaiting={safetyNow?.chatId === activeChat._id && safetyNow.lawIdx === idx}
-                        duoi={(() => { const l = soanDuoc && m.soan_loai ? loaiSoan.find((x) => x.ma === m.soan_loai) : null; return l ? <NutSoanNay ten={l.ten} ban={sending} onClick={() => void moLoai(l)} /> : null; })()}
+                        duoi={(() => {
+                          if (soanDuoc && REVIEW_IN_CHAT && m.moi_ra_soat) return <MoiRaSoat loi={m.moi_ra_soat} ban={sending || recording || !!audioBlob} onClick={() => fileRef.current?.click()} />;
+                          const l = soanDuoc && m.soan_loai ? loaiSoan.find((x) => x.ma === m.soan_loai) : null;
+                          return l ? <NutSoanNay ten={l.ten} ban={sending} onClick={() => void moLoai(l)} /> : null;
+                        })()}
                       />
                       );
                       const daGiu = soanDuoc && m.role === "user" && Object.keys(khay.bang).some((n) => m.content.includes(n));

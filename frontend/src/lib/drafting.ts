@@ -5,7 +5,7 @@
  */
 export const DRAFTING = process.env.NEXT_PUBLIC_DRAFTING === "1";
 
-export type DraftOption = { nhan: string; loai: string | null; viec?: "hoi" | "khac"; loi?: string; ten?: string };
+export type DraftOption = { nhan: string; loai: string | null; viec?: "hoi" | "khac"; loi?: string; ten?: string; moi_ra_soat?: string };
 export type DraftEvent = {
   type: "draft";
   the: "lam_ro" | "dien" | "huong_dan" | "tu_choi" | "cap_nhat" | "huy";
@@ -18,6 +18,8 @@ export type DraftEvent = {
   lua_chon?: DraftOption[];
   luot?: number;
   can_xac_nhan?: boolean;
+  /** Mời gửi bản có sẵn để rà soát; backend chỉ gửi khi bộ rà soát nhận loại này. */
+  moi_ra_soat?: string;
 };
 
 /** Dấu trên tin nhắn người dùng của lượt soạn thảo; `ten` là tên loại, null khi chưa rõ loại. */
@@ -76,7 +78,7 @@ export type DraftCard = {
 };
 /** Thẻ file: chỉ mã văn bản (trùng mã thẻ điền) và loại. Phiên bản, nội dung đọc từ sessionStorage (lib/draft-doc.ts). */
 export type DraftFile = { id: string; loai: string; ten: string };
-export type DraftMessage = { role: "user" | "assistant"; content: string; kind?: string; draft?: DraftCard; draft_file?: DraftFile };
+export type DraftMessage = { role: "user" | "assistant"; content: string; kind?: string; draft?: DraftCard; draft_file?: DraftFile; moi_ra_soat?: string };
 
 /** Sửa ô bằng lời là việc của bước 6: nói thật là chưa làm được, không để người dùng tưởng ô đã đổi. */
 export const CHUA_SUA_BANG_LOI = "Mình chưa sửa được ô trong thẻ theo tin nhắn. Bạn sửa thẳng trong thẻ đang mở giúp mình nhé.";
@@ -146,6 +148,9 @@ export type DraftPlan<T> = {
 };
 const tin = (content: string, draft?: DraftCard) => ({ role: "assistant" as const, content, ...(draft ? { kind: "draft" as const, draft } : {}) });
 
+/** Tin nhắn hướng dẫn: câu chữ, kèm lời mời rà soát nếu có. */
+const tinHuongDan = (loi: string, moi: unknown) => ({ ...tin(loi), ...(typeof moi === "string" && moi ? { moi_ra_soat: moi } : {}) });
+
 /** Đóng các câu làm rõ còn treo, để chỉ câu mới nhất bấm được. */
 function dongCauHoi<T extends DraftMessage>(messages: T[]): T[] {
   return messages.map((m) => (m.draft && m.draft.the !== "dien" && m.draft.trang_thai === "dang_dien" && m.draft.chon === undefined
@@ -190,7 +195,7 @@ export function planDraft<T extends DraftMessage>(messages: T[], e: DraftEvent, 
     if (cu && daNhap(cu.id)) return { messages: them(ms, tin(HOI_DONG, { ...cu, the: "huy" })) };
     return cu ? { messages: them(closeFill(ms, cu.id), tin(DA_DONG)), xoa: [cu.id] } : { messages: them(ms, tin(DA_DONG)) };
   }
-  return { messages: them(messages, tin(e.loi)) };                       // tu_choi, huong_dan: thẻ đang mở giữ nguyên
+  return { messages: them(messages, tinHuongDan(e.loi, e.moi_ra_soat)) };                       // tu_choi, huong_dan: thẻ đang mở giữ nguyên
 }
 
 /** Bấm một lựa chọn ở câu làm rõ. `hoi`: câu hỏi luật cần gửi như tin nhắn thường. */
@@ -202,6 +207,6 @@ export function pickOption<T extends DraftMessage>(messages: T[], qid: string, i
     const nhan = d.lua_chon!.find((x) => /^Soạn /.test(x.nhan))?.nhan.replace(/^Soạn /, "") ?? d.ten;
     return { messages: ms, hoi: nhan ? `Pháp luật quy định thế nào về ${nhan}?` : "Khi lập giấy tờ, hợp đồng thì pháp luật yêu cầu những gì?" };
   }
-  if (c.loi || !c.loai) return { messages: [...ms, tin(c.loi ?? "Bạn cho mình biết bạn cần loại văn bản nào nhé.") as unknown as T] };
+  if (c.loi || !c.loai) return { messages: [...ms, tinHuongDan(c.loi ?? "Bạn cho mình biết bạn cần loại văn bản nào nhé.", c.moi_ra_soat) as unknown as T] };
   return openFill(ms, { loai: c.loai, ten: c.ten ?? null, loi: c.ten ? `Bạn muốn soạn ${c.ten}.` : "Bạn muốn soạn văn bản.", goi_y: {} }, id, daNhap);
 }
