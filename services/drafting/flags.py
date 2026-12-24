@@ -7,6 +7,7 @@ DRAFTING = "DRAFTING"
 USERS = "DRAFTING_USERS"              # uid Firebase được soạn, cách nhau dấu phẩy; rỗng → không ai; đúng một dấu "*" → mọi người
 TYPES = "DRAFTING_TYPES"              # mã loại được bật, cách nhau dấu phẩy; rỗng → chỉ loại da_duyet
 SUA_LLM = "DRAFTING_SUA_LLM"          # hỏi mô hình khi bộ đọc câu sửa chưa hiểu; vẫn chỉ cho người trong USERS
+HUONG_DAN = "DRAFTING_HUONG_DAN"      # hướng dẫn cho loại chưa có mẫu (huong_dan.yaml); vẫn chỉ cho người trong USERS
 ALLOW_NHAP = "DRAFTING_ALLOW_NHAP"    # chỉ ở máy phát triển: cho chạy mẫu mức nhap. KHÔNG nối vào docker-compose.prod.yml
 
 
@@ -30,6 +31,11 @@ def cho(uid: str) -> bool:
 
 def sua_llm(uid: str) -> bool:
     return cho(uid) and _on(SUA_LLM)
+
+
+def huong_dan() -> bool:
+    """Nơi gọi đã kiểm người dùng bằng `cho(uid)`: người ngoài danh sách không bao giờ ra thẻ."""
+    return on() and _on(HUONG_DAN)
 
 
 def loai_bat() -> list[str]:

@@ -8,7 +8,7 @@ from typing import Any, Optional
 
 from services import chat_safety
 
-from . import flags, intent, khong_doi, llm, su_kien, sua_llm  # noqa: F401
+from . import flags, huong_dan, intent, khong_doi, llm, su_kien, sua_llm  # noqa: F401
 from .intent import KetQua  # noqa: F401
 from .types import LOAI
 
@@ -30,7 +30,9 @@ def nhan_dien(cau: str, *, uid: str, ho_tro_the: bool, the: Any = None, chat_co_
         an_toan = chat_safety.xet(cau)
         if an_toan.nhan != "luat" or an_toan.dong_0:
             return None
-        kq = intent.xet(cau, intent.the_hop_le(the), chat_co_hop_dong=chat_co_hop_dong, tang_2=llm.tang_2(client) if client is not None else None)
+        the = intent.the_hop_le(the)
+        kq = huong_dan.truoc_llm(cau, the, chat_co_hop_dong) or huong_dan.gan(
+            intent.xet(cau, the, chat_co_hop_dong=chat_co_hop_dong, tang_2=llm.tang_2(client) if client is not None else None), cau)
     except Exception as e:                                # lỗi ở phần mới không được làm hỏng chat
         print(f"[SoanThao] nhận diện lỗi: {type(e).__name__}", flush=True)
         return None

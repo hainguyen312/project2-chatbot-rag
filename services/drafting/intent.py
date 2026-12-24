@@ -35,6 +35,7 @@ class KetQua:
     lua_chon: tuple[LuaChon, ...] = ()  # rỗng ở lam_ro: hỏi chung, danh sách là các loại đang bật
     luot: int = 1
     goi_llm: int = 0
+    huong_dan: Optional[str] = None    # mã mục trong huong_dan.yaml, gắn sau khi nhận diện xong
 
     @property
     def gom(self) -> list[str]:
