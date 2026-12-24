@@ -24,6 +24,7 @@ _DV = {"tỷ": 10**9, "tỉ": 10**9, "ty": 10**9, "ti": 10**9, "triệu": 10**6,
        "nghin": 10**3, "ngàn": 10**3, "ngan": 10**3, "k": 10**3}
 _DON_VI = r"tỷ|tỉ|triệu|tr|củ|nghìn|ngàn|k"
 
+LAI_PHAI_HOI = 5      # dưới mức này mà không nói tháng hay năm thì không đoán; trùng LAI_PHAI_HOI ở frontend/src/lib/sua-loi.ts
 _PHAN_TRAM = Mau(rf"(?P<so>{_SO}) (?:%|phần trăm)(?: (?:(?P<thang>{_KY_THANG})|(?P<nam>{_KY_NAM})|(?P<khac>{_KY_KHAC})))?")
 _PHAN_TRAM_KY_TRUOC = Mau(rf"(?:một|1|mỗi|hàng) (?P<ky>tháng|năm) (?P<so>{_SO}) (?:%|phần trăm)")
 _TIEN = Mau(rf"(?P<than>{_SO} (?:{_DON_VI})(?: (?:{_SO} (?:{_DON_VI})|rưỡi|\d{{1,3}}(?! (?:tháng|năm|ngày|%|/|người|phòng|cái|bộ))))*|\d{{1,3}}(?:[·¸]\d{{3}})+)"
@@ -127,6 +128,8 @@ def tim(c: Cau) -> list[GiaTri]:
         if so is None or g.get("khac"):
             return "phan_tram", None, False
         ky_thang = bool(g.get("thang")) or (g.get("ky") or "") in ("tháng", "thang")
+        if so < LAI_PHAI_HOI and not (ky_thang or g.get("nam") or g.get("ky")):
+            return "phan_tram", None, False              # "lãi 2%" thường là một tháng: để trống cho người dùng tự điền
         return "phan_tram", so * 12 if ky_thang else so, False
 
     def ngay(m):

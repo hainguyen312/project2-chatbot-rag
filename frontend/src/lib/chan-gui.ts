@@ -5,7 +5,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { conLaChu } from "@/lib/chu-phien";
 import { type MauVanBan, type TruongMau } from "@/lib/draft-form";
-import { openCard, openQuestion, type DraftMessage } from "@/lib/drafting";
+import { dangSoan, openQuestion, type DraftMessage } from "@/lib/drafting";
 import { maskWith } from "@/lib/review-chat";
 import { TEN_LOAI, boDau, chuThuong, chuanGoc, coYSoan, thayNhan, timRieng, type BangNhan, type BietSan, type LoaiRieng, type Rieng } from "@/lib/rieng-tu";
 
@@ -87,7 +87,7 @@ export type KetQuaChan = {
   /** Đoạn chat có thẻ điền hoặc văn bản để đưa giá trị vào. */
   coThe: boolean;
 };
-export const coTheHayVanBan = (ms: DraftMessage[]) => !!openCard(ms) || ms.some((m) => m.kind === "draft_file" && !!m.draft_file);
+export const coTheHayVanBan = dangSoan;
 /** Đoạn chat đang giữ giá trị (đã thay nhãn trước đó) thì các tin sau cũng tự thay. */
 const tuThay = (uid: string, chat: DoanChat, cau: string) =>
   !!chat && (!!openQuestion(chat.messages) || Object.keys(docKhay(uid, chat._id).bang).length > 0) || coYSoan(cau);

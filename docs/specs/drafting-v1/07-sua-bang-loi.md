@@ -63,7 +63,7 @@ Trang chat hiện không có nút sửa tin cũ; "sửa rồi gửi" nghĩa là 
 ## 7. Phần không chặn được
 
 - Tên viết thường không có lời dẫn: "bình vay tôi 50 triệu".
-- Số đọc bằng chữ, hoặc chia ra nhiều tin nhắn.
+- Số giấy tờ, điện thoại đọc bằng chữ, hoặc chia ra nhiều tin nhắn.
 - Giọng nói. Tệp, văn bản dài và liên kết gửi đi rà soát (theo luồng rà soát riêng).
 - Tin nhắn ở đoạn chat không có thẻ, không có văn bản và không có ý soạn: chạy như chat thường.
 - Mục đích vay, nơi ký, tên ngân hàng gõ trong câu mà không hiểu trọn.
@@ -77,7 +77,9 @@ Giao diện nói "Mình chặn khi nhận ra thông tin cá nhân", không nói 
 
 - **Mọi lần sửa đều hiện bảng trước → sau, kể cả ô đang trống. Chỉ nút [Đồng ý] mới áp dụng.** Gõ "ok", "đồng ý" thì nhắc bấm nút.
 - Bảng luôn ghi đơn vị ("10%/năm"), nêu cả ô bị ẩn, ô mới hiện và giá trị mặc định đi kèm.
-- Lãi không nói tháng hay năm: hỏi lại, trừ khi tính theo tháng sẽ vượt trần thì hiểu là năm.
+- Lãi không nói tháng hay năm: **dưới 5% thì luôn hỏi lại, từ 5% trở lên mới hiểu là năm** (chủ dự án sửa 24/12/2026). Quy tắc cũ chỉ hỏi khi tính theo tháng vẫn dưới trần
+  20%/năm, nên "lãi 2 phần trăm" bị hiểu là 2%/năm, trong khi người nói thường có ý 2% một tháng; holdout sai đúng câu này. Phần điền sẵn ở máy chủ (`gia_tri.py`) theo cùng
+  quy tắc: dưới 5% không nói kỳ thì để trống. Không nhãn nào trong 200 câu dev cũ trái quy tắc mới, nên không sửa nhãn nào.
 - Kiểm bằng đúng hàm `kiem()` của thẻ; giá trị sai thì không có nút Đồng ý.
 - **Thẻ đang điền:** đồng ý thì điền vào ô. **Văn bản đã tạo:** ra bản mới, bản cũ còn nguyên. Thiếu ô bắt buộc hoặc mẫu đã đổi phiên bản: mở thẻ điền tiếp, chưa tạo bản.
 - Nhiều thay đổi: một bảng, mỗi dòng bỏ chọn được, áp dụng một lần. Phần không hiểu thì nêu ra.
@@ -87,10 +89,45 @@ Giao diện nói "Mình chặn khi nhận ra thông tin cá nhân", không nói 
 - Hoàn tác: nút sau mỗi lần sửa, hoặc gõ "hoàn tác"; cả hai đều mở bảng để bấm Đồng ý. Thẻ: trả lại các ô vừa đổi, trừ ô đã sửa tay sau đó. Văn bản: thêm bản mới giống bản trước.
 - Chat chỉ lưu "Yêu cầu sửa: <tên ô>" và "Đã đổi …", không lưu câu gốc hay giá trị.
 - Hai dòng đó không vào lịch sử gửi cho mô hình. Nút hoàn tác chỉ nhớ lần sửa gần nhất của đoạn chat và hết khi tải lại trang.
-- Chữ số viết bằng lời ("mười phần trăm") chưa đọc được: nói là chưa hiểu, không đoán.
+- Số viết bằng lời đọc được: "mười phần trăm", "năm mươi triệu", "nửa năm". "Một tỷ hai" thì chưa đọc được, nói là chưa hiểu. Đọc không chắc ("hai ba triệu", "vài phần trăm", "trăm hai") thì hỏi lại.
+- Câu có ý sửa mà cuối cùng vẫn không hiểu: **giữ lại, không gửi**, nói "Mình chưa rõ bạn muốn đổi ô nào thành gì, nên chưa đổi gì cả", kèm nút [Gửi như câu hỏi]. Trước đây câu này đi
+  như chat thường. Đoạn chat có hợp đồng đang rà soát thì vẫn đi đường thường, vì câu có thể nói về hợp đồng đó.
 
-Chưa làm: nút [Soạn văn bản] và [Soạn văn bản này] (6.3); mô hình cho câu code chưa hiểu (6.4, quyết sau khi có số đo của 6.2).
+Chưa làm: nút [Soạn văn bản] và [Soạn văn bản này] (6.3).
 
 ## 9. Số đo và ngưỡng
 
 Chốt 24/12/2026, **trước khi có số đo nào**. Xem `05-eval.md` mục 6.
+
+## 10. Mô hình cho câu code chưa hiểu (PR 6.4, cờ `DRAFTING_SUA_LLM`, mặc định tắt)
+
+Chỉ cho người trong `DRAFTING_USERS`. Gọi khi phần code trả "chưa hiểu", hoặc mới hiểu một phần câu. Trình duyệt chờ tối đa 3 giây.
+
+**Gửi đi:** mã mẫu và câu đã thay **mọi** giá trị bằng nhãn: `[TIEN_1]`, `[PHAN_TRAM_1]`, `[NGAY_1]`, `[THOI_GIAN_1]`, `[SO_1]`, `[CHU_1]` (tên riêng, chữ đang có trong thẻ). Máy chủ
+ghép thêm danh sách ô và lựa chọn từ mẫu, trừ ô nhận dạng. Không gửi giá trị đang có trong thẻ, không gửi lịch sử chat. Hai chốt: còn chữ số ngoài nhãn thì trình duyệt không gửi,
+máy chủ không nhận.
+
+**Không gọi:** câu có thông tin nhận dạng; câu hỏi luật, kể chuyện, chat thường; câu có dấu hiệu lùi ngày, giấu lãi, ghi khống số tiền; đoạn chat có hợp đồng đang rà soát.
+
+**Nhận về:** mỗi thay đổi gồm mã ô, nhãn hoặc mã lựa chọn, và cụm từ trong câu làm căn cứ. Kiểm ở máy chủ rồi kiểm lại từ đầu ở trình duyệt. **Sai một chỗ là bỏ cả kết quả:**
+- ô lạ, ô nhận dạng, nhãn lạ, lựa chọn lạ, giá trị tự nghĩ ra, nhãn sai kiểu với ô, một ô hoặc một nhãn dùng hai lần;
+- căn cứ không có trong câu, hoặc là cụm bị phủ định ("đừng gộp cuối kỳ");
+- chọn "không" mà câu không có từ phủ định, hoặc "không tính lãi" mà câu vẫn nêu một mức lãi;
+- bỏ sót một nhãn, hay một vế có ý sửa;
+- trái với phần code đã hiểu.
+
+Kết quả dùng được thì đi qua đúng `kiem()`, quy tắc 5% và bảng trước → sau như phần code; chỉ [Đồng ý] mới áp dụng. Lỗi, quá giờ hoặc bị bỏ: nói chưa hiểu, mời sửa trên thẻ.
+
+Log chỉ ghi loại kết quả. Model là `OPENAI_MODEL` (production: gpt-4o-mini). Mỗi lời gọi tính vào hạn mức câu hỏi trong ngày của người dùng.
+
+## 11. Agent không được nói "đã đổi" khi không đổi gì
+
+Đã thử 24/12/2026 với gpt-4.1 (model agent của production), 8 câu có ý sửa, không có nguồn tra cứu: trong phần câu trả lời đã xem, agent không nói thẳng "đã đổi", nhưng tự viết cả một
+hợp đồng khác trong chat và hỏi họ tên, số căn cước. Ba lớp chặn:
+1. Trình duyệt giữ câu có ý sửa lại (mục 8), nên thường không tới agent.
+2. Đoạn chat có thẻ hoặc văn bản thì request có `co_van_ban`; máy chủ dặn agent là không xem và không đổi được thẻ, không tự viết hợp đồng, không hỏi thông tin cá nhân. Thử lại cùng
+   8 câu: không còn hai chuyện trên, 3 câu nói rõ là không sửa được thẻ. Các câu còn lại chỉ tư vấn chung, không nhắc tới thẻ.
+3. Chốt bằng code (`khong_doi.py`): soi từng câu của câu trả lời, câu nào nhận là đã đổi hoặc sắp đổi thì thay bằng "Mình chưa đổi gì trong thẻ hay văn bản của bạn…". Câu nói về pháp luật
+   ("Luật này đã được sửa đổi") giữ nguyên.
+
+Lớp 3 dựa trên cách nói, nên vẫn có thể sót một cách nói lạ. Lượt có thẻ không dùng semantic cache. Người ngoài `DRAFTING_USERS`: câu trả lời giữ nguyên từng byte.

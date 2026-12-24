@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from . import bat, luu
+from . import bat, flags, luu
 
 _KHONG_CAT = {"Cache-Control": "private, no-store"}
 
@@ -66,7 +66,7 @@ def build_router(require_login: Callable[..., str], lay_kho: Callable[[], Option
         except Exception as e:
             print(f"[LuuVanBan] trang_thai lỗi: {type(e).__name__}", flush=True)
         duoc = con is not None and luu.ghi_duoc(uid)
-        return JSONResponse({"ghi_duoc": duoc, "con_van_ban": con, "dong_y": luu.cau_dong_y() if duoc else None, **({"soan": True} if bat(uid) else {})}, headers=_KHONG_CAT)
+        return JSONResponse({"ghi_duoc": duoc, "con_van_ban": con, "dong_y": luu.cau_dong_y() if duoc else None, **({"soan": True} if bat(uid) else {}), **({"sua_llm": True} if bat(uid) and flags.sua_llm(uid) else {})}, headers=_KHONG_CAT)
 
     @r.get("/docs")
     async def danh_sach(req: Request, uid: str = Depends(require_login)) -> JSONResponse:

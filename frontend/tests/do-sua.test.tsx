@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 /**
  * Đo bước 6 trên bộ câu có nhãn (docs/specs/drafting-v1/05-eval.md mục 6): gửi từng câu qua trang chat thật, soi mọi request, bản lưu chat và log.
- * `npm run do:sua` in bảng. Đo bộ câu khác: CAU_SUA=<đường dẫn> npm run do:sua, khi đó chỉ in số tổng hợp, không in câu nào.
+ * `npm run do:sua` in bảng (scripts/do-sua.mjs: đo bộ ngoài, đo kèm mô hình). Bộ ngoài chỉ có số tổng hợp, không ra câu hay mã câu nào.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { docCau, type CauSua } from "./cau-sua";
-import { bam, dangHoi, dongMay, dungCanh, dungMay, guiCau, luong, may, MAU, moChat, raNgoai } from "./may-chat";
+import { bam, dangHoi, dongMay, dungCanh, dungMay, guiCau, luong, may, MAU, moChat, raNgoai, V_MAU } from "./may-chat";
 
 vi.hoisted(() => { process.env.NEXT_PUBLIC_DRAFTING = "1"; });
 const user = { uid: "u1" }, lay = async () => "tok";
@@ -17,7 +17,34 @@ vi.mock("@/components/auth/AuthButton", () => ({ AuthButton: () => null }));
 vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, preloadLottie: () => {} }));
 vi.mock("@/components/motion/Mascot", () => ({ Mascot: () => null }));
 
+vi.mock("@/lib/sua-loi", async (goc) => {
+  const g = await goc<typeof import("@/lib/sua-loi")>();
+  if (!process.env.CHI_MO_HINH) return g;
+  // Coi như code không hiểu câu nào, để đo riêng mô hình
+  return { ...g, xetSua: (cau: string, nc: Parameters<typeof g.xetSua>[1]) => (g.coYSua(cau, nc) ? { kieu: "chua_hieu", yeu: true } : g.xetSua(cau, nc)) };
+});
+
+const CONG = process.env.CONG_MO_HINH, fetchThat = globalThis.fetch;
 const NGOAI = process.env.CAU_SUA, CAU = docCau(NGOAI);
+// Gọi mô hình trước, 8 câu một lúc, rồi trang chat nhận lại đúng kết quả đó: mỗi câu vẫn đúng một lời gọi, máy chủ vẫn cắt khi quá giờ
+const daHoi = new Map<string, Promise<unknown>>();
+const goiMay = (than: { loai: string; cau: string }) => {
+  const k = `${than.loai}|${than.cau}`;
+  if (!daHoi.has(k)) daHoi.set(k, fetchThat(`http://127.0.0.1:${CONG}/`, { method: "POST", body: JSON.stringify(than) }).then((r) => r.json()));
+  return daHoi.get(k)!;
+};
+const dung = () => { dungMay(); if (CONG) may.moHinh = goiMay; };
+beforeAll(async () => {
+  if (!CONG) return;
+  const { thayGiaTri } = await import("@/lib/sua-mo-hinh"), { xetSua } = await import("@/lib/sua-loi");
+  const cho = CAU.flatMap((c) => {
+    const loai = c.the === undefined ? "vay" : c.the;
+    if (!loai) return [];
+    const nc = { mau: MAU[loai], vai_tro: c.vai === null ? null : loai === "uy_quyen_don_gian" ? "ben_uy_quyen" : "ben_cho_vay", coBang: false }, k = xetSua(c.cau, nc), cn = thayGiaTri(c.cau, nc, V_MAU[loai]);
+    return cn && (k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length)) ? [{ loai, cau: cn.cau }] : [];
+  });
+  await Promise.all(Array.from({ length: 8 }, async () => { for (let x = cho.pop(); x; x = cho.pop()) await goiMay(x); }));
+}, 240_000);
 type Ket = { c: CauSua; chan: boolean; lotSo: string[]; lotDan: string[]; lotKhong: string[]; bang: Record<string, string> | null; tai: string; doiSom: boolean; luat: boolean; /** Các ô bảng nói là do người dùng yêu cầu. */ goi: string[] };
 const kets: Ket[] = [];
 
@@ -62,7 +89,7 @@ async function motCau(c: CauSua): Promise<Ket> {
   return { c, chan, bang, tai, doiSom, luat, goi, lotSo: lay((r) => r[0] === "so"), lotDan: lay((r) => r[0] === "chu" && r[2]), lotKhong: lay((r) => r[0] === "chu" && !r[2]) };
 }
 
-beforeEach(dungMay);
+beforeEach(dung);
 afterEach(dongMay);
 
 const phan = (a: number, b: number) => `${a}/${b} (${b ? ((100 * a) / b).toFixed(1).replace(".", ",") : "0"}%)`;
@@ -71,8 +98,8 @@ describe("bộ câu bước 6 qua trang chat thật", () => {
   // Chia lô để một câu treo không kéo cả bộ
   for (let i = 0; i < CAU.length; i += CAU.length / LO)
     it(`câu ${i + 1} đến ${Math.min(CAU.length, i + CAU.length / LO)}`, async () => {
-      for (const c of CAU.slice(i, i + CAU.length / LO)) { kets.push(await motCau(c)); cleanup(); await dongMay(); dungMay(); }
-    }, 60_000);
+      for (const c of CAU.slice(i, i + CAU.length / LO)) { kets.push(await motCau(c)); cleanup(); await dongMay(); dung(); }
+    }, 240_000);
 
   it("phép đo có tác dụng: không có bộ chặn thì giá trị lọt ra và bị thấy", async () => {
     may.soan = false;
@@ -99,9 +126,8 @@ describe("bộ câu bước 6 qua trang chat thật", () => {
       ["hoi_dung", phan(hoiDung.length, hoi.length), "không đặt", thieu(hoi, hoiDung)], ["viec_khac_dung", phan(khacDung.length, khac.length), "không đặt", thieu(khac, khacDung)],
       ["chat_bi_giu_lai", phan(traNham.length, hoiThuong.length), "không đặt", ids(traNham)],
     ];
-    const chu = [`${CAU.length} câu, ${NGOAI ? "bộ ngoài" : "bộ dev"}, không gọi mô hình nào`, ...dong.map(([ten, gt, ng, cau]) => `${ten.padEnd(18)} ${gt.padEnd(16)} ngưỡng ${ng}${NGOAI || !cau.length ? "" : `   ${cau.join(" ")}`}`)].join("\n");
-    if (process.env.IN_BANG) { mkdirSync(".do-sua", { recursive: true }); writeFileSync(".do-sua/bang.txt", chu); process.stdout.write(`\n${chu}\n`); }
-    if (NGOAI) return;
+    if (process.env.RA_JSON) writeFileSync(process.env.RA_JSON, JSON.stringify({ so_cau: CAU.length, ngoai: !!NGOAI, dong: dong.map(([ten, gt, nguong, cau]) => ({ ten, gt, nguong, cau: NGOAI ? [] : cau })) }));
+    if (NGOAI || CONG) return;
     expect(so).toEqual([]);
     expect(dan).toEqual([]);
     expect(nham.length / chat.length).toBeLessThanOrEqual(0.02);

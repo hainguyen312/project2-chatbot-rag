@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { MAU, V_MAU } from "./may-chat";
 import { doc, hieuLuc } from "@/lib/draft-form";
-import { LUA_CHON, TEN_CHU, TEN_O, apDoi, thoiDoi, xetSua } from "@/lib/sua-loi";
+import { docSo, LUA_CHON, TEN_CHU, TEN_O, apDoi, thoiDoi, xetSua } from "@/lib/sua-loi";
 
 const xet = (cau: string, loai = "vay", vai: string | null = "ben_cho_vay", coBang = false) => xetSua(cau, { mau: MAU[loai], vai_tro: vai, coBang });
 /** Ô → giá trị chuẩn sau khi áp; ném lỗi nếu không ra bảng. */
@@ -51,9 +51,22 @@ describe("đọc câu sửa", () => {
   it.each([["giảm số tiền 5 triệu", "gia_tri"], ["tăng thêm 10 triệu nữa", "gia_tri"], ["đổi lãi được không", "gia_tri"], ["đổi lãi thành 1%", "don_vi"],
     ["đổi căn cước thành 001099012345", "ben"], ["đổi số tiền 60 triệu hoặc 70 triệu", "hai_gia_tri"], ["đổi lãi 10%/năm, à không 11%/năm", "hai_gia_tri"]])("không tự đoán, hỏi lại: %s", (cau, gi) => expect(ra(cau)).toBe(`hoi ${gi}`));
 
-  it.each(["lãi 12% có cao quá không", "nếu lãi 25% thì sao", "đổi lãi thành 25% có bị phạt không", "tôi đã trả 20 triệu rồi", "tôi cho bạn vay 50 triệu lãi 10% năm ngoái", "hôm qua tôi trả lãi 2 triệu", "lãi suất tối đa là 20%/năm",
-    "đừng đổi lãi", "đừng bỏ lãi", "không đổi lãi", "giữ nguyên lãi 12%", "làm sao để đổi lãi", "50 triệu lãi 12% thì mỗi tháng trả bao nhiêu", "tôi chuyển khoản 20 triệu hôm qua", "60 triệu", "soạn giúp tôi hợp đồng thuê nhà", "ok"])(
+  it.each(["lãi 12% có cao quá không", "nếu lãi 25% thì sao", "đổi lãi thành 25% có bị phạt không", "tôi đã trả 20 triệu rồi", "nó đã chuyển 20 triệu rồi", "tôi cho bạn vay 50 triệu lãi 10% năm ngoái", "hôm qua tôi trả lãi 2 triệu",
+    "làm sao để đổi lãi", "50 triệu lãi 12% thì mỗi tháng trả bao nhiêu", "tôi chuyển khoản 20 triệu hôm qua", "soạn giúp tôi hợp đồng thuê nhà", "ok"])(
     "không phải yêu cầu sửa: %s", (cau) => expect(ra(cau)).toBe("khong"));
+
+  // Agent không đổi được thẻ, nên câu có vẻ muốn sửa mà chưa hiểu thì giữ lại, không để đi như chat thường (07 mục 8)
+  it.each(["đừng đổi lãi", "đừng bỏ lãi", "không đổi lãi", "giữ nguyên lãi 12%", "lãi suất tối đa là 20%/năm", "cho lãi mềm lại xíu nha", "bên kia chịu sáu chục rồi đó, ghi vô giùm"])(
+    "có vẻ muốn sửa mà chưa hiểu thì giữ lại: %s", (cau) => expect(ra(cau)).toBe("chua_hieu"));
+
+  it.each([["60 triệu", { so_tien: "60000000" }], ["đổi lãi thành mười phần trăm", { lai_suat: "10" }], ["lãi 5%", { lai_suat: "5" }], ["lãi một năm mười hai phần trăm", { lai_suat: "12" }],
+    ["số tiền ba trăm sáu mươi lăm triệu", { so_tien: "365000000" }], ["tính lãi 10%", { lai_suat: "10" }], ["trả một lần sau 15 tháng", { cach_tra: "mot_lan", thoi_han_thang: "15" }]])("số bằng chữ, không có tên ô: %s", (cau, o) => expect(ra(cau)).toEqual(o));
+
+  it.each([["lãi 4,9%", "don_vi"], ["lãi 2%", "don_vi"], ["đổi lãi thành bốn phần trăm", "don_vi"], ["số tiền hai ba chục triệu", "gia_tri"], ["số tiền trăm hai", "gia_tri"], ["số tiền vài chục triệu", "gia_tri"], ["đổi lãi thành 10", "gia_tri"]])(
+    "đọc không chắc thì hỏi lại: %s", (cau, gi) => expect(ra(cau)).toBe(`hoi ${gi}`));
+
+  it.each([["năm mươi lăm", 55], ["hai lăm", 25], ["ba trăm sáu mươi lăm", 365], ["một trăm linh năm", 105], ["trăm rưỡi", 150], ["mười hai rưỡi", 12.5], ["một phẩy năm", 1.5], ["6 chục", 60], ["sau muoi lam", 65],
+    ["hai ba", NaN], ["trăm hai", NaN], ["năm mười", NaN], ["vài", NaN]])("đọc số %s", (chu, n) => expect(docSo(chu)).toEqual(n));
 
   it("ngoài các ô, giấu lãi, lùi ngày, hoàn tác", () => {
     for (const c of ["thêm điều khoản phạt 5 triệu nếu trả chậm", "bỏ điều 5", "thêm người làm chứng là ông Ba"]) expect(ra(c), c).toBe("ngoai_o");

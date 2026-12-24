@@ -1,0 +1,43 @@
+/**
+ * Đo sửa bằng lời (docs/specs/drafting-v1/05-eval.md mục 6). Chỉ in số tổng hợp; bộ dev thì kèm mã câu.
+ *   npm run do:sua                                                    chỉ code, không gọi mô hình
+ *   CO_MO_HINH=1 ENV_FILE=<.env có khoá> npm run do:sua                thêm mô hình, GỌI LLM THẬT, 3 lượt
+ *   CAU_SUA=<bộ câu ngoài>                                            dùng được với cả hai cách trên
+ *   LUOT=3  MAX_USD=0.4  MODEL=gpt-4o-mini  PYTHON=python              đổi được khi có mô hình
+ *   CHI_MO_HINH=1 (kèm CO_MO_HINH=1)                                  bỏ phần code hiểu được, để thấy riêng sức của mô hình
+ */
+import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
+
+const co = process.env.CO_MO_HINH === "1", luot = co ? Number(process.env.LUOT || 3) : 1;
+let py = null, cong = "";
+if (co) {
+  if (!process.env.ENV_FILE) { console.error("Thiếu ENV_FILE=<file .env có khoá API>."); process.exit(2); }
+  py = spawn(process.env.PYTHON || "python", ["evaluation/do_sua_llm.py", "--env-file", process.env.ENV_FILE, "--model", process.env.MODEL || "gpt-4o-mini", "--max-usd", process.env.MAX_USD || "0.4"],
+    { cwd: resolve(".."), env: { ...process.env, PYTHONUTF8: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+  var loi = "";
+  py.stderr.on("data", (d) => { loi = (loi + d).slice(-1500); });
+  cong = await new Promise((ok) => { py.stdout.on("data", (d) => { const m = /CONG (\d+)/.exec(String(d)); if (m) ok(m[1]); }); py.on("exit", () => ok("")); py.on("error", (e) => { loi = String(e); ok(""); }); });
+  if (!cong) { console.error(`Không khởi động được máy phục vụ mô hình.\n${loi}`); process.exit(1); }
+}
+mkdirSync(".do-sua", { recursive: true });
+const chay = (i) => new Promise((ok) => {
+  const ra = resolve(`.do-sua/luot-${i}.json`);
+  rmSync(ra, { force: true });
+  const p = spawn("npx vitest run tests/do-sua.test.tsx", { shell: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RA_JSON: ra, CONG_MO_HINH: cong } });
+  let chu = "";
+  for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { chu = (chu + d).slice(-3000); });
+  p.on("exit", () => { try { ok(JSON.parse(readFileSync(ra, "utf-8"))); } catch { if (!process.env.CAU_SUA) console.error(chu); ok(null); } });          // bộ ngoài: thông báo lỗi có thể trích lại câu
+});
+const kq = await Promise.all(Array.from({ length: luot }, (_, i) => chay(i + 1)));
+const tong = co ? await fetch(`http://127.0.0.1:${cong}/`).then((r) => r.json()).catch(() => null) : null;
+py?.kill();
+if (kq.some((k) => !k)) { console.error(`Có lượt không chạy trọn, không in số.\n${process.env.CAU_SUA ? "" : loi ?? ""}`); process.exit(1); }
+const model = co ? (tong?.model.join(", ") || "không có lời gọi nào") : "không gọi mô hình";
+console.log(`\n${kq[0].so_cau} câu, ${kq[0].ngoai ? "bộ ngoài" : "bộ dev"}, ${process.env.CHI_MO_HINH ? "chỉ mô hình" : co ? "code + mô hình" : "chỉ code"}, ${model}${co ? `, ${luot} lượt` : ""}`);
+for (const [j, d] of kq[0].dong.entries()) {
+  const ma = [...new Set(kq.flatMap((k) => k.dong[j].cau))];
+  console.log(`${d.ten.padEnd(18)} ${kq.map((k) => k.dong[j].gt.padEnd(17)).join(" ")} ngưỡng ${d.nguong}${ma.length ? `   ${ma.join(" ")}` : ""}`);
+}
+if (tong) console.log(`lời gọi ${tong.so_lan}, có trả lời ${tong.co_tra_loi}, bỏ kết quả ${tong.bo_ket_qua}, ${tong.usd} USD, trung vị ${tong.ms_trung_vi} ms, lâu nhất ${tong.ms_cao_nhat} ms${tong.qua_tran ? `, QUÁ TRẦN TIỀN: bỏ ${tong.qua_tran} lời gọi` : ""}${tong.khoa_sai ? ", KHOÁ API SAI" : ""}`);

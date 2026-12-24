@@ -78,10 +78,10 @@ describe("thẻ trong tin nhắn", () => {
     expect(nua.xoa).toEqual(["b"]);
   });
 
-  it("the_dang_mo chỉ có mã, loại, lượt, ứng viên; tắt cờ thì không gửi", () => {
+  it("the_dang_mo chỉ có mã, loại, lượt, ứng viên; có thẻ điền thì báo co_van_ban; tắt cờ thì không gửi", () => {
     expect(cardRequest(mot.messages, false)).toEqual({});
     expect(cardRequest([], true)).toEqual({});
-    expect(cardRequest(mot.messages, true)).toEqual({ the_dang_mo: { id: "a", the: "dien", loai: "vay", luot: 1, ung_vien: [] } });
+    expect(cardRequest(mot.messages, true)).toEqual({ the_dang_mo: { id: "a", the: "dien", loai: "vay", luot: 1, ung_vien: [] }, co_van_ban: true });
     const hoi = planDraft<M>([], { ...HOI, luot: 1 }, "q", chua).messages;
     expect(cardRequest(hoi, true)).toEqual({ the_dang_mo: { id: "q", the: "lam_ro", loai: null, luot: 1, ung_vien: ["vay", "xac_nhan_no"] } });
     expect(cardRequest([...hoi, { role: "assistant", content: "câu trả lời thường" }], true)).toEqual({});

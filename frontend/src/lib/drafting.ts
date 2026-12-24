@@ -91,19 +91,22 @@ const dienMo = (d: DraftCard | null): d is DraftCard => !!d && d.the === "dien" 
 export function openCard(messages: DraftMessage[]): DraftCard | null {
   return messages.map(the).filter(dienMo).at(-1) ?? null;
 }
+/** Đoạn chat có thẻ điền đang mở hoặc văn bản đã tạo. */
+export const dangSoan = (ms: DraftMessage[]): boolean => !!openCard(ms) || ms.some((m) => m.kind === "draft_file" && !!m.draft_file);
 /** Câu làm rõ còn chờ trả lời: chỉ khi nó là tin cuối của trợ lý. */
 export function openQuestion(messages: DraftMessage[]): DraftCard | null {
   const d = messages.filter((m) => m.role === "assistant").map(the).at(-1);
   return d?.the === "lam_ro" && d.trang_thai === "dang_dien" && d.chon === undefined ? d : null;
 }
 
-/** Trường `the_dang_mo` của request: chỉ mã thẻ, loại, lượt và các loại đang hỏi. */
-export function cardRequest(messages: DraftMessage[], on: boolean = DRAFTING): { the_dang_mo?: Record<string, unknown> } {
+/** Trường `the_dang_mo` của request: chỉ mã thẻ, loại, lượt và các loại đang hỏi. `co_van_ban`: agent không được nói là đã đổi thẻ hay văn bản. */
+export function cardRequest(messages: DraftMessage[], on: boolean = DRAFTING): { the_dang_mo?: Record<string, unknown>; co_van_ban?: true } {
   if (!on) return {};
+  const co = dangSoan(messages) ? { co_van_ban: true as const } : {};
   const hoi = openQuestion(messages), d = hoi ?? openCard(messages);
-  if (!d) return {};
+  if (!d) return co;
   const ung = (d.lua_chon ?? []).flatMap((c) => (c.loai ? [c.loai] : []));
-  return { the_dang_mo: { id: d.id, the: d.the, loai: hoi ? null : d.loai, luot: Math.min(2, Math.max(1, d.luot)), ung_vien: [...new Set(ung)] } };
+  return { ...co, the_dang_mo: { id: d.id, the: d.the, loai: hoi ? null : d.loai, luot: Math.min(2, Math.max(1, d.luot)), ung_vien: [...new Set(ung)] } };
 }
 
 /** Đổi trạng thái một thẻ. Trả mảng cũ nếu không có thẻ đó. */

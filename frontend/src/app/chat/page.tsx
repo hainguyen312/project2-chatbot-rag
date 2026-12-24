@@ -55,6 +55,7 @@ import { DraftCardView } from "@/components/chat/DraftCard";
 import { BangSua, CHUA_HIEU_CHU, DaSua, KHONG_CO_HOAN, NGOAI_O_CHU, type ChoSua } from "@/components/chat/BangSua";
 import { apVaoThe, banCuaDich, dungHoan, gopDoi, hoanThe, hoanVanBan, layMau, taoBan, tenO, timDich, tinSua, traLoi, type Bang, type Dich, type LanSua } from "@/lib/sua-bang";
 import { thoiDoi, xetSua, type Doi } from "@/lib/sua-loi";
+import { hoiMoHinh, hopVoi } from "@/lib/sua-mo-hinh";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { XoaChat } from "@/components/chat/DraftLuu";
 import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang } from "@/lib/draft-luu";
@@ -918,6 +919,14 @@ export default function ChatPage() {
     if (cung?.hoi && (k.kieu === "khong" || k.kieu === "chua_hieu")) {
       const d = traLoi(cau, cung.hoi, mau, cu.vai_tro);
       if (d) k = { kieu: "sua", doi: [...cung.hoi.doi, d], luat: null, sot: [] };
+    }
+    // Code chưa hiểu, hoặc mới hiểu một phần: hỏi mô hình bằng câu đã thay giá trị (cờ DRAFTING_SUA_LLM). Kết quả vẫn qua đúng bảng bên dưới
+    if (tinhTrang?.sua_llm && !validIds(chat.review_ids).length && (k.kieu === "chua_hieu" || (k.kieu === "sua" && k.sot.length > 0))) {
+      const m = await hoiMoHinh(cau, { mau, vai_tro: cu.vai_tro, coBang }, cu.v, getIdToken);
+      if ((chatActions.getActiveChat()?._id ?? null) !== chatId || banCuaDich(userId, dich) === null) return false;
+      // Mô hình nói không phải câu sửa: chỉ đi như chat thường khi code cũng chỉ đoán
+      if (m?.kieu === "khong") { if (k.kieu === "chua_hieu" && k.yeu) return false; }
+      else if (m && hopVoi(k, m)) k = m;
     }
     if (k.kieu === "khong" || k.kieu === "tu_choi") return false;
     if (k.kieu === "nhac_bam") { setInput(""); setChoSua({ ...truoc!, nhac: true }); return true; }

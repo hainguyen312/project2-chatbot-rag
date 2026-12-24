@@ -184,9 +184,9 @@ describe("thẻ đang điền", () => {
     await the();
     await guiCau("thêm điều khoản phạt 5 triệu nếu trả chậm");
     expect(chu()).toContain("chưa thêm hay sửa được điều khoản");
-    await guiCau("đổi lãi thành mười phần trăm");
+    await guiCau("đổi lãi cho nó mềm mềm giùm");
     expect(chu()).toContain("chưa rõ bạn muốn đổi ô nào");
-    expect(oChat().value).toBe("đổi lãi thành mười phần trăm");
+    expect(oChat().value).toBe("đổi lãi cho nó mềm mềm giùm");
     expect(luong()).toHaveLength(0);
     await bam("Gửi như câu hỏi");
     await waitFor(() => expect(luong()).toHaveLength(1));
