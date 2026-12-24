@@ -52,19 +52,23 @@ function ghiNho(uid: string, d: "soan" | "van" | null): void {
 export const duocSoan = (d: TinhTrang | null, uid: string | null): boolean => DRAFTING && (d?.soan ?? (!!uid && docNho(uid) === "soan"));
 /** Máy chủ vừa trả thẻ soạn cho tài khoản này. */
 export function daSoan(uid: string): void {
+  if (tt?.uid !== uid) return;                                      // đã đăng xuất hoặc đổi người trong lúc chờ trả lời
   ghiNho(uid, "soan");
-  if (tt?.uid === uid && tt.d && !tt.d.soan) dat(uid, { ...tt.d, soan: true });
+  if (tt.d && !tt.d.soan) dat(uid, { ...tt.d, soan: true });
 }
 
 const cauDung = (c: unknown): c is DongY => {
   const d = c as DongY | null;
   return !!d && typeof d.phien_ban === "number" && Array.isArray(d.doan) && d.doan.length > 0 && [d.tieu_de, d.dong_y, d.khong, ...d.doan].every((x) => typeof x === "string" && !!x);
 };
+/** Tăng mỗi lần đổi người hoặc đăng xuất: câu trả lời về muộn hơn thì không được ghi lại dấu vết của người trước. */
+let luotNguoi = 0;
 export async function taiTinhTrang(uid: string, token: LayToken): Promise<TinhTrang> {
+  const luot = luotNguoi;
   const r = await goiLuu<TinhTrang>(token, "GET", "storage");
   const khong = r.status === 404 || r.status === 401;              // máy chủ chưa có tính năng này, hoặc hết phiên đăng nhập
   const nho = docNho(uid), soan = r.ok ? r.d.soan === true : khong ? false : nho === "soan" ? true : null;
-  if (r.ok) ghiNho(uid, soan ? "soan" : r.d.con_van_ban === true || (r.d.con_van_ban !== false && nho) ? "van" : null);
+  if (r.ok && luot === luotNguoi) ghiNho(uid, soan ? "soan" : r.d.con_van_ban === true || (r.d.con_van_ban !== false && nho) ? "van" : null);
   // Chưa kiểm được còn văn bản hay không: chỉ coi là có thể còn khi trình duyệt này từng thấy tài khoản được soạn hoặc có văn bản
   const dongY = cauDung(r.d.dong_y) ? r.d.dong_y : null;
   const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan, ...(r.ok && soan && r.d.sua_llm === true ? { sua_llm: true } : {}) };
@@ -100,6 +104,7 @@ export const hienMuc = (d: TinhTrang | null) => !!d && (d.ghi_duoc || d.con_van_
 /** Đổi người hoặc đăng xuất: quên mọi tài khoản khác `uid`, kể cả điều trình duyệt nhớ về họ. */
 export function quenTinhTrang(uid: string | null): void {
   try { for (const k of Object.keys(localStorage)) if (k.startsWith(khoaNho("")) && k !== khoaNho(uid ?? "")) localStorage.removeItem(k); } catch { /* không có bộ nhớ thì không có gì để quên */ }
+  if (uid === null || (tt && tt.uid !== uid)) luotNguoi++;
   if (tt && tt.uid !== uid) tt = null;
   if (ds && ds.uid !== uid) ds = null;
   bao();

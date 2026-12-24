@@ -619,6 +619,18 @@ describe("DRAFTING_USERS: tài khoản không được soạn, trên bản build
     sach(); expect(goi.some((g) => g.url.startsWith("/api/drafting/docs"))).toBe(false);
   }, 40_000);
 
+  it("đăng xuất khi máy chủ chưa trả lời: câu trả lời về muộn không ghi lại dấu vết", async () => {
+    let tha = () => {};
+    const cho = new Promise<void>((ok) => { tha = ok; });
+    vi.stubGlobal("fetch", vi.fn(async (i: RequestInfo | URL, init?: RequestInit) => { if (String(i) === "/api/drafting/storage") await cho; return mayChu(i, init); }));
+    const { quenTinhTrang, taiTinhTrang } = await import("@/lib/draft-luu");
+    const hoi = taiTinhTrang("u1", async () => "tok");
+    quenTinhTrang(null);
+    tha();
+    expect((await hoi).soan).toBe(true);
+    expect(JSON.stringify({ ...localStorage })).not.toContain("draft-quyen");
+  });
+
   it("người được soạn đăng xuất, người ngoài danh sách vào cùng trình duyệt: không còn dấu vết", async () => {
     await mo("chat");
     await soan("vay", "Bên cho vay");
