@@ -59,7 +59,7 @@ export const vietDoi = (t: TruongMau, d: Doi): string =>
 /** Tên ô, có tên bên khi hai bên cùng có ô đó: "Số căn cước (Bên vay)". */
 export function tenO(mau: MauVanBan, id: string): string {
   const t = mau.truong.find((x) => x.id === id), ben = mau.vai_tro.find((r) => r.ma === t?.ben)?.ten;
-  const ten = (t?.ten ?? id).replace(/\s*\(tháng\)$/, "").replace(/\?$/, "");
+  const ten = (t?.ten ?? id).replace(/\s*\(tháng\)$/, "").replace(/(?:\s+không)?\?$/, "");          // "Có tính lãi không?" → "Có tính lãi"
   return ben ? `${ten} (${ben})` : ten;
 }
 
@@ -183,9 +183,8 @@ export function hoanVanBan(uid: string, l: LanSua): number | null {
 
 // ── Chữ lưu vào chat: chỉ tên ô, không có câu gốc hay giá trị ─────────────────
 const ke = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} và ${xs.at(-1)}` : xs[0] ?? "");
-const thuong = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export function tinSua(oGoi: string[], viec: { so?: number; mo?: boolean; hoan?: boolean }): [DraftMessage, DraftMessage] {
-  const o = ke(oGoi.map(thuong));
+  const o = ke(oGoi.map((t) => `“${t}”`));
   const tl = viec.mo ? `Đã đưa thay đổi vào thẻ: ${o}. Bạn điền nốt trên thẻ rồi bấm Cập nhật nhé.`
     : viec.hoan ? (viec.so ? `Đã hoàn tác. Bản ${viec.so} giống bản trước lần sửa.` : `Đã trả lại như trước: ${o}.`) : `Đã đổi ${o}${viec.so ? ` trong Bản ${viec.so}` : ""}.`;
   return [{ role: "user", content: viec.hoan ? "Yêu cầu hoàn tác." : `Yêu cầu sửa: ${o}.`, kind: "draft_sua" }, { role: "assistant", content: tl, kind: "draft_sua" }];

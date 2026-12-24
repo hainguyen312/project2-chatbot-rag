@@ -86,6 +86,8 @@ Giao diện nói "Mình chặn khi nhận ra thông tin cá nhân", không nói 
 - Vừa sửa vừa hỏi luật: bảng sửa kèm [Hỏi luật câu này], cho xem đúng câu sẽ gửi.
 - Hoàn tác: nút sau mỗi lần sửa, hoặc gõ "hoàn tác"; cả hai đều mở bảng để bấm Đồng ý. Thẻ: trả lại các ô vừa đổi, trừ ô đã sửa tay sau đó. Văn bản: thêm bản mới giống bản trước.
 - Chat chỉ lưu "Yêu cầu sửa: <tên ô>" và "Đã đổi …", không lưu câu gốc hay giá trị.
+- Hai dòng đó không vào lịch sử gửi cho mô hình. Nút hoàn tác chỉ nhớ lần sửa gần nhất của đoạn chat và hết khi tải lại trang.
+- Chữ số viết bằng lời ("mười phần trăm") chưa đọc được: nói là chưa hiểu, không đoán.
 
 Chưa làm: nút [Soạn văn bản] và [Soạn văn bản này] (6.3); mô hình cho câu code chưa hiểu (6.4, quyết sau khi có số đo của 6.2).
 

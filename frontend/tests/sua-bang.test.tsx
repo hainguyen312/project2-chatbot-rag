@@ -30,7 +30,7 @@ describe("văn bản đã tạo", () => {
     const id = await the({ van_ban: true });
     await guiCau("bỏ lãi");
     expect(chu()).toContain("Hợp đồng vay tiền, sửa từ bản 1");
-    expect(dong()).toEqual(["Có tính lãi khôngCó tính lãi → Không tính lãi", "Lãi suất12%/năm → không còn dùng", "Khi nào trả lãiMột lần cùng nợ gốc → không còn dùng", "Trả chậm có phải trả lãi khôngCó (mới)", "Trả nợ sớm thì tính lãi thế nàoVẫn trả đủ lãi cả kỳ → không còn dùng", "Báo trước mấy ngàychưa điền (mới)"]);
+    expect(dong()).toEqual(["Có tính lãiCó tính lãi → Không tính lãi", "Lãi suất12%/năm → không còn dùng", "Khi nào trả lãiMột lần cùng nợ gốc → không còn dùng", "Trả chậm có phải trả lãiCó (mới)", "Trả nợ sớm thì tính lãi thế nàoVẫn trả đủ lãi cả kỳ → không còn dùng", "Báo trước mấy ngàychưa điền (mới)"]);
     expect(vb(id).ban).toHaveLength(1);
     const cu = JSON.stringify(vb(id).ban[0]), n = may.goi.length;
     await guiCau("ok");
@@ -43,7 +43,7 @@ describe("văn bản đã tạo", () => {
     expect(vb(id).ban.map((b) => b.so)).toEqual([1, 2]);
     expect(JSON.stringify(vb(id).ban[0])).toBe(cu);
     expect(JSON.stringify(vb(id).ban[1].khoi)).not.toContain("12%/năm");
-    expect(tinCuoi()).toEqual([{ role: "user", content: "Yêu cầu sửa: có tính lãi không.", kind: "draft_sua" }, { role: "assistant", content: "Đã đổi có tính lãi không trong Bản 2.", kind: "draft_sua" }]);
+    expect(tinCuoi()).toEqual([{ role: "user", content: "Yêu cầu sửa: “Có tính lãi”.", kind: "draft_sua" }, { role: "assistant", content: "Đã đổi “Có tính lãi” trong Bản 2.", kind: "draft_sua" }]);
     await bam("Hoàn tác");
     expect(chu()).toContain("hoàn tác lần sửa vừa rồi");
     expect(vb(id).ban).toHaveLength(2);
@@ -130,7 +130,7 @@ describe("thẻ đang điền", () => {
     expect(chu()).toContain("Giữ nguyên");
     await bam("Đồng ý");
     expect([o("so_tien").value, o("lai_suat").value]).toEqual(["50.000.000", "9"]);
-    expect(tinCuoi()[1].content).toBe("Đã đổi lãi suất.");
+    expect(tinCuoi()[1].content).toBe("Đã đổi “Lãi suất”.");
   });
 
   it("thiếu giá trị: hỏi tại chỗ, không gợi ý số; trả lời bằng ô nhập hoặc bằng tin nhắn", async () => {
@@ -160,7 +160,7 @@ describe("thẻ đang điền", () => {
     await guiCau("sửa tên bên cho vay thành Lý Thu Hà");
     await bam("Đồng ý");
     expect(o("cho_vay_ho_ten").value).toBe("Lý Thu Hà");
-    expect(tinCuoi()[0].content).toBe("Yêu cầu sửa: họ và tên (Bên cho vay).");
+    expect(tinCuoi()[0].content).toBe("Yêu cầu sửa: “Họ và tên (Bên cho vay)”.");
     await guiCau("lãi vay tối đa là bao nhiêu");
     await waitFor(() => expect(luong()).toHaveLength(1));
     expect(JSON.stringify(luong()[0].body!.history)).not.toContain("Yêu cầu sửa");
