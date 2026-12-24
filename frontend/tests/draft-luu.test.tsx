@@ -9,6 +9,7 @@ import { chuCua, phanLuu } from "@/lib/draft-build";
 import { doiMa, luuBan } from "@/lib/draft-luu";
 import { docVanBan, type VanBan } from "@/lib/draft-doc";
 import type { MauVanBan } from "@/lib/draft-form";
+import { coDinhNguon, nguonSach, soiChuoi, soiGoi, traNguon, type Cap } from "./khong-lot";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 
@@ -95,6 +96,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
 }
 
 beforeEach(() => {
+  coDinhNguon();
   goi = []; log = []; docs = []; tep = []; ghiDuoc = true; mau = MAU; chen = () => {};
   chats = [{ _id: "c1", title: "Chat một", title_source: "auto", pinned: false, messages: [] }];
   chuyenTrang.mockReset();
@@ -109,6 +111,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => { auth.nghe?.(null); });
   cleanup();
+  traNguon();
   vi.unstubAllGlobals(); vi.restoreAllMocks();
 });
 
@@ -138,12 +141,17 @@ const bam = (ten: string | RegExp, trong: HTMLElement = document.body) => act(as
 const guiLuu = () => goi.filter((g) => g.method === "POST" && g.url.startsWith("/api/drafting/docs"));
 const hopHoi = () => screen.findByRole("dialog", { name: DONG_Y.tieu_de });
 async function luuDau() { await bam("Lưu vào tài khoản"); await hopHoi(); await bam(DONG_Y.dong_y); }
+const cap = (gia: Record<string, string>): Cap[] => Object.entries(gia).flatMap(([k, v]) => dang(v).map((d) => [k, d] as const));
 function khongLot(xs: Goi[], gia: Record<string, string>) {
-  for (const g of xs) for (const [k, v] of Object.entries(gia)) for (const d of dang(v)) expect(g.toan.includes(d), `${k} lọt vào ${g.method} ${g.url}`).toBe(false);
+  soiGoi(xs, cap(gia));
 }
 const khoLuuTru = () => JSON.stringify({ ...sessionStorage });
 
 describe("lưu vào tài khoản", () => {
+  it("UUID và giờ máy cố định không chứa giá trị giả nào", () => {
+    for (const c of Object.values(CA)) nguonSach(cap(Object.fromEntries(Object.entries({ ...c.gia, ...c.choVay, ...c.vay, ...c.cam }).filter(([, v]) => v.length > 3))));
+  });
+
   it.each((["vay", "xac_nhan_no"] as const).flatMap((l) => (["Bên cho vay", "Bên vay"] as const).map((v) => [l, v] as const)))("%s, %s: chỉ gửi sau khi đồng ý, và không gửi ô của bên kia", async (loai, vai) => {
     const c = CA[loai], toi = vai === "Bên cho vay" ? c.choVay : c.vay, kia = vai === "Bên cho vay" ? c.vay : c.choVay;
     const moi = { ...c.gia, ...c.choVay, ...c.vay, ...c.cam };
@@ -176,7 +184,7 @@ describe("lưu vào tài khoản", () => {
     for (const k of [...Object.keys(toi), ...Object.keys(c.gia), ...Object.keys(c.chon)]) expect(k in v, `thiếu ${k}`).toBe(true);
     expect(g.body).toMatchObject({ loai, vai_tro: vai === "Bên cho vay" ? "ben_cho_vay" : "ben_vay", dong_y: 7 });
     khongLot(goi.filter((x) => x !== g), khac);
-    for (const x of Object.values(khac)) expect(`${JSON.stringify(chats)}${log.join()}${JSON.stringify({ ...localStorage })}`.includes(x)).toBe(false);
+    soiChuoi("bản lưu chat, log hoặc localStorage", `${JSON.stringify(chats)}${log.join()}${JSON.stringify({ ...localStorage })}`, Object.entries(khac));
   }, 40_000);
 
   it("sửa thì không tự lưu; [Lưu bản mới] không hỏi lại; chỉ điền lại ô của bên kia thì không có gì để lưu", async () => {
