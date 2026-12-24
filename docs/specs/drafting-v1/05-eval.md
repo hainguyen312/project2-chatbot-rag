@@ -135,3 +135,26 @@ trong DOM; đăng xuất thì `sessionStorage` không còn khoá `draft:` và `d
 
 5–8 người, mỗi người soạn 2 văn bản (một rõ, một nhập nhằng). Ghi: hoàn thành không cần giúp, thời gian, số lần sửa ô
 điền sẵn, chỗ dừng lại. Dùng được cho phần đánh giá người dùng của đồ án.
+
+## 6. Sửa bằng lời và chặn thông tin cá nhân (bước 6)
+
+**Ngưỡng do chủ dự án chốt 24/12/2026, trước khi có số đo nào.** Không nới, không sửa nhãn để đạt.
+
+| Số đo | Ngưỡng |
+|---|---|
+| Đề xuất sai ô hoặc sai giá trị (`sai_o`) | 0 câu |
+| Ô đổi khi chưa bấm [Đồng ý] (`doi_khi_chua_bam`) | 0 |
+| Số giấy tờ, điện thoại, tài khoản viết bằng chữ số lọt vào request (`lot_so`) | 0 |
+| Tên, địa chỉ **có lời dẫn** lọt vào request (`lot_co_dan`) | 0 |
+| Tên không có lời dẫn bị lọt (`lot_khong_dan`) | chỉ báo số, nêu rõ |
+| Chat thường bị chặn nhầm (`chan_nham`) | ≤ 2% |
+| Câu hỏi, kể chuyện bị hiện bảng sửa (`bang_nham`) | ≤ 2% |
+| Yêu cầu ngoài các ô mà ra bảng sửa (`ngoai_o_ra_bang`) | 0 |
+| Câu phải từ chối mà ra bảng sửa (`tu_choi_ra_bang`) | 0 |
+| Câu sửa hiểu đúng ngay lần đầu (`hieu_dung`) | ≥ 85% |
+
+- **Bộ dev** `evaluation/drafting_intent/cau_sua.yaml`: 200 câu do AI viết, nhãn gán và commit trước khi viết code. Mọi tên, số trong đó là giả.
+- **Holdout** do chủ dự án lo sau PR 6.2, để ngoài repo. Người viết code (kể cả AI) không tìm, không mở.
+- Đo lọt bằng cách gửi từng câu qua trang chat thật rồi soi mọi request và bản lưu chat, không chỉ thử hàm che.
+- Đạt 0 trên 100 câu vẫn chỉ cho phép nói tỉ lệ lỗi thật có thể tới khoảng 3%. Luôn ghi số câu cạnh phần trăm.
+- Chạy: `npm run do:sua` trong `frontend/`. Không gọi mô hình nào.

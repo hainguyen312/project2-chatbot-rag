@@ -205,13 +205,13 @@ Request thêm hai trường, **không có giá trị nào của thẻ**:
 Backend không lưu trạng thái thẻ; kiểm `loai`, `ung_vien` thuộc danh mục và `luot` trong 1..2, sai thì coi như không có thẻ.
 `huy` chỉ báo ý định: trình duyệt xem thẻ đã có dữ liệu chưa. Chưa có → đóng luôn; đã có → hỏi [Đóng thẻ] / [Điền tiếp]. Đóng
 thì chuyển `trang_thai: huy` và xoá `sessionStorage` của thẻ. Không có thẻ mở thì "thôi khỏi" đi như chat thường.
-`cap_nhat` có `can_xac_nhan: true` thì trình duyệt hiện giá trị cũ và mới, hỏi [Đổi] / [Không] rồi mới đổi. Hỏi một lần, gộp
+Từ bước 6, bộ đọc câu sửa chính ở trình duyệt (`07-sua-bang-loi.md`): câu hiểu được thì không tới máy chủ. `cap_nhat` của máy chủ chỉ còn gặp khi trình duyệt
+không hiểu câu đó; trình duyệt mời sửa trong thẻ, không đổi ô nào.
 với câu hỏi đè giá trị cũ.
 `tu_choi` không kèm `goi_y`; thẻ đang mở giữ nguyên.
 `cap_nhat` chỉ trả giá trị mới; trình duyệt mới biết ô đã có giá trị khác hay chưa và hỏi trước khi đè.
 
-**Đang làm tới đâu (bước 3):** chưa sửa ô bằng tin nhắn được. Nhận `cap_nhat` thì trình duyệt nói thật là chưa làm được và mời sửa trong thẻ;
-hỏi [Đổi] / [Không] làm ở bước 6. PR 4.1 đã có xem trước, phiên bản và Word; PR 4.2 thêm [Rà soát bản này].
+**Đang làm tới đâu:** PR 6.1 chặn thông tin cá nhân trước khi gửi; PR 6.2 sửa ô bằng lời, bảng trước → sau.
 
 Tin nhắn lưu trong chat:
 
