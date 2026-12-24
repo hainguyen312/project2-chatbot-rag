@@ -26,7 +26,7 @@ def _thay_nhan(x):
 
 
 def test_luoc_do():
-    assert len(CAU) == 200 and len({x["id"] for x in CAU}) == 200
+    assert len(CAU) == 280 and len({x["id"] for x in CAU}) == 280
     for x in CAU:
         assert x["viec"] in VIEC and ("o" in x) == (x["viec"] == "sua") and ("hoi" in x) == (x["viec"] == "hoi"), x["id"]
         assert all(len(r) == 3 and r[1] in x["cau"] for r in x.get("rieng", [])), x["id"]
