@@ -50,4 +50,10 @@ for (const [j, d] of kq[0].dong.entries()) {
   const ma = [...new Set(kq.flatMap((k) => k.dong[j].cau))];
   console.log(`${d.ten.padEnd(18)} ${kq.map((k) => k.dong[j].gt.padEnd(17)).join(" ")} ngưỡng ${d.nguong}${ma.length ? `   ${ma.join(" ")}` : ""}`);
 }
+const { sua: cs, them: ct } = kq[0].chat, tl = ([a, b]) => `${a}/${b}${b ? ` (${((100 * a) / b).toFixed(1).replace(".", ",")}%)` : ""}`;
+console.log(`chat thường phải qua mô hình khi thẻ vay đang mở: ${tl(cs)} câu chat của bộ này${ct[1] ? `, ${tl(ct)} câu "khong" của bộ nhận diện` : ""}`);
+if (tong) {
+  const ms = kq.flatMap((k) => k.chat.ms).sort((a, b) => a - b);
+  console.log(`chờ mô hình (cắt ở 2,7 giây): mọi câu trung vị ${tong.cho_trung_vi} ms, 95% ${tong.cho_95} ms, bị cắt ${tong.bi_cat}/${tong.so_lan}${ms.length ? `; riêng ${ms.length} lượt câu chat trung vị ${ms[ms.length >> 1]} ms, 95% ${ms[Math.floor(ms.length * 0.95)]} ms` : ""}`);
+}
 if (tong) console.log(`lời gọi ${tong.so_lan}, có trả lời ${tong.co_tra_loi}, bỏ kết quả ${tong.bo_ket_qua}, ${tong.usd} USD, trung vị ${tong.ms_trung_vi} ms, lâu nhất ${tong.ms_cao_nhat} ms${tong.khoa_sai ? ", KHOÁ API SAI" : ""}`);

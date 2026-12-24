@@ -76,7 +76,7 @@ Thêm ví dụ về cách nói vòng:
 "nới cho người ta [THOI_GIAN_1] nữa" → {"viec":"sua","doi":[{"o":"thoi_han_thang","gia_tri":"[THOI_GIAN_1]","cach":"them_bot","trich":"nới cho người ta [THOI_GIAN_1] nữa"}],"bo":[]}
 "để mình bàn lại với người nhà đã" → {"viec":"khong","doi":[],"bo":[]}"""
 LOI_DAN = {"v1": _HE_THONG, "v2": _HE_THONG + _BUOC, "v3": _HE_THONG + _NOI_VONG}
-LOI_DAN_DUNG = "v1"
+LOI_DAN_DUNG = "v2"                   # so ba bản 24/12/2026, gpt-4o-mini: chỉ v2 có sai_o = 0 ở cả ba lượt (05-eval.md mục 6)
 
 
 def _he_thong(ma: str, the: str, loi_dan: str = LOI_DAN_DUNG) -> str:
