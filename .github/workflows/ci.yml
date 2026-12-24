@@ -44,6 +44,8 @@ jobs:
         run: pip install --index-url https://download.pytorch.org/whl/cpu "torch==${TORCH_VERSION}+cpu"
       - name: Cài requirements (ghim bằng lock)
         run: pip install -r requirements.txt -c requirements.lock.txt
+      - name: Nhân Linux của runner (container dùng chung nhân này)
+        run: uname -r
       - name: pytest
         run: python -m pytest -rs
         env:
