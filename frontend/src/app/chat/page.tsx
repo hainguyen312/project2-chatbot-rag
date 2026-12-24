@@ -47,11 +47,14 @@ import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import {
   DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, patchCard, pickOption, planDraft,
-  readDraft, reopenCard, type DraftCard, type DraftEvent, type DraftPlan,
+  openQuestion, readDraft, reopenCard, type DraftCard, type DraftEvent, type DraftPlan,
 } from "@/lib/drafting";
-import { catBan, daNhap, xoaBan } from "@/lib/draft-form";
-import { docVanBan, xoaVanBan } from "@/lib/draft-doc";
+import { catBan, daNhap, homNay, xoaBan } from "@/lib/draft-form";
+import { docVanBan, goBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
+import { BangSua, CHUA_HIEU_CHU, DaSua, KHONG_CO_HOAN, NGOAI_O_CHU, type ChoSua } from "@/components/chat/BangSua";
+import { apVaoThe, banCuaDich, dungHoan, gopDoi, hoanThe, hoanVanBan, layMau, taoBan, tenO, timDich, tinSua, traLoi, type Bang, type Dich, type LanSua } from "@/lib/sua-bang";
+import { thoiDoi, xetSua, type Doi } from "@/lib/sua-loi";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { XoaChat } from "@/components/chat/DraftLuu";
 import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang } from "@/lib/draft-luu";
@@ -235,6 +238,12 @@ export default function ChatPage() {
   const [chanTin, setChanTin] = useState<{ chatId: string | null; cau: string; kq: KetQuaChan; plain: boolean } | null>(null);
   if (chanTin && chanTin.chatId !== activeId) setChanTin(null);
   const khay = useKhay(userId, activeId ?? "");
+  /** Sửa bằng lời: bảng trước → sau hoặc câu hỏi đang chờ. Chỉ ở trình duyệt; chưa bấm Đồng ý thì chưa đổi gì. */
+  const [choSua, setChoSua] = useState<ChoSua | null>(null);
+  if (choSua && choSua.chatId !== activeId) setChoSua(null);
+  const maSua = useRef(0);
+  /** Lần sửa bằng lời gần nhất của từng đoạn chat, để hoàn tác. Tải lại trang thì hết. */
+  const [lanSua, setLanSua] = useState<Record<string, LanSua | undefined>>({});
   /** Đang nhắc trước khi ghi âm (một lần cho mỗi thẻ). */
   const [nhacMic, setNhacMic] = useState<string | null>(null);
   const canCu = khung?.loai === "can_cu" ? khung : null;
@@ -607,6 +616,17 @@ export default function ChatPage() {
       return false;
     };
     const danDai = REVIEW_IN_CHAT && !plain && override === undefined && !attached && promptSent.length >= PASTE_MIN_CHARS;
+    // Yêu cầu sửa thẻ hoặc văn bản: xử lý ngay trên trình duyệt, trước bước chặn, vì câu sửa được phép có tên và số giấy tờ
+    if (soanTin && !plain && override === undefined && daXet === undefined && lawIdx === undefined && !attached && !danDai) {
+      const q = xetSuaTin(doanDich(), promptSent);
+      if (q) {
+        const doan = chatActions.getActiveChat()?._id ?? null;
+        sendingRef.current = true; setSending(true);
+        const xong = await q.catch(() => false);
+        sendingRef.current = false; setSending(false);
+        if (xong || (chatActions.getActiveChat()?._id ?? null) !== doan) return;
+      }
+    }
     if (!danDai && xetTin()) return;
     if (REVIEW_IN_CHAT && !plain && override === undefined && (await routeToReview(promptSent))) return;
     if (danDai && xetTin()) return;
@@ -878,6 +898,96 @@ export default function ChatPage() {
       setPostStreamReveal(false);
       sendingRef.current = false;
     }
+  }
+
+  // ── Sửa bằng lời ────────────────────────────────────────────────────────────
+  const datCho = (c: Omit<ChoSua, "ma">) => { setChanTin(null); setChoSua({ ...c, ma: ++maSua.current }); };
+  const dongCho = (c: ChoSua) => setChoSua(c.luat ? { chatId: c.chatId, ma: ++maSua.current, cau: c.cau, luat: c.luat } : null);
+  /** false: đoạn chat không có gì để sửa. Promise trả true: đã xử lý tại chỗ, không lưu và không gửi câu này. */
+  function xetSuaTin(chat: Chat | null | undefined, cau: string, chon?: Dich): Promise<boolean> | false {
+    if (!chat || openQuestion(chat.messages)) return false;
+    const ds = chon ? [chon] : timDich(userId, chat.messages, vanBanMo?.id ?? null), dich = ds.at(-1);
+    return dich ? xetVoiMau(chat, cau, dich, ds) : false;
+  }
+  async function xetVoiMau(chat: Chat, cau: string, dich: Dich, ds: Dich[]): Promise<boolean> {
+    const mau = await layMau(dich.loai, getIdToken), cu = banCuaDich(userId, dich);
+    if (!mau || !cu || (chatActions.getActiveChat()?._id ?? null) !== chat._id) return false;
+    const chatId = chat._id, truoc = choSua?.chatId === chatId ? choSua : null, coBang = !!(truoc?.doi || truoc?.hoan), cung = truoc?.dich?.id === dich.id ? truoc : null;
+    if (truoc && !truoc.loi && thoiDoi(cau)) { setInput(""); dongCho(truoc); return true; }
+    let k = xetSua(cau, { mau, vai_tro: cu.vai_tro, coBang });
+    if (cung?.hoi && (k.kieu === "khong" || k.kieu === "chua_hieu")) {
+      const d = traLoi(cau, cung.hoi, mau, cu.vai_tro);
+      if (d) k = { kieu: "sua", doi: [...cung.hoi.doi, d], luat: null, sot: [] };
+    }
+    if (k.kieu === "khong" || k.kieu === "tu_choi") return false;
+    if (k.kieu === "nhac_bam") { setInput(""); setChoSua({ ...truoc!, nhac: true }); return true; }
+    if (k.kieu === "hoan_tac") { setInput(""); moHoanTac(chatId); return true; }
+    if (k.kieu !== "sua" && k.kieu !== "hoi") {
+      // Đoạn chat có hợp đồng đang rà soát: câu này có thể nói về hợp đồng đó, để đi đường thường
+      if (validIds(chat.review_ids).length) return false;
+      datCho({ chatId, cau, loi: { chu: k.kieu === "ngoai_o" ? NGOAI_O_CHU : CHUA_HIEU_CHU, gui: true } });
+      if (k.kieu === "ngoai_o") setInput(""); else setInput(cau);
+      return true;
+    }
+    setInput("");
+    if (ds.length > 1) { datCho({ chatId, cau, chonVanBan: ds }); return true; }
+    const luat = k.luat ?? cung?.luat;
+    if (k.kieu === "hoi") datCho({ chatId, cau, dich, mau, hoi: { ...k, doi: gopDoi(mau, cu.v, cung?.doi ?? [], k.doi) }, luat, sot: k.sot });
+    else datCho({ chatId, cau, dich, mau, doi: gopDoi(mau, cu.v, cung?.doi ?? [], k.doi), luat, sot: k.sot });
+    return true;
+  }
+  function moHoanTac(chatId: string) {
+    const l = lanSua[`${userId}:${chatId}`];
+    datCho(l && dungHoan(userId, l, homNay()) ? { chatId, cau: "", dich: l.dich, mau: l.mau, hoan: l } : { chatId, cau: "", loi: { chu: KHONG_CO_HOAN, gui: false } });
+  }
+  const ghiLanSua = (chatId: string, l: LanSua | undefined) => setLanSua((x) => ({ ...x, [`${userId}:${chatId}`]: l }));
+  /** Chat chỉ nhận tên ô. */
+  const themTin = (chatId: string, tin: ReturnType<typeof tinSua>, truoc?: (ms: Message[]) => DraftPlan<Message>) =>
+    doiThe(chatId, (ms) => { const p = truoc?.(ms) ?? { messages: ms }; return { ...p, messages: [...p.messages, ...(tin as Message[])] }; });
+  /** Chỉ gọi từ nút [Đồng ý] của bảng. */
+  async function dongYSua(c: ChoSua, doi: Doi[], bang: Bang, mo: boolean) {
+    const { dich, mau } = c, cu = dich && banCuaDich(userId, dich);
+    if (!dich || !mau || !cu || sendingRef.current) return;
+    sendingRef.current = true; setSending(true);
+    try {
+      const ten = doi.map((d) => tenO(mau, d.id)), nguon = Object.fromEntries(Object.entries(cu.nguon).filter(([k]) => cu.v[k] === bang.moi[k]));
+      if (dich.la === "the") {
+        if (!(await themTin(c.chatId, tinSua(ten, {})))) return;
+        if (!apVaoThe(userId, dich.id, cu.v, bang.moi)) { chatActions.setError("Chưa đổi được trên thẻ. Bạn sửa thẳng trên thẻ giúp mình nhé."); return; }
+        ghiLanSua(c.chatId, { dich, mau, truoc: cu.v, sau: bang.moi, nguon: cu.nguon });
+      } else if (mo) {
+        catBan(userId, dich.id, { v: bang.moi, nguon, vai_tro: cu.vai_tro, tu_ban: cu.so });
+        if (!(await themTin(c.chatId, tinSua(ten, { mo: true }), (ms) => reopenCard(ms, dich.id, daNhapThe)))) { xoaBan(userId, dich.id); return; }
+        ghiLanSua(c.chatId, undefined);
+        setKhung(null);
+        requestAnimationFrame(() => { toiThe(dich.id); document.getElementById(`draft-${dich.id}`)?.focus({ preventScroll: true }); });
+      } else {
+        const so = taoBan(userId, dich, mau, { v: bang.moi, nguon, vai_tro: cu.vai_tro });
+        if (so === null) { chatActions.setError("Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé."); return; }
+        if (!(await themTin(c.chatId, tinSua(ten, { so })))) { goBan(userId, dich.id, so); return; }
+        ghiLanSua(c.chatId, { dich, mau, truoc: cu.v, sau: bang.moi, nguon: cu.nguon, so_truoc: cu.so, so_sau: so });
+        if (vanBanMo?.id === dich.id) moVanBan(c.chatId, dich.id);
+      }
+      dongCho(c);
+    } finally { sendingRef.current = false; setSending(false); }
+  }
+  async function dongYHoan(c: ChoSua, l: LanSua, bang: Bang) {
+    if (sendingRef.current) return;
+    sendingRef.current = true; setSending(true);
+    try {
+      const ten = bang.dong.filter((d) => d.cu !== d.moi).map((d) => d.ten);
+      if (l.dich.la === "the") {
+        if (!(await themTin(c.chatId, tinSua(ten, { hoan: true })))) return;
+        if (!hoanThe(userId, l, bang.moi)) { chatActions.setError("Chưa hoàn tác được trên thẻ. Bạn sửa thẳng trên thẻ giúp mình nhé."); return; }
+      } else {
+        const so = hoanVanBan(userId, l);
+        if (so === null) { chatActions.setError("Chưa hoàn tác được, bạn thử lại nhé."); return; }
+        if (!(await themTin(c.chatId, tinSua(ten, { hoan: true, so })))) { goBan(userId, l.dich.id, so); return; }
+        if (vanBanMo?.id === l.dich.id) moVanBan(c.chatId, l.dich.id);
+      }
+      ghiLanSua(c.chatId, undefined);
+      setChoSua(null);
+    } finally { sendingRef.current = false; setSending(false); }
   }
 
   // ── Hộp hỏi khi tin nhắn có thông tin nhận dạng ─────────────────────────────
@@ -1704,7 +1814,9 @@ export default function ChatPage() {
                     )}
                     {activeChat.messages.map((m, idx) => {
                       if (idx === revealHideIdx) return null;
-                      const row = soanDuoc && m.kind === "draft" && m.draft ? (
+                      const row = soanDuoc && m.kind === "draft_sua" && m.role === "assistant" ? (
+                        <DaSua chu={m.content} onHoan={lanSua[`${userId}:${activeChat._id}`] && idx === activeChat.messages.findLastIndex((x) => x.kind === "draft_sua") ? () => moHoanTac(activeChat._id) : undefined} />
+                      ) : soanDuoc && m.kind === "draft" && m.draft ? (
                         <DraftCardView key={`${m.draft.the}:${m.draft.id}:${m.draft.sua ?? 0}`} card={m.draft} content={m.content} uid={userId} chatId={activeChat._id} getToken={getIdToken} busy={sending}
                           openId={openCard(activeChat.messages)?.id ?? null}
                           onPatch={(id, doi: Partial<DraftCard>) => doiThe(activeChat._id, (ms) => ({ messages: patchCard(ms, id, doi) }))}
@@ -1791,6 +1903,14 @@ export default function ChatPage() {
                         <LottiePlayer src="/lottie/searching.json" loop width={36} height={24} />
                         <span key={pendingStatus} className="anim-fade min-w-0 break-words">{pendingStatus}</span>
                       </div>
+                    )}
+                    {soanDuoc && choSua && choSua.chatId === activeChat._id && (
+                      <BangSua cho={choSua} uid={userId} ban={sending} onDong={() => dongCho(choSua)}
+                        onDongY={(doi, bang, mo) => void dongYSua(choSua, doi, bang, mo)} onHoan={(l, bang) => void dongYHoan(choSua, l, bang)}
+                        onTraLoi={(d) => { const { hoi, ...c } = choSua; datCho({ ...c, doi: gopDoi(c.mau!, banCuaDich(userId, c.dich!)?.v ?? {}, hoi!.doi, [d]) }); }}
+                        onChonVanBan={(d) => void xetSuaTin(activeChat, choSua.cau, d)}
+                        onHoiLuat={(c) => { setChoSua(choSua.doi || choSua.hoi ? { ...choSua, luat: null } : null); void onSend(undefined, c, true); }}
+                        onGuiCau={() => { const c = choSua.cau; setChoSua(null); void onSend(undefined, c, true); }} />
                     )}
                     <div ref={bottomRef} />
                   </div>

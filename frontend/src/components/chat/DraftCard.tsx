@@ -6,15 +6,16 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CalendarDays, FileText, X } from "lucide-react";
 import { NHAC_BEN_KIA } from "@/components/chat/DraftLuu";
-import { banGui, bangChu, cachIn, dongMuc, dungVanBan, phanLuu } from "@/lib/draft-build";
-import { docVanBan, goBan, themBan } from "@/lib/draft-doc";
+import { bangChu, dongMuc, dungVanBan } from "@/lib/draft-build";
+import { docVanBan, goBan } from "@/lib/draft-doc";
 import {
   HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
-  readMemory, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
+  readMemory, theoDoiBan, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
 import { useTinhTrang } from "@/lib/draft-luu";
 import { botKhay, oNhan, tuDien, useKhay, type MucKhay } from "@/lib/chan-gui";
 import { TEN_LOAI } from "@/lib/rieng-tu";
+import { taoBan } from "@/lib/sua-bang";
 import { HOI_BO, HOI_DONG, type DraftCard } from "@/lib/drafting";
 
 export type DraftHandlers = {
@@ -144,6 +145,9 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
 
   useEffect(() => { if (mo && mau) catBan(uid, card.id, ban); }, [mo, mau, uid, card.id, ban]);
 
+  // Người dùng bấm [Đồng ý] ở bảng sửa bằng lời: lấy lại bản vừa được sửa
+  useEffect(() => (mo ? theoDoiBan(() => { const b = docBan(uid, card.id); if (b) { setBao(null); setBan(b); } }) : undefined), [mo, uid, card.id]);
+
   // Giá trị giữ lại từ tin nhắn: chỉ tự điền khi chắc là của bên nào, không đè ô đã có
   const khay = useKhay(uid, chatId).muc;
   useEffect(() => {
@@ -191,8 +195,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
         return;
       }
       setDangTao(true); setBao(null);
-      const nhan = Object.fromEntries(hien.filter((t) => x[t.id]).map((t) => [t.id, t.ten]));
-      const so = themBan(uid, { id: card.id, loai: mau.ma, ten, ra_soat: mau.ra_soat ?? null }, { phien_ban_mau: mau.phien_ban, khoi, v: ban.v, nguon: ban.nguon, vai_tro: ban.vai_tro, nhan, gui: banGui(mau, ban.v), luu: phanLuu(mau, ban.vai_tro, ban.v), cach_in: cachIn(mau, ban.v) });
+      const so = taoBan(uid, { id: card.id, ten }, mau, ban);
       if (so === null) setBao({ chu: "Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé.", loi: true });
       else if (await onCreated(card.id)) xoaBan(uid, card.id);
       else { goBan(uid, card.id, so); setBao({ chu: "Chưa tạo được văn bản, bạn thử lại nhé.", loi: true }); }

@@ -41,7 +41,7 @@ export interface Message {
   /** Lượt soạn thảo: tin nhắn này không gửi nguyên văn cho LLM ở lượt sau (lib/drafting.ts historyForLLM). */
   soan?: import("@/lib/drafting").DraftMark;
   /** Rà soát trong chat (bước 2c): tin nhắn kết quả rà soát. Không có → tin nhắn thường. */
-  kind?: "review_result" | "intake" | "draft" | "draft_file";
+  kind?: "review_result" | "intake" | "draft" | "draft_file" | "draft_sua";
   review?: import("@/lib/review-in-chat").ReviewSummary;
   /** Bước 4d: thẻ "Rà soát hợp đồng này?" sau khi gửi tài liệu vào ô chat (không có nội dung văn bản). */
   intake?: import("@/lib/review-intake").IntakeCard;

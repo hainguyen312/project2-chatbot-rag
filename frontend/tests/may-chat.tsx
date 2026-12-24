@@ -66,9 +66,9 @@ export async function dongMay(): Promise<void> {
 
 /** Giá trị trên thẻ mẫu, đúng như ghi ở đầu cau_sua.yaml. */
 export const V_MAU: Record<string, Record<string, string>> = {
-  vay: { so_tien: "50.000.000", ngay_giao: "10/01/2027", hinh_thuc_giao: "chuyen_khoan", thoi_han_kieu: "theo_thang", thoi_han_thang: "12", cach_tra: "mot_lan", co_lai: "co", lai_suat: "12", tra_lai: "cuoi_ky",
+  vay: { so_tien: "50.000.000", ngay_giao: "10/01/2027", hinh_thuc_giao: "chuyen_khoan", thoi_han_kieu: "theo_thang", thoi_han_thang: "12", cach_tra: "mot_lan", co_lai: "co", lai_suat: "12", tra_lai: "cung_goc",
     lai_cham_tra: "theo_luat", tra_truoc_han: "theo_luat", cho_vay_ho_ten: "Ngô Gia Huy", vay_ho_ten: "Phan Quốc Toản", ngay_ky: "24/12/2026" },
-  xac_nhan_no: { ngay_nhan_tien: "05/05/2025", goc_ban_dau: "60.000.000", giay_cu: "khong", tinh_trang: "chua_han", so_tien: "35.000.000", lai_cu: "khong", cach_tra: "mot_lan", han_tra: "30/04/2027", co_lai: "khong",
+  xac_nhan_no: { ngay_nhan_tien: "05/05/2025", goc_ban_dau: "60.000.000", giay_cu: "khong", tinh_trang: "chua_den", so_tien: "35.000.000", lai_cu: "khong", cach_tra: "mot_lan", han_tra: "30/04/2027", co_lai: "khong",
     lai_cham_tra: "theo_luat", tra_truoc_han: "theo_luat", cho_vay_ho_ten: "Ngô Gia Huy", vay_ho_ten: "Phan Quốc Toản", ngay_ky: "24/12/2026" },
   uy_quyen_don_gian: { loai_viec: "nop_nhan", mo_ta_viec: "nộp hồ sơ xin cấp giấy phép", noi_lam: "UBND phường Hải Châu", thu_lao: "khong", thoi_han_kieu: "xong_viec", uy_quyen_lai: "khong", nguoi_ky: "mot",
     uq_ho_ten: "Ngô Gia Huy", duq_ho_ten: "Phan Quốc Toản" },

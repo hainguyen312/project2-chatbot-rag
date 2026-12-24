@@ -19,15 +19,15 @@ const DAT_DAU: [RegExp, string][] = ([["oà", "òa"], ["oá", "óa"], ["oả", "
 export const chuThuong = (s: string) => DAT_DAU.reduce((x, [a, b]) => x.replace(a, b), s.toLowerCase());
 
 /** Chữ trong mẫu viết có dấu; người dùng gõ không dấu vẫn khớp. */
-const kd = (m: string) => m.replace(/\\[a-zA-Z](?:\{[^}]*\})?|\p{L}+/gu, (w) => (w[0] === "\\" || boDau(w) === w ? w : `(?:${w}|${boDau(w)})`));
-const TRAI = "(?<![\\p{L}\\p{N}])", PHAI = "(?![\\p{L}\\p{N}])";
-const re = (m: string) => new RegExp(`${TRAI}(?:${kd(m)})${PHAI}`, "gu");
+export const kd = (m: string) => m.replace(/\\[a-zA-Z](?:\{[^}]*\})?|\p{L}+/gu, (w) => (w[0] === "\\" || boDau(w) === w ? w : `(?:${w}|${boDau(w)})`));
+export const TRAI = "(?<![\\p{L}\\p{N}])", PHAI = "(?![\\p{L}\\p{N}])";
+export const re = (m: string) => new RegExp(`${TRAI}(?:${kd(m)})${PHAI}`, "gu");
 
 const BEN: [string, RegExp][] = [
   ["ben_cho_vay", re("(?:bên|người) cho (?:vay|mượn)")], ["ben_vay", re("(?:bên|người) (?:đi )?(?:vay|mượn|nợ)")],
   ["ben_duoc_uy_quyen", re("(?:bên|người) được (?:ủy quyền|nhờ)")], ["ben_uy_quyen", re("(?:bên|người) ủy quyền")],
 ];
-const TOI = "tôi|mình|em|tui|tớ";
+export const TOI = "tôi|mình|em|tui|tớ";
 const CUA_TOI = [re(`(?:tên|địa chỉ|nhà|số|cước|cccd|cmnd|thoại|sđt|sdt|đt|sinh|tài khoản|stk|email) của (?:${TOI})(?! (?:gái|trai|họ))`), re(`(?:tên|địa chỉ|số|căn cước|điện thoại|sđt|năm sinh) (?:${TOI})(?! (?:gái|trai|họ))`)];
 /** Câu nói về người khác có liên quan ("vợ bên vay tên…", "em gái tôi…"), hoặc đang phủ định: không gán cho bên nào. */
 const NGUOI_THAN = re("vợ|chồng|con|con trai|con gái|em gái|em trai|anh trai|chị gái|anh họ|chị họ|em họ|bố|mẹ|cha|má|ba mẹ|ông nội|bà nội|cháu|bạn|làm chứng|hàng xóm|kế toán|luật sư|người thân|không phải|chứ không");

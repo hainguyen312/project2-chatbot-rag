@@ -318,9 +318,27 @@ export function docBan(uid: string, id: string): BanCat | null {
 export function catBan(uid: string, id: string, b: BanCat): void {
   if (!conLaChu(uid)) return;                               // đã đăng xuất trong lúc chờ
   try { kho()?.setItem(khoa(uid, id), JSON.stringify(b)); } catch { /* bộ nhớ trình duyệt đầy hoặc bị chặn: bản đang điền vẫn còn trên màn hình */ }
+  ngheCat.forEach((f) => f());
+}
+const ngheCat = new Set<() => void>();
+/** Báo mỗi khi bản đang điền đổi, kể cả gõ tay trên thẻ. */
+export const theoDoiCat = (f: () => void) => { ngheCat.add(f); return () => { ngheCat.delete(f); }; };
+export const viTriBan = (uid: string, id: string): string | null => { try { return kho()?.getItem(khoa(uid, id)) ?? null; } catch { return null; } };
+const ngheBan = new Set<() => void>();
+/** Báo khi bản đang điền được sửa từ ngoài thẻ (sửa bằng lời), để thẻ đọc lại. */
+export const theoDoiBan = (f: () => void) => { ngheBan.add(f); return () => { ngheBan.delete(f); }; };
+/** Sửa bản đang điền từ ngoài thẻ. false: thẻ đã đóng hoặc trình duyệt không cất được, chưa đổi gì. */
+export function suaBan(uid: string, id: string, f: (b: BanCat) => BanCat): boolean {
+  const cu = docBan(uid, id);
+  if (!cu || !conLaChu(uid)) return false;
+  try { kho()?.setItem(khoa(uid, id), JSON.stringify(f(cu))); } catch { return false; }
+  ngheBan.forEach((g) => g());
+  ngheCat.forEach((g) => g());
+  return true;
 }
 export function xoaBan(uid: string, id: string): void {
   try { kho()?.removeItem(khoa(uid, id)); } catch { /* như trên */ }
+  ngheCat.forEach((f) => f());
 }
 /** Người dùng đã tự nhập ô nào chưa (không tính ô điền sẵn). */
 export function daNhap(uid: string, id: string): boolean {
