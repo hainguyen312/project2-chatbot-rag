@@ -9,6 +9,7 @@ import type { MauVanBan } from "@/lib/draft-form";
 import { coDinhNguon, nguonSach, soiChuoi, soiGoi, traNguon, type Cap } from "./khong-lot";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
+import KHAI_BAO_UQ from "./fixtures/draft-uy-quyen.json";
 
 vi.hoisted(() => { process.env.NEXT_PUBLIC_DRAFTING = "1"; });
 
@@ -31,13 +32,20 @@ const CHON_VAY: Record<string, string> = { hinh_thuc_giao: "chuyen_khoan", thoi_
 const CHUNG = Object.fromEntries(Object.entries(GIA_VAY).filter(([k]) => NO.truong.some((t) => t.id === k)));
 const GIA_NO: Record<string, string> = { ...CHUNG, ngay_nhan_tien: "17/08/2013", goc_ban_dau: "91735284", ngay_giay_cu: "16/08/2013", ngay_den_han_cu: "14/09/2015", lai_con_no: "5172839", ngay_ky_dau: "27/09/2031", so_ky: "37" };
 const CHON_NO = { giay_cu: "hop_dong", tinh_trang: "qua_han", lai_cu: "co", cach_tra: "hang_thang", co_lai: "co", tra_truoc_han: "den_ngay_tra" };
+const GIA_UQ: Record<string, string> = {
+  mo_ta_viec: "VIECUYQUYENZQ", noi_lam: "NOILAMZQ", ngay_het_han: "@", uq_ho_ten: "Tên ZQGiao", uq_nam_sinh: "1957", uq_can_cuoc: "010203040507", uq_dia_chi: "DIACHIZQMOT", uq_dien_thoai: "0918273641",
+  duq_ho_ten: "Tên ZQNhan", duq_nam_sinh: "1963", duq_can_cuoc: "070605040301", duq_dia_chi: "DIACHIZQHAI", duq_dien_thoai: "0987612345",
+};
+{ const d = new Date(); d.setMonth(d.getMonth() + 5, 17); GIA_UQ.ngay_het_han = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n) => String(n).padStart(2, "0")).join("/"); }
+const CHON_UQ: Record<string, string> = { loai_viec: "nop_nhan", thu_lao: "khong", thoi_han_kieu: "den_ngay", uy_quyen_lai: "khong", nguoi_ky: "hai" };
+let VAI = "Bên cho vay";
 let GIA = GIA_VAY, CHON = CHON_VAY;
 const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("/").reverse().join("-"), g.split("/").join("-"), encodeURIComponent(g), g.normalize("NFD")];
 /** "37", "43" quá ngắn để tìm trong mọi chuỗi: soi chúng ở các ô JSON riêng. */
-const DAU: Cap[] = [...Object.entries(GIA_VAY), ...Object.entries(GIA_NO), ["da_tra", "18216020"] as const].filter(([, g]) => g.length > 3).flatMap(([o, g]) => dang(g).map((d) => [o, d] as const));      // 18216020: số đã trả mà app tự tính
+const DAU: Cap[] = [...Object.entries(GIA_VAY), ...Object.entries(GIA_NO), ...Object.entries(GIA_UQ), ["da_tra", "18216020"] as const].filter(([, g]) => g.length > 3).flatMap(([o, g]) => dang(g).map((d) => [o, d] as const));      // 18216020: số đã trả mà app tự tính
 /** Ô phải thành nhãn trước khi gửi rà soát. */
 const DINH_DANH = VAY.truong.filter((t) => t.nhan_che && t.nhan_che !== "quy_tac").map((t) => t.id);
-const MA_O = [GIA_VAY, GIA_NO, CHON_VAY, CHON_NO].flatMap((x) => Object.keys(x)).concat("da_tra");
+const MA_O = [GIA_VAY, GIA_NO, GIA_UQ, CHON_VAY, CHON_NO, CHON_UQ].flatMap((x) => Object.keys(x)).concat("da_tra");
 
 type Goi = { url: string; method: string; toan: string; body: unknown };
 let goi: Goi[] = [], log: string[] = [], luu: { messages: unknown[] }, suKien: object[] = [];
@@ -52,6 +60,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   if (url === "/api/chats/c1") { Object.assign(luu, JSON.parse(raw)); return ok({ chat: chat() }); }
   if (url === "/api/drafting/types/vay") return ok({ ...VAY, ra_soat: "vay" });
   if (url === "/api/drafting/types/xac_nhan_no") return ok({ ...NO, ra_soat: "vay" });
+  if (url === "/api/drafting/types/uy_quyen_don_gian") return ok({ ...KHAI_BAO_UQ, ra_soat: null });
   if (url === "/api/review/prepare") return ok(CHUAN_BI);
   if (url === "/api/review") return new Response(`data: ${JSON.stringify(KET_QUA)}\n\n`, { status: 200 });
   if (url.endsWith("/settings")) return ok({ mode: "off" });
@@ -73,7 +82,7 @@ const TRA_LOI = [{ type: "meta", action: "proceed", passages: [] }, { type: "tok
 
 beforeEach(async () => {
   coDinhNguon();
-  GIA = GIA_VAY; CHON = CHON_VAY;
+  GIA = GIA_VAY; CHON = CHON_VAY; VAI = "Bên cho vay";
   goi = []; log = []; luu = { messages: [] };
   sessionStorage.clear(); localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(mayChu));
@@ -119,7 +128,7 @@ async function taiWord(khung: HTMLElement, ten = /^Hop dong vay tien \d\d-\d\d-\
 }
 const o = (id: string) => document.querySelector<HTMLInputElement>(`[data-truong="${id}"] input:not([type=radio])`);
 async function dienHet() {
-  fireEvent.click(await screen.findByRole("radio", { name: "Bên cho vay" }));
+  fireEvent.click(await screen.findByRole("radio", { name: VAI }));
   for (const [id, ma] of Object.entries(CHON)) fireEvent.click(document.querySelector(`[data-truong="${id}"] input[value="${ma}"]`)!);
   for (const [id, g] of Object.entries(GIA)) {
     expect(o(id), `không có ô ${id}`).toBeTruthy();
@@ -277,6 +286,36 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     await screen.findByRole("button", { name: "Cập nhật" });
     const cat = JSON.stringify({ ...sessionStorage });
     for (const g of Object.values(GIA)) expect(cat.includes(g) || cat.includes(g.replace(/\B(?=(\d{3})+$)/g, ".")), g).toBe(true);
+    await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
+    await gui("Vay tiền không trả thì sao?", TRA_LOI);
+    await waitFor(() => expect(JSON.stringify(luu)).toContain("Theo quy định thì được."), { timeout: 4000 });
+    sach();
+  }, 30_000);
+
+  it.each(["Người uỷ quyền", "Người được uỷ quyền"])("giấy uỷ quyền, vai %s: chữ tự gõ được xét ngay trên trình duyệt, không gửi đi; không có nút rà soát", async (vai) => {
+    GIA = GIA_UQ; CHON = CHON_UQ; VAI = vai;
+    await moTrang();
+    await gui("soạn giấy uỷ quyền nộp hồ sơ", [{ ...DIEN, loai: "uy_quyen_don_gian", ten: "giấy uỷ quyền", loi: "Bạn muốn soạn giấy uỷ quyền." }, { type: "done" }]);
+    await dienHet();
+    const the = document.querySelector<HTMLElement>('[data-truong="mo_ta_viec"]')!, truoc = goi.length;
+    fireEvent.change(o("mo_ta_viec")!, { target: { value: "VIECUYQUYENZQ rồi rút tiền giúp tôi" } });
+    expect(the.textContent).toMatch(/Mẫu này không dùng để nhận, rút hoặc vay tiền.*văn phòng công chứng/);      // hiện ngay khi gõ, chưa rời ô
+    fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.change(o("mo_ta_viec")!, { target: { value: GIA.mo_ta_viec } });
+    fireEvent.click(document.querySelector('[data-truong="thu_lao"] input[value="co"]')!);
+    expect(document.querySelector('[data-truong="thu_lao"]')!.textContent).toMatch(/chỉ dùng khi không trả thù lao/);
+    fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(document.querySelector('[data-truong="thu_lao"] input[value="khong"]')!);
+    expect(goi.length).toBe(truoc);
+    fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
+    const khung = await screen.findByRole("dialog", { name: "Giấy uỷ quyền" });
+    for (const s of [GIA.mo_ta_viec, GIA.noi_lam, GIA.duq_ho_ten, "NGƯỜI ĐƯỢC UỶ QUYỀN", "Cả hai người cùng mang giấy này"]) expect(khung.textContent).toContain(s);
+    expect(khung.textContent).not.toContain("ký nháy");
+    expect(within(khung).queryByRole("button", { name: "Rà soát bản này" })).toBeNull();
+    await taiWord(khung, /^Giay uy quyen \d\d-\d\d-\d{4}\.docx$/);
+    fireEvent.keyDown(khung, { key: "Escape" });
     await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
     await gui("Vay tiền không trả thì sao?", TRA_LOI);
     await waitFor(() => expect(JSON.stringify(luu)).toContain("Theo quy định thì được."), { timeout: 4000 });

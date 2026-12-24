@@ -1,0 +1,682 @@
+{
+ "ma": "uy_quyen_don_gian",
+ "ten": "giấy uỷ quyền",
+ "phien_ban": 1,
+ "muc": "nhap",
+ "vai_tro": [
+  {
+   "ma": "ben_uy_quyen",
+   "ten": "Người uỷ quyền"
+  },
+  {
+   "ma": "ben_duoc_uy_quyen",
+   "ten": "Người được uỷ quyền"
+  }
+ ],
+ "ghi_chu_the": [
+  "Hỏi nơi nhận trước: họ có mẫu riêng không, và có cần chứng thực chữ ký không.",
+  "Mẫu này chỉ dùng cho một việc đơn giản, không trả thù lao. Không dùng để nhận tiền, mua bán, vay, làm giấy tờ nhà đất, xe, hay việc ở Toà án."
+ ],
+ "truong": [
+  {
+   "id": "loai_viec",
+   "ten": "Việc cần làm",
+   "kieu": "chon",
+   "nhom": "Việc uỷ quyền",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "nop",
+     "ten": "Nộp hồ sơ, giấy tờ",
+     "in_ra": "nộp hồ sơ, giấy tờ",
+     "ngan": "nộp giấy tờ"
+    },
+    {
+     "ma": "nhan",
+     "ten": "Nhận giấy tờ, kết quả hồ sơ",
+     "in_ra": "nhận giấy tờ, kết quả hồ sơ",
+     "ngan": "nhận giấy tờ"
+    },
+    {
+     "ma": "nop_nhan",
+     "ten": "Nộp hồ sơ và nhận kết quả",
+     "in_ra": "nộp hồ sơ, giấy tờ và nhận kết quả",
+     "ngan": "nộp và nhận kết quả"
+    },
+    {
+     "ma": "buu_pham",
+     "ten": "Nhận bưu phẩm",
+     "in_ra": "nhận bưu phẩm",
+     "ngan": "nhận bưu phẩm"
+    },
+    {
+     "ma": "hang",
+     "ten": "Nhận hàng",
+     "in_ra": "nhận hàng",
+     "ngan": "nhận hàng"
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "mo_ta_viec",
+   "ten": "Mô tả việc",
+   "kieu": "chu",
+   "bat_buoc": true,
+   "goi_nhap": "Trích lục khai sinh của tôi, theo giấy hẹn số …",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "xet_chu": {
+    "bo_qua": [
+     "(?:bưu|điều|sự|linh|phụ|dữ|văn) kiện|(?:\\d+|một|hai|ba|bốn|năm|các|mấy|những|từng|thùng|nhận|lấy|gửi) kiện|kiện (?:hàng|đồ|quần áo|toàn|thùng)",
+     "(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: (?!(?:và|rồi|cùng|kèm|với|nhận|lấy|rút|lĩnh) )\\w+){0,2} (?:tiền|chuyển khoản|đặt cọc)|tiền (?:sử|đồ chơi)",
+     "(?:cửa hàng|cửa hiệu|quầy|điểm|nơi|chỗ|phòng|đại lý|siêu thị|người|bên|shop|công ty) (?:mua )?bán(?! (?:nhà|đất|xe|căn hộ|tài sản))(?: \\w+)?|bán (?:lẻ|sỉ|buôn|kết|thời gian|trú|hàng)|(?:hàng|đồ) bán",
+     "xe (?:đạp|lăn|đẩy|đồ chơi|điều khiển|buýt|bus|đưa đón|khách)|vé xe|(?:gửi|giữ|bến|bãi|nhà|tiệm) xe|đồ chơi",
+     "tòa (?:nhà|soạn|thị chính|tháp|cao ốc|chung cư|\\w?\\d+)",
+     "lương (?:thực|khô|y)|đồng (?:hồ|phục|xu)"
+    ],
+    "chan": [
+     {
+      "chu": "Mẫu này không dùng để nhận, rút hoặc vay tiền, vì việc đó cần giấy tờ chặt chẽ hơn. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "(?:nhận|lĩnh|lãnh|lấy)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|toàn bộ|hết|đủ|các|những|phần|tôi|mình|em))* (?:tiền|lương|lương hưu|trợ cấp|thù lao)",
+       "(?:nhận|lĩnh|lãnh|lấy)(?: \\w+){1,4} (?:và|cùng|kèm|với) (?:số |khoản )?tiền",
+       "(?:nhận|lĩnh|lãnh|lấy|rút|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|đủ|tôi|mình|em))* \\d[\\d.]* ?(?:triệu|tỷ|nghìn|ngàn|đồng|tr|vnđ)",
+       "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* (?:tiền cọc|đặt cọc|chuyển khoản)",
+       {
+        "mau": "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* cọc",
+        "can_dau": true
+       },
+       "rút(?: \\w+){0,3} tiền|rút(?: \\w+)? tiết kiệm|tất toán",
+       "vay (?:tiền|vốn|nợ|ngân hàng|thế chấp|tín chấp|\\d+)|(?:hợp đồng|hồ sơ|thủ tục|khoản) vay",
+       {
+        "mau": "vay",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc bán, chuyển nhượng, cầm cố, thế chấp hay giấy tờ nhà đất, vì việc đó cần hợp đồng riêng. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "chuyển nhượng|sang nhượng|thế chấp|cầm cố|cầm đồ|sổ hồng|quyền sử dụng đất|(?:bán|tặng cho|mua bán) (?:nhà|đất|xe|căn hộ|chung cư|tài sản)",
+       "(?:mua|giao dịch|mua bán)(?: (?:một|căn|ngôi|mảnh|lô|thửa|miếng|cái|lại|về))* (?:nhà|đất|căn hộ|chung cư|bất động sản)(?! (?:sách|thuốc|hàng|cung cấp|sản xuất|sét|nặn|trồng|sạch))",
+       {
+        "mau": "bán|sổ đỏ",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng để đăng ký hay sang tên xe, sang tên tài sản, vì việc đó cần giấy tờ riêng. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "sang tên|đăng ký (?:lại |mới |tạm )?(?:xe|ô tô|mô tô|phương tiện)|biển số|cà vẹt"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc ly hôn, kiện tụng hay việc ở Toà án, vì những việc đó có quy định riêng về người đại diện. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "ly hôn|ly dị|li hôn|tòa án|ra tòa|hầu tòa|phiên tòa|khởi kiện|đơn kiện|vụ kiện|kiện tụng|kiện cáo|kiện đòi|đi kiện|thưa kiện|kiện (?:ông|bà|anh|chị|ra)"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc khiếu nại, tố cáo, vì luật có quy định riêng về việc nhờ người khác làm thay. Bạn nên hỏi văn phòng công chứng hoặc luật sư.",
+      "mau": [
+       "khiếu nại",
+       {
+        "mau": "tố cáo",
+        "can_dau": true
+       },
+       "đơn tố cáo|tố cáo (?:ông|bà|anh|chị|công ty|hành vi)"
+      ]
+     }
+    ],
+    "nhac": [
+     {
+      "chu": "Giấy này chỉ cho ký giấy giao nhận và biên nhận. Nếu cần ký hợp đồng, thuê nhà hay ký giấy tờ khác thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "ký(?: \\w+){0,3} (?:hợp đồng|giấy tờ|hồ sơ|văn bản)|ký thay|thuê(?: \\w+){0,2} (?:nhà|phòng|trọ|căn hộ|mặt bằng)"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng để nhận, rút hay vay tiền. Nếu việc này có phần đó thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "tiền|bảng lương|trợ cấp|đặt cọc|vay"
+      ]
+     },
+     {
+      "chu": "Ngân hàng thường có mẫu riêng. Bạn hỏi nơi đó trước.",
+      "mau": [
+       "ngân hàng"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng để chuyển quyền sở hữu tài sản hay kiện tụng. Nếu việc này có phần đó thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "nhà đất|đất đai|địa chính|bất động sản|xe|sổ đỏ|tài sản|thừa kế|di sản|kiện|tòa|thi hành án"
+      ]
+     },
+     {
+      "chu": "Có việc phải tự mình đi làm, như đăng ký kết hôn. Bạn hỏi nơi nhận trước.",
+      "mau": [
+       "kết hôn|nhận cha|nhận con(?! dấu)|căn cước|hộ chiếu|lý lịch tư pháp"
+      ]
+     }
+    ]
+   },
+   "giai_thich": "Chỉ ghi điều cần để làm việc này. Hạn chế ghi thông tin của người khác.",
+   "dinh_danh": true
+  },
+  {
+   "id": "noi_lam",
+   "ten": "Nơi thực hiện",
+   "kieu": "chu",
+   "bat_buoc": true,
+   "goi_nhap": "UBND phường …, địa chỉ …",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "xet_chu": {
+    "bo_qua": [
+     "(?:bưu|điều|sự|linh|phụ|dữ|văn) kiện|(?:\\d+|một|hai|ba|bốn|năm|các|mấy|những|từng|thùng|nhận|lấy|gửi) kiện|kiện (?:hàng|đồ|quần áo|toàn|thùng)",
+     "(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: (?!(?:và|rồi|cùng|kèm|với|nhận|lấy|rút|lĩnh) )\\w+){0,2} (?:tiền|chuyển khoản|đặt cọc)|tiền (?:sử|đồ chơi)",
+     "(?:cửa hàng|cửa hiệu|quầy|điểm|nơi|chỗ|phòng|đại lý|siêu thị|người|bên|shop|công ty) (?:mua )?bán(?! (?:nhà|đất|xe|căn hộ|tài sản))(?: \\w+)?|bán (?:lẻ|sỉ|buôn|kết|thời gian|trú|hàng)|(?:hàng|đồ) bán",
+     "xe (?:đạp|lăn|đẩy|đồ chơi|điều khiển|buýt|bus|đưa đón|khách)|vé xe|(?:gửi|giữ|bến|bãi|nhà|tiệm) xe|đồ chơi",
+     "tòa (?:nhà|soạn|thị chính|tháp|cao ốc|chung cư|\\w?\\d+)",
+     "lương (?:thực|khô|y)|đồng (?:hồ|phục|xu)"
+    ],
+    "chan": [
+     {
+      "chu": "Mẫu này không dùng để nhận, rút hoặc vay tiền, vì việc đó cần giấy tờ chặt chẽ hơn. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "(?:nhận|lĩnh|lãnh|lấy)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|toàn bộ|hết|đủ|các|những|phần|tôi|mình|em))* (?:tiền|lương|lương hưu|trợ cấp|thù lao)",
+       "(?:nhận|lĩnh|lãnh|lấy)(?: \\w+){1,4} (?:và|cùng|kèm|với) (?:số |khoản )?tiền",
+       "(?:nhận|lĩnh|lãnh|lấy|rút|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|đủ|tôi|mình|em))* \\d[\\d.]* ?(?:triệu|tỷ|nghìn|ngàn|đồng|tr|vnđ)",
+       "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* (?:tiền cọc|đặt cọc|chuyển khoản)",
+       {
+        "mau": "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* cọc",
+        "can_dau": true
+       },
+       "rút(?: \\w+){0,3} tiền|rút(?: \\w+)? tiết kiệm|tất toán",
+       "vay (?:tiền|vốn|nợ|ngân hàng|thế chấp|tín chấp|\\d+)|(?:hợp đồng|hồ sơ|thủ tục|khoản) vay",
+       {
+        "mau": "vay",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc bán, chuyển nhượng, cầm cố, thế chấp hay giấy tờ nhà đất, vì việc đó cần hợp đồng riêng. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "chuyển nhượng|sang nhượng|thế chấp|cầm cố|cầm đồ|sổ hồng|quyền sử dụng đất|(?:bán|tặng cho|mua bán) (?:nhà|đất|xe|căn hộ|chung cư|tài sản)",
+       "(?:mua|giao dịch|mua bán)(?: (?:một|căn|ngôi|mảnh|lô|thửa|miếng|cái|lại|về))* (?:nhà|đất|căn hộ|chung cư|bất động sản)(?! (?:sách|thuốc|hàng|cung cấp|sản xuất|sét|nặn|trồng|sạch))",
+       {
+        "mau": "bán|sổ đỏ",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng để đăng ký hay sang tên xe, sang tên tài sản, vì việc đó cần giấy tờ riêng. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "sang tên|đăng ký (?:lại |mới |tạm )?(?:xe|ô tô|mô tô|phương tiện)|biển số|cà vẹt"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc ly hôn, kiện tụng hay việc ở Toà án, vì những việc đó có quy định riêng về người đại diện. Bạn nên hỏi văn phòng công chứng.",
+      "mau": [
+       "ly hôn|ly dị|li hôn|tòa án|ra tòa|hầu tòa|phiên tòa|khởi kiện|đơn kiện|vụ kiện|kiện tụng|kiện cáo|kiện đòi|đi kiện|thưa kiện|kiện (?:ông|bà|anh|chị|ra)"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc khiếu nại, tố cáo, vì luật có quy định riêng về việc nhờ người khác làm thay. Bạn nên hỏi văn phòng công chứng hoặc luật sư.",
+      "mau": [
+       "khiếu nại",
+       {
+        "mau": "tố cáo",
+        "can_dau": true
+       },
+       "đơn tố cáo|tố cáo (?:ông|bà|anh|chị|công ty|hành vi)"
+      ]
+     }
+    ],
+    "nhac": [
+     {
+      "chu": "Giấy này chỉ cho ký giấy giao nhận và biên nhận. Nếu cần ký hợp đồng, thuê nhà hay ký giấy tờ khác thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "ký(?: \\w+){0,3} (?:hợp đồng|giấy tờ|hồ sơ|văn bản)|ký thay|thuê(?: \\w+){0,2} (?:nhà|phòng|trọ|căn hộ|mặt bằng)"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng để nhận, rút hay vay tiền. Nếu việc này có phần đó thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "tiền|bảng lương|trợ cấp|đặt cọc|vay"
+      ]
+     },
+     {
+      "chu": "Ngân hàng thường có mẫu riêng. Bạn hỏi nơi đó trước.",
+      "mau": [
+       "ngân hàng"
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng để chuyển quyền sở hữu tài sản hay kiện tụng. Nếu việc này có phần đó thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "nhà đất|đất đai|địa chính|bất động sản|xe|sổ đỏ|tài sản|thừa kế|di sản|kiện|tòa|thi hành án"
+      ]
+     },
+     {
+      "chu": "Có việc phải tự mình đi làm, như đăng ký kết hôn. Bạn hỏi nơi nhận trước.",
+      "mau": [
+       "kết hôn|nhận cha|nhận con(?! dấu)|căn cước|hộ chiếu|lý lịch tư pháp"
+      ]
+     }
+    ]
+   },
+   "dinh_danh": true
+  },
+  {
+   "id": "thu_lao",
+   "ten": "Bạn có trả thù lao cho người được uỷ quyền không?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "khong",
+     "ten": "Không"
+    },
+    {
+     "ma": "co",
+     "ten": "Có",
+     "chan": "Mẫu này chỉ dùng khi không trả thù lao. Có thù lao thì cần hợp đồng uỷ quyền; bạn hỏi văn phòng công chứng."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "thoi_han_kieu",
+   "ten": "Giấy có hiệu lực đến khi nào?",
+   "kieu": "chon",
+   "nhom": "Thời hạn",
+   "bat_buoc": true,
+   "mac_dinh_gia_tri": "xong_viec",
+   "suy_tu": {
+    "thoi_han_thang": "so_thang"
+   },
+   "lua_chon": [
+    {
+     "ma": "xong_viec",
+     "ten": "Đến khi làm xong việc",
+     "giai_thich": "Tối đa 01 năm kể từ ngày ký."
+    },
+    {
+     "ma": "so_thang",
+     "ten": "Một số tháng"
+    },
+    {
+     "ma": "den_ngay",
+     "ten": "Đến một ngày"
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "thoi_han_thang",
+   "ten": "Thời hạn (tháng)",
+   "kieu": "thang",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "thoi_han_kieu": "so_thang"
+    }
+   },
+   "goi_nhap": "Từ 1 đến 12",
+   "toi_da": 12,
+   "dinh_danh": false
+  },
+  {
+   "id": "ngay_het_han",
+   "ten": "Ngày hết hạn",
+   "kieu": "ngay",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "thoi_han_kieu": "den_ngay"
+    }
+   },
+   "chi_nhan_ngay": "tu_hom_nay",
+   "trong_thang": 12,
+   "dinh_danh": false
+  },
+  {
+   "id": "uy_quyen_lai",
+   "ten": "Người được uỷ quyền có được uỷ quyền lại cho người khác không?",
+   "kieu": "chon",
+   "nhom": "Cách ký",
+   "bat_buoc": true,
+   "mac_dinh_gia_tri": "khong",
+   "lua_chon": [
+    {
+     "ma": "khong",
+     "ten": "Không"
+    },
+    {
+     "ma": "co",
+     "ten": "Có",
+     "nhac": "Khi đó một người bạn không quen có thể làm thay việc này."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "nguoi_ky",
+   "ten": "Ai ký giấy này?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "mac_dinh_gia_tri": "mot",
+   "lua_chon": [
+    {
+     "ma": "mot",
+     "ten": "Chỉ người uỷ quyền"
+    },
+    {
+     "ma": "hai",
+     "ten": "Cả hai người",
+     "nhac": "Nếu cần chứng thực chữ ký thì cả hai người phải cùng đi."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "uq_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_uy_quyen",
+   "bat_buoc": true,
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
+  },
+  {
+   "id": "uq_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_uy_quyen",
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "nhac_chua_18": "Người này có thể chưa đủ 18 tuổi. Hỏi nơi nhận trước: có thể cần cha, mẹ hoặc người giám hộ đồng ý (Điều 21 Bộ luật Dân sự 2015).",
+   "chan_chua_15": "Người này chưa đủ 15 tuổi, nên mẫu này không dùng được: cần cha, mẹ hoặc người giám hộ đồng ý (Điều 21 Bộ luật Dân sự 2015). Bạn nên hỏi nơi nhận.",
+   "dinh_danh": true
+  },
+  {
+   "id": "uq_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_uy_quyen",
+   "nhac_trong": "Chưa có số căn cước. Văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
+  },
+  {
+   "id": "uq_dien_thoai",
+   "ten": "Số điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_uy_quyen",
+   "nhan_che": "SDT",
+   "dinh_danh": true
+  },
+  {
+   "id": "uq_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_uy_quyen",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
+  },
+  {
+   "id": "duq_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_duoc_uy_quyen",
+   "bat_buoc": true,
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
+  },
+  {
+   "id": "duq_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_duoc_uy_quyen",
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "nhac_chua_18": "Người này có thể chưa đủ 18 tuổi. Hỏi nơi nhận trước: có việc phải do người từ đủ 18 tuổi làm (Điều 138 khoản 3 Bộ luật Dân sự 2015).",
+   "chan_chua_15": "Người này chưa đủ 15 tuổi, nên mẫu này không dùng được: người được uỷ quyền phải từ đủ 15 tuổi (Điều 138 khoản 3 Bộ luật Dân sự 2015). Bạn chọn người khác.",
+   "dinh_danh": true
+  },
+  {
+   "id": "duq_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_duoc_uy_quyen",
+   "nhac_trong": "Chưa có số căn cước. Văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
+  },
+  {
+   "id": "duq_dien_thoai",
+   "ten": "Số điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_duoc_uy_quyen",
+   "nhan_che": "SDT",
+   "dinh_danh": true
+  },
+  {
+   "id": "duq_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_duoc_uy_quyen",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
+  }
+ ],
+ "van_ban": {
+  "quoc_hieu": [
+   "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+   "Độc lập - Tự do - Hạnh phúc"
+  ],
+  "tieu_de": "GIẤY UỶ QUYỀN",
+  "gon": true,
+  "cac_ben": [
+   "Tôi là: {uq_ho_ten} (người uỷ quyền).",
+   "Năm sinh: {uq_nam_sinh}. Số căn cước: {uq_can_cuoc}. Điện thoại: {uq_dien_thoai}.",
+   "Địa chỉ: {uq_dia_chi}",
+   "Tôi uỷ quyền cho: {duq_ho_ten} (người được uỷ quyền).",
+   "Năm sinh: {duq_nam_sinh}. Số căn cước: {duq_can_cuoc}. Điện thoại: {duq_dien_thoai}.",
+   "Địa chỉ: {duq_dia_chi}"
+  ],
+  "truoc_ky": "……………………, ngày …… tháng …… năm …………",
+  "ky": [
+   {
+    "ben": "ben_uy_quyen"
+   },
+   {
+    "ben": "ben_duoc_uy_quyen",
+    "khi": {
+     "bang": {
+      "nguoi_ky": "hai"
+     }
+    },
+    "loi": "Tôi đã đọc và nhận làm việc nêu trong giấy này."
+   }
+  ],
+  "cach_in": [
+   {
+    "khi": {
+     "khac": {
+      "loai_viec": "hang"
+     },
+     "bang": {
+      "nguoi_ky": "mot"
+     }
+    },
+    "chu": "Nơi nhận yêu cầu chứng thực chữ ký thì khoan ký. Mang giấy này và căn cước đến UBND xã, phường hoặc tổ chức hành nghề công chứng, rồi ký tại đó."
+   },
+   {
+    "khi": {
+     "khac": {
+      "loai_viec": "hang"
+     },
+     "bang": {
+      "nguoi_ky": "hai"
+     }
+    },
+    "chu": "Nơi nhận yêu cầu chứng thực chữ ký thì khoan ký. Cả hai người cùng mang giấy này và căn cước đến UBND xã, phường hoặc tổ chức hành nghề công chứng, rồi ký tại đó."
+   },
+   {
+    "khi": {
+     "bang": {
+      "loai_viec": "hang"
+     }
+    },
+    "chu": "Việc nhận hàng không nằm trong các trường hợp được chứng thực chữ ký trên giấy uỷ quyền. Nơi giao hàng yêu cầu chứng thực thì hỏi UBND xã, phường hoặc tổ chức hành nghề công chứng về chứng thực giao dịch."
+   },
+   {
+    "chu": "Muốn dừng uỷ quyền thì báo bằng văn bản cho cả người được uỷ quyền và nơi đã nhận giấy này."
+   }
+  ]
+ },
+ "dieu_khoan": [
+  {
+   "tieu_de": "Việc uỷ quyền",
+   "khoan": [
+    {
+     "id": "1a",
+     "noi_dung": "Người được uỷ quyền thay tôi {loai_viec} sau đây: {mo_ta_viec}."
+    },
+    {
+     "id": "1b",
+     "noi_dung": "Nơi thực hiện: {noi_lam}."
+    },
+    {
+     "id": "1c",
+     "noi_dung": "Người được uỷ quyền được ký vào giấy giao nhận và biên nhận cần thiết cho việc nêu tại khoản {khoan:1a}."
+    },
+    {
+     "id": "1d",
+     "noi_dung": "Giấy này không cho phép người được uỷ quyền bán, tặng cho, cầm cố tài sản, vay tiền hoặc làm việc khác thay tôi."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Thời hạn",
+   "khoan": [
+    {
+     "id": "2a_xong",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "xong_viec"
+      }
+     },
+     "noi_dung": "Giấy này có hiệu lực từ ngày ký đến khi làm xong việc nêu tại Điều 1, nhưng không quá 01 năm kể từ ngày ký."
+    },
+    {
+     "id": "2a_thang",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "so_thang"
+      }
+     },
+     "noi_dung": "Giấy này có hiệu lực {thoi_han_thang} tháng kể từ ngày ký."
+    },
+    {
+     "id": "2a_ngay",
+     "khi": {
+      "bang": {
+       "thoi_han_kieu": "den_ngay"
+      }
+     },
+     "noi_dung": "Giấy này có hiệu lực từ ngày ký đến hết ngày {ngay_het_han}."
+    },
+    {
+     "id": "2b",
+     "khi": {
+      "khac": {
+       "thoi_han_kieu": "xong_viec"
+      }
+     },
+     "noi_dung": "Nếu việc nêu tại Điều 1 làm xong sớm hơn thì giấy này hết hiệu lực khi việc đó xong."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Uỷ quyền lại",
+   "khoan": [
+    {
+     "id": "3a_khong",
+     "khi": {
+      "bang": {
+       "uy_quyen_lai": "khong"
+      }
+     },
+     "noi_dung": "Người được uỷ quyền không được uỷ quyền lại cho người khác, trừ trường hợp luật cho phép."
+    },
+    {
+     "id": "3a_co",
+     "khi": {
+      "bang": {
+       "uy_quyen_lai": "co"
+      }
+     },
+     "noi_dung": "Tôi đồng ý để người được uỷ quyền uỷ quyền lại cho người khác, trong phạm vi việc nêu tại Điều 1."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Thực hiện công việc",
+   "khoan": [
+    {
+     "id": "4a",
+     "noi_dung": "Việc uỷ quyền này không có thù lao."
+    },
+    {
+     "id": "4b",
+     "noi_dung": "Tôi cung cấp giấy tờ, thông tin cần thiết và thanh toán chi phí hợp lý mà người được uỷ quyền đã bỏ ra để làm việc này."
+    },
+    {
+     "id": "4c_mot",
+     "khi": {
+      "bang": {
+       "nguoi_ky": "mot"
+      }
+     },
+     "noi_dung": "Tôi yêu cầu người được uỷ quyền báo cho tôi kết quả, giữ gìn giấy tờ được giao, giữ bí mật thông tin của tôi và giao lại cho tôi toàn bộ giấy tờ, đồ vật đã nhận."
+    },
+    {
+     "id": "4c_hai",
+     "khi": {
+      "bang": {
+       "nguoi_ky": "hai"
+      }
+     },
+     "noi_dung": "Người được uỷ quyền báo cho tôi kết quả, giữ gìn giấy tờ được giao, giữ bí mật thông tin của tôi và giao lại cho tôi toàn bộ giấy tờ, đồ vật đã nhận."
+    },
+    {
+     "id": "4d",
+     "noi_dung": "Tôi chịu trách nhiệm về cam kết do người được uỷ quyền thực hiện trong phạm vi giấy này."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Chấm dứt trước hạn",
+   "khoan": [
+    {
+     "id": "5a",
+     "noi_dung": "Tôi hoặc người được uỷ quyền có thể chấm dứt việc uỷ quyền bất cứ lúc nào, nhưng phải báo trước cho người kia một thời gian hợp lý."
+    },
+    {
+     "id": "5b",
+     "noi_dung": "Nếu tôi chấm dứt, tôi báo bằng văn bản cho nơi nêu tại khoản {khoan:1b}."
+    }
+   ]
+  }
+ ]
+}

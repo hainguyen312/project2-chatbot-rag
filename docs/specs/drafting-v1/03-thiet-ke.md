@@ -147,7 +147,7 @@ hoặc trả công.
 | `mua_ban` / `ban_xe` | Món đồ có đăng ký (biển số) không? | Có → `ban_xe`; Không → `mua_ban` |
 | `thue_nha` / `dat_coc` | Bạn cần giấy giữ chỗ hay hợp đồng thuê? | Giữ chỗ → `dat_coc`; Thuê luôn → `thue_nha` |
 | `ban_xe` / `dat_coc` | Hai bên mua bán xe luôn hay mới đặt cọc? | Mua bán luôn → `ban_xe`; Mới đặt cọc → `dat_coc` |
-| `uy_quyen_don_gian` / ngoài phạm vi | Uỷ quyền để làm gì? | Nộp/nhận giấy tờ; Nhận tiền, bưu phẩm; Bán hoặc quản lý tài sản → hướng dẫn |
+| `uy_quyen_don_gian` / ngoài phạm vi | Uỷ quyền để làm gì? | Nộp/nhận giấy tờ; Nhận bưu phẩm, hàng; Nhận lương hưu, trợ cấp → hướng dẫn dùng mẫu của cơ quan bảo hiểm xã hội; Nhận lương → hỏi mẫu của nơi làm việc; Bán, quản lý tài sản, nhận tiền → hướng dẫn |
 
 Mỗi cặp khai trong YAML dấu hiệu làm câu phân biệt **hết bỏ ngỏ** (`ro_khi`). Người dùng gọi đúng tên loại thì hết bỏ ngỏ:
 "hợp đồng đặt cọc mua xe" → `dat_coc`.
@@ -307,7 +307,8 @@ Tin nhắn lưu trong chat:
      không xoá lần rà soát, hộp xác nhận xoá nói rõ điều này.
   - Chạy được khi `NEXT_PUBLIC_REVIEW_CHAT_INTAKE` tắt. `GET /drafting/types/{ma}` trả `ra_soat` là mã loại bên bộ rà soát khi bật
     `DOC_REVIEW_V2` và bộ rà soát hỗ trợ loại đó; `null` thì không có nút.
-  - Mã đó lấy từ khoá `scope` của mẫu: `xac_nhan_no` khai `scope: vay`, nên được rà soát như hợp đồng vay. `uy_quyen_don_gian`, `ban_xe` chưa có nút.
+  - Mã đó lấy từ khoá `scope` của mẫu: `xac_nhan_no` khai `scope: vay`, nên được rà soát như hợp đồng vay. `uy_quyen_don_gian` không khai `scope` vì **bộ rà soát chưa có
+    loại uỷ quyền**: `ra_soat` là `null`, thẻ không có nút [Rà soát bản này], và không gán tạm vào loại khác. `ban_xe` cũng chưa có nút.
 - **Tuỳ chọn sau v1:** lưu thông tin của chính người dùng ở `localStorage` khi họ tích chọn, kèm nút xoá.
 
 ## 6. Khai báo loại (`types/<ma>.yaml`)
@@ -345,6 +346,15 @@ dieu_khoan:                              # một điều có nhiều khoản; `k
 - `tinh: {hieu: [a, b]}`: ô app tự tính a − b, chỉ hiện, không nhập; ra 0 thì coi như trống. `khong_qua`: lớn hơn ô kia thì chặn. `chi_nhan_ngay`: `da_qua`
   hoặc `tu_hom_nay`. `toi_thieu`: số nhỏ nhất. `nhac_khi`: câu nhắc có một điều kiện (`truoc_ngay`, `qua_nam`, `lai_vuot`), không chặn.
   `nhac_qua_khu_bat`: câu thay cho `nhac_qua_khu` khi loại nêu trong đó đang bật.
+- `toi_da`: số lớn nhất. `trong_thang: 12`: ngày không quá 12 tháng kể từ hôm nay. `nhac_chua_18`: câu nhắc tuổi riêng của ô năm sinh;
+  `chan_chua_15`: câu chặn khi năm sinh cho thấy chắc chắn dưới 15 tuổi.
+- Lựa chọn: `chan` là chọn thì không tạo được, hiện câu này; `in_ra` là chữ in vào văn bản (bắt buộc với ô được dẫn trong điều khoản); `ngan` là chữ
+  trong tên văn bản đã lưu.
+- `xet_chu`: ô chữ tự do được xét ngay trên trình duyệt khi gõ (`draft-chu.ts`), không gửi đi. `bo_qua` bỏ các cụm vô hại ra trước ("bưu kiện", "xe
+  đạp"), `chan` không cho tạo, `nhac` chỉ nhắc. Từ gõ không dấu cũng khớp; cụm có `can_dau` chỉ xét khi câu có dấu.
+- `van_ban`: `cac_ben` thay phần thông tin hai bên dựng sẵn; `ky` chọn ai ký; `truoc_ky` là dòng trên chữ ký; `cach_in` là lời nhắc cạnh nút Tải Word, không
+  in ra; `gon` là bố cục một trang A4 (cỡ 12, chừa chỗ cho lời chứng). Mẫu không khai các khoá này thì văn bản in ra như trước
+  (`frontend/tests/draft-khong-doi.test.ts` giữ vân tay của `vay`, `xac_nhan_no`).
 - `noi_dung` chỉ có `{truong}`, `{truong|bang_chu}` và `{khoan:<mã>}` (in số thứ tự khoản, vd 2.2; khoản được dẫn phải luôn hiện). Giá trị chèn vào là **chữ thuần**: không diễn giải `{…}`, HTML hay Markdown có trong giá trị.
 - Trường trống → dòng chấm dài theo loại ô (`cham()` trong `draft-build.ts`; mỗi dấu "…" rộng khoảng 4,6 mm trên Word cỡ 13): căn cước 16 dấu,
   đủ 12 số cách nhau 6 mm; số tài khoản 20; điện thoại 14; năm 6; họ tên và địa chỉ 28, gần hết dòng 160 mm; ô chữ nằm giữa câu 20. Màn hẹp cắt

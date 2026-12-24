@@ -320,3 +320,41 @@ def test_log_has_only_branch_and_type(bat_vay, capsys):
     drafting.nhan_dien("soạn hợp đồng cho Nguyễn Văn Bình vay 50 triệu", ho_tro_the=True)
     drafting.nhan_dien(MO_HO, ho_tro_the=True, client=_client(loi=RuntimeError("Nguyễn Văn Bình")))
     assert capsys.readouterr().out.splitlines() == ["[SoanThao] nhanh=ro loai=vay", "[SoanThao] tầng 2 lỗi: RuntimeError", "[SoanThao] nhanh=lam_ro loai=-"]
+
+
+# ── uỷ quyền: lương hưu, trợ cấp tách khỏi việc đơn giản ─────────────────────
+@pytest.mark.parametrize("cau", ["soạn giấy uỷ quyền nhận lương hưu cho mẹ", "viết giấy uỷ quyền để tôi lĩnh trợ cấp thay ông", "soan giay uy quyen nhan luong huu",
+                                 "làm giấy uỷ quyền cho em tôi nhận tiền trợ cấp hàng tháng"])
+def test_pension_authorization_points_to_the_insurer_form(cau):
+    kq = intent.xet(cau)
+    assert (kq.nhanh, kq.loai) == ("ngoai_pham_vi", "uy_quyen_luong_huu")
+    d = su_kien.dung(kq, frozenset({"vay"}))
+    assert d["the"] == "huong_dan" and "bảo hiểm xã hội" in d["loi"] and "ngoài phạm vi" not in d["loi"]
+
+
+@pytest.mark.parametrize("cau", ["viết giấy uỷ quyền cho mẹ nhận lương giúp tôi", "soạn giấy uỷ quyền lĩnh lương tháng 12", "soan giay uy quyen nhan luong", "làm giấy uỷ quyền cho vợ nhận tiền lương"])
+def test_salary_authorization_points_to_the_workplace(cau):
+    kq = intent.xet(cau)
+    assert (kq.nhanh, kq.loai) == ("ngoai_pham_vi", "uy_quyen_luong")
+    assert "nơi làm việc" in su_kien.dung(kq, frozenset({"vay"}))["loi"]
+
+
+@pytest.mark.parametrize("cau", ["soạn giấy uỷ quyền nhận bưu phẩm", "viết giấy uỷ quyền nộp hồ sơ nhập học", "làm giấy uỷ quyền nhận kết quả hồ sơ"])
+def test_simple_authorization_still_opens(cau):
+    assert (intent.xet(cau).nhanh, intent.xet(cau).loai) == ("ro", "uy_quyen_don_gian")
+
+
+def test_authorization_question_offers_pension_separately():
+    kq = intent.xet("viết giấy uỷ quyền nhận tiền giúp tôi")
+    assert kq.nhanh == "lam_ro"                                     # nhận tiền không còn mở thẳng thẻ việc đơn giản
+    nhan = {c["loai"]: c["nhan"] for c in T.LOAI["uy_quyen_don_gian"].khai_bao["hoi"]["lua_chon"]}
+    assert nhan["uy_quyen_luong"] == "Nhận lương" and "lương hưu" in nhan["uy_quyen_luong_huu"] and "trợ cấp" not in nhan["uy_quyen_don_gian"]
+
+
+def test_tier_2_prompt_is_unchanged_until_measured():
+    """Prompt tầng 2 đo bằng model thật ở PR #46. Thêm loại vào prompt thì phải đo lại, rồi mới sửa dòng này."""
+    assert not {"uy_quyen_luong", "uy_quyen_luong_huu"} & set(llm._NGHIA) and "uy_quyen_luong" not in str(llm._he_thong("không có"))
+
+
+def test_eval_knows_every_out_of_scope_type():
+    assert set(E.NGOAI) == set(T.NGOAI) and set(E.LOAI) == set(T.LOAI)

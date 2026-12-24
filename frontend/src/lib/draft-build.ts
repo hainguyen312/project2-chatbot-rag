@@ -5,7 +5,7 @@
 import { chamNghin, dung, hieuLuc, kyLai, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
 import { maskWith } from "@/lib/review-chat";
 
-export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string };
+export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string; gon?: true };
 /**
  * Dòng chấm để điền tay, dài theo loại ô (mỗi dấu … rộng 4,6 mm trên Word cỡ 13): căn cước đủ 12 số, mỗi số 6 mm; ô chữ như họ tên, địa chỉ
  * gần hết dòng 160 mm. `giua`: ô nằm giữa câu, phải chừa chỗ cho chữ còn lại.
@@ -100,6 +100,7 @@ export function bangChu(n: number): string {
 }
 
 function viet(t: TruongMau, g: string, dang: string, giua = false): string {
+  if (t.kieu === "chon" && !t.in_ra) return t.lua_chon?.find((c) => c.ma === g)?.in_ra ?? cham("chu", giua);
   if (t.in_ra) return g ? t.in_ra.co.replace("{gia_tri}", () => g) : t.in_ra.trong;
   if (!g) return cham(t.kieu, giua);
   if (dang === "bang_chu") return bangChu(Number(g));
@@ -120,20 +121,33 @@ export function dungVanBan(mau: MauVanBan, v: GiaTri, thay: Record<string, strin
   const ra: Khoi[] = [
     ...(muc ? [{ k: "muc", chu: muc } as const] : []),
     ...(mau.van_ban.quoc_hieu ?? []).map((chu): Khoi => ({ k: "quoc_hieu", chu })),
-    { k: "tieu_de", chu: mau.van_ban.tieu_de }, { k: "doan", chu: chen(mau.van_ban.mo_dau) },
+    { k: "tieu_de", chu: mau.van_ban.tieu_de, ...(mau.van_ban.gon ? { gon: true as const } : {}) },
+    ...(mau.van_ban.mo_dau ? [{ k: "doan", chu: chen(mau.van_ban.mo_dau) } as const] : []),
+    ...(mau.van_ban.cac_ben ?? []).map((s): Khoi => ({ k: "doan", chu: chen(s) })),
   ];
-  for (const r of mau.vai_tro) {
+  for (const r of mau.van_ban.cac_ben ? [] : mau.vai_tro) {
     ra.push({ k: "ben", chu: r.ten.toUpperCase() });
     for (const t of mau.truong) if (t.ben === r.ma) ra.push({ k: "doan", chu: `${t.ten}: ${viet(t, x[t.id] ?? "", "")}` });
   }
-  ra.push({ k: "doan", chu: mau.van_ban.sau_cac_ben });
+  if (mau.van_ban.sau_cac_ben) ra.push({ k: "doan", chu: mau.van_ban.sau_cac_ben });
   mau.dieu_khoan.forEach((d, i) => {
     ra.push({ k: "dieu", so: String(i + 1), chu: `Điều ${i + 1}. ${d.tieu_de}` });
     d.khoan.filter((k) => soKhoan.has(k.id)).forEach((k) => ra.push({ k: "khoan", so: soKhoan.get(k.id), id: k.id, chu: chen(k.noi_dung) }));
   });
-  for (const r of mau.vai_tro) {
+  if (mau.van_ban.truoc_ky) ra.push({ k: "doan", chu: chen(mau.van_ban.truoc_ky) });
+  for (const k of mau.van_ban.ky ?? []) {
+    if (!dung(k.khi, x)) continue;
+    const r = mau.vai_tro.find((b) => b.ma === k.ben)!, ten = mau.truong.find((t) => t.ben === k.ben && t.tu_bo_nho === "ho_ten");
+    ra.push({ k: "ky", chu: [r.ten.toUpperCase(), "(Ký, ghi rõ họ tên)", ...(k.loi ? [k.loi] : []), (ten && x[ten.id]) || "…".repeat(9)].join("\n") });
+  }
+  for (const r of mau.van_ban.ky ? [] : mau.vai_tro) {
     const ten = mau.truong.find((t) => t.ben === r.ma && t.tu_bo_nho === "ho_ten");
     ra.push({ k: "ky", chu: `${r.ten.toUpperCase()}\n(Ký, ghi rõ họ tên)\nÔng/Bà ${ten && x[ten.id] ? x[ten.id] : "…".repeat(9)}` });
   }
   return ra;
+}
+/** Lời nhắc khi in và ký, theo cách chọn trên thẻ. undefined: mẫu không khai, dùng câu chung. */
+export function cachIn(mau: MauVanBan, v: GiaTri): string[] | undefined {
+  const { x } = hieuLuc(mau, v);
+  return mau.van_ban.cach_in?.filter((c) => dung(c.khi, x)).map((c) => c.chu);
 }

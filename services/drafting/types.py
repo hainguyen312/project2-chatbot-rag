@@ -18,7 +18,8 @@ THU_TU = ("vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha", "dat_coc", "mua
 KIEU = {"tien", "phan_tram", "thang", "ngay", "chu", "chon", "so", "nam", "can_cuoc", "dien_thoai", "so_tai_khoan"}
 _NHAN_DIEN = {"id", "ten", "kieu", "dinh_danh", "mac_dinh", "theo_thang", "ten_goi", "dong_tu_goi"}      # khoá mà bước nhận diện đọc
 _THE = {"bat_buoc", "nhom", "ben", "khi", "goi_nhap", "in_ra", "lua_chon", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong", "nhac_qua_khu",
-        "tran_tu_rule", "nhan_che", "cua", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu", "nhac_khi", "nhac_qua_khu_bat"}                      # khoá của thẻ điền, xem mau.py
+        "tran_tu_rule", "nhan_che", "cua", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu", "nhac_khi", "nhac_qua_khu_bat",
+        "toi_da", "trong_thang", "xet_chu", "nhac_chua_18", "chan_chua_15", "giai_thich"}                      # khoá của thẻ điền, xem mau.py
 
 
 class KhaiBaoLoi(ValueError):
@@ -138,7 +139,7 @@ def _nap() -> tuple[dict[str, Loai], dict[str, Loai]]:
             raise KhaiBaoLoi(f"{ma}.yaml: ma không khớp tên file")
         scope = _yaml("..", "contract_review", "scopes", f"{d['scope']}.yaml") if d.get("scope") else None
         loai[ma] = doc_loai(d, scope)
-    ngoai = {ma: Loai(ma=ma, ten=d["ten"], ten_van_ban=_mau(d["dau_hieu"])) for ma, d in _yaml("ngoai_pham_vi.yaml").items()}
+    ngoai = {ma: Loai(ma=ma, ten=d["ten"], ten_van_ban=_mau(d["dau_hieu"]), khai_bao=d) for ma, d in _yaml("ngoai_pham_vi.yaml").items()}
     moi = set(loai) | set(ngoai)
     for t in loai.values():
         la = (t.thang | t.thang_tu_khoa | {c.loai for c in (t.hoi.lua_chon if t.hoi else ())}) - moi

@@ -17,6 +17,8 @@ export type Ban = {
   gui?: BanGui;
   /** Đúng những ô được gửi đi khi lưu vào tài khoản, lọc cùng lúc với `khoi` theo mẫu lúc đó. Không có thì không hiện nút lưu. */
   luu?: GiaTri;
+  /** Lời nhắc khi in và ký; không có thì dùng câu chung. */
+  cach_in?: string[];
   /** Mở lại từ tài khoản: tên các ô không được lưu nên đang trống. */
   thieu?: string[];
   /** Mở lại khi mẫu đã khác lúc lưu: câu chữ dựng theo mẫu mới. */

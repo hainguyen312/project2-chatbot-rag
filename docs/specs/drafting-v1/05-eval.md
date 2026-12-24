@@ -6,7 +6,7 @@
 tu_choi | cap_nhat | huy), `loai` (với `ro`), `gom` (tập loại phải có trong lựa chọn, với `lam_ro`), `vai_tro`, `goi_y`,
 `can_xac_nhan` (với `cap_nhat`: phải hỏi [Đổi] / [Không]), `the_dang_mo` (loại của thẻ điền đang mở), `chat_co_hop_dong`
 (chat đang gắn hợp đồng), `id`, `tap` (dev | holdout), `nguon` (`dac_ta` | `chu_du_an` | `ai` | `nguoi`).
-Mã loại ngoài phạm vi: `nha_dat`, `di_chuc`, `tai_san_vo_chong`, `uy_quyen_phuc_tap`, `to_chuc`.
+Mã loại ngoài phạm vi: `nha_dat`, `di_chuc`, `tai_san_vo_chong`, `uy_quyen_phuc_tap`, `uy_quyen_luong_huu`, `uy_quyen_luong`, `to_chuc`.
 
 Chấm bằng `evaluation/eval_drafting_intent.py`, xem ở tab Đánh giá, bộ "Nhận diện yêu cầu soạn thảo".
 

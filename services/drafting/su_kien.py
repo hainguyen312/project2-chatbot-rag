@@ -18,6 +18,11 @@ HUY = "Mình đã nhận yêu cầu dừng soạn văn bản."
 CAP_NHAT = "Mình đã nhận yêu cầu sửa văn bản đang soạn."
 
 
+def ngoai_pham_vi(ma: str | None) -> str:
+    """Câu riêng của loại nếu ngoai_pham_vi.yaml có khai `loi`, không thì câu chung."""
+    return (NGOAI[ma].khai_bao.get("loi") if ma in NGOAI else None) or NGOAI_PHAM_VI
+
+
 def chua_bat(bat: list[str]) -> str:
     """Người dùng cần loại chưa bật: nói thẳng, chỉ kể tên loại đang có, không tự chuyển sang loại đó."""
     co = ", ".join(LOAI[x].ten for x in bat)
@@ -29,7 +34,7 @@ def _lua_chon(c: LuaChon, bat: list[str]) -> dict[str, Any]:
     if c.loai is None:
         d["viec"] = "khac" if c == KHAC else "hoi"
     elif c.loai in NGOAI:
-        d["loi"] = NGOAI_PHAM_VI
+        d["loi"] = ngoai_pham_vi(c.loai)
     elif c.loai not in bat:
         d["loi"] = chua_bat(bat)                          # bấm thì trình duyệt hiện câu này, không mở thẻ điền
     else:
@@ -43,7 +48,7 @@ def dung(kq: KetQua, bat: list[str]) -> dict[str, Any]:
     if kq.nhanh == "tu_choi":
         return {**e, "the": "tu_choi", "loi": TU_CHOI}
     if kq.nhanh == "ngoai_pham_vi":
-        return {**e, "the": "huong_dan", "loi": NGOAI_PHAM_VI}
+        return {**e, "the": "huong_dan", "loi": ngoai_pham_vi(kq.loai)}
     if kq.nhanh == "huy":
         return {**e, "the": "huy", "loi": HUY}
     if kq.nhanh == "cap_nhat":

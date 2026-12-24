@@ -227,11 +227,13 @@ def _iso(t: datetime) -> str:
 
 
 def ten_van_ban(loai: str, luc: datetime, v: Optional[dict[str, str]]) -> str:
-    """"Giấy xác nhận nợ, 30.000.000 đồng, 23/12/2026": loại, số tiền, ngày lưu. Không bao giờ lấy từ ô chữ."""
+    """"Giấy xác nhận nợ, 30.000.000 đồng, 23/12/2026": loại, lựa chọn có `ngan`, số tiền, ngày lưu. Không bao giờ lấy từ ô chữ."""
     ten = LOAI[loai].ten if loai in LOAI else "văn bản"
     tien = _so((v or {}).get("so_tien", ""))
+    chon = [c["ngan"] for t in (LOAI[loai].khai_bao.get("truong") or [] if loai in LOAI else []) if t["kieu"] == "chon"
+            for c in t["lua_chon"] if c.get("ngan") and c["ma"] == (v or {}).get(t["id"])]
     luc = (luc if luc.tzinfo else luc.replace(tzinfo=timezone.utc)).astimezone(_VN)
-    return ", ".join([ten[0].upper() + ten[1:], *([f"{int(tien):,} đồng".replace(",", ".")] if tien.isdigit() else []), luc.strftime("%d/%m/%Y")])
+    return ", ".join([ten[0].upper() + ten[1:], *chon, *([f"{int(tien):,} đồng".replace(",", ".")] if tien.isdigit() else []), luc.strftime("%d/%m/%Y")])
 
 
 class Kho:

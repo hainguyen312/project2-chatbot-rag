@@ -40,6 +40,7 @@ const CA = {
 };
 type Loai = keyof typeof CA;
 const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("/").reverse().join("-"), encodeURIComponent(g), g.normalize("NFD")];
+let banHoi = 7;                  // phiên bản câu đồng ý ở máy chủ
 const DONG_Y = { phien_ban: 7, tieu_de: "CÂU HỎI TỪ MÁY CHỦ?", doan: ["ĐOẠN MỘT TỪ MÁY CHỦ.", "ĐOẠN HAI TỪ MÁY CHỦ."], dong_y: "ĐỒNG Ý MÁY CHỦ", khong: "KHÔNG MÁY CHỦ" };
 
 type Goi = { url: string; method: string; toan: string; body: Record<string, never> & { v?: Record<string, string>; ma_the?: string } };
@@ -52,7 +53,7 @@ const dongCua = (d: Doc) => ({ id: d.id, ma_the: d.ma_the, loai: d.loai, ten: TE
 
 function luuTru(g: Goi): Response {
   const p = g.url.replace("/api/drafting/", ""), b = g.body as Record<string, never>;
-  if (p === "storage") return tra({ ghi_duoc: ghiDuoc, con_van_ban: docs.length > 0, dong_y: ghiDuoc ? DONG_Y : null });
+  if (p === "storage") return tra({ ghi_duoc: ghiDuoc, con_van_ban: docs.length > 0, dong_y: ghiDuoc ? { ...DONG_Y, phien_ban: banHoi } : null });
   if (p === "docs" && g.method === "GET") return tra({ van_ban: docs.map(dongCua), tiep: null });
   if (p === "docs" && g.method === "DELETE") { const da_xoa = docs.length; docs = []; return tra({ da_xoa }); }
   if (p === "docs") {
@@ -70,6 +71,7 @@ function luuTru(g: Goi): Response {
     o_khong_luu: mau[d.loai].truong.filter((t) => { const c = t.ben ?? t.cua; return c && c !== x.vai_tro; }).map((t) => t.id) })) });
   if (b.so_hien_co !== d.ban.length) return tra({ ma: "ban_cu", detail: "Đã có bản mới hơn." }, 409);
   if (d.ban.at(-1)!.vai_tro !== b.vai_tro) return tra({ ma: "doi_vai", detail: "Bạn đã đổi vai của mình, nên cần lưu thành văn bản mới." }, 409);
+  if (banHoi !== DONG_Y.phien_ban && b.dong_y !== banHoi) return tra({ ma: "can_dong_y", detail: "x" }, 409);
   d.ban.push({ so: d.ban.length + 1, vai_tro: b.vai_tro, v: b.v, phien_ban_mau: b.phien_ban_mau });
   return tra({ id: d.id, so: d.ban.length, luc: "x" });
 }
@@ -97,7 +99,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
 
 beforeEach(() => {
   coDinhNguon();
-  goi = []; log = []; docs = []; tep = []; ghiDuoc = true; mau = MAU; chen = () => {};
+  goi = []; log = []; docs = []; tep = []; ghiDuoc = true; mau = MAU; chen = () => {}; banHoi = DONG_Y.phien_ban;
   chats = [{ _id: "c1", title: "Chat một", title_source: "auto", pinned: false, messages: [] }];
   chuyenTrang.mockReset();
   sessionStorage.clear(); localStorage.clear(); window.history.replaceState(null, "", "/");
@@ -204,6 +206,24 @@ describe("lưu vào tài khoản", () => {
     k = await sua("vay_ho_ten", "Tên ZQKhac");
     await within(k).findByText("Đã lưu Bản 3");
     expect(guiLuu().length).toBe(2);
+    expect(docs.length).toBe(1);
+  }, 40_000);
+
+  it("đã đồng ý câu cũ, câu hỏi đổi bản: lưu bản mới của văn bản cũ thì hỏi lại; không đồng ý thì không lưu", async () => {
+    await mo("chat");
+    await soan("vay", "Bên cho vay");
+    await luuDau();
+    await screen.findByText("Đã lưu Bản 1");
+    banHoi = 8;
+    await bam("Sửa thông tin"); await screen.findByRole("button", { name: "Cập nhật" }); dat("so_tien", "81000000"); await bam("Cập nhật");
+    const k = await screen.findByRole("dialog", { name: TEN.vay });
+    await bam("Lưu bản mới", k);
+    await bam(DONG_Y.khong, await hopHoi());
+    expect(docs[0].ban.length).toBe(1);
+    await bam("Lưu bản mới", k);
+    await bam(DONG_Y.dong_y, await hopHoi());
+    await within(k).findByText("Đã lưu Bản 2");
+    expect(guiLuu().at(-1)!.body.dong_y).toBe(8);
     expect(docs.length).toBe(1);
   }, 40_000);
 
@@ -333,7 +353,7 @@ describe("Văn bản của tôi", () => {
     await mo("documents");
     await bam("Mở Hợp đồng vay tiền");
     const k = await screen.findByRole("dialog", { name: TEN.vay });
-    expect(k.textContent).toContain("Thông tin của bên kia không được lưu, bạn điền lại giúp mình.");
+    expect(k.textContent).toContain("Thông tin của bên kia và phần bạn tự mô tả không được lưu, bạn điền lại giúp mình.");
     expect(k.textContent).toContain(CHO_VAY.cho_vay_ho_ten);
     for (const x of [...Object.values(CA.vay.vay), "NOIKYZQ", "MUCDICHZQ"]) expect(k.textContent!.includes(x), x).toBe(false);
     await act(async () => { fireEvent.keyDown(k, { key: "Escape" }); });
