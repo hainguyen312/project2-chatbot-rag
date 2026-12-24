@@ -69,7 +69,7 @@
    "xet_chu": {
     "bo_qua": [
      "(?:bưu|điều|sự|linh|phụ|dữ|văn) kiện|(?:\\d+|một|hai|ba|bốn|năm|các|mấy|những|từng|thùng|nhận|lấy|gửi) kiện|kiện (?:hàng|đồ|quần áo|toàn|thùng)",
-     "(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: \\w+){0,2} tiền|tiền (?:sử|đồ chơi)",
+     "(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: (?!(?:và|rồi|cùng|kèm|với|nhận|lấy|rút|lĩnh) )\\w+){0,2} (?:tiền|chuyển khoản|đặt cọc)|tiền (?:sử|đồ chơi)",
      "(?:cửa hàng|cửa hiệu|quầy|điểm|nơi|chỗ|phòng|đại lý|siêu thị|người|bên|shop|công ty) (?:mua )?bán(?! (?:nhà|đất|xe|căn hộ|tài sản))(?: \\w+)?|bán (?:lẻ|sỉ|buôn|kết|thời gian|trú|hàng)|(?:hàng|đồ) bán",
      "xe (?:đạp|lăn|đẩy|đồ chơi|điều khiển|buýt|bus|đưa đón|khách)|vé xe|(?:gửi|giữ|bến|bãi|nhà|tiệm) xe|đồ chơi",
      "tòa (?:nhà|soạn|thị chính|tháp|cao ốc|chung cư|\\w?\\d+)",
@@ -82,6 +82,11 @@
        "(?:nhận|lĩnh|lãnh|lấy)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|toàn bộ|hết|đủ|các|những|phần|tôi|mình|em))* (?:tiền|lương|lương hưu|trợ cấp|thù lao)",
        "(?:nhận|lĩnh|lãnh|lấy)(?: \\w+){1,4} (?:và|cùng|kèm|với) (?:số |khoản )?tiền",
        "(?:nhận|lĩnh|lãnh|lấy|rút|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|đủ|tôi|mình|em))* \\d[\\d.]* ?(?:triệu|tỷ|nghìn|ngàn|đồng|tr|vnđ)",
+       "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* (?:tiền cọc|đặt cọc|chuyển khoản)",
+       {
+        "mau": "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* cọc",
+        "can_dau": true
+       },
        "rút(?: \\w+){0,3} tiền|rút(?: \\w+)? tiết kiệm|tất toán",
        "vay (?:tiền|vốn|nợ|ngân hàng|thế chấp|tín chấp|\\d+)|(?:hợp đồng|hồ sơ|thủ tục|khoản) vay",
        {
@@ -94,6 +99,7 @@
       "chu": "Mẫu này không dùng cho việc bán, chuyển nhượng, cầm cố, thế chấp hay giấy tờ nhà đất, vì việc đó cần hợp đồng riêng. Bạn nên hỏi văn phòng công chứng.",
       "mau": [
        "chuyển nhượng|sang nhượng|thế chấp|cầm cố|cầm đồ|sổ hồng|quyền sử dụng đất|(?:bán|tặng cho|mua bán) (?:nhà|đất|xe|căn hộ|chung cư|tài sản)",
+       "(?:mua|giao dịch|mua bán)(?: (?:một|căn|ngôi|mảnh|lô|thửa|miếng|cái|lại|về))* (?:nhà|đất|căn hộ|chung cư|bất động sản)(?! (?:sách|thuốc|hàng|cung cấp|sản xuất|sét|nặn|trồng|sạch))",
        {
         "mau": "bán|sổ đỏ",
         "can_dau": true
@@ -111,9 +117,26 @@
       "mau": [
        "ly hôn|ly dị|li hôn|tòa án|ra tòa|hầu tòa|phiên tòa|khởi kiện|đơn kiện|vụ kiện|kiện tụng|kiện cáo|kiện đòi|đi kiện|thưa kiện|kiện (?:ông|bà|anh|chị|ra)"
       ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc khiếu nại, tố cáo, vì luật có quy định riêng về việc nhờ người khác làm thay. Bạn nên hỏi văn phòng công chứng hoặc luật sư.",
+      "mau": [
+       "khiếu nại",
+       {
+        "mau": "tố cáo",
+        "can_dau": true
+       },
+       "đơn tố cáo|tố cáo (?:ông|bà|anh|chị|công ty|hành vi)"
+      ]
      }
     ],
     "nhac": [
+     {
+      "chu": "Giấy này chỉ cho ký giấy giao nhận và biên nhận. Nếu cần ký hợp đồng, thuê nhà hay ký giấy tờ khác thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "ký(?: \\w+){0,3} (?:hợp đồng|giấy tờ|hồ sơ|văn bản)|ký thay|thuê(?: \\w+){0,2} (?:nhà|phòng|trọ|căn hộ|mặt bằng)"
+      ]
+     },
      {
       "chu": "Mẫu này không dùng để nhận, rút hay vay tiền. Nếu việc này có phần đó thì hỏi văn phòng công chứng trước.",
       "mau": [
@@ -154,7 +177,7 @@
    "xet_chu": {
     "bo_qua": [
      "(?:bưu|điều|sự|linh|phụ|dữ|văn) kiện|(?:\\d+|một|hai|ba|bốn|năm|các|mấy|những|từng|thùng|nhận|lấy|gửi) kiện|kiện (?:hàng|đồ|quần áo|toàn|thùng)",
-     "(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: \\w+){0,2} tiền|tiền (?:sử|đồ chơi)",
+     "(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: (?!(?:và|rồi|cùng|kèm|với|nhận|lấy|rút|lĩnh) )\\w+){0,2} (?:tiền|chuyển khoản|đặt cọc)|tiền (?:sử|đồ chơi)",
      "(?:cửa hàng|cửa hiệu|quầy|điểm|nơi|chỗ|phòng|đại lý|siêu thị|người|bên|shop|công ty) (?:mua )?bán(?! (?:nhà|đất|xe|căn hộ|tài sản))(?: \\w+)?|bán (?:lẻ|sỉ|buôn|kết|thời gian|trú|hàng)|(?:hàng|đồ) bán",
      "xe (?:đạp|lăn|đẩy|đồ chơi|điều khiển|buýt|bus|đưa đón|khách)|vé xe|(?:gửi|giữ|bến|bãi|nhà|tiệm) xe|đồ chơi",
      "tòa (?:nhà|soạn|thị chính|tháp|cao ốc|chung cư|\\w?\\d+)",
@@ -167,6 +190,11 @@
        "(?:nhận|lĩnh|lãnh|lấy)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|toàn bộ|hết|đủ|các|những|phần|tôi|mình|em))* (?:tiền|lương|lương hưu|trợ cấp|thù lao)",
        "(?:nhận|lĩnh|lãnh|lấy)(?: \\w+){1,4} (?:và|cùng|kèm|với) (?:số |khoản )?tiền",
        "(?:nhận|lĩnh|lãnh|lấy|rút|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|đủ|tôi|mình|em))* \\d[\\d.]* ?(?:triệu|tỷ|nghìn|ngàn|đồng|tr|vnđ)",
+       "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* (?:tiền cọc|đặt cọc|chuyển khoản)",
+       {
+        "mau": "(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* cọc",
+        "can_dau": true
+       },
        "rút(?: \\w+){0,3} tiền|rút(?: \\w+)? tiết kiệm|tất toán",
        "vay (?:tiền|vốn|nợ|ngân hàng|thế chấp|tín chấp|\\d+)|(?:hợp đồng|hồ sơ|thủ tục|khoản) vay",
        {
@@ -179,6 +207,7 @@
       "chu": "Mẫu này không dùng cho việc bán, chuyển nhượng, cầm cố, thế chấp hay giấy tờ nhà đất, vì việc đó cần hợp đồng riêng. Bạn nên hỏi văn phòng công chứng.",
       "mau": [
        "chuyển nhượng|sang nhượng|thế chấp|cầm cố|cầm đồ|sổ hồng|quyền sử dụng đất|(?:bán|tặng cho|mua bán) (?:nhà|đất|xe|căn hộ|chung cư|tài sản)",
+       "(?:mua|giao dịch|mua bán)(?: (?:một|căn|ngôi|mảnh|lô|thửa|miếng|cái|lại|về))* (?:nhà|đất|căn hộ|chung cư|bất động sản)(?! (?:sách|thuốc|hàng|cung cấp|sản xuất|sét|nặn|trồng|sạch))",
        {
         "mau": "bán|sổ đỏ",
         "can_dau": true
@@ -196,9 +225,26 @@
       "mau": [
        "ly hôn|ly dị|li hôn|tòa án|ra tòa|hầu tòa|phiên tòa|khởi kiện|đơn kiện|vụ kiện|kiện tụng|kiện cáo|kiện đòi|đi kiện|thưa kiện|kiện (?:ông|bà|anh|chị|ra)"
       ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho việc khiếu nại, tố cáo, vì luật có quy định riêng về việc nhờ người khác làm thay. Bạn nên hỏi văn phòng công chứng hoặc luật sư.",
+      "mau": [
+       "khiếu nại",
+       {
+        "mau": "tố cáo",
+        "can_dau": true
+       },
+       "đơn tố cáo|tố cáo (?:ông|bà|anh|chị|công ty|hành vi)"
+      ]
      }
     ],
     "nhac": [
+     {
+      "chu": "Giấy này chỉ cho ký giấy giao nhận và biên nhận. Nếu cần ký hợp đồng, thuê nhà hay ký giấy tờ khác thì hỏi văn phòng công chứng trước.",
+      "mau": [
+       "ký(?: \\w+){0,3} (?:hợp đồng|giấy tờ|hồ sơ|văn bản)|ký thay|thuê(?: \\w+){0,2} (?:nhà|phòng|trọ|căn hộ|mặt bằng)"
+      ]
+     },
      {
       "chu": "Mẫu này không dùng để nhận, rút hay vay tiền. Nếu việc này có phần đó thì hỏi văn phòng công chứng trước.",
       "mau": [
@@ -357,6 +403,7 @@
    "tu_bo_nho": "nam_sinh",
    "nhan_che": "NAM_SINH",
    "nhac_chua_18": "Người này có thể chưa đủ 18 tuổi. Hỏi nơi nhận trước: có thể cần cha, mẹ hoặc người giám hộ đồng ý (Điều 21 Bộ luật Dân sự 2015).",
+   "chan_chua_15": "Người này chưa đủ 15 tuổi, nên mẫu này không dùng được: cần cha, mẹ hoặc người giám hộ đồng ý (Điều 21 Bộ luật Dân sự 2015). Bạn nên hỏi nơi nhận.",
    "dinh_danh": true
   },
   {
@@ -402,6 +449,7 @@
    "tu_bo_nho": "nam_sinh",
    "nhan_che": "NAM_SINH",
    "nhac_chua_18": "Người này có thể chưa đủ 18 tuổi. Hỏi nơi nhận trước: có việc phải do người từ đủ 18 tuổi làm (Điều 138 khoản 3 Bộ luật Dân sự 2015).",
+   "chan_chua_15": "Người này chưa đủ 15 tuổi, nên mẫu này không dùng được: người được uỷ quyền phải từ đủ 15 tuổi (Điều 138 khoản 3 Bộ luật Dân sự 2015). Bạn chọn người khác.",
    "dinh_danh": true
   },
   {

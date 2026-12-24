@@ -87,6 +87,15 @@ describe("chặn và nhắc trên thẻ", () => {
     expect(loi({}).nhac.uq_nam_sinh).toBeUndefined();
   });
 
+  it("chắc chắn dưới 15 tuổi theo năm sinh thì chặn cả hai bên; đúng 15 năm thì còn tuỳ ngày sinh, chỉ nhắc", () => {
+    for (const [o, dieu] of [["uq_nam_sinh", /chưa đủ 15 tuổi.*Điều 21/], ["duq_nam_sinh", /chưa đủ 15 tuổi.*Điều 138 khoản 3/]] as const) {
+      expect(loi({ [o]: "2012" }).loi[o]).toMatch(dieu);
+      expect(loi({ [o]: "2011" }).loi).toEqual({});
+      expect(loi({ [o]: "2011" }).nhac[o]).toMatch(/có thể chưa đủ 18 tuổi/);
+      expect(loi({ [o]: "2012" }, "2027-01-01").loi).toEqual({});              // sang năm 2027 thì chưa chắc nữa
+    }
+  });
+
   const CHAN: [string, RegExp][] = [
     ["nhận tiền bán hàng tháng 12", /tiền/], ["Nhận hộ tôi số tiền 5 triệu", /tiền/], ["nhan tien giup toi", /tiền/], ["nhận 5.000.000 đồng từ anh Nam", /tiền/], ["nhận giấy tờ và tiền", /tiền/], ["nhận lương tháng 12", /tiền/],
     ["Rút tiền ở ngân hàng", /tiền/], ["rút sổ tiết kiệm", /tiền/], ["nộp hồ sơ vay vốn", /vay/], ["ký giấy vay giúp tôi", /vay/], ["ho so vay ngan hang", /vay/],
@@ -94,10 +103,13 @@ describe("chặn và nhắc trên thẻ", () => {
     ["đăng ký xe máy", /sang tên xe/], ["dang ky xe", /sang tên xe/], ["sang tên xe cho tôi", /sang tên xe/], ["nhận biển số", /sang tên xe/],
     ["nộp đơn ly hôn", /ly hôn/], ["nop don ly hon", /ly hôn/], ["nộp đơn khởi kiện", /kiện tụng/], ["theo vụ kiện của tôi", /kiện tụng/], ["nộp giấy tờ ở toà án", /Toà án/], ["nộp giấy ở TÒA ÁN nhân dân", /Toà án/], ["ra toà thay tôi", /Toà án/],
     ["Trích lục khai sinh, sau đó rút tiền giúp tôi", /tiền/],
+    ["nhận cọc thuê phòng", /tiền/], ["lấy lại cọc giúp tôi", /tiền/], ["nhan tien coc", /tiền/], ["nhận đặt cọc", /tiền/], ["nhận chuyển khoản thay tôi", /tiền/], ["nhan chuyen khoan", /tiền/], ["nhận giấy báo và nhận tiền", /tiền/],
+    ["giao dịch nhà đất", /nhà đất/], ["mua căn hộ", /nhà đất/], ["làm thủ tục mua một mảnh đất", /nhà đất/], ["mua nha giup toi", /nhà đất/], ["giao dịch bất động sản", /nhà đất/],
+    ["nộp đơn khiếu nại", /khiếu nại/], ["nop don khieu nai", /khiếu nại/], ["nộp đơn tố cáo", /tố cáo/], ["nop don to cao", /tố cáo/], ["tố cáo hàng xóm", /tố cáo/],
   ];
   it.each(CHAN)("chặn: %s", (s, vi) => {
     expect(xet(s).chan).toMatch(vi);
-    expect(xet(s).chan).toMatch(/vì .*văn phòng công chứng\.$/);
+    expect(xet(s).chan).toMatch(/vì .*văn phòng công chứng(?: hoặc luật sư)?\.$/);
     expect(loi({ mo_ta_viec: s }).loi.mo_ta_viec).toMatch(vi);
     expect(loi({ noi_lam: s }).loi.noi_lam).toMatch(vi);
   });
@@ -106,7 +118,8 @@ describe("chặn và nhắc trên thẻ", () => {
     "nhận xe đạp đồ chơi", "nộp hồ sơ xin việc ở ngân hàng", "nhận bằng ở Trường Đại học Luật", "Trích lục khai sinh của tôi, theo giấy hẹn số 123", "nhận bưu kiện", "nhận 2 kiện hàng", "nhận kiện quần áo", "nộp đủ điều kiện dự thi",
     "nhân tiện nộp giúp hồ sơ nhập học", "nhận váy cưới đã đặt", "nhận sơ đồ lớp học", "nhận bản sao học bạ", "nhan ban sao hoc ba", "nhận hoá đơn tiền điện", "nhận biên lai thu tiền học", "nhận hàng ở cửa hàng bán lẻ",
     "Toà nhà A2, 12 đường Láng", "toà soạn báo Tuổi Trẻ", "Toà S1.02 khu đô thị", "nhận vé ở quầy bán vé", "nhận 2 đồng hồ", "nhận đồng phục cho con", "nhận lương thực cứu trợ", "đăng ký khai sinh cho con", "nhận quà tặng cho con", "nhận đơn thuốc", "bạn tôi nhận giúp thư",
-    "nhận linh kiện máy tính", "nhận bảng điểm", "nhận hồ sơ người bán gửi", "gửi xe ở bãi xe số 2", "nhận chứng chỉ ở trung tâm ngoại ngữ",
+    "nhận hợp đồng lao động của tôi", "nộp hồ sơ thuê nhà ở xã hội", "nhận giấy báo chuyển khoản", "nhận cốc sứ đã đặt", "nhận tủ to cao 2 mét", "nhận sách mua ở nhà sách", "nhận thuốc mua nhà thuốc Long Châu", "nhận đất nặn cho con", "nhận biên nhận đặt cọc",
+    "ký hợp đồng thay tôi", "ký giấy tờ thay tôi", "thuê nhà", "nhận linh kiện máy tính", "nhận bảng điểm", "nhận hồ sơ người bán gửi", "gửi xe ở bãi xe số 2", "nhận chứng chỉ ở trung tâm ngoại ngữ",
   ])("không chặn nhầm: %s", (s) => {
     expect(xet(s).chan).toBeUndefined();
     expect(loi({ mo_ta_viec: s, noi_lam: s }).loi).toEqual({});
@@ -114,6 +127,8 @@ describe("chặn và nhắc trên thẻ", () => {
 
   it("chưa chắc thì chỉ nhắc, việc thường thì không nhắc gì", () => {
     expect(xet("nộp hồ sơ xin việc ở ngân hàng").nhac).toMatch(/mẫu riêng/);
+    for (const s of ["ký hợp đồng thay tôi", "ký giấy tờ thay tôi", "thuê nhà giúp tôi", "nộp hồ sơ thuê nhà ở xã hội", "ky hop dong"]) expect(xet(s).nhac, s).toMatch(/chỉ cho ký giấy giao nhận/);
+    for (const s of ["nhận hợp đồng lao động của tôi", "nhận giấy báo chuyển khoản"]) expect(xet(s), s).toEqual({});
     expect(xet("nộp tiền điện").nhac).toMatch(/nhận, rút hay vay tiền/);
     expect(xet("nhận giấy tờ xe").nhac).toMatch(/công chứng/);
     expect(xet("nộp tờ khai đăng ký kết hôn").nhac).toMatch(/tự mình đi làm/);

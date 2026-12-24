@@ -147,7 +147,7 @@ hoặc trả công.
 | `mua_ban` / `ban_xe` | Món đồ có đăng ký (biển số) không? | Có → `ban_xe`; Không → `mua_ban` |
 | `thue_nha` / `dat_coc` | Bạn cần giấy giữ chỗ hay hợp đồng thuê? | Giữ chỗ → `dat_coc`; Thuê luôn → `thue_nha` |
 | `ban_xe` / `dat_coc` | Hai bên mua bán xe luôn hay mới đặt cọc? | Mua bán luôn → `ban_xe`; Mới đặt cọc → `dat_coc` |
-| `uy_quyen_don_gian` / ngoài phạm vi | Uỷ quyền để làm gì? | Nộp/nhận giấy tờ; Nhận bưu phẩm, hàng; Nhận lương hưu, trợ cấp → hướng dẫn dùng mẫu của cơ quan bảo hiểm xã hội; Bán, quản lý tài sản, nhận tiền → hướng dẫn |
+| `uy_quyen_don_gian` / ngoài phạm vi | Uỷ quyền để làm gì? | Nộp/nhận giấy tờ; Nhận bưu phẩm, hàng; Nhận lương hưu, trợ cấp → hướng dẫn dùng mẫu của cơ quan bảo hiểm xã hội; Nhận lương → hỏi mẫu của nơi làm việc; Bán, quản lý tài sản, nhận tiền → hướng dẫn |
 
 Mỗi cặp khai trong YAML dấu hiệu làm câu phân biệt **hết bỏ ngỏ** (`ro_khi`). Người dùng gọi đúng tên loại thì hết bỏ ngỏ:
 "hợp đồng đặt cọc mua xe" → `dat_coc`.
@@ -346,7 +346,8 @@ dieu_khoan:                              # một điều có nhiều khoản; `k
 - `tinh: {hieu: [a, b]}`: ô app tự tính a − b, chỉ hiện, không nhập; ra 0 thì coi như trống. `khong_qua`: lớn hơn ô kia thì chặn. `chi_nhan_ngay`: `da_qua`
   hoặc `tu_hom_nay`. `toi_thieu`: số nhỏ nhất. `nhac_khi`: câu nhắc có một điều kiện (`truoc_ngay`, `qua_nam`, `lai_vuot`), không chặn.
   `nhac_qua_khu_bat`: câu thay cho `nhac_qua_khu` khi loại nêu trong đó đang bật.
-- `toi_da`: số lớn nhất. `trong_thang: 12`: ngày không quá 12 tháng kể từ hôm nay. `nhac_chua_18`: câu nhắc tuổi riêng của ô năm sinh.
+- `toi_da`: số lớn nhất. `trong_thang: 12`: ngày không quá 12 tháng kể từ hôm nay. `nhac_chua_18`: câu nhắc tuổi riêng của ô năm sinh;
+  `chan_chua_15`: câu chặn khi năm sinh cho thấy chắc chắn dưới 15 tuổi.
 - Lựa chọn: `chan` là chọn thì không tạo được, hiện câu này; `in_ra` là chữ in vào văn bản (bắt buộc với ô được dẫn trong điều khoản); `ngan` là chữ
   trong tên văn bản đã lưu.
 - `xet_chu`: ô chữ tự do được xét ngay trên trình duyệt khi gõ (`draft-chu.ts`), không gửi đi. `bo_qua` bỏ các cụm vô hại ra trước ("bưu kiện", "xe

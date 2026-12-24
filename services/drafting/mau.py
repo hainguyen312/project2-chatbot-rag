@@ -20,7 +20,7 @@ KHOAN = "khoan:"                                           # {khoan:2b} in số 
 _CHO = re.compile(r"\{([^{}]*)\}")
 _DAN = re.compile(r"Điều (\d+)\b(?! Bộ luật| Luật)")
 _CO_TRUONG = ("id", "ten", "kieu", "ben", "nhom", "bat_buoc", "khi", "goi_nhap", "in_ra", "mac_dinh_gia_tri", "suy_tu", "sau_ngay", "tu_ngay", "tu_bo_nho", "nhac_trong",
-              "nhac_qua_khu", "lua_chon", "nhan_che", "cua", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu", "toi_da", "trong_thang", "xet_chu", "nhac_chua_18", "giai_thich")
+              "nhac_qua_khu", "lua_chon", "nhan_che", "cua", "tinh", "khong_qua", "chi_nhan_ngay", "toi_thieu", "toi_da", "trong_thang", "xet_chu", "nhac_chua_18", "chan_chua_15", "giai_thich")
 CHU_TU_DO = {"chu", "nam", "can_cuoc", "dien_thoai", "so_tai_khoan"}
 CA_HAI = "ca_hai"                                          # cua: ô có thể nhắc tới cả hai bên, không bao giờ lưu vào tài khoản
 QUY_TAC = "quy_tac"                                        # nhan_che: ô vẫn gửi nguyên chữ khi rà soát, chỉ máy chủ che theo quy tắc
@@ -131,7 +131,8 @@ def kiem(d: dict, vai_tro: dict[str, str], can: Callable[[Any, str], None]) -> N
         can(t.get("toi_thieu") is None or t["kieu"] in ("so", "thang"), f"{noi}: toi_thieu chỉ cho ô số")
         can(t.get("toi_da") is None or (t["kieu"] in ("so", "thang") and t["toi_da"] >= (t.get("toi_thieu") or 1)), f"{noi}: toi_da chỉ cho ô số")
         can(t.get("trong_thang") is None or (t["kieu"] == "ngay" and isinstance(t["trong_thang"], int)), f"{noi}: trong_thang chỉ cho ô ngày")
-        can(t.get("nhac_chua_18") is None or t["kieu"] == "nam", f"{noi}: nhac_chua_18 chỉ cho ô năm sinh")
+        for k in ("nhac_chua_18", "chan_chua_15"):
+            can(t.get(k) is None or t["kieu"] == "nam", f"{noi}: {k} chỉ cho ô năm sinh")
         if t.get("xet_chu"):
             can(t["kieu"] == "chu", f"{noi}: xet_chu chỉ cho ô chữ")
             _kiem_xet_chu(t["xet_chu"], noi, can)

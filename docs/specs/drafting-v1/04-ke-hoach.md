@@ -26,7 +26,7 @@ Bước 3 làm trọn `vay` trước để chốt khuôn; từ bước 5, thêm 
 lưu lựa chọn, số tiền, ngày tháng, thời hạn; không lưu phần tự mô tả, nơi ký, nơi làm việc. Loại mới lưu thêm thứ khác thì đổi câu và tăng `phien_ban`; người
 đã đồng ý câu cũ được hỏi lại ở lần lưu bản sửa kế tiếp. Sửa cùng lúc câu đầu trang "Văn bản của tôi" (`frontend/src/app/documents/page.tsx`).
 
-**Chưa đo:** prompt tầng 2 chưa biết loại ngoài phạm vi `uy_quyen_luong_huu` (tầng 1 đã biết). Thêm vào prompt thì phải đo lại bằng model production.
+**Chưa đo:** prompt tầng 2 chưa biết hai loại ngoài phạm vi `uy_quyen_luong_huu`, `uy_quyen_luong` (tầng 1 đã biết). Thêm vào prompt thì phải đo lại bằng model production.
 
 ## Đã chốt (23/12/2026)
 

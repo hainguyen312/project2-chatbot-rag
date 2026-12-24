@@ -34,6 +34,8 @@ export type TruongMau = {
   xet_chu?: XetChu;
   /** Câu nhắc riêng khi có thể chưa đủ 18 tuổi. */
   nhac_chua_18?: string;
+  /** Câu chặn khi theo năm sinh thì chắc chắn chưa đủ 15 tuổi. */
+  chan_chua_15?: string;
   /** Dòng phụ dưới ô chữ. */
   giai_thich?: string;
   nhac_khi?: { chu: string; truoc_ngay?: string; qua_nam?: { so: number; den: string }; lai_vuot?: { goc: string; tu: string; den: string; nguong: number } }[];
@@ -210,6 +212,8 @@ export function kiem(mau: MauVanBan, b: BanDien, nay: string): KetQuaKiem {
       continue;
     }
     if (t.kieu === "nam" && Number(g) > Number(nay.slice(0, 4))) { kq.loi[t.id] = "Năm sinh không thể ở tương lai."; continue; }
+    // Hiệu hai năm là tuổi cao nhất có thể đạt trong năm nay: dưới 15 thì chắc chắn chưa đủ; đúng 15 thì còn tuỳ ngày sinh, chỉ nhắc
+    if (t.chan_chua_15 && Number(nay.slice(0, 4)) - Number(g) < 15) { kq.loi[t.id] = t.chan_chua_15; continue; }
     if (t.kieu === "nam" && Number(nay.slice(0, 4)) - Number(g) <= 18)
       kq.nhac[t.id] = t.nhac_chua_18 ?? "Người này có thể chưa đủ 18 tuổi. Cần xem họ có được tự ký hợp đồng không.";
     if (t.nhac_qua_khu && g < nay) kq.nhac[t.id] = t.nhac_qua_khu;

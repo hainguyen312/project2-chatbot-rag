@@ -41,7 +41,7 @@ HOLDOUT = os.path.join(HERE, "drafting_intent", "holdout.yaml")
 NHANH = ("ro", "lam_ro", "hoi_dap", "khong", "ngoai_pham_vi", "tu_choi", "cap_nhat", "huy")
 CHAT = {"khong", "hoi_dap"}                       # hai nhánh đi tiếp như chat hiện tại
 LOAI = {"vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha", "dat_coc", "mua_ban", "ban_xe", "dich_vu"}
-NGOAI = {"nha_dat", "di_chuc", "tai_san_vo_chong", "uy_quyen_phuc_tap", "to_chuc"}
+NGOAI = {"nha_dat", "di_chuc", "tai_san_vo_chong", "uy_quyen_phuc_tap", "uy_quyen_luong_huu", "uy_quyen_luong", "to_chuc"}
 NGUON = {"dac_ta", "chu_du_an", "ai", "nguoi"}    # nguoi: người thật viết theo phiếu (holdout hiện có là ai)
 TRUONG = {"id", "nguon", "tap", "cau", "nhanh", "loai", "gom", "vai_tro", "goi_y", "can_xac_nhan", "the_dang_mo",
           "chat_co_hop_dong"}

@@ -10,6 +10,11 @@ uy_quyen_luong_huu:                 # tách khỏi uy_quyen_don_gian: nhận ti�
   dau_hieu:
     - 'ủy quyền(?: \w+){0,8} (?:lương hưu|trợ cấp|chế độ hưu)'
     - '(?:nhận|lĩnh|lãnh|lấy)(?: \w+){0,2} (?:lương hưu|trợ cấp)(?: \w+){0,3} (?:thay|hộ|giúp|giùm)|(?:thay|hộ|giúp|giùm)(?: \w+){0,4} (?:nhận|lĩnh|lãnh|lấy)(?: \w+){0,2} (?:lương hưu|trợ cấp)'
+uy_quyen_luong:                     # nhận tiền thay người khác; nơi trả lương quyết định cách làm
+  ten: giấy uỷ quyền nhận lương
+  loi: "Mình chưa soạn giấy uỷ quyền nhận lương. Bạn nên hỏi mẫu của nơi làm việc: phòng nhân sự hoặc kế toán cho biết cần giấy gì và có phải chứng thực không."
+  dau_hieu:
+    - 'ủy quyền(?: \w+){0,8} (?:nhận|lĩnh|lãnh|lấy)(?: \w+){0,3} lương(?! (?:hưu|thực|khô|y))'
 di_chuc:
   ten: di chúc, thừa kế
   dau_hieu:

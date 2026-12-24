@@ -177,7 +177,7 @@ vai_tro:
   - [ben_su_dung_dich_vu, "soạn hợp đồng chụp ảnh cưới, vợ chồng tôi thuê thợ"]
   - [ben_cung_ung_dich_vu, "soạn hợp đồng thiết kế, tôi nhận thiết kế cho quán"]
   - [null, "soạn hợp đồng thiết kế logo"]
-  - [ben_uy_quyen, "viết giấy uỷ quyền cho mẹ nhận lương giúp tôi"]
+  - [ben_uy_quyen, "viết giấy uỷ quyền cho mẹ nhận bưu phẩm giúp tôi"]    # trước là "nhận lương": ngoài phạm vi từ 24/12/2026
   - [ben_duoc_uy_quyen, "viết giấy uỷ quyền, tôi nhận bằng thay cho em tôi"]
   - [ben_duoc_uy_quyen, "soạn giấy uỷ quyền, bố nhờ tôi nộp hồ sơ thay bố"]
   - [null, "soạn giấy uỷ quyền nhận hồ sơ giữa hai chị em"]

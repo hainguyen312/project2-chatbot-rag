@@ -315,6 +315,7 @@ def _o(d, ma):
     lambda d: _o(d, "loai_viec")["lua_chon"][0].pop("in_ra"),
     lambda d: _o(d, "thoi_han_thang").update(toi_da=0),
     lambda d: _o(d, "ngay_het_han").update(trong_thang="12"),
+    lambda d: _o(d, "noi_lam").update(chan_chua_15="x"),
     lambda d: _o(d, "mo_ta_viec").update(xet_chu={"chan": [{"chu": "x", "mau": ["(chưa đóng"]}]}),
     lambda d: _o(d, "mo_ta_viec").update(xet_chu={"chan": [{"chu": "x", "mau": ["Nhận Tiền"]}]}),
     lambda d: _o(d, "mo_ta_viec").update(xet_chu={"la": []}),

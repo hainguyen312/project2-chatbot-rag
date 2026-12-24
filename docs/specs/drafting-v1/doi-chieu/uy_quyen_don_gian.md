@@ -35,8 +35,9 @@ Không đưa khoản bồi thường vào mẫu: chứng thực chữ ký trên 
 
 **Trên thẻ**
 
-- Chặn: có thù lao; mô tả việc hoặc nơi làm rõ là ngoài phạm vi; thời hạn trên 12 tháng; ngày hết hạn đã qua hoặc quá 01 năm kể từ ngày tạo.
-- Chỉ nhắc: chữ chưa chắc (tiền, xe, ngân hàng, tài sản, kết hôn…); một trong hai người có thể chưa đủ 18 tuổi; cho uỷ quyền lại.
+- Chặn: có thù lao; mô tả việc hoặc nơi làm rõ là ngoài phạm vi; thời hạn trên 12 tháng; ngày hết hạn đã qua hoặc quá 01 năm kể từ ngày tạo; chắc chắn
+  dưới 15 tuổi.
+- Chỉ nhắc: chữ chưa chắc (tiền, xe, ngân hàng, tài sản, kết hôn, ký hợp đồng, ký giấy tờ thay, thuê nhà…); một trong hai người có thể chưa đủ 18 tuổi; cho uỷ quyền lại.
 - Việc xét chữ chạy trên trình duyệt (`frontend/src/lib/draft-chu.ts`), không gửi đi, không ghi log. Đây là lưới bắt cụm từ, **không bắt được mọi cách
   nói**; khoản 1d trong giấy là lớp thứ hai.
 
@@ -47,20 +48,25 @@ Không đưa khoản bồi thường vào mẫu: chứng thực chữ ký trên 
 - Nhận hàng: không có tên trong khoản 2 Điều 14, nên theo khoản 3 không chứng thực chữ ký trên giấy uỷ quyền mà theo thủ tục chứng thực giao dịch.
 - Thẻ chỉ nói "UBND xã, phường hoặc tổ chức hành nghề công chứng", không nêu phí, không hứa nơi đó sẽ nhận.
 
-**Tuổi.** Đang chỉ nhắc, chưa chặn. Đề xuất, chờ chủ dự án quyết: chặn khi năm sinh cho thấy chắc chắn dưới 15 tuổi.
-Người uỷ quyền: Điều 21 khoản 3 đòi người đại diện theo pháp luật đồng ý, mẫu không có chỗ cho người đó ký. Người được uỷ quyền: Điều 138 khoản 3 chỉ
-nói tới người từ đủ 15 tuổi. Từ đủ 15 đến dưới 18 thì vẫn chỉ nhắc.
+**Tuổi.** Chủ dự án chốt ngày 24/12/2026: năm sinh cho thấy chắc chắn dưới 15 tuổi (năm nay trừ năm sinh nhỏ hơn 15) thì chặn, với cả hai bên. Đúng 15 thì
+còn tuỳ ngày sinh, nên từ đó tới 18 chỉ nhắc. Người uỷ quyền: Điều 21 khoản 3 đòi người đại diện theo pháp luật đồng ý, mẫu không có chỗ cho người đó
+ký. Người được uỷ quyền: Điều 138 khoản 3 chỉ nói tới người từ đủ 15 tuổi.
 
 **Rà soát.** Bộ rà soát chưa có loại uỷ quyền, nên mẫu không khai `scope`, thẻ không có nút [Rà soát bản này], và không gán tạm vào loại khác.
 
 **Lương hưu, trợ cấp.** Thông tư 01/2020 có cho chứng thực chữ ký trên giấy uỷ quyền nhận hộ, nhưng nơi chi trả có mẫu và thời hạn riêng. Mẫu không
 nhận việc này; máy chủ trả lời ngoài phạm vi (`uy_quyen_luong_huu`) kèm gợi ý dùng mẫu của cơ quan bảo hiểm xã hội.
 
+**Nhận lương.** Cũng là ngoài phạm vi (`uy_quyen_luong`), gợi ý hỏi mẫu của nơi làm việc.
+
+**Khiếu nại, tố cáo.** Chặn. Luật Khiếu nại 02/2011/QH13 Điều 12 khoản 1 điểm a chỉ cho uỷ quyền khi người khiếu nại "ốm đau, già yếu, có nhược điểm về thể
+chất hoặc vì lý do khách quan khác mà không thể tự mình khiếu nại" (kho Pháp Điển, mở 24/12/2026).
+
 ## Chưa xác minh được
 
-- **Công văn 349/BTTP** của Cục Bổ trợ tư pháp (ban hành 03/4/2026, về chứng thực chữ ký trong giấy uỷ quyền): thuvienphapluat.vn từ chối truy cập tự
-  động (403), chưa tìm được nguồn khác. Chưa đọc nội dung nên chưa biết có gì trái với bảng này hay không.
-  [Bài 109605](https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/ho-tro-phap-luat/chinh-sach-moi/109605/cong-van-huong-dan-chung-thuc-chu-ky-trong-giay-uy-quyen-moi-nhat-cong-van-349-bttp-cc-ct-qtv).
+- **Công văn 349/BTTP-CC,CT,QTV ngày 03/4/2026** của Cục Bổ trợ tư pháp: chưa đọc bản gốc. Nguồn thứ cấp: chủ dự án đọc bản tóm tắt trên Thư Viện Pháp Luật
+  ([bài 109605](https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/ho-tro-phap-luat/chinh-sach-moi/109605/cong-van-huong-dan-chung-thuc-chu-ky-trong-giay-uy-quyen-moi-nhat-cong-van-349-bttp-cc-ct-qtv))
+  ngày 24/12/2026; theo đó công văn vẫn dẫn Điều 14 Thông tư 01/2020 với đúng bốn nhóm việc, việc khác theo thủ tục chứng thực giao dịch. Không trái bảng này.
 - Giá trị của giấy uỷ quyền chỉ có một chữ ký: BLDS viết "hợp đồng uỷ quyền là sự thoả thuận giữa các bên" (Điều 562); chưa tìm được nguồn chính thức
   nói thẳng về giấy một bên ký.
 - Quy định về uỷ quyền nhận lương hưu (tối đa 12 tháng, chứng thực; bỏ giới hạn từ 01/3/2027): mới đọc qua báo, chưa đọc nguyên văn luật.

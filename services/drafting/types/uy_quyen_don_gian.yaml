@@ -14,12 +14,13 @@ ten_van_ban:
 tu_khoa: ['ủy quyền']
 hoi:                                # việc uỷ quyền chưa rõ thì hỏi; rõ là nộp, nhận giấy tờ thì không
   cau_hoi: Bạn uỷ quyền để làm gì?
-  ro_khi:                           # lương hưu, trợ cấp: ngoai_pham_vi.yaml, uy_quyen_luong_huu
-    - co: '(?:nộp|nhận|lấy|xin|rút|bổ sung|gửi|đăng ký|làm thủ tục)(?: \w+){0,3} (?:hồ sơ|giấy|giấy tờ|bằng|bằng cấp|bảng điểm|kết quả|đơn|khai sinh|học bạ|chứng chỉ|chứng nhận|căn cước|hộ chiếu|bưu phẩm|bưu kiện|thư|hàng|lương|thẻ|sổ bảo hiểm|bảo hiểm|sao kê|quà|visa|tạm trú|lý lịch tư pháp)'
+  ro_khi:                           # lương hưu, trợ cấp, lương: ngoai_pham_vi.yaml
+    - co: '(?:nộp|nhận|lấy|xin|rút|bổ sung|gửi|đăng ký|làm thủ tục)(?: \w+){0,3} (?:hồ sơ|giấy|giấy tờ|bằng|bằng cấp|bảng điểm|kết quả|đơn|khai sinh|học bạ|chứng chỉ|chứng nhận|căn cước|hộ chiếu|bưu phẩm|bưu kiện|thư|hàng|thẻ|sổ bảo hiểm|bảo hiểm|sao kê|quà|visa|tạm trú|lý lịch tư pháp)'
   lua_chon:
     - {nhan: "Nộp hoặc nhận giấy tờ, hồ sơ", loai: uy_quyen_don_gian, tra_loi: 'nộp|nhận|lấy|giấy tờ|hồ sơ'}
     - {nhan: "Nhận bưu phẩm, nhận hàng", loai: uy_quyen_don_gian, tra_loi: 'bưu phẩm|bưu kiện|nhận hàng'}
     - {nhan: "Nhận lương hưu, trợ cấp", loai: uy_quyen_luong_huu, tra_loi: 'trợ cấp|lương hưu'}
+    - {nhan: "Nhận lương", loai: uy_quyen_luong, tra_loi: 'nhận lương|lĩnh lương|lương'}
     - {nhan: "Bán, quản lý tài sản, nhận tiền hoặc việc khác", loai: uy_quyen_phuc_tap, tra_loi: 'bán|quản lý|tài sản|nhận tiền|việc khác|khác'}
 vai_tro:
   - {ma: ben_uy_quyen, ten: Người uỷ quyền}
@@ -68,7 +69,7 @@ truong:
       # can_dau: cụm trùng chữ với từ khác khi bỏ dấu ("sổ đỏ"/"sơ đồ"), chỉ xét khi người dùng gõ có dấu.
       bo_qua:
         - '(?:bưu|điều|sự|linh|phụ|dữ|văn) kiện|(?:\d+|một|hai|ba|bốn|năm|các|mấy|những|từng|thùng|nhận|lấy|gửi) kiện|kiện (?:hàng|đồ|quần áo|toàn|thùng)'
-        - '(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: \w+){0,2} tiền|tiền (?:sử|đồ chơi)'
+        - '(?:biên lai|phiếu|giấy báo|chứng từ|hóa đơn|biên nhận|bảng kê|thông báo|giấy xác nhận)(?: (?!(?:và|rồi|cùng|kèm|với|nhận|lấy|rút|lĩnh) )\w+){0,2} (?:tiền|chuyển khoản|đặt cọc)|tiền (?:sử|đồ chơi)'
         - '(?:cửa hàng|cửa hiệu|quầy|điểm|nơi|chỗ|phòng|đại lý|siêu thị|người|bên|shop|công ty) (?:mua )?bán(?! (?:nhà|đất|xe|căn hộ|tài sản))(?: \w+)?|bán (?:lẻ|sỉ|buôn|kết|thời gian|trú|hàng)|(?:hàng|đồ) bán'
         - 'xe (?:đạp|lăn|đẩy|đồ chơi|điều khiển|buýt|bus|đưa đón|khách)|vé xe|(?:gửi|giữ|bến|bãi|nhà|tiệm) xe|đồ chơi'
         - 'tòa (?:nhà|soạn|thị chính|tháp|cao ốc|chung cư|\w?\d+)'
@@ -79,12 +80,15 @@ truong:
             - '(?:nhận|lĩnh|lãnh|lấy)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|toàn bộ|hết|đủ|các|những|phần|tôi|mình|em))* (?:tiền|lương|lương hưu|trợ cấp|thù lao)'
             - '(?:nhận|lĩnh|lãnh|lấy)(?: \w+){1,4} (?:và|cùng|kèm|với) (?:số |khoản )?tiền'
             - '(?:nhận|lĩnh|lãnh|lấy|rút|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|đủ|tôi|mình|em))* \d[\d.]* ?(?:triệu|tỷ|nghìn|ngàn|đồng|tr|vnđ)'
+            - '(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* (?:tiền cọc|đặt cọc|chuyển khoản)'
+            - {mau: '(?:nhận|lĩnh|lãnh|lấy|giữ|cầm)(?: (?:hộ|thay|giúp|giùm|dùm|lại|cho|số|khoản|tôi|mình|em))* cọc', can_dau: true}
             - 'rút(?: \w+){0,3} tiền|rút(?: \w+)? tiết kiệm|tất toán'
             - 'vay (?:tiền|vốn|nợ|ngân hàng|thế chấp|tín chấp|\d+)|(?:hợp đồng|hồ sơ|thủ tục|khoản) vay'
             - {mau: 'vay', can_dau: true}
         - chu: "Mẫu này không dùng cho việc bán, chuyển nhượng, cầm cố, thế chấp hay giấy tờ nhà đất, vì việc đó cần hợp đồng riêng. Bạn nên hỏi văn phòng công chứng."
           mau:
             - 'chuyển nhượng|sang nhượng|thế chấp|cầm cố|cầm đồ|sổ hồng|quyền sử dụng đất|(?:bán|tặng cho|mua bán) (?:nhà|đất|xe|căn hộ|chung cư|tài sản)'
+            - '(?:mua|giao dịch|mua bán)(?: (?:một|căn|ngôi|mảnh|lô|thửa|miếng|cái|lại|về))* (?:nhà|đất|căn hộ|chung cư|bất động sản)(?! (?:sách|thuốc|hàng|cung cấp|sản xuất|sét|nặn|trồng|sạch))'
             - {mau: 'bán|sổ đỏ', can_dau: true}
         - chu: "Mẫu này không dùng để đăng ký hay sang tên xe, sang tên tài sản, vì việc đó cần giấy tờ riêng. Bạn nên hỏi văn phòng công chứng."
           mau:
@@ -92,7 +96,14 @@ truong:
         - chu: "Mẫu này không dùng cho việc ly hôn, kiện tụng hay việc ở Toà án, vì những việc đó có quy định riêng về người đại diện. Bạn nên hỏi văn phòng công chứng."
           mau:
             - 'ly hôn|ly dị|li hôn|tòa án|ra tòa|hầu tòa|phiên tòa|khởi kiện|đơn kiện|vụ kiện|kiện tụng|kiện cáo|kiện đòi|đi kiện|thưa kiện|kiện (?:ông|bà|anh|chị|ra)'
+        - chu: "Mẫu này không dùng cho việc khiếu nại, tố cáo, vì luật có quy định riêng về việc nhờ người khác làm thay. Bạn nên hỏi văn phòng công chứng hoặc luật sư."
+          mau:
+            - 'khiếu nại'
+            - {mau: 'tố cáo', can_dau: true}      # không dấu trùng với "to cao"
+            - 'đơn tố cáo|tố cáo (?:ông|bà|anh|chị|công ty|hành vi)'
       nhac:
+        - chu: "Giấy này chỉ cho ký giấy giao nhận và biên nhận. Nếu cần ký hợp đồng, thuê nhà hay ký giấy tờ khác thì hỏi văn phòng công chứng trước."
+          mau: ['ký(?: \w+){0,3} (?:hợp đồng|giấy tờ|hồ sơ|văn bản)|ký thay|thuê(?: \w+){0,2} (?:nhà|phòng|trọ|căn hộ|mặt bằng)']
         - chu: "Mẫu này không dùng để nhận, rút hay vay tiền. Nếu việc này có phần đó thì hỏi văn phòng công chứng trước."
           mau: ['tiền|bảng lương|trợ cấp|đặt cọc|vay']
         - chu: "Ngân hàng thường có mẫu riêng. Bạn hỏi nơi đó trước."
@@ -151,6 +162,7 @@ truong:
     dinh_danh: true
     nhan_che: NAM_SINH
     tu_bo_nho: nam_sinh
+    chan_chua_15: "Người này chưa đủ 15 tuổi, nên mẫu này không dùng được: cần cha, mẹ hoặc người giám hộ đồng ý (Điều 21 Bộ luật Dân sự 2015). Bạn nên hỏi nơi nhận."
     nhac_chua_18: "Người này có thể chưa đủ 18 tuổi. Hỏi nơi nhận trước: có thể cần cha, mẹ hoặc người giám hộ đồng ý (Điều 21 Bộ luật Dân sự 2015)."
   - {id: uq_can_cuoc, ten: Số căn cước, kieu: can_cuoc, ben: ben_uy_quyen, dinh_danh: true, nhan_che: CCCD, nhac_trong: "Chưa có số căn cước. Văn bản sẽ in dòng chấm để điền tay."}
   - {id: uq_dien_thoai, ten: Số điện thoại, kieu: dien_thoai, ben: ben_uy_quyen, dinh_danh: true, nhan_che: SDT}
@@ -163,6 +175,7 @@ truong:
     dinh_danh: true
     nhan_che: NAM_SINH
     tu_bo_nho: nam_sinh
+    chan_chua_15: "Người này chưa đủ 15 tuổi, nên mẫu này không dùng được: người được uỷ quyền phải từ đủ 15 tuổi (Điều 138 khoản 3 Bộ luật Dân sự 2015). Bạn chọn người khác."
     nhac_chua_18: "Người này có thể chưa đủ 18 tuổi. Hỏi nơi nhận trước: có việc phải do người từ đủ 18 tuổi làm (Điều 138 khoản 3 Bộ luật Dân sự 2015)."
   - {id: duq_can_cuoc, ten: Số căn cước, kieu: can_cuoc, ben: ben_duoc_uy_quyen, dinh_danh: true, nhan_che: CCCD, nhac_trong: "Chưa có số căn cước. Văn bản sẽ in dòng chấm để điền tay."}
   - {id: duq_dien_thoai, ten: Số điện thoại, kieu: dien_thoai, ben: ben_duoc_uy_quyen, dinh_danh: true, nhan_che: SDT}

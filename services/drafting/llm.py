@@ -74,7 +74,7 @@ Trả JSON: {"y_dinh": "soan" (nhờ soạn văn bản) | "hoi" (hỏi luật ho
 
 
 def _he_thong(the: str) -> str:
-    # Loại không có trong _NGHIA thì tầng 2 không được báo tới: đổi prompt phải đo lại bằng model thật (uy_quyen_luong_huu chưa đo).
+    # Loại không có trong _NGHIA thì tầng 2 không được báo tới: đổi prompt phải đo lại bằng model thật (uy_quyen_luong_huu, uy_quyen_luong chưa đo).
     # Tầng 2 trả uy_quyen_don_gian thì vẫn còn câu hỏi "uỷ quyền để làm gì", không mở thẻ ngay.
     def ds(xs) -> str:
         return "; ".join(f"{ma} = {_NGHIA[ma]}" for ma in xs if ma in _NGHIA)
