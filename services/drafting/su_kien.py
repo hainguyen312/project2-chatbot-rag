@@ -46,9 +46,9 @@ def _lua_chon(c: LuaChon, bat: list[str]) -> dict[str, Any]:
     if c.loai is None:
         d["viec"] = "khac" if c == KHAC else "hoi"
     elif c.loai in NGOAI:
-        d["loi"] = huong_dan.cua_loai(c.loai) or ngoai_pham_vi(c.loai)
+        d.update(huong_dan.cua_loai(c.loai) or {"loi": ngoai_pham_vi(c.loai)})
     elif c.loai not in bat:
-        d["loi"] = huong_dan.cua_loai(c.loai) or chua_bat(bat)      # bấm thì trình duyệt hiện câu này, không mở thẻ điền
+        d.update(huong_dan.cua_loai(c.loai) or {"loi": chua_bat(bat)})      # bấm thì trình duyệt hiện câu này, không mở thẻ điền
     else:
         d["ten"] = LOAI[c.loai].ten                       # bấm thì mở thẻ điền ngay, không hỏi lại máy chủ
     return d
@@ -60,14 +60,14 @@ def dung(kq: KetQua, bat: list[str]) -> dict[str, Any]:
     if kq.nhanh == "tu_choi":
         return {**e, "the": "tu_choi", "loi": TU_CHOI}
     if kq.nhanh == "ngoai_pham_vi":
-        return {**e, "the": "huong_dan", "loi": huong_dan.loi(kq.huong_dan) or ngoai_pham_vi(kq.loai)}
+        return {**e, "the": "huong_dan", "loi": ngoai_pham_vi(kq.loai), **huong_dan.the(kq.huong_dan)}
     if kq.nhanh == "huy":
         return {**e, "the": "huy", "loi": HUY}
     if kq.nhanh == "cap_nhat":
         return {**e, "the": "cap_nhat", "loi": CAP_NHAT, "goi_y": kq.goi_y, "can_xac_nhan": kq.can_xac_nhan}
     if kq.nhanh == "ro":
         if kq.loai not in bat:
-            return {**e, "the": "huong_dan", "loi": huong_dan.loi(kq.huong_dan) or chua_bat(bat)}
+            return {**e, "the": "huong_dan", "loi": chua_bat(bat), **huong_dan.the(kq.huong_dan)}
         return {**e, "the": "dien", "loi": f"Bạn muốn soạn {LOAI[kq.loai].ten}.", "vai_tro": kq.vai_tro, "goi_y": kq.goi_y}
     if kq.nhanh != "lam_ro":
         raise ValueError("nhánh này không có thẻ")

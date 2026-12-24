@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from services import drafting
+from services.contract_review import contract_types, flags as co_ra_soat
 from services.drafting import flags, huong_dan as H, types as T
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,7 +22,7 @@ DA_DUYET = yaml.safe_load((ROOT / "tests/data_drafting_huong_dan_da_duyet.yaml")
 
 @pytest.fixture(autouse=True)
 def moi_truong(monkeypatch):
-    for k, v in ((flags.DRAFTING, "1"), (flags.USERS, "u1"), (flags.TYPES, "vay,xac_nhan_no"), (flags.ALLOW_NHAP, "1"), (flags.HUONG_DAN, "1")):
+    for k, v in ((flags.DRAFTING, "1"), (flags.USERS, "u1"), (flags.TYPES, "vay,xac_nhan_no"), (flags.ALLOW_NHAP, "1"), (flags.HUONG_DAN, "1"), (co_ra_soat.V2, "1")):
         monkeypatch.setenv(k, v)
     monkeypatch.setattr(H, "hom_nay", lambda: date(2026, 12, 25))
 
@@ -46,16 +47,23 @@ def _ra(cau, uid="u1", client=None, x=None):
     ("làm giấy uỷ quyền cho anh tôi bán nhà", "uy_quyen_tai_san"), ("làm giấy uỷ quyền quản lý nhà cho em", "uy_quyen_tai_san"),
     ("soạn đơn xin nghỉ học", "don_to_khai"), ("viết giúp tôi đơn khiếu nại", "don_to_khai"), ("viet don xin nghi viec", "don_to_khai"),
     ("soạn tờ khai đăng ký khai sinh", "don_to_khai"), ("làm tờ khai thuế giúp tôi", "don_to_khai"),
+    ("soạn giấy cho mượn đồ", "muon_do"), ("viết giấy mượn xe máy giúp tôi", "muon_do"), ("soạn hợp đồng gia công quần áo", "gia_cong"),
+    ("soạn hợp đồng hợp tác làm ăn với bạn", "hop_tac"), ("soạn hợp đồng góp vốn mở quán với bạn", "hop_tac"), ("soạn hợp đồng góp vốn vào công ty", "to_chuc"),
+    ("soạn hợp đồng lao động", "lao_dong"), ("soạn hợp đồng thuê giúp việc", "lao_dong"), ("soạn hợp đồng vay tiền với ngân hàng", "to_chuc"),
+    ("soạn hợp đồng đặt cọc mua nhà", "dat_coc"), ("soạn hợp đồng mua bán máy tính cũ", "mua_ban"), ("soạn giấy bán xe máy", "ban_xe"),
+    ("soạn hợp đồng thuê người thiết kế web", "dich_vu"), ("soạn hợp đồng thuê phòng trọ", "thue_nha"),
 ])
 def test_sentence_gets_the_right_guide(cau, ma):
     kq, the = _ra(cau)
     assert kq.huong_dan == ma and the["the"] == "huong_dan" and the["loi"] == H.loi(ma)
+    assert the.get("moi_ra_soat") == ((H.MUC[ma].khai_bao.get("moi") or H.MOI) if H.MUC[ma].khai_bao.get("ra_soat") else None)
 
 
 @pytest.mark.parametrize("cau", [
     "soạn hợp đồng cho thuê đất", "làm giấy uỷ quyền ra toà",                              # chưa có mục, chưa xác minh: câu cũ
     "tờ khai đăng ký khai sinh cần những gì", "tôi viết tờ khai bị trả lại", "điền tờ khai thuế thế nào", "hôm qua tôi soạn tờ khai rồi",
     "viết đơn vay tiền cho em trai", "viết đơn xác nhận nợ giúp tôi", "đơn giản là tôi muốn soạn hợp đồng", "soạn công văn trả lời",
+    "soạn hợp đồng cho mượn nhà", "soạn giấy cho mượn tiền", "viết giấy mượn 5 triệu", "mượn xe bạn rồi làm hỏng thì sao", "soạn hợp đồng cho thuê xe máy",
 ])
 def test_other_sentences_keep_the_old_answer(cau, monkeypatch):
     moi = _ra(cau)
@@ -64,10 +72,48 @@ def test_other_sentences_keep_the_old_answer(cau, monkeypatch):
 
 
 def test_chat_and_cards_are_never_taken_over(monkeypatch):
-    """Câu hỏi luật, kể chuyện, câu ra thẻ điền, sửa ô, từ chối trong bộ dev: không câu nào thành hướng dẫn."""
-    assert [x["id"] for x in BO if x["nhanh"] not in ("ngoai_pham_vi", "lam_ro") and _ra(x["cau"], x=x)[0].huong_dan] == []
-    # câu làm rõ duy nhất bị thay là đơn: trước đây hỏi "loại văn bản nào" mà không có lựa chọn nào hợp
-    assert [x["id"] for x in BO if x["nhanh"] == "lam_ro" and _ra(x["cau"], x=x)[0].huong_dan] == ["t017", "t018"]
+    """Bộ dev: chỉ lượt vốn đã ra câu "chưa soạn được", và vài câu hỏi chung không có lựa chọn, đổi sang hướng dẫn.
+    Câu đi như chat, thẻ điền, sửa ô, từ chối giữ nguyên."""
+    bat = _ket_qua_bo_dev()
+    monkeypatch.setenv(flags.HUONG_DAN, "0")
+    tat = _ket_qua_bo_dev()
+    khac = {k for k in tat if bat[k] != tat[k]}
+    assert khac and all(tat[k][1]["the"] == "huong_dan" for k in khac if tat[k][1]["the"] != "lam_ro")
+    assert {k: bat[k][0].huong_dan for k in khac if bat[k][0].huong_dan and tat[k][1]["the"] == "lam_ro"} == {"t017": "don_to_khai", "t018": "don_to_khai"}
+
+
+def _ket_qua_bo_dev():
+    ra = {}
+    for x in BO:
+        kq, the = _ra(x["cau"], x=x)
+        ra[x["id"]] = (kq, the or {"the": "chat"})
+    return ra
+
+
+def test_type_with_a_template_uses_the_template(monkeypatch):
+    """Loại đã bật thì ra thẻ điền; hướng dẫn chỉ dành cho loại chưa bật."""
+    monkeypatch.setattr(flags, "loai_bat", lambda: ["vay", "dat_coc"])
+    kq, the = _ra("soạn hợp đồng đặt cọc")
+    assert kq.huong_dan is None and the["the"] == "dien"
+
+
+def test_options_of_a_question_carry_the_guide(monkeypatch):
+    xs = {c["loai"]: c for c in _ra("soạn hợp đồng mua bán")[1]["lua_chon"]}
+    assert xs["dat_coc"]["loi"] == H.loi("dat_coc") and xs["dat_coc"]["moi_ra_soat"] == H.MOI
+    assert xs["ban_xe"]["loi"] == H.loi("ban_xe") and "moi_ra_soat" not in xs["ban_xe"]
+
+
+def test_review_offer_only_when_review_can_take_it(monkeypatch):
+    """Mời rà soát mà bấm vào lại báo chưa hỗ trợ thì tệ hơn không mời."""
+    assert all(contract_types.ho_tro(m.khai_bao["ra_soat"]) for m in H.MUC.values() if m.khai_bao.get("ra_soat"))
+    assert not any(m.khai_bao.get("ra_soat") for m in H.MUC.values() if m.khai_bao["nhom"] != "B")      # không mời ở di chúc, nhà đất, đơn nộp toà
+    monkeypatch.setenv(co_ra_soat.V2, "0")
+    assert "moi_ra_soat" not in _ra("soạn hợp đồng đặt cọc")[1]
+
+
+def test_button_text_is_the_same_in_both_places():
+    s = (ROOT / "frontend/src/components/chat/SoanMenu.tsx").read_text(encoding="utf-8")
+    assert H.NUT_RA_SOAT in s
 
 
 @pytest.mark.parametrize("tat", [{flags.HUONG_DAN: "0"}, {flags.HUONG_DAN: ""}, {flags.ALLOW_NHAP: "0"}])
@@ -76,11 +122,11 @@ def test_flag_off_or_nothing_approved_changes_nothing(monkeypatch, tat):
     _duyet(monkeypatch)
     for k, v in tat.items():
         monkeypatch.setenv(k, v)
-    xs = [x for x in BO if x["nhanh"] in ("ngoai_pham_vi", "lam_ro")]
+    xs = [x for x in BO if x["nhanh"] in ("ngoai_pham_vi", "lam_ro", "ro")]
     a = [json.dumps(_ra(x["cau"], x=x)[1], ensure_ascii=False) for x in xs]
     monkeypatch.setattr(H, "gan", lambda kq, cau: kq)
     monkeypatch.setattr(H, "truoc_llm", lambda *k: None)
-    monkeypatch.setattr(H, "cua_loai", lambda loai: None)
+    monkeypatch.setattr(H, "cua_loai", lambda loai: {})
     assert a == [json.dumps(_ra(x["cau"], x=x)[1], ensure_ascii=False) for x in xs]
 
 
@@ -129,7 +175,7 @@ def test_every_item_has_sources_and_is_short(ma):
 
 def test_bad_declaration_fails_at_load():
     goc = H.MUC["nha_dat"].khai_bao
-    for sua in ({"het_han": None}, {"can_cu": None}, {"ai_doi_chieu": None}, {"cho": "la"}, {"la": 1}, {"nguoi_duyet": "A"}, {"mo_dau": "a" * 900}, {"nhan": ["đơn"]}):
+    for sua in ({"het_han": None}, {"can_cu": None}, {"ai_doi_chieu": None}, {"cho": "la"}, {"la": 1}, {"nguoi_duyet": "A"}, {"mo_dau": "a" * 900}, {"nhan": ["đơn"]}, {"ra_soat": "nha_dat"}, {"moi": "Có bản sẵn?"}):
         with pytest.raises(T.KhaiBaoLoi):
             H.doc_muc({**copy.deepcopy(goc), **sua}, H.NGUON)
     assert H.doc_muc({**goc, "chu_du_an_duyet": None}, H.NGUON).muc == "nhap"

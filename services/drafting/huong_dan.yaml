@@ -5,6 +5,7 @@
 #
 # cho: mã loại (ngoai_pham_vi.yaml hoặc types/) mà mục này trả lời. khi: chỉ dùng khi câu khớp. tru: khớp thì thôi. nhan: tự nhận từ câu, khi chưa loại nào nhận.
 # phu: căn cứ chỉ ghi trong file duyệt, không hiện cho người dùng để vừa màn hình điện thoại.
+# ra_soat: mã loại bên bộ rà soát; có thì mời bấm [Tôi có bản sẵn, rà soát giúp]. moi: câu đứng trên nút đó, không ghi thì dùng câu chung trong huong_dan.py.
 # mac_dinh: dùng khi người dùng bấm lựa chọn, không có câu để xét. het_han: ngày cuối còn đúng luật; qua ngày này mục tự ẩn. Một câu khớp mục đang ẩn thì hiện câu cũ.
 nguon:
   dat_dai:
@@ -197,3 +198,214 @@ muc:
     - Khi hỏi, bạn hỏi luôn phải kèm giấy tờ gì và nộp ở đâu.
     - Bạn cũng có thể hỏi mình về quy định liên quan.
   khong_can_cu: Chỉ nói mình chưa làm được và chỉ chỗ hỏi, không nêu quy định nào.
+
+# ── Nhóm B: chưa có mẫu, tự viết được ──
+- ma: hop_tac
+  nhom: B
+  cho: to_chuc
+  khi: ['hợp tác|góp vốn|làm ăn chung']
+  tru: ['công ty|doanh nghiệp|ngân hàng|hợp tác xã|tổ chức|cơ quan|trường học|cổ phần']
+  ten: Hợp tác làm ăn
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được hợp đồng hợp tác. Hợp đồng này phải lập thành văn bản, nên ghi:"
+  noi_dung:
+    - "Mục đích, thời hạn hợp tác."
+    - "Họ tên, nơi cư trú từng người."
+    - "Ai góp gì: tiền, đồ, công sức."
+    - "Cách chia lãi, chịu lỗ."
+    - "Quyền và việc của từng người, ai đại diện."
+    - "Khi nào vào thêm, rút ra, chấm dứt."
+  luu_y:
+    - "Góp tiền chậm phải trả lãi và bồi thường thiệt hại."
+  can_cu:
+    - {nguon: dan_su, dieu: 504, trich: "Hợp đồng hợp tác là sự thỏa thuận giữa các cá nhân, pháp nhân về việc cùng đóng góp tài sản, công sức để thực hiện công việc nhất định, cùng hưởng lợi và cùng chịu trách nhiệm. 2. Hợp đồng hợp tác phải được lập thành văn bản."}
+    - {nguon: dan_su, dieu: 505, trich: "Hợp đồng hợp tác có nội dung chủ yếu sau đây: 1. Mục đích, thời hạn hợp tác; 2. Họ, tên, nơi cư trú của cá nhân; tên, trụ sở của pháp nhân; 3. Tài sản đóng góp, nếu có; 4. Đóng góp bằng sức lao động, nếu có; 5. Phương thức phân chia hoa lợi, lợi tức; 6. Quyền, nghĩa vụ của thành viên hợp tác; 7. Quyền, nghĩa vụ của người đại diện, nếu có; 8. Điều kiện tham gia và rút khỏi hợp đồng hợp tác của thành viên, nếu có; 9. Điều kiện chấm dứt hợp tác."}
+    - {nguon: dan_su, dieu: 506, trich: "Trường hợp có thỏa thuận về góp tiền mà thành viên hợp tác chậm thực hiện thì phải có trách nhiệm trả lãi đối với phần tiền chậm trả theo quy định tại Điều 357 của Bộ luật này và phải bồi thường thiệt hại."}
+
+- ma: lao_dong
+  nhom: B
+  cho: to_chuc
+  khi: ['lao động|thử việc|nhân viên|giúp việc|lương|phục vụ quán|phụ (?:bán|quán)']
+  tru: ['ngân hàng|vay|nợ']
+  ten: Hợp đồng lao động
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: lao_dong
+  mo_dau: "Mình chưa hỗ trợ soạn hợp đồng lao động. Bạn có thể hỏi mình về quy định liên quan."
+  khong_can_cu: "chỉ nói chưa hỗ trợ (chủ dự án chốt điểm 5, 24/12/2026)."
+
+- ma: to_chuc
+  nhom: B
+  cho: to_chuc
+  mac_dinh: true
+  ten: Hợp đồng với công ty, ngân hàng và loại tương tự
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: vay
+  moi: "Đã có bản sẵn? Mình rà soát được hợp đồng thuê nhà, đặt cọc, mua bán, dịch vụ, vay, lao động."
+  mo_dau: "Mình chưa hỗ trợ soạn loại hợp đồng này. Nếu bên kia là công ty, ngân hàng thì bạn nên xin bản của họ để đọc trước khi ký."
+  khong_can_cu: "chỉ nói chưa hỗ trợ (chủ dự án chốt điểm 5, 24/12/2026)."
+
+- ma: muon_do
+  nhom: B
+  nhan: ['mượn']
+  tru: ['mượn(?: \w+){0,4} (?:tiền|triệu|nghìn|ngàn|tỷ|củ|vàng|nhà|đất|phòng|căn hộ|mặt bằng|sổ|tên|danh)|vay']
+  ten: Mượn đồ
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được giấy mượn đồ. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Ai cho mượn, ai mượn."
+    - "Đồ gì, tình trạng, đang hỏng chỗ nào."
+    - "Mượn để làm gì, ngày trả."
+    - "Có được cho người khác mượn lại không."
+    - "Mất, hỏng thì đền thế nào."
+  luu_y:
+    - "Không hẹn ngày trả thì bên mượn phải trả ngay khi dùng xong việc."
+  can_cu:
+    - {nguon: dan_su, dieu: 494, phu: true, trich: "bên cho mượn giao tài sản cho bên mượn để sử dụng trong một thời hạn mà không phải trả tiền"}
+    - {nguon: dan_su, dieu: 496, trich: "2. Không được cho người khác mượn lại, nếu không có sự đồng ý của bên cho mượn. 3. Trả lại tài sản mượn đúng thời hạn; nếu không có thoả thuận về thời hạn trả lại tài sản thì bên mượn phải trả lại tài sản ngay sau khi mục đích mượn đã đạt được. 4. Bồi thường thiệt hại, nếu làm mất, hư hỏng tài sản mượn."}
+    - {nguon: dan_su, dieu: 498, trich: "1. Cung cấp thông tin cần thiết về việc sử dụng tài sản và khuyết tật của tài sản, nếu có."}
+
+- ma: gia_cong
+  nhom: B
+  nhan: ['gia công']
+  ten: Gia công
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được hợp đồng gia công. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Sản phẩm, số lượng, chất lượng."
+    - "Ai lo nguyên vật liệu, khi nào giao."
+    - "Tiền công, cách trả."
+    - "Ngày và nơi giao sản phẩm."
+    - "Xử lý hàng lỗi, nguyên liệu thừa."
+  luu_y:
+    - "Bên nhận làm chịu trách nhiệm về chất lượng, trừ khi lỗi do nguyên vật liệu hoặc chỉ dẫn không hợp lý của bên đặt."
+  can_cu:
+    - {nguon: dan_su, dieu: 544, trich: "1. Cung cấp nguyên vật liệu theo đúng số lượng, chất lượng, thời hạn và địa điểm đã thỏa thuận cho bên nhận gia công; […] 3. Trả tiền công theo đúng thoả thuận."}
+    - {nguon: dan_su, dieu: 546, trich: "3. Giao sản phẩm cho bên đặt gia công đúng số lượng, chất lượng, phương thức, thời hạn và địa điểm đã thoả thuận. […] 5. Chịu trách nhiệm về chất lượng sản phẩm, trừ trường hợp sản phẩm không bảo đảm chất lượng do nguyên vật liệu mà bên đặt gia công cung cấp hoặc do sự chỉ dẫn không hợp lý của bên đặt gia công. 6. Hoàn trả nguyên vật liệu còn lại cho bên đặt gia công sau khi hoàn thành hợp đồng."}
+
+- ma: dat_coc
+  nhom: B
+  cho: dat_coc
+  mac_dinh: true
+  ten: Đặt cọc
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: dat_coc
+  mo_dau: "Mình chưa soạn được hợp đồng đặt cọc. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Hai bên là ai, cọc cho việc gì."
+    - "Số tiền cọc, ngày và cách giao."
+    - "Giá đã chốt, hạn ký hợp đồng chính."
+    - "Ai đổi ý thì xử lý tiền cọc ra sao."
+  luu_y:
+    - "Không thoả thuận khác thì bên đặt đổi ý sẽ mất cọc; bên nhận đổi ý phải trả lại cọc và thêm một khoản bằng tiền cọc."
+  can_cu:
+    - {nguon: dan_su, dieu: 328, trich: "để bảo đảm giao kết hoặc thực hiện hợp đồng. […] nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thoả thuận khác."}
+
+- ma: mua_ban
+  nhom: B
+  cho: mua_ban
+  mac_dinh: true
+  ten: Mua bán đồ dùng
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: mua_ban
+  mo_dau: "Mình chưa soạn được hợp đồng mua bán. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Hai bên là ai."
+    - "Món đồ, số lượng, tình trạng."
+    - "Giá, ngày và cách trả tiền."
+    - "Ngày, nơi giao."
+    - "Đồ lỗi thì đổi, trả hay sửa."
+  luu_y:
+    - "Không hẹn ngày trả tiền thì bên mua phải trả ngay khi nhận đồ."
+  can_cu:
+    - {nguon: dan_su, dieu: 398, trich: "2. Hợp đồng có thể có các nội dung sau đây: a) Đối tượng của hợp đồng; b) Số lượng, chất lượng; c) Giá, phương thức thanh toán; d) Thời hạn, địa điểm, phương thức thực hiện hợp đồng;"}
+    - {nguon: dan_su, dieu: 434, trich: "Nếu không xác định hoặc xác định không rõ ràng thời gian thanh toán thì bên mua phải thanh toán ngay tại thời điểm nhận tài sản mua hoặc nhận giấy tờ chứng nhận quyền sở hữu tài sản."}
+
+- ma: ban_xe
+  nhom: B
+  cho: ban_xe
+  mac_dinh: true
+  ten: Mua bán xe
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  mo_dau: "Mình chưa soạn được giấy bán xe. Trước khi giao tiền, bạn nên hỏi cơ quan đăng ký xe về giấy tờ và thủ tục sang tên. Hai bên nên ghi rõ:"
+  noi_dung:
+    - "Bên bán, bên mua là ai."
+    - "Xe: biển số, số khung, số máy, tình trạng."
+    - "Giá, ngày và cách trả tiền."
+    - "Ngày giao xe, giấy tờ xe."
+    - "Ai lo sang tên, ai trả phí."
+  luu_y:
+    - "Người bán phải là chủ xe hoặc có quyền bán."
+  can_cu:
+    - {nguon: dan_su, dieu: 398, trich: "2. Hợp đồng có thể có các nội dung sau đây: a) Đối tượng của hợp đồng; b) Số lượng, chất lượng; c) Giá, phương thức thanh toán; d) Thời hạn, địa điểm, phương thức thực hiện hợp đồng;"}
+    - {nguon: dan_su, dieu: 431, trich: "2. Tài sản bán thuộc sở hữu của người bán hoặc người bán có quyền bán."}
+
+- ma: dich_vu
+  nhom: B
+  cho: dich_vu
+  mac_dinh: true
+  ten: Dịch vụ, thuê người làm một việc
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  ra_soat: dich_vu
+  mo_dau: "Mình chưa soạn được hợp đồng dịch vụ. Bản tự viết nên ghi:"
+  noi_dung:
+    - "Việc phải làm, thế nào là đạt."
+    - "Hạn xong, nơi làm."
+    - "Tiền công, trả mấy lần."
+    - "Ai đưa tài liệu, phương tiện."
+    - "Có phải giữ bí mật không."
+  luu_y:
+    - "Làm không đạt hoặc trễ hạn thì bên thuê có quyền giảm tiền và yêu cầu bồi thường."
+  can_cu:
+    - {nguon: dan_su, dieu: 515, phu: true, trich: "1. Cung cấp cho bên cung ứng dịch vụ thông tin, tài liệu và các phương tiện cần thiết để thực hiện công việc, nếu có thoả thuận hoặc việc thực hiện công việc đòi hỏi."}
+    - {nguon: dan_su, dieu: 517, trich: "1. Thực hiện công việc đúng chất lượng, số lượng, thời hạn, địa điểm và thoả thuận khác. […] 5. Giữ bí mật thông tin mà mình biết được trong thời gian thực hiện công việc, nếu có thoả thuận hoặc pháp luật có quy định."}
+    - {nguon: dan_su, dieu: 519, trich: "4. Trường hợp dịch vụ được cung ứng không đạt được như thoả thuận hoặc công việc không được hoàn thành đúng thời hạn thì bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại."}
+
+- ma: thue_nha
+  nhom: B
+  cho: thue_nha
+  mac_dinh: true
+  ten: Thuê nhà, phòng ở
+  phien_ban: 1
+  ai_doi_chieu: {ngay: 2026-12-24}
+  chu_du_an_duyet: null
+  nguoi_duyet: null
+  het_han: 2027-06-30
+  ra_soat: thue_nha
+  mo_dau: "Mình chưa soạn được hợp đồng thuê nhà ở. Hợp đồng này phải lập thành văn bản, không bắt buộc công chứng. Nên ghi:"
+  noi_dung:
+    - "Họ tên, địa chỉ hai bên."
+    - "Nhà ở đâu, đặc điểm."
+    - "Giá thuê, ngày và cách trả."
+    - "Ngày giao nhà, thời hạn thuê."
+    - "Quyền, nghĩa vụ, tiền cọc."
+    - "Ngày ký, ngày có hiệu lực, chữ ký."
+  can_cu:
+    - {nguon: nha_o, dieu: 163, trich: "Hợp đồng về nhà ở do các bên thỏa thuận và phải được lập thành văn bản bao gồm các nội dung sau đây: 1. Họ và tên của cá nhân, tên của tổ chức và địa chỉ của các bên; 2. Mô tả đặc điểm của nhà ở giao dịch […] 4. Thời hạn và phương thức thanh toán tiền nếu là trường hợp mua bán, cho thuê mua, cho thuê nhà ở; 5. Thời gian giao nhận nhà ở; […] 6. Quyền và nghĩa vụ của các bên. […] 9. Thời điểm có hiệu lực của hợp đồng; 10. Ngày, tháng, năm ký kết hợp đồng; 11. Chữ ký và ghi rõ họ, tên của các bên"}
+    - {nguon: nha_o, dieu: 164, trich: "2. […] thuê, mượn, ở nhờ, ủy quyền quản lý nhà ở thì không phải thực hiện công chứng, chứng thực hợp đồng, trừ trường hợp các bên có nhu cầu."}

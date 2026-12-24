@@ -23,6 +23,7 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 | 6.4b | `feature/drafting-llm-route` | Mọi câu code chưa hiểu (trừ câu hỏi, kể chuyện) tới được mô hình; ba bản lời dặn và script so có trần tiền, chưa chạy; kiểm nhãn trước khi đo | 6.4 | Chờ duyệt tối đa 0,5 USD để chạy |
 | 7 | `feature/drafting-types-2` | `dat_coc`, `mua_ban`, `ban_xe`, `dich_vu` | 5 | Như bước 5 |
 | 8.1 | `feature/drafting-guide-c` | Hướng dẫn cho nhóm C, đơn và tờ khai chỉ một câu (`08-loai-chua-co-mau.md`), cờ `DRAFTING_HUONG_DAN` | 2 | Mọi mục có căn cứ, ngày kiểm; chủ dự án duyệt từng mục ở `09-cau-chu-huong-dan.md` |
+| 8.2 | `feature/drafting-guide-b` | Nhóm B: nội dung nên ghi, nút [Tôi có bản sẵn, rà soát giúp]; loại có trong kế hoạch mà chưa bật mẫu | 8.1 | Như trên |
 | 9 | `chore/drafting-enable` | Bật ở production theo từng loại qua `DRAFTING_TYPES` | tất cả | Mở cho mọi người dùng: chỉ loại `da_duyet`; nhóm dùng thử: `thu_nghiem` kèm dòng cảnh báo |
 
 Bước 3 làm trọn `vay` trước để chốt khuôn; từ bước 5, thêm loại là PR dữ liệu, gần như không đổi code.

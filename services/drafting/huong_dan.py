@@ -11,6 +11,8 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
+from services.contract_review import contract_types, flags as co_ra_soat
+
 from . import flags, intent
 from .chuan import Cau, Mau, chuan
 from .types import LOAI, NGOAI, KhaiBaoLoi, _mau, _muc, _yaml
@@ -18,7 +20,9 @@ from .types import LOAI, NGOAI, KhaiBaoLoi, _mau, _muc, _yaml
 _VN = timezone(timedelta(hours=7))
 TOI_DA_CHU = 510                       # một màn hình điện thoại 360 px; đo thật bằng Chrome, xem 08 mục 11
 _KHOA = {"ma", "nhom", "cho", "mac_dinh", "khi", "tru", "nhan", "to_khai", "ten", "phien_ban", "ai_doi_chieu", "chu_du_an_duyet", "nguoi_duyet", "het_han",
-         "mo_dau", "buoc", "mang", "luu_y", "can_cu", "khong_can_cu"}
+         "mo_dau", "buoc", "noi_dung", "mang", "luu_y", "can_cu", "khong_can_cu", "ra_soat", "moi"}
+MOI = "Đã có bản sẵn?"
+NUT_RA_SOAT = "Tôi có bản sẵn, rà soát giúp"      # chữ trên nút ở trình duyệt (SoanMenu.tsx), test giữ hai nơi giống nhau
 
 
 @dataclass(frozen=True)
@@ -50,8 +54,10 @@ def doc_muc(d: dict[str, Any], nguon: dict[str, Any]) -> Muc:
     can(bool(d.get("can_cu")) != bool(d.get("khong_can_cu")), "phải có can_cu, hoặc nói rõ khong_can_cu vì sao")
     for x in d.get("can_cu") or []:
         can(set(x) - {"phu"} == {"nguon", "dieu", "trich"} and x["nguon"] in nguon and x["trich"], "can_cu phải có nguon, dieu, trich")
+    can(not d.get("ra_soat") or contract_types.ho_tro(d["ra_soat"]), "ra_soat: bộ rà soát chưa hỗ trợ loại này")
+    can(not d.get("moi") or d.get("ra_soat"), "có moi mà thiếu ra_soat")
     dung = {x["nguon"] for x in d.get("can_cu") or []}
-    can("dat_dai" not in dung or d.get("het_han"), "dẫn Luật Đất đai 2024 thì phải có het_han")
+    can(not dung & {"dat_dai", "nha_o"} or d.get("het_han"), "dẫn Luật Đất đai 2024, Luật Nhà ở 2023 thì phải có het_han")
     can(isinstance((d.get("ai_doi_chieu") or {}).get("ngay"), date), "thiếu ngày AI đối chiếu")
     muc = _muc(d)
     can(not d.get("nguoi_duyet") or muc == "da_duyet", "có nguoi_duyet mà thiếu chu_du_an_duyet")
@@ -68,6 +74,8 @@ def van_ban(d: dict[str, Any], nguon: dict[str, Any]) -> str:
     xs = [d["mo_dau"]]
     if d.get("buoc"):
         xs.append("\n".join(f"{i}. {x}" for i, x in enumerate(d["buoc"], 1)))
+    if d.get("noi_dung"):
+        xs.append("\n".join(f"- {x}" for x in d["noi_dung"]))
     if d.get("mang"):
         xs.append(f"**Nên mang:** {d['mang']}")
     xs += d.get("luu_y") or []
@@ -153,10 +161,19 @@ def loi(ma: Optional[str]) -> Optional[str]:
     return van_ban(MUC[ma].khai_bao, NGUON) if ma in MUC else None
 
 
-def cua_loai(loai: Optional[str]) -> Optional[str]:
+def the(ma: Optional[str]) -> dict[str, str]:
+    """Phần thêm vào sự kiện. Lời mời rà soát chỉ có khi bộ rà soát đang chạy và nhận loại này."""
+    if ma not in MUC:
+        return {}
+    d = MUC[ma].khai_bao
+    moi = d.get("ra_soat") and co_ra_soat.on(co_ra_soat.V2)
+    return {"loi": van_ban(d, NGUON), **({"moi_ra_soat": d.get("moi") or MOI} if moi else {})}
+
+
+def cua_loai(loai: Optional[str]) -> dict[str, str]:
     """Câu cho một lựa chọn bấm được: không có câu của người dùng để xét, nên chỉ dùng mục mặc định của loại."""
     m = next((m for m in MUC.values() if m.cho == loai and m.khai_bao.get("mac_dinh")), None)
-    return loi(_ma_neu_hien(m))
+    return the(_ma_neu_hien(m))
 
 
 def ban_gop() -> str:
@@ -170,6 +187,8 @@ def ban_gop() -> str:
     for m in MUC.values():
         d = m.khai_bao
         ra += ["", f"## {d['ten']} (`{m.ma}`, phiên bản {d['phien_ban']})", "", *(f"> {x}".rstrip() for x in van_ban(d, NGUON).split("\n")), ""]
+        if d.get("ra_soat"):
+            ra += [f"Dưới câu trên có dòng \"{d.get('moi') or MOI}\" và nút **[{NUT_RA_SOAT}]**. Tắt phần rà soát thì không có dòng và nút này.", ""]
         if d.get("khong_can_cu"):
             ra.append(f"Không dẫn luật: {d['khong_can_cu']}")
             continue

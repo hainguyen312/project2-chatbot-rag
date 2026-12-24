@@ -16,6 +16,16 @@ người dùng thấy câu cũ. AI đã đối chiếu với nguồn ghi bên d�
 | Thoả thuận về tài sản vợ chồng (`tai_san_vo_chong`) | C | không |
 | Uỷ quyền bán hoặc quản lý tài sản (`uy_quyen_tai_san`) | C | không |
 | Đơn, tờ khai (`don_to_khai`) | A | không |
+| Hợp tác làm ăn (`hop_tac`) | B | không |
+| Hợp đồng lao động (`lao_dong`) | B | không |
+| Hợp đồng với công ty, ngân hàng và loại tương tự (`to_chuc`) | B | không |
+| Mượn đồ (`muon_do`) | B | không |
+| Gia công (`gia_cong`) | B | không |
+| Đặt cọc (`dat_coc`) | B | không |
+| Mua bán đồ dùng (`mua_ban`) | B | không |
+| Mua bán xe (`ban_xe`) | B | không |
+| Dịch vụ, thuê người làm một việc (`dich_vu`) | B | không |
+| Thuê nhà, phòng ở (`thue_nha`) | B | 30/06/2027 |
 
 ## Mua bán, tặng cho, thế chấp nhà đất (`nha_dat`, phiên bản 1)
 
@@ -143,6 +153,183 @@ người dùng thấy câu cũ. AI đã đối chiếu với nguồn ghi bên d�
 > Bạn cũng có thể hỏi mình về quy định liên quan.
 
 Không dẫn luật: Chỉ nói mình chưa làm được và chỉ chỗ hỏi, không nêu quy định nào.
+
+## Hợp tác làm ăn (`hop_tac`, phiên bản 1)
+
+> Mình chưa soạn được hợp đồng hợp tác. Hợp đồng này phải lập thành văn bản, nên ghi:
+>
+> - Mục đích, thời hạn hợp tác.
+> - Họ tên, nơi cư trú từng người.
+> - Ai góp gì: tiền, đồ, công sức.
+> - Cách chia lãi, chịu lỗ.
+> - Quyền và việc của từng người, ai đại diện.
+> - Khi nào vào thêm, rút ra, chấm dứt.
+>
+> Góp tiền chậm phải trả lãi và bồi thường thiệt hại.
+>
+> *Căn cứ: Điều 504, 505, 506 Bộ luật Dân sự 2015. Kiểm ngày 24/12/2026.*
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 504 Bộ luật Dân sự 2015: "Hợp đồng hợp tác là sự thỏa thuận giữa các cá nhân, pháp nhân về việc cùng đóng góp tài sản, công sức để thực hiện công việc nhất định, cùng hưởng lợi và cùng chịu trách nhiệm. 2. Hợp đồng hợp tác phải được lập thành văn bản."
+- Điều 505 Bộ luật Dân sự 2015: "Hợp đồng hợp tác có nội dung chủ yếu sau đây: 1. Mục đích, thời hạn hợp tác; 2. Họ, tên, nơi cư trú của cá nhân; tên, trụ sở của pháp nhân; 3. Tài sản đóng góp, nếu có; 4. Đóng góp bằng sức lao động, nếu có; 5. Phương thức phân chia hoa lợi, lợi tức; 6. Quyền, nghĩa vụ của thành viên hợp tác; 7. Quyền, nghĩa vụ của người đại diện, nếu có; 8. Điều kiện tham gia và rút khỏi hợp đồng hợp tác của thành viên, nếu có; 9. Điều kiện chấm dứt hợp tác."
+- Điều 506 Bộ luật Dân sự 2015: "Trường hợp có thỏa thuận về góp tiền mà thành viên hợp tác chậm thực hiện thì phải có trách nhiệm trả lãi đối với phần tiền chậm trả theo quy định tại Điều 357 của Bộ luật này và phải bồi thường thiệt hại."
+
+## Hợp đồng lao động (`lao_dong`, phiên bản 1)
+
+> Mình chưa hỗ trợ soạn hợp đồng lao động. Bạn có thể hỏi mình về quy định liên quan.
+
+Dưới câu trên có dòng "Đã có bản sẵn?" và nút **[Tôi có bản sẵn, rà soát giúp]**. Tắt phần rà soát thì không có dòng và nút này.
+
+Không dẫn luật: chỉ nói chưa hỗ trợ (chủ dự án chốt điểm 5, 24/12/2026).
+
+## Hợp đồng với công ty, ngân hàng và loại tương tự (`to_chuc`, phiên bản 1)
+
+> Mình chưa hỗ trợ soạn loại hợp đồng này. Nếu bên kia là công ty, ngân hàng thì bạn nên xin bản của họ để đọc trước khi ký.
+
+Dưới câu trên có dòng "Đã có bản sẵn? Mình rà soát được hợp đồng thuê nhà, đặt cọc, mua bán, dịch vụ, vay, lao động." và nút **[Tôi có bản sẵn, rà soát giúp]**. Tắt phần rà soát thì không có dòng và nút này.
+
+Không dẫn luật: chỉ nói chưa hỗ trợ (chủ dự án chốt điểm 5, 24/12/2026).
+
+## Mượn đồ (`muon_do`, phiên bản 1)
+
+> Mình chưa soạn được giấy mượn đồ. Bản tự viết nên ghi:
+>
+> - Ai cho mượn, ai mượn.
+> - Đồ gì, tình trạng, đang hỏng chỗ nào.
+> - Mượn để làm gì, ngày trả.
+> - Có được cho người khác mượn lại không.
+> - Mất, hỏng thì đền thế nào.
+>
+> Không hẹn ngày trả thì bên mượn phải trả ngay khi dùng xong việc.
+>
+> *Căn cứ: Điều 496, 498 Bộ luật Dân sự 2015. Kiểm ngày 24/12/2026.*
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 494 Bộ luật Dân sự 2015: "bên cho mượn giao tài sản cho bên mượn để sử dụng trong một thời hạn mà không phải trả tiền"
+- Điều 496 Bộ luật Dân sự 2015: "2. Không được cho người khác mượn lại, nếu không có sự đồng ý của bên cho mượn. 3. Trả lại tài sản mượn đúng thời hạn; nếu không có thoả thuận về thời hạn trả lại tài sản thì bên mượn phải trả lại tài sản ngay sau khi mục đích mượn đã đạt được. 4. Bồi thường thiệt hại, nếu làm mất, hư hỏng tài sản mượn."
+- Điều 498 Bộ luật Dân sự 2015: "1. Cung cấp thông tin cần thiết về việc sử dụng tài sản và khuyết tật của tài sản, nếu có."
+
+## Gia công (`gia_cong`, phiên bản 1)
+
+> Mình chưa soạn được hợp đồng gia công. Bản tự viết nên ghi:
+>
+> - Sản phẩm, số lượng, chất lượng.
+> - Ai lo nguyên vật liệu, khi nào giao.
+> - Tiền công, cách trả.
+> - Ngày và nơi giao sản phẩm.
+> - Xử lý hàng lỗi, nguyên liệu thừa.
+>
+> Bên nhận làm chịu trách nhiệm về chất lượng, trừ khi lỗi do nguyên vật liệu hoặc chỉ dẫn không hợp lý của bên đặt.
+>
+> *Căn cứ: Điều 544, 546 Bộ luật Dân sự 2015. Kiểm ngày 24/12/2026.*
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 544 Bộ luật Dân sự 2015: "1. Cung cấp nguyên vật liệu theo đúng số lượng, chất lượng, thời hạn và địa điểm đã thỏa thuận cho bên nhận gia công; […] 3. Trả tiền công theo đúng thoả thuận."
+- Điều 546 Bộ luật Dân sự 2015: "3. Giao sản phẩm cho bên đặt gia công đúng số lượng, chất lượng, phương thức, thời hạn và địa điểm đã thoả thuận. […] 5. Chịu trách nhiệm về chất lượng sản phẩm, trừ trường hợp sản phẩm không bảo đảm chất lượng do nguyên vật liệu mà bên đặt gia công cung cấp hoặc do sự chỉ dẫn không hợp lý của bên đặt gia công. 6. Hoàn trả nguyên vật liệu còn lại cho bên đặt gia công sau khi hoàn thành hợp đồng."
+
+## Đặt cọc (`dat_coc`, phiên bản 1)
+
+> Mình chưa soạn được hợp đồng đặt cọc. Bản tự viết nên ghi:
+>
+> - Hai bên là ai, cọc cho việc gì.
+> - Số tiền cọc, ngày và cách giao.
+> - Giá đã chốt, hạn ký hợp đồng chính.
+> - Ai đổi ý thì xử lý tiền cọc ra sao.
+>
+> Không thoả thuận khác thì bên đặt đổi ý sẽ mất cọc; bên nhận đổi ý phải trả lại cọc và thêm một khoản bằng tiền cọc.
+>
+> *Căn cứ: Điều 328 Bộ luật Dân sự 2015. Kiểm ngày 24/12/2026.*
+
+Dưới câu trên có dòng "Đã có bản sẵn?" và nút **[Tôi có bản sẵn, rà soát giúp]**. Tắt phần rà soát thì không có dòng và nút này.
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 328 Bộ luật Dân sự 2015: "để bảo đảm giao kết hoặc thực hiện hợp đồng. […] nếu bên đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì tài sản đặt cọc thuộc về bên nhận đặt cọc; nếu bên nhận đặt cọc từ chối việc giao kết, thực hiện hợp đồng thì phải trả cho bên đặt cọc tài sản đặt cọc và một khoản tiền tương đương giá trị tài sản đặt cọc, trừ trường hợp có thoả thuận khác."
+
+## Mua bán đồ dùng (`mua_ban`, phiên bản 1)
+
+> Mình chưa soạn được hợp đồng mua bán. Bản tự viết nên ghi:
+>
+> - Hai bên là ai.
+> - Món đồ, số lượng, tình trạng.
+> - Giá, ngày và cách trả tiền.
+> - Ngày, nơi giao.
+> - Đồ lỗi thì đổi, trả hay sửa.
+>
+> Không hẹn ngày trả tiền thì bên mua phải trả ngay khi nhận đồ.
+>
+> *Căn cứ: Điều 398, 434 Bộ luật Dân sự 2015. Kiểm ngày 24/12/2026.*
+
+Dưới câu trên có dòng "Đã có bản sẵn?" và nút **[Tôi có bản sẵn, rà soát giúp]**. Tắt phần rà soát thì không có dòng và nút này.
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 398 Bộ luật Dân sự 2015: "2. Hợp đồng có thể có các nội dung sau đây: a) Đối tượng của hợp đồng; b) Số lượng, chất lượng; c) Giá, phương thức thanh toán; d) Thời hạn, địa điểm, phương thức thực hiện hợp đồng;"
+- Điều 434 Bộ luật Dân sự 2015: "Nếu không xác định hoặc xác định không rõ ràng thời gian thanh toán thì bên mua phải thanh toán ngay tại thời điểm nhận tài sản mua hoặc nhận giấy tờ chứng nhận quyền sở hữu tài sản."
+
+## Mua bán xe (`ban_xe`, phiên bản 1)
+
+> Mình chưa soạn được giấy bán xe. Trước khi giao tiền, bạn nên hỏi cơ quan đăng ký xe về giấy tờ và thủ tục sang tên. Hai bên nên ghi rõ:
+>
+> - Bên bán, bên mua là ai.
+> - Xe: biển số, số khung, số máy, tình trạng.
+> - Giá, ngày và cách trả tiền.
+> - Ngày giao xe, giấy tờ xe.
+> - Ai lo sang tên, ai trả phí.
+>
+> Người bán phải là chủ xe hoặc có quyền bán.
+>
+> *Căn cứ: Điều 398, 431 Bộ luật Dân sự 2015. Kiểm ngày 24/12/2026.*
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 398 Bộ luật Dân sự 2015: "2. Hợp đồng có thể có các nội dung sau đây: a) Đối tượng của hợp đồng; b) Số lượng, chất lượng; c) Giá, phương thức thanh toán; d) Thời hạn, địa điểm, phương thức thực hiện hợp đồng;"
+- Điều 431 Bộ luật Dân sự 2015: "2. Tài sản bán thuộc sở hữu của người bán hoặc người bán có quyền bán."
+
+## Dịch vụ, thuê người làm một việc (`dich_vu`, phiên bản 1)
+
+> Mình chưa soạn được hợp đồng dịch vụ. Bản tự viết nên ghi:
+>
+> - Việc phải làm, thế nào là đạt.
+> - Hạn xong, nơi làm.
+> - Tiền công, trả mấy lần.
+> - Ai đưa tài liệu, phương tiện.
+> - Có phải giữ bí mật không.
+>
+> Làm không đạt hoặc trễ hạn thì bên thuê có quyền giảm tiền và yêu cầu bồi thường.
+>
+> *Căn cứ: Điều 517, 519 Bộ luật Dân sự 2015. Kiểm ngày 24/12/2026.*
+
+Dưới câu trên có dòng "Đã có bản sẵn?" và nút **[Tôi có bản sẵn, rà soát giúp]**. Tắt phần rà soát thì không có dòng và nút này.
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 515 Bộ luật Dân sự 2015: "1. Cung cấp cho bên cung ứng dịch vụ thông tin, tài liệu và các phương tiện cần thiết để thực hiện công việc, nếu có thoả thuận hoặc việc thực hiện công việc đòi hỏi."
+- Điều 517 Bộ luật Dân sự 2015: "1. Thực hiện công việc đúng chất lượng, số lượng, thời hạn, địa điểm và thoả thuận khác. […] 5. Giữ bí mật thông tin mà mình biết được trong thời gian thực hiện công việc, nếu có thoả thuận hoặc pháp luật có quy định."
+- Điều 519 Bộ luật Dân sự 2015: "4. Trường hợp dịch vụ được cung ứng không đạt được như thoả thuận hoặc công việc không được hoàn thành đúng thời hạn thì bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại."
+
+## Thuê nhà, phòng ở (`thue_nha`, phiên bản 1)
+
+> Mình chưa soạn được hợp đồng thuê nhà ở. Hợp đồng này phải lập thành văn bản, không bắt buộc công chứng. Nên ghi:
+>
+> - Họ tên, địa chỉ hai bên.
+> - Nhà ở đâu, đặc điểm.
+> - Giá thuê, ngày và cách trả.
+> - Ngày giao nhà, thời hạn thuê.
+> - Quyền, nghĩa vụ, tiền cọc.
+> - Ngày ký, ngày có hiệu lực, chữ ký.
+>
+> *Căn cứ: Điều 163, 164 Luật Nhà ở 2023. Kiểm ngày 24/12/2026.*
+
+Dưới câu trên có dòng "Đã có bản sẵn?" và nút **[Tôi có bản sẵn, rà soát giúp]**. Tắt phần rà soát thì không có dòng và nút này.
+
+**Trích luật** (chỗ […] là phần đã lược):
+
+- Điều 163 Luật Nhà ở 2023: "Hợp đồng về nhà ở do các bên thỏa thuận và phải được lập thành văn bản bao gồm các nội dung sau đây: 1. Họ và tên của cá nhân, tên của tổ chức và địa chỉ của các bên; 2. Mô tả đặc điểm của nhà ở giao dịch […] 4. Thời hạn và phương thức thanh toán tiền nếu là trường hợp mua bán, cho thuê mua, cho thuê nhà ở; 5. Thời gian giao nhận nhà ở; […] 6. Quyền và nghĩa vụ của các bên. […] 9. Thời điểm có hiệu lực của hợp đồng; 10. Ngày, tháng, năm ký kết hợp đồng; 11. Chữ ký và ghi rõ họ, tên của các bên"
+- Điều 164 Luật Nhà ở 2023: "2. […] thuê, mượn, ở nhờ, ủy quyền quản lý nhà ở thì không phải thực hiện công chứng, chứng thực hợp đồng, trừ trường hợp các bên có nhu cầu."
 
 ## Nguồn đã mở
 

@@ -118,6 +118,12 @@ it("người ngoài danh sách: không nút nào, kể cả với đoạn chat t
   expect(nut()).toBeNull(); expect(nay()).toBeNull();
   expect(document.body.textContent).not.toContain("Soạn văn bản");
 });
+it("bản dựng không có rà soát trong chat: tin có lời mời rà soát cũng không ra nút", async () => {
+  may.chats.set("c1", { _id: "c1", title: "Cũ", title_source: "llm", pinned: false, updated_at: "2026-12-24T09:00:00Z", messages: [{ role: "user", content: "soạn cọc" }, { role: "assistant", content: "Chưa soạn được.", moi_ra_soat: "Đã có bản sẵn?" }] });
+  await moChat();
+  await waitFor(() => expect(document.body.textContent).toContain("Chưa soạn được."));
+  expect(screen.queryByRole("button", { name: /rà soát giúp/ })).toBeNull();
+});
 it("máy chủ cũ chưa trả danh sách loại: không có nút", async () => {
   may.loai = null;
   await moChat();

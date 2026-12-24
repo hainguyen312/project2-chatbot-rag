@@ -1,7 +1,7 @@
 "use client";
 /** Nút [Soạn văn bản] trên ô chat và danh sách loại đang bật (docs/specs/drafting-v1/07-sua-bang-loi.md mục 12). Bấm một loại là mở thẻ, không gọi mô hình. */
 import { useEffect, useEffectEvent, useRef } from "react";
-import { FilePenLine, X } from "lucide-react";
+import { FilePenLine, Paperclip, X } from "lucide-react";
 import type { LoaiSoan } from "@/lib/draft-luu";
 
 const hoaDau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -62,5 +62,19 @@ export function NutSoanNay({ ten, ban, onClick }: { ten: string; ban: boolean; o
       style={{ border: "1px solid var(--border-strong)", color: "var(--text-primary)" }}>
       <FilePenLine size={15} className="shrink-0" aria-hidden /><span>Soạn văn bản này <span className="font-normal" style={{ color: "var(--text-secondary)" }}>({ten})</span></span>
     </button>
+  );
+}
+
+/** Dưới hướng dẫn cho loại chưa có mẫu: mở ô chọn tệp của chat. Chưa gửi gì đi, người dùng còn xem tệp rồi mới bấm gửi. */
+export function MoiRaSoat({ loi, ban, onClick }: { loi: string; ban: boolean; onClick: () => void }) {
+  return (
+    <div className="mt-3">
+      <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{loi}</p>
+      <button type="button" disabled={ban} onClick={onClick}
+        className="mt-1.5 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-left text-sm font-medium outline-none transition-colors hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)] disabled:opacity-60"
+        style={{ border: "1px solid var(--border-strong)", color: "var(--text-primary)" }}>
+        <Paperclip size={15} className="shrink-0" aria-hidden />Tôi có bản sẵn, rà soát giúp
+      </button>
+    </div>
   );
 }

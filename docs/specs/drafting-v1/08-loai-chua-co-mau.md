@@ -1,6 +1,6 @@
 # Bước 8: người dùng nhờ soạn loại chưa có mẫu
 
-**Trạng thái: chủ dự án đã chốt 24/12/2026** (kết quả ở mục 9). Nhóm C đã có code (PR 8.1), sau cờ `DRAFTING_HUONG_DAN`. Câu chữ để duyệt: `09-cau-chu-huong-dan.md`.
+**Trạng thái: chủ dự án đã chốt 24/12/2026** (kết quả ở mục 9). Nhóm C (PR 8.1) và nhóm B (PR 8.2) đã có code, sau cờ `DRAFTING_HUONG_DAN`. Câu chữ để duyệt: `09-cau-chu-huong-dan.md`.
 
 ## 1. Hiện nay
 
@@ -90,7 +90,11 @@ Chủ dự án chốt 24/12/2026: điểm 1 đồng ý; điểm 2 AI đối chi�
 Nhóm A và máy kiểm link là hướng phát triển sau, nên điểm 3 chưa cần. Trong lúc đó, gặp đơn, tờ khai thì nói chưa soạn được và nên hỏi mẫu ở nơi nhận hồ sơ.
 
 Khác bản đề xuất: câu chữ rút ngắn cho vừa một màn hình điện thoại, căn cứ phụ và trích luật chỉ nằm trong file duyệt.
-Chưa xác minh được nên để trống: toà nào nhận đơn ly hôn, nơi nộp từng tờ khai, uỷ quyền ra toà, điều tương ứng trong Luật Đất đai 47/2026/QH16. Mục nhà đất tự ẩn sau 30/06/2027.
+Chưa xác minh được nên để trống: toà nào nhận đơn ly hôn, nơi nộp từng tờ khai, uỷ quyền ra toà, thủ tục sang tên xe, điều tương ứng trong Luật Đất đai 47/2026/QH16. Mục nhà đất và thuê nhà tự ẩn sau 30/06/2027.
+
+Nút [Tôi có bản sẵn, rà soát giúp] chỉ có ở loại bộ rà soát đang nhận: thuê nhà, đặt cọc, mua bán, dịch vụ, lao động, và hợp đồng với công ty, ngân hàng.
+Không có ở mượn đồ, hợp tác, gia công, bán xe và cả nhóm C: bấm vào sẽ nhận câu "chưa hỗ trợ rà soát". Bộ rà soát nhận thêm loại nào thì thêm `ra_soat` cho mục đó.
+Loại đã bật mẫu thì ra thẻ điền, không ra hướng dẫn.
 
 Các câu hỏi đã đặt ra:
 
