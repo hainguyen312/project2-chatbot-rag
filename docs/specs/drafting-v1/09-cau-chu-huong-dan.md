@@ -31,7 +31,7 @@ người dùng thấy câu cũ. AI đã đối chiếu với nguồn ghi bên d�
 
 > Mình chưa soạn được hợp đồng nhà đất. Giữa cá nhân thì phải công chứng hoặc chứng thực, giấy tay là chưa đủ.
 >
-> 1. Kiểm tra sổ, tranh chấp, kê biên.
+> 1. Kiểm tra: có sổ chưa, đất có đang tranh chấp hay bị kê biên không.
 > 2. Đến tổ chức hành nghề công chứng cùng tỉnh, thành phố, hoặc UBND xã, phường nơi có nhà đất.
 > 3. Mua bán, tặng cho thì đăng ký biến động trong 30 ngày.
 >
@@ -73,7 +73,7 @@ người dùng thấy câu cũ. AI đã đối chiếu với nguồn ghi bên d�
 >
 > 1. Tự đến tổ chức hành nghề công chứng hoặc UBND xã, phường bất kỳ, không uỷ quyền được.
 > 2. Không đi được thì mời công chứng viên tới.
-> 3. Không biết chữ hoặc bị hạn chế về thể chất thì phải có người làm chứng lập văn bản.
+> 3. Không biết chữ hoặc bị hạn chế về thể chất thì phải có người làm chứng lập văn bản, và phải công chứng hoặc chứng thực.
 >
 > **Nên mang:** giấy tờ tuỳ thân, giấy tờ tài sản.
 >
@@ -129,7 +129,7 @@ người dùng thấy câu cũ. AI đã đối chiếu với nguồn ghi bên d�
 >
 > 1. Thống nhất trước: việc được làm, tài sản, thời hạn. Không ghi thời hạn thì thường chỉ có hiệu lực 1 năm.
 > 2. Hỏi nơi nhận: cần công chứng hay chứng thực.
-> 3. Hai bên có thể công chứng ở hai nơi.
+> 3. Không đến cùng một nơi được thì hai bên có thể công chứng ở hai nơi.
 > 4. Mua nhà đất mà chỉ cầm giấy uỷ quyền thì chưa được sang tên.
 >
 > **Nên mang:** giấy tờ tuỳ thân, giấy tờ tài sản.

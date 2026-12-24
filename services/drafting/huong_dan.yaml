@@ -62,7 +62,7 @@ muc:
   het_han: 2027-06-30
   mo_dau: Mình chưa soạn được hợp đồng nhà đất. Giữa cá nhân thì phải công chứng hoặc chứng thực, giấy tay là chưa đủ.
   buoc:
-    - Kiểm tra sổ, tranh chấp, kê biên.
+    - "Kiểm tra: có sổ chưa, đất có đang tranh chấp hay bị kê biên không."
     - Đến tổ chức hành nghề công chứng cùng tỉnh, thành phố, hoặc UBND xã, phường nơi có nhà đất.
     - Mua bán, tặng cho thì đăng ký biến động trong 30 ngày.
   mang: giấy tờ tuỳ thân, giấy chứng nhận.
@@ -109,7 +109,7 @@ muc:
   buoc:
     - Tự đến tổ chức hành nghề công chứng hoặc UBND xã, phường bất kỳ, không uỷ quyền được.
     - Không đi được thì mời công chứng viên tới.
-    - Không biết chữ hoặc bị hạn chế về thể chất thì phải có người làm chứng lập văn bản.
+    - Không biết chữ hoặc bị hạn chế về thể chất thì phải có người làm chứng lập văn bản, và phải công chứng hoặc chứng thực.
   mang: giấy tờ tuỳ thân, giấy tờ tài sản.
   can_cu:
     - {nguon: dan_su, dieu: 630, trich: "b) Nội dung của di chúc không vi phạm điều cấm của luật, không trái đạo đức xã hội; hình thức di chúc không trái quy định của luật. […] 3. Di chúc của người bị hạn chế về thể chất hoặc của người không biết chữ phải được người làm chứng lập thành văn bản và có công chứng hoặc chứng thực. 4. Di chúc bằng văn bản không có công chứng, chứng thực chỉ được coi là hợp pháp, nếu có đủ các điều kiện được quy định tại khoản 1 Điều này."}
@@ -173,7 +173,7 @@ muc:
   buoc:
     - "Thống nhất trước: việc được làm, tài sản, thời hạn. Không ghi thời hạn thì thường chỉ có hiệu lực 1 năm."
     - "Hỏi nơi nhận: cần công chứng hay chứng thực."
-    - Hai bên có thể công chứng ở hai nơi.
+    - Không đến cùng một nơi được thì hai bên có thể công chứng ở hai nơi.
     - Mua nhà đất mà chỉ cầm giấy uỷ quyền thì chưa được sang tên.
   mang: giấy tờ tuỳ thân, giấy tờ tài sản.
   can_cu:

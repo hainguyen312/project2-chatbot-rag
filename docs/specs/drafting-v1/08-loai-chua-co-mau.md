@@ -119,6 +119,7 @@ Tất cả sau cờ riêng, mặc định tắt, chỉ cho người trong `DRAFT
 
 ## 11. Đo độ dài
 
-Chrome thật, khung 360×740: phần chat nhìn thấy cao 482 px (đã trừ thanh trên và ô nhập). Mỗi mục phải nằm gọn trong đó.
+Chrome thật, khung 360×740: phần chat nhìn thấy cao 482 px (đã trừ thanh trên và ô nhập). Mục tiêu là mỗi mục nằm gọn trong đó.
+Đo lại 24/12/2026 sau khi chủ dự án sửa ba câu: nhà đất 485 px, uỷ quyền tài sản 490 px, di chúc 515 px (dài hơn một dòng). Giữ nguyên câu chữ theo ý chủ dự án.
 `TOI_DA_CHU` trong `services/drafting/huong_dan.py` là trần số chữ rút ra từ lần đo này; sửa câu chữ dài sát trần thì đo lại.
 Điện thoại bật chữ lớn hoặc màn hình thấp hơn thì vẫn phải cuộn.
