@@ -1,0 +1,11 @@
+# Cài (root): xem docs/deploy/BACKUP.md mục "Lịch chạy"
+[Unit]
+Description=Chatbot — sao lưu hằng ngày, chạy bù khi máy bật lại
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+Persistent=true
+Unit=chatbot-backup.service
+
+[Install]
+WantedBy=timers.target

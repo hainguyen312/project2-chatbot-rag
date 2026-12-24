@@ -1,0 +1,24 @@
+# Cài (root): xem docs/deploy/BACKUP.md mục "Lịch chạy"
+[Unit]
+Description=Chatbot — sao lưu MySQL và MongoDB
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+# Hỏng thì thử lại sau 15 phút, tối đa 3 lần cho mỗi đợt.
+StartLimitIntervalSec=4h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+SupplementaryGroups=docker
+Environment=HOME=/home/deploy
+# Cron cũ, chạy tay hay lần thử lại vừa tạo bản đầy đủ thì không tạo thêm: bản trùng ngày sẽ đẩy bản cũ ra khỏi 7 bản.
+Environment=MIN_GIO=6
+ExecStart=/home/deploy/deploy/bin/backup.sh
+StandardOutput=append:/home/deploy/backups/backup.log
+StandardError=append:/home/deploy/backups/backup.log
+Restart=on-failure
+RestartSec=15min
+TimeoutStartSec=1800
+Nice=10
