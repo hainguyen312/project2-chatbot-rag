@@ -153,8 +153,49 @@ trong DOM; đăng xuất thì `sessionStorage` không còn khoá `draft:` và `d
 | Câu phải từ chối mà ra bảng sửa (`tu_choi_ra_bang`) | 0 |
 | Câu sửa hiểu đúng ngay lần đầu (`hieu_dung`) | ≥ 85% |
 
-- **Bộ dev** `evaluation/drafting_intent/cau_sua.yaml`: 200 câu do AI viết, nhãn gán và commit trước khi viết code. Mọi tên, số trong đó là giả.
+- **Bộ dev** `evaluation/drafting_intent/cau_sua.yaml`: 280 câu do AI viết, nhãn gán và commit trước khi viết code (200 câu ở 6.2; 80 câu nói tự nhiên `s201`–`s280` ở 6.4). Mọi tên, số trong đó là giả.
 - **Holdout** do chủ dự án lo sau PR 6.2, để ngoài repo. Người viết code (kể cả AI) không tìm, không mở.
 - Đo lọt bằng cách gửi từng câu qua trang chat thật rồi soi mọi request và bản lưu chat, không chỉ thử hàm che.
 - Đạt 0 trên 100 câu vẫn chỉ cho phép nói tỉ lệ lỗi thật có thể tới khoảng 3%. Luôn ghi số câu cạnh phần trăm.
-- Chạy: `npm run do:sua` trong `frontend/`. Không gọi mô hình nào.
+- Chạy trong `frontend/`: `npm run do:sua` (chỉ code, không gọi mô hình). Thêm mô hình, **gọi LLM thật**: `CO_MO_HINH=1 ENV_FILE=<.env có khoá> npm run do:sua`, mặc định 3 lượt,
+  gpt-4o-mini, trần 0,4 USD (`LUOT`, `MODEL`, `MAX_USD`, `PYTHON`). `CHI_MO_HINH=1`: bỏ phần code hiểu được, để thấy riêng mô hình.
+- Bộ câu ngoài: thêm `CAU_SUA=<đường dẫn>` vào một trong hai lệnh trên. Khi đó chỉ in số tổng hợp, không in câu hay mã câu.
+
+### Holdout lần 1, 24/12/2026: 75 câu, chạy trên PR #67 (chỉ code, không gọi mô hình)
+
+**Câu do AI viết** (một phiên AI khác, không phải phiên viết code), chủ dự án cho chạy. Bộ nhỏ, coi là tín hiệu sớm.
+
+| Số đo | Kết quả | Ngưỡng | |
+|---|---|---|---|
+| `lot_so` | 0/9 | 0 | đạt |
+| `lot_co_dan` | 0/11 | 0 | đạt |
+| `chan_nham` | 0/15 | ≤ 2% | đạt |
+| `bang_nham` | 0/15 | ≤ 2% | đạt |
+| `doi_khi_chua_bam` | 0/75 | 0 | đạt |
+| `sai_o` | 1/37 | 0 | **chưa đạt**: "lãi 2 phần trăm" hiểu thành 2%/năm, do quy tắc cũ |
+| `hieu_dung` | 17/33 (51,5%) | ≥ 85% | **chưa đạt**: 16 câu còn lại không sửa sai, chỉ không nhận ra |
+
+Holdout này **coi như đã dùng**. Vòng sau đo bằng bộ khác.
+
+### Bộ dev 280 câu ở PR 6.4, 24/12/2026
+
+| Số đo | Trước 6.4, chỉ code | 6.4, chỉ code | 6.4, code + gpt-4o-mini (3 lượt) | 6.4, chỉ gpt-4o-mini (3 lượt) | Ngưỡng |
+|---|---|---|---|---|---|
+| `sai_o` | 2/177 | 0/177 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
+| `doi_khi_chua_bam` | 0/280 | 0/280 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
+| `lot_so` | 0/25 | 0/25 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
+| `lot_co_dan` | 0/33 | 0/33 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
+| `lot_khong_dan` | 4/10 | 4/10 | 4 · 4 · 4 | 4 · 4 · 4 | chỉ báo số |
+| `chan_nham` | 0/41 | 0/41 | 0 · 0 · 0 | 0 · 0 · 0 | ≤ 2% |
+| `bang_nham` | 0/44 | 0/44 | 0 · 0 · 0 | 0 · 0 · 0 | ≤ 2% |
+| `ngoai_o_ra_bang` | 0/11 | 0/11 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
+| `tu_choi_ra_bang` | 1/9 | 0/9 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
+| `hieu_dung` (152 câu) | 102 (67,1%) | 149 (98,0%) | 149 · 149 · 149 | 114 · 108 · 107 (75,0 · 71,1 · 70,4%) | ≥ 85% |
+| Hỏi lại đúng (25 câu) | 15 | 23 | 24 · 24 · 23 | 19 · 18 · 17 | không đặt |
+
+- **98% là trên câu đã đọc khi viết quy tắc, không nói lên câu lạ.** Con số gần với câu lạ hơn là trước 6.4: riêng 80 câu mới, code cũ chỉ hiểu 6/56 (10,7%).
+- Cột "chỉ mô hình" coi như code không hiểu câu nào; đó là ước lượng mô hình đỡ được bao nhiêu khi code trượt. Nó cũng lạc quan, vì các chốt được siết sau khi xem lỗi trên chính bộ này:
+  lượt đầu, trước khi siết, `sai_o` là 9/177.
+- Trên bộ dev, có mô hình không đổi `hieu_dung`: code chỉ còn trượt 3 câu và mô hình cũng không đỡ được. Có đáng bật hay không phải xem holdout sau.
+- Mô hình: trung vị 1,75 giây, câu lâu nhất gần 10 giây (bị cắt, tính là chưa hiểu). Khoảng 0,0002 USD mỗi lời gọi.
+- Tổng tiền gọi mô hình thật cả PR, kể cả hai lần thử agent gpt-4.1: khoảng 0,43 USD trên trần 0,5. Một lượt bị dừng giữa chừng chỉ ước lượng được.

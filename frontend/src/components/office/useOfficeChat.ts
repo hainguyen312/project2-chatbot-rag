@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { chatActions, provisionalTitle, useChatStore, type Message } from "@/store/chat-store";
 import { insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
-import { DRAFTING, historyForLLM } from "@/lib/drafting";
+import { DRAFTING, dangSoan, historyForLLM } from "@/lib/drafting";
 import { boChan, chanGui, lichSuGui, nhoDaChan, themKhay, useKhay, type KetQuaChan } from "@/lib/chan-gui";
 import { choDuocSoan, duocSoan, useTinhTrang } from "@/lib/draft-luu";
 import { mergedMapping, validIds } from "@/lib/review-chat";
@@ -155,6 +155,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
               user_id: userId,
               chat_id: chatId,
               ...(law ? { hoi_luat: true } : {}),
+              ...(duocSoan(null, user?.uid ?? null) && dangSoan(history) ? { co_van_ban: true } : {}),
             }),
           });
           if (!res.ok || !res.body) {
@@ -204,7 +205,7 @@ export function useOfficeChat(mock: boolean, initialChatId: string | null = null
       };
       return { reply, failed: failed ?? (answer.trim() ? null : "Văn phòng chưa thể trả lời. Vui lòng thử lại.") };
     },
-    [getIdToken, userId],
+    [getIdToken, userId, user],
   );
 
   const send = useCallback(

@@ -148,7 +148,7 @@ class _Resp(SimpleNamespace):
 
 def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src: str = SRC) -> dict:
     """Chạy đúng mã của rag_chat, rag_stream, chat_title, _chat_may_remember với phụ thuộc giả; `goi` ghi các lời gọi ra ngoài."""
-    names = {"rag_chat", "rag_stream", "chat_title", "_chat_may_remember", "_sse_stage", "_classify", "_nhan_dien_soan"}
+    names = {"rag_chat", "rag_stream", "chat_title", "_chat_may_remember", "_sse_stage", "_classify", "_nhan_dien_soan", "_rag_chat", "_canh_the"}
     body = []
     for n in ast.parse(src).body:
         if isinstance(n, ast.FunctionDef) and n.name in names:
@@ -197,7 +197,7 @@ def _endpoints(run_pre_retrieve, Action, goi: dict, loi_agent: bool = False, src
 
 def _req(prompt: str, history=(), hoi_luat=False):
     return SimpleNamespace(prompt=prompt, history=[SimpleNamespace(model_dump=lambda m=m: dict(m)) for m in history],
-                           query_mode="normal", user_id=None, chat_id="c1", review_id=None, review_ids=[], intake_id=None, hoi_luat=hoi_luat, ho_tro_the=False, the_dang_mo=None)
+                           query_mode="normal", user_id=None, chat_id="c1", review_id=None, review_ids=[], intake_id=None, hoi_luat=hoi_luat, ho_tro_the=False, the_dang_mo=None, co_van_ban=False)
 
 
 def _stream(ns, prompt, history=(), hoi_luat=False) -> list[dict]:

@@ -532,7 +532,7 @@ def _src(name):
     return ast.get_source_segment(SRC, _fn(name))
 
 
-@pytest.mark.parametrize("ep", ["rag_chat", "rag_stream"])
+@pytest.mark.parametrize("ep", ["_rag_chat", "rag_stream"])
 def test_endpoints_wired(ep):
     s = _src(ep)
     assert "_chat_contract(req, uid)" in s                       # kiểm chủ sở hữu mỗi lượt

@@ -237,6 +237,7 @@ class RagChatRequest(BaseModel):
     # không có giá trị nào của thẻ. Sai dạng thì coi như không có thẻ.
     ho_tro_the: bool = False
     the_dang_mo: Optional[Any] = None
+    co_van_ban: bool = False       # đoạn chat có thẻ điền hoặc văn bản đang soạn: agent không được nói là đã đổi nó (drafting/khong_doi.py)
 
 
 class RagChatResponse(BaseModel):
@@ -282,6 +283,11 @@ def _nhan_dien_soan(req: "RagChatRequest", prompt: str, uid: str):
     """Yêu cầu soạn thảo, xét trước run_pre_retrieve. None: tắt cờ, ngoài DRAFTING_USERS hoặc không áp dụng, chat chạy như cũ."""
     return drafting.nhan_dien(prompt, uid=uid, ho_tro_the=req.ho_tro_the, the=req.the_dang_mo, hoi_luat=req.hoi_luat, client=oai_client,
                               chat_co_hop_dong=bool(req.review_id or req.review_ids or req.intake_id))
+
+
+def _canh_the(req: "RagChatRequest", uid: str) -> bool:
+    """Đoạn chat có thẻ hoặc văn bản, và người này được soạn."""
+    return req.co_van_ban is True and drafting.flags.cho(uid)
 
 
 def _safe_normalized_query(prompt: str, rewritten: Optional[str]) -> str:
@@ -561,6 +567,13 @@ def post_feedback(req: FeedbackRequest) -> Dict[str, bool]:
 
 @app.post("/rag/chat", response_model=RagChatResponse)
 def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChatResponse:
+    r = _rag_chat(req, uid)
+    if _canh_the(req, uid) and r.action != "draft":      # agent không đổi được thẻ thì không được nói là đã đổi
+        r.answer = drafting.khong_doi.loc(r.answer)
+    return r
+
+
+def _rag_chat(req: RagChatRequest, uid: str) -> RagChatResponse:
     req.user_id = uid  # luôn từ token, bỏ user_id client gửi
     usage_meter.bind(request_id=usage_meter.new_request_id(), user_id=uid, endpoint="chat")
     prompt = req.prompt.strip()
@@ -642,6 +655,7 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
         and ctx is None
         and not _chat_has_contract_marks(req)
         and kq is None
+        and not _canh_the(req, uid)
     )
     if use_cache:
         try:
@@ -679,7 +693,8 @@ def rag_chat(req: RagChatRequest, uid: str = Depends(question_quota)) -> RagChat
             history=latest_history,
             situation_mode=is_situation,
             rerank_query=normalized_query,
-            system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else "", safety_replies.chi_dan(kq)),
+            system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else "", safety_replies.chi_dan(kq),
+                                             drafting.khong_doi.CHI_DAN if _canh_the(req, uid) else ""),
             extra_tools=ctx.tools() if ctx else None,
             tool_executor=ctx,
         )
@@ -851,6 +866,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
             and ctx is None
             and not _chat_has_contract_marks(req)
             and kq is None
+            and not _canh_the(req, uid)
         )
         if use_cache:
             try:
@@ -883,7 +899,8 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
             for ev in agent_events(
                 openai_client=oai_client, retriever=two_stage_retriever, neo4j_driver=neo4j_driver,
                 user_prompt=user_for_agent, history=latest_history, situation_mode=is_situation,
-                rerank_query=normalized_query, system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else "", safety_replies.chi_dan(kq)),
+                rerank_query=normalized_query, system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else "", safety_replies.chi_dan(kq),
+                                             drafting.khong_doi.CHI_DAN if _canh_the(req, uid) else ""),
                 stream=True, extra_tools=ctx.tools() if ctx else None, tool_executor=ctx,
             ):
                 t = ev["type"]
@@ -950,7 +967,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
     # Mỗi bước của generator chạy trong threadpool với context mới → gắn nhãn đo chi phí ở từng bước
     meter_tags = {"request_id": usage_meter.new_request_id(), "user_id": uid, "endpoint": "stream"}
     return StreamingResponse(
-        with_heartbeat(usage_meter.scoped_iter(event_stream(), meter_tags), SSE_HEARTBEAT_S),
+        with_heartbeat(usage_meter.scoped_iter(drafting.khong_doi.loc_sse(event_stream()) if _canh_the(req, uid) else event_stream(), meter_tags), SSE_HEARTBEAT_S),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -1115,6 +1132,21 @@ def _enforce_user_match(path_user_id: str, authorization: Optional[str]) -> str:
         return auth_guard.enforce_user_match(path_user_id, authorization, fb_auth.verify_id_token)
     except auth_guard.AuthError as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+class DraftEditRequest(BaseModel):
+    loai: Any = None
+    cau: Any = None                # câu đã thay mọi giá trị bằng nhãn
+
+
+@app.post("/drafting/edit")
+def drafting_edit(req: DraftEditRequest, request: Request, uid: str = Depends(require_login)) -> Dict[str, Any]:
+    """Cờ DRAFTING_SUA_LLM: ghép nhãn với ô cho câu sửa mà trình duyệt chưa hiểu. {"viec": null} là không dùng được, trình duyệt nói chưa hiểu."""
+    if not drafting.flags.sua_llm(uid) or req.loai not in drafting.flags.loai_bat():
+        raise HTTPException(status_code=404, detail="Not Found")
+    question_quota(request, uid, (None, False))
+    usage_meter.bind(request_id=usage_meter.new_request_id(), user_id=uid, endpoint="draft_edit")
+    return drafting.sua_llm.hoi(oai_client, req.loai, req.cau) or {"viec": None, "doi": []}
 
 
 @app.get("/drafting/types/{ma}")

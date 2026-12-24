@@ -121,6 +121,6 @@ def test_five_current_failures_are_no_longer_greetings(pipeline, monkeypatch):  
 
 def test_wiring_in_source():
     than = {n.name: ast.unparse(n) for n in ast.parse(SRC).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
-    for f in ("rag_chat", "rag_stream"):
+    for f in ("_rag_chat", "rag_stream"):
         assert than[f].index("_nhan_dien_soan(") < than[f].index("_classify(")
     assert "ho_tro_the: bool = False" in than["RagChatRequest"] and "the_dang_mo: Optional[Any] = None" in than["RagChatRequest"]

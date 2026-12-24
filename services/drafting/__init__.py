@@ -8,7 +8,7 @@ from typing import Any, Optional
 
 from services import chat_safety
 
-from . import flags, intent, llm, su_kien
+from . import flags, intent, khong_doi, llm, su_kien, sua_llm  # noqa: F401
 from .intent import KetQua  # noqa: F401
 from .types import LOAI
 

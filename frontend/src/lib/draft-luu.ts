@@ -10,7 +10,7 @@ import { hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
 
 export type DongY = { phien_ban: number; tieu_de: string; doan: string[]; dong_y: string; khong: string };
 /** `soan`: tài khoản này được soạn văn bản (DRAFTING_USERS ở backend); null: chưa hỏi được. */
-export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null; soan: boolean | null };
+export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null; soan: boolean | null; /** Được hỏi mô hình khi chưa hiểu câu sửa (DRAFTING_SUA_LLM). */ sua_llm?: boolean };
 export type DongLuu = { id: string; ma_the: string; loai: string; ten: string; tao_luc: string; sua_luc: string; so_phien_ban: number; mo_duoc: boolean };
 type BanLuu = { so: number; luc: string; mo_duoc: boolean; vai_tro?: string; v?: GiaTri; mau_da_doi?: boolean; o_khong_luu?: string[] };
 export type VanBanLuu = DongLuu & { ban: BanLuu[]; mau: MauVanBan | null };
@@ -67,7 +67,7 @@ export async function taiTinhTrang(uid: string, token: LayToken): Promise<TinhTr
   if (r.ok) ghiNho(uid, soan ? "soan" : r.d.con_van_ban === true || (r.d.con_van_ban !== false && nho) ? "van" : null);
   // Chưa kiểm được còn văn bản hay không: chỉ coi là có thể còn khi trình duyệt này từng thấy tài khoản được soạn hoặc có văn bản
   const dongY = cauDung(r.d.dong_y) ? r.d.dong_y : null;
-  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan };
+  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan, ...(r.ok && soan && r.d.sua_llm === true ? { sua_llm: true } : {}) };
   if (tt?.uid === uid) dat(uid, d);
   return d;
 }
