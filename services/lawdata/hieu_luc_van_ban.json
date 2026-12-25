@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Tra ngày 25/12/2026. Chủ dự án duyệt ngày 25/12/2026 mọi dòng hết hiệu lực và còn hiệu lực (duyet = true); dòng chưa xác minh để null và script không nạp. het_hieu_luc_tu = ngày đầu tiên không còn hiệu lực, ghi cả ở dòng còn hiệu lực đã có ngày hết. thay_the_boi: nhiều số hiệu thì cách nhau bằng dấu phẩy.",
+ "ghi_chu": "Tra ngày 25/12/2026. Chủ dự án duyệt ngày 25/12/2026 mọi dòng hết hiệu lực và còn hiệu lực (duyet = true); dòng chưa xác minh để null và script không nạp. het_hieu_luc_tu = ngày đầu tiên không còn hiệu lực, ghi cả ở dòng còn hiệu lực đã có ngày hết. thay_the_boi: nhiều số hiệu thì cách nhau bằng dấu phẩy. luu_y_rieng: phần của văn bản có mốc khác cả văn bản, hiện kèm nhãn tới hết ngày den_het. Hai dòng muc NAP là luật nạp thêm từ Công báo (docs/bao-cao/luat-can-nap.md).",
  "van_ban": [
   {
    "muc": "A4",
@@ -1435,13 +1435,13 @@
    "loai": "Luật",
    "ten": "Hôn nhân và gia đình ngày 19/06/2014 của Quốc hội",
    "so_dieu": 133,
-   "ket_luan": "chua_xac_minh",
+   "ket_luan": "con_hieu_luc",
    "het_hieu_luc_tu": null,
    "thay_the_boi": null,
-   "nguon_url": null,
+   "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-109-2026-nd-cp-469352.htm",
    "trich": null,
-   "ghi_chu": "Không thấy câu bãi bỏ trong 362 luật, pháp lệnh đã đọc trên Công báo.",
-   "duyet": null
+   "ghi_chu": "Bằng chứng gián tiếp: Nghị định 109/2026/NĐ-CP ngày 1/4/2026 lấy làm căn cứ.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1463,13 +1463,13 @@
    "loai": "Bộ luật",
    "ten": "Dân sự ngày 24/11/2015 của Quốc hội",
    "so_dieu": 689,
-   "ket_luan": "chua_xac_minh",
+   "ket_luan": "con_hieu_luc",
    "het_hieu_luc_tu": null,
    "thay_the_boi": null,
-   "nguon_url": null,
+   "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-27-2026-qh16-472123.htm",
    "trich": null,
-   "ghi_chu": "Không thấy câu bãi bỏ trong 362 luật, pháp lệnh đã đọc trên Công báo.",
-   "duyet": null
+   "ghi_chu": "Luật 27/2026/QH16 Điều 5 khoản 2 dẫn chiếu Bộ luật này cho hợp đồng giao kết từ 1/1/2028.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1883,13 +1883,13 @@
    "loai": "Bộ luật",
    "ten": "Bộ Luật lao động ngày 20/11/2019 của Quốc hội",
    "so_dieu": 220,
-   "ket_luan": "chua_xac_minh",
+   "ket_luan": "con_hieu_luc",
    "het_hieu_luc_tu": null,
    "thay_the_boi": null,
-   "nguon_url": null,
+   "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-52-2026-qh16-472146.htm",
    "trich": null,
-   "ghi_chu": "Không thấy câu bãi bỏ trong 362 luật, pháp lệnh đã đọc trên Công báo.",
-   "duyet": null
+   "ghi_chu": "Luật 52/2026/QH16 chỉ sửa một số điều, từ 1/3/2027.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2821,13 +2821,13 @@
    "loai": "Luật",
    "ten": "Luật Bảo vệ quyền lợi người tiêu dùng ngày 20/06/2023 của Quốc hội",
    "so_dieu": 80,
-   "ket_luan": "chua_xac_minh",
+   "ket_luan": "con_hieu_luc",
    "het_hieu_luc_tu": null,
    "thay_the_boi": null,
-   "nguon_url": null,
+   "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-27-2026-qh16-472123.htm",
    "trich": null,
-   "ghi_chu": "Không thấy câu bãi bỏ trong 362 luật, pháp lệnh đã đọc trên Công báo.",
-   "duyet": null
+   "ghi_chu": "Luật 27/2026/QH16 Điều 4 sửa một số điều, từ 1/7/2027.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2905,13 +2905,13 @@
    "loai": "Luật",
    "ten": "Thương mại ngày 14/06/2005 của Quốc hội",
    "so_dieu": 324,
-   "ket_luan": "chua_xac_minh",
+   "ket_luan": "con_hieu_luc",
    "het_hieu_luc_tu": null,
    "thay_the_boi": null,
-   "nguon_url": null,
+   "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-27-2026-qh16-472123.htm",
    "trich": null,
-   "ghi_chu": "Không thấy câu bãi bỏ trong 362 luật, pháp lệnh đã đọc trên Công báo. Luật 27/2026/QH16 bãi bỏ một phần từ 1/1/2028.",
-   "duyet": null
+   "ghi_chu": "Luật 27/2026/QH16 bãi bỏ một phần từ 1/7/2027 và 1/1/2028 (Chương VII, chế tài), không bãi bỏ cả luật nên không ghi ngày hết.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3087,13 +3087,13 @@
    "loai": "Bộ luật",
    "ten": "Tố tụng dân sự ngày 25/11/2015 của Quốc hội",
    "so_dieu": 517,
-   "ket_luan": "chua_xac_minh",
+   "ket_luan": "con_hieu_luc",
    "het_hieu_luc_tu": null,
    "thay_the_boi": null,
-   "nguon_url": null,
+   "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-142-2025-qh15-468702.htm",
    "trich": null,
-   "ghi_chu": "Không thấy câu bãi bỏ trong 362 luật, pháp lệnh đã đọc trên Công báo.",
-   "duyet": null
+   "ghi_chu": "Luật 142/2025/QH15 sửa một số điều.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3738,6 +3738,39 @@
    "trich": null,
    "ghi_chu": "Không thấy câu bãi bỏ trong 362 luật, pháp lệnh đã đọc trên Công báo.",
    "duyet": null
+  },
+  {
+   "muc": "NAP",
+   "so_hieu": "31/2024/QH15",
+   "loai": "Luật",
+   "ten": "Đất đai ngày 18/01/2024 của Quốc hội",
+   "so_dieu": 260,
+   "ket_luan": "con_hieu_luc",
+   "het_hieu_luc_tu": "2027-07-01",
+   "thay_the_boi": "47/2026/QH16",
+   "nguon_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/198-vbhn-vpqh.signed.pdf",
+   "trich": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2027 (…). 4. Bảng giá đất và hệ số điều chỉnh giá đất theo quy định của Luật này được ban hành để áp dụng từ ngày 01 tháng 01 năm 2028. Các quy định về giá đất tại Luật Đất đai số 31/2024/QH15, Nghị quyết số 254/2025/QH15 được áp dụng cho các trường hợp đến hết ngày 31 tháng 12 năm 2027.",
+   "ghi_chu": "Điều 109 Luật Đất đai 47/2026/QH16, trích trong chú thích của văn bản hợp nhất tháng 12/2026. Luật 47/2026 chưa có trên Công báo điện tử ngày 25/12/2026.",
+   "luu_y_rieng": {
+    "noi_dung": "Riêng quy định về giá đất của Luật 31/2024/QH15 được áp dụng đến hết ngày 31/12/2027.",
+    "den_het": "2027-12-31"
+   },
+   "duyet": true
+  },
+  {
+   "muc": "NAP",
+   "so_hieu": "27/2023/QH15",
+   "loai": "Luật",
+   "ten": "Nhà ở ngày 27/11/2023 của Quốc hội",
+   "so_dieu": 198,
+   "ket_luan": "con_hieu_luc",
+   "het_hieu_luc_tu": "2027-07-01",
+   "thay_the_boi": "56/2026/QH16",
+   "nguon_url": "https://batdongsan.baoxaydung.vn/bo-xay-dung-bien-soan-tai-lieu-gioi-thieu-luat-nha-o-2026-192261211200400857.htm",
+   "trich": null,
+   "nguon_thu_cap": true,
+   "ghi_chu": "Nguồn thứ cấp (Báo Xây dựng, dẫn tài liệu của Bộ Xây dựng: Luật 56/2026/QH16 thay thế Luật 27/2023/QH15, có hiệu lực từ 01/7/2027), chủ dự án duyệt ngày 25/12/2026. Khi Công báo đăng Luật 56/2026/QH16 thì đối chiếu câu bãi bỏ và thay link.",
+   "duyet": true
   }
  ]
 }

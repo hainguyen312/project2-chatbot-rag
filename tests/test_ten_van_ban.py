@@ -134,3 +134,46 @@ def test_agent_drops_the_year_only_when_forced_by_a_named_document(monkeypatch, 
     assert _tim_web(monkeypatch, fake_retriever, scripted_client, "Luật AI thì sao", "Luật AI 2026", tra) == ["Luật AI"]
     assert _tim_web(monkeypatch, fake_retriever, scripted_client, "Luật AI thì sao", "Luật AI 2026") == ["Luật AI 2026"]               # mô hình tự tìm
     assert _tim_web(monkeypatch, fake_retriever, scripted_client, "mức phạt mũ bảo hiểm", "mức phạt mũ 2026", tra) == ["mức phạt mũ 2026"]   # buộc vì lý do khác
+
+
+# ── Luật nạp thêm từ Công báo: đề mục là "Luật Đất đai", Pháp Điển ghi "Đất đai" ──
+def CB(ten, so):
+    return {"mapc": f"VB:{so}:D1", "source": "phapdien", "score": 0.9, "tendemuc": f"Luật {ten}", "ten": "Điều 1. Phạm vi điều chỉnh",
+            "vbqppl": f"(Điều 1 Luật số {so} theo văn bản hợp nhất số 06/VBHN-VPQH, có hiệu lực thi hành kể từ ngày 01/08/2024)"}
+
+
+LUAT = {"DD": CB("Đất đai", "31/2024/QH15"), "NO": CB("Nhà ở", "27/2023/QH15"), "BHXH": CB("Bảo hiểm xã hội", "41/2024/QH15"),
+        "GT": CB("Trật tự, an toàn giao thông đường bộ", "36/2024/QH15"), "CT": CB("Cư trú", "68/2020/QH14"), "TNCN": CB("Thuế thu nhập cá nhân", "109/2025/QH15"),
+        "QLT": CB("Quản lý thuế", "108/2025/QH15"), "AI": CB("Trí tuệ nhân tạo", "134/2025/QH15"), "CC": CB("Công chứng", "46/2024/QH15")}
+TEN_LUAT = [
+    ("DD", "luật đất đai quy định gì"), ("DD", "luat dat dai quy dinh gi"), ("DD", "Luật Đất đai 2024 về thu hồi đất"), ("DD", "LĐĐ là gì, luật 31/2024/QH15"), ("DD", "Luật ĐĐ 2024 điều 1"),
+    ("NO", "luật nhà ở về chung cư"), ("NO", "luat nha o ve chung cu"), ("NO", "Luật Nhà ở 2023"), ("NO", "luật số 27/2023/QH15"),
+    ("BHXH", "Luật bảo hiểm xã hội về thai sản"), ("BHXH", "luat bao hiem xa hoi 2024"), ("BHXH", "Luật BHXH mới"), ("BHXH", "luat BHXH ve luong huu"), ("BHXH", "luật bảo hiểm nói gì về lương hưu"),
+    ("GT", "luật trật tự, an toàn giao thông đường bộ"), ("GT", "luat trat tu an toan giao thong duong bo"), ("GT", "Luật ATGT"), ("GT", "luat ATGT"), ("GT", "Luật TTATGT đường bộ"),
+    ("GT", "luật giao thông về nồng độ cồn"), ("GT", "luat giao thong duong bo"), ("GT", "luật an toàn giao thông"), ("GT", "luật trật tự ATGT đường bộ 2024"),
+    ("CT", "luật cư trú 2020"), ("CT", "luat cu tru dang ky tam tru"), ("CT", "luật hộ khẩu mới"), ("CT", "luật tạm trú"), ("CT", "Luật 68/2020/QH14"),
+    ("TNCN", "luật thuế thu nhập cá nhân"), ("TNCN", "luat thue thu nhap ca nhan 2025"), ("TNCN", "Luật TNCN"), ("TNCN", "luật thuế TNCN"), ("TNCN", "luat thue TNCN moi"), ("TNCN", "Luật thuế TNCN 2025 giảm trừ"),
+    ("QLT", "luật quản lý thuế"), ("QLT", "luat quan ly thue 2025"), ("QLT", "Luật QLT"), ("QLT", "Luật quản lý thuế 108/2025/QH15"),
+    ("AI", "luật AI"), ("AI", "luat ai thi sao"), ("AI", "Luật trí tuệ nhân tạo"), ("AI", "luat tri tue nhan tao 2025"), ("AI", "Luật TTNT"),
+    ("CC", "luật công chứng"), ("CC", "luat cong chung 2024"), ("CC", "Luật công chứng về di chúc"),
+]
+
+
+@pytest.mark.parametrize("ma, cau", TEN_LUAT)
+def test_luat_nap_them_duoc_nhan_theo_ten(ma, cau):
+    assert T.tim(cau) and not T.ngoai_ket_qua([cau], [*LAC_DE[2:], LUAT[ma]])
+    khac = [h for k, h in LUAT.items() if k != ma]
+    assert T.ngoai_ket_qua([cau], khac)                              # chỉ có tám luật kia thì vẫn phải tìm web
+
+
+@pytest.mark.parametrize("cau, h", [
+    ("Luật Đất đai 2013", LUAT["DD"]), ("luật 45/2013/QH13", LUAT["DD"]), ("Luật Đường bộ", LUAT["GT"]), ("luật giao thông đường thủy", LUAT["GT"]), ("luật giao thông đường sắt", LUAT["GT"]),
+    ("Luật thuế TNDN", LUAT["TNCN"]), ("Luật thuế GTGT", LUAT["TNCN"]), ("Luật BHYT", LUAT["BHXH"]), ("luật bảo hiểm y tế", LUAT["BHXH"]), ("Luật An toàn thực phẩm", LUAT["GT"]),
+    ("Luật ATTP", LUAT["GT"]), ("Luật An toàn thông tin mạng", LUAT["GT"]), ("Luật Sở hữu trí tuệ", LUAT["AI"]), ("Luật Luật sư", PD("Dân sự")),
+])
+def test_luat_gan_ten_thi_khong_nhan(cau, h):
+    assert T.ngoai_ket_qua([cau], [h])
+
+
+def test_de_muc_luat_su_khong_bi_cat():
+    assert not T.ngoai_ket_qua(["Luật Luật sư"], [PD("Luật sư")]) and not T.ngoai_ket_qua(["Luật Luật sư"], [CB("Luật sư", "30/2026/QH16")])

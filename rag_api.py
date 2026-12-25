@@ -620,7 +620,8 @@ def _rag_chat(req: RagChatRequest, uid: str) -> RagChatResponse:
         else history_for_processing
     )
     latest_history = base[-10:]
-    normalized_query = _safe_normalized_query(prompt, rewrite_query_v2(prompt, latest_history))
+    viet_lai = rewrite_query_v2(prompt, latest_history)
+    normalized_query = _safe_normalized_query(prompt, viet_lai)
 
     # Có lời riêng đứng trước phần luật → code đã thấy việc pháp luật, không hỏi LLM có trong phạm vi không
     intent_result = "Có" if kq else detect_intent(normalized_query) or "Có"
@@ -698,6 +699,7 @@ def _rag_chat(req: RagChatRequest, uid: str) -> RagChatResponse:
                                              drafting.khong_doi.CHI_DAN if _canh_the(req, uid) else ""),
             extra_tools=ctx.tools() if ctx else None,
             tool_executor=ctx,
+            linh_vuc=getattr(viet_lai, "linh_vuc", None),
         )
     except Exception as e:
         return RagChatResponse(
@@ -828,7 +830,8 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
         )
         latest_history   = base[-10:]
         yield _sse_stage("secretary", "Thư ký đang chuẩn hoá câu hỏi...")
-        normalized_query = _safe_normalized_query(prompt, rewrite_query_v2(prompt, latest_history))
+        viet_lai = rewrite_query_v2(prompt, latest_history)
+        normalized_query = _safe_normalized_query(prompt, viet_lai)
 
         intent_result = "Có" if kq else detect_intent(normalized_query) or "Có"
         yield _sse_stage(
@@ -903,6 +906,7 @@ def rag_stream(req: RagChatRequest, uid: str = Depends(question_quota)):
                 rerank_query=normalized_query, system_prompt_extra=_join_blocks(memory_block, ctx.context() if ctx else "", safety_replies.chi_dan(kq),
                                              drafting.khong_doi.CHI_DAN if _canh_the(req, uid) else ""),
                 stream=True, extra_tools=ctx.tools() if ctx else None, tool_executor=ctx,
+                linh_vuc=getattr(viet_lai, "linh_vuc", None),
             ):
                 t = ev["type"]
                 if t == "tool":

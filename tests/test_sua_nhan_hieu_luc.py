@@ -89,10 +89,11 @@ def test_shipped_list_approves_only_decided_rows():
     for r in rows:
         assert r["ket_luan"] in ("het_hieu_luc", "con_hieu_luc", "chua_xac_minh")
         assert r["duyet"] is (None if r["ket_luan"] == "chua_xac_minh" else True), r["so_hieu"]     # chủ dự án duyệt 25/12/2026
-        assert r["ket_luan"] == "chua_xac_minh" or r["nguon_url"].startswith(("https://congbao.chinhphu.vn/", "https://datafiles.chinhphu.vn/", "https://vanban.chinhphu.vn/"))
+        assert r["ket_luan"] == "chua_xac_minh" or r.get("nguon_thu_cap") or r["nguon_url"].startswith(("https://congbao.chinhphu.vn/", "https://datafiles.chinhphu.vn/", "https://vanban.chinhphu.vn/"))
         assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= "2026-12-25" and r["thay_the_boi"] and r["trich"])
         # Còn hiệu lực mà đã có luật thay thế thì phải có ngày hết, và ngược lại
         assert r["ket_luan"] != "con_hieu_luc" or bool(r["het_hieu_luc_tu"]) == bool(r["thay_the_boi"])
         assert len(r["thay_the_boi"] or "") <= 80                   # vanban.thay_the_boi VARCHAR(80)
+    assert [r["so_hieu"] for r in rows if r.get("nguon_thu_cap")] == ["27/2023/QH15"]     # chủ dự án duyệt riêng; Công báo chưa đăng Luật 56/2026/QH16
     hinh_su = {r["so_hieu"]: r["het_hieu_luc_tu"] for r in rows if r["so_hieu"] in ("100/2015/QH13", "101/2015/QH13")}
     assert hinh_su == {"100/2015/QH13": "2027-03-01", "101/2015/QH13": "2027-03-01"}

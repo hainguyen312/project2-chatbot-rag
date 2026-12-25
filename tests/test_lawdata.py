@@ -174,8 +174,8 @@ def test_compute_diff_matches_existing_articles_by_number_and_document():
 def test_parse_congbao_page():
     html = ('<title>Thông tư số 166/2026/TT-BTC bãi bỏ</title> Ban hành: 02/11/2026 - Hiệu lực: 20/12/2026 '
             '<a data-href="https://congbaocdn.chinhphu.vn/1/2026/11/12/470909_signed.pdf">x</a>')
-    pdf, hints = parse_congbao_page(html, "https://congbao.chinhphu.vn/van-ban/x.htm")
-    assert pdf.endswith("470909_signed.pdf")
+    pdfs, hints = parse_congbao_page(html, "https://congbao.chinhphu.vn/van-ban/x.htm")
+    assert [p.rsplit("/", 1)[1] for p in pdfs] == ["470909_signed.pdf"]
     assert hints == {"ngay_ban_hanh": "2026-11-02", "hieu_luc_tu": "2026-12-20",
                      "tieu_de_trang": "Thông tư số 166/2026/TT-BTC bãi bỏ"}
     with pytest.raises(SourceError):

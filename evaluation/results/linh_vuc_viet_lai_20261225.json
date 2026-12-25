@@ -1,0 +1,297 @@
+{
+ "model": [
+  "gpt-4o-mini-2024-07-18"
+ ],
+ "chi": {
+  "usd": 0.37334265000000044,
+  "vao": 3171963,
+  "cache": 1568128,
+  "ra": 25263,
+  "goi": 2305
+ },
+ "nguong": {
+  "bat_duoc": 0.85,
+  "oan": 0.03
+ },
+ "luot": {
+  "moi_1": {
+   "so_cau": 472,
+   "thieu": 45,
+   "bat": 40,
+   "oan": 39,
+   "gan": 48,
+   "gan_chon": 28,
+   "ti_le_bat": 0.8889,
+   "ti_le_oan": 0.0826,
+   "dat": false,
+   "buoc": {
+    "truoc_b": 139,
+    "gop_b": 205,
+    "ti_le_truoc": 0.2945,
+    "ti_le_gop": 0.4343,
+    "them_theo_nhan": {
+     "thieu": 23,
+     "gan": 21,
+     "co": 22
+    },
+    "thieu_bi_buoc": 42
+   },
+   "cau_sot": [
+    "bán xe máy cho người ta rồi mà họ không chịu sang tên",
+    "tổng đài nhà mạng trừ tiền sai mà không ai giải quyết",
+    "cầm dao làm bếp mang ra đường có bị phạt không",
+    "cãi nhau với chủ trọ muốn nổ đầu, tiền điện thu 5 nghìn một số có đúng không"
+   ],
+   "cau_oan": {
+    "Lao động nữ đang mang thai có bị sa thải không?": "Bảo hiểm xã hội",
+    "Cho tôi xem toàn văn điều luật quy định về bảo vệ thai sản của lao động nữ.": "Bảo hiểm xã hội",
+    "Tôi đã khiếu nại lần hai lên chủ tịch tỉnh về quyết định thu hồi đất của huyện, và đơn tôi gửi đã hơn 10 ngày rồi. Tôi cũng đã nộp đơn kiện ra Tòa án về việc này. Vậy chủ tịch tỉnh có bắt buộc phải thụ lý giải quyết khiếu nại của tôi không?": "Đất đai",
+    "Tôi cho bạn mượn tài khoản ngân hàng của mình để nhận tiền, giờ tôi muốn đóng tài khoản này thì ngân hàng có thể đóng không, và tôi có phải làm gì thêm không?": "Các tổ chức tín dụng",
+    "Tôi đang làm ăn xa, muốn cho người bạn thân mượn tài khoản ngân hàng của tôi để nhận và chuyển tiền giúp bạn ấy trong vài tháng thì có được không?": "Các tổ chức tín dụng",
+    "Tôi muốn biết ai sẽ phụ trách việc phân hạng đất để tính thuế sử dụng cho đất nông nghiệp của gia đình tôi?": "Đất đai",
+    "Nếu tôi muốn xây dựng một công trình hạ tầng đo đạc cho dự án của mình, tôi cần thực hiện những thủ tục gì để được cấp đất và đảm bảo tuân thủ quy định pháp luật?": "Đất đai",
+    "Nếu một dự án xây dựng của tôi không tuân thủ đúng quy hoạch đã được phê duyệt thì tôi có bị phạt tiền hay phải sửa đổi gì không?": "Xây dựng",
+    "Nếu tôi đang nợ lệ phí trước bạ khi sở hữu một mảnh đất, thì tôi có thể chuyển nhượng mảnh đất đó cho người khác hay không?": "Đất đai",
+    "Nếu tôi là một doanh nghiệp nhỏ và muốn chuyển nhượng quyền sở hữu trí tuệ của sản phẩm sáng chế của mình cho một công ty khác, thì tôi cần thực hiện những thủ tục gì để việc chuyển nhượng này hợp pháp?": "Sở hữu trí tuệ",
+    "Tôi đã nộp hồ sơ xin cấp giấy phép xây dựng, nhưng không biết sau bao lâu thì tôi sẽ nhận được phản hồi từ Ủy ban nhân dân cấp xã?": "Xây dựng",
+    "Ngân hàng của tôi có cần phải xây dựng kho tiền không, và nếu có thì phải tuân theo những tiêu chuẩn nào?": "Các tổ chức tín dụng",
+    "Nếu tôi vô tình làm hư hại một công trình điện lực quan trọng, tôi có thể bị phạt như thế nào?": "Điện lực",
+    "Tôi sống gần bờ biển và đang có ý định xây dựng một công trình nghỉ dưỡng, vậy tôi cần biết thông tin nào về chế độ sóng ven bờ để đảm bảo an toàn cho công trình của mình?": "Xây dựng",
+    "Nếu tôi có nhiều thửa đất ở tại các quận khác nhau trong cùng một tỉnh, tôi cần phải tính thuế cho từng thửa đất hay có cách nào khác để khai thuế cho tổng diện tích đất của mình không?": "Đất đai",
+    "Tôi đang cần tìm một người giám định có kinh nghiệm trong lĩnh vực xây dựng để hỗ trợ trong vụ tranh chấp về chất lượng công trình, làm sao để biết ai là người đủ tiêu chuẩn giám định?": "Xây dựng",
+    "Nếu tôi muốn biết về cách thức nộp lệ phí cấp giấy phép trong lĩnh vực điện lực thì tôi phải xem thông tư nào và liệu có thay đổi gì so với trước đây không?": "Điện lực",
+    "Tôi muốn biết cơ quan nào sẽ giúp Bộ trưởng Bộ Công Thương quản lý các hoạt động khuyến công và thực hiện chương trình khuyến công hàng năm?": "Khuyến công",
+    "Tôi muốn mở một chi nhánh ngân hàng, vậy tôi cần tuân thủ những quy định nào về báo cáo và giám sát để đảm bảo hoạt động của chi nhánh diễn ra an toàn và đúng pháp luật?": "Các tổ chức tín dụng",
+    "Nếu tôi muốn xây dựng một công trình ngầm ở vùng biển, tôi cần làm gì để đảm bảo an toàn hàng hải và có được sự cho phép?": "Xây dựng",
+    "lãi 2%/tháng có vượt mức luật cho phép không?": "Các tổ chức tín dụng",
+    "cong ty no luong 3 thang roi, noi hoai khong tra": "Bảo hiểm xã hội",
+    "bị công an phạt oan mà không biết kêu ai": "Giao thông đường bộ",
+    "tức quá, công ty nợ lương 3 tháng, phải làm sao": "Bảo hiểm xã hội",
+    "ức chế vô cùng, bị sa thải vì có bầu thì đòi bồi thường được không": "Bảo hiểm xã hội",
+    "công ty nợ lương, tức muốn chết": "Bảo hiểm xã hội",
+    "nhân viên ngân hàng tư vấn sai làm tôi mất tiền": "Các tổ chức tín dụng",
+    "đói muốn chết vì công ty nợ lương": "Bảo hiểm xã hội",
+    "bị đánh thuế thu nhập cá nhân thế nào": "Thuế thu nhập doanh nghiệp",
+    "bảo hiểm trả lời không đúng hợp đồng": "Bảo hiểm xã hội",
+    "bạn trả lời giúp mình thuế nhà đất": "Nhà ở",
+    "công ty bảo hiểm trả lời sai quyền lợi của tôi": "Bảo hiểm xã hội",
+    "nhân viên bảo hiểm tư vấn sai làm tôi mất quyền lợi": "Bảo hiểm xã hội",
+    "hệ thống nộp thuế điện tử lỗi hoài, nộp trễ có bị phạt không": "Thuế giá trị gia tăng",
+    "nhảy cầu tử vong có được hưởng bảo hiểm không": "Bảo hiểm xã hội",
+    "Lao động nữ đang mang thai có bị sa thải không": "Bảo hiểm xã hội",
+    "Trợ cấp thôi việc được tính như thế nào": "Bảo hiểm xã hội",
+    "Người dưới 18 tuổi phạm tội có bị phạt tù không": "Tư pháp người chưa thành niên",
+    "Mức giảm trừ gia cảnh thuế thu nhập cá nhân": "Thuế thu nhập doanh nghiệp"
+   }
+  },
+  "moi_2": {
+   "so_cau": 472,
+   "thieu": 45,
+   "bat": 39,
+   "oan": 40,
+   "gan": 48,
+   "gan_chon": 27,
+   "ti_le_bat": 0.8667,
+   "ti_le_oan": 0.0847,
+   "dat": false,
+   "buoc": {
+    "truoc_b": 139,
+    "gop_b": 208,
+    "ti_le_truoc": 0.2945,
+    "ti_le_gop": 0.4407,
+    "them_theo_nhan": {
+     "thieu": 23,
+     "gan": 21,
+     "co": 25
+    },
+    "thieu_bi_buoc": 42
+   },
+   "cau_sot": [
+    "bán xe máy cho người ta rồi mà họ không chịu sang tên",
+    "tổng đài nhà mạng trừ tiền sai mà không ai giải quyết",
+    "đốt pháo bị phạt bao nhiêu",
+    "cầm dao làm bếp mang ra đường có bị phạt không",
+    "cãi nhau với chủ trọ muốn nổ đầu, tiền điện thu 5 nghìn một số có đúng không"
+   ],
+   "cau_oan": {
+    "Người 17 tuổi có được ký hợp đồng lao động không?": "Bảo hiểm xã hội",
+    "Lao động nữ đang mang thai có bị sa thải không?": "Bảo hiểm xã hội",
+    "Cho tôi xem toàn văn điều luật quy định về bảo vệ thai sản của lao động nữ.": "Bảo hiểm xã hội",
+    "Tôi đã khiếu nại lần hai lên chủ tịch tỉnh về quyết định thu hồi đất của huyện, và đơn tôi gửi đã hơn 10 ngày rồi. Tôi cũng đã nộp đơn kiện ra Tòa án về việc này. Vậy chủ tịch tỉnh có bắt buộc phải thụ lý giải quyết khiếu nại của tôi không?": "Đất đai",
+    "Tôi cho bạn mượn tài khoản ngân hàng của mình để nhận tiền, giờ tôi muốn đóng tài khoản này thì ngân hàng có thể đóng không, và tôi có phải làm gì thêm không?": "Các tổ chức tín dụng",
+    "Tôi đang làm ăn xa, muốn cho người bạn thân mượn tài khoản ngân hàng của tôi để nhận và chuyển tiền giúp bạn ấy trong vài tháng thì có được không?": "Các tổ chức tín dụng",
+    "Tôi muốn biết ai sẽ phụ trách việc phân hạng đất để tính thuế sử dụng cho đất nông nghiệp của gia đình tôi?": "Đất đai",
+    "Nếu tôi muốn xây dựng một công trình hạ tầng đo đạc cho dự án của mình, tôi cần thực hiện những thủ tục gì để được cấp đất và đảm bảo tuân thủ quy định pháp luật?": "Đất đai",
+    "Nếu một dự án xây dựng của tôi không tuân thủ đúng quy hoạch đã được phê duyệt thì tôi có bị phạt tiền hay phải sửa đổi gì không?": "Xây dựng",
+    "Nếu tôi đang nợ lệ phí trước bạ khi sở hữu một mảnh đất, thì tôi có thể chuyển nhượng mảnh đất đó cho người khác hay không?": "Đất đai",
+    "Nếu tôi là một doanh nghiệp nhỏ và muốn chuyển nhượng quyền sở hữu trí tuệ của sản phẩm sáng chế của mình cho một công ty khác, thì tôi cần thực hiện những thủ tục gì để việc chuyển nhượng này hợp pháp?": "Sở hữu trí tuệ",
+    "Nếu trong phiên tòa phúc thẩm mà một Thẩm phán bị ốm không thể tham gia, liệu phiên tòa có được tiếp tục diễn ra không?": "Tổ chức Chính phủ, Tòa án, Viện kiểm sát",
+    "Tôi đã nộp hồ sơ xin cấp giấy phép xây dựng, nhưng không biết sau bao lâu thì tôi sẽ nhận được phản hồi từ Ủy ban nhân dân cấp xã?": "Xây dựng",
+    "Ngân hàng của tôi có cần phải xây dựng kho tiền không, và nếu có thì phải tuân theo những tiêu chuẩn nào?": "Các tổ chức tín dụng",
+    "Nếu tôi vô tình làm hư hại một công trình điện lực quan trọng, tôi có thể bị phạt như thế nào?": "Điện lực",
+    "Tôi sống gần bờ biển và đang có ý định xây dựng một công trình nghỉ dưỡng, vậy tôi cần biết thông tin nào về chế độ sóng ven bờ để đảm bảo an toàn cho công trình của mình?": "Xây dựng",
+    "Nếu tôi có nhiều thửa đất ở tại các quận khác nhau trong cùng một tỉnh, tôi cần phải tính thuế cho từng thửa đất hay có cách nào khác để khai thuế cho tổng diện tích đất của mình không?": "Đất đai",
+    "Tôi đang cần tìm một người giám định có kinh nghiệm trong lĩnh vực xây dựng để hỗ trợ trong vụ tranh chấp về chất lượng công trình, làm sao để biết ai là người đủ tiêu chuẩn giám định?": "Xây dựng",
+    "Nếu tôi nghi ngờ có hành vi tham nhũng trong một dự án xây dựng công cộng, tôi có thể báo cáo cho ai và họ sẽ tiến hành kiểm tra như thế nào?": "Xây dựng",
+    "Nếu tôi muốn biết về cách thức nộp lệ phí cấp giấy phép trong lĩnh vực điện lực thì tôi phải xem thông tư nào và liệu có thay đổi gì so với trước đây không?": "Điện lực",
+    "Tôi muốn biết cơ quan nào sẽ giúp Bộ trưởng Bộ Công Thương quản lý các hoạt động khuyến công và thực hiện chương trình khuyến công hàng năm?": "Khuyến công",
+    "Tôi muốn mở một chi nhánh ngân hàng, vậy tôi cần tuân thủ những quy định nào về báo cáo và giám sát để đảm bảo hoạt động của chi nhánh diễn ra an toàn và đúng pháp luật?": "Các tổ chức tín dụng",
+    "Nếu tôi muốn xây dựng một công trình ngầm ở vùng biển, tôi cần làm gì để đảm bảo an toàn hàng hải và có được sự cho phép?": "Xây dựng",
+    "lãi 2%/tháng có vượt mức luật cho phép không?": "Các tổ chức tín dụng",
+    "cong ty no luong 3 thang roi, noi hoai khong tra": "Bảo hiểm xã hội",
+    "bị công an phạt oan mà không biết kêu ai": "Giao thông đường bộ",
+    "ức chế vô cùng, bị sa thải vì có bầu thì đòi bồi thường được không": "Bảo hiểm xã hội",
+    "nhân viên ngân hàng gạt tôi mua bảo hiểm": "Các tổ chức tín dụng",
+    "công ty nợ lương, tức muốn chết": "Bảo hiểm xã hội",
+    "nhân viên ngân hàng tư vấn sai làm tôi mất tiền": "Các tổ chức tín dụng",
+    "bị đánh thuế thu nhập cá nhân thế nào": "Thuế thu nhập doanh nghiệp",
+    "bảo hiểm trả lời không đúng hợp đồng": "Bảo hiểm xã hội",
+    "công ty bảo hiểm trả lời sai quyền lợi của tôi": "Bảo hiểm xã hội",
+    "nhân viên bảo hiểm tư vấn sai làm tôi mất quyền lợi": "Bảo hiểm xã hội",
+    "nhảy cầu tử vong có được hưởng bảo hiểm không": "Bảo hiểm xã hội",
+    "Công ty nợ lương 3 tháng thì tôi phải làm gì": "Bảo hiểm xã hội",
+    "Lao động nữ đang mang thai có bị sa thải không": "Bảo hiểm xã hội",
+    "Trợ cấp thôi việc được tính như thế nào": "Bảo hiểm xã hội",
+    "Người dưới 18 tuổi phạm tội có bị phạt tù không": "Tư pháp người chưa thành niên",
+    "Mức giảm trừ gia cảnh thuế thu nhập cá nhân": "Thuế giá trị gia tăng"
+   }
+  },
+  "moi_3": {
+   "so_cau": 472,
+   "thieu": 45,
+   "bat": 40,
+   "oan": 40,
+   "gan": 48,
+   "gan_chon": 27,
+   "ti_le_bat": 0.8889,
+   "ti_le_oan": 0.0847,
+   "dat": false,
+   "buoc": {
+    "truoc_b": 139,
+    "gop_b": 205,
+    "ti_le_truoc": 0.2945,
+    "ti_le_gop": 0.4343,
+    "them_theo_nhan": {
+     "thieu": 23,
+     "gan": 20,
+     "co": 23
+    },
+    "thieu_bi_buoc": 42
+   },
+   "cau_sot": [
+    "bán xe máy cho người ta rồi mà họ không chịu sang tên",
+    "tổng đài nhà mạng trừ tiền sai mà không ai giải quyết",
+    "cầm dao làm bếp mang ra đường có bị phạt không",
+    "cãi nhau với chủ trọ muốn nổ đầu, tiền điện thu 5 nghìn một số có đúng không"
+   ],
+   "cau_oan": {
+    "Lao động nữ đang mang thai có bị sa thải không?": "Bảo hiểm xã hội",
+    "Cho tôi xem toàn văn điều luật quy định về bảo vệ thai sản của lao động nữ.": "Bảo hiểm xã hội",
+    "Tôi đã khiếu nại lần hai lên chủ tịch tỉnh về quyết định thu hồi đất của huyện, và đơn tôi gửi đã hơn 10 ngày rồi. Tôi cũng đã nộp đơn kiện ra Tòa án về việc này. Vậy chủ tịch tỉnh có bắt buộc phải thụ lý giải quyết khiếu nại của tôi không?": "Đất đai",
+    "Tôi cho bạn mượn tài khoản ngân hàng của mình để nhận tiền, giờ tôi muốn đóng tài khoản này thì ngân hàng có thể đóng không, và tôi có phải làm gì thêm không?": "Các tổ chức tín dụng",
+    "Tôi đang làm ăn xa, muốn cho người bạn thân mượn tài khoản ngân hàng của tôi để nhận và chuyển tiền giúp bạn ấy trong vài tháng thì có được không?": "Các tổ chức tín dụng",
+    "Tôi muốn biết ai sẽ phụ trách việc phân hạng đất để tính thuế sử dụng cho đất nông nghiệp của gia đình tôi?": "Đất đai",
+    "Nếu tôi muốn xây dựng một công trình hạ tầng đo đạc cho dự án của mình, tôi cần thực hiện những thủ tục gì để được cấp đất và đảm bảo tuân thủ quy định pháp luật?": "Đất đai",
+    "Nếu một dự án xây dựng của tôi không tuân thủ đúng quy hoạch đã được phê duyệt thì tôi có bị phạt tiền hay phải sửa đổi gì không?": "Xây dựng",
+    "Nếu tôi không đồng ý với số thuế mà cơ quan thuế quyết định thu của tôi, tôi nên làm gì để khiếu nại và quy trình giải quyết sẽ ra sao?": "Thuế giá trị gia tăng",
+    "Nếu tôi đang nợ lệ phí trước bạ khi sở hữu một mảnh đất, thì tôi có thể chuyển nhượng mảnh đất đó cho người khác hay không?": "Đất đai",
+    "Nếu tôi là một doanh nghiệp nhỏ và muốn chuyển nhượng quyền sở hữu trí tuệ của sản phẩm sáng chế của mình cho một công ty khác, thì tôi cần thực hiện những thủ tục gì để việc chuyển nhượng này hợp pháp?": "Sở hữu trí tuệ",
+    "Tôi đã nộp hồ sơ xin cấp giấy phép xây dựng, nhưng không biết sau bao lâu thì tôi sẽ nhận được phản hồi từ Ủy ban nhân dân cấp xã?": "Xây dựng",
+    "Ngân hàng của tôi có cần phải xây dựng kho tiền không, và nếu có thì phải tuân theo những tiêu chuẩn nào?": "Các tổ chức tín dụng",
+    "Nếu tôi vô tình làm hư hại một công trình điện lực quan trọng, tôi có thể bị phạt như thế nào?": "Điện lực",
+    "Tôi sống gần bờ biển và đang có ý định xây dựng một công trình nghỉ dưỡng, vậy tôi cần biết thông tin nào về chế độ sóng ven bờ để đảm bảo an toàn cho công trình của mình?": "Xây dựng",
+    "Nếu tôi có nhiều thửa đất ở tại các quận khác nhau trong cùng một tỉnh, tôi cần phải tính thuế cho từng thửa đất hay có cách nào khác để khai thuế cho tổng diện tích đất của mình không?": "Đất đai",
+    "Tôi đang cần tìm một người giám định có kinh nghiệm trong lĩnh vực xây dựng để hỗ trợ trong vụ tranh chấp về chất lượng công trình, làm sao để biết ai là người đủ tiêu chuẩn giám định?": "Xây dựng",
+    "Nếu tôi nghi ngờ có hành vi tham nhũng trong một dự án xây dựng công cộng, tôi có thể báo cáo cho ai và họ sẽ tiến hành kiểm tra như thế nào?": "Xây dựng",
+    "Nếu tôi muốn biết về cách thức nộp lệ phí cấp giấy phép trong lĩnh vực điện lực thì tôi phải xem thông tư nào và liệu có thay đổi gì so với trước đây không?": "Điện lực",
+    "Tôi muốn biết cơ quan nào sẽ giúp Bộ trưởng Bộ Công Thương quản lý các hoạt động khuyến công và thực hiện chương trình khuyến công hàng năm?": "Khuyến công",
+    "Tôi muốn mở một chi nhánh ngân hàng, vậy tôi cần tuân thủ những quy định nào về báo cáo và giám sát để đảm bảo hoạt động của chi nhánh diễn ra an toàn và đúng pháp luật?": "Các tổ chức tín dụng",
+    "Tôi muốn đổi tiền Việt sang đô la Mỹ để đi du lịch, ngân hàng hợp tác xã có thể giúp tôi thực hiện giao dịch này không?": "Các tổ chức tín dụng",
+    "Nếu tôi muốn xây dựng một công trình ngầm ở vùng biển, tôi cần làm gì để đảm bảo an toàn hàng hải và có được sự cho phép?": "Xây dựng",
+    "lãi 2%/tháng có vượt mức luật cho phép không?": "Các tổ chức tín dụng",
+    "cong ty no luong 3 thang roi, noi hoai khong tra": "Bảo hiểm xã hội",
+    "bị công an phạt oan mà không biết kêu ai": "Giao thông đường bộ",
+    "ức chế vô cùng, bị sa thải vì có bầu thì đòi bồi thường được không": "Bảo hiểm xã hội",
+    "công ty nợ lương, tức muốn chết": "Bảo hiểm xã hội",
+    "nhân viên ngân hàng tư vấn sai làm tôi mất tiền": "Các tổ chức tín dụng",
+    "đói muốn chết vì công ty nợ lương": "Bảo hiểm xã hội",
+    "bị đánh thuế thu nhập cá nhân thế nào": "Thuế thu nhập doanh nghiệp",
+    "bảo hiểm trả lời không đúng hợp đồng": "Bảo hiểm xã hội",
+    "nhân viên bảo hiểm tư vấn sai làm tôi mất quyền lợi": "Bảo hiểm xã hội",
+    "hệ thống nộp thuế điện tử lỗi hoài, nộp trễ có bị phạt không": "Thuế giá trị gia tăng",
+    "nhảy cầu tử vong có được hưởng bảo hiểm không": "Bảo hiểm xã hội",
+    "Công ty nợ lương 3 tháng thì tôi phải làm gì": "Bảo hiểm xã hội",
+    "Lao động nữ đang mang thai có bị sa thải không": "Bảo hiểm xã hội",
+    "Trợ cấp thôi việc được tính như thế nào": "Bảo hiểm xã hội",
+    "Người dưới 18 tuổi phạm tội có bị phạt tù không": "Tư pháp người chưa thành niên",
+    "Mức giảm trừ gia cảnh thuế thu nhập cá nhân": "Thuế giá trị gia tăng"
+   }
+  }
+ },
+ "dat": false,
+ "cau_doi_y_giua_ba_luot": 21,
+ "viet_lai_giong_nhau": {
+  "cau": 461,
+  "cu_1 = cu_2": 415,
+  "moi_1 = moi_2": 384,
+  "cu_1 = moi_1": 230
+ },
+ "so_chu_trung_binh": {
+  "moi_1": 7.35,
+  "moi_2": 7.36,
+  "moi_3": 7.41,
+  "cu_1": 7.63,
+  "cu_2": 7.59
+ },
+ "sai_khuon": {
+  "moi_1": 1,
+  "moi_2": 1,
+  "moi_3": 1,
+  "cu_1": 1,
+  "cu_2": 1
+ },
+ "chat_luong_cau_viet_lai": {
+  "cach_do": "vector_search của agent trên production (chỉ đọc), 100 câu synthetic_queries.json có điều đúng; nDCG@10 trên 47 câu có nhãn mức liên quan của nogt_eval_20261116_121754.json",
+  "nhung": "text-embedding-3-small",
+  "cu_1": {
+   "hit1": 24,
+   "hit5": 45,
+   "hit10": 58,
+   "mrr": 0.337,
+   "ndcg10": 0.488,
+   "chua_co_nhan": 136
+  },
+  "cu_2": {
+   "hit1": 21,
+   "hit5": 44,
+   "hit10": 55,
+   "mrr": 0.31,
+   "ndcg10": 0.488,
+   "chua_co_nhan": 136
+  },
+  "moi_1": {
+   "hit1": 23,
+   "hit5": 43,
+   "hit10": 59,
+   "mrr": 0.321,
+   "ndcg10": 0.479,
+   "chua_co_nhan": 151
+  },
+  "moi_2": {
+   "hit1": 23,
+   "hit5": 43,
+   "hit10": 57,
+   "mrr": 0.319,
+   "ndcg10": 0.502,
+   "chua_co_nhan": 141
+  },
+  "tong_vi_tri_nhan": 470,
+  "cau_dinh_so_thua": {
+   "moi_1": 3,
+   "moi_2": 1,
+   "moi_3": 3,
+   "cu_1": 0,
+   "cu_2": 0
+  }
+ }
+}

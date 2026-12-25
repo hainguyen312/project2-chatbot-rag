@@ -20,6 +20,8 @@ import json
 import os
 import re
 from datetime import date, datetime
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Iterable, Optional
 
 import pymysql
@@ -199,6 +201,20 @@ def _upsert_vanban(cur, so_hieu: str, fields: dict) -> None:
     )
 
 
+SO_DA_DUYET = Path(__file__).with_name("hieu_luc_van_ban.json")
+
+
+@lru_cache(maxsize=1)
+def so_da_duyet() -> dict[str, dict]:
+    """Số hiệu → dòng chủ dự án đã duyệt trong danh sách tra hiệu lực (ngày hết hiệu lực, văn bản thay thế, lưu ý, nguồn)."""
+    try:
+        rows = json.loads(SO_DA_DUYET.read_text(encoding="utf-8"))["van_ban"]
+    except (OSError, ValueError, KeyError) as e:
+        print(f"[Lawdata] Không đọc được sổ hiệu lực: {e}")
+        return {}
+    return {r["so_hieu"]: r for r in rows if r.get("duyet") is True and r.get("ket_luan") in ("con_hieu_luc", "het_hieu_luc") and r.get("nguon_url")}
+
+
 def publish_document(staging: dict) -> dict:
     """Ghi một văn bản đã duyệt vào MySQL (một transaction). Trả danh sách mapc cần embed lại."""
     doc, diff = staging["doc"], staging["diff"]
@@ -304,6 +320,11 @@ def publish_document(staging: dict) -> dict:
             if doc.get("is_vbhn") and target and target != doc["so_hieu"]:
                 _upsert_vanban(cur, target, {"loai": doc.get("loai"), "trich_yeu": doc.get("trich_yeu"),
                                              "cap_nhat_luc": now})
+
+            # Đã biết ngày hết hiệu lực và văn bản thay thế thì ghi luôn, để nhãn tự đổi đúng ngày
+            if so := so_da_duyet().get(target):
+                _upsert_vanban(cur, target, {"hieu_luc_den": _d(so.get("het_hieu_luc_tu")), "thay_the_boi": so.get("thay_the_boi"),
+                                             "nguon": "xac_minh", "nguon_url": so["nguon_url"], "cap_nhat_luc": now})
 
             applied = []
             for r in doc.get("relations", []):

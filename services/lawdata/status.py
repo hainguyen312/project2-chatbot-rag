@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from services.lawdata.store import connect, source_pair
+from services.lawdata.store import connect, so_da_duyet, source_pair
 
 HET_HIEU_LUC_PENALTY = 0.4
 VANG_MAT = "vang_mat"               # vắng mặt ở bản Pháp Điển mới nhất, chưa biết còn hiệu lực hay không
@@ -56,6 +56,13 @@ def tinh_trang(row: dict | None, ngay: date | None = None) -> str:
     if tt == "con_hieu_luc" and den and den <= ngay:
         return "het_hieu_luc"
     return tt
+
+
+def luu_y_rieng(so: str, ngay: date | None = None) -> str:
+    """Phần của văn bản có mốc khác cả văn bản (vd. giá đất của Luật Đất đai 31/2024/QH15), từ sổ đã duyệt. Quá ngày thì thôi."""
+    r = (so_da_duyet().get(so) or {}).get("luu_y_rieng") or {}
+    den = _ngay(r.get("den_het"))
+    return r.get("noi_dung", "") if den and (ngay or hom_nay()) <= den else ""
 
 
 def _se_het(v: dict | None, so: str) -> tuple[str, str]:
@@ -146,6 +153,8 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
             se_het, nhan = _se_het(v, so)
             if se_het:
                 notes.append(se_het)
+        if rieng := luu_y_rieng(so):
+            notes.append(rieng)
         amend = sorted({r["so_hieu"] for r in rel.get(so, []) if r["loai"] == "sua_doi"})
         if amend:
             notes.append(f"Văn bản {so} đã được sửa đổi, bổ sung bởi {', '.join(amend)} — kiểm tra nội dung mới.")

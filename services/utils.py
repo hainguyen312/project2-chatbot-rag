@@ -11,7 +11,7 @@ import time
 from dotenv import load_dotenv
 from services.llm_client import make_client
 
-from services import usage_meter
+from services import linh_vuc_thieu, usage_meter
 
 load_dotenv()
 
@@ -88,7 +88,7 @@ def rewrite_query_v2(prompt, history, max_history_turns=3):
         max_history_turns (int): Số lượt hội thoại gần nhất sẽ dùng để rewrite.
 
     Returns:
-        str: Truy vấn đã viết lại.
+        str: Truy vấn đã viết lại. Cờ LINH_VUC_THIEU bật thì là CauVietLai, có thêm `.linh_vuc` (cùng một lời gọi).
     """
     try:
         if not os.getenv("OPENAI_API_KEY"):
@@ -149,12 +149,19 @@ def rewrite_query_v2(prompt, history, max_history_turns=3):
             - Không thêm thông tin mới ngoài lịch sử và prompt
             """
 
+        chon = linh_vuc_thieu.bat()
+        if chon:
+            bo = linh_vuc_thieu.da_co()
+            system_prompt = system_prompt.replace("DUY NHẤT 1 dòng truy vấn", "DUY NHẤT 1 dòng truy vấn, rồi dòng số ở VIỆC THỨ HAI") + linh_vuc_thieu.he_thong(bo)
+            user_prompt = user_prompt.replace("- Chỉ trả về 1 dòng", "- Chỉ 1 dòng truy vấn").rstrip() + linh_vuc_thieu.NHAC
+
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ]
 
-        return _openai_chat(messages, temperature=0.0, max_tokens=200, feature="rewrite")
+        tra_loi = _openai_chat(messages, temperature=0.0, max_tokens=200, feature="rewrite")
+        return linh_vuc_thieu.tach(tra_loi, bo) if chon else tra_loi
 
     except Exception as e:
         return f"Lỗi rewrite câu hỏi người dùng: {e}"

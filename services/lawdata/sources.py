@@ -23,6 +23,7 @@ import requests
 
 UA = "VNLawDataTool/1.0 (+admin data ingestion; low rate)"
 MAX_PDF_BYTES = 40 * 1024 * 1024
+MAX_PARTS = 12
 TIMEOUT = 60
 POLITE_DELAY_S = 2.0
 CONGBAO_HOSTS = {"congbao.chinhphu.vn"}
@@ -37,9 +38,9 @@ class SourceError(Exception):
 
 @dataclass
 class Fetched:
-    pdf: bytes
+    pdfs: list[bytes]            # đủ mọi phần, đúng thứ tự (luật dài đăng ở nhiều số Công báo)
     url: str                     # link người dùng nhập
-    pdf_url: str
+    pdf_urls: list[str]
     hints: dict = field(default_factory=dict)   # metadata đọc được từ trang nguồn
 
 
@@ -104,13 +105,24 @@ def _dmy_to_iso(s: str) -> str:
     return f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
 
 
-def parse_congbao_page(page_html: str, page_url: str) -> tuple[str, dict]:
-    """→ (link PDF, hints). Tách riêng để test không cần mạng."""
+def _pdf_links(text: str, page_url: str) -> list[str]:
+    """Link PDF của mọi phần. Mỗi phần có hai bản giống hệt nhau (bản xem và bản tải), nên chỉ lấy từ MỘT nguồn, theo thứ tự ưu tiên."""
+    the = [(m.group(1), re.search(r'title="Công báo số (\d+)[^"]*?ngày (\d{4}-\d{2}-\d{2})', m.group()))
+           for m in re.finditer(r'<[^<>]*?data-href="(https://congbaocdn\.chinhphu\.vn/[^"]+)"[^<>]*>', text)]
+    the = [(u, t) for u, t in the if t]                      # đuôi tệp có khi là "signedpdf", nên dựa vào tên số Công báo
+    if the:
+        pdfs = [u for u, _ in sorted(the, key=lambda x: (x[1].group(2), int(x[1].group(1))))]
+    else:
+        pdfs = (re.findall(r'https://congbaocdn\.chinhphu\.vn/[^"\'\s<>]+?\.pdf', text)
+                or [urljoin(page_url, u) for u in re.findall(r'href="([^"]+\.pdf)"', text)]
+                or re.findall(r'https://g7\.cdnchinhphu\.vn/api/download/stream\?Url=[^"\'\s<>]+\.pdf', text))
+    return list(dict.fromkeys(pdfs))
+
+
+def parse_congbao_page(page_html: str, page_url: str) -> tuple[list[str], dict]:
+    """→ (link PDF của mọi phần, hints). Tách riêng để test không cần mạng."""
     text = html.unescape(page_html)
-    pdfs = re.findall(r'https://congbaocdn\.chinhphu\.vn/[^"\'\s<>]+?\.pdf', text)
-    if not pdfs:
-        rel = re.findall(r'href="([^"]+\.pdf)"', text)
-        pdfs = [urljoin(page_url, u) for u in rel]
+    pdfs = _pdf_links(text, page_url)
     if not pdfs:
         raise SourceError("Không tìm thấy file PDF trên trang Công báo")
     hints: dict = {}
@@ -120,7 +132,7 @@ def parse_congbao_page(page_html: str, page_url: str) -> tuple[str, dict]:
         hints["hieu_luc_tu"] = _dmy_to_iso(m.group(1))
     if m := re.search(r"<title>\s*(.*?)\s*</title>", text, re.S):
         hints["tieu_de_trang"] = re.sub(r"\s+", " ", m.group(1))[:300]
-    return pdfs[0], hints
+    return pdfs, hints
 
 
 def fetch_url(url: str) -> Fetched:
@@ -128,9 +140,16 @@ def fetch_url(url: str) -> Fetched:
     p = urlparse(url)
     if (p.hostname or "") in CONGBAO_HOSTS and p.path.endswith(".htm"):
         page = _get(url).text
-        pdf_url, hints = parse_congbao_page(page, url)
+        pdf_urls, hints = parse_congbao_page(page, url)
+        if len(pdf_urls) > MAX_PARTS:
+            raise SourceError(f"Trang có {len(pdf_urls)} tệp PDF, nhiều hơn {MAX_PARTS}: tải tay từng phần rồi kiểm tra")
         hints["nguon"] = "congbao"
-        return Fetched(_download_pdf(pdf_url), url, pdf_url, hints)
+        pdfs: list[bytes] = []
+        for u in pdf_urls:           # thiếu một phần là thiếu điều, nên một phần lỗi thì cả văn bản lỗi
+            data = _download_pdf(u)
+            if data not in pdfs:
+                pdfs.append(data)
+        return Fetched(pdfs, url, pdf_urls, hints)
     if p.path.lower().endswith(".pdf") or "pdf" in p.query.lower():
-        return Fetched(_download_pdf(url), url, url, {"nguon": "link_pdf"})
+        return Fetched([_download_pdf(url)], url, [url], {"nguon": "link_pdf"})
     raise SourceError("Chỉ hỗ trợ link trang văn bản Công báo (…/van-ban/….htm) hoặc link PDF trực tiếp")

@@ -16,7 +16,8 @@ Tên điều được lặp TITLE_BOOST lần để tăng trọng số.
 cao nhất — trước đây chỉ index 6.000 ký tự đầu nên các khoản cuối điều dài không bao giờ tìm thấy.
 Tắt bằng BM25_SPLIT_LONG=0.
 
-Index lưu cache ở BM25_CACHE_DIR (mặc định .cache/bm25_phapdien), build lần đầu ~1–2 phút.
+Index lưu cache ở BM25_CACHE_DIR (mặc định .cache/bm25_phapdien), build lần đầu ~1–2 phút. Tệp lưu ghi dấu dữ liệu MySQL:
+khởi động lại mà dữ liệu đã đổi thì dựng lại, không dùng bản cũ.
 """
 from __future__ import annotations
 
@@ -82,10 +83,10 @@ def content_tokens(text: str) -> set[str]:
     return set(tokenize(text, bigrams=False))
 
 
-def _mysql_rows() -> list[dict[str, Any]]:
+def _ket_noi():
     import pymysql
 
-    conn = pymysql.connect(
+    return pymysql.connect(
         host=os.getenv("MYSQL_HOST", "localhost"),
         port=int(os.getenv("MYSQL_PORT", "3306")),
         user=os.getenv("MYSQL_USER", "root"),
@@ -94,10 +95,38 @@ def _mysql_rows() -> list[dict[str, Any]]:
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,
     )
+
+
+def _dau(cur) -> str:
+    """Dấu dữ liệu: số điều + mã kiểm của mã, tên, nội dung mọi điều. Thêm, sửa, xoá điều nào thì dấu cũng đổi."""
+    cur.execute("SELECT COUNT(*) AS n, COALESCE(SUM(CRC32(CONCAT(mapc, '|', COALESCE(ten, ''), '|', COALESCE(noidung, '')))), 0) AS m FROM pddieu")
+    r = cur.fetchone()
+    return f"{r['n']}-{r['m']}"
+
+
+def dau_du_lieu() -> str | None:
+    """Dấu của dữ liệu đang có trong MySQL; None nếu không đọc được (khi đó dùng tạm tệp lưu, như trước)."""
+    try:
+        conn = _ket_noi()
+        try:
+            with conn.cursor() as cur:
+                return _dau(cur)
+        finally:
+            conn.close()
+    except Exception as e:
+        print(f"[BM25] Không đọc được dấu dữ liệu: {e}")
+        return None
+
+
+def _mysql_rows() -> tuple[list[dict[str, Any]], str]:
+    """(các điều, dấu dữ liệu), đọc trong cùng một giao dịch nên dấu luôn đúng với các điều đã đọc."""
+    conn = _ket_noi()
     try:
         with conn.cursor() as cur:
+            cur.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT")
+            dau = _dau(cur)
             cur.execute("SELECT mapc, ten, noidung FROM pddieu ORDER BY mapc")
-            return list(cur.fetchall())
+            return list(cur.fetchall()), dau
     finally:
         conn.close()
 
@@ -127,8 +156,14 @@ def article_docs(ten: str, noidung: str, *, split_long: bool = SPLIT_LONG,
     return [head + " " + c for c in chunks]
 
 
-def _meta() -> dict:
-    return {"version": INDEX_VERSION, "split_long": SPLIT_LONG, "body_max_chars": BODY_MAX_CHARS}
+def _meta(dau: str | None = None) -> dict:
+    return {"version": INDEX_VERSION, "split_long": SPLIT_LONG, "body_max_chars": BODY_MAX_CHARS, **({"du_lieu": dau} if dau else {})}
+
+
+def _cu(meta: dict, dau: str | None) -> bool:
+    """Tệp lưu không dùng được nữa: khác cấu hình, hoặc khác dữ liệu trong MySQL (dau None = không đọc được, chỉ so cấu hình)."""
+    cau_hinh = {k: v for k, v in meta.items() if k != "du_lieu"}
+    return cau_hinh != _meta() or (dau is not None and meta.get("du_lieu") != dau)
 
 
 class BM25Index:
@@ -140,7 +175,7 @@ class BM25Index:
     def build(cls) -> "BM25Index":
         import bm25s
 
-        rows = _mysql_rows()
+        rows, dau = _mysql_rows()
         mapcs, corpus = [], []  # mapcs[i] = điều của tài liệu i (điều dài có nhiều tài liệu)
         for r in rows:
             for doc in article_docs(r.get("ten") or "", r.get("noidung") or ""):
@@ -149,9 +184,10 @@ class BM25Index:
         retriever = bm25s.BM25(k1=1.2, b=0.75)
         retriever.index(corpus, show_progress=False)
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        (CACHE_DIR / "meta.json").unlink(missing_ok=True)       # dừng giữa chừng thì lần sau dựng lại, không ghép tệp cũ với tệp mới
         retriever.save(str(CACHE_DIR))
         (CACHE_DIR / "mapcs.json").write_text(json.dumps(mapcs), encoding="utf-8")
-        (CACHE_DIR / "meta.json").write_text(json.dumps(_meta()), encoding="utf-8")
+        (CACHE_DIR / "meta.json").write_text(json.dumps(_meta(dau)), encoding="utf-8")
         return cls(retriever, mapcs)
 
     @classmethod
@@ -159,9 +195,9 @@ class BM25Index:
         import bm25s
 
         meta_file = CACHE_DIR / "meta.json"
-        stale = not meta_file.exists() or json.loads(meta_file.read_text(encoding="utf-8")) != _meta()
+        stale = not meta_file.exists() or _cu(json.loads(meta_file.read_text(encoding="utf-8")), dau_du_lieu())
         if (CACHE_DIR / "mapcs.json").exists() and stale:
-            print("[BM25] Cache khác phiên bản/cấu hình corpus → build lại")
+            print("[BM25] Cache khác phiên bản, cấu hình hoặc dữ liệu → build lại")
         elif (CACHE_DIR / "mapcs.json").exists():
             try:
                 retriever = bm25s.BM25.load(str(CACHE_DIR))
@@ -192,6 +228,7 @@ class BM25Index:
 
 _INDEX: BM25Index | None = None
 _LOCK = threading.Lock()
+_DUNG = threading.Lock()
 _FAILED = False
 
 
@@ -228,11 +265,12 @@ if __name__ == "__main__":
 
 def rebuild_async() -> None:
     """Build lại toàn bộ index (bm25s không cập nhật từng phần) ở luồng nền rồi thay thế
-    index đang dùng — request trong lúc build vẫn dùng index cũ."""
+    index đang dùng — request trong lúc build vẫn dùng index cũ. Duyệt liền nhiều văn bản thì dựng lần lượt, bản đọc sau cùng thắng."""
     def _run():
         global _INDEX, _FAILED
         try:
-            idx = BM25Index.build()
+            with _DUNG:
+                idx = BM25Index.build()
             with _LOCK:
                 _INDEX, _FAILED = idx, False
             print(f"[BM25] Rebuilt: {len(set(idx.mapcs))} điều, {len(idx.mapcs)} tài liệu")

@@ -22,7 +22,7 @@ from typing import Any, Optional
 
 from services.lawdata import store
 from services.lawdata.parser import parse_document
-from services.lawdata.pdf_extract import extract_pdf
+from services.lawdata.pdf_extract import extract_pdf, extract_pdfs
 from services.lawdata.sources import SourceError, fetch_url
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -286,12 +286,14 @@ def process(iid: str) -> None:
         if src["type"] == "url":
             fetched = fetch_url(src["url"])
             PDF_DIR.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(fetched.pdf)
+            for i, data in enumerate(fetched.pdfs, start=1):
+                (path if i == 1 else PDF_DIR / f"{iid}_{i}.pdf").write_bytes(data)
             hints = fetched.hints
-            src.update(pdf_url=fetched.pdf_url, nguon=hints.get("nguon"))
+            src.update(pdf_url=fetched.pdf_urls[0], pdf_urls=fetched.pdf_urls, nguon=hints.get("nguon"))
+            ex = extract_pdfs(fetched.pdfs)
         else:
             src["nguon"] = "upload"
-        ex = extract_pdf(path.read_bytes())
+            ex = extract_pdf(path.read_bytes())
         parsed = parse_document(ex.text, hints).to_dict()
         parsed["warnings"] = ex.warnings + parsed["warnings"]
         if parsed["so_hieu"] and _other_pending(iid, parsed["so_hieu"]):
