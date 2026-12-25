@@ -1,0 +1,918 @@
+{
+ "ma": "mua_ban",
+ "ten": "hợp đồng mua bán đồ dùng",
+ "phien_ban": 1,
+ "muc": "nhap",
+ "vai_tro": [
+  {
+   "ma": "ben_ban",
+   "ten": "Bên bán"
+  },
+  {
+   "ma": "ben_mua",
+   "ten": "Bên mua"
+  }
+ ],
+ "ghi_chu_the": [
+  "Mẫu này dùng khi cả hai bên là cá nhân, mua bán đồ dùng. Không dùng cho nhà đất, xe có biển số, hàng cấm hoặc hàng cần giấy phép."
+ ],
+ "truong": [
+  {
+   "id": "mo_ta_hang",
+   "ten": "Món đồ",
+   "kieu": "chu",
+   "nhom": "Món đồ",
+   "bat_buoc": true,
+   "goi_nhap": "Máy tính xách tay, nhãn hiệu …, màu …, số máy …",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "xet_chu": {
+    "bo_qua": [
+     "(?:xe|máy bay|tàu|súng|kiếm|ô tô|xe máy|xe hơi)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} đồ chơi|đồ chơi(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|máy bay|tàu|súng|ô tô|xe máy)|(?:xe|ô tô|xe máy) (?:mô hình|điều khiển từ xa|trẻ em)|mô hình(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|ô tô|xe máy|máy bay|tàu|nhà|súng)|súng (?:nước|bắn keo|bắn nước|bắn đinh|phun sơn|vặn vít|massage|hơi thổi bụi)",
+     "(?:lốp|vỏ|phụ tùng|phụ kiện|mũ bảo hiểm|nón bảo hiểm|gương|kính|bạt phủ|áo trùm|bọc ghế|thảm|màn hình|camera hành trình|máy rửa|máy bơm|bơm|giá treo|giá đỡ|khóa|đồ chơi|loa|ghế)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe máy|xe hơi|ô tô|xe tải|mô tô|xe)",
+     "xe (?:đạp|đẩy|lăn|nôi|kéo hàng|scooter)(?: điện)?|(?:tủ|bàn|ghế|giường|đèn|chuông|máy|đồ|cửa|sàn|cây)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|căn hộ|chung cư)|(?:trong|ở|tại|giao tận|giao đến) (?:nhà|căn hộ|chung cư)|nhà (?:sản xuất|cung cấp|bán|xe|thuốc|sách|bếp|bạt|bóng)|đất (?:sét|nặn|sạch|trồng)|chậu đất|(?:tủ|hộp|kệ) thuốc|tranh(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|phố|xe)|sách (?:về|luật|dạy|hướng dẫn)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2}"
+    ],
+    "chan": [
+     {
+      "chu": "Mẫu này không dùng để mua bán nhà, đất. Hợp đồng mua bán nhà, đất phải công chứng hoặc chứng thực; bạn hỏi văn phòng công chứng.",
+      "mau": [
+       "sổ hồng|quyền sử dụng đất|thửa đất|lô đất|mảnh đất|miếng đất|đất (?:nền|thổ cư|ở|vườn|ruộng|nông nghiệp|dự án)|bất động sản|nhà đất|căn hộ|chung cư|căn nhà|ngôi nhà|nhà (?:cấp|phố|ở|riêng|mặt tiền)|bán (?:nhà|đất)|mua (?:nhà|đất)|nhà (?:\\d+ )?tầng|nhà \\d+ ?(?:tầng|m2|phòng)|phòng trọ|mặt bằng",
+       {
+        "mau": "sổ đỏ",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho xe có đăng ký biển số, tàu thuyền, máy bay. Mua bán xe cần giấy bán xe và thủ tục sang tên; bạn hỏi mình về thủ tục sang tên xe.",
+      "mau": [
+       "xe (?:máy|mô tô|gắn máy|ga|số|côn tay|hơi|tải|khách|bán tải|ô tô|ba gác|lam|container|đầu kéo|điện|con|cũ|bốn bánh|hai bánh|honda|yamaha|suzuki|vinfast|toyota)|mô tô|ô tô|biển số|cà vẹt|đăng ký xe|số khung|máy cày|máy kéo|tàu cá|tàu thủy|ca nô|du thuyền|thuyền máy|máy bay|flycam"
+      ]
+     },
+     {
+      "chu": "Món này thuộc loại cấm mua bán, hoặc phải có giấy phép mới được mua bán. Mẫu này không dùng được.",
+      "mau": [
+       {
+        "mau": "đạn|pháo|mìn|bom|kiếm",
+        "can_dau": true
+       },
+       "súng|vũ khí|viên đạn|thuốc nổ|lựu đạn|bom mìn|dao găm|mã tấu|dùi cui|bình xịt hơi cay|roi điện|pháo (?:nổ|hoa|dây)|ma túy|cần sa|heroin|thuốc lắc|bóng cười|khí cười|thuốc phiện|cây anh túc",
+       "thuốc lá|xì gà|vape|thuốc (?:tây|uống|viên|cảm|đau đầu|kê đơn|chữa bệnh|kháng sinh|ngủ|giảm cân|trừ sâu|diệt cỏ|bảo vệ thực vật|phá thai|kích dục)|vắc xin|động vật hoang dã|động vật quý hiếm|thú rừng|ngà voi|sừng tê(?: giác)?|vảy tê tê|tê tê|cao hổ|mật gấu|nội tạng|bán thận|quả thận|trứng người|tinh trùng",
+       "tiền giả|hàng giả|hàng nhái|hàng lậu|bằng giả|giấy tờ giả|số đề|vé số|căn cước|hộ chiếu|tài khoản ngân hàng|dữ liệu cá nhân|cổ vật|di vật|bảo vật"
+      ]
+     }
+    ],
+    "nhac": [
+     {
+      "chu": "Xe phải đăng ký, gắn biển số thì không dùng mẫu này.",
+      "mau": [
+       "xe"
+      ]
+     },
+     {
+      "chu": "Mua bán chó, mèo, vật nuôi thì nên có giấy tiêm phòng; mẫu này không có điều khoản riêng cho vật nuôi.",
+      "mau": [
+       "con (?:chó|mèo|chim|bò|trâu|lợn|heo|gà|ngựa|dê)|thú cưng|vật nuôi",
+       {
+        "mau": "chó|mèo",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này viết cho đồ vật. Vàng, ngoại tệ, tiền ảo, rượu có quy định riêng; bạn hỏi trước khi mua bán.",
+      "mau": [
+       "vàng (?:miếng|thỏi|sjc|nhẫn|9999)|đô la|usd|ngoại tệ|bitcoin|tiền ảo|tiền điện tử|rượu"
+      ]
+     }
+    ]
+   },
+   "dinh_danh": true
+  },
+  {
+   "id": "so_luong",
+   "ten": "Số lượng",
+   "kieu": "so",
+   "bat_buoc": true,
+   "goi_nhap": "1",
+   "dinh_danh": false
+  },
+  {
+   "id": "tinh_trang",
+   "ten": "Đồ mới hay đã dùng?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "moi",
+     "ten": "Mới",
+     "in_ra": "mới, chưa qua sử dụng"
+    },
+    {
+     "ma": "da_dung",
+     "ten": "Đã qua sử dụng",
+     "in_ra": "đã qua sử dụng"
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "loi_da_biet",
+   "ten": "Lỗi hoặc hỏng đã biết",
+   "kieu": "chu",
+   "goi_nhap": "Pin yếu, xước góc phải",
+   "nhac_trong": "Để trống thì văn bản ghi: bên bán không biết lỗi nào.",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "xet_chu": {
+    "bo_qua": [
+     "(?:xe|máy bay|tàu|súng|kiếm|ô tô|xe máy|xe hơi)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} đồ chơi|đồ chơi(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|máy bay|tàu|súng|ô tô|xe máy)|(?:xe|ô tô|xe máy) (?:mô hình|điều khiển từ xa|trẻ em)|mô hình(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|ô tô|xe máy|máy bay|tàu|nhà|súng)|súng (?:nước|bắn keo|bắn nước|bắn đinh|phun sơn|vặn vít|massage|hơi thổi bụi)",
+     "(?:lốp|vỏ|phụ tùng|phụ kiện|mũ bảo hiểm|nón bảo hiểm|gương|kính|bạt phủ|áo trùm|bọc ghế|thảm|màn hình|camera hành trình|máy rửa|máy bơm|bơm|giá treo|giá đỡ|khóa|đồ chơi|loa|ghế)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe máy|xe hơi|ô tô|xe tải|mô tô|xe)",
+     "xe (?:đạp|đẩy|lăn|nôi|kéo hàng|scooter)(?: điện)?|(?:tủ|bàn|ghế|giường|đèn|chuông|máy|đồ|cửa|sàn|cây)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|căn hộ|chung cư)|(?:trong|ở|tại|giao tận|giao đến) (?:nhà|căn hộ|chung cư)|nhà (?:sản xuất|cung cấp|bán|xe|thuốc|sách|bếp|bạt|bóng)|đất (?:sét|nặn|sạch|trồng)|chậu đất|(?:tủ|hộp|kệ) thuốc|tranh(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|phố|xe)|sách (?:về|luật|dạy|hướng dẫn)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2}"
+    ],
+    "chan": [
+     {
+      "chu": "Mẫu này không dùng để mua bán nhà, đất. Hợp đồng mua bán nhà, đất phải công chứng hoặc chứng thực; bạn hỏi văn phòng công chứng.",
+      "mau": [
+       "sổ hồng|quyền sử dụng đất|thửa đất|lô đất|mảnh đất|miếng đất|đất (?:nền|thổ cư|ở|vườn|ruộng|nông nghiệp|dự án)|bất động sản|nhà đất|căn hộ|chung cư|căn nhà|ngôi nhà|nhà (?:cấp|phố|ở|riêng|mặt tiền)|bán (?:nhà|đất)|mua (?:nhà|đất)|nhà (?:\\d+ )?tầng|nhà \\d+ ?(?:tầng|m2|phòng)|phòng trọ|mặt bằng",
+       {
+        "mau": "sổ đỏ",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho xe có đăng ký biển số, tàu thuyền, máy bay. Mua bán xe cần giấy bán xe và thủ tục sang tên; bạn hỏi mình về thủ tục sang tên xe.",
+      "mau": [
+       "xe (?:máy|mô tô|gắn máy|ga|số|côn tay|hơi|tải|khách|bán tải|ô tô|ba gác|lam|container|đầu kéo|điện|con|cũ|bốn bánh|hai bánh|honda|yamaha|suzuki|vinfast|toyota)|mô tô|ô tô|biển số|cà vẹt|đăng ký xe|số khung|máy cày|máy kéo|tàu cá|tàu thủy|ca nô|du thuyền|thuyền máy|máy bay|flycam"
+      ]
+     },
+     {
+      "chu": "Món này thuộc loại cấm mua bán, hoặc phải có giấy phép mới được mua bán. Mẫu này không dùng được.",
+      "mau": [
+       {
+        "mau": "đạn|pháo|mìn|bom|kiếm",
+        "can_dau": true
+       },
+       "súng|vũ khí|viên đạn|thuốc nổ|lựu đạn|bom mìn|dao găm|mã tấu|dùi cui|bình xịt hơi cay|roi điện|pháo (?:nổ|hoa|dây)|ma túy|cần sa|heroin|thuốc lắc|bóng cười|khí cười|thuốc phiện|cây anh túc",
+       "thuốc lá|xì gà|vape|thuốc (?:tây|uống|viên|cảm|đau đầu|kê đơn|chữa bệnh|kháng sinh|ngủ|giảm cân|trừ sâu|diệt cỏ|bảo vệ thực vật|phá thai|kích dục)|vắc xin|động vật hoang dã|động vật quý hiếm|thú rừng|ngà voi|sừng tê(?: giác)?|vảy tê tê|tê tê|cao hổ|mật gấu|nội tạng|bán thận|quả thận|trứng người|tinh trùng",
+       "tiền giả|hàng giả|hàng nhái|hàng lậu|bằng giả|giấy tờ giả|số đề|vé số|căn cước|hộ chiếu|tài khoản ngân hàng|dữ liệu cá nhân|cổ vật|di vật|bảo vật"
+      ]
+     }
+    ],
+    "nhac": [
+     {
+      "chu": "Xe phải đăng ký, gắn biển số thì không dùng mẫu này.",
+      "mau": [
+       "xe"
+      ]
+     },
+     {
+      "chu": "Mua bán chó, mèo, vật nuôi thì nên có giấy tiêm phòng; mẫu này không có điều khoản riêng cho vật nuôi.",
+      "mau": [
+       "con (?:chó|mèo|chim|bò|trâu|lợn|heo|gà|ngựa|dê)|thú cưng|vật nuôi",
+       {
+        "mau": "chó|mèo",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này viết cho đồ vật. Vàng, ngoại tệ, tiền ảo, rượu có quy định riêng; bạn hỏi trước khi mua bán.",
+      "mau": [
+       "vàng (?:miếng|thỏi|sjc|nhẫn|9999)|đô la|usd|ngoại tệ|bitcoin|tiền ảo|tiền điện tử|rượu"
+      ]
+     }
+    ]
+   },
+   "dinh_danh": true
+  },
+  {
+   "id": "giay_to",
+   "ten": "Giấy tờ và phụ kiện kèm theo",
+   "kieu": "chu",
+   "goi_nhap": "Hoá đơn mua hàng, hộp, sạc",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "xet_chu": {
+    "bo_qua": [
+     "(?:xe|máy bay|tàu|súng|kiếm|ô tô|xe máy|xe hơi)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} đồ chơi|đồ chơi(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|máy bay|tàu|súng|ô tô|xe máy)|(?:xe|ô tô|xe máy) (?:mô hình|điều khiển từ xa|trẻ em)|mô hình(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|ô tô|xe máy|máy bay|tàu|nhà|súng)|súng (?:nước|bắn keo|bắn nước|bắn đinh|phun sơn|vặn vít|massage|hơi thổi bụi)",
+     "(?:lốp|vỏ|phụ tùng|phụ kiện|mũ bảo hiểm|nón bảo hiểm|gương|kính|bạt phủ|áo trùm|bọc ghế|thảm|màn hình|camera hành trình|máy rửa|máy bơm|bơm|giá treo|giá đỡ|khóa|đồ chơi|loa|ghế)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe máy|xe hơi|ô tô|xe tải|mô tô|xe)",
+     "xe (?:đạp|đẩy|lăn|nôi|kéo hàng|scooter)(?: điện)?|(?:tủ|bàn|ghế|giường|đèn|chuông|máy|đồ|cửa|sàn|cây)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|căn hộ|chung cư)|(?:trong|ở|tại|giao tận|giao đến) (?:nhà|căn hộ|chung cư)|nhà (?:sản xuất|cung cấp|bán|xe|thuốc|sách|bếp|bạt|bóng)|đất (?:sét|nặn|sạch|trồng)|chậu đất|(?:tủ|hộp|kệ) thuốc|tranh(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|phố|xe)|sách (?:về|luật|dạy|hướng dẫn)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2}"
+    ],
+    "chan": [
+     {
+      "chu": "Mẫu này không dùng để mua bán nhà, đất. Hợp đồng mua bán nhà, đất phải công chứng hoặc chứng thực; bạn hỏi văn phòng công chứng.",
+      "mau": [
+       "sổ hồng|quyền sử dụng đất|thửa đất|lô đất|mảnh đất|miếng đất|đất (?:nền|thổ cư|ở|vườn|ruộng|nông nghiệp|dự án)|bất động sản|nhà đất|căn hộ|chung cư|căn nhà|ngôi nhà|nhà (?:cấp|phố|ở|riêng|mặt tiền)|bán (?:nhà|đất)|mua (?:nhà|đất)|nhà (?:\\d+ )?tầng|nhà \\d+ ?(?:tầng|m2|phòng)|phòng trọ|mặt bằng",
+       {
+        "mau": "sổ đỏ",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho xe có đăng ký biển số, tàu thuyền, máy bay. Mua bán xe cần giấy bán xe và thủ tục sang tên; bạn hỏi mình về thủ tục sang tên xe.",
+      "mau": [
+       "xe (?:máy|mô tô|gắn máy|ga|số|côn tay|hơi|tải|khách|bán tải|ô tô|ba gác|lam|container|đầu kéo|điện|con|cũ|bốn bánh|hai bánh|honda|yamaha|suzuki|vinfast|toyota)|mô tô|ô tô|biển số|cà vẹt|đăng ký xe|số khung|máy cày|máy kéo|tàu cá|tàu thủy|ca nô|du thuyền|thuyền máy|máy bay|flycam"
+      ]
+     },
+     {
+      "chu": "Món này thuộc loại cấm mua bán, hoặc phải có giấy phép mới được mua bán. Mẫu này không dùng được.",
+      "mau": [
+       {
+        "mau": "đạn|pháo|mìn|bom|kiếm",
+        "can_dau": true
+       },
+       "súng|vũ khí|viên đạn|thuốc nổ|lựu đạn|bom mìn|dao găm|mã tấu|dùi cui|bình xịt hơi cay|roi điện|pháo (?:nổ|hoa|dây)|ma túy|cần sa|heroin|thuốc lắc|bóng cười|khí cười|thuốc phiện|cây anh túc",
+       "thuốc lá|xì gà|vape|thuốc (?:tây|uống|viên|cảm|đau đầu|kê đơn|chữa bệnh|kháng sinh|ngủ|giảm cân|trừ sâu|diệt cỏ|bảo vệ thực vật|phá thai|kích dục)|vắc xin|động vật hoang dã|động vật quý hiếm|thú rừng|ngà voi|sừng tê(?: giác)?|vảy tê tê|tê tê|cao hổ|mật gấu|nội tạng|bán thận|quả thận|trứng người|tinh trùng",
+       "tiền giả|hàng giả|hàng nhái|hàng lậu|bằng giả|giấy tờ giả|số đề|vé số|căn cước|hộ chiếu|tài khoản ngân hàng|dữ liệu cá nhân|cổ vật|di vật|bảo vật"
+      ]
+     }
+    ],
+    "nhac": [
+     {
+      "chu": "Xe phải đăng ký, gắn biển số thì không dùng mẫu này.",
+      "mau": [
+       "xe"
+      ]
+     },
+     {
+      "chu": "Mua bán chó, mèo, vật nuôi thì nên có giấy tiêm phòng; mẫu này không có điều khoản riêng cho vật nuôi.",
+      "mau": [
+       "con (?:chó|mèo|chim|bò|trâu|lợn|heo|gà|ngựa|dê)|thú cưng|vật nuôi",
+       {
+        "mau": "chó|mèo",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này viết cho đồ vật. Vàng, ngoại tệ, tiền ảo, rượu có quy định riêng; bạn hỏi trước khi mua bán.",
+      "mau": [
+       "vàng (?:miếng|thỏi|sjc|nhẫn|9999)|đô la|usd|ngoại tệ|bitcoin|tiền ảo|tiền điện tử|rượu"
+      ]
+     }
+    ]
+   },
+   "dinh_danh": true
+  },
+  {
+   "id": "gia",
+   "ten": "Giá",
+   "kieu": "tien",
+   "nhom": "Giá và cách trả",
+   "bat_buoc": true,
+   "goi_nhap": "8.500.000",
+   "giai_thich": "Tổng giá của tất cả các món.",
+   "dinh_danh": false
+  },
+  {
+   "id": "cach_tra",
+   "ten": "Trả tiền khi nào?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "khi_nhan",
+     "ten": "Trả đủ khi nhận đồ"
+    },
+    {
+     "ma": "khi_ky",
+     "ten": "Trả đủ khi ký hợp đồng",
+     "nhac": "Bên mua trả hết trước khi nhận đồ thì khó đòi lại tiền hơn nếu đồ không đúng."
+    },
+    {
+     "ma": "tra_truoc",
+     "ten": "Trả trước một phần, còn lại khi nhận đồ"
+    },
+    {
+     "ma": "tra_sau",
+     "ten": "Nhận đồ trước",
+     "trả tiền sau": null,
+     "giai_thich": "Bên bán vẫn là chủ món đồ cho tới khi nhận đủ tiền."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "tien_tra_truoc",
+   "ten": "Số tiền trả trước",
+   "kieu": "tien",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "cach_tra": "tra_truoc"
+    }
+   },
+   "khong_qua": "gia",
+   "giai_thich": "Đây là tiền trả trước, không phải tiền cọc. Muốn đặt cọc giữ chỗ thì dùng hợp đồng đặt cọc.",
+   "dinh_danh": false
+  },
+  {
+   "id": "hinh_thuc_giao",
+   "ten": "Cách trả tiền",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "chuyen_khoan",
+     "ten": "Chuyển khoản"
+    },
+    {
+     "ma": "tien_mat",
+     "ten": "Tiền mặt"
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "so_tai_khoan",
+   "ten": "Số tài khoản của bên bán",
+   "kieu": "so_tai_khoan",
+   "khi": {
+    "bang": {
+     "hinh_thuc_giao": "chuyen_khoan"
+    }
+   },
+   "nhac_trong": "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "STK",
+   "cua": "ben_ban",
+   "dinh_danh": true
+  },
+  {
+   "id": "ngan_hang",
+   "ten": "Ngân hàng",
+   "kieu": "chu",
+   "khi": {
+    "bang": {
+     "hinh_thuc_giao": "chuyen_khoan"
+    }
+   },
+   "nhan_che": "NGAN_HANG",
+   "cua": "ben_ban",
+   "dinh_danh": true
+  },
+  {
+   "id": "ngay_giao",
+   "ten": "Ngày giao",
+   "kieu": "ngay",
+   "nhom": "Giao đồ",
+   "bat_buoc": true,
+   "dinh_danh": false
+  },
+  {
+   "id": "han_tra_sau",
+   "ten": "Hạn trả tiền",
+   "kieu": "ngay",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "cach_tra": "tra_sau"
+    }
+   },
+   "sau_ngay": "ngay_giao",
+   "dinh_danh": false
+  },
+  {
+   "id": "noi_giao",
+   "ten": "Nơi giao",
+   "kieu": "chu",
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  },
+  {
+   "id": "phi_giao",
+   "ten": "Ai trả tiền vận chuyển?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "mac_dinh_gia_tri": "ben_ban",
+   "lua_chon": [
+    {
+     "ma": "ben_ban",
+     "ten": "Bên bán trả",
+     "in_ra": "Bên bán"
+    },
+    {
+     "ma": "ben_mua",
+     "ten": "Bên mua trả",
+     "in_ra": "Bên mua"
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "bao_hanh",
+   "ten": "Có bảo hành không?",
+   "kieu": "chon",
+   "nhom": "Bảo hành",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "co",
+     "ten": "Có"
+    },
+    {
+     "ma": "khong",
+     "ten": "Không",
+     "giai_thich": "Bên bán vẫn chịu trách nhiệm về lỗi mình biết mà không nói."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "thang_bao_hanh",
+   "ten": "Bảo hành mấy tháng",
+   "kieu": "thang",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "bao_hanh": "co"
+    }
+   },
+   "dinh_danh": false
+  },
+  {
+   "id": "thoa_thuan_khac",
+   "ten": "Thoả thuận khác",
+   "kieu": "chu",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "xet_chu": {
+    "bo_qua": [
+     "(?:xe|máy bay|tàu|súng|kiếm|ô tô|xe máy|xe hơi)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} đồ chơi|đồ chơi(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|máy bay|tàu|súng|ô tô|xe máy)|(?:xe|ô tô|xe máy) (?:mô hình|điều khiển từ xa|trẻ em)|mô hình(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe|ô tô|xe máy|máy bay|tàu|nhà|súng)|súng (?:nước|bắn keo|bắn nước|bắn đinh|phun sơn|vặn vít|massage|hơi thổi bụi)",
+     "(?:lốp|vỏ|phụ tùng|phụ kiện|mũ bảo hiểm|nón bảo hiểm|gương|kính|bạt phủ|áo trùm|bọc ghế|thảm|màn hình|camera hành trình|máy rửa|máy bơm|bơm|giá treo|giá đỡ|khóa|đồ chơi|loa|ghế)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:xe máy|xe hơi|ô tô|xe tải|mô tô|xe)",
+     "xe (?:đạp|đẩy|lăn|nôi|kéo hàng|scooter)(?: điện)?|(?:tủ|bàn|ghế|giường|đèn|chuông|máy|đồ|cửa|sàn|cây)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|căn hộ|chung cư)|(?:trong|ở|tại|giao tận|giao đến) (?:nhà|căn hộ|chung cư)|nhà (?:sản xuất|cung cấp|bán|xe|thuốc|sách|bếp|bạt|bóng)|đất (?:sét|nặn|sạch|trồng)|chậu đất|(?:tủ|hộp|kệ) thuốc|tranh(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2} (?:nhà|phố|xe)|sách (?:về|luật|dạy|hướng dẫn)(?: (?!và |cùng |kèm |với |hoặc )\\w+){0,2}"
+    ],
+    "chan": [
+     {
+      "chu": "Mẫu này không dùng để mua bán nhà, đất. Hợp đồng mua bán nhà, đất phải công chứng hoặc chứng thực; bạn hỏi văn phòng công chứng.",
+      "mau": [
+       "sổ hồng|quyền sử dụng đất|thửa đất|lô đất|mảnh đất|miếng đất|đất (?:nền|thổ cư|ở|vườn|ruộng|nông nghiệp|dự án)|bất động sản|nhà đất|căn hộ|chung cư|căn nhà|ngôi nhà|nhà (?:cấp|phố|ở|riêng|mặt tiền)|bán (?:nhà|đất)|mua (?:nhà|đất)|nhà (?:\\d+ )?tầng|nhà \\d+ ?(?:tầng|m2|phòng)|phòng trọ|mặt bằng",
+       {
+        "mau": "sổ đỏ",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này không dùng cho xe có đăng ký biển số, tàu thuyền, máy bay. Mua bán xe cần giấy bán xe và thủ tục sang tên; bạn hỏi mình về thủ tục sang tên xe.",
+      "mau": [
+       "xe (?:máy|mô tô|gắn máy|ga|số|côn tay|hơi|tải|khách|bán tải|ô tô|ba gác|lam|container|đầu kéo|điện|con|cũ|bốn bánh|hai bánh|honda|yamaha|suzuki|vinfast|toyota)|mô tô|ô tô|biển số|cà vẹt|đăng ký xe|số khung|máy cày|máy kéo|tàu cá|tàu thủy|ca nô|du thuyền|thuyền máy|máy bay|flycam"
+      ]
+     },
+     {
+      "chu": "Món này thuộc loại cấm mua bán, hoặc phải có giấy phép mới được mua bán. Mẫu này không dùng được.",
+      "mau": [
+       {
+        "mau": "đạn|pháo|mìn|bom|kiếm",
+        "can_dau": true
+       },
+       "súng|vũ khí|viên đạn|thuốc nổ|lựu đạn|bom mìn|dao găm|mã tấu|dùi cui|bình xịt hơi cay|roi điện|pháo (?:nổ|hoa|dây)|ma túy|cần sa|heroin|thuốc lắc|bóng cười|khí cười|thuốc phiện|cây anh túc",
+       "thuốc lá|xì gà|vape|thuốc (?:tây|uống|viên|cảm|đau đầu|kê đơn|chữa bệnh|kháng sinh|ngủ|giảm cân|trừ sâu|diệt cỏ|bảo vệ thực vật|phá thai|kích dục)|vắc xin|động vật hoang dã|động vật quý hiếm|thú rừng|ngà voi|sừng tê(?: giác)?|vảy tê tê|tê tê|cao hổ|mật gấu|nội tạng|bán thận|quả thận|trứng người|tinh trùng",
+       "tiền giả|hàng giả|hàng nhái|hàng lậu|bằng giả|giấy tờ giả|số đề|vé số|căn cước|hộ chiếu|tài khoản ngân hàng|dữ liệu cá nhân|cổ vật|di vật|bảo vật"
+      ]
+     }
+    ],
+    "nhac": [
+     {
+      "chu": "Xe phải đăng ký, gắn biển số thì không dùng mẫu này.",
+      "mau": [
+       "xe"
+      ]
+     },
+     {
+      "chu": "Mua bán chó, mèo, vật nuôi thì nên có giấy tiêm phòng; mẫu này không có điều khoản riêng cho vật nuôi.",
+      "mau": [
+       "con (?:chó|mèo|chim|bò|trâu|lợn|heo|gà|ngựa|dê)|thú cưng|vật nuôi",
+       {
+        "mau": "chó|mèo",
+        "can_dau": true
+       }
+      ]
+     },
+     {
+      "chu": "Mẫu này viết cho đồ vật. Vàng, ngoại tệ, tiền ảo, rượu có quy định riêng; bạn hỏi trước khi mua bán.",
+      "mau": [
+       "vàng (?:miếng|thỏi|sjc|nhẫn|9999)|đô la|usd|ngoại tệ|bitcoin|tiền ảo|tiền điện tử|rượu"
+      ]
+     }
+    ]
+   },
+   "dinh_danh": true
+  },
+  {
+   "id": "ban_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_ban",
+   "bat_buoc": true,
+   "goi_nhap": "Ghi đúng như trên giấy tờ",
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
+  },
+  {
+   "id": "ban_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_ban",
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "dinh_danh": true
+  },
+  {
+   "id": "ban_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_ban",
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
+  },
+  {
+   "id": "ban_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_ban",
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
+  },
+  {
+   "id": "ban_dien_thoai",
+   "ten": "Điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_ban",
+   "nhan_che": "SDT",
+   "dinh_danh": true
+  },
+  {
+   "id": "mua_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_mua",
+   "bat_buoc": true,
+   "goi_nhap": "Ghi đúng như trên giấy tờ",
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
+  },
+  {
+   "id": "mua_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_mua",
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "dinh_danh": true
+  },
+  {
+   "id": "mua_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_mua",
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
+  },
+  {
+   "id": "mua_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_mua",
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
+  },
+  {
+   "id": "mua_dien_thoai",
+   "ten": "Điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_mua",
+   "nhan_che": "SDT",
+   "dinh_danh": true
+  },
+  {
+   "id": "ngay_ky",
+   "ten": "Ngày ký",
+   "kieu": "ngay",
+   "nhom": "Ký kết",
+   "mac_dinh_gia_tri": "hom_nay",
+   "dinh_danh": false
+  },
+  {
+   "id": "noi_ky",
+   "ten": "Nơi ký",
+   "kieu": "chu",
+   "goi_nhap": "phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "NOI_KY",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  }
+ ],
+ "van_ban": {
+  "quoc_hieu": [
+   "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+   "Độc lập - Tự do - Hạnh phúc"
+  ],
+  "tieu_de": "HỢP ĐỒNG MUA BÁN TÀI SẢN",
+  "mo_dau": "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:",
+  "sau_cac_ben": "Hai bên tự nguyện thoả thuận như sau:",
+  "cach_in": [
+   {
+    "chu": "Hai bên ký vào từng trang, mỗi bên giữ một bản. Khi giao nhận, kiểm tra đồ và chụp ảnh tình trạng, số máy."
+   }
+  ]
+ },
+ "dieu_khoan": [
+  {
+   "tieu_de": "Tài sản mua bán",
+   "khoan": [
+    {
+     "id": "1a",
+     "noi_dung": "Bên bán đồng ý bán và Bên mua đồng ý mua tài sản sau: {mo_ta_hang}."
+    },
+    {
+     "id": "1b",
+     "noi_dung": "Số lượng: {so_luong}. Tình trạng: {tinh_trang}."
+    },
+    {
+     "id": "1c",
+     "khi": {
+      "co": [
+       "loi_da_biet"
+      ]
+     },
+     "noi_dung": "Lỗi, hư hỏng mà Bên bán đã cho Bên mua biết: {loi_da_biet}."
+    },
+    {
+     "id": "1c_trong",
+     "khi": {
+      "trong": [
+       "loi_da_biet"
+      ]
+     },
+     "noi_dung": "Bên bán cam kết không biết tài sản có lỗi, hư hỏng nào ngoài hao mòn thông thường."
+    },
+    {
+     "id": "1d",
+     "khi": {
+      "co": [
+       "giay_to"
+      ]
+     },
+     "noi_dung": "Giấy tờ, phụ kiện giao kèm: {giay_to}."
+    },
+    {
+     "id": "1d_trong",
+     "khi": {
+      "trong": [
+       "giay_to"
+      ]
+     },
+     "noi_dung": "Không có giấy tờ, phụ kiện giao kèm."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Giá và cách trả tiền",
+   "khoan": [
+    {
+     "id": "2a",
+     "noi_dung": "Giá bán là {gia} đồng (bằng chữ: {gia|bang_chu})."
+    },
+    {
+     "id": "2b_khi_nhan",
+     "khi": {
+      "bang": {
+       "cach_tra": "khi_nhan"
+      }
+     },
+     "noi_dung": "Bên mua trả đủ tiền ngay khi nhận tài sản."
+    },
+    {
+     "id": "2b_khi_ky",
+     "khi": {
+      "bang": {
+       "cach_tra": "khi_ky"
+      }
+     },
+     "noi_dung": "Bên mua trả đủ tiền ngay khi ký hợp đồng này."
+    },
+    {
+     "id": "2b_tra_truoc",
+     "khi": {
+      "bang": {
+       "cach_tra": "tra_truoc"
+      }
+     },
+     "noi_dung": "Khi ký hợp đồng này, Bên mua trả trước {tien_tra_truoc} đồng (bằng chữ: {tien_tra_truoc|bang_chu}). Khoản này là tiền trả trước, không phải tiền đặt cọc. Phần còn lại trả ngay khi nhận tài sản."
+    },
+    {
+     "id": "2b_tra_sau",
+     "khi": {
+      "bang": {
+       "cach_tra": "tra_sau"
+      }
+     },
+     "noi_dung": "Bên mua nhận tài sản trước và trả đủ tiền chậm nhất vào ngày {han_tra_sau}."
+    },
+    {
+     "id": "2c",
+     "khi": {
+      "bang": {
+       "hinh_thuc_giao": "tien_mat"
+      }
+     },
+     "noi_dung": "Tiền trả bằng tiền mặt. Nhận tiền xong, Bên bán ký giấy nhận tiền giao cho Bên mua."
+    },
+    {
+     "id": "2c_ck",
+     "khi": {
+      "bang": {
+       "hinh_thuc_giao": "chuyen_khoan"
+      }
+     },
+     "noi_dung": "Tiền được chuyển vào tài khoản sau của Bên bán:\nSố tài khoản: {so_tai_khoan}\nNgân hàng: {ngan_hang}\nChứng từ chuyển khoản thành công là căn cứ xác nhận Bên mua đã trả tiền."
+    },
+    {
+     "id": "2d",
+     "noi_dung": "Bên mua trả chậm thì phải trả thêm lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Giao tài sản và chuyển quyền sở hữu",
+   "khoan": [
+    {
+     "id": "3a",
+     "noi_dung": "Bên bán giao tài sản vào ngày {ngay_giao}."
+    },
+    {
+     "id": "3b",
+     "noi_dung": "Địa điểm giao: {noi_giao}"
+    },
+    {
+     "id": "3c",
+     "noi_dung": "Chi phí vận chuyển đến địa điểm giao do {phi_giao} chịu."
+    },
+    {
+     "id": "3d",
+     "noi_dung": "Khi nhận, Bên mua kiểm tra số lượng, tình trạng, giấy tờ và phụ kiện. Tài sản không đúng thoả thuận thì Bên mua có quyền không nhận, hoặc nhận và yêu cầu Bên bán khắc phục."
+    },
+    {
+     "id": "3đ",
+     "noi_dung": "Bên bán chịu rủi ro đối với tài sản trước khi giao. Bên mua chịu rủi ro kể từ thời điểm nhận tài sản."
+    },
+    {
+     "id": "3e",
+     "khi": {
+      "khac": {
+       "cach_tra": "tra_sau"
+      }
+     },
+     "noi_dung": "Quyền sở hữu tài sản chuyển sang Bên mua kể từ thời điểm Bên mua nhận tài sản."
+    },
+    {
+     "id": "3e_tra_sau",
+     "khi": {
+      "bang": {
+       "cach_tra": "tra_sau"
+      }
+     },
+     "noi_dung": "Bên bán giữ quyền sở hữu tài sản cho đến khi Bên mua trả đủ tiền. Trong thời gian này Bên mua được sử dụng tài sản, nhưng không được bán, tặng cho, cầm cố hoặc thế chấp."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Chất lượng và bảo hành",
+   "khoan": [
+    {
+     "id": "4a",
+     "noi_dung": "Bên bán bảo đảm tài sản đúng với mô tả tại Điều 1, và cung cấp cho Bên mua thông tin cần thiết, cách sử dụng tài sản."
+    },
+    {
+     "id": "4b",
+     "khi": {
+      "bang": {
+       "bao_hanh": "co"
+      }
+     },
+     "noi_dung": "Bên bán bảo hành tài sản trong {thang_bao_hanh} tháng, tính từ thời điểm Bên mua có nghĩa vụ phải nhận tài sản. Trong thời hạn này, nếu phát hiện khuyết tật, Bên mua có quyền yêu cầu sửa chữa không phải trả tiền, giảm giá, đổi tài sản khác hoặc trả lại tài sản và lấy lại tiền."
+    },
+    {
+     "id": "4c",
+     "khi": {
+      "bang": {
+       "bao_hanh": "co"
+      }
+     },
+     "noi_dung": "Bên bán chịu chi phí sửa chữa và chi phí vận chuyển tài sản đi, về để sửa chữa. Bảo hành không áp dụng cho hư hỏng do lỗi của Bên mua."
+    },
+    {
+     "id": "4b_khong",
+     "khi": {
+      "bang": {
+       "bao_hanh": "khong"
+      }
+     },
+     "noi_dung": "Hai bên thoả thuận không có thời hạn bảo hành."
+    },
+    {
+     "id": "4d",
+     "noi_dung": "Sau khi mua mà phát hiện khuyết tật làm mất hoặc giảm sút giá trị sử dụng của tài sản, Bên mua phải báo ngay cho Bên bán và có quyền yêu cầu sửa chữa, đổi tài sản khác, giảm giá và bồi thường thiệt hại. Bên bán không chịu trách nhiệm về khuyết tật đã ghi tại Điều 1, khuyết tật mà Bên mua đã biết hoặc phải biết khi mua, và khuyết tật do lỗi của Bên mua."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Cam kết của các bên",
+   "khoan": [
+    {
+     "id": "5a",
+     "noi_dung": "Bên bán cam kết tài sản thuộc sở hữu của mình hoặc mình có quyền bán; tài sản có nguồn gốc hợp pháp, không bị người khác tranh chấp, không đang cầm cố, thế chấp."
+    },
+    {
+     "id": "5b",
+     "noi_dung": "Nếu người thứ ba có quyền sở hữu một phần hoặc toàn bộ tài sản thì Bên mua có quyền huỷ bỏ hợp đồng và yêu cầu Bên bán bồi thường thiệt hại."
+    },
+    {
+     "id": "5c",
+     "noi_dung": "Bên mua cam kết nhận tài sản và trả tiền đúng hợp đồng này."
+    },
+    {
+     "id": "5d",
+     "noi_dung": "Một bên vi phạm nghiêm trọng nghĩa vụ làm bên kia không đạt được mục đích của hợp đồng thì bên kia có quyền huỷ bỏ hợp đồng, nhưng phải thông báo ngay. Khi đó hai bên trả lại cho nhau những gì đã nhận, và bên vi phạm phải bồi thường thiệt hại."
+    },
+    {
+     "id": "5đ",
+     "khi": {
+      "co": [
+       "thoa_thuan_khac"
+      ]
+     },
+     "noi_dung": "Thoả thuận khác: {thoa_thuan_khac}."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Thông báo và giải quyết tranh chấp",
+   "khoan": [
+    {
+     "id": "6a",
+     "khi": {
+      "co": [
+       "ban_dien_thoai",
+       "mua_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu hợp đồng."
+    },
+    {
+     "id": "6a_trong_1",
+     "khi": {
+      "trong": [
+       "ban_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+    },
+    {
+     "id": "6a_trong_2",
+     "khi": {
+      "co": [
+       "ban_dien_thoai"
+      ],
+      "trong": [
+       "mua_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+    },
+    {
+     "id": "6b",
+     "noi_dung": "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Hiệu lực",
+   "khoan": [
+    {
+     "id": "7a",
+     "noi_dung": "Hợp đồng có hiệu lực từ thời điểm bên sau cùng ký."
+    },
+    {
+     "id": "7b",
+     "noi_dung": "Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên."
+    },
+    {
+     "id": "7c",
+     "noi_dung": "Hợp đồng lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản."
+    }
+   ]
+  }
+ ]
+}

@@ -2,6 +2,8 @@
 import type { GiaTri, MauVanBan } from "@/lib/draft-form";
 import DAT_COC from "./fixtures/draft-dat-coc.json";
 import THUE_NHA from "./fixtures/draft-thue-nha.json";
+import MUA_BAN from "./fixtures/draft-mua-ban.json";
+import DICH_VU from "./fixtures/draft-dich-vu.json";
 
 export type MauMoi = {
   mau: MauVanBan;
@@ -45,6 +47,14 @@ const THUE: GiaTri = {
   tang_gia: "giu_nguyen", co_coc: "co", tien_coc: "19.000.000", so_ngay_tra_coc: "7", dien_nuoc: "dong_ho", gia_dien: "3.500", gia_nuoc: "25.000", dich_vu_khac: "Internet 200.000 đồng/tháng", bao_truoc: "ngay_30", tra_nha_som: "theo_luat",
   thoa_thuan_khac: "Bên thuê được nuôi một con mèo",
 };
+const MUA: GiaTri = {
+  ...NGUOI("ban", 1), ...NGUOI("mua", 2), ...KY, ...CK, mo_ta_hang: "máy tính xách tay Ví Dụ X1, màu bạc, số máy VD-000111", so_luong: "1", tinh_trang: "da_dung", loi_da_biet: "pin còn 80%, xước góc phải nắp máy", giay_to: "hoá đơn mua hàng, hộp, sạc theo máy",
+  gia: "8.500.000", cach_tra: "tra_truoc", tien_tra_truoc: "2.000.000", ngay_giao: "05/01/2027", han_tra_sau: "05/03/2027", noi_giao: "nhà bên mua, số 12 đường Hoa Mai", phi_giao: "ben_ban", bao_hanh: "co", thang_bao_hanh: "3", thoa_thuan_khac: "bên bán cài lại máy trước khi giao",
+};
+const VIEC: GiaTri = {
+  ...NGUOI("cung_ung", 1), ...NGUOI("su_dung", 2), ...KY, ...CK, cong_viec: "thiết kế logo và bộ nhận diện cho quán cà phê", ket_qua: "ba phương án logo, một bộ file in và file gốc, in rõ ở khổ 2 cm", cach_lam: "tu_chu", noi_lam: "tại nhà bên cung ứng dịch vụ", vat_tu: "ben_cung_ung",
+  ngay_bat_dau: "04/01/2027", han_ban_giao: "04/02/2027", cach_tinh: "tron_goi", thu_lao: "6.000.000", tam_ung: "2.000.000", so_ngay_tra: "5", ngay_xem: "3", so_lan_sua: "2", san_pham: "so_huu", bao_truoc: "7", thoa_thuan_khac: "bên cung ứng dịch vụ được đưa logo vào hồ sơ năng lực",
+};
 
 export const MAU_MOI: Record<string, MauMoi> = {
   dat_coc: {
@@ -69,5 +79,29 @@ export const MAU_MOI: Record<string, MauMoi> = {
     ],
     spy: { ...SPY("cho_thue", "thue"), ...CK_SPY, loai_nha: "phong", dia_chi_nha: "NHATHUEZQ", dac_diem: "DACDIEMZQ", thua_dat: "THUADATZQ", do_dac: "DODACZQ", so_nguoi_o: "37", ngay_giao: "27/08/2031", thoi_han_thang: "43", gia_thue: "73519264", ky_tra: "hang_thang", ngay_tra: "17",
       tang_gia: "giu_nguyen", co_coc: "co", tien_coc: "91735284", so_ngay_tra_coc: "19", dien_nuoc: "dong_ho", gia_dien: "8264", gia_nuoc: "61937", dich_vu_khac: "DICHVUZQ", bao_truoc: "ngay_30", tra_nha_som: "theo_luat", thoa_thuan_khac: "THOATHUANZQ" },
+  },
+  mua_ban: {
+    mau: MUA_BAN as unknown as MauVanBan, vai: [["ben_ban", "ban"], ["ben_mua", "mua"]], so_to_hop: 2 * 4 * 2 * 2 * 2, day_du: MUA,
+    word: [
+      ["1. Don gian - mua ban may anh cu", "ben_mua", { ...NGUOI("ban", 1), ...NGUOI("mua", 2), ...KY, mo_ta_hang: "máy ảnh cũ, kèm một ống kính", so_luong: "1", tinh_trang: "da_dung", gia: "3.500.000", cach_tra: "khi_nhan", hinh_thuc_giao: "tien_mat", ngay_giao: "02/01/2027",
+        noi_giao: "nhà bên bán", phi_giao: "ben_ban", bao_hanh: "khong" }],
+      ["2. Day du - mua ban may tinh, tra truoc, co bao hanh", "ben_ban", MUA],
+      ["3. Ca kho - ten dai, thieu giay to, nhan truoc tra sau", "ben_ban", { ...MUA, ...DAI("ban"), ...DAI("mua"), ban_can_cuoc: "", mua_can_cuoc: "", ban_dien_thoai: "", so_tai_khoan: "", ngan_hang: "", noi_ky: "", noi_giao: DAI("x").x_dia_chi, loi_da_biet: "", giay_to: "", thoa_thuan_khac: "",
+        mo_ta_hang: "bộ bàn ghế ăn gỗ sồi gồm một bàn dài 1,8 m, tám ghế, một tủ bát đĩa cùng bộ, màu nâu sẫm, mặt bàn kính cường lực dày 10 mm", so_luong: "10", tinh_trang: "moi", gia: "24.691.355", cach_tra: "tra_sau", phi_giao: "ben_mua", thang_bao_hanh: "12" }],
+    ],
+    spy: { ...SPY("ban", "mua"), ...CK_SPY, mo_ta_hang: "MONDOZQ", so_luong: "37", tinh_trang: "da_dung", loi_da_biet: "LOIZQ", giay_to: "GIAYTOZQ", gia: "73519264", cach_tra: "tra_truoc", tien_tra_truoc: "9173528", ngay_giao: "27/08/2031", noi_giao: "NOIGIAOZQ", phi_giao: "ben_ban",
+      bao_hanh: "co", thang_bao_hanh: "43", thoa_thuan_khac: "THOATHUANZQ" },
+  },
+  dich_vu: {
+    mau: DICH_VU as unknown as MauVanBan, vai: [["ben_cung_ung_dich_vu", "cung_ung"], ["ben_su_dung_dich_vu", "su_dung"]], so_to_hop: 3 * 3 * 3 * 2 * 3, day_du: VIEC,
+    word: [
+      ["1. Don gian - don nha", "ben_su_dung_dich_vu", { ...NGUOI("cung_ung", 1), ...NGUOI("su_dung", 2), ...KY, cong_viec: "dọn nhà trước Tết", ket_qua: "ba phòng, bếp và cửa kính sạch bụi", cach_lam: "tu_chu", vat_tu: "ben_cung_ung", ngay_bat_dau: "20/01/2027", han_ban_giao: "21/01/2027", cach_tinh: "tron_goi",
+        thu_lao: "1.200.000", hinh_thuc_giao: "tien_mat", ngay_xem: "1", san_pham: "khong_co" }],
+      ["2. Day du - thiet ke logo, tam ung, ban quyen thuoc ben thue", "ben_cung_ung_dich_vu", VIEC],
+      ["3. Ca kho - ten dai, thieu giay to, gio co dinh, tra theo thang", "ben_cung_ung_dich_vu", { ...VIEC, ...DAI("cung_ung"), ...DAI("su_dung"), cung_ung_can_cuoc: "", su_dung_can_cuoc: "", su_dung_dien_thoai: "", so_tai_khoan: "", ngan_hang: "", noi_ky: "", noi_lam: DAI("x").x_dia_chi,
+        cong_viec: "viết bài và chụp ảnh sản phẩm cho cửa hàng, mỗi tuần ba bài", ket_qua: "bài viết đúng chính tả kèm hai ảnh rõ nét", cach_lam: "bi_quan_ly", vat_tu: "ben_su_dung", cach_tinh: "theo_thang", thu_lao: "7.654.321", tam_ung: "", so_ngay_tra: "", so_lan_sua: "", bao_truoc: "", thoa_thuan_khac: "", san_pham: "chi_dung", han_ban_giao: "30/06/2027" }],
+    ],
+    spy: { ...SPY("cung_ung", "su_dung"), ...CK_SPY, cong_viec: "CONGVIECZQ", ket_qua: "KETQUAZQ", cach_lam: "tu_chu", noi_lam: "NOILAMZQ", vat_tu: "ben_cung_ung", ngay_bat_dau: "27/08/2031", han_ban_giao: "14/09/2031", cach_tinh: "tron_goi", thu_lao: "73519264", tam_ung: "9173528", so_ngay_tra: "37",
+      ngay_xem: "43", so_lan_sua: "19", san_pham: "so_huu", bao_truoc: "61", thoa_thuan_khac: "THOATHUANZQ" },
   },
 };
