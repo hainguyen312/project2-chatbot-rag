@@ -83,10 +83,16 @@ def test_nothing_is_written_when_the_backup_fails(monkeypatch):
     assert all(s.startswith("SELECT") for s in log)
 
 
-def test_shipped_list_is_not_pre_approved():
+def test_shipped_list_approves_only_decided_rows():
     rows = json.loads(N.DANH_SACH.read_text(encoding="utf-8"))["van_ban"]
     assert len({r["so_hieu"] for r in rows}) == len(rows) > 200
     for r in rows:
-        assert r["ket_luan"] in ("het_hieu_luc", "con_hieu_luc", "chua_xac_minh") and "duyet" in r
+        assert r["ket_luan"] in ("het_hieu_luc", "con_hieu_luc", "chua_xac_minh")
+        assert r["duyet"] is (None if r["ket_luan"] == "chua_xac_minh" else True), r["so_hieu"]     # chủ dự án duyệt 25/12/2026
         assert r["ket_luan"] == "chua_xac_minh" or r["nguon_url"].startswith(("https://congbao.chinhphu.vn/", "https://datafiles.chinhphu.vn/", "https://vanban.chinhphu.vn/"))
         assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= "2026-12-25" and r["thay_the_boi"] and r["trich"])
+        # Còn hiệu lực mà đã có luật thay thế thì phải có ngày hết, và ngược lại
+        assert r["ket_luan"] != "con_hieu_luc" or bool(r["het_hieu_luc_tu"]) == bool(r["thay_the_boi"])
+        assert len(r["thay_the_boi"] or "") <= 80                   # vanban.thay_the_boi VARCHAR(80)
+    hinh_su = {r["so_hieu"]: r["het_hieu_luc_tu"] for r in rows if r["so_hieu"] in ("100/2015/QH13", "101/2015/QH13")}
+    assert hinh_su == {"100/2015/QH13": "2027-03-01", "101/2015/QH13": "2027-03-01"}

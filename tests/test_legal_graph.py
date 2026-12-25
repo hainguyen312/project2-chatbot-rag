@@ -272,3 +272,23 @@ class TestExceptionMarkers:
                          + ["6. Không được xử lý kỷ luật đối với lao động nữ mang thai, nghỉ ốm đau."])
         out, _ = select_relevant_text(body, "tự ý bỏ việc bị sa thải", 2500)
         assert "6. Không được xử lý kỷ luật" in out
+
+
+def test_replacement_edges_wait_for_the_expiry_date(monkeypatch):
+    """Luật còn hiệu lực đã có ngày hết: chưa nối THAY_THE. Một luật bị thay bởi nhiều luật thì nối từng luật."""
+    import datetime
+    from services.lawdata import status
+
+    def dong(so, tt, den, thay): return {"so_hieu": so, "loai": "Luật", "trang_thai": tt, "hieu_luc_tu": None, "hieu_luc_den": den, "thay_the_boi": thay}
+    def ghi(ngay):
+        monkeypatch.setattr(status, "hom_nay", lambda: ngay)
+        monkeypatch.setattr(LG, "_dict_rows", lambda conn, sql: [] if "quanhe" in sql else [
+            dong("100/2015/QH13", "con_hieu_luc", datetime.date(2027, 3, 1), "36/2026/QH16"),
+            dong("08/2007/QH12", "het_hieu_luc", datetime.date(2026, 7, 1), "100/2025/QH15, 101/2025/QH15"), dong("1/2000/QH10", "het_hieu_luc", None, None)])
+        lo = []
+        monkeypatch.setattr(LG, "_batched", lambda d, q, rows, **k: lo.append(rows))
+        LG.write_admin_relations(None, None)
+        return {r["so_hieu"]: (r["trang_thai"], r["thay"]) for r in lo[0]}
+    truoc, sau = ghi(datetime.date(2027, 2, 28)), ghi(datetime.date(2027, 3, 1))
+    assert truoc["100/2015/QH13"] == ("con_hieu_luc", []) and sau["100/2015/QH13"] == ("het_hieu_luc", ["36/2026/QH16"])
+    assert truoc["08/2007/QH12"][1] == ["100/2025/QH15", "101/2025/QH15"] and truoc["1/2000/QH10"][1] == []

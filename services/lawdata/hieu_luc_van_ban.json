@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Tra ngày 25/12/2026. duyet: null là chờ chủ dự án; script chỉ nạp dòng duyet = true.",
+ "ghi_chu": "Tra ngày 25/12/2026. Chủ dự án duyệt ngày 25/12/2026 mọi dòng hết hiệu lực và còn hiệu lực (duyet = true); dòng chưa xác minh để null và script không nạp. het_hieu_luc_tu = ngày đầu tiên không còn hiệu lực, ghi cả ở dòng còn hiệu lực đã có ngày hết. thay_the_boi: nhiều số hiệu thì cách nhau bằng dấu phẩy.",
  "van_ban": [
   {
    "muc": "A4",
@@ -27,7 +27,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/quyet-dinh-so-44-2025-qd-ttg-46743.htm",
    "trich": "Điều 1. Bãi bỏ toàn bộ … 13. Quyết định số 84/2010/QĐ-TTg ngày 15 tháng 12 năm 2010 của Thủ tướng Chính phủ về việc ban hành Quy chế khai thác dầu khí.",
    "ghi_chu": "Nằm trong danh mục bãi bỏ toàn bộ ở Điều 1.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -83,7 +83,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-80-2026-tt-bct-472089.htm",
    "trich": "Thông tư số 80/2026/TT-BCT Ban hành \"Sửa đổi 01:2026 QCVN 11:2012/BCT Quy chuẩn kỹ thuật quốc gia về mức rủi ro chấp nhận được trong đánh giá định lượng rủi ro cho các hoạt động dầu khí, xăng dầu, hóa chất và nhiệt điện\"",
    "ghi_chu": "Thông tư 80/2026/TT-BCT ban hành bản sửa đổi năm 2026 của chính quy chuẩn này (QCVN 11:2012/BCT).",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -167,7 +167,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-13-2024-tt-bct-42549.htm",
    "trich": "1. Thông tư này có hiệu lực thi hành kể từ ngày 01 tháng 10 năm 2024 và thay thế Thông tư số 24/2020/TT-BCT ngày 18 tháng 9 năm 2020 của Bộ trưởng Bộ Công Thương quy định về phân cấp và lập báo cáo tài nguyên, trữ lượng dầu khí. 2. Trường hợp các văn bản quy",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -181,7 +181,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/quyet-dinh-so-44-2025-qd-ttg-46743.htm",
    "trich": "Điều 1. Bãi bỏ toàn bộ … 14. Quyết định số 49/2017/QĐ-TTg ngày 21 tháng 12 năm 2017 của Thủ tướng Chính phủ về việc thu dọn các công trình, thiết bị và phương tiện phục vụ hoạt động dầu khí.",
    "ghi_chu": "Nằm trong danh mục bãi bỏ toàn bộ ở Điều 1.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -195,7 +195,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-16-2024-tt-bct-42766.htm",
    "trich": "1. Thông tư này có hiệu lực thi hành kể từ ngày 04 tháng 11 năm 2024 và thay thế Thông tư số 17/2020/TT-BCT ngày 17 tháng 7 năm 2020 của Bộ trưởng Bộ Công Thương quy định về bảo quản và hủy bỏ giếng khoan dầu khí. 2. Trường hợp các văn bản quy phạm pháp luật,",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -237,7 +237,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-66-2026-tt-bct-470778.htm",
    "trich": "Căn cứ Nghị định số 45/2012/NĐ-CP của Chính phủ về khuyến công, được sửa đổi, bổ sung bởi Nghị định số 235/2025/NĐ-CP; Theo đề nghị của Cục trưởng Cục Công nghiệp; Bộ trưởng Bộ Công Thương ban hành Thông tư quy định về việc xây dựng kế hoạch, tổ chức thực hi",
    "ghi_chu": "Thông tư 66/2026/TT-BCT (hiệu lực 23/11/2026) lấy nghị định này làm căn cứ và viện dẫn Điều 6.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -265,7 +265,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-66-2026-tt-bct-470778.htm",
    "trich": "2. Thông tư này thay thế các Thông tư sau: Thông tư số 46/2012/TT-BCT của Bộ trưởng Bộ Công Thương quy định chi tiết một số nội dung của Nghị định số 45/2012/NĐ-CP ngày 21 tháng 5 năm 2012 của Chính phủ về khuyến công; Thông tư số 20/2017/TT-BCT của Bộ trưởng",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -279,7 +279,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-66-2026-tt-bct-470778.htm",
    "trich": "Thông tư này thay thế các Thông tư sau: … Thông tư số 36/2013/TT-BCT của Bộ trưởng Bộ Công Thương quy định về việc xây dựng kế hoạch, tổ chức thực hiện và quản lý kinh phí khuyến công quốc gia",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -293,7 +293,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-28-2018-tt-btc-26586.htm",
    "trich": "2. Thông tư liên tịch số 26/2014/TTLT-BTC-BCT ngày 18 tháng 02 năm 2014 của Bộ Tài chính, Bộ Công Thương hướng dẫn trình tự lập, quản lý, sử dụng kinh phí khuyến công quốc gia và kinh phí khuyến công địa phương hết hiệu lực thi hành kể từ ngày Thông tư này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -307,7 +307,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-63-2025-tt-bct-468599.htm",
    "trich": "2. Thông tư này thay thế, bãi bỏ các văn bản sau: CÔNG BÁO/Số 26/Ngày 20-01-2026 53 a) Thay thế Thông tư số 26/2014/TT-BCT ngày 28 tháng 8 năm 2014 của Bộ trưởng Bộ Công Thương quy định về việc tổ chức bình chọn sản phẩm công nghiệp nông thôn tiêu biểu và Thô",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -321,7 +321,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-30-2026-nd-cp-468834.htm",
    "trich": "2. Nghị định này thay thế Nghị định số 21/2011/NĐ-CP ngày 29 tháng 3 năm 2011 của Chính phủ về quy định chi tiết và biện pháp thi hành Luật Sử dụng năng lượng tiết kiệm và hiệu quả. Điều 28. Điều khoản chuyển tiếp Chứng chỉ quản lý năng lượng được cấp trước n",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -335,7 +335,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-374-2025-nd-cp-468724.htm",
    "trich": "2. Các Nghị định sau đây sẽ hết hiệu lực kể từ ngày Nghị định này có hiệu lực thi hành: a) Nghị định số 28/2015/NĐ-CP ngày 12 tháng 3 năm 2015 của Chính phủ quy định chi tiết một số điều của Luật Việc làm về bảo hiểm thất nghiệp; b) Nghị định số 61/2020/NĐ-CP",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -349,7 +349,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-138-2026-nd-cp-469380.htm",
    "trich": "2. Kể từ ngày Nghị định này có hiệu lực thi hành, Nghị định của Chính phủ và các điều, khoản sau đây hết hiệu lực thi hành: a) Nghị định số 31/2015/NĐ-CP ngày 24 tháng 3 năm 2015 của Chính phủ quy định chi tiết thi hành một số điều của Luật Việc làm về đánh g",
    "ghi_chu": "Hiệu lực từ ngày ký 7/4/2026.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -363,7 +363,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-338-2025-nd-cp-467951.htm",
    "trich": "2. Kể từ ngày Nghị định này có hiệu lực thi hành, các Nghị định của Chính phủ và các điều khoản sau đây hết hiệu lực thi hành: a) Nghị định số 61/2015/NĐ-CP quy định về chính sách hỗ trợ tạo việc làm và Quỹ quốc gia về việc làm; b) Nghị định số 74/2019/NĐ-CP",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -377,7 +377,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-352-2025-nd-cp-468351.htm",
    "trich": "2. Nghị định số 23/2021/NĐ-CP ngày 19 tháng 3 năm 2021 của Chính phủ quy định chi tiết khoản 3 Điều 37 và Điều 39 của Luật Việc làm về trung tâm dịch vụ việc làm, doanh nghiệp hoạt động dịch vụ việc làm hết hiệu lực kể từ ngày Nghị định này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -573,7 +573,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-74-2025-qh15-45562.htm",
    "trich": "2. Luật Việc làm số 38/2013/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 41/2024/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ trường hợp quy định tại các khoản 1, 2 và 3 Điều 55 của Luật này. Điều 55. Quy định chuyển tiếp 1. Chuyể",
    "ghi_chu": "Trừ khoản 1, 2, 3 Điều 55 của luật mới.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -601,7 +601,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-374-2025-nd-cp-468724.htm",
    "trich": "2. Các Nghị định sau đây sẽ hết hiệu lực kể từ ngày Nghị định này có hiệu lực thi hành: a) Nghị định số 28/2015/NĐ-CP ngày 12 tháng 3 năm 2015 của Chính phủ quy định chi tiết một số điều của Luật Việc làm về bảo hiểm thất nghiệp; b) Nghị định số 61/2020/NĐ-CP",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -615,7 +615,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-338-2025-nd-cp-467951.htm",
    "trich": "Kể từ ngày Nghị định này có hiệu lực thi hành, các Nghị định của Chính phủ và các điều khoản sau đây hết hiệu lực thi hành: a) Nghị định số 61/2015/NĐ-CP quy định về chính sách hỗ trợ tạo việc làm và Quỹ quốc gia về việc làm; b) Nghị định số 74/2019/NĐ-CP",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -657,7 +657,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-146-2025-nd-cp-45086.htm",
    "trich": "5. Quyết định số 07/2024/QĐ-TTg ngày 20 tháng 6 năm 2024 của Thủ tướng Chính phủ về việc ban hành Danh mục sản phẩm, hàng hóa, dịch vụ phải đăng ký CÔNG BÁO/Số 789 + 790/Ngày 24-6-2025 95 hợp đồng theo mẫu, điều kiện giao dịch chung sẽ hết hiệu lực thi hành cùng thời điểm văn bản quy phạm pháp luật do Bộ trưởng Bộ Công Thương ban hành theo thẩm quyền quy định tại Nghị định này có hiệu lực thi hành.",
    "ghi_chu": "Hết hiệu lực khi thông tư của Bộ Công Thương có hiệu lực: Thông tư 42/2025/TT-BCT, hiệu lực 1/7/2025, https://congbao.chinhphu.vn/van-ban/thong-tu-so-42-2025-tt-bct-45205.htm",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -671,7 +671,7 @@
    "nguon_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/18-bct.pdf",
    "trich": "Điều 9 khoản 1 Thông tư 18/2026/TT-BCT: hiệu lực từ ngày ký ban hành (03/4/2026) và thay thế Thông tư số 33/2019/TT-BCT, Thông tư số 25/2021/TT-BCT (tóm tắt, đọc từ ảnh bản quét)",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -741,7 +741,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-302-2026-nd-cp-470222.htm",
    "trich": "2. Các Nghị định sau hết hiệu lực kể từ ngày Nghị định này có hiệu lực thi hành: a) Nghị định số 158/2006/NĐ-CP ngày 28 tháng 12 năm 2006 của Chính phủ quy định chi tiết Luật Thương mại về hoạt động mua bán hàng hóa qua Sở giao dịch hàng hóa; b) Nghị định số",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -769,7 +769,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-47-2026-tt-bct-470402.htm",
    "trich": "2. Thông tư này thay thế Thông tư số 38/2013/TT-BCT ngày 30 tháng 12 năm 2013 của Bộ trưởng Bộ Công Thương quy định về giải pháp công nghệ và yêu cầu kỹ thuật trong hoạt động mua bán hàng hóa qua Sở Giao dịch hàng hóa. 3. Sở giao dịch hàng hóa, Trung tâm than",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -797,7 +797,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-37-2026-nd-cp-468865.htm",
    "trich": "Các Nghị định, quy định dưới đây hết hiệu lực kể từ ngày 01 tháng 7 năm 2026: … b) Nghị định số 43/2017/NĐ-CP ngày 14 tháng 4 năm 2017 của Chính phủ về nhãn hàng hóa",
    "ghi_chu": "Điều 97 khoản 2 nghị định mới: hết hiệu lực từ 1/7/2026, muộn hơn ngày nghị định mới có hiệu lực.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A4",
@@ -1049,7 +1049,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-116-2025-qh15-468678.htm",
    "trich": "Luật An ninh mạng số 24/2018/QH14 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1114,12 +1114,12 @@
    "ten": "Kinh doanh bảo hiểm ngày 09/12/2000 của Quốc hội",
    "so_dieu": 8,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2028-01-01",
+   "thay_the_boi": "08/2022/QH15",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-08-2022-qh15-37510.htm",
    "trich": "3. Luật Kinh doanh bảo hiểm số 24/2000/QH10 đã được sửa đổi, bổ sung một số điều theo Luật số 61/2010/QH12 và Luật số 42/2019/QH14 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ trường hợp sau đây: a) Khoản 1 Điều 157 của Luật này; b) Các điều 77,",
    "ghi_chu": "Luật này đã hết hiệu lực từ 1/1/2023, nhưng 8 điều đang có trong kho (77, 78, 79, 80, 81, 83, 94, 98) là các điều được Luật 08/2022/QH15 giữ hiệu lực đến hết 31/12/2027.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1133,7 +1133,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-116-2025-qh15-468678.htm",
    "trich": "2. Luật An toàn thông tin mạng số 86/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 35/2018/QH14; Luật An ninh mạng số 24/2018/QH14 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1161,7 +1161,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-148-2025-qh15-468708.htm",
    "trich": "2. Luật Công nghệ thông tin số 67/2006/QH11 đã được sửa đổi, bổ sung một số điều theo Luật số 21/2017/QH14, Luật số 20/2023/QH15, Luật số 24/2023/QH15, Luật số 71/2025/QH15 và Luật số 84/2025/QH15 (sau đây gọi là Luật Công nghệ thông tin số 67/2006/QH11) hết hiệu kể từ ngày Luật này có hiệu lực thi hành, trừ trường hợp quy định tại khoản 1 và khoản 2 Điều 48",
    "ghi_chu": "Bản đăng Công báo in thiếu chữ trong câu này; trừ khoản 1, 2 Điều 48 của luật mới.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1203,7 +1203,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-105-2025-qh15-468667.htm",
    "trich": "2. Luật Giám định tư pháp số 13/2012/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 35/2018/QH14 và Luật số 56/2020/QH14 (sau đây gọi là Luật Giám định tư pháp số 13/2012/QH13) hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại cá",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1273,7 +1273,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-129-2025-qh15-468689.htm",
    "trich": "2. Luật Viên chức số 58/2010/QH12 đã được sửa đổi, bổ sung một số điều theo Luật số 52/2019/QH14 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1338,12 +1338,12 @@
    "ten": "Luật Dầu khí ngày 14/11/2022 của Quốc hội",
    "so_dieu": 69,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "10/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-10-2026-qh16-470445.htm",
    "trich": "2. Luật Dầu khí số 12/2022/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ trường hợp quy định tại khoản 3 Điều này và các khoản 3, 4 và 5 Điều 62 của Luật này. 3. Khoản 2 Điều 67 của Luật Dầu khí số 12/2022/QH15 sửa đổi, bổ sung khoản 1 Điều",
-   "ghi_chu": "Còn hiệu lực đến khi 10/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 10/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1413,7 +1413,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-113-2025-qh15-468675.htm",
    "trich": "3. Pháp lệnh Dân số số 06/2003/PL-UBTVQH11 đã được sửa đổi, bổ sung theo Pháp lệnh số 07/2025/UBTVQH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1581,7 +1581,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-130-2025-qh15-468690.htm",
    "trich": "2. Luật Hàng không dân dụng Việt Nam số 66/2006/QH11 đã được sửa đổi, bổ sung một số điều theo Luật số 45/2013/QH13, Luật số 61/2014/QH13, Luật số 16/2023/QH15, Luật số 18/2023/QH15, Luật số 49/2024/QH15 và Luật số 81/2025/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại …",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1595,7 +1595,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-130-2025-qh15-468690.htm",
    "trich": "2. Luật Hàng không dân dụng Việt Nam số 66/2006/QH11 đã được sửa đổi, bổ sung một số điều theo Luật số 45/2013/QH13, Luật số 61/2014/QH13, Luật số 16/2023/QH15, Luật số 18/2023/QH15, Luật số 49/2024/QH15 và Luật số 81/2025/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại …",
    "ghi_chu": "Luật chỉ sửa đổi Luật Hàng không dân dụng 66/2006/QH11, luật gốc đã hết hiệu lực.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1604,12 +1604,12 @@
    "ten": "Hộ tịch ngày 20/11/2014 của Quốc hội",
    "so_dieu": 77,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "03/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-03-2026-qh16-469530.htm",
    "trich": "2. Luật Hộ tịch số 60/2014/QH13 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
-   "ghi_chu": "Còn hiệu lực đến khi 03/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 03/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1674,12 +1674,12 @@
    "ten": "Hình sự ngày 27/11/2015 của Quốc hội",
    "so_dieu": 427,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "36/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-36-2026-qh16-472086.htm",
    "trich": "2. Bộ luật Hình sự số 100/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 12/2017/QH14, Luật số 59/2024/QH15 và Luật số 86/2025/QH15 hết hiệu lực kể từ ngày Bộ luật này có hiệu lực thi hành.",
-   "ghi_chu": "Còn hiệu lực đến khi 36/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 36/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1847,7 +1847,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-133-2025-qh15-468693.htm",
    "trich": "2. Luật Công nghệ cao số 21/2008/QH12 được sửa đổi, bổ sung một số điều theo Luật số 32/2013/QH13, Luật số 67/2014/QH13, Luật số 71/2025/QH15 và Luật số 93/2025/QH15 (sau đây gọi là Luật Công nghệ cao số 21/2008/QH12) hết hiệu lực kể từ ngày Luật này có hiệu",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -1959,7 +1959,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-111-2025-qh15-468673.htm",
    "trich": "2. Luật Bảo hiểm tiền gửi số 06/2012/QH13 hết hiệu lực thi hành từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2421,7 +2421,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-110-2025-qh15-468672.htm",
    "trich": "4. Luật Thực hành tiết kiệm, chống lãng phí số 44/2013/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 21/2017/QH14 và Luật số 35/2018/QH14 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2491,7 +2491,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-145-2025-qh15-468705.htm",
    "trich": "3. Luật Dự trữ quốc gia số 22/2012/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 21/2017/QH14 và Luật số 56/2024/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2528,12 +2528,12 @@
    "ten": "Trưng mua",
    "so_dieu": 42,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "49/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-49-2026-qh16-472143.htm",
    "trich": "2. Luật Trưng mua, trưng dụng tài sản số 15/2008/QH12 đã được sửa đổi, bổ sung một số điều theo Luật số 45/2013/QH13 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ các quy định có liên quan tại khoản 1 Điều 33 của Luật này. Điều 33. Điều khoản chu",
-   "ghi_chu": "Còn hiệu lực đến khi 49/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 49/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2561,7 +2561,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-106-2025-qh15-468668.htm",
    "trich": "15, Luật số 43/2024/QH15, Luật số 59/2024/QH15, Luật số 81/2025/QH15 và Luật số CÔNG BÁO/Số 32/Ngày 21-01-2026 93 84/2025/QH15 (sau đây gọi là Luật Thi hành án dân sự số 26/2008/QH12) hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại khoả",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2575,7 +2575,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-106-2025-qh15-468668.htm",
    "trich": "15, Luật số 43/2024/QH15, Luật số 59/2024/QH15, Luật số 81/2025/QH15 và Luật số CÔNG BÁO/Số 32/Ngày 21-01-2026 93 84/2025/QH15 (sau đây gọi là Luật Thi hành án dân sự số 26/2008/QH12) hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại khoả",
    "ghi_chu": "Luật chỉ sửa đổi Luật Thi hành án dân sự 26/2008/QH12, luật gốc đã hết hiệu lực.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2603,7 +2603,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-127-2025-qh15-468573.htm",
    "trich": "2. Luật Thi hành án hình sự số 41/2019/QH14 đã được sửa đổi, bổ sung một số điều theo Luật số 59/2024/QH15 và Luật số 86/2025/QH15, Nghị quyết số 54/2022/QH15 ngày 16 tháng 6 năm 2022 của Quốc hội thí điểm mô hình tổ chức hoạt động lao động, hướng nghiệp, dạy",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2645,7 +2645,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-126-2025-qh15-468687.htm",
    "trich": "4. Luật Báo chí số 103/2016/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 35/2018/QH14 và Luật số 93/2025/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại Điều 51 của Luật này.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2659,7 +2659,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-01-2026-qh16-469528.htm",
    "trich": "2. Luật Tiếp cận thông tin số 104/2016/QH13 hết hiệu lực từ ngày Luật này có hiệu lực thi hành, trừ quy định tại khoản 4 Điều 31 của Luật này.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2687,7 +2687,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-109-2025-qh15-468671.htm",
    "trich": "3. Luật Thuế thu nhập cá nhân số 04/2007/QH12 đã được sửa đổi, bổ sung một số điều theo Luật số 26/2012/QH13, Luật số 71/2014/QH13, Luật số 31/2024/QH15, Luật số 43/2024/QH15, Luật số 48/2024/QH15, Luật số 56/2025/QH15, Luật số 71/2025/QH15 và Luật số 93/2025/QH15 hết hiệu lực kể từ ngày Luật này …",
    "ghi_chu": "Phần thu nhập từ kinh doanh, tiền lương, tiền công áp dụng luật mới từ kỳ tính thuế năm 2026.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2715,7 +2715,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-108-2025-qh15-468670.htm",
    "trich": "3. Luật Quản lý thuế số 38/2019/QH14 đã được sửa đổi, bổ sung một số điều theo Luật số 56/2024/QH15 (sau đây gọi là Luật Quản lý thuế số 38/2019/QH14) hết hiệu lực thi hành kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại khoản 1 và khoản 3 Điều 53",
    "ghi_chu": "Điều 51 cũ hết hiệu lực sớm hơn, từ 1/1/2026; trừ khoản 1, 3 Điều 53 của luật mới.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -2785,7 +2785,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-66-2025-qh15-45587.htm",
    "trich": "Điều 11 khoản 2 Luật 66/2025/QH15 cho Luật số 27/2008/QH12 hết hiệu lực kể từ ngày luật mới có hiệu lực (tóm tắt, đọc từ ảnh bản quét)",
    "ghi_chu": "Bản Công báo là ảnh quét, không trích tự động được.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3046,12 +3046,12 @@
    "ten": "Hòa giải ở cơ sở ngày 20/06/2013 của Quốc hội",
    "so_dieu": 33,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "16/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-16-2026-qh16-470451.htm",
    "trich": "2. Luật số 35/2013/QH13 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ trường hợp quy định tại khoản 2 Điều 35 của Luật này. Điều 35. Điều khoản chuyển tiếp 1. Kể từ ngày Luật này có hiệu lực thi hành, các tổ hòa giải, hòa giải viên được thành lập",
-   "ghi_chu": "Còn hiệu lực đến khi 16/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 16/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3116,12 +3116,12 @@
    "ten": "Tố tụng hình sự ngày 27/11/2015 của Quốc hội",
    "so_dieu": 511,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "50/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-50-2026-qh16-472144.htm",
    "trich": "4. Bộ luật Tố tụng hình sự số 101/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 02/2021/QH15, Luật số 34/2024/QH15, Luật số 59/2024/QH15, Luật số 99/2025/QH15, Luật số 103/2025/QH15, Luật số 105/2025/QH15, Luật số 106/2025/QH15, Luật số 128/2025/QH15 và Luật số 11/2026/QH16 hết hiệu …",
-   "ghi_chu": "Còn hiệu lực đến khi 50/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 50/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3177,7 +3177,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-128-2025-qh15-468688.htm",
    "trich": "2. Luật Thi hành tạm giữ, tạm giam số 94/2015/QH13 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3186,12 +3186,12 @@
    "ten": "Tổ chức cơ quan điều tra hình sự ngày 26/11/2015 của Quốc hội",
    "so_dieu": 73,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "35/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-35-2026-qh16-472085.htm",
    "trich": "2. Luật Tổ chức cơ quan điều tra hình sự số 99/2015/QH13 được sửa đổi, bổ sung một số điều theo Luật số 02/2021/QH15 và Luật số 11/2026/QH16 (sau đây gọi là Luật Tổ chức cơ quan điều tra hình sự số 99/2015/QH13) hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
-   "ghi_chu": "Còn hiệu lực đến khi 35/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 35/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3214,12 +3214,12 @@
    "ten": "Tín ngưỡng",
    "so_dieu": 68,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-01-01",
+   "thay_the_boi": "07/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-07-2026-qh16-469534.htm",
    "trich": "2. Luật Tín ngưỡng, tôn giáo số 02/2016/QH14 đã được sửa đổi, bổ sung một số điều theo Luật số 84/2025/QH15 hết hiệu lực thi hành từ ngày Luật này có hiệu lực thi hành, trừ trường hợp quy định tại khoản 1 Điều 61 của Luật này. 3. Chính phủ quy định chi tiết Đ",
-   "ghi_chu": "Còn hiệu lực đến khi 07/2026/QH16 có hiệu lực ngày 1/1/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 07/2026/QH16 có hiệu lực ngày 1/1/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3233,7 +3233,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-68-2020-qh14-32684.htm",
    "trich": "2. Luật Cư trú số 81/2006/QH11 đã được sửa đổi, bổ sung một số điều theo Luật số 36/2013/QH13 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3247,7 +3247,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-68-2020-qh14-32684.htm",
    "trich": "2. Luật Cư trú số 81/2006/QH11 đã được sửa đổi, bổ sung một số điều theo Luật số 36/2013/QH13 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "Luật chỉ sửa đổi Luật Cư trú 81/2006/QH11, luật gốc đã hết hiệu lực.",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3261,7 +3261,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-120-2025-qh15-468574.htm",
    "trich": "2. Luật Phòng, chống ma túy số 73/2021/QH14 đã được sửa đổi, bổ sung một số điều theo Luật số 81/2025/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3383,11 +3383,11 @@
    "so_dieu": 72,
    "ket_luan": "het_hieu_luc",
    "het_hieu_luc_tu": "2026-07-01",
-   "thay_the_boi": "100/2025/QH15",
+   "thay_the_boi": "100/2025/QH15, 101/2025/QH15, 102/2025/QH15, 103/2025/QH15",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-100-2025-qh15-468662.htm",
    "trich": "2. Luật Tương trợ tư pháp số 08/2007/QH12 đã được sửa đổi, bổ sung một số điều theo Luật số 81/2025/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ trường hợp chuyển tiếp quy định tại Điều 45 của Luật này, Điều 48 của Luật Chuyển giao người đa",
    "ghi_chu": "Cùng bị thay bởi các luật 101, 102, 103/2025/QH15 (tương trợ tư pháp chia bốn luật).",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3536,12 +3536,12 @@
    "ten": "Phổ biến",
    "so_dieu": 41,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "12/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-12-2026-qh16-470447.htm",
    "trich": "2. Luật Phổ biến, giáo dục pháp luật số 14/2012/QH13 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành, trừ quy định tại khoản 2 Điều 39 của Luật này. Điều 39. Điều khoản chuyển tiếp 1. Báo cáo viên pháp luật, tuyên truyền viên pháp luật đã được công nhận",
-   "ghi_chu": "Còn hiệu lực đến khi 12/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 12/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3550,12 +3550,12 @@
    "ten": "Luật thực hiện dân chủ ở cơ sở ngày 10/11/2022 của Quốc hội",
    "so_dieu": 91,
    "ket_luan": "con_hieu_luc",
-   "het_hieu_luc_tu": null,
-   "thay_the_boi": null,
+   "het_hieu_luc_tu": "2027-03-01",
+   "thay_the_boi": "38/2026/QH16",
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-38-2026-qh16-472132.htm",
    "trich": "2. Luật Thực hiện dân chủ ở cơ sở số 10/2022/QH15 đã được sửa đổi, bổ sung một số điều theo Luật số 97/2025/QH15 hết hiệu lực kể từ ngày Luật này có hiệu lực thi hành.",
-   "ghi_chu": "Còn hiệu lực đến khi 38/2026/QH16 có hiệu lực ngày 1/3/2027; khi đó phải đổi nhãn.",
-   "duyet": null
+   "ghi_chu": "Còn hiệu lực đến khi 38/2026/QH16 có hiệu lực ngày 1/3/2027; nhãn tự đổi theo ngày.",
+   "duyet": true
   },
   {
    "muc": "A5",
@@ -3625,7 +3625,7 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/luat-so-114-2025-qh15-468676.htm",
    "trich": "2. Luật Phòng, chống bệnh truyền nhiễm số 03/2007/QH12 đã được sửa đổi, bổ sung một số điều theo Luật số 15/2008/QH12 và Luật số 35/2018/QH14 hết hiệu lực từ ngày Luật này có hiệu lực thi hành.",
    "ghi_chu": "",
-   "duyet": null
+   "duyet": true
   },
   {
    "muc": "A5",

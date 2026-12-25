@@ -10,7 +10,7 @@ Mọi lỗi (chưa có bảng phụ, MySQL lỗi) → trả nguyên kết quả.
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from services.lawdata.store import connect, source_pair
@@ -29,6 +29,44 @@ def _fmt(d: Any) -> str:
     return d.strftime("%d/%m/%Y") if isinstance(d, date) else ""
 
 
+def hom_nay() -> date:
+    """Ngày hiện tại theo giờ Việt Nam (máy chủ chạy giờ UTC thì mốc hiệu lực không bị lệch một ngày)."""
+    return datetime.now(timezone(timedelta(hours=7))).date()
+
+
+def _ngay(d: Any) -> date | None:
+    if isinstance(d, datetime):
+        return d.date()
+    if isinstance(d, str) and d:
+        return date.fromisoformat(d[:10])
+    return d or None
+
+
+def tinh_trang(row: dict | None, ngay: date | None = None) -> str:
+    """Tình trạng của một dòng sổ cái tính tới `ngay` (mặc định hôm nay). Nhãn đã lưu chỉ đúng ở ngày ghi; ngày hiệu lực thì
+    luôn đúng, nên có ngày là theo ngày. hieu_luc_den = ngày đầu tiên không còn hiệu lực."""
+    if not row:
+        return ""
+    ngay, tt = ngay or hom_nay(), row["trang_thai"]
+    tu, den = _ngay(row.get("hieu_luc_tu")), _ngay(row.get("hieu_luc_den"))
+    if tt == "chua_hieu_luc" and tu and tu <= ngay:
+        tt = "con_hieu_luc"
+    if tt == "het_hieu_luc" and den and den > ngay:
+        return "con_hieu_luc"
+    if tt == "con_hieu_luc" and den and den <= ngay:
+        return "het_hieu_luc"
+    return tt
+
+
+def _se_het(v: dict | None, so: str) -> tuple[str, str]:
+    """(ghi chú cho mô hình, nhãn cho người dùng) khi văn bản còn hiệu lực nhưng đã có ngày hết hiệu lực."""
+    if not v or tinh_trang(v) != "con_hieu_luc" or not v.get("hieu_luc_den"):
+        return "", ""
+    ngay = _fmt(v["hieu_luc_den"])
+    boi = f", được thay thế bởi {v['thay_the_boi']}" if v.get("thay_the_boi") else ""
+    return f"Văn bản {so} đang còn hiệu lực, sẽ hết hiệu lực từ {ngay}{boi}.", f"Sẽ hết hiệu lực từ {ngay}"
+
+
 def _tinh_trang_dieu(d: dict | None) -> str:
     """Tình trạng ở mức điều. Lần nạp trước ghi 'het_hieu_luc' chỉ vì điều vắng mặt (nguồn phapdien, không có ngày hết
     hiệu lực): đọc là vắng mặt, kể cả khi dữ liệu chưa được sửa."""
@@ -36,17 +74,18 @@ def _tinh_trang_dieu(d: dict | None) -> str:
         return ""
     if d["trang_thai"] == "het_hieu_luc" and d.get("nguon") == "phapdien" and not d.get("hieu_luc_den"):
         return VANG_MAT
-    return d["trang_thai"]
+    return tinh_trang(d)
 
 
 def _ghi_vang_mat(d: dict, v: dict | None, so: str) -> dict:
     ngay = d.get("cap_nhat_luc")            # ngày nạp bản Pháp Điển mà điều này vắng mặt
     ban = f"bản Pháp Điển {ngay.day}/{ngay.month}/{ngay.year}" if isinstance(ngay, date) else "bản Pháp Điển mới nhất"
-    if v and v.get("nguon") == NGUON_XAC_MINH and v["trang_thai"] == "con_hieu_luc":
+    if v and v.get("nguon") == NGUON_XAC_MINH and tinh_trang(v) == "con_hieu_luc":
+        se_het, nhan_het = _se_het(v, so)
         return {"trang_thai": VANG_MAT, "con_hieu_luc": True,
-                "nhan": f"Không có trong {ban}; văn bản còn hiệu lực",
+                "nhan": f"Không có trong {ban}; văn bản còn hiệu lực" + (f", {nhan_het[0].lower()}{nhan_het[1:]}" if nhan_het else ""),
                 "ghi_chu": f"Điều này không có trong {ban}. Văn bản {so} còn hiệu lực theo nguồn chính thức, nhưng nội dung ở "
-                           "đây có thể chưa cập nhật các lần sửa đổi."}
+                           "đây có thể chưa cập nhật các lần sửa đổi." + (f" {se_het}" if se_het else "")}
     return {"trang_thai": VANG_MAT, "nhan": f"Không có trong {ban}, chưa xác minh hiệu lực",
             "ghi_chu": f"Điều này không có trong {ban}, chưa xác minh hiệu lực: không được nói là còn hay đã hết hiệu lực "
                        "nếu chưa kiểm tra."}
@@ -85,13 +124,13 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
         so = pair[1] if pair else ""
         v, d = vb.get(so), dieu.get(mapc)
         trang_thai, notes, nhan = "", [], ""
-        tt = _tinh_trang_dieu(d)
-        if tt == VANG_MAT and not (v and v["trang_thai"] == "het_hieu_luc"):
+        tt, tt_vb = _tinh_trang_dieu(d), tinh_trang(v)
+        if tt == VANG_MAT and tt_vb != "het_hieu_luc":
             out[mapc] = _ghi_vang_mat(d, v, so)
             continue
-        src = d if tt and tt not in ("con_hieu_luc", VANG_MAT) else v
-        if src and src["trang_thai"] in _TEN_TT:
-            trang_thai = src["trang_thai"]
+        src, tt_src = (d, tt) if tt and tt not in ("con_hieu_luc", VANG_MAT) else (v, tt_vb)
+        if src and tt_src in _TEN_TT:
+            trang_thai = tt_src
             if trang_thai == "chua_hieu_luc":
                 notes.append(f"Văn bản {so} chưa có hiệu lực (có hiệu lực từ {_fmt(src.get('hieu_luc_tu'))}).")
                 nhan = "Chưa có hiệu lực"
@@ -103,6 +142,10 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
                     s += f", bị bãi bỏ/thay thế bởi {v['thay_the_boi']}"
                 notes.append(s + ".")
                 nhan = _TEN_TT[trang_thai].capitalize() + (f" từ {_fmt(src['hieu_luc_den'])}" if src.get("hieu_luc_den") else "")
+        else:
+            se_het, nhan = _se_het(v, so)
+            if se_het:
+                notes.append(se_het)
         amend = sorted({r["so_hieu"] for r in rel.get(so, []) if r["loai"] == "sua_doi"})
         if amend:
             notes.append(f"Văn bản {so} đã được sửa đổi, bổ sung bởi {', '.join(amend)} — kiểm tra nội dung mới.")
@@ -111,7 +154,8 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
             notes.append(f"Có văn bản hợp nhất: {', '.join(vbhn)}.")
         if notes:
             out[mapc] = {"trang_thai": trang_thai or "con_hieu_luc", "ghi_chu": " ".join(notes),
-                         **({"nhan": nhan} if nhan else {})}
+                         **({"nhan": nhan} if nhan else {}),
+                         **({"van_ban_het": so, "thay_the_boi": v.get("thay_the_boi") or ""} if tt_vb == "het_hieu_luc" else {})}
     return out
 
 
@@ -151,9 +195,19 @@ def vbqppl_notes(hits: list[dict]) -> dict[str, dict]:
     return out
 
 
+def _gop(ghi_chu_pd: dict[str, dict], so_cai: dict[str, dict]) -> dict[str, dict]:
+    """Sổ cái ưu tiên. Riêng văn bản còn hiệu lực mà chính điều này đã bị bãi bỏ (một phần) thì giữ nhãn của điều."""
+    out = {**ghi_chu_pd, **so_cai}
+    for m in ghi_chu_pd.keys() & so_cai.keys():
+        p, s = ghi_chu_pd[m], so_cai[m]
+        if s["trang_thai"] == "con_hieu_luc" and p["trang_thai"] != "con_hieu_luc":
+            out[m] = {**p, "ghi_chu": f"{p['ghi_chu']} {s['ghi_chu']}"}
+    return out
+
+
 def annotate_hits(hits: list[dict]) -> list[dict]:
     """Thêm hit['hieu_luc'] (sổ cái admin ưu tiên, sau đó ghi chú vbqppl của Pháp Điển);
-    hạ điểm điều đã hết hiệu lực / bị bãi bỏ rồi sắp xếp lại."""
+    hạ điểm điều đã hết hiệu lực / bị bãi bỏ rồi sắp xếp lại. Điểm trước khi hạ giữ ở hit['diem_goc']."""
     if not hits:
         return hits
     pd_hits = [h for h in hits if h.get("source", "phapdien") != "web"]
@@ -162,7 +216,7 @@ def annotate_hits(hits: list[dict]) -> list[dict]:
     except Exception as e:
         print(f"[Hiệu lực] Bỏ qua sổ cái hiệu lực: {e}")
         notes = {}
-    notes = {**vbqppl_notes(pd_hits), **notes}
+    notes = _gop(vbqppl_notes(pd_hits), notes)
     if not notes:
         return hits
     for h in hits:
@@ -171,7 +225,8 @@ def annotate_hits(hits: list[dict]) -> list[dict]:
             h["hieu_luc"] = n
             # Chưa xác minh thì vẫn xếp sau điều chắc chắn còn hiệu lực; đã xác minh còn hiệu lực thì không hạ
             if n["trang_thai"] == "het_hieu_luc" or (n["trang_thai"] == VANG_MAT and not n.get("con_hieu_luc")):
-                h["score"] = float(h.get("score", 0.0)) * HET_HIEU_LUC_PENALTY
+                h["diem_goc"] = float(h.get("score", 0.0))
+                h["score"] = h["diem_goc"] * HET_HIEU_LUC_PENALTY
     return sorted(hits, key=lambda h: -float(h.get("score", 0.0)))
 
 

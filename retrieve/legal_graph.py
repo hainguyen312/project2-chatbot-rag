@@ -548,7 +548,12 @@ def write_admin_relations(driver, conn) -> int:
     except Exception as e:  # chưa có bảng sổ cái
         print(f"[graph] Bỏ qua sổ cái văn bản: {e}")
         return 0
+    from services.lawdata.status import tinh_trang
+
     for r in vb:
+        r["trang_thai"] = tinh_trang(r)
+        # Còn hiệu lực mà đã có ngày hết: chưa nối THAY_THE, để tra cứu không coi luật mới là bản thay thế trước ngày đó
+        r["thay"] = [s.strip() for s in (r["thay_the_boi"] or "").split(",") if s.strip()] if r["trang_thai"] != "con_hieu_luc" else []
         for k in ("hieu_luc_tu", "hieu_luc_den"):
             r[k] = r[k].isoformat() if r.get(k) else None
     _batched(driver, """
@@ -556,8 +561,8 @@ def write_admin_relations(driver, conn) -> int:
         MERGE (v:VanBan {so_hieu: r.so_hieu})
         SET v.loai = coalesce(r.loai, v.loai), v.trang_thai = r.trang_thai,
             v.hieu_luc_tu = coalesce(r.hieu_luc_tu, v.hieu_luc_tu), v.hieu_luc_den = r.hieu_luc_den
-        WITH v, r WHERE r.thay_the_boi IS NOT NULL AND r.thay_the_boi <> ''
-        MERGE (m:VanBan {so_hieu: r.thay_the_boi})
+        WITH v, r UNWIND r.thay AS so_moi
+        MERGE (m:VanBan {so_hieu: so_moi})
         MERGE (m)-[:THAY_THE]->(v)
     """, vb)
     rel_type = {"sua_doi": "SUA_DOI_BO_SUNG", "bai_bo": "BAI_BO", "het_hieu_luc": "BAI_BO",

@@ -187,8 +187,8 @@ Trong 12 câu bị buộc web, nhiều câu chỉ dính điều không liên qua
 | A5 | **26 văn bản, 1.747 điều** | 11 văn bản, 1.440 điều | 166 văn bản, 10.858 điều |
 
 - **26 luật, pháp lệnh ở A5 đã hết hiệu lực nhưng vẫn được trả về như đang có hiệu lực, không cảnh báo**: trong 5 kết quả đầu ở 46/461 câu, 10 kết quả đầu ở 77/461 câu. Nhiều nhất là Luật Thi hành án hình sự 41/2019/QH14 và Luật Quản lý thuế 38/2019/QH14.
-- **Không luật thay thế nào của 26 văn bản đó có trong kho.** Duyệt danh sách thì các điều cũ mang nhãn và bị hạ điểm (cả A4 và A5: từ 47 xuống khoảng 1 câu còn chúng trong 5 kết quả đầu, ước tính trên kết quả đã lưu), nhưng kho không có điều mới để thay. Hiện chỉ có câu dặn mô hình tìm văn bản thay thế, chưa có code buộc tìm web.
-- 10 luật nữa còn hiệu lực hôm nay nhưng sẽ hết: Luật Tín ngưỡng, tôn giáo từ 1/1/2027; 9 luật từ 1/3/2027, có Bộ luật Hình sự 2015 và Bộ luật Tố tụng hình sự 2015. Nhãn không tự đổi, tới ngày đó phải cập nhật.
+- **Không luật thay thế nào của 26 văn bản đó có trong kho.** Duyệt danh sách thì các điều cũ mang nhãn và bị hạ điểm (cả A4 và A5: từ 47 xuống khoảng 1 câu còn chúng trong 5 kết quả đầu, ước tính trên kết quả đã lưu), nhưng kho không có điều mới để thay. Vì vậy có thêm mục buộc tìm web ở 7.6.
+- 10 luật nữa còn hiệu lực hôm nay nhưng sẽ hết: Luật Tín ngưỡng, tôn giáo từ 1/1/2027; 9 luật từ 1/3/2027, có Bộ luật Hình sự 2015 và Bộ luật Tố tụng hình sự 2015. Nhãn tự đổi theo ngày (mục 7.6).
 - Luật Kinh doanh bảo hiểm 24/2000/QH10 ghi còn hiệu lực: đúng 8 điều đang có trong kho được Luật 08/2022/QH15 giữ đến hết 31/12/2027.
 - Thông tư hướng dẫn một văn bản đã bị thay thế **không** được suy ra là hết hiệu lực: Điều 57 khoản 2 Luật 64/2025/QH15 cho chúng tiếp tục có hiệu lực nếu không trái văn bản mới. Sáu thông tư về việc làm đã có thông tư bãi bỏ, nhưng từ 15/1/2027.
 - Nguồn: Công báo điện tử và trang văn bản Chính phủ. `vbpl.vn` chặn truy cập tự động nên không dùng. Đã đọc 362 luật, pháp lệnh và 3.068 văn bản khác. "Chưa xác minh" ở A5 nghĩa là không thấy câu bãi bỏ, không phải đã xác nhận còn hiệu lực. Danh sách luật tải được thiếu năm 2021 và một phần năm 2019, 2020.
@@ -204,3 +204,50 @@ python -m scripts.sua_nhan_hieu_luc --undo <bản lưu> # hoàn tác
 ```
 
 Ghi hoặc hoàn tác xong phải khởi động lại backend. Dòng nào trong danh sách chưa được duyệt thì script bỏ qua; duyệt thêm sau rồi chạy lại cũng được.
+
+### 7.6. Nhãn theo ngày và buộc tìm web khi kết quả là luật cũ
+
+Chủ dự án đã duyệt 60 dòng (47 hết hiệu lực, 13 còn hiệu lực). 207 dòng chưa xác minh để trống, script không nạp.
+
+- **Nhãn tính theo ngày hiện tại, giờ Việt Nam.** 11 văn bản còn hiệu lực đã có ngày hết. Trước ngày đó, người dùng thấy "Sẽ hết hiệu lực từ 01/03/2027" và điều luật không bị hạ điểm; từ ngày đó, nhãn đổi thành đã hết hiệu lực và bị hạ điểm, không phải chạy lại script.
+- **Luật cũ trong 5 kết quả đầu, xét trước khi hạ điểm**, thì buộc tìm web một lần. Lý do nêu số hiệu văn bản thay thế; câu tìm thiếu số hiệu thì code tự thêm. Áp dụng cho chat, không đổi rà soát hợp đồng.
+- **Điều "chưa xác minh"** chỉ xét 5 kết quả đầu (trước là 10).
+- Luật Tương trợ tư pháp 08/2007/QH12 ghi đủ bốn luật thay thế (100, 101, 102, 103/2025/QH15); trước chỉ ghi số 100, là Luật Dẫn độ.
+
+**Đo trên 461 câu.** Chạy trong tiến trình production, chỉ đọc, sổ cái giả lập từ 60 dòng đã duyệt. Nhúng bằng `text-embedding-3-small`; không gọi mô hình trả lời, không gọi Tavily. Mỗi câu tìm một lượt bằng câu gốc, còn agent thật có thể tìm nhiều lượt nên số thật có thể cao hơn.
+
+| | Số câu | Tỉ lệ |
+|---|---|---|
+| Bị buộc tìm web vì các lý do sẵn có | 86 | 18,7% |
+| Buộc thêm do luật cũ (mục 3) | 49 | 10,6% |
+| Buộc thêm do chưa xác minh (mục 4) | 2 | 0,4% |
+| **Buộc thêm do cả hai** (1 câu trùng) | **50** | **10,8%** |
+| Tổng bị buộc | 136 | 29,5% |
+
+- 53 câu có luật cũ trong 5 kết quả đầu trước khi hạ điểm. **Sau khi hạ điểm còn 0 câu**, tức là xét sau khi hạ thì không bắt được câu nào. 4 trong 53 câu vốn đã bị buộc vì lý do khác, nay lý do nêu được số hiệu mới.
+- Giữ mức 10 kết quả đầu cho điều "chưa xác minh" thì buộc thêm 6 câu thay vì 2. Nếu tính theo điểm trước khi hạ thì 9 câu có điều chưa xác minh trong 5 kết quả đầu, thay vì 2.
+- Mỗi câu bị buộc tốn thêm một lượt tìm Tavily.
+
+### 7.7. Tập dượt trên bản sao đầy đủ
+
+Milvus, etcd, MinIO, Neo4j chép từ volume production (gắn chỉ đọc); MySQL dựng từ bản sao lưu gần nhất. Mạng riêng không ra ngoài. Đủ 71.173 điều, 71.173 vectơ, 419.634 cạnh. Đã xoá sau khi xong.
+
+| | `--apply` | `--undo` |
+|---|---|---|
+| Tổng thời gian | **63 giây** | **45 giây** |
+| Trong đó dựng BM25 | 29 giây | 25 giây |
+| Sao lưu | 14 giây | |
+| Ghi MySQL / Neo4j / Milvus | 6 / 2 / 2 giây | dưới 3 / 5 / 13 giây |
+| RAM cao nhất của script | 3,6 GB | 3,6 GB |
+
+- **Bản sao lưu: 17 MB** (16.809.480 byte).
+- **Tìm kiếm không ngừng trong lúc ghi.** Một tiến trình đóng vai backend cũ, tìm liên tục: 326 lượt lúc ghi, 262 lượt lúc hoàn tác, 0 lỗi, 0 lượt không có kết quả. Một lượt chậm nhất 1,9 giây; trung vị 0,07 giây.
+- **Chatbot chỉ gián đoạn lúc khởi động lại backend.** Phần này không đo trên bản sao mà đọc từ log lần triển khai production 25/12/2026: 7 giây từ lúc container chạy tới lúc sẵn sàng, 16 giây nếu tính từ lúc tạo container. Ước tính **10 đến 20 giây**. Câu đang trả lời dở lúc đó sẽ bị cắt.
+- Khoảng 40 giây giữa lúc ghi MySQL và lúc khởi động lại, backend cũ vẫn dùng BM25 cũ: mã đã bỏ bị lọc ra, kết quả vẫn đủ 10 điều.
+- **Hoàn tác:** MySQL (9 bảng), Milvus, cạnh và khoản trong Neo4j, danh sách BM25 giống hệt ban đầu. Hai chỗ khác, đều vô hại: tên một đề mục trong Neo4j được cập nhật theo MySQL ("Tín ngưỡng, tôn giáo" thành "Tín ngưỡng, tôn giáo (loại bỏ)"); tệp BM25 khác byte nhưng 461/461 câu cho cùng kết quả và cùng điểm với production.
+
+**Chưa tập dượt:** xoá bộ nhớ đệm câu trả lời (bản sao không có MongoDB). Script chạy trong container backend, giới hạn 6 GB và đang dùng khoảng 0,7 GB, nên đủ RAM; vẫn nên chạy lúc ít người dùng.
+
+### 7.8. Luật mà mẫu văn bản và bộ rà soát dựa vào
+
+Xem [luat-mau-va-ra-soat-dung.md](luat-mau-va-ra-soat-dung.md), chờ chủ dự án duyệt. Không thấy văn bản nào đã hết hiệu lực; 2 trong 16 văn bản chưa xác minh được bằng nguồn chính thức.
