@@ -73,7 +73,9 @@ export function nextReviewIds(current: string[] | undefined, moi: string[] = [],
 
 // ── Lưu bảng ánh xạ ở trình duyệt ──────────────────────────────────────────
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
-const store = (): Storage | null => (typeof window !== "undefined" ? window.sessionStorage : null);
+const store = (): Storage | null => {
+  try { return typeof window !== "undefined" ? window.sessionStorage : null; } catch { return null; }   // trình duyệt chặn lưu: đọc thuộc tính này cũng ném lỗi
+};
 
 export function saveMapping(rid: string, anhXa: AnhXa, s: Storage | null = store()) {
   if (!s || !REVIEW_ID_RE.test(rid) || !anhXa || !Object.keys(anhXa).length) return;
