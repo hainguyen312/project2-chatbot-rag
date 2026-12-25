@@ -32,6 +32,7 @@ export interface Message {
   passages?: Passage[];
   tts_url?: string|null;
   feedback?: "up" | "down" | null;
+  /** Điểm truy hồi, không đo câu trả lời đúng hay sai: không hiện cho người dùng (lib/nguon-dan.ts). */
   confidence_score?: number | null;
   hallucination_warning?: boolean;
   cache_hit?: boolean;

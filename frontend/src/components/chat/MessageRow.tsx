@@ -1,5 +1,6 @@
 "use client";
 import { LAW_BUTTON, LAW_WAITING } from "@/lib/chat-safety";
+import { dongNguon } from "@/lib/nguon-dan";
 import { Message, Passage } from "@/store/chat-store";
 import { AlertTriangle, BookOpen, Brain, Globe, ThumbsDown, ThumbsUp, Volume2, Zap } from "lucide-react";
 import { AttachmentChip, ReviewResultCard } from "@/components/chat/ReviewCard";
@@ -147,7 +148,7 @@ export function MessageRow({
   const passages = m.passages ?? [];
   const cited = citedPassages(m.content, passages);
   const webSources = passages.filter((p) => p.source === "web" && p.url);
-  const confidencePct = m.confidence_score != null ? Math.round(m.confidence_score * 100) : null;
+  const nguon = dongNguon(m.content, passages, cited.map((c) => c.dieu));
   const open = () => onSelect(passages);
 
   return (
@@ -230,13 +231,7 @@ export function MessageRow({
           </>
         )}
         <span className="ml-auto flex flex-wrap items-center gap-3 pl-2">
-          {confidencePct != null && (
-            <span className="inline-flex items-center gap-1.5" title="Độ tin cậy ước tính từ các tài liệu tra được">
-              <span className="h-1.5 w-1.5 rounded-full" aria-hidden
-                style={{ background: confidencePct >= 70 ? "var(--ok-text)" : confidencePct >= 40 ? "var(--text-muted)" : "var(--danger-text)" }} />
-              Độ tin cậy {confidencePct}%
-            </span>
-          )}
+          {nguon && <span>{nguon}</span>}
           {!!m.memories_used?.length && (
             <span className="inline-flex items-center gap-1"
               title={m.memories_used.map((mm) => `(${mm.type}) ${mm.fact}`).join("\n")}>
