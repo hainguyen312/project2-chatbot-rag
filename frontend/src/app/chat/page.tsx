@@ -22,6 +22,7 @@ import { AuthButton } from "@/components/auth/AuthButton";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { DangNhapDeGui, HOP_CON_CHU, HOP_DE_HOI, useVeONhap } from "@/components/huong-dan/DangNhapDeGui";
 import { GiuCho, HuongDanCuoi, HuongDanTrong, LuuY } from "@/components/huong-dan/HuongDanHoi";
+import { HuongDanSoan } from "@/components/huong-dan/HuongDanSoan";
 import { useHuongDan } from "@/hooks/useHuongDan";
 import { useAuth } from "@/hooks/useAuth";
 import { getOrCreateAnonId } from "@/lib/anon-id";
@@ -282,7 +283,7 @@ export default function ChatPage() {
   const isEmpty = !activeChat?.messages?.length;
   const composerRef = useRef<HTMLFormElement>(null);
   useFlip(composerRef, isEmpty, isEmpty);
-  const hd = useHuongDan({ uid: authUser?.uid ?? null, daTai: initialized, chats, chat: activeChat, chu: input, ban: sending, oNhap: inputRef });
+  const hd = useHuongDan({ uid: authUser?.uid ?? null, daTai: initialized, chats, chat: activeChat, chu: input, ban: sending, oNhap: inputRef, duocSoan: soanDuoc, coLuu: !!tinhTrang?.ghi_duoc });
   /** Câu mẫu: khách thì điền vào ô, đã đăng nhập thì gửi luôn. */
   const hoiMau = (q: string) => { if (HUONG_DAN && !authUser) { setInput(q); inputRef.current?.focus(); } else void onSend(undefined, q); };
   const freshFrom = useFreshFrom(activeChat?._id ?? null, activeChat?.messages?.length ?? 0);
@@ -517,7 +518,7 @@ export default function ChatPage() {
     let dau = false;
     const ok = await doiThe(chatId, (ms) => { const p = markCreated(ms, id); dau = p.dau; return p; });
     if (!ok) return false;
-    if (dau) setAnswers((n) => n + 1);
+    if (dau) { setAnswers((n) => n + 1); hd.soan.daTao(id); }
     if (chatActions.getActiveChat()?._id === chatId) moVanBan(chatId, id);
     return true;
   }
@@ -1921,7 +1922,7 @@ export default function ChatPage() {
                       // Câu hỏi vừa gửi bay lên nhẹ; tin tải từ lịch sử và câu trả lời (đã hiện dần) giữ nguyên
                       return idx >= freshFrom && m.role === "user"
                         ? <div key={idx} className="anim-msg-in">{row}{daGiu && <DaGiu />}</div>
-                        : <Fragment key={idx}>{row}{daGiu && <DaGiu />}</Fragment>;
+                        : <Fragment key={idx}><HuongDanSoan hd={hd} m={m} tren />{row}{daGiu && <DaGiu />}<HuongDanSoan hd={hd} m={m} /></Fragment>;
                     })}
                     {streamingChatId === activeChat._id && (postStreamReveal || revealedStreamText.length > 0) && (
                       <div className="anim-fade-up"><BotBubble content={(soanDuoc ? nhanDoc(shown(revealedStreamText)) : shown(revealedStreamText)) || " "} /></div>
