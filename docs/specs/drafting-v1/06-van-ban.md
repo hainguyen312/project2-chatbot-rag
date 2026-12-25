@@ -39,6 +39,9 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## thue_nha: Hợp đồng thuê nhà ở, phòng trọ (Luật Nhà ở 27/2023/QH15 Điều 163, 164, 170–172; BLDS 472–482, 328)
 
+Đã có mẫu ở mức `nhap`: `types/thue_nha.yaml`, bảng `doi-chieu/thue_nha.md`. Luật Nhà ở 27/2023 hết hiệu lực 01/07/2027: mẫu có `xem_lai`
+(01/05/2027, máy chủ ghi cảnh báo khi khởi động) và `het_han` (30/06/2027, sau đó thẻ không mở; văn bản đã lưu vẫn xem được).
+
 - **Trường:** ◆ địa chỉ nhà/phòng; diện tích, tình trạng, đồ có sẵn; ◆ giá thuê/tháng; ◆ ngày trả; cách trả; ◆ ngày giao
   nhà; ◆ thời hạn; tiền cọc, ngày trả lại cọc, khoản được trừ; điện, nước, dịch vụ; ai sửa chữa; số người ở; báo trước khi
   chấm dứt (gợi ý 30 ngày); tăng giá.
@@ -49,6 +52,8 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 - **Hình thức:** văn bản; không buộc công chứng. Nhắc bên cho thuê về đăng ký tạm trú, thuế (chỉ nhắc, không tư vấn).
 
 ## dat_coc: Hợp đồng đặt cọc (Điều 328)
+
+Đã có mẫu ở mức `nhap`: `types/dat_coc.yaml`, bảng `doi-chieu/dat_coc.md`.
 
 - **Trường:** ◆ đặt cọc để làm gì (giao kết/thực hiện hợp đồng nào); ◆ số tiền cọc; ◆ hạn ký hợp đồng chính; mô tả tài
   sản; giá dự kiến; cách xử lý khi một bên từ chối (mặc định theo luật).

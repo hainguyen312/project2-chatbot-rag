@@ -15,7 +15,9 @@ DINH_DANG = {"bang_chu"}
 MAC_DINH = {"hom_nay"}                                     # mặc định tính ở trình duyệt; còn lại phải là mã của một lựa chọn
 TU_BO_NHO = {"ho_ten", "nam_sinh"}
 CHI_NHAN_NGAY = {"da_qua", "tu_hom_nay"}                   # ngày không ở tương lai; ngày không lùi về quá khứ
-_NHAC_KHI = {"truoc_ngay", "qua_nam", "lai_vuot"}          # mỗi câu nhắc đúng một điều kiện, trình duyệt xét; chỉ nhắc, không chặn
+_NHAC_KHI = {"truoc_ngay", "tu_moc", "qua_nam", "lai_vuot"}          # mỗi câu nhắc đúng một điều kiện, trình duyệt xét; chỉ nhắc, không chặn
+# Mã điều trong kho: Pháp Điển (60 hoặc 80 chữ số), hoặc điều nạp từ văn bản mà Pháp Điển chưa có (services/lawdata/store.py)
+_MAPC = re.compile(r"\d{60}|\d{80}|VB:[^\s:]+:D\d+[a-zđ]?")
 KHOAN = "khoan:"                                           # {khoan:2b} in số thứ tự của khoản, vd 2.2
 _CHO = re.compile(r"\{([^{}]*)\}")
 _DAN = re.compile(r"Điều (\d+)\b(?! Bộ luật| Luật)")
@@ -67,7 +69,8 @@ def _kiem_nhac(t: dict, truong: dict[str, dict], can: Callable[[Any, str], None]
             can(isinstance(_rule_tran(v.get("rule")).get("nguong"), (int, float)), f"{noi}: rule không tồn tại")
         else:
             can(t["kieu"] == "ngay", f"{noi}: chỉ cho ô ngày")
-            can("truoc_ngay" not in n or re.fullmatch(r"\d{4}-\d\d-\d\d", str(n["truoc_ngay"])), f"{noi}: truoc_ngay sai")
+            for k in ("truoc_ngay", "tu_moc"):
+                can(k not in n or re.fullmatch(r"\d{4}-\d\d-\d\d", str(n[k])), f"{noi}: {k} sai")
             can("qua_nam" not in n or (isinstance(n["qua_nam"].get("so"), int) and ngay(n["qua_nam"].get("den"))), f"{noi}: qua_nam sai")
 
 
@@ -102,7 +105,7 @@ def kiem(d: dict, vai_tro: dict[str, str], can: Callable[[Any, str], None]) -> N
     if not dk:
         return
     can(d.get("can_cu"), "có dieu_khoan thì phải có can_cu")
-    can(all(c.get("so_hieu") and c.get("dieu") and re.fullmatch(r"\d{60}|\d{80}", str(c.get("mapc"))) for c in d["can_cu"]), "can_cu thiếu so_hieu, dieu hoặc mapc")
+    can(all(c.get("so_hieu") and c.get("dieu") and _MAPC.fullmatch(str(c.get("mapc"))) for c in d["can_cu"]), "can_cu thiếu so_hieu, dieu hoặc mapc")
     vb = d.get("van_ban") or {}
     can(vb.get("tieu_de") and (vb.get("cac_ben") or (vb.get("mo_dau") and vb.get("sau_cac_ben"))), "van_ban thiếu tieu_de, mo_dau hoặc sau_cac_ben")
     truoc: dict[str, dict] = {}

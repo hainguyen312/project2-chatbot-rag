@@ -348,7 +348,7 @@ class Kho:
         d = self.docs.find_one({"_id": did, "user_id": uid})
         if d is None:
             raise Loi(404, *KHONG_CO)
-        tom, ban, co = self._tom(d), [], d["loai"] in LOAI and LOAI[d["loai"]].co_mau
+        tom, ban, co = self._tom(d), [], d["loai"] in LOAI and LOAI[d["loai"]].co_dieu_khoan
         for b in d["phien_ban"]:
             r = _giai_ma(b, uid, did, d["loai"])
             x = {"so": b["so"], "luc": _iso(b["luc"]), "phien_ban_mau": b["phien_ban_mau"], "mo_duoc": r is not None}

@@ -2,6 +2,8 @@
 import { expect, it } from "vitest";
 import { banGui, chuThuan, dungVanBan } from "@/lib/draft-build";
 import type { GiaTri, MauVanBan } from "@/lib/draft-form";
+import DAT_COC_TAY from "../../evaluation/drafting_review/dat_coc.json";
+import { MAU_MOI, PII as PII_MOI } from "./mau-moi";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 
@@ -46,4 +48,20 @@ it.each([["vay", VAY, CHUNG, BIEN_THE], ["xac_nhan_no", NO, NO_CHUNG, BIEN_THE_N
     return { id, ben_nguoi_dung: ben, mo_ta, pii_gia: PII.filter((p) => that.includes(p)), text };
   });
   await expect(`${JSON.stringify(ra, null, 1)}\n`).toMatchFileSnapshot(`../../evaluation/drafting_review/${ma}.json`);
+});
+
+/** Mẫu mới: ba bản Word và vài cách chọn dễ lệch luật. `coc1` của đặt cọc viết tay từ trước, giữ nguyên. */
+const THEM: Record<string, [string, string, string, GiaTri][]> = {
+  dat_coc: [["dc4", "ben_dat_coc", "đặt cọc dịch vụ, chỉ trả lại cọc", { loai_viec: "dich_vu", khi_tu_choi: "chi_tra_coc" }]],
+  thue_nha: [["tn4", "ben_thue", "báo trước 15 ngày, trả một lần, không cọc", { bao_truoc: "ngay_15", ky_tra: "mot_lan", co_coc: "khong" }]],
+};
+const DAU_MA: Record<string, string> = { dat_coc: "dc", thue_nha: "tn" };
+it.each(Object.keys(MAU_MOI))("file biến thể khớp mẫu mới: %s", async (ma) => {
+  const m = MAU_MOI[ma], ds = [...m.word.map(([ten, ben, v], i) => [`${DAU_MA[ma]}${i + 1}`, ben, ten.replace(/^\d\. /, ""), v] as const), ...THEM[ma].map(([id, ben, mo_ta, v]) => [id, ben, mo_ta, { ...m.day_du, ...v }] as const)];
+  const ra = ds.map(([id, ben, mo_ta, v]) => {
+    const that = chuThuan(dungVanBan(m.mau, v));
+    return { id, ben_nguoi_dung: ben, mo_ta, pii_gia: PII_MOI.filter((p) => that.includes(p)), text: banGui(m.mau, v)!.chu };
+  });
+  const tay = ma === "dat_coc" ? DAT_COC_TAY.filter((c) => c.id === "coc1") : [];
+  await expect(`${JSON.stringify([...tay, ...ra], null, 1)}\n`).toMatchFileSnapshot(`../../evaluation/drafting_review/${ma}.json`);
 });

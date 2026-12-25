@@ -10,6 +10,7 @@ import { coDinhNguon, nguonSach, soiChuoi, soiGoi, traNguon, type Cap } from "./
 import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 import KHAI_BAO_UQ from "./fixtures/draft-uy-quyen.json";
+import { MAU_MOI } from "./mau-moi";
 
 vi.hoisted(() => { process.env.NEXT_PUBLIC_DRAFTING = "1"; });
 
@@ -38,14 +39,19 @@ const GIA_UQ: Record<string, string> = {
 };
 { const d = new Date(); d.setMonth(d.getMonth() + 5, 17); GIA_UQ.ngay_het_han = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n) => String(n).padStart(2, "0")).join("/"); }
 const CHON_UQ: Record<string, string> = { loai_viec: "nop_nhan", thu_lao: "khong", thoi_han_kieu: "den_ngay", uy_quyen_lai: "khong", nguoi_ky: "hai" };
+/** Mẫu thêm sau: ô chọn và ô điền tách từ một bảng giá trị (mau-moi.ts). */
+const MOI = Object.entries(MAU_MOI).map(([ma, m]) => {
+  const chon = new Set(m.mau.truong.filter((t) => t.kieu === "chon").map((t) => t.id)), tach = (co: boolean) => Object.fromEntries(Object.entries(m.spy).filter(([k]) => chon.has(k) === co));
+  return { ma, mau: m.mau, gia: tach(false), chon: tach(true) };
+});
 let VAI = "Bên cho vay";
 let GIA = GIA_VAY, CHON = CHON_VAY;
 const dang = (g: string) => [g, g.replace(",", "."), g.replace(/\B(?=(\d{3})+$)/g, "."), g.split("/").reverse().join("-"), g.split("/").join("-"), encodeURIComponent(g), g.normalize("NFD")];
 /** "37", "43" quá ngắn để tìm trong mọi chuỗi: soi chúng ở các ô JSON riêng. */
-const DAU: Cap[] = [...Object.entries(GIA_VAY), ...Object.entries(GIA_NO), ...Object.entries(GIA_UQ), ["da_tra", "18216020"] as const].filter(([, g]) => g.length > 3).flatMap(([o, g]) => dang(g).map((d) => [o, d] as const));      // 18216020: số đã trả mà app tự tính
+const DAU: Cap[] = [...Object.entries(GIA_VAY), ...Object.entries(GIA_NO), ...Object.entries(GIA_UQ), ...MOI.flatMap((m) => Object.entries(m.gia)), ["da_tra", "18216020"] as const].filter(([, g]) => g.length > 3).flatMap(([o, g]) => dang(g).map((d) => [o, d] as const));      // 18216020: số đã trả mà app tự tính
 /** Ô phải thành nhãn trước khi gửi rà soát. */
 const DINH_DANH = VAY.truong.filter((t) => t.nhan_che && t.nhan_che !== "quy_tac").map((t) => t.id);
-const MA_O = [GIA_VAY, GIA_NO, GIA_UQ, CHON_VAY, CHON_NO, CHON_UQ].flatMap((x) => Object.keys(x)).concat("da_tra");
+const MA_O = [GIA_VAY, GIA_NO, GIA_UQ, CHON_VAY, CHON_NO, CHON_UQ, ...MOI.flatMap((m) => [m.gia, m.chon])].flatMap((x) => Object.keys(x)).concat("da_tra");
 
 type Goi = { url: string; method: string; toan: string; body: unknown };
 let goi: Goi[] = [], log: string[] = [], luu: { messages: unknown[] }, suKien: object[] = [];
@@ -62,6 +68,8 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   if (url === "/api/drafting/types/vay") return ok({ ...VAY, ra_soat: "vay" });
   if (url === "/api/drafting/types/xac_nhan_no") return ok({ ...NO, ra_soat: "vay" });
   if (url === "/api/drafting/types/uy_quyen_don_gian") return ok({ ...KHAI_BAO_UQ, ra_soat: null });
+  const moi = MOI.find((m) => url === `/api/drafting/types/${m.ma}`);
+  if (moi) return ok({ ...moi.mau, ra_soat: moi.ma });
   if (url === "/api/review/prepare") return ok(CHUAN_BI);
   if (url === "/api/review") return new Response(`data: ${JSON.stringify(KET_QUA)}\n\n`, { status: 200 });
   if (url.endsWith("/settings")) return ok({ mode: "off" });
@@ -317,6 +325,34 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     expect(within(khung).queryByRole("button", { name: "Rà soát bản này" })).toBeNull();
     await taiWord(khung, /^Giay uy quyen \d\d-\d\d-\d{4}\.docx$/);
     fireEvent.keyDown(khung, { key: "Escape" });
+    await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
+    await gui("Vay tiền không trả thì sao?", TRA_LOI);
+    await waitFor(() => expect(JSON.stringify(luu)).toContain("Theo quy định thì được."), { timeout: 4000 });
+    sach();
+  }, 30_000);
+
+  it.each(MOI)("mẫu $ma: điền mọi ô, tạo, tải Word, gửi rà soát, hỏi tiếp; không giá trị nào rời trình duyệt trước khi đồng ý", async ({ ma, mau, gia, chon }) => {
+    GIA = gia; CHON = chon; VAI = mau.vai_tro[0].ten;
+    await moTrang();
+    await gui("soạn văn bản", [{ ...DIEN, loai: ma, ten: mau.ten, loi: "Bạn muốn soạn văn bản." }, { type: "done" }]);
+    const truoc = goi.length;
+    await dienHet();
+    fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
+    const khung = await screen.findByRole("dialog");
+    expect(khung.textContent).toContain("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
+    for (const t of mau.truong) if (t.dinh_danh && gia[t.id]) expect(khung.textContent, t.id).toContain(gia[t.id]);
+    await taiWord(khung, /^[A-Z][a-z ]+ \d\d-\d\d-\d{4}\.docx$/);
+    soiGoi(goi.slice(truoc), DAU);
+    sach();
+    fireEvent.click(within(khung).getByRole("button", { name: "Rà soát bản này" }));
+    expect(goi.some((g) => g.url.startsWith("/api/review"))).toBe(false);
+    await act(async () => { fireEvent.click(within(khung).getByRole("button", { name: "Đồng ý, gửi rà soát" })); });
+    await screen.findByRole("form", { name: "Xác nhận trước khi rà soát" });
+    const gui1 = goi.filter((g) => g.url === "/api/review/prepare");
+    expect(gui1.length).toBe(1);
+    const chu = (gui1[0].body as { text: string }).text;
+    soiChuoi("bản gửi rà soát", chu, mau.truong.filter((t) => t.nhan_che && t.nhan_che !== "quy_tac" && gia[t.id]).flatMap((t) => dang(gia[t.id]).map((d) => [t.id, d] as const)));
+    goi = goi.filter((g) => g !== gui1[0]);
     await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
     await gui("Vay tiền không trả thì sao?", TRA_LOI);
     await waitFor(() => expect(JSON.stringify(luu)).toContain("Theo quy định thì được."), { timeout: 4000 });

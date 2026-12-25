@@ -18,7 +18,9 @@ NGOAI_PHAM_VI = "Mình chưa soạn được loại văn bản này. Bạn có t
 # Một dòng cho danh sách ở nút [Soạn văn bản]. Để ở đây, không thêm khoá vào mẫu: đổi mẫu thì dấu duyệt hết hiệu lực.
 MO_TA = {"vay": "Dùng khi sắp giao tiền: hai bên thoả thuận số tiền, thời hạn và có tính lãi hay không.",
          "xac_nhan_no": "Dùng khi đã giao tiền từ trước: người vay xác nhận còn nợ bao nhiêu và hẹn ngày trả.",
-         "uy_quyen_don_gian": "Nhờ người khác nộp, nhận giấy tờ hoặc nhận hàng thay bạn."}
+         "uy_quyen_don_gian": "Nhờ người khác nộp, nhận giấy tờ hoặc nhận hàng thay bạn.",
+         "dat_coc": "Dùng khi đưa hoặc nhận tiền cọc để sẽ mua bán, thuê hoặc làm dịch vụ.",
+         "thue_nha": "Thuê hoặc cho thuê nhà, căn hộ, phòng trọ để ở."}
 
 
 def danh_sach(bat: list[str]) -> list[dict[str, str]]:

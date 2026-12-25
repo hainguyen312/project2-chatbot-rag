@@ -8,16 +8,15 @@ Bản gộp để đọc duyệt: python scripts/ghi_cau_chu_huong_dan.py → do
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 from typing import Any, Optional
 
 from services.contract_review import contract_types, flags as co_ra_soat
 
 from . import flags, intent
 from .chuan import Cau, Mau, chuan
-from .types import LOAI, NGOAI, KhaiBaoLoi, _mau, _muc, _yaml
+from .types import LOAI, NGOAI, KhaiBaoLoi, _mau, _muc, _yaml, hom_nay
 
-_VN = timezone(timedelta(hours=7))
 TOI_DA_CHU = 510                       # một màn hình điện thoại 360 px; đo thật bằng Chrome, xem 08 mục 11
 _KHOA = {"ma", "nhom", "cho", "mac_dinh", "khi", "tru", "nhan", "to_khai", "ten", "phien_ban", "ai_doi_chieu", "chu_du_an_duyet", "nguoi_duyet", "het_han",
          "mo_dau", "buoc", "noi_dung", "mang", "luu_y", "can_cu", "khong_can_cu", "ra_soat", "moi"}
@@ -101,10 +100,6 @@ def _nap() -> tuple[dict[str, Any], dict[str, Muc]]:
 
 
 NGUON, MUC = _nap()
-
-
-def hom_nay() -> date:
-    return datetime.now(_VN).date()
 
 
 def hien(m: Muc) -> bool:
