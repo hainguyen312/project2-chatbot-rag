@@ -1,0 +1,60 @@
+{
+ "model": null,
+ "ghi_chu": "không gọi mô hình; BM25 trên HTML trong repo",
+ "ket_qua": {
+  "tool_call_cases": {
+   "cau": 21,
+   "truoc": 6,
+   "sau": 6,
+   "co_neu_ten": 6
+  },
+  "data + data_v2 + gold": {
+   "cau": 5,
+   "truoc": 1,
+   "sau": 1,
+   "co_neu_ten": 1
+  },
+  "exception_cases": {
+   "cau": 30,
+   "truoc": 5,
+   "sau": 5,
+   "co_neu_ten": 5
+  },
+  "synthetic_queries": {
+   "cau": 100,
+   "truoc": 15,
+   "sau": 15,
+   "co_neu_ten": 15
+  },
+  "drafting_intent hoi_dap (dev)": {
+   "cau": 47,
+   "truoc": 1,
+   "sau": 1,
+   "co_neu_ten": 1
+  },
+  "escalate luat": {
+   "cau": 227,
+   "truoc": 37,
+   "sau": 37,
+   "co_neu_ten": 37
+  },
+  "TỔNG": {
+   "cau": 430,
+   "truoc": 65,
+   "sau": 65,
+   "co_neu_ten": 65
+  },
+  "hoi_ten_luat_co_trong_phap_dien": {
+   "cau": 148,
+   "sau": 5,
+   "ten": [
+    "Biển Việt Nam",
+    "Quản lý thức ăn chăn nuôi (loại bỏ)",
+    "Án phí, lệ phí Tòa án (loại bỏ)",
+    "Bảo vệ sức khỏe nhân dân",
+    "Kiểm sát viên Viện kiểm sát nhân dân"
+   ]
+  }
+ },
+ "cau_bi_buoc_them": []
+}

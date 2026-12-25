@@ -25,7 +25,7 @@ AGENT_EXCEPTION_SEEDS = int(os.getenv("AGENT_EXCEPTION_SEEDS", "5"))
 AGENT_EXCEPTION_MAX = int(os.getenv("AGENT_EXCEPTION_MAX", "3"))
 
 from retrieve.legal_graph import parse_vbqppl, select_relevant_text
-from services import chat_safety
+from services import chat_safety, ten_van_ban
 from services import usage_meter
 from services.lawdata.status import annotate_hits, resolve_aliases
 
@@ -151,18 +151,36 @@ _TIME_SENSITIVE = re.compile(
     r"trợ cấp|mức hưởng|hiện nay|hiện hành|mới nhất|còn hiệu lực|năm 20\d\d)",
     re.IGNORECASE,
 )
+# Câu hỏi nêu đích danh một văn bản mà không kết quả Pháp Điển nào thuộc văn bản đó (services/ten_van_ban.py). Không lặp lại tên trong lý do: lý do
+# được ghi log, mà log không được chép tin nhắn người dùng.
+NAMED_DOC_MISSING = "câu hỏi nêu một văn bản cụ thể mà không kết quả Pháp Điển nào thuộc văn bản đó"
 WEB_SEARCH_TOOL_CHOICE = {"type": "function", "function": {"name": "web_search"}}
 
 
-def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: set[str]) -> str | None:
-    """Lý do cần buộc kiểm tra web trước khi trả lời, hoặc None nếu không cần."""
+# Web không trả kết quả nào (không thấy, lỗi mạng, hết lượt): mô hình nhận danh sách rỗng thì hay kết luận "chưa có luật".
+WEB_EMPTY = json.dumps({"ket_qua": [], "luu_y": (
+    "Không lấy được kết quả nào từ web (có thể do lỗi hoặc hết lượt tìm). Điều này KHÔNG chứng tỏ luật chưa có. Trong mọi câu trả lời, kể cả phần tóm lại, "
+    "chỉ được nói \"mình chưa tìm thấy\" và khuyên tra vbpl.vn hoặc thuvienphapluat.vn; không được viết \"chưa có luật\", \"chưa có quy định\", \"chưa ban hành\"."
+)}, ensure_ascii=False)
+
+
+def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: set[str], *,
+                      named_in: tuple[str | None, ...] = ()) -> str | None:
+    """
+    Lý do cần buộc kiểm tra web trước khi trả lời, hoặc None nếu không cần.
+    `named_in`: các câu cần xét tên văn bản (câu gốc và câu viết lại). Rà soát hợp đồng không truyền, nên không đổi.
+    """
     if not AGENT_AUTO_WEB_VERIFY or "web_search" in used_tools:
         return None
     phapdien = [h for h in bucket if h.get("source") == "phapdien"]
     if not phapdien:
         # Chỉ khi agent ĐÃ tra Pháp Điển mà không ra gì; câu chào / câu chỉ cần memory thì thôi
         searched = used_tools & {"vector_search", "graph_traverse", "get_full_article"}
+        if searched and ten_van_ban.ngoai_ket_qua(named_in, []):
+            return NAMED_DOC_MISSING
         return "không tìm thấy điều luật phù hợp trong Pháp Điển" if searched else None
+    if named_in and ten_van_ban.ngoai_ket_qua(named_in, phapdien):
+        return NAMED_DOC_MISSING                 # xét trước điểm số: kết quả lạc đề vẫn có thể có điểm cao
     if _TIME_SENSITIVE.search(question or ""):
         return ("câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới "
                 "sửa đổi hoặc thay thế")
@@ -174,12 +192,14 @@ def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: s
 
 def web_verify_instruction(reason: str) -> dict[str, str]:
     print(f"[Agent] Buộc web_search trước khi trả lời: {reason}", flush=True)
+    them = (" Tìm đúng tên hoặc số hiệu văn bản người dùng hỏi, tên viết tắt thì viết đủ (AI = trí tuệ nhân tạo); đừng dùng điều luật "
+            "lạc đề ở trên để trả lời thay.") if reason == NAMED_DOC_MISSING else ""
     return {
         "role": "system",
         "content": (
             f"Chưa trả lời. Lý do: {reason}. Gọi web_search để kiểm tra quy định hiện hành "
             "(văn bản đã bị sửa đổi/thay thế chưa, mức phạt/mức tiền hiện tại), sau đó mới viết "
-            "câu trả lời cuối cùng theo đúng các nguyên tắc."
+            f"câu trả lời cuối cùng theo đúng các nguyên tắc.{them}"
         ),
     }
 
@@ -223,8 +243,11 @@ Nguyên tắc:
   · Câu hỏi rộng hơn quy định (vd. hỏi "xe đạp", quy định chỉ nói "xe đạp máy, xe đạp điện")
     → TÁCH TRƯỜNG HỢP: trường hợp quy định có nói và trường hợp không nói. Không được
     gộp chúng, không suy rộng quy định sang đối tượng nó không nêu.
-  · Không tìm thấy quy định nào cho trường hợp được hỏi → nói rõ "không có quy định
-    xử phạt / không bắt buộc đối với trường hợp này trong các văn bản đã tra", không suy diễn.
+  · Không tìm thấy quy định nào cho trường hợp được hỏi → nói rõ "chưa tìm thấy quy định
+    xử phạt / bắt buộc đối với trường hợp này trong các văn bản đã tra", không suy diễn.
+- KHÔNG KẾT LUẬN "CHƯA CÓ LUẬT": không được nói Việt Nam "chưa có luật", "chưa có quy định" hay "chưa ban
+  hành" về một vấn đề khi chưa gọi web_search. Dữ liệu Pháp Điển và kiến thức của bạn đều có thể cũ hơn luật
+  mới. Đã gọi web_search mà không ra thì nói "chưa tìm thấy", không khẳng định là chưa có.
 - Chỉ đưa vào câu trả lời các khoản/điểm liên quan trực tiếp đến câu hỏi; không liệt kê
   các mức phạt cho hành vi khác.
 - `diem_lien_quan` (0–1) của mỗi điều: dưới 0,5 là khớp yếu — đọc kỹ nội dung trước khi dùng.
@@ -1026,7 +1049,7 @@ def agent_events(
 
     for iteration in range(max_iterations):
         tool_choice: Any = "auto"
-        reason = web_verify_reason(user_prompt, bucket, used_tools) if tool_rounds else None
+        reason = web_verify_reason(user_prompt, bucket, used_tools, named_in=(user_prompt, rerank_query)) if tool_rounds else None
         if reason and iteration < max_iterations - 1:
             messages.append(web_verify_instruction(reason))
             tool_choice = WEB_SEARCH_TOOL_CHOICE
@@ -1062,6 +1085,8 @@ def agent_events(
                     name, args, retriever=retriever, neo4j_driver=neo4j_driver, rerank_query=rerank_ctx,
                 )
                 apply_agent_tool_result(name, tool_content, full_hits, bucket)
+                if name == "web_search" and not full_hits:
+                    tool_content = WEB_EMPTY
             yield {"type": "tool_done", "tool": name, "call_id": tc.id, "count": len(full_hits or []),
                    "titles": [str(h.get("ten") or h.get("title") or "")[:80] for h in (full_hits or [])[:5]],
                    "iteration": iteration + 1, "max": max_iterations}
