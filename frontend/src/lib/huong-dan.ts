@@ -18,6 +18,16 @@ export const XONG = {
   tieuDe: "Xong. Bạn đã biết hỏi và tự kiểm lại.",
   y: ["Đây là thông tin tham khảo, không thay luật sư.", `Dữ liệu còn thiếu vài lĩnh vực như ${LINH_VUC_THIEU}. Khi đó trợ lý có thể tìm thêm trên web.`],
 };
+export const RA_SOAT = {
+  buoc: (v2: boolean) => ["Tải tệp Word hoặc PDF lên, hoặc dán nội dung.", ...(v2 ? ["Xem lại loại hợp đồng và chọn bạn là bên nào."] : []), "Đọc phần cần lưu ý, bấm vào căn cứ để tự kiểm."],
+  nhac: "Kết quả để tham khảo, không thay luật sư. Không muốn giữ tệp thì bỏ dấu tích “Lưu file và kết quả vào lịch sử”.",
+};
+export const SOAN = {
+  /** `sua`: đang sửa văn bản đã có, nút trên thẻ điền là "Cập nhật". */
+  buoc: (sua: boolean) => ["Điền các ô có dấu *.", `Bấm “${sua ? "Cập nhật" : "Tạo văn bản"}” để xem trước. Sai thì bấm “Sửa thông tin”.`, "Bấm “Tải Word”, in ra, hai bên đọc lại rồi ký."],
+  nhac: "Đóng tab trước khi tải là mất văn bản.",
+};
+export const TAO_XONG = { tieuDe: "Nhớ tải Word về máy", chu: "Đóng tab là mất văn bản này. Hai bên nên đọc lại kỹ trước khi ký." };
 export const LUU_Y = "Chỉ để tham khảo, không thay luật sư.";
 
 export type TheBuoc2 = { tieuDe: string; chu: string };
@@ -35,7 +45,8 @@ export const coAnToan = (c: Chat | null) => !!c?.messages.some((m) => m.an_toan)
 export const chuaHoiGi = (cs: Chat[]) => cs.every((c) => !c.messages?.length);
 
 // ── Đã xem ───────────────────────────────────────────────────────────────────
-export type PhanHuongDan = "hoi" | "ra_soat" | "soan";
+/** `tai_word`: lời nhắc sau khi tạo xong văn bản đầu tiên, nhớ riêng với hướng dẫn điền thẻ. */
+export type PhanHuongDan = "hoi" | "ra_soat" | "soan" | "tai_word";
 export const KHOA_DA_XEM = "vnlaw-huong-dan";
 /** Trình duyệt chặn lưu thì nhớ ở đây, tới khi tải lại trang. */
 const nho = new Set<PhanHuongDan>();

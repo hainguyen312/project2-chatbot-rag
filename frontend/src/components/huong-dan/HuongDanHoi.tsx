@@ -1,42 +1,16 @@
 "use client";
 
 /** Thẻ hướng dẫn hỏi câu đầu tiên (cờ HUONG_DAN): bước 1 ở đoạn chat trống, bước 2 và "Xong" dưới câu trả lời. */
-import { MouseEvent, ReactNode, RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { ReactNode, RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { ChevronRight, FilePenLine, FileSearch } from "lucide-react";
+import { cuonToi, nutChu, The } from "@/components/huong-dan/The";
 import type { HuongDan } from "@/hooks/useHuongDan";
 import { prefersReducedMotion } from "@/hooks/useMotion";
 import type { LoaiSoan } from "@/lib/draft-luu";
 import { BUOC_1, CAU_MAU, LUU_Y, XONG } from "@/lib/huong-dan";
 
-const nutChu = "inline-flex min-h-11 shrink-0 items-center rounded-lg px-1.5 underline underline-offset-4 transition-colors hover:text-[var(--text-primary)]";
 const nutVien = "min-h-11 w-full rounded-xl px-3.5 py-2.5 text-left text-[15px] leading-snug transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60";
 const vien = { background: "var(--bg-main)", border: "1px solid var(--border-strong)" };
-
-/** Đưa thẻ vào màn hình. Thẻ cao hơn vùng cuộn thì thấy phần đầu trước. */
-function cuonToi(o: HTMLElement | null) {
-  if (!o) return;
-  const cao = o.closest(".overflow-y-auto")?.clientHeight ?? 0;
-  o.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: cao && o.offsetHeight > cao ? "start" : "nearest" });
-}
-
-function The({ nhan, onBoQua, tieuDe, khungRef, tieuDeRef, children }: {
-  nhan?: string; onBoQua?: (e: MouseEvent) => void; tieuDe: string; children: ReactNode;
-  khungRef?: RefObject<HTMLElement | null>; tieuDeRef?: RefObject<HTMLHeadingElement | null>;
-}) {
-  return (
-    <section ref={khungRef} aria-label="Hướng dẫn lần đầu" className="anim-fade scroll-my-3 px-4 pb-4 text-left"
-      style={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)", borderRadius: "var(--radius-lg)", color: "var(--text-primary)", paddingTop: nhan ? 4 : 16 }}>
-      {nhan && (
-        <div className="flex items-center justify-between gap-3 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-          <span>{nhan}</span>
-          <button type="button" onClick={onBoQua} className={`${nutChu} -mr-1.5`}>Bỏ qua</button>
-        </div>
-      )}
-      <h2 ref={tieuDeRef} tabIndex={-1} className="rounded text-[17px] font-semibold leading-snug">{tieuDe}</h2>
-      {children}
-    </section>
-  );
-}
 
 function Buoc1({ hd, ban, onHoi }: { hd: HuongDan; ban: boolean; onHoi: (cau: string) => void }) {
   const khung = useRef<HTMLElement>(null), tieuDe = useRef<HTMLHeadingElement>(null);

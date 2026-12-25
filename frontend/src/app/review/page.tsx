@@ -16,8 +16,10 @@ import type { Passage } from "@/store/chat-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { getOrCreateAnonId } from "@/lib/anon-id";
-import { REVIEW_IMAGES, REVIEW_V2 } from "@/lib/flags";
+import { HUONG_DAN, REVIEW_IMAGES, REVIEW_V2 } from "@/lib/flags";
 import type { PrepareCoVung } from "@/lib/handwriting";
+import { HuongDanRaSoat } from "@/components/huong-dan/HuongDanRaSoat";
+import { ghiDaXem } from "@/lib/huong-dan";
 import { RegionsCard } from "@/components/review/RegionsCard";
 import { chuPhien } from "@/lib/chu-phien";
 import { type PrepareResult, type V2Meta, recallMap, rememberMap, unmaskDeep } from "@/lib/review-v2";
@@ -790,6 +792,7 @@ export default function ReviewPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!ready || busy) return;
+    if (HUONG_DAN) ghiDaXem("ra_soat");
     const fd = new FormData();
     if (mode === "file" && file) fd.append("file", file);
     if (mode === "url") fd.append("url", url.trim());
@@ -996,10 +999,10 @@ export default function ReviewPage() {
               <>
                 <div className="pt-8">
                   <h2 className="text-xl font-semibold">Kiểm tra hợp đồng trước khi ký</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                  <HuongDanRaSoat an={busy || !!result}><p className="mt-1.5 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                     Tải lên hợp đồng mua bán, thuê nhà, lao động, vay, đặt cọc… Hệ thống tóm tắt các ý chính và cảnh báo
                     điều khoản có nguy cơ trái luật, kèm căn cứ từ Pháp Điển và nguồn web pháp luật tin cậy.
-                  </p>
+                  </p></HuongDanRaSoat>
                 </div>
 
                 <form onSubmit={submit} className="mt-6 rounded-xl p-4" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
