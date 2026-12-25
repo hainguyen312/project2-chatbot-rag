@@ -618,11 +618,24 @@ def delete_dieu(driver, mapcs: Iterable[str]) -> int:
     return len(mapcs)
 
 
-def sync_mapcs(driver, conn, mapcs: Iterable[str], deleted: Iterable[str] = ()) -> dict[str, int]:
+def move_edges(driver, moves: Iterable[tuple[str, str]]) -> int:
+    """Điều đổi mã: chuyển dẫn chiếu tới nó và "mục liên quan" sang điều mang mã mới (chạy trước khi xoá điều cũ)."""
+    batch = [{"cu": a, "moi": b} for a, b in moves]
+    _batched(driver, """UNWIND $batch AS r MATCH (s:Dieu)-[e:THAM_CHIEU]->(:Dieu {mapc: r.cu}), (n:Dieu {mapc: r.moi})
+                        WHERE s.mapc <> r.moi
+                        MERGE (s)-[x:THAM_CHIEU]->(n) ON CREATE SET x = properties(e)""", batch)
+    _batched(driver, """UNWIND $batch AS r MATCH (s:Dieu)-[:LIEN_QUAN]->(:Dieu {mapc: r.cu}), (n:Dieu {mapc: r.moi})
+                        WHERE s.mapc <> r.moi
+                        MERGE (s)-[:LIEN_QUAN]->(n) MERGE (n)-[:LIEN_QUAN]->(s)""", batch)
+    return len(batch)
+
+
+def sync_mapcs(driver, conn, mapcs: Iterable[str], deleted: Iterable[str] = (),
+               moves: Iterable[tuple[str, str]] = ()) -> dict[str, int]:
     """
     Đồng bộ từng phần sau khi MySQL đổi (admin duyệt văn bản / cập nhật pháp điển):
     phân cấp → Dieu → Khoan → VanBan → THAM_CHIEU đi ra của các điều này; xoá điều đã bị xoá khỏi MySQL.
-    (Dẫn chiếu TỪ điều khác TỚI điều mới chỉ có khi build lại toàn bộ.)
+    (Dẫn chiếu TỪ điều khác TỚI điều mới chỉ có khi build lại toàn bộ; riêng điều đổi mã thì chuyển theo `moves`.)
     """
     mapcs = list(dict.fromkeys(m for m in mapcs if m))
     deleted = [m for m in deleted if m]
@@ -638,6 +651,8 @@ def sync_mapcs(driver, conn, mapcs: Iterable[str], deleted: Iterable[str] = ()) 
         write_admin_relations(driver, conn)
     else:
         n_k = n_e = 0
+    if moves:
+        move_edges(driver, moves)
     if deleted:
         delete_dieu(driver, deleted)
     return {"graph_dieu": len(rows), "graph_khoan": n_k, "graph_tham_chieu": n_e, "graph_deleted": len(deleted)}

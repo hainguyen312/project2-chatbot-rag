@@ -27,7 +27,8 @@ AGENT_EXCEPTION_MAX = int(os.getenv("AGENT_EXCEPTION_MAX", "3"))
 from retrieve.legal_graph import parse_vbqppl, select_relevant_text
 from services import chat_safety, ten_van_ban
 from services import usage_meter
-from services.lawdata.status import annotate_hits, resolve_aliases
+from services.lawdata.status import VANG_MAT, annotate_hits, resolve_aliases
+from services.lawdata.store import source_pair
 
 _MYSQL_CFG = {
     "host": os.getenv("MYSQL_HOST", "localhost"),
@@ -164,6 +165,13 @@ WEB_EMPTY = json.dumps({"ket_qua": [], "luu_y": (
 )}, ensure_ascii=False)
 
 
+def vang_mat(hits: list[dict[str, Any]], top: int = 10) -> list[str]:
+    """Số hiệu các văn bản có điều vắng mặt ở bản Pháp Điển mới, trong `top` kết quả điểm cao nhất."""
+    dau = sorted(hits, key=lambda h: -float(h.get("score", 0.0)))[:top]
+    return list(dict.fromkeys((source_pair(h.get("vbqppl") or "") or ("", "không rõ số hiệu"))[1] for h in dau
+                              if (h.get("hieu_luc") or {}).get("trang_thai") == VANG_MAT))[:3]
+
+
 def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: set[str], *,
                       named_in: tuple[str | None, ...] = ()) -> str | None:
     """
@@ -184,6 +192,8 @@ def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: s
     if _TIME_SENSITIVE.search(question or ""):
         return ("câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới "
                 "sửa đổi hoặc thay thế")
+    if named_in and (vang := vang_mat(phapdien)):       # chỉ chat; rà soát hợp đồng có ghi chú hiệu lực riêng
+        return f"kết quả có điều luật không có trong bản Pháp Điển hiện hành, chưa rõ còn hiệu lực ({', '.join(vang)})"
     top = max(float(h.get("score", 0.0)) for h in phapdien)
     if top < AGENT_WEB_VERIFY_SCORE:
         return f"độ liên quan của kết quả Pháp Điển thấp (cao nhất {top:.2f})"
@@ -272,7 +282,9 @@ Nguyên tắc:
   hoặc không nói rõ văn bản → ưu tiên Pháp Điển.
 - `tinh_trang_hieu_luc` (nếu có) là tình trạng văn bản theo sổ cái dữ liệu: văn bản ĐÃ HẾT
   HIỆU LỰC thì không dùng làm căn cứ chính — nói rõ đã hết hiệu lực và tìm văn bản thay thế
-  được nêu; văn bản ĐÃ ĐƯỢC SỬA ĐỔI thì lưu ý người dùng nội dung có thể đã thay đổi.
+  được nêu; văn bản ĐÃ ĐƯỢC SỬA ĐỔI thì lưu ý người dùng nội dung có thể đã thay đổi; điều KHÔNG CÓ
+  TRONG BẢN PHÁP ĐIỂN mới thì không tự kết luận còn hay hết hiệu lực: dựa vào kết quả web_search,
+  không tìm được thì nói rõ chưa xác minh.
 - Nếu không đủ thông tin sau khi đã thử các công cụ phù hợp, thành thật nói không biết
 - Không bịa thông tin pháp lý
 

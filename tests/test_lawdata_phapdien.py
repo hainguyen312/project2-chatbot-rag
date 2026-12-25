@@ -51,19 +51,48 @@ def test_added_article_stays_when_phapdien_does_not_have_it(nap):
     assert lists["alias"] == lists["missing"] == [] and not any(VB["mapc"] in a for _, a in log)
 
 
-@pytest.mark.xfail(strict=True, reason="lỗi đã biết: nguồn ghi dạng <a href=…>Điều 5</a> thì không đọc được số điều, nên điều VB: và điều Pháp Điển cùng tồn tại")
 def test_source_written_as_a_link_is_matched(nap):
     lists, _ = nap([VB], [{**MOI, "vbqppl": "(<a href='http://vbpl.vn/x'>Điều 5</a> Luật số 31/2024/QH15, có hiệu lực)"}])
     assert lists["alias"]
 
 
-@pytest.mark.xfail(strict=True, reason="lỗi đã biết: điều từng vắng mặt rồi có lại ở bản sau vẫn mang nhãn hết hiệu lực")
 def test_article_that_comes_back_is_no_longer_marked_expired(nap):
     _, log = nap([CU], [CU])
     assert any("dieu_hieuluc" in s for s, _ in log)
 
 
-@pytest.mark.xfail(strict=True, reason="lỗi đã biết: đề mục đổi số thì điều đổi mã; điều cũ bị ghi hết hiệu lực dù văn bản vẫn còn")
 def test_article_that_only_changed_code_is_not_marked_expired(nap):
     lists, _ = nap([CU], [{**CU, "mapc": "099"}])
-    assert lists["missing"] == []
+    assert lists["missing"] == [] and lists["alias"] == [{"alias": "010", "mapc": "099", "ma": "1.1.LQ.1"}]
+
+
+def test_missing_article_is_marked_unverified_not_expired(nap):
+    lists, log = nap([CU], [MOI])
+    assert lists["missing"] == ["010"]
+    ghi = [s for s, a in log if "010" in a and "dieu_hieuluc" in s]
+    assert ghi and all("'vang_mat'" in s and "het_hieu_luc" not in s for s in ghi)
+
+
+def test_heading_rows_leave_the_store_but_stay_in_history(nap):
+    tieu_de = {"mapc": "020", "ten": "Mục 1", "noidung": "x", "vbqppl": "TẠM TRÚ"}
+    lists, log = nap([tieu_de, CU], [CU])
+    assert lists["heading"] == ["020"] and lists["missing"] == []
+    sql = [s for s, a in log if "020" in a]
+    assert sql[0].startswith("INSERT INTO dieu_lichsu") and sql[-1].startswith("DELETE FROM pddieu")
+
+
+def test_renumbered_article_keeps_links_and_old_code(nap):
+    _, log = nap([CU], [{**CU, "mapc": "099", "noidung": "a sửa"}])
+    vi_tri = {s.split(" WHERE")[0]: i for i, (s, a) in enumerate(log) if "010" in a}
+    assert vi_tri["UPDATE pdmuclienquan SET dieu_id1_id=%s"] < vi_tri["DELETE FROM pddieu"]
+    assert {a[0] for s, a in log if s.startswith("INSERT INTO mapc_alias")} == {"010", "1.1.LQ.1"}
+
+
+@pytest.mark.parametrize("vbqppl, pair", [
+    ("(Điều 13Nghị định số 05/2012/NĐ-CP, có hiệu lực)", ("13", "05/2012/NĐ-CP")),
+    ("(Điều 30 Luật 81/2006/QH11 Cư trú, có hiệu lực)", ("30", "81/2006/QH11")),
+    ("(<a href='x#Dieu_34' target='_blank'>Điều 12</a> Thông tư số 09/2016/TT-BQP, có hiệu lực)", ("12", "09/2016/TT-BQP")),
+    ("TẠM TRÚ", None),
+])
+def test_source_pair_reads_irregular_sources(vbqppl, pair):
+    assert store.source_pair(vbqppl) == pair

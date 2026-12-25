@@ -10,13 +10,18 @@ Cập nhật dữ liệu pháp điển từ một bản xuất mới (khi tải 
 
 So sánh theo mapc:
   mapc mới → thêm | nội dung đổi → lưu bản cũ vào dieu_lichsu rồi cập nhật | giống → bỏ qua
-  "bản đầy đủ": mapc không còn trong bản mới → đánh dấu hết hiệu lực (không xoá)
+  "bản đầy đủ": mapc không còn trong bản mới →
+     cùng điều của cùng văn bản vẫn có dưới mã khác  → chuyển sang mã mới, mã cũ thành alias
+     dòng tiêu đề (Mục, Tiểu mục) từng bị lưu thành điều → bỏ khỏi kho tra cứu (giữ trong dieu_lichsu)
+     còn lại → ghi "vắng mặt, chưa xác minh hiệu lực". Vắng mặt KHÔNG phải căn cứ để nói hết hiệu lực.
+  mapc có lại trong bản mới → gỡ nhãn vắng mặt và alias cũ
   điều trùng với điều đã thêm từ văn bản (VB:…) → dùng mapc pháp điển, mã VB:… thành alias
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -25,6 +30,7 @@ from typing import Any
 from services.lawdata import staging, store
 
 SAMPLE = 50
+_MA_PD = re.compile(r"\s*Điều\s+(\d+\.\d+\.[\w.\-]+?)\.(?:\s|$)")      # mã Pháp Điển trong tên: "Điều 34.11.LQ.1. …"
 
 
 def _h(s: str) -> str:
@@ -48,11 +54,48 @@ def load_dump(data: bytes) -> dict[str, list[dict]]:
     return {k: obj.get(k) or [] for k in ("dieu", "chuong", "demuc", "chude")}
 
 
+def la_tieu_de(ten: str | None) -> bool:
+    """Dòng "Mục 1", "Tiểu mục 2" của bản nạp cũ: tiêu đề, không phải điều luật."""
+    return not (ten or "").strip().lower().startswith("điều")
+
+
+def phan_loai_vang(vang: list[dict], dieu_moi: list[dict], da_co: set[str]) -> dict[str, Any]:
+    """Chia các điều vắng mặt: {"alias": [{alias, mapc}], "heading": [mapc], "heading_moi": {mapc: mapc}, "missing": [mapc]}.
+    Dòng tiêu đề thường mang nội dung của điều đầu tiên trong mục đó (lỗi tách cũ): `heading_moi` chỉ tới điều thật có cùng
+    nội dung, cùng đề mục, để chuyển tệp kèm, mục liên quan và để đoạn chat cũ vẫn mở được.
+    `da_co`: mapc đã có từ trước; ưu tiên ghép với điều mới xuất hiện ở bản này, rồi tới điều cùng nội dung."""
+    theo_cap: dict[tuple, list[dict]] = {}
+    for d in dieu_moi:
+        if pair := store.source_pair(d.get("vbqppl") or ""):
+            theo_cap.setdefault(pair, []).append(d)
+    theo_nd: dict[tuple, list[str]] = {}
+    for d in dieu_moi:
+        if (d.get("noidung") or "").strip():
+            theo_nd.setdefault((d.get("demuc_id") or "", _h(d["noidung"])), []).append(d["mapc"])
+    out: dict[str, Any] = {"alias": [], "heading": [], "heading_moi": {}, "missing": []}
+    for r in vang:
+        if la_tieu_de(r["ten"]):
+            out["heading"].append(r["mapc"])
+            trung = theo_nd.get((r.get("demuc_id") or "", _h(r["noidung"] or "")), [])
+            if len(trung) == 1:
+                out["heading_moi"][r["mapc"]] = trung[0]
+            continue
+        ung_vien = theo_cap.get(store.source_pair(r.get("vbqppl") or "") or ("", ""), [])
+        if not ung_vien:
+            out["missing"].append(r["mapc"])
+            continue
+        h = _h(r["noidung"] or "")
+        tot = min(ung_vien, key=lambda d: (d["mapc"] in da_co, _h(d["noidung"] or "") != h, d["mapc"]))
+        ma = _MA_PD.match(r["ten"] or "")
+        out["alias"].append({"alias": r["mapc"], "mapc": tot["mapc"], **({"ma": ma[1]} if ma else {})})
+    return out
+
+
 def compute(dump: dict, full: bool) -> dict:
     conn = store.connect()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT mapc, ten, noidung, vbqppl FROM pddieu")
+            cur.execute("SELECT mapc, ten, noidung, vbqppl, demuc_id FROM pddieu")
             have = {r["mapc"]: r for r in cur.fetchall()}
     finally:
         conn.close()
@@ -72,18 +115,23 @@ def compute(dump: dict, full: bool) -> dict:
             upd.append(m)
         else:
             same += 1
-    missing = [m for m in have if full and m not in seen and not m.startswith("VB:")]
+    vang = phan_loai_vang([have[m] for m in have if full and m not in seen and not m.startswith("VB:")],
+                          dump["dieu"], set(have))
+    missing, heading = vang["missing"], vang["heading"]
+    alias += vang["alias"]
     ten = {d["mapc"]: d["ten"] for d in dump["dieu"]}
     return {
         "full": full,
-        "counts": {"new": len(new), "update": len(upd), "same": same, "missing": len(missing), "alias": len(alias)},
+        "counts": {"new": len(new), "update": len(upd), "same": same, "missing": len(missing), "alias": len(alias),
+                   "heading": len(heading)},
         "sample": {
             "new": [{"mapc": m, "ten": ten[m]} for m in new[:SAMPLE]],
             "update": [{"mapc": m, "ten": ten[m]} for m in upd[:SAMPLE]],
             "missing": [{"mapc": m, "ten": have[m]["ten"]} for m in missing[:SAMPLE]],
             "alias": alias[:SAMPLE],
         },
-        "_lists": {"new": new, "update": upd, "missing": missing, "alias": alias},
+        "_lists": {"new": new, "update": upd, "missing": missing, "alias": alias, "heading": heading,
+                   "heading_moi": vang["heading_moi"]},
     }
 
 
@@ -117,10 +165,14 @@ def apply(iid: str) -> None:
         staging._set(iid, status="publish_error", error=f"Ghi MySQL lỗi (đã rollback): {e}")
         return
     prog.log(f"Đã ghi MySQL: thêm {len(lists['new'])}, cập nhật {len(lists['update'])}, "
-             f"hết hiệu lực {len(lists['missing'])}, chuyển mã {len(lists['alias'])}", "ok")
-    aliases = [a["alias"] for a in lists["alias"]]   # điều VB:… đã bị xoá khỏi MySQL, thay bằng mapc pháp điển
+             f"vắng mặt, chưa xác minh {len(lists['missing'])}, chuyển mã {len(lists['alias'])}, "
+             f"bỏ dòng tiêu đề {len(lists.get('heading') or [])}", "ok")
+    # Đã xoá khỏi MySQL: điều đổi mã (gồm VB:…) và dòng tiêu đề → xoá khỏi mọi chỉ mục
+    aliases = [a["alias"] for a in lists["alias"]] + list(lists.get("heading") or [])
     report: dict[str, Any] = {"changed": len(changed)}
-    report.update(staging.reindex_all(changed, aliases, embed_title_only=True, progress=prog))
+    report.update(staging.reindex_all(changed, aliases, moves=[(a["alias"], a["mapc"]) for a in lists["alias"]]
+                                      + list((lists.get("heading_moi") or {}).items()),
+                                      embed_title_only=True, progress=prog))
     if aliases:
         try:
             from retrieve.two_stage_search import collection
@@ -176,22 +228,44 @@ def _apply_mysql(iid: str, dump: dict, lists: dict, prog: "staging.Progress | No
                      int(d.get("chimuc") or 0), d.get("vbqppl", ""), d.get("vbqppl_link"), int(d.get("stt") or 0)),
                 )
                 changed.append(m)
-            prog.step("Đánh dấu hết hiệu lực điều không còn", total=len(lists["missing"]))
+            prog.step("Gỡ nhãn của các điều có lại trong bản mới")
+            cur.execute("SELECT mapc FROM dieu_hieuluc WHERE nguon='phapdien'")
+            for m in [r["mapc"] for r in cur.fetchall() if r["mapc"] in by_mapc]:
+                cur.execute("DELETE FROM dieu_hieuluc WHERE nguon='phapdien' AND mapc=%s", (m,))
+            cur.execute("SELECT alias AS mapc FROM mapc_alias")
+            for m in [r["mapc"] for r in cur.fetchall() if r["mapc"] in by_mapc]:
+                cur.execute("DELETE FROM mapc_alias WHERE alias=%s", (m,))
+            prog.step("Đánh dấu điều vắng mặt, chưa xác minh hiệu lực", total=len(lists["missing"]))
             for i, m in enumerate(lists["missing"], 1):
                 prog.tick(i)
                 cur.execute("INSERT INTO dieu_hieuluc (mapc, trang_thai, nguon, staging_id, cap_nhat_luc) "
-                            "VALUES (%s,'het_hieu_luc','phapdien',%s,%s) ON DUPLICATE KEY UPDATE "
-                            "trang_thai='het_hieu_luc', nguon='phapdien', staging_id=VALUES(staging_id), "
+                            "VALUES (%s,'vang_mat','phapdien',%s,%s) ON DUPLICATE KEY UPDATE "
+                            "trang_thai='vang_mat', nguon='phapdien', staging_id=VALUES(staging_id), "
                             "cap_nhat_luc=VALUES(cap_nhat_luc)", (m, iid, now))
             for a in lists["alias"]:
-                # Điều đã thêm từ văn bản nay có trong pháp điển → giữ lịch sử, chuyển sang mapc pháp điển
+                # Điều đã thêm từ văn bản nay có trong pháp điển, hoặc điều chỉ đổi mã → giữ lịch sử, chuyển sang mapc mới
+                store.thay_ma(cur, a["alias"], a["mapc"])
+                if not a["alias"].startswith("VB:"):
+                    cur.execute("DELETE FROM dieu_hieuluc WHERE mapc=%s", (a["alias"],))
                 cur.execute("INSERT INTO dieu_lichsu (mapc, ten, noidung, vbqppl, vbqppl_link, ly_do, staging_id, thay_doi_luc) "
                             "SELECT mapc, ten, noidung, vbqppl, vbqppl_link, 'thay_bang_phapdien', %s, %s FROM pddieu "
                             "WHERE mapc=%s", (iid, now, a["alias"]))
                 cur.execute("DELETE FROM pddieu WHERE mapc=%s", (a["alias"],))
-                cur.execute("INSERT INTO mapc_alias (alias, mapc, tao_luc) VALUES (%s,%s,%s) "
-                            "ON DUPLICATE KEY UPDATE mapc=VALUES(mapc)", (a["alias"], a["mapc"], now))
+                for ma in filter(None, (a["alias"], a.get("ma"))):     # chat cũ có thể giữ mapc hoặc mã Pháp Điển cũ
+                    cur.execute("INSERT INTO mapc_alias (alias, mapc, tao_luc) VALUES (%s,%s,%s) "
+                                "ON DUPLICATE KEY UPDATE mapc=VALUES(mapc)", (ma, a["mapc"], now))
                 cur.execute("UPDATE dieu_hieuluc SET mapc=%s WHERE mapc=%s", (a["mapc"], a["alias"]))
+            for m in lists.get("heading") or []:
+                cur.execute("INSERT INTO dieu_lichsu (mapc, ten, noidung, vbqppl, vbqppl_link, ly_do, staging_id, thay_doi_luc) "
+                            "SELECT mapc, ten, noidung, vbqppl, vbqppl_link, 'bo_tieu_de', %s, %s FROM pddieu WHERE mapc=%s",
+                            (iid, now, m))
+                if moi := (lists.get("heading_moi") or {}).get(m):
+                    store.thay_ma(cur, m, moi)
+                    cur.execute("INSERT INTO mapc_alias (alias, mapc, tao_luc) VALUES (%s,%s,%s) "
+                                "ON DUPLICATE KEY UPDATE mapc=VALUES(mapc)", (m, moi, now))
+                store.bo_dong_phu(cur, m)
+                cur.execute("DELETE FROM dieu_hieuluc WHERE mapc=%s", (m,))
+                cur.execute("DELETE FROM pddieu WHERE mapc=%s", (m,))
         prog.step("Commit MySQL")
         conn.commit()
     except Exception:

@@ -16,6 +16,8 @@ export type Passage = {
   /** Văn bản gốc, vd. "(Điều 8 Luật số 52/2014/QH13, có hiệu lực …)" */
   vbqppl?: string;
   trust_level?: string;
+  /** Câu ngắn về tình trạng hiệu lực khi có điều cần lưu ý, vd. "Đã hết hiệu lực từ 01/07/2021" */
+  hieu_luc?: string;
 };
 
 export type MemoryUsed = {

@@ -61,7 +61,7 @@ def db_lookup(mapcs: list[str], so_hieus: list[str]) -> dict[str, str]:
             if mapcs:
                 ph = ",".join(["%s"] * len(mapcs))
                 cur.execute(f"SELECT mapc, trang_thai, hieu_luc_den FROM dieu_hieuluc WHERE mapc IN ({ph}) "
-                            f"AND (hieu_luc_den IS NOT NULL OR trang_thai = 'het_hieu_luc')", mapcs)
+                            f"AND (hieu_luc_den IS NOT NULL OR trang_thai IN ('het_hieu_luc', 'vang_mat'))", mapcs)
                 out.update({r["mapc"]: _iso(r["hieu_luc_den"]) or DA_GO for r in cur.fetchall()})
     except Exception as e:
         print(f"[HieuLuc] bỏ qua sổ cái: {type(e).__name__}")
