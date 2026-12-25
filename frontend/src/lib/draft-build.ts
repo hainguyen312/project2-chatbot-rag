@@ -5,7 +5,7 @@
 import { chamNghin, dung, hieuLuc, kyLai, vietNgay, vietSo, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
 import { maskWith } from "@/lib/review-chat";
 
-export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "ky"; chu: string; so?: string; id?: string; gon?: true };
+export type Khoi = { k: "muc" | "quoc_hieu" | "tieu_de" | "doan" | "ben" | "dieu" | "khoan" | "noi_ngay" | "ky"; chu: string; so?: string; id?: string; gon?: true };
 /**
  * Dòng chấm để điền tay, dài theo loại ô (mỗi dấu … rộng 4,6 mm trên Word cỡ 13): căn cước đủ 12 số, mỗi số 6 mm; ô chữ như họ tên, địa chỉ
  * gần hết dòng 160 mm. `giua`: ô nằm giữa câu, phải chừa chỗ cho chữ còn lại.
@@ -66,6 +66,8 @@ export const oConThieu = (mau: MauVanBan, v: GiaTri, khongLuu: string[]): string
   });
 };
 
+/** Khối chữ ký tách làm hai: phần đầu (vai, lời dặn, câu xác nhận) và tên. Hai bên cùng một hàng tên thì tên luôn thẳng hàng. */
+export const tachKy = (k: Khoi) => { const xs = k.chu.split("\n"); return { dau: xs.slice(0, -1), ten: xs.at(-1)! }; };
 /** Chữ của một khoản kèm số, dùng cho cả xem trước và Word. */
 export const khoanDu = (k: Khoi) => `${k.so}. ${k.chu}`;
 /** Dòng nói mẫu chưa được duyệt, có trên thẻ, bản xem trước và mọi trang Word; mẫu đã duyệt thì không có. */
@@ -134,7 +136,7 @@ export function dungVanBan(mau: MauVanBan, v: GiaTri, thay: Record<string, strin
     ra.push({ k: "dieu", so: String(i + 1), chu: `Điều ${i + 1}. ${d.tieu_de}` });
     d.khoan.filter((k) => soKhoan.has(k.id)).forEach((k) => ra.push({ k: "khoan", so: soKhoan.get(k.id), id: k.id, chu: chen(k.noi_dung) }));
   });
-  if (mau.van_ban.truoc_ky) ra.push({ k: "doan", chu: chen(mau.van_ban.truoc_ky) });
+  if (mau.van_ban.truoc_ky) ra.push({ k: "noi_ngay", chu: chen(mau.van_ban.truoc_ky) });
   for (const k of mau.van_ban.ky ?? []) {
     if (!dung(k.khi, x)) continue;
     const r = mau.vai_tro.find((b) => b.ma === k.ben)!, ten = mau.truong.find((t) => t.ben === k.ben && t.tu_bo_nho === "ho_ten");

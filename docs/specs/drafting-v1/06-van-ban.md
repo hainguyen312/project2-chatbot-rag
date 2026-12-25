@@ -27,7 +27,7 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## uy_quyen_don_gian: Giấy uỷ quyền (Điều 138, 140, 562–569; Nghị định 23/2015 Điều 24, Thông tư 01/2020/TT-BTP Điều 14)
 
-Đã có mẫu ở mức `nhap`: `types/uy_quyen_don_gian.yaml`, bảng `doi-chieu/uy_quyen_don_gian.md`.
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/uy_quyen_don_gian.yaml`, bảng `doi-chieu/uy_quyen_don_gian.md`.
 
 - **Trường:** ◆ loại việc (nộp, nhận giấy tờ; nhận bưu phẩm; nhận hàng), mô tả việc, nơi làm; ◆ thù lao; thời hạn (tối đa 12 tháng, lựa chọn của mẫu);
   uỷ quyền lại; một hay hai người ký. Lương hưu, trợ cấp là ngoài phạm vi: gợi ý dùng mẫu của cơ quan bảo hiểm xã hội.

@@ -339,7 +339,7 @@ def test_bad_authorization_template_fails_at_load(sua):
         T.doc_loai(d)
 
 
-def test_authorization_is_draft_level_and_has_no_review(monkeypatch):
+def test_authorization_is_trial_level_and_has_no_review(monkeypatch):
     t = T.LOAI["uy_quyen_don_gian"]
-    assert t.muc == "nhap" and "scope" not in t.khai_bao                          # bộ rà soát chưa có loại này; không gán tạm vào loại khác
-    assert t.khai_bao["chu_du_an_duyet"] is None and t.khai_bao["nguoi_duyet"] is None
+    assert t.muc == "thu_nghiem" and "scope" not in t.khai_bao                    # bộ rà soát chưa có loại này; không gán tạm vào loại khác
+    assert t.khai_bao["chu_du_an_duyet"]["ten"] == "Nguyễn Đức Hải" and t.khai_bao["nguoi_duyet"] is None
