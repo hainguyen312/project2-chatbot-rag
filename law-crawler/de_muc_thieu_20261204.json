@@ -1,0 +1,926 @@
+{
+ "nguon": {
+  "ban_cu": "bản 306 đề mục trong repo (law-crawler/phap-dien, commit 95afb55)",
+  "ban_moi": "bản 4/12/2026: 209 đề mục, 67.881 điều"
+ },
+ "ghi_chu": "Chưa nối vào chat. so_dieu_ban_cu = 0: đề mục chỉ có tên, chưa từng có nội dung ở bản cũ.",
+ "tong": {
+  "khong_con_o_ban_moi": 98,
+  "ghi_loai_bo": 11,
+  "tung_co_noi_dung": 2,
+  "ban_moi_co_cung_ten": 5,
+  "linh_vuc_thieu_that": 80
+ },
+ "linh_vuc_thieu_that": [
+  "Ban hành văn bản quy phạm pháp luật",
+  "Bảo hiểm xã hội",
+  "Bảo vệ bí mật nhà nước",
+  "Bảo vệ môi trường",
+  "Chi phí tố tụng",
+  "Các tổ chức tín dụng",
+  "Cán bộ, công chức",
+  "Công an xã",
+  "Công chứng",
+  "Công nghiệp quốc phòng, an ninh và động viên công nghiệp",
+  "Công tác lãnh sự",
+  "Công đoàn",
+  "Cơ chế hoạt động, cơ chế tài chính đối với các đơn vị sự nghiệp y tế công lập và giá dịch vụ khám bệnh, chữa bệnh của các cơ sở khám bệnh, chữa bệnh công lập",
+  "Di sản văn hóa",
+  "Dữ liệu",
+  "Giao dịch điện tử",
+  "Giao thông đường bộ",
+  "Giá",
+  "Giáo dục nghề nghiệp",
+  "Giáo dục đại học",
+  "Hoạt động giám sát của Quốc hội và Hội đồng nhân dân",
+  "Hoạt động in",
+  "Hoạt động thông tin, báo chí của báo chí nước ngoài, cơ quan đại diện nước ngoài, tổ chức nước ngoài tại Việt Nam",
+  "Hóa chất",
+  "Hỗ trợ pháp lý cho doanh nghiệp",
+  "Khoa học và công nghệ",
+  "Khu công nghiệp, khu chế xuất và khu kinh tế",
+  "Khuyến công",
+  "Khám bệnh, chữa bệnh",
+  "Kinh doanh bất động sản",
+  "Kiểm sát viên Viện kiểm sát nhân dân",
+  "Kiểm tra và xử lý văn bản quy phạm pháp luật",
+  "Luật Phòng thủ dân sự",
+  "Lưu trữ",
+  "Lập, phê duyệt và quản lý quy hoạch tổng thể phát triển kinh tế - xã hội",
+  "Lễ tân ngoại giao",
+  "Ngân sách nhà nước",
+  "Nhà ở",
+  "Năng lượng nguyên tử",
+  "Phá sản",
+  "Phòng cháy, chữa cháy và cứu nạn, cứu hộ",
+  "Phòng không nhân dân",
+  "Phòng thủ dân sự",
+  "Phòng, chống mua bán người",
+  "Quy chế các đoàn của ta ra nước ngoài và các đoàn nước ngoài vào nước ta",
+  "Quy hoạch",
+  "Quy hoạch đô thị",
+  "Quản lý hợp tác quốc tế về pháp luật và cải cách tư pháp",
+  "Quản lý phân bón",
+  "Quản lý thức ăn chăn nuôi",
+  "Quản lý và sử dụng nguồn hỗ trợ phát triển chính thức (ODA) và nguồn vốn vay ưu đãi của các nhà tài trợ",
+  "Quản lý, bảo vệ Khu Di tích Lăng Chủ tịch Hồ Chí Minh",
+  "Quản lý, bảo vệ công trình quốc phòng và khu quân sự",
+  "Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ",
+  "Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp",
+  "Sở hữu trí tuệ",
+  "Thanh niên",
+  "Thanh tra",
+  "Theo dõi tình hình thi hành pháp luật",
+  "Thi đua, khen thưởng",
+  "Thuế giá trị gia tăng",
+  "Thuế thu nhập doanh nghiệp",
+  "Thẩm phán và Hội thẩm Tòa án nhân dân",
+  "Thủ đô",
+  "Thực hiện dân chủ trong hoạt động của cơ quan hành chính nhà nước và đơn vị sự nghiệp công lập",
+  "Trật tự an toàn, giao thông đường bộ",
+  "Tư pháp người chưa thành niên",
+  "Tổ chức Chính phủ",
+  "Tổ chức Tòa án nhân dân",
+  "Tổ chức, hoạt động của quỹ xã hội, quỹ từ thiện",
+  "Tổ hợp tác",
+  "Viễn thông",
+  "Xây dựng",
+  "Điện lực",
+  "Đường sắt",
+  "Đất đai",
+  "Đấu thầu",
+  "Đầu tư",
+  "Đầu tư công",
+  "Địa chất và Khoáng sản"
+ ],
+ "de_muc": [
+  {
+   "id": "84a4b90e-6b07-41ca-919d-759cfb657f3f",
+   "ten": "Bảo vệ bí mật nhà nước",
+   "chu_de": "An ninh quốc gia",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "7fe4f772-662c-4807-b5b3-d259807e94a4",
+   "ten": "Dữ liệu",
+   "chu_de": "An ninh quốc gia",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "aac1fa20-8498-4c00-b5f3-a9c1a75b0df1",
+   "ten": "Giao dịch điện tử",
+   "chu_de": "Bưu chính, viễn thông",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "a20d4a54-701d-4ef7-9593-75068883d1d9",
+   "ten": "Viễn thông",
+   "chu_de": "Bưu chính, viễn thông",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "c8ba5bc7-224a-4f31-8d92-567613f68ca9",
+   "ten": "Bảo hiểm xã hội",
+   "chu_de": "Bảo hiểm",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "c2d76287-6995-4aed-8dfa-c3029a2e24e2",
+   "ten": "Công chứng",
+   "chu_de": "Bổ trợ tư pháp",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "e6c9c518-5eb6-4bee-a980-e144e80fc213",
+   "ten": "Cán bộ, công chức",
+   "chu_de": "Cán bộ, công chức, viên chức",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "1e2a6395-d769-4414-bf58-53b250c89583",
+   "ten": "Kiểm sát viên Viện kiểm sát nhân dân",
+   "chu_de": "Cán bộ, công chức, viên chức",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "a90329db-1e81-4442-af57-d69748e5bdb7",
+   "ten": "Thẩm phán và Hội thẩm Tòa án nhân dân",
+   "chu_de": "Cán bộ, công chức, viên chức",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "f7d0fe22-a98a-4ae1-922a-d88a7970be32",
+   "ten": "Cơ chế hỗ trợ phát triển các dự án điện gió tại Việt Nam (loại bỏ)",
+   "chu_de": "Công nghiệp",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "4342e880-6160-4d52-85ba-671ad605adae",
+   "ten": "Hóa chất",
+   "chu_de": "Công nghiệp",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "19cf24e0-40e1-4a77-b7d6-977575e0e5f2",
+   "ten": "Khuyến công",
+   "chu_de": "Công nghiệp",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 96,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "c56140e5-f4ce-4cbd-ac38-a4e2cd3f4169",
+   "ten": "Quản lý phân bón",
+   "chu_de": "Công nghiệp",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "b10f42da-f79a-463d-98e0-cffc1df99fda",
+   "ten": "Điện lực",
+   "chu_de": "Công nghiệp",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "2cf19c6c-277f-4f20-820f-e8caf00fe650",
+   "ten": "Hỗ trợ pháp lý cho doanh nghiệp",
+   "chu_de": "Doanh nghiệp, hợp tác xã",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "8bf5b97d-4c67-45ea-92b7-d2e2c28bca6a",
+   "ten": "Tổ hợp tác",
+   "chu_de": "Doanh nghiệp, hợp tác xã",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "a2005eb5-2c8c-4ca0-910d-8d73efabab5a",
+   "ten": "Giao thông đường bộ",
+   "chu_de": "Giao thông, vận tải",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "bac21193-4c90-4e8c-a274-ffce8648c505",
+   "ten": "Đường sắt",
+   "chu_de": "Giao thông, vận tải",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "cff88bae-70b7-4ad7-84ca-cdeecfaf89aa",
+   "ten": "Giáo dục đại học",
+   "chu_de": "Giáo dục, đào tạo",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "4872e9d9-201e-4ef6-bab9-e49d7e505f0c",
+   "ten": "Chứng thực (loại bỏ)",
+   "chu_de": "Hành chính tư pháp",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "af0d43c4-2550-49ed-b13a-11ca72d1028c",
+   "ten": "Thanh tra",
+   "chu_de": "Khiếu nại, tố cáo",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "30eb5989-103c-41de-9b52-3047233f2d9f",
+   "ten": "Khoa học và công nghệ",
+   "chu_de": "Khoa học, công nghệ",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "316fd577-4857-4351-aa3e-ad9eba3ceaaf",
+   "ten": "Năng lượng nguyên tử",
+   "chu_de": "Khoa học, công nghệ",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "ecc7fc57-1135-48c4-8472-3ecaa5427829",
+   "ten": "Sở hữu trí tuệ",
+   "chu_de": "Khoa học, công nghệ",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "985838c2-d5e2-423d-9253-7f95ea82af57",
+   "ten": "Giáo dục nghề nghiệp",
+   "chu_de": "Lao động",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "c20ba1de-f6cb-4b91-9d2c-05eabd8e0c2e",
+   "ten": "Bảo vệ môi trường",
+   "chu_de": "Môi trường",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "3ed8ea3a-aaad-4012-a348-630079ea8834",
+   "ten": "Công tác lãnh sự",
+   "chu_de": "Ngoại giao, điều ước quốc tế",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "59d6a8e8-a660-4c2e-b438-50123aee8ce2",
+   "ten": "Hàm, cấp ngoại giao",
+   "chu_de": "Ngoại giao, điều ước quốc tế",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": [
+    "Hàm, cấp ngoại giao"
+   ]
+  },
+  {
+   "id": "a00dc7cc-0fdb-4553-a3b6-9984e9a9d196",
+   "ten": "Lễ tân ngoại giao",
+   "chu_de": "Ngoại giao, điều ước quốc tế",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "7bafb7cc-e2e8-4dc1-8a43-6ce1b5015e9c",
+   "ten": "Quy chế các đoàn của ta ra nước ngoài và các đoàn nước ngoài vào nước ta",
+   "chu_de": "Ngoại giao, điều ước quốc tế",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "2afc8615-c2a3-4d3a-b77a-fd4f71142375",
+   "ten": "Các tổ chức tín dụng",
+   "chu_de": "Ngân hàng, tiền tệ",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "c0ed6aee-d94b-4d9c-8af8-d51501df344e",
+   "ten": "Khuyến nông (loại bỏ)",
+   "chu_de": "Nông nghiệp, nông thôn",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "fbe36156-5fe3-4ddd-a36a-4052eb2f6be0",
+   "ten": "Quản lý thức ăn chăn nuôi",
+   "chu_de": "Nông nghiệp, nông thôn",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "044627ad-52ff-4294-90d6-8b129b705963",
+   "ten": "Quản lý thức ăn chăn nuôi (loại bỏ)",
+   "chu_de": "Nông nghiệp, nông thôn",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "526b44e7-b7f6-49dc-86fd-062aeae93568",
+   "ten": "Công nghiệp quốc phòng, an ninh và động viên công nghiệp",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "3fc0832b-cbff-4eac-adb4-5dc950d2e7a0",
+   "ten": "Luật Phòng thủ dân sự",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "3ed05e51-5d2b-483a-a770-238f62a6ad25",
+   "ten": "Phòng không nhân dân",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "f8762999-e69f-43a1-9ec8-8d6793fa3de1",
+   "ten": "Phòng không nhân dân",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "a961acf6-a158-4092-90f0-2eaae8369800",
+   "ten": "Phòng thủ dân sự",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "bd2ff552-4422-4a34-bca1-50f21240fa4a",
+   "ten": "Phòng thủ dân sự",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "8861bd59-1f8b-49d5-b976-f3cf2af15874",
+   "ten": "Quản lý, bảo vệ Khu Di tích Lăng Chủ tịch Hồ Chí Minh",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "b444d15f-0b38-474b-bf13-5188e9a517bb",
+   "ten": "Quản lý, bảo vệ công trình quốc phòng và khu quân sự",
+   "chu_de": "Quốc phòng",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "87ed8af5-652f-4b67-8ce0-26632dc76ef6",
+   "ten": "Tiêu chuẩn vật chất hậu cần đối với quân nhân tại ngũ (loại bỏ)",
+   "chu_de": "Quốc phòng",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "a6942cbd-cf83-4f3f-b314-27a25a014442",
+   "ten": "Động viên công nghiệp (loại bỏ)",
+   "chu_de": "Quốc phòng",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "669be92e-f0d5-4aa5-a6c9-4c9817a8fe40",
+   "ten": "Thi hành tạm giữ, tạm giam",
+   "chu_de": "Thi hành án",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": [
+    "Thi hành tạm giữ, tạm giam (Bị loại bỏ)"
+   ]
+  },
+  {
+   "id": "467d54d1-b81e-49a0-a066-21e2c9b191fc",
+   "ten": "Thi đua, khen thưởng",
+   "chu_de": "Thi đua, khen thưởng, các danh hiệu vinh dự nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "554293de-37dd-4111-896d-420469f81e92",
+   "ten": "Chi phí tố tụng",
+   "chu_de": "Thuế, phí, lệ phí, các khoản thu khác",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "ccc43f43-94e8-47f7-a669-677d5a9e3c08",
+   "ten": "Thuế giá trị gia tăng",
+   "chu_de": "Thuế, phí, lệ phí, các khoản thu khác",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "db87752b-26a5-4f34-8dc2-bd8e6a823c21",
+   "ten": "Thuế thu nhập doanh nghiệp",
+   "chu_de": "Thuế, phí, lệ phí, các khoản thu khác",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "e5ca7d0c-8da3-49f6-b631-e061b904c687",
+   "ten": "Án phí, lệ phí Tòa án (loại bỏ)",
+   "chu_de": "Thuế, phí, lệ phí, các khoản thu khác",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "3f44200e-79eb-4b26-b2fe-024109b0ce0a",
+   "ten": "Hoạt động in",
+   "chu_de": "Thông tin, báo chí, xuất bản",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "c1ceaaf5-7a2d-4763-9a40-9a5c5a2d183c",
+   "ten": "Hoạt động thông tin, báo chí của báo chí nước ngoài, cơ quan đại diện nước ngoài, tổ chức nước ngoài tại Việt Nam",
+   "chu_de": "Thông tin, báo chí, xuất bản",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "7e3aa61c-90f6-4d9d-9cc7-522ed4a5cea2",
+   "ten": "Khu công nghiệp, khu chế xuất và khu kinh tế",
+   "chu_de": "Thương mại, đầu tư, chứng khoán",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "6d681037-f829-4df0-be87-0d964f5141a4",
+   "ten": "Lập, phê duyệt và quản lý quy hoạch tổng thể phát triển kinh tế - xã hội",
+   "chu_de": "Thương mại, đầu tư, chứng khoán",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "a7598f56-47fc-48c0-855f-30e4a34cb4f5",
+   "ten": "Một số hoạt động kinh doanh đặc thù",
+   "chu_de": "Thương mại, đầu tư, chứng khoán",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": [
+    "Một số hoạt động kinh doanh đặc thù"
+   ]
+  },
+  {
+   "id": "1acc68c2-3a9e-4a00-b5f2-74a47a31b7ae",
+   "ten": "Quy hoạch",
+   "chu_de": "Thương mại, đầu tư, chứng khoán",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "d41ae77e-7fa3-4db3-b810-d4019ad6db18",
+   "ten": "Đấu thầu",
+   "chu_de": "Thương mại, đầu tư, chứng khoán",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "fa4dfe9e-3948-4137-8164-88c8612fa68d",
+   "ten": "Đầu tư",
+   "chu_de": "Thương mại, đầu tư, chứng khoán",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "d5ad4f7a-8411-47ad-a46a-1c6d6dfd46b2",
+   "ten": "Đầu tư công",
+   "chu_de": "Thương mại, đầu tư, chứng khoán",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "e51fdb4d-9c73-44bc-9fae-10c4cde48953",
+   "ten": "Công an xã",
+   "chu_de": "Trật tự, an toàn xã hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "a69013cd-2792-4838-8fac-76a54ec31022",
+   "ten": "Phòng cháy, chữa cháy và cứu nạn, cứu hộ",
+   "chu_de": "Trật tự, an toàn xã hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "20c13bd9-9dee-45c7-a6f5-11d531e74da8",
+   "ten": "Phòng, chống mua bán người",
+   "chu_de": "Trật tự, an toàn xã hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "e3dbc67f-7664-4196-b4b9-a785a0075b2a",
+   "ten": "Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ",
+   "chu_de": "Trật tự, an toàn xã hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "6c89ce43-0cc2-43c1-a456-54a982c64c8c",
+   "ten": "Trật tự an toàn, giao thông đường bộ",
+   "chu_de": "Trật tự, an toàn xã hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "e982aa33-8e27-4d94-99e9-b513b6993c6d",
+   "ten": "Giá",
+   "chu_de": "Tài chính",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "c9f81fd6-ecf4-4c63-a44c-6d59a4daac9c",
+   "ten": "Ngân sách nhà nước",
+   "chu_de": "Tài chính",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "07929ef0-f5ac-4870-886c-2e8195fa39f4",
+   "ten": "Địa chất và Khoáng sản",
+   "chu_de": "Tài nguyên",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "aeb7c71a-4628-4414-bc92-b822e26bd237",
+   "ten": "Quản lý và sử dụng nguồn hỗ trợ phát triển chính thức (ODA) và nguồn vốn vay ưu đãi của các nhà tài trợ",
+   "chu_de": "Tài sản công, nợ công, dự trữ nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "9307592e-075c-4fed-ae43-f64ba345399c",
+   "ten": "Quản lý, sử dụng vốn nhà nước đầu tư vào sản xuất, kinh doanh tại doanh nghiệp",
+   "chu_de": "Tài sản công, nợ công, dự trữ nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "3e044577-82d7-4a50-b5ed-42a1231c6f80",
+   "ten": "Phá sản",
+   "chu_de": "Tố tụng và các phương thức giải quyết tranh chấp",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "648b0c74-76a8-45ea-b1b6-2ce7c08f5043",
+   "ten": "Tư pháp người chưa thành niên",
+   "chu_de": "Tố tụng và các phương thức giải quyết tranh chấp",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "414ba2e8-f259-4b94-a478-102ba6e5a180",
+   "ten": "Bầu cử đại biểu Quốc hội (loại bỏ)",
+   "chu_de": "Tổ chức bộ máy nhà nước",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "29f5421a-be82-4114-9002-8d58cef7f0fa",
+   "ten": "Hoạt động giám sát của Quốc hội và Hội đồng nhân dân",
+   "chu_de": "Tổ chức bộ máy nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "32791cd9-b864-47f1-aefa-bd5d57cd3202",
+   "ten": "Thủ đô",
+   "chu_de": "Tổ chức bộ máy nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "ee26521a-9b59-4b41-898b-0ffe23805c9a",
+   "ten": "Tổ chức Chính phủ",
+   "chu_de": "Tổ chức bộ máy nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "472928db-3e71-4968-934b-5c4d9720e40e",
+   "ten": "Tổ chức Tòa án nhân dân",
+   "chu_de": "Tổ chức bộ máy nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "11c45594-f8b8-4299-9b1b-ee6c01f943e5",
+   "ten": "Tổ chức chính quyền địa phương",
+   "chu_de": "Tổ chức bộ máy nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": [
+    "Tổ chức chính quyền địa phương"
+   ]
+  },
+  {
+   "id": "e30bae87-de7f-4082-b4da-a4ace65447a0",
+   "ten": "Tổ chức chính quyền địa phương",
+   "chu_de": "Tổ chức bộ máy nhà nước",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": [
+    "Tổ chức chính quyền địa phương"
+   ]
+  },
+  {
+   "id": "fc3ab628-e974-4615-9209-270bd558b40e",
+   "ten": "Công đoàn",
+   "chu_de": "Tổ chức chính trị - xã hội, hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "012d9b93-c11d-48b6-b08e-14d77515ca1e",
+   "ten": "Thanh niên",
+   "chu_de": "Tổ chức chính trị - xã hội, hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 126,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "9d3b3dad-7259-40ca-a446-261a7e528988",
+   "ten": "Tổ chức, hoạt động của quỹ xã hội, quỹ từ thiện",
+   "chu_de": "Tổ chức chính trị - xã hội, hội",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "02ffb112-0020-4201-a689-eb3c4b60d1a9",
+   "ten": "Di sản văn hóa",
+   "chu_de": "Văn hóa, thể thao, du lịch",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "76b5a1aa-cc76-45cf-9e54-837937d1a754",
+   "ten": "Lưu trữ",
+   "chu_de": "Văn thư lưu trữ",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "87ca311f-a832-430e-993a-ffef40ef4043",
+   "ten": "Ban hành văn bản quy phạm pháp luật",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "ae5932bb-132b-4ac1-8231-ae7812efcdb3",
+   "ten": "Ban hành văn bản quy phạm pháp luật của Hội đồng nhân dân và Ủy ban nhân dân (loại bỏ)",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "9a0e0abb-24e0-4cf1-95a0-9597195ae845",
+   "ten": "Kiểm tra và xử lý văn bản quy phạm pháp luật",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "34708b80-eee9-443c-aa12-de41c9afebd5",
+   "ten": "Kiểm tra và xử lý văn bản quy phạm pháp luật (loại bỏ)",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "96d672a7-a611-424b-bbf5-31467640284c",
+   "ten": "Quản lý hợp tác quốc tế về pháp luật và cải cách tư pháp",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "18c03099-0cb1-433e-ace2-68b646075d1e",
+   "ten": "Rà soát, hệ thống hóa văn bản quy phạm pháp luật (loại bỏ)",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": true,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "93811189-2f4e-4bb7-90ce-cd15c0a093b7",
+   "ten": "Theo dõi tình hình thi hành pháp luật",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "6e01ee92-35fd-4279-9b99-695c406b0785",
+   "ten": "Thực hiện dân chủ trong hoạt động của cơ quan hành chính nhà nước và đơn vị sự nghiệp công lập",
+   "chu_de": "Xây dựng pháp luật và thi hành pháp luật",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "d1ac30ec-b37c-448d-90c2-cf94b0794564",
+   "ten": "Kinh doanh bất động sản",
+   "chu_de": "Xây dựng, nhà ở, đô thị",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "fcd37748-c924-4971-9ce2-a63754a138b0",
+   "ten": "Nhà ở",
+   "chu_de": "Xây dựng, nhà ở, đô thị",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "ea9167c8-2106-4c53-b57d-1244d9604b71",
+   "ten": "Quy hoạch đô thị",
+   "chu_de": "Xây dựng, nhà ở, đô thị",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "178b89ce-ae3f-4a79-9785-467a03ed47e5",
+   "ten": "Xây dựng",
+   "chu_de": "Xây dựng, nhà ở, đô thị",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "0b675c1b-8f59-429c-ac5f-cdfed4072cab",
+   "ten": "Cơ chế hoạt động, cơ chế tài chính đối với các đơn vị sự nghiệp y tế công lập và giá dịch vụ khám bệnh, chữa bệnh của các cơ sở khám bệnh, chữa bệnh công lập",
+   "chu_de": "Y tế, dược",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "7e486c5b-907f-4a92-9c0f-1742c0d013fb",
+   "ten": "Khám bệnh, chữa bệnh",
+   "chu_de": "Y tế, dược",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  },
+  {
+   "id": "06936689-e896-45ee-9486-99b9370f31bc",
+   "ten": "Đất đai",
+   "chu_de": "Đất đai",
+   "loai_bo": false,
+   "so_dieu_ban_cu": 0,
+   "ban_moi_co_cung_ten": []
+  }
+ ],
+ "con_o_ban_moi_nhung_ghi_loai_bo": [
+  {
+   "ten": "Viên chức (loại bỏ)",
+   "so_dieu": 1712
+  },
+  {
+   "ten": "Dân số (Bị loại bỏ)",
+   "so_dieu": 104
+  },
+  {
+   "ten": "Hàng không dân dụng Việt Nam (Bị loại bỏ)",
+   "so_dieu": 1661
+  },
+  {
+   "ten": "Thi hành án hình sự (Bị loại bỏ)",
+   "so_dieu": 842
+  },
+  {
+   "ten": "Thuế tiêu thụ đặc biệt (Bị loại bỏ)",
+   "so_dieu": 34
+  },
+  {
+   "ten": "Thi hành tạm giữ, tạm giam (Bị loại bỏ)",
+   "so_dieu": 199
+  },
+  {
+   "ten": "Tín ngưỡng, tôn giáo (loại bỏ)",
+   "so_dieu": 107
+  },
+  {
+   "ten": "Tương trợ tư pháp (Loại bỏ)",
+   "so_dieu": 158
+  }
+ ]
+}

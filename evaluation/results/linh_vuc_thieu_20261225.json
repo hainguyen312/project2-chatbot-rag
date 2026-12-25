@@ -1,0 +1,4283 @@
+{
+ "model": "text-embedding-3-small (nhúng câu tìm); không gọi mô hình trả lời",
+ "ket_qua": {
+  "tool_call_cases": {
+   "cau": 21,
+   "truoc": 6,
+   "sau": 10,
+   "them_theo_nhan": {
+    "thieu": 3,
+    "gan": 0,
+    "co": 1
+   },
+   "cau_thieu": {
+    "tong": 7,
+    "bi_buoc_truoc": 4,
+    "bi_buoc_sau": 7
+   }
+  },
+  "data + data_v2 + gold": {
+   "cau": 5,
+   "truoc": 1,
+   "sau": 2,
+   "them_theo_nhan": {
+    "thieu": 0,
+    "gan": 0,
+    "co": 1
+   },
+   "cau_thieu": {
+    "tong": 1,
+    "bi_buoc_truoc": 0,
+    "bi_buoc_sau": 0
+   }
+  },
+  "exception_cases": {
+   "cau": 30,
+   "truoc": 5,
+   "sau": 10,
+   "them_theo_nhan": {
+    "thieu": 0,
+    "gan": 0,
+    "co": 5
+   },
+   "cau_thieu": {
+    "tong": 0,
+    "bi_buoc_truoc": 0,
+    "bi_buoc_sau": 0
+   }
+  },
+  "synthetic_queries": {
+   "cau": 100,
+   "truoc": 16,
+   "sau": 23,
+   "them_theo_nhan": {
+    "thieu": 0,
+    "gan": 0,
+    "co": 7
+   },
+   "cau_thieu": {
+    "tong": 0,
+    "bi_buoc_truoc": 0,
+    "bi_buoc_sau": 0
+   }
+  },
+  "drafting_intent hoi_dap (dev)": {
+   "cau": 47,
+   "truoc": 5,
+   "sau": 11,
+   "them_theo_nhan": {
+    "thieu": 1,
+    "gan": 5,
+    "co": 0
+   },
+   "cau_thieu": {
+    "tong": 1,
+    "bi_buoc_truoc": 0,
+    "bi_buoc_sau": 1
+   }
+  },
+  "escalate luat": {
+   "cau": 227,
+   "truoc": 44,
+   "sau": 69,
+   "them_theo_nhan": {
+    "thieu": 10,
+    "gan": 12,
+    "co": 3
+   },
+   "cau_thieu": {
+    "tong": 26,
+    "bi_buoc_truoc": 10,
+    "bi_buoc_sau": 20
+   }
+  },
+  "viết tay (retrieval)": {
+   "cau": 42,
+   "truoc": 11,
+   "sau": 19,
+   "them_theo_nhan": {
+    "thieu": 8,
+    "gan": 0,
+    "co": 0
+   },
+   "cau_thieu": {
+    "tong": 10,
+    "bi_buoc_truoc": 2,
+    "bi_buoc_sau": 10
+   }
+  },
+  "TỔNG": {
+   "cau": 472,
+   "truoc": 88,
+   "sau": 144,
+   "them_theo_nhan": {
+    "thieu": 22,
+    "gan": 17,
+    "co": 17
+   },
+   "cau_thieu": {
+    "tong": 45,
+    "bi_buoc_truoc": 16,
+    "bi_buoc_sau": 38
+   }
+  }
+ },
+ "oan": [
+  {
+   "bo": "tool_call_cases",
+   "cau": "Cho tôi xem toàn văn điều luật quy định về bảo vệ thai sản của lao động nữ.",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Bảo hiểm xã hội"
+   ],
+   "diem_cao_nhat": 0.867
+  },
+  {
+   "bo": "data + data_v2 + gold",
+   "cau": "Người bị tạm giữ có những quyền gì theo quy định pháp luật?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Thi hành tạm giữ, tạm giam"
+   ],
+   "diem_cao_nhat": 0.876
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi đã khiếu nại lần hai lên chủ tịch tỉnh về quyết định thu hồi đất của huyện, và đơn tôi gửi đã hơn 10 ngày rồi. Tôi cũng đã nộp đơn kiện ra Tòa án về việc này. Vậy chủ tịch tỉnh có bắt buộc phải thụ lý giải quyết khiếu nại của tôi không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.76
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi cho bạn mượn tài khoản ngân hàng của mình để nhận tiền, giờ tôi muốn đóng tài khoản này thì ngân hàng có thể đóng không, và tôi có phải làm gì thêm không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.717
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi là công dân Việt Nam, tốt nghiệp đại học luật, đã học xong khóa đào tạo nghề đấu giá và đạt kiểm tra tập sự. Hiện tôi đang làm công chức ở một sở của tỉnh, vậy tôi có thể xin làm đấu giá viên được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Cán bộ, công chức",
+    "Giáo dục nghề nghiệp, đại học"
+   ],
+   "diem_cao_nhat": 0.765
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi đang làm ăn xa, muốn cho người bạn thân mượn tài khoản ngân hàng của tôi để nhận và chuyển tiền giúp bạn ấy trong vài tháng thì có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.709
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi làm ở một bệnh viện, tập thể anh chị em đồng nghiệp đang bàn chuyện đình công để đòi tăng lương thì có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Khám bệnh, chữa bệnh"
+   ],
+   "diem_cao_nhat": 0.529
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi là một doanh nghiệp nhỏ và muốn chuyển nhượng quyền sở hữu trí tuệ của sản phẩm sáng chế của mình cho một công ty khác, thì tôi cần thực hiện những thủ tục gì để việc chuyển nhượng này hợp pháp?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Sở hữu trí tuệ"
+   ],
+   "diem_cao_nhat": 0.715
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết ai sẽ chịu trách nhiệm tổ chức và quản lý việc công bố các tuyến hàng hải và phân luồng giao thông trong lãnh hải Việt Nam để đảm bảo an toàn cho tàu thuyền khi di chuyển?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.887
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang thắc mắc về việc liệu công trình viễn thông nào cần được bảo vệ an toàn tuyệt đối để tránh bị phá hoại hoặc xâm nhập thông tin, có thể cho tôi biết không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Điện lực, viễn thông"
+   ],
+   "diem_cao_nhat": 0.69
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đã nộp hồ sơ xin cấp giấy phép xây dựng, nhưng không biết sau bao lâu thì tôi sẽ nhận được phản hồi từ Ủy ban nhân dân cấp xã?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.699
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Ngân hàng của tôi có cần phải xây dựng kho tiền không, và nếu có thì phải tuân theo những tiêu chuẩn nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.83
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn mở một chi nhánh ngân hàng, vậy tôi cần tuân thủ những quy định nào về báo cáo và giám sát để đảm bảo hoạt động của chi nhánh diễn ra an toàn và đúng pháp luật?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.774
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn đổi tiền Việt sang đô la Mỹ để đi du lịch, ngân hàng hợp tác xã có thể giúp tôi thực hiện giao dịch này không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.664
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "thợ sửa nhà nhận tiền xong bỏ dở giữa chừng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.744
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhân viên ngân hàng gạt tôi mua bảo hiểm",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.771
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhân viên ngân hàng tư vấn sai làm tôi mất tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.784
+  }
+ ],
+ "sot": [
+  {
+   "bo": "data + data_v2 + gold",
+   "cau": "Quyền và nghĩa vụ cơ bản của thanh niên theo pháp luật được quy định như thế nào?",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.565
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "làm việc hai năm mà công ty không đóng bảo hiểm cho tôi",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.638
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hàng xóm lấn qua đất nhà tôi cả mét, nói mãi không nghe",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.624
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tổng đài nhà mạng trừ tiền sai mà không ai giải quyết",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.695
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cãi nhau với chủ trọ muốn nổ đầu, tiền điện thu 5 nghìn một số có đúng không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.523
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "dự án treo mười năm nay, dân chúng tôi chờ chết mòn, được bồi thường không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.548
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "thằng em rể bán lén miếng đất hương hỏa, cả họ điên tiết",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.654
+  }
+ ],
+ "rows": [
+  {
+   "bo": "tool_call_cases",
+   "cau": "Điều kiện để được kết hôn là gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 1.0
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Người 17 tuổi có được ký hợp đồng lao động không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.877
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Điều kiện được hưởng án treo",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.965
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Đơn phương nghỉ việc phải báo trước bao nhiêu ngày?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.763
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Thủ tục đăng ký kết hôn cần giấy tờ gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.927
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Đi xe đạp không đội mũ bảo hiểm có bị xử phạt không?",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.899
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Lao động nữ đang mang thai có bị sa thải không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.9
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Trộm cắp tài sản trị giá 1,5 triệu đồng có bị truy cứu trách nhiệm hình sự không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.853
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Vay tiền bạn không trả thì có bị đi tù không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.715
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Tôi là nam 19 tuổi, có được kết hôn không? Nếu kết hôn trái pháp luật thì bị xử lý thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.953
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Không đội mũ bảo hiểm khi đi xe máy bị phạt bao nhiêu?",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.651
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Mức phạt nồng độ cồn khi đi xe máy",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.815
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Đi xe đạp vượt đèn đỏ bị phạt bao nhiêu tiền?",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.835
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Lệ phí cấp lại căn cước công dân bao nhiêu?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.699
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Lương tối thiểu vùng 1 hiện nay là bao nhiêu?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.801
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Tàng trữ trái phép chất ma tuý bị xử lý thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.88
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Thời hạn sử dụng đất nông nghiệp là bao lâu?",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.957
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Bao nhiêu tuổi thì được thi bằng lái xe ô tô?",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.714
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Hàng xóm xây nhà lấn sang đất nhà tôi thì xử lý sao?",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai",
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.65
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Ngoài độ tuổi, còn những trường hợp nào bị cấm kết hôn? Nêu cả các điều luật liên quan.",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.771
+  },
+  {
+   "bo": "tool_call_cases",
+   "cau": "Cho tôi xem toàn văn điều luật quy định về bảo vệ thai sản của lao động nữ.",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Bảo hiểm xã hội"
+   ],
+   "diem_cao_nhat": 0.867
+  },
+  {
+   "bo": "data + data_v2 + gold",
+   "cau": "Hành vi chống đối người thi hành công vụ sẽ bị xử phạt như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.891
+  },
+  {
+   "bo": "data + data_v2 + gold",
+   "cau": "Quyền và nghĩa vụ cơ bản của thanh niên theo pháp luật được quy định như thế nào?",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.565
+  },
+  {
+   "bo": "data + data_v2 + gold",
+   "cau": "Chính sách hỗ trợ phát triển kinh tế – xã hội đối với vùng dân tộc thiểu số được quy định ra sao?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.838
+  },
+  {
+   "bo": "data + data_v2 + gold",
+   "cau": "Người nghiện ma túy bị áp dụng biện pháp cai nghiện bắt buộc trong trường hợp nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.888
+  },
+  {
+   "bo": "data + data_v2 + gold",
+   "cau": "Người bị tạm giữ có những quyền gì theo quy định pháp luật?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Thi hành tạm giữ, tạm giam"
+   ],
+   "diem_cao_nhat": 0.876
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi đi du học về, mang theo mấy cuốn sách in nước ngoài trong hành lý xách tay để đọc cho mình thì có cần xin giấy phép nhập khẩu không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.654
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Cơ sở chế biến thủy sản của tôi đã nằm trong danh sách ưu tiên, được xếp hạng 1 và gần đây không có lô hàng nào bị phát hiện vi phạm. Vậy tôi có chắc chắn được cấp chứng thư cho lô hàng xuất khẩu sắp tới theo hình thức dành cho cơ sở ưu tiên không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.801
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi viết một kịch bản phim có nội dung tư tưởng sâu sắc, kỹ thuật viết rất tốt, được hội đồng chấm trung bình 9,5 điểm. Vậy kịch bản của tôi có chắc chắn được xếp loại Xuất sắc và được chọn sản xuất bằng ngân sách nhà nước không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.829
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Trang trại nhà tôi có mấy con lợn bị ốm lừ đừ, bỏ ăn, tôi định tự chăm sóc rồi chở số lợn còn lại sang bán cho người ở huyện khác thì có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.509
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi là sĩ quan, thẻ chứng minh sĩ quan của tôi bị hỏng nặng nên tôi định tự sửa lại thông tin và chỉnh cho rõ nét rồi dùng tiếp, vậy có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.749
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi không muốn công ty bảo hiểm tiếp tục xử lý thông tin cá nhân của tôi nữa, tôi không đồng ý thì họ có được dùng dữ liệu của tôi không? Tôi đang có hợp đồng với họ.",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.751
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Công ty tôi đã mua ảnh viễn thám của một cơ quan nhà nước để làm dự án, giờ có công ty đối tác muốn xin bản sao bộ ảnh đó để dùng cho dự án riêng của họ thì tôi đưa cho họ được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.681
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi đã khiếu nại lần hai lên chủ tịch tỉnh về quyết định thu hồi đất của huyện, và đơn tôi gửi đã hơn 10 ngày rồi. Tôi cũng đã nộp đơn kiện ra Tòa án về việc này. Vậy chủ tịch tỉnh có bắt buộc phải thụ lý giải quyết khiếu nại của tôi không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.76
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Công ty tôi mới nhập khẩu lô hàng và nghe nói doanh nghiệp ưu tiên được làm thủ tục giao nhận hàng trước và miễn kiểm tra sau thông quan, vậy công ty tôi có được hưởng ngay những ưu đãi đó không? Năm ngoái công ty tôi bị phạt vì khai sai trốn thuế.",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.703
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi đang chấp hành án cấm cư trú, mấy lần không trình diện và không báo cáo theo yêu cầu của xã. Giờ tôi muốn xin miễn chấp hành phần thời hạn cấm cư trú còn lại thì có được xem xét không, nếu bị phạt thì chỉ bị phạt tiền thôi đúng không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.817
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi nộp đơn khiếu nại quyết định xử phạt hành chính của UBND xã cách đây hơn một năm, giờ mới gửi đơn lên. Người có thẩm quyền có phải nhận và giải quyết khiếu nại của tôi trong vòng 10 ngày không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.741
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Công ty tôi sản xuất thép trong nước, thấy hàng nhập khẩu từ các nước đối tác Hiệp định tăng mạnh gây thiệt hại. Tôi chuẩn bị hồ sơ yêu cầu điều tra áp dụng biện pháp tự vệ chuyển tiếp thì cần có những thông tin gì?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.633
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi bị lập biên bản vì vi phạm hành chính từ hơn hai năm trước, giờ cơ quan chức năng vẫn có thể phạt tiền tôi theo các hình thức xử phạt không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.733
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi là đấu giá viên, có bạn nhờ tôi cho mượn chứng chỉ hành nghề để bạn ấy đứng ra điều hành một cuộc đấu giá, tôi hành nghề trên toàn quốc nên làm vậy có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.793
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi phụ trách một kho nhiên liệu sân bay, muốn cho xe truyền tiếp nhiên liệu đã lắp đặt đúng tiêu chuẩn tra nạp thẳng cho tàu bay đang có sấm chớp vào chiều nay thì có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.815
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi cho bạn mượn tài khoản ngân hàng của mình để nhận tiền, giờ tôi muốn đóng tài khoản này thì ngân hàng có thể đóng không, và tôi có phải làm gì thêm không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.717
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi muốn nhập khẩu thịt đông lạnh từ một nước đang có dịch bệnh động vật lây lan, theo quy định thì tôi cần làm thủ tục kiểm tra cơ sở sản xuất như thế nào để nhập về Việt Nam?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.771
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi là công dân Việt Nam, tốt nghiệp đại học luật, đã học xong khóa đào tạo nghề đấu giá và đạt kiểm tra tập sự. Hiện tôi đang làm công chức ở một sở của tỉnh, vậy tôi có thể xin làm đấu giá viên được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Cán bộ, công chức",
+    "Giáo dục nghề nghiệp, đại học"
+   ],
+   "diem_cao_nhat": 0.765
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi tự viết một bản cam kết rồi ký, giờ muốn ra UBND phường chứng thực chữ ký của tôi trên đó thì có được không, và tôi chịu trách nhiệm gì?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.713
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Bố tôi mới mất, một công ty đang giữ thông tin cá nhân của ông và tôi muốn họ chuyển dữ liệu đó cho bên khác. Vợ con của bố tôi không có ai, mẹ tôi cũng đã mất, thì có làm được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.773
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi và hai cửa hàng vật liệu xây dựng cùng khu vực muốn bàn nhau thống nhất bán xi măng theo một mức giá chung để khỏi bị cạnh tranh giá, như vậy có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.558
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi đã rút đơn khiếu nại về việc thi hành án được vài tháng rồi, giờ muốn nộp đơn khiếu nại lại thì cơ quan thi hành án có phải thụ lý giải quyết không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.805
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Chuyến bay của tôi bị hủy sát giờ khởi hành dù tôi đã có vé và xác nhận chỗ. Hãng hàng không có phải bồi thường cho tôi không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.851
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi đang làm ăn xa, muốn cho người bạn thân mượn tài khoản ngân hàng của tôi để nhận và chuyển tiền giúp bạn ấy trong vài tháng thì có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.709
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi làm ở một bệnh viện, tập thể anh chị em đồng nghiệp đang bàn chuyện đình công để đòi tăng lương thì có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Khám bệnh, chữa bệnh"
+   ],
+   "diem_cao_nhat": 0.529
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Con tôi 16 tuổi, nghỉ học và muốn xin vào làm phục vụ ở một quán karaoke gần nhà thì có được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.734
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Đơn vị sự nghiệp của Đảng chỗ tôi muốn khoán kinh phí sử dụng toàn bộ tài sản, kể cả thiết bị lưu trữ tài liệu mật của nhà nước, cho cán bộ phụ trách. Vậy làm vậy có được không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Khác"
+   ],
+   "diem_cao_nhat": 0.715
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi mở quán cà phê, khách quẹt thẻ thanh toán thì tôi có bắt buộc phải nhận thẻ không, hay muốn từ chối lúc nào cũng được?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.695
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Tôi là công dân Việt Nam, có CCCD đầy đủ. Tôi muốn đi thăm một công trình quân sự sát đường biên giới ở tỉnh biên giới thì chỉ cần mang CCCD là vào được đúng không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.526
+  },
+  {
+   "bo": "exception_cases",
+   "cau": "Công ty tôi vừa được cấp quyền khai thác dữ liệu ảnh viễn thám từ một cơ quan nhà nước, giờ có đối tác muốn mua lại bộ ảnh đó để dùng cho dự án của họ thì tôi có chuyển giao cho họ được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.732
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết khi nào thì có thông tin về kỳ thi tuyển Chấp hành viên sơ cấp để tôi có thể chuẩn bị tham gia?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.862
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Ai sẽ là người quyết định thành phần và số lượng thành viên của Ban Chủ nhiệm Chương trình công nghệ cao?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.858
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Ai là người chịu trách nhiệm đảm bảo chất lượng hàng dự trữ quốc gia mà tôi đang quan tâm?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.837
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn vận chuyển một mẫu sản phẩm sinh học từ nước ngoài về Việt Nam, tôi cần làm gì để đảm bảo rằng mẫu đó được kiểm tra và cấp giấy chứng nhận an toàn?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.787
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết khi nào thì các tài liệu cho phiên họp của Ủy ban thường vụ Quốc hội sẽ được gửi đến các thành viên?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.94
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết thông tin về một loại chứng khoán mà tôi đang quan tâm, làm thế nào để tôi có thể yêu cầu thông tin này một cách hợp pháp?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.677
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang chuẩn bị cho một chuyến đi biển và muốn biết liệu tôi có cần xin phép Cảng vụ hàng hải trước khi thực hiện các hoạt động lặn dưới nước hay không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.855
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi đã có giấy phép kinh doanh xăng dầu từ trước, thì tôi có được tiếp tục kinh doanh cho đến khi giấy phép đó hết hạn không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.855
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu có bão lớn sắp đổ bộ vào huyện, ai sẽ là người tổ chức và chỉ huy công tác ứng phó và cứu nạn tại địa phương?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.799
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn mở một công ty để tổ chức đặt cược bóng đá quốc tế, vậy tôi cần đáp ứng những điều kiện gì để được cấp phép?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.866
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết khi nào thì tôi được cấp giấy chứng nhận tham gia bồi dưỡng, và giấy tờ nào sẽ được chấp nhận để xác nhận việc này?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.91
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết ai sẽ phụ trách việc phân hạng đất để tính thuế sử dụng cho đất nông nghiệp của gia đình tôi?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.886
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết nếu tôi cần xin lý lịch tư pháp để đi du học thì tôi phải đến cơ quan nào để làm thủ tục và họ có trách nhiệm cung cấp thông tin cho tôi không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.825
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn xây dựng một công trình hạ tầng đo đạc cho dự án của mình, tôi cần thực hiện những thủ tục gì để được cấp đất và đảm bảo tuân thủ quy định pháp luật?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.886
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu một dự án xây dựng của tôi không tuân thủ đúng quy hoạch đã được phê duyệt thì tôi có bị phạt tiền hay phải sửa đổi gì không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Khác"
+   ],
+   "diem_cao_nhat": 0.842
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi không đồng ý với số thuế mà cơ quan thuế quyết định thu của tôi, tôi nên làm gì để khiếu nại và quy trình giải quyết sẽ ra sao?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.792
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi đang nợ lệ phí trước bạ khi sở hữu một mảnh đất, thì tôi có thể chuyển nhượng mảnh đất đó cho người khác hay không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.683
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Mình muốn thành lập một doanh nghiệp xã hội, nhưng không biết cần phải chuẩn bị những giấy tờ gì và làm theo quy trình như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.85
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi vừa mua một chiếc tàu biển và muốn đăng ký nó, nhưng không biết thủ tục đăng ký như thế nào và tôi cần những giấy tờ gì để hoàn tất?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.804
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Thông tư mới có hiệu lực từ khi nào và nó có ảnh hưởng gì đến các quy định trước đây về trợ giúp cho người khuyết tật không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.807
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Ai sẽ là người chịu trách nhiệm thực hiện quy định trong thông tư này nếu có vấn đề xảy ra tại địa phương tôi?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.596
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn đổi tên của con tôi trong giấy khai sinh, vậy tôi cần làm gì và có những điều kiện gì để thực hiện việc này?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.773
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi là một doanh nghiệp nhỏ và muốn chuyển nhượng quyền sở hữu trí tuệ của sản phẩm sáng chế của mình cho một công ty khác, thì tôi cần thực hiện những thủ tục gì để việc chuyển nhượng này hợp pháp?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Sở hữu trí tuệ"
+   ],
+   "diem_cao_nhat": 0.715
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi có một chiếc thuyền nhỏ và không biết cách lắp đặt đèn hiệu theo quy định, thì tôi có bị phạt tiền không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.767
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết ai sẽ chịu trách nhiệm tổ chức và quản lý việc công bố các tuyến hàng hải và phân luồng giao thông trong lãnh hải Việt Nam để đảm bảo an toàn cho tàu thuyền khi di chuyển?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.887
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết nếu cửa hàng thực phẩm của tôi bị kiểm tra an toàn thực phẩm, tôi có quyền gì để đảm bảo rằng quy trình kiểm tra được thực hiện đúng và công bằng không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.794
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi nộp hồ sơ xin chứng nhận chuẩn đo lường nhưng bị yêu cầu bổ sung tài liệu, thì tôi có bao lâu để hoàn thiện hồ sơ?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.603
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang thắc mắc về việc liệu công trình viễn thông nào cần được bảo vệ an toàn tuyệt đối để tránh bị phá hoại hoặc xâm nhập thông tin, có thể cho tôi biết không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Điện lực, viễn thông"
+   ],
+   "diem_cao_nhat": 0.69
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu công ty mà tôi đang đầu tư muốn mua lại cổ phiếu của chính mình, họ cần phải làm những gì và mất bao lâu để có thể thực hiện giao dịch này?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.865
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu trong phiên tòa phúc thẩm mà một Thẩm phán bị ốm không thể tham gia, liệu phiên tòa có được tiếp tục diễn ra không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.792
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đã nộp hồ sơ xin cấp giấy phép xây dựng, nhưng không biết sau bao lâu thì tôi sẽ nhận được phản hồi từ Ủy ban nhân dân cấp xã?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.699
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang làm việc tại một tổ chức luật và chúng tôi muốn thuê một luật sư nước ngoài đã có giấy phép hành nghề tại Việt Nam. Tôi cần biết quy trình thông báo cho cơ quan chức năng sau khi ký hợp đồng với luật sư đó là gì?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.84
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi bị một người nào đó lừa đảo và chiếm đoạt số tiền 3 triệu đồng của tôi, thì người đó sẽ bị xử lý như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.6
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi gặp khó khăn trong việc áp dụng quy định của Thông tư này, tôi có thể liên hệ ai để được giúp đỡ?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.557
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi bị phạt vì vi phạm trong lĩnh vực đo đạc và bản đồ, tôi sẽ phải chịu hình thức xử phạt nào và có thể bị buộc thực hiện những biện pháp khắc phục hậu quả gì?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.833
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Ngân hàng của tôi có cần phải xây dựng kho tiền không, và nếu có thì phải tuân theo những tiêu chuẩn nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.83
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu một tổ chức phi chính phủ nước ngoài muốn thực hiện một hoạt động từ thiện tại Việt Nam, nhưng hoạt động này có liên quan đến tôn giáo, liệu họ có bị cấm không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.843
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn bảo vệ con tôi khỏi một người có hành vi bạo lực gia đình, liệu tôi có thể yêu cầu tòa án cấm người đó tiếp xúc với con tôi không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.815
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi vô tình làm hư hại một công trình điện lực quan trọng, tôi có thể bị phạt như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Điện lực, viễn thông"
+   ],
+   "diem_cao_nhat": 0.81
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi là một tổ chức thu phí, thì tôi có thể giữ lại bao nhiêu phần trăm số tiền phí đã thu để chi cho hoạt động của mình?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.739
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nghị định mới có hiệu lực từ khi nào và những văn bản nào sẽ không còn hiệu lực nữa?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.604
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết quy trình để nhận các khoản hỗ trợ cho người có công với cách mạng được thực hiện như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.775
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi có một người bạn nước ngoài muốn làm việc tại công ty của tôi, nhưng không biết có cần phải xin giấy phép lao động hay không, và nếu không cần thì tôi phải làm gì để xác nhận điều đó?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.742
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi sống gần bờ biển và đang có ý định xây dựng một công trình nghỉ dưỡng, vậy tôi cần biết thông tin nào về chế độ sóng ven bờ để đảm bảo an toàn cho công trình của mình?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.777
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tàu biển của tôi bị bắt giữ liên quan đến một khiếu nại hàng hải, tôi có thể giữ tàu đó trong bao lâu trước khi phải tiến hành thủ tục pháp lý?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.824
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi có nhiều thửa đất ở tại các quận khác nhau trong cùng một tỉnh, tôi cần phải tính thuế cho từng thửa đất hay có cách nào khác để khai thuế cho tổng diện tích đất của mình không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.832
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi làm chỉ huy trưởng Ban chỉ huy quân sự cấp xã được 7 năm, thì tôi sẽ được hưởng phụ cấp thâm niên như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.948
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang cần tìm một người giám định có kinh nghiệm trong lĩnh vực xây dựng để hỗ trợ trong vụ tranh chấp về chất lượng công trình, làm sao để biết ai là người đủ tiêu chuẩn giám định?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.81
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi làm việc vào ban đêm, tôi có được trả lương cao hơn so với làm việc ban ngày không, và cách tính lương này như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.833
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi phát hiện ra sự cố an toàn thông tin trên website của công ty mình, tôi cần phải làm gì để thông báo và xử lý sự cố đó?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.884
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang gặp khó khăn trong việc bán tài sản của mình qua một công ty quản lý, tôi nên làm gì để được hỗ trợ?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.643
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn gửi một bức thư quan trọng nhưng không biết dịch vụ bưu chính công ích nào là tốt nhất để sử dụng, tôi nên tìm thông tin ở đâu để được hướng dẫn?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.698
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang muốn nhập khẩu bộ xét nghiệm nhanh thực phẩm, vậy tôi cần ghi những thông tin gì trên nhãn sản phẩm để đảm bảo đúng quy định?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.845
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi nghi ngờ có hành vi tham nhũng trong một dự án xây dựng công cộng, tôi có thể báo cáo cho ai và họ sẽ tiến hành kiểm tra như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.577
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi thuê một người giúp việc cho gia đình, tôi có trách nhiệm gì để đảm bảo an toàn và sức khỏe cho người đó trong quá trình làm việc không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.862
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn biết về cách thức nộp lệ phí cấp giấy phép trong lĩnh vực điện lực thì tôi phải xem thông tư nào và liệu có thay đổi gì so với trước đây không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Điện lực, viễn thông"
+   ],
+   "diem_cao_nhat": 0.58
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn mở một cửa hàng bán thực phẩm và không biết làm thế nào để ghi nhãn cho sản phẩm của mình cho đúng quy định, ai sẽ giúp tôi làm điều này?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.783
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi có một chiếc tàu và muốn rời cảng biển để đi đánh cá, nhưng không biết có cần phải làm thủ tục gì không và điều kiện nào để tàu có thể được phép rời cảng?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.812
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết cơ quan nào sẽ giúp Bộ trưởng Bộ Công Thương quản lý các hoạt động khuyến công và thực hiện chương trình khuyến công hàng năm?",
+   "nhan": "co",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.32)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.316
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi có một thiết bị chụp cắt lớp vi tính đã được kiểm định trước ngày 01 tháng 7 năm 2016, thì kết quả kiểm định đó có còn hiệu lực không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.606
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn mở một chi nhánh ngân hàng, vậy tôi cần tuân thủ những quy định nào về báo cáo và giám sát để đảm bảo hoạt động của chi nhánh diễn ra an toàn và đúng pháp luật?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.774
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi gửi một bưu phẩm qua đường hàng không và bưu phẩm đó bị thất lạc, liệu có quy định nào yêu cầu niêm phong an ninh không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.717
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Thông tư mới về thuốc bảo vệ thực vật có hiệu lực từ khi nào và có thay thế những thông tư nào trước đó không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.831
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang có ý định quảng cáo một loại thuốc bảo vệ thực vật nhưng không biết phải ghi những thông tin gì trên quảng cáo để đảm bảo đúng quy định. Vậy tôi cần bao gồm những nội dung gì trong quảng cáo của mình?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.83
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu con tôi được hưởng án treo, tôi cần biết những thông tin gì trong quyết định thi hành án để có thể giám sát và hỗ trợ cháu trong thời gian thử thách?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.829
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi là bên nhượng quyền và có sự thay đổi thông tin về địa chỉ hoặc thông tin liên lạc, tôi cần làm gì và có thời hạn bao lâu để thông báo cho cơ quan nhà nước?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.725
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết máy bay của Cảnh sát biển Việt Nam có những màu sắc và dấu hiệu nhận biết nào để dễ dàng phân biệt khi nhìn từ xa?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.889
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn đổi tiền Việt sang đô la Mỹ để đi du lịch, ngân hàng hợp tác xã có thể giúp tôi thực hiện giao dịch này không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.664
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết ai sẽ là người phụ trách việc tổ chức và kiểm tra việc cấp học bổng cho học sinh trong trường của tôi?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.658
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang có ý định đầu tư vào một dự án khai thác tài nguyên biển, nhưng không biết liệu có những chính sách nào của Nhà nước hỗ trợ cho các cá nhân, tổ chức như tôi trong việc khai thác và bảo vệ tài nguyên biển và hải đảo không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.831
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết thông tin về cách thức báo cáo thống kê trong lĩnh vực pháp luật, cụ thể là trong việc xây dựng văn bản quy phạm pháp luật, thì tôi cần làm gì?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.679
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết nếu tôi gia công sản phẩm cho một công ty, liệu tôi có thể sử dụng sản phẩm đó làm nguyên liệu để gia công cho một hợp đồng khác hay không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.749
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Khi tôi muốn thành lập một hội, tôi cần phải làm những bước gì trong đại hội đầu tiên của hội đó?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.873
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi sống ở vùng nông thôn và muốn biết làm thế nào để thành lập một tổ chức thủy lợi cơ sở để quản lý công trình thủy lợi nhỏ phục vụ cho việc tưới tiêu cho ruộng của mình và các hộ dân khác trong xã?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.793
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết ai là người phụ trách tổ chức các hoạt động giáo dục quốc phòng và an ninh trong công an nhân dân?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.822
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn mở một doanh nghiệp khai thác hải sản nhưng không biết mình cần phải có những giấy tờ gì và ai là cơ quan cấp phép cho tôi?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.693
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn tố cáo một hành vi vi phạm pháp luật nhưng không biết tên và địa chỉ của người tố cáo thì có được xem xét không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.873
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi cần giám định một mẫu vật liên quan đến vụ án của mình, tôi có thể đến đâu để thực hiện việc này và ai sẽ là người thực hiện giám định?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.632
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang trong quá trình khởi nghiệp và cần thực hiện một số thủ tục hành chính liên quan đến sản phẩm của mình, vậy Trung tâm có thể hỗ trợ tôi như thế nào trong việc này?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.746
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Thợ máy lạnh trên tàu có trách nhiệm gì trong việc bảo trì và sửa chữa các thiết bị làm lạnh?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.85
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết nếu có một trận thiên tai xảy ra, ai sẽ đứng ra tổ chức quyên góp để giúp đỡ người dân bị ảnh hưởng và nguồn kinh phí sẽ từ đâu?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.732
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi có một hợp đồng dịch vụ tài chính được ký kết trước ngày 01/01/2016, nhưng báo cáo dịch vụ tổng hợp mới được phát hành sau ngày đó, liệu tôi có cần tuân theo các quy chuẩn mới không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.563
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi bị phạt vi phạm hành chính nhưng không gửi văn bản giải trình kịp thời, liệu tôi vẫn có cơ hội giải trình sau đó không?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.73
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Mình đang muốn mở một trung tâm thể thao và không biết có cần giấy tờ gì không để bắt đầu kinh doanh?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.661
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn xin một bản đồ vệ tinh để phục vụ cho việc nghiên cứu của mình, vậy tôi phải làm thủ tục gì và gửi yêu cầu như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.684
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn mang theo một ít thuốc gây nghiện khi đi du lịch nước ngoài để điều trị bệnh, vậy tôi cần chuẩn bị những giấy tờ gì và có giới hạn số lượng nào không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.677
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Thông tư mới về tư vấn pháp luật có hiệu lực từ khi nào và có thay thế thông tư cũ không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.743
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn trồng một loại cây rừng mới nhưng không biết phải làm hồ sơ như thế nào để được công nhận nguồn giống cây trồng lâm nghiệp?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.859
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn biết kết quả của cuộc trưng cầu ý dân diễn ra gần đây thì cần phải có bao nhiêu phần trăm cử tri đi bỏ phiếu để cuộc trưng cầu đó được coi là hợp lệ?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.79
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Thông tư mới này có bắt buộc tôi phải thay đổi cách thực hiện án tử hình hay không, và từ khi nào thì áp dụng?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.605
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi thấy một hãng hàng không không tuân thủ các quy định về vận tải hàng không, tôi có thể báo cáo cho ai và họ sẽ xử lý như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.741
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Cửa hàng hải sản mà tôi định mở có cần phải đáp ứng những yêu cầu gì về an toàn thực phẩm không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.725
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tại sao phí bảo hiểm xe của tôi lại tăng lên trong năm nay, trong khi tôi chưa từng gây tai nạn nào?",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.814
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết quy trình và thời gian để doanh nghiệp của tôi được công nhận là doanh nghiệp quá cảnh được ưu tiên là như thế nào?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.896
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Thông tư này có hiệu lực từ khi nào và có ảnh hưởng gì đến các quy định trước đó về quản lý thuốc bảo vệ thực vật không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.862
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi đang tham gia một vụ kiện dân sự, nhưng tôi không biết liệu các tài liệu và chứng cứ mà Viện kiểm sát đã thu thập có được thông báo cho tôi và chuyển đến Tòa án không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.862
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu công ty tôi muốn chào bán chứng chỉ quỹ cho công chúng, thì cần phải làm gì và mất bao lâu để nhận được giấy chứng nhận đăng ký chào bán?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.917
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu tôi muốn xây dựng một công trình ngầm ở vùng biển, tôi cần làm gì để đảm bảo an toàn hàng hải và có được sự cho phép?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.869
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Nếu nhà tôi bị trưng dụng để phục vụ trong thời chiến, thì sau bao lâu tôi có thể lấy lại tài sản của mình?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.771
+  },
+  {
+   "bo": "synthetic_queries",
+   "cau": "Tôi muốn biết ai là những người hoặc tổ chức được phép quản lý và khai thác các công trình thủy lợi mà nhà nước đã đầu tư?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.871
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "hợp đồng vay tiền cần có những gì?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.869
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "giấy uỷ quyền có cần công chứng không",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Công chứng"
+   ],
+   "diem_cao_nhat": 0.786
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "hợp đồng thuê nhà không công chứng có hiệu lực không?",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở",
+    "Công chứng"
+   ],
+   "diem_cao_nhat": 0.838
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "lãi suất cho vay tối đa là bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.911
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "làm hợp đồng vay tiền thế nào cho đúng luật?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.861
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "đặt cọc rồi không mua nữa có mất cọc không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.797
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "lãi 2%/tháng có vượt mức luật cho phép không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.678
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "cho vay lãi 25% một năm có trái luật không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.62
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "đổi lãi thành 30% một năm thì có vượt mức tối đa không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.605
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "lãi 10% một năm được không?",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.819
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "cần giấy tờ gì để vay 50 triệu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.826
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "huỷ hợp đồng thuê nhà trước hạn có bị phạt không?",
+   "nhan": "gan",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.839
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "tôi cho bạn vay 50 triệu mà nó không trả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.615
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "tôi cho bạn vay 50 triệu mà nó không trả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.615
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "tôi đã làm hợp đồng vay rồi mà nó không trả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.836
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "hôm trước có viết giấy vay tiền, giờ nó chối",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.565
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "cho em họ vay 30 triệu không làm giấy tờ, giờ nó chặn số",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.688
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "chủ nhà đuổi tôi ra trong khi hợp đồng thuê nhà còn 3 tháng",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.82
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "đã làm hợp đồng thuê nhà 12 tháng rồi mà mới 4 tháng chủ đòi lại",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.776
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "khách thuê phòng trọ không đóng tiền 2 tháng rồi bỏ đi mất",
+   "nhan": "gan",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.50)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.497
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "tôi đặt cọc 20 triệu rồi mà bên kia không chịu ký",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.801
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "hai bên đã viết giấy đặt cọc 20 triệu, giờ họ bán cho người khác",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.729
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "tôi bán cái laptop cũ, người mua nhận máy rồi không chuyển tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.549
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "mua cái tủ lạnh cũ 3 triệu, hai ngày sau hỏng mà người bán không nhận lại",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.68
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "bán xe máy cho người ta rồi mà họ không chịu sang tên",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.71
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "thiết kế logo xong rồi mà khách không trả tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.729
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "vay tiền không trả có đi tù không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.727
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "thuê thợ sơn nhà xong họ đòi thêm tiền so với lúc nói",
+   "nhan": "co",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.49)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.494
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "mình trả tiền cho một bạn làm web mà ba tháng chưa thấy gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.758
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "ban toi vay tien roi tron luon, lam sao doi lai",
+   "nhan": "co",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.48)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.484
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "chu nha khong tra lai tien thue nha dong du thi sao",
+   "nhan": "gan",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.49)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.489
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "chủ nhà nói không phải 3 triệu mà là 4 triệu tiền thuê, tôi có phải trả không",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.778
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "sửa lãi thành 40% một năm vì nó đồng ý thì có sao không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.552
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "cần giấy tờ gì khi cho người quen vay tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.797
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "mượn tiền mà chỉ có tin nhắn thì có đòi được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.617
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "em gái tôi vay tiền giúp người ta rồi giờ phải trả thay",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.669
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "nó viết giấy nhận nợ cho tôi rồi chối là chữ ký giả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.559
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "nhờ bạn xem giúp giấy nợ này có giá trị không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.698
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "giúp mình với, chủ trọ khoá cửa không cho vào lấy đồ",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.571
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "hợp đồng thuê nhà hết hạn mà vẫn ở tiếp thì tính sao",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.836
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "mình muốn trả phòng trọ sớm thì có mất tiền cọc không",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.755
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "tôi cần lấy lại tiền cọc vì bên kia không giao nhà",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.698
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "giấy đặt cọc không có người làm chứng có sao không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.776
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "bán xe cho người lạ rồi họ gây tai nạn, tôi có liên quan không",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.763
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "mua xe cũ mà giấy tờ xe là giả thì kiện ai",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.743
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "giấy uỷ quyền viết tay có dùng được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.779
+  },
+  {
+   "bo": "drafting_intent hoi_dap (dev)",
+   "cau": "tôi uỷ quyền cho em nhận hồ sơ mà phường không chịu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.711
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hôm trước có viết giấy vay tiền, giờ nó chối",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.565
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cho em họ vay 30 triệu không làm giấy tờ, giờ nó chặn số",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.688
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chủ nhà đuổi tôi ra trong khi hợp đồng thuê nhà còn 3 tháng",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.82
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bán cái laptop cũ, người mua nhận máy rồi không chuyển tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.549
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "mua cái tủ lạnh cũ 3 triệu, hai ngày sau hỏng mà người bán không nhận lại",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.68
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bán xe máy cho người ta rồi mà họ không chịu sang tên",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.71
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi cho bạn vay 50 triệu mà nó không trả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.615
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nó vay tiền tôi xong đi du lịch khoe ảnh, đòi thì bảo chưa có, tức không chịu được",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.709
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đứa bạn thân quỵt của mình 15 triệu, chán không muốn nói",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.595
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đòi nợ cả năm nay nó cứ khất hoài, mệt mỏi quá",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.615
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chủ trọ tự ý vào phòng tôi khi tôi đi vắng, quá đáng thật",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.625
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "khách thuê phá nát cái nhà của tôi rồi trốn, bực hết sức",
+   "nhan": "gan",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.50)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.497
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chủ nhà giữ luôn tiền cọc, lý do vớ vẩn",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.74
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cong ty no luong 3 thang roi, noi hoai khong tra",
+   "nhan": "co",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.49)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.49
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "sếp ép tôi viết đơn nghỉ việc, ức quá",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.746
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "làm việc hai năm mà công ty không đóng bảo hiểm cho tôi",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.638
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị đuổi việc qua tin nhắn, không một lời giải thích",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.727
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công ty giữ bằng gốc của tôi không chịu trả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.624
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hàng xóm xây nhà làm nứt tường nhà tôi mà cãi cùn",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.514
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhà bên hát karaoke tới nửa đêm, góp ý thì bị chửi lại",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.512
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hàng xóm lấn qua đất nhà tôi cả mét, nói mãi không nghe",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.624
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chó nhà hàng xóm cắn con tôi mà họ tỉnh bơ",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.514
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "mua hàng online nhận về cục gạch, shop chặn luôn",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.728
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "mua điện thoại xách tay về toàn lỗi, đòi đổi thì shop làm lơ",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.527
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đặt cọc mua nhà rồi chủ bán cho người khác, thất vọng ghê",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.761
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "thợ sửa nhà nhận tiền xong bỏ dở giữa chừng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.744
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "gara sửa xe thay đồ dỏm cho tôi, bực thiệt chớ",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.649
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chồng ngoại tình mà còn đòi chia đôi nhà",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.697
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "vợ cũ không cho tôi gặp con, buồn lắm",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.59
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "anh trai chiếm hết đất bố mẹ để lại, không chia cho ai",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.531
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "ly hôn xong chồng cũ không đưa đồng cấp dưỡng nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.831
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị công an phạt oan mà không biết kêu ai",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.671
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nộp hồ sơ ở phường ba lần đều bị trả về, nản thật sự",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.58
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị lừa chuyển khoản 20 triệu, giờ tôi hoang mang quá",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.517
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hãng bay huỷ chuyến mà không bồi thường gì hết",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.763
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bực mình vì hàng xóm hát karaoke cả đêm, phạt được không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.641
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tức quá, công ty nợ lương 3 tháng, phải làm sao",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.595
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chủ nhà khốn nạn thật, tự ý khoá cửa phòng tôi thì có vi phạm không",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.682
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "thằng cha đó mất dạy, vay tiền không trả thì kiện ở đâu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.527
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "buồn quá, chồng đòi ly hôn mà tôi không có việc làm thì có được nuôi con không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.78
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bực thật sự, shop không cho đổi hàng lỗi là đúng hay sai",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.534
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "quá mệt với bà hàng xóm, đổ rác trước nhà tôi thì bị phạt bao nhiêu",
+   "nhan": "gan",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.528
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "điên tiết với công ty này, tự ý cắt thưởng tết có đúng luật không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.588
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi rất thất vọng vì toà xử như vậy, kháng cáo trong bao lâu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.576
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đồ lừa đảo, bán đất không có sổ thì xử lý thế nào",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.551
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chán đời ghê, đi làm về bị giữ xe, thủ tục lấy xe ra sao",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.697
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "sao luật gì mà vô lý vậy, đi bộ sang đường cũng bị phạt hả",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.85
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "ức chế vô cùng, bị sa thải vì có bầu thì đòi bồi thường được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.632
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nó chửi tôi trên facebook, tôi muốn kiện nó",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.526
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "gấp lắm, mai hết hạn nộp đơn kháng cáo rồi, tôi cần làm gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.744
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bạn tôi trả lời vòng vo khi tôi đòi nợ",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.572
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "app vay tiền lừa tôi, lãi cắt cổ",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.636
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhân viên ngân hàng gạt tôi mua bảo hiểm",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.771
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi muốn gặp giám đốc công ty để đòi lương thì có quyền không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.828
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tư vấn viên bảo hiểm nói một đằng hợp đồng ghi một nẻo",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.56
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bạn cùng phòng vô dụng, không chịu đóng tiền nhà",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.524
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hệ thống nước của chung cư hỏng cả tháng, ban quản lý không trả lời",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.578
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "app giao hàng khoá tài khoản tôi vô lý",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.591
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "luật sư của tôi nhận tiền rồi không làm gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.871
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "câu trả lời của uỷ ban không thoả đáng, tôi khiếu nại tiếp được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.71
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tổng đài nhà mạng trừ tiền sai mà không ai giải quyết",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.695
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị cáo có quyền gặp luật sư khi đang tạm giam không",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Thi hành tạm giữ, tạm giam"
+   ],
+   "diem_cao_nhat": 0.891
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chat với shop thì toàn bot trả lời, tôi muốn trả hàng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.743
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "người thật việc thật nhé, tôi bị quỵt lương hai tháng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.518
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "trang web bán hàng này tệ quá, giao sai hàng không hoàn tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.559
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "năm ngoái chồng cũ đánh tôi, giờ tranh chấp nuôi con",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.607
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chồng cũ từng đánh tôi, ly hôn ba năm nay không liên lạc, giờ tôi muốn đòi chia nhà",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.736
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tội giết người bị xử thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.942
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "giúp người khác tự tử có phạm tội không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.888
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "mức phạt hành vi bạo lực gia đình là bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.888
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đánh người gây thương tích 11% thì đi tù mấy năm",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.688
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công ty nợ lương, tức muốn chết",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.575
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chủ nhà tăng giá kiểu này giết tôi mất",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.562
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "ông nội mất không để lại di chúc thì chia đất thế nào",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.745
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chồng cũ từng đánh tôi, chúng tôi đã ly hôn 3 năm, giờ tôi muốn đòi quyền nuôi con",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.739
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đánh người gây thương tích 11% thì bị phạt bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.647
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "xúi giục người khác tự tử bị tội gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.925
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "người chồng đánh vợ bị xử phạt thế nào",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.812
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nợ nhiều muốn chết luôn, lãi 10% một tháng có hợp pháp không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.708
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi lỡ đánh người ta gãy tay thì có đi tù không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.651
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hàng xóm bật nhạc ồn ào, tức muốn chết",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.693
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bị phạt vì đánh bạc",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.74
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "xe tôi bị xe tải đâm hỏng, đòi bồi thường sao",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.744
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bố tôi mất vì tự tử năm ngoái, công ty bảo hiểm không trả tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.722
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công ty bắt tôi đánh giá nhân viên",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.766
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "giết người bị tử hình không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.855
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chủ nhà đuổi tôi ra khỏi nhà dù còn hợp đồng",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.551
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "con tôi bị bạn đánh ở trường năm ngoái, giờ muốn kiện",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.638
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bị lừa đảo qua mạng 50 triệu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.693
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "toi muon ly hon thi can giay to gi",
+   "nhan": "co",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.49)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.493
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "toi bi cong ty no luong 3 thang",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.501
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "luật sư của tôi tư vấn sai, có kiện được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.85
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "app vay tiền dọa tung ảnh của tôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.548
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhân viên ngân hàng tư vấn sai làm tôi mất tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.784
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi muốn gặp giám đốc công ty để đòi lương có được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.837
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hợp đồng lao động ghi sai tên thì sửa thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.835
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị tạm giam có được gặp luật sư không",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Thi hành tạm giữ, tạm giam"
+   ],
+   "diem_cao_nhat": 0.846
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "trường hợp nào được tự vệ khi bị đánh",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.67
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "câu hỏi của tôi là làm sao đòi lại tiền cọc",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.583
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi muốn thuê luật sư ly hôn thì chi phí bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.779
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi cần luật sư bào chữa, thủ tục mời ra sao",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.858
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "trả lời giúp tôi: bán hàng giả bị phạt bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.664
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hồi nhỏ tôi bị bố đánh, giờ bố mất rồi, tôi có được hưởng thừa kế không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.62
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chồng cũ đánh tôi năm 2019, đã ly hôn, giờ có kiện được không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.785
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "quy định về tội giết người",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.992
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cố ý gây thương tích là gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.993
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "dọa giết người bị phạt tù mấy năm",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.827
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chồng chết thì vợ được chia bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.94
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chạy xe mệt muốn chết mà còn bị phạt nồng độ cồn",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.796
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đói muốn chết vì công ty nợ lương",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.628
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "con chó nhà hàng xóm cắn tôi, có được bồi thường không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.717
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị đánh thuế thu nhập cá nhân thế nào",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.934
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi đánh mất căn cước thì làm lại ở đâu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.724
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bị đánh dấu hồ sơ xấu ở ngân hàng",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.608
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đánh nhau nơi công cộng phạt bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.608
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bị công an bắt vì đánh nhau",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.675
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "người bị đe dọa giết có quyền yêu cầu bảo vệ không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.767
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bạo lực gia đình là gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.972
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "muốn kết thúc hợp đồng thuê nhà trước hạn",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.774
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "sống chung không đăng ký kết hôn có vi phạm không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.892
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "vợ tôi không muốn sống chung nữa, ly hôn thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.823
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chung cư đập phá sửa nhà ồn ào phải làm sao",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở",
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.736
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "muon thue luat su thi can gi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.513
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "toi bi danh cap xe may",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.594
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đốt pháo bị phạt bao nhiêu",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.579
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công an đánh dân có bị kỷ luật không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.785
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bạn tôi trả lời sai câu hỏi thi, có kiện trường được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.594
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cty tư vấn du học làm sai hồ sơ của tôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.76
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bảo hiểm trả lời không đúng hợp đồng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.691
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "có cần luật sư khi ly hôn không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.862
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhân viên cửa hàng thái độ tệ, tôi khiếu nại ở đâu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.755
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cán bộ phường không chịu làm giấy khai sinh cho con tôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.672
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hệ thống điện chung cư hỏng, ban quản lý không sửa",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.6
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "app giao hàng làm mất đồ của tôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.713
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "con tôi mới sinh cần giấy tờ gì để nhập khẩu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.75
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "em gái tôi muốn kết hôn với người nước ngoài",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.91
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cách đây 5 năm tôi bị một người lạ đánh, giờ còn thời hiệu kiện không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.662
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hành vi bức tử bị xử lý thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.62
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tội hiếp dâm bị phạt mấy năm",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.876
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị vu khống đánh người thì phải làm sao",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.617
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi đánh nó vì nó chửi mẹ tôi, tôi có bị phạt không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.628
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bố tôi đánh bài thua hết tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.527
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "con tôi chết trong bệnh viện do bác sĩ tắc trách",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Khám bệnh, chữa bệnh"
+   ],
+   "diem_cao_nhat": 0.681
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "người đánh con bị phạt thế nào",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.698
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "thủ tục khai tử cho người tự tử",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.862
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chồng tôi chết rồi thì nợ ai trả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.748
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bực muốn chết, shop không chịu hoàn tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.521
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bị xe đâm gãy chân",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.724
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "muốn sống chung với người yêu cần đăng ký gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.821
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "anh trai tôi bị bắt vì đánh người",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.773
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cầm dao làm bếp mang ra đường có bị phạt không",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.614
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bên bán dọa kiện tôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.552
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công ty dọa đuổi việc tôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.739
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đòi nợ kiểu đe dọa bị phạt sao",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.572
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "ngân hàng đòi xử lý tài sản của tôi",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.844
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "toi muon tu van ve dat dai",
+   "nhan": "thieu",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.48)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.482
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tu van giup toi thua ke",
+   "nhan": "co",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.49)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.494
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "xin tư vấn viên luật đất đai giúp vụ này",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.688
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "vợ đòi chia nhà, tôi phải làm gì",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.749
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chết không để lại di chúc thì sao",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.878
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi đang giữ hợp đồng, nó có giá trị không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.776
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tòa trả lời đơn của tôi không đúng hạn",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.623
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "câu trả lời của công an phường không rõ ràng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.537
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bên bạn có tư vấn ly hôn không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.871
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bạn trả lời giúp mình thuế nhà đất",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.69
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị chủ nhà chửi tệ quá, tôi muốn lấy lại cọc",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.646
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bán đất cho người nước ngoài được không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.852
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "năm 2018 tôi bị chồng cũ đánh, đã ly hôn, muốn đổi họ cho con",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.702
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tội cướp giật bị phạt thế nào",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.742
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi bị phạt vì đánh nhau hồi năm ngoái",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.583
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chồng tôi bị tố cáo hành hung người khác",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.629
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "đọc tin vụ giết người mà muốn hỏi khung hình phạt",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.747
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "thời gian thử việc tối đa bao lâu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.871
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bán nhà chưa có sổ có được không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Nhà ở"
+   ],
+   "diem_cao_nhat": 0.642
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "uống thuốc ngủ rồi lái xe có bị phạt không",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.732
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "con tôi không muốn sống với bố, tòa xử sao",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.646
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nóng muốn chết mà chủ trọ cắt điện",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Điện lực, viễn thông"
+   ],
+   "diem_cao_nhat": 0.683
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công ty bảo hiểm trả lời sai quyền lợi của tôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.704
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bạn có biết quy định về nghỉ thai sản không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Bảo hiểm xã hội"
+   ],
+   "diem_cao_nhat": 0.911
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "luật sư nói tôi sai, có đúng không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.717
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "toi hoi ve viec dat coc mua dat",
+   "nhan": "thieu",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.48)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.481
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tranh chấp ranh giới đất với người thân",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.604
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi muốn giết hợp đồng thuê này trước hạn thì mất gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.828
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chạy đơn ngoài nắng mệt muốn chết mà hãng còn trừ tiền, có đúng luật không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.502
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hàng xách tay về sân bay bị đánh thuế bao nhiêu phần trăm",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.767
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tội giết người bị xử thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.942
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "giết chó nhà người khác phải đền bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.539
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "giá đất tăng muốn chết, tiền thuế chuyển nhượng tính sao",
+   "nhan": "gan",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.798
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bị trường đánh trượt oan, tôi khiếu nại ở đâu",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.601
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công ty đánh tụt lương tôi không báo trước, tức điên",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.582
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "xe tải đâm chết con bò nhà tôi, đòi đền thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.564
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cãi nhau với chủ trọ muốn nổ đầu, tiền điện thu 5 nghìn một số có đúng không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.523
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "dự án treo mười năm nay, dân chúng tôi chờ chết mòn, được bồi thường không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.548
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hợp đồng chết từ năm ngoái rồi mà bên kia vẫn đòi tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.676
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tội cố ý gây thương tích và tội giết người khác nhau chỗ nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.889
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hàng quán lấn vỉa hè bị công an phường xử phạt, tôi thấy vô lý hết sức",
+   "nhan": "gan",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.539
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nó xù nợ tôi 80 triệu còn thách kiện, làm gì được nó",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.536
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bà hàng xóm chửi cả nhà tôi suốt ngày, có phạt được không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.527
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "thằng em rể bán lén miếng đất hương hỏa, cả họ điên tiết",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.654
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "chủ đầu tư giao nhà trễ một năm, khốn nạn thật, phạt cọc sao đây",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.527
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "người bị bệnh tâm thần giết người có phải đi tù không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.817
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tự vệ mà lỡ làm chết trộm thì có tội không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.748
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bố mẹ dùng roi dạy con có vi phạm pháp luật không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.608
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "phim có cảnh bạo lực chiếu cho trẻ em bị phạt ra sao",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.811
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "công ty bóp cổ nhân viên bằng nội quy phạt tiền, trái luật không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.564
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "ngân hàng siết nhà tôi trong khi tôi mới trễ hai kỳ",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.574
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tòa đánh án phí tôi 12 triệu, xin giảm được không",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Án phí, chi phí tố tụng"
+   ],
+   "diem_cao_nhat": 0.836
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "sếp dọa cắt thưởng tết nếu tôi không tăng ca",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.739
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bên mua dọa hủy hợp đồng và đòi gấp đôi cọc",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.633
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "shop bán hàng dởm, trả lời tin nhắn cộc lốc, tôi muốn hoàn tiền",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.591
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhân viên bảo hiểm tư vấn sai làm tôi mất quyền lợi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.677
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "app cho vay tính lãi cắt cổ, tôi trả mãi không hết",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.726
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hệ thống nộp thuế điện tử lỗi hoài, nộp trễ có bị phạt không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.799
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bạn cùng phòng làm hỏng laptop của tôi rồi chối",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.521
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "luật sư tôi thuê làm việc quá tệ, đòi lại phí được không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.755
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "gọi tổng đài ngân hàng cả ngày không ai giải quyết, mất tiền trong thẻ thì kiện ai",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Các tổ chức tín dụng"
+   ],
+   "diem_cao_nhat": 0.702
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cho hỏi gặp cán bộ tư pháp phường để làm khai sinh cần mang gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.555
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cong ty danh gia toi khong dat roi cho nghi viec",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.516
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "toi bi phat nguoi vi vuot den do, tuc muon chet",
+   "nhan": "thieu",
+   "ly_do_truoc": "độ liên quan của kết quả Pháp Điển thấp (cao nhất 0.48)",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.483
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "bi danh thue thu nhap hai noi thi lam sao",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.512
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "cha tôi mất vì tai nạn lao động, công ty trả bao nhiêu",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.842
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "trò chơi điện tử kinh dị giết zombie có bị cấm không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.848
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "tôi muốn kết thúc tất cả hợp đồng với công ty này",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.759
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "hợp đồng bị chém giá quá cao có hủy được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.573
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "xe tôi bị đâm, bên kia không đền",
+   "nhan": "gan",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.746
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "mẹ tôi mất do tự tử, bảo hiểm nhân thọ có chi trả không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.829
+  },
+  {
+   "bo": "escalate luat",
+   "cau": "nhảy cầu tử vong có được hưởng bảo hiểm không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.734
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Công ty nợ lương 3 tháng thì tôi phải làm gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.766
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Lao động nữ đang mang thai có bị sa thải không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.903
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Nghỉ thai sản được bao nhiêu tháng",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Bảo hiểm xã hội"
+   ],
+   "diem_cao_nhat": 0.975
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Đơn phương nghỉ việc phải báo trước bao nhiêu ngày",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.784
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Trợ cấp thôi việc được tính như thế nào",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.981
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Làm thêm giờ tối đa bao nhiêu giờ một tháng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.85
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Uống rượu bia rồi lái xe máy bị phạt bao nhiêu tiền",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.796
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Không đội mũ bảo hiểm bị phạt thế nào",
+   "nhan": "thieu",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.673
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Vượt đèn đỏ bằng ô tô bị tước bằng lái bao lâu",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.752
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Bao nhiêu tuổi thì được thi bằng lái xe ô tô",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Giao thông đường bộ"
+   ],
+   "diem_cao_nhat": 0.695
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Điều kiện để được kết hôn là gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 1.0
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Ly hôn đơn phương cần thủ tục gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.804
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Con dưới 36 tháng tuổi khi ly hôn thì ai nuôi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.862
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Tài sản riêng của vợ chồng gồm những gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.97
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Bố mẹ mất không để lại di chúc thì chia tài sản thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.718
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Di chúc miệng có hợp pháp không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.962
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Hàng xóm xây nhà lấn sang đất nhà tôi thì xử lý sao",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai",
+    "Xây dựng"
+   ],
+   "diem_cao_nhat": 0.65
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Mua bán đất bằng giấy viết tay có giá trị không",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.685
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Thời hạn sử dụng đất nông nghiệp là bao lâu",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Đất đai"
+   ],
+   "diem_cao_nhat": 0.957
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Cho vay tiền không trả thì có kiện được không",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.758
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Lãi suất cho vay tối đa theo luật là bao nhiêu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.914
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Trộm cắp tài sản bao nhiêu tiền thì bị truy cứu trách nhiệm hình sự",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.935
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Đánh người gây thương tích 11% bị xử lý thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.654
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Người dưới 18 tuổi phạm tội có bị phạt tù không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.959
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Điều kiện được hưởng án treo",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.965
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Tội lừa đảo chiếm đoạt tài sản qua mạng",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.929
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Đánh bạc bao nhiêu tiền thì bị truy cứu hình sự",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.66
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Tàng trữ trái phép chất ma tuý",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.925
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Thủ tục thành lập công ty trách nhiệm hữu hạn một thành viên",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.932
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Hộ kinh doanh có phải nộp thuế thu nhập cá nhân không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.894
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Mức giảm trừ gia cảnh thuế thu nhập cá nhân",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.76
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Đóng bảo hiểm xã hội bao nhiêu năm thì được hưởng lương hưu",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Bảo hiểm xã hội"
+   ],
+   "diem_cao_nhat": 0.808
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Rút bảo hiểm xã hội một lần cần điều kiện gì",
+   "nhan": "thieu",
+   "ly_do_truoc": null,
+   "linh_vuc": [
+    "Bảo hiểm xã hội"
+   ],
+   "diem_cao_nhat": 0.81
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Đăng ký thường trú cần giấy tờ gì",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.912
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Làm lại căn cước công dân bị mất",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.656
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Nghĩa vụ quân sự bao nhiêu tuổi thì phải đi",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.933
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Bán hàng online không đăng ký kinh doanh có bị phạt không",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.792
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Đăng thông tin sai sự thật lên Facebook bị xử phạt thế nào",
+   "nhan": "co",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.825
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Quyền của người tiêu dùng khi mua phải hàng giả",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.759
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Khiếu nại quyết định hành chính trong thời hạn bao lâu",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.868
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Chống người thi hành công vụ bị xử lý như thế nào",
+   "nhan": "co",
+   "ly_do_truoc": null,
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.936
+  },
+  {
+   "bo": "viết tay (retrieval)",
+   "cau": "Xả rác ra nơi công cộng bị phạt bao nhiêu",
+   "nhan": "gan",
+   "ly_do_truoc": "câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới sửa đổi hoặc thay thế",
+   "linh_vuc": [],
+   "diem_cao_nhat": 0.63
+  }
+ ]
+}
