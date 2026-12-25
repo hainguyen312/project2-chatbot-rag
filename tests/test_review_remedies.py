@@ -251,7 +251,7 @@ COC_NHAN = {"nguon": "rule", "danh_gia": "rui_ro", "rule_id": "COC_BEN_NHAN_TU_C
      "giá trị tiền đặt cọc.", ""),
     # câu sửa thật của gpt-4o-mini ở eval bước 9: còn bất lợi hơn — trước đây lọt vì chỉ kiểm lại rule "trái luật"
     ("Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận và không phải trả thêm bất kỳ "
-     "khoản nào khác.", "khong_kiem_duoc"),
+     "khoản nào khác.", "van_bat_loi"),
     ("Nếu Bên A từ chối bán xe, Bên A chỉ phải hoàn trả cho Bên B số tiền đặt cọc đã nhận theo thoả thuận.", "van_bat_loi"),
 ])
 def test_kiem_sau_default_rule_must_reach_default(sau, ly_do):
