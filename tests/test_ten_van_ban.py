@@ -104,3 +104,33 @@ def test_prompt_forbids_claiming_there_is_no_law_before_web_search(tinh_huong):
     p = " ".join(A.agent_system_prompt(situation_mode=tinh_huong).split())
     assert 'KHÔNG KẾT LUẬN "CHƯA CÓ LUẬT"' in p and "khi chưa gọi web_search" in p and 'thì nói "chưa tìm thấy", không khẳng định là chưa có' in p
     assert '"không có quy định xử phạt' not in p
+
+
+# ── bỏ năm mô hình tự thêm vào câu tìm web ────────────────────────────────────
+@pytest.mark.parametrize("tim, cac_cau, ra", [
+    ("Luật về trí tuệ nhân tạo Việt Nam 2026", ("Luật AI thì sao", "Luật về trí tuệ nhân tạo"), "Luật về trí tuệ nhân tạo Việt Nam"),
+    ("Luật AI năm 2026 Việt Nam", ("Luật AI thì sao", None), "Luật AI Việt Nam"),
+    ("Luật AI trong năm 2025, 2026", ("Luật AI thì sao",), "Luật AI ,"),
+    ("Luật Đất đai 2024", ("Luật Đất đai 2024 có gì mới", None), "Luật Đất đai 2024"),
+    ("Luật Đất đai 2024 2026", ("Luật Đất đai", "Luật Đất đai năm 2024"), "Luật Đất đai 2024"),        # năm ở câu viết lại thì giữ, năm khác thì bỏ
+    ("Luật 134/2025/QH15 2026", ("Luật 134/2025/QH15 nói gì",), "Luật 134/2025/QH15 2026"),              # có số hiệu: giữ nguyên cả câu
+    ("Luật AI số 134/2025/QH15", ("Luật AI thì sao",), "Luật AI số 134/2025/QH15"),
+    ("luật 2026", ("Luật AI thì sao",), "luật 2026"),                                                    # bỏ đi thì không còn gì để tìm
+])
+def test_year_added_by_the_model_is_dropped(tim, cac_cau, ra):
+    assert T.bo_nam_them(tim, cac_cau) == ra
+
+
+def _tim_web(monkeypatch, fake_retriever, scripted_client, cau, cau_tim, truoc=()):
+    ds = []
+    monkeypatch.setitem(sys.modules, "retrieve.tavily_fallback", SimpleNamespace(search_tavily=lambda q, top_k=5: ds.append(q) or []))
+    client = scripted_client([*truoc, assistant(tool_calls=[tool_call("web_search", {"query": cau_tim}, "w")]), assistant("xong")])
+    run_agentic_rag_sync(openai_client=client, retriever=fake_retriever, neo4j_driver=FakeNeo4jDriver(), user_prompt=cau, history=[], rerank_query=cau)
+    return ds
+
+
+def test_agent_drops_the_year_only_when_forced_by_a_named_document(monkeypatch, fake_retriever, fake_mysql, scripted_client):
+    tra = [assistant(tool_calls=[tool_call("vector_search", {"query": "x"}, "v")])]
+    assert _tim_web(monkeypatch, fake_retriever, scripted_client, "Luật AI thì sao", "Luật AI 2026", tra) == ["Luật AI"]
+    assert _tim_web(monkeypatch, fake_retriever, scripted_client, "Luật AI thì sao", "Luật AI 2026") == ["Luật AI 2026"]               # mô hình tự tìm
+    assert _tim_web(monkeypatch, fake_retriever, scripted_client, "mức phạt mũ bảo hiểm", "mức phạt mũ 2026", tra) == ["mức phạt mũ 2026"]   # buộc vì lý do khác

@@ -154,6 +154,22 @@ def thuoc(v: VanBan, h: dict[str, Any]) -> bool:
     return _mo_dau(muc, _bo_noi(v.chu)) or _mo_dau(ten, muc)                # "luật đất đai thu hồi đất" ⊃ "Đất đai"; "luật giao thông" ⊂ "Giao thông đường bộ"
 
 
+_NAM_THEM = re.compile(r"(?:\s*\b(?:trong\s+)?năm)?\s*(?<![\w/.-])20\d\d(?![\w/]|-\w)", re.IGNORECASE)
+
+
+def bo_nam_them(cau_tim: str, cac_cau: Iterable[Optional[str]]) -> str:
+    """
+    Bỏ năm (20xx) mà mô hình tự thêm vào câu tìm web: "Luật AI Việt Nam 2026" kéo về bài tin tức thay cho trang văn bản luật. Người dùng có nêu đúng năm
+    đó, hoặc có nêu số hiệu văn bản, thì giữ nguyên. Năm nằm trong số hiệu (134/2025/QH15) không bị bỏ.
+    """
+    cac = [c or "" for c in cac_cau]
+    if any(v.so for c in cac for d in c.splitlines() for v in tim(d)):
+        return cau_tim
+    co = set(re.findall(r"(?<!\d)20\d\d(?!\d)", " ".join(cac)))
+    moi = " ".join(_NAM_THEM.sub(lambda m: m[0] if m[0][-4:] in co else " ", cau_tim).split())
+    return moi if len(moi.split()) >= 2 else cau_tim
+
+
 def ngoai_ket_qua(cac_cau: Iterable[Optional[str]], phapdien: list[dict[str, Any]]) -> bool:
     """Có văn bản được nêu trong một trong các câu (câu gốc, câu viết lại) mà không kết quả nào thuộc văn bản đó."""
     return any(not any(thuoc(v, h) for h in phapdien) for c in cac_cau for d in (c or "").splitlines() for v in tim(d))
