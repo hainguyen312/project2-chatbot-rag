@@ -19,3 +19,6 @@ export const REVIEW_V2 = process.env.NEXT_PUBLIC_REVIEW_V2 === "1";
  * trả `vung_can_xac_nhan` (bản scan PDF).
  */
 export const REVIEW_IMAGES = process.env.NEXT_PUBLIC_REVIEW_IMAGES === "1";
+
+/** Hướng dẫn cho người lần đầu: khách gõ được câu hỏi rồi mới đăng nhập để gửi. Mặc định tắt. */
+export const HUONG_DAN = process.env.NEXT_PUBLIC_HUONG_DAN === "1";

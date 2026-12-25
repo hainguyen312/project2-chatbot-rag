@@ -39,7 +39,7 @@ describe("hộp đăng nhập", () => {
     await mo();
     expect(screen.getByRole("dialog", { name: "Đăng nhập" }).getAttribute("aria-modal")).toBe("true");
     expect(screen.getByRole("button", { name: "Đóng" })).toBeTruthy();
-    expect(hop()!.textContent).toContain("Bạn cần đăng nhập để hỏi. Các đoạn chat được lưu trong tài khoản của bạn.");
+    expect(hop()!.textContent).toContain("Bạn cần đăng nhập để hỏi và xem lại những gì đã lưu.");
     const mk = screen.getByLabelText("Mật khẩu (ít nhất 6 ký tự)");
     expect(mk.getAttribute("autocomplete")).toBe("current-password");
     fireEvent.click(screen.getByRole("button", { name: "Đăng ký" }));

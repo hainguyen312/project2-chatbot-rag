@@ -319,6 +319,7 @@ services:
         NEXT_PUBLIC_REVIEW_IMAGES: ${NEXT_PUBLIC_REVIEW_IMAGES:-0}     # 1: /review nhận ảnh JPG/PNG (cần DOC_REVIEW_IMAGES)
         NEXT_PUBLIC_DRAFTING: ${NEXT_PUBLIC_DRAFTING:-0}               # 1: soạn thảo văn bản trong chat (cần DRAFTING ở backend)
         NEXT_PUBLIC_OFFICE_3D: ${NEXT_PUBLIC_OFFICE_3D:-1}             # 0: tắt văn phòng 3D (/office)
+        NEXT_PUBLIC_HUONG_DAN: ${NEXT_PUBLIC_HUONG_DAN:-0}             # 1: hướng dẫn cho người lần đầu
     image: chatbot-frontend:${IMAGE_TAG:-local}
     environment:
       RAG_BACKEND_URL: http://backend:8001

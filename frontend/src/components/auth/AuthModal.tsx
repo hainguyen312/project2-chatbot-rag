@@ -1,6 +1,7 @@
 "use client";
 
-/** Hộp đăng nhập / tạo tài khoản. Nơi mở phải đang giữ tiêu điểm: đóng hộp thì tiêu điểm về lại đúng chỗ đó. */
+/** Hộp đăng nhập / tạo tài khoản. Nơi mở phải đang giữ tiêu điểm: đóng hộp thì tiêu điểm về lại đúng chỗ đó.
+ *  Đừng đặt trong một <form> khác: sự kiện submit của React đi xuyên portal lên form cha. */
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -10,7 +11,9 @@ import { loiDangNhap } from "@/lib/loi-dang-nhap";
 const O_NHAP = "mt-1 min-h-11 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-base text-[var(--text-primary)] outline-none focus:border-[var(--accent)] focus:shadow-[var(--focus-ring)]";
 const NHAN = "block text-sm font-medium text-[var(--text-primary)]";
 
-export function AuthModal({ onClose }: { onClose: () => void }) {
+export function AuthModal({ onClose, tieuDe: ten = "Đăng nhập", moTa = "Bạn cần đăng nhập để hỏi và xem lại những gì đã lưu." }: {
+  onClose: () => void; /** Tiêu đề ở chế độ đăng nhập. */ tieuDe?: string; moTa?: string;
+}) {
   const { signInEmail, signUpEmail, signInGoogle } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -74,7 +77,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
         className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-2xl">
         <div className="flex items-center justify-between">
           <h2 ref={tieuDe} id={`${id}-ten`} tabIndex={-1} className="text-lg font-semibold text-[var(--accent-text)]" style={{ outline: "none", boxShadow: "none" }}>
-            {mode === "signin" ? "Đăng nhập" : "Tạo tài khoản"}
+            {mode === "signin" ? ten : "Tạo tài khoản"}
           </h2>
           <button type="button" onClick={onClose} aria-label="Đóng"
             className="-mr-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">
@@ -82,7 +85,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Bạn cần đăng nhập để hỏi. Các đoạn chat được lưu trong tài khoản của bạn.
+          {moTa}
         </p>
 
         <button
