@@ -1033,6 +1033,7 @@ def agent_events(
     bucket: list[dict[str, Any]] = []
     used_tools: set[str] = set()
     tool_rounds = 0
+    named_in = (user_prompt, rerank_query)
 
     def answer(turn, iteration: int):
         """Đẩy compose + token; trả text cuối (hoặc None nếu lượt này là tool call)."""
@@ -1049,7 +1050,7 @@ def agent_events(
 
     for iteration in range(max_iterations):
         tool_choice: Any = "auto"
-        reason = web_verify_reason(user_prompt, bucket, used_tools, named_in=(user_prompt, rerank_query)) if tool_rounds else None
+        reason = web_verify_reason(user_prompt, bucket, used_tools, named_in=named_in) if tool_rounds else None
         if reason and iteration < max_iterations - 1:
             messages.append(web_verify_instruction(reason))
             tool_choice = WEB_SEARCH_TOOL_CHOICE
@@ -1076,6 +1077,8 @@ def agent_events(
                 args = json.loads(tc.function.arguments or "{}")
             except json.JSONDecodeError:
                 args = {}
+            if name == "web_search" and reason == NAMED_DOC_MISSING and isinstance(args.get("query"), str):
+                args = {**args, "query": ten_van_ban.bo_nam_them(args["query"], named_in)}
             yield {"type": "tool", "tool": name, "call_id": tc.id, "args": args,
                    "iteration": iteration + 1, "max": max_iterations}
             if tool_executor is not None and tool_executor.handles(name):

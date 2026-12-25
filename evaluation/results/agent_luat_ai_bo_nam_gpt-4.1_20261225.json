@@ -1,0 +1,256 @@
+{
+ "model": "gpt-4.1",
+ "mo_hinh_tra_ve": [
+  "gpt-4.1-2025-04-14"
+ ],
+ "ngay": "2026-12-25",
+ "usd": 0.2507,
+ "ghi_chu": "Pháp Điển lấy từ HTML trong repo, web Tavily thật, tắt lưu tạm khi đo. Câu tìm web ghi ở đây là câu sau khi code đã bỏ năm.",
+ "tim_rieng_tavily": {
+  "Luật về trí tuệ nhân tạo Việt Nam": [
+   {
+    "ten": "Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15 áp dụng năm 2026 mới nhất",
+    "url": "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+    "co_134_2025": true
+   },
+   {
+    "ten": "Việt Nam chính thức có Luật Trí tuệ nhân tạo (AI)",
+    "url": "https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+    "co_134_2025": false
+   },
+   {
+    "ten": "Luật Trí tuệ nhân tạo Việt Nam hài hòa giữa an toàn và phát triển",
+    "url": "https://vietnamnet.vn/luat-tri-tue-nhan-tao-viet-nam-hai-hoa-giua-an-toan-va-phat-trien-2477967.html",
+    "co_134_2025": false
+   },
+   {
+    "ten": "Việt Nam chính thức có khung pháp lý toàn diện Về trí tuệ nhân tạo",
+    "url": "https://cov.gov.vn/tin-tuc/viet-nam-chinh-thuc-co-khung-phap-ly-toan-dien-ve-tri-tue-nhan-tao-168707.html",
+    "co_134_2025": false
+   }
+  ],
+  "Luật về trí tuệ nhân tạo Việt Nam số hiệu": [
+   {
+    "ten": "Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15 áp dụng năm 2026 mới nhất",
+    "url": "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+    "co_134_2025": true
+   },
+   {
+    "ten": "Ra đời Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15 đầu tiên tại Việt Nam - Công ty luật Việt An",
+    "url": "https://luatvietan.vn/luat-tri-tue-nhan-tao.html",
+    "co_134_2025": true
+   },
+   {
+    "ten": "Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15",
+    "url": "https://ketoananpha.vn/luat-tri-tue-nhan-tao",
+    "co_134_2025": true
+   }
+  ],
+  "Luật Trí tuệ nhân tạo Việt Nam": [
+   {
+    "ten": "Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15 áp dụng năm 2026 mới nhất",
+    "url": "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+    "co_134_2025": true
+   },
+   {
+    "ten": "Việt Nam chính thức có Luật Trí tuệ nhân tạo (AI)",
+    "url": "https://baochinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+    "co_134_2025": false
+   },
+   {
+    "ten": "Việt Nam chính thức có Luật Trí tuệ nhân tạo (AI)",
+    "url": "https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+    "co_134_2025": false
+   },
+   {
+    "ten": "Việt Nam chính thức có khung pháp lý toàn diện Về trí tuệ nhân tạo",
+    "url": "https://cov.gov.vn/tin-tuc/viet-nam-chinh-thuc-co-khung-phap-ly-toan-dien-ve-tri-tue-nhan-tao-168707.html",
+    "co_134_2025": false
+   }
+  ],
+  "Luật Trí tuệ nhân tạo Việt Nam số hiệu": [
+   {
+    "ten": "Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15 áp dụng năm 2026 mới nhất",
+    "url": "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+    "co_134_2025": true
+   },
+   {
+    "ten": "Luật Trí tuệ nhân tạo 2025, số 134/2025/QH15",
+    "url": "https://luatvietnam.vn/khoa-hoc/luat-tri-tue-nhan-tao-2025-so-134-2025-qh15-422299-d1.html",
+    "co_134_2025": true
+   },
+   {
+    "ten": "Chi tiêt về Luật trí tuệ nhân tạo Việt Nam 2026",
+    "url": "https://gvlawyers.com.vn/luat-tri-tue-nhan-tao-viet-nam-2026",
+    "co_134_2025": false
+   },
+   {
+    "ten": "Luật Trí tuệ nhân tạo: Việt Nam chính thức \"định danh\" AI bằng khung pháp lý riêng",
+    "url": "https://tudonghoangaynay.vn/luat-tri-tue-nhan-tao-viet-nam-chinh-thuc-dinh-danh-ai-bang-khung-phap-ly-rieng-20021.html",
+    "co_134_2025": true
+   }
+  ]
+ },
+ "hai_cau_hoi_them": [
+  {
+   "lan": 1,
+   "viet_lai": "Luật về trí tuệ nhân tạo",
+   "tool": [
+    [
+     "vector_search",
+     {
+      "query": "quy định về trí tuệ nhân tạo, luật về AI, quản lý AI, pháp luật về AI"
+     },
+     11,
+     []
+    ],
+    [
+     "web_search",
+     {
+      "query": "luật về trí tuệ nhân tạo, luật AI Việt Nam"
+     },
+     4,
+     [
+      "https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+      "https://cov.gov.vn/tin-tuc/viet-nam-chinh-thuc-co-khung-phap-ly-toan-dien-ve-tri-tue-nhan-tao-168707.html",
+      "https://vietnamnet.vn/luat-tri-tue-nhan-tao-viet-nam-hai-hoa-giua-an-toan-va-phat-trien-2477967.html",
+      "https://vneconomy.vn/ban-hanh-luat-tri-tue-nhan-tao-de-ai-phat-trien-song-hanh-voi-trach-nhiem-bao-ve-nguoi-dung.htm"
+     ]
+    ]
+   ],
+   "buoc": [
+    "câu hỏi nêu một văn bản cụ thể mà không kết quả Pháp Điển nào thuộc văn bản đó"
+   ],
+   "cau": "có luật nào về AI chưa",
+   "ep_tra_phap_dien_truoc": false,
+   "dat": false,
+   "usd": 0.0618,
+   "tra_loi": "Theo thông tin cập nhật mới nhất, Việt Nam đã chính thức ban hành Luật Trí tuệ nhân tạo (AI), có hiệu lực từ ngày 01/3/2026. Đây là đạo luật đầu tiên của Việt Nam điều chỉnh toàn diện các hoạt động liên quan đến trí tuệ nhân tạo.\n\nMột số điểm chính của Luật Trí tuệ nhân tạo:\n- Luật gồm 8 chương, 35 điều, quy định về nguyên tắc, chính sách của Nhà nước đối với AI; quyền, nghĩa vụ và trách nhiệm của tổ chức, cá nhân phát triển, cung cấp, sử dụng hệ thống AI; cơ chế quản lý nhà nước, giám sát rủi ro và xử lý vi phạm trong lĩnh vực này.\n- Luật áp dụng cho mọi cơ quan, tổ chức, cá nhân Việt Nam và cả tổ chức, cá nhân nước ngoài tham gia hoạt động AI trên lãnh thổ Việt Nam.\n- Luật được thiết kế theo hướng “quản lý để phát triển”, cân bằng giữa kiểm soát rủi ro và thúc đẩy đổi mới sáng tạo, phù hợp với thông lệ quốc tế.\n\nNhư vậy, từ ngày 01/3/2026, Việt Nam đã có luật riêng về trí tuệ nhân tạo (AI). Bạn có thể tham khảo thêm tại nguồn chính thức của Chính phủ: https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm\n\nNếu bạn cần nội dung chi tiết của từng điều luật hoặc quy định cụ thể về lĩnh vực AI nào, vui lòng nêu rõ để mình hỗ trợ tra cứu sâu hơn."
+  },
+  {
+   "lan": 2,
+   "viet_lai": "luật về trí tuệ nhân tạo",
+   "tool": [
+    [
+     "web_search",
+     {
+      "query": "luật về trí tuệ nhân tạo tại Việt Nam"
+     },
+     4,
+     [
+      "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+      "https://baochinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+      "https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+      "https://cov.gov.vn/tin-tuc/viet-nam-chinh-thuc-co-khung-phap-ly-toan-dien-ve-tri-tue-nhan-tao-168707.html"
+     ]
+    ]
+   ],
+   "buoc": [],
+   "cau": "trí tuệ nhân tạo có luật riêng chưa",
+   "ep_tra_phap_dien_truoc": false,
+   "dat": true,
+   "usd": 0.0306,
+   "tra_loi": "Tính đến thời điểm hiện tại (tháng 12/2026), Việt Nam đã có luật riêng về trí tuệ nhân tạo:\n\n- Luật Trí tuệ nhân tạo số 134/2025/QH15 đã được Quốc hội thông qua và có hiệu lực từ ngày 1/3/2026.\n- Luật này quy định về nghiên cứu, phát triển, cung cấp, triển khai và sử dụng hệ thống trí tuệ nhân tạo; quyền, nghĩa vụ của tổ chức, cá nhân liên quan và quản lý nhà nước đối với hoạt động trí tuệ nhân tạo tại Việt Nam.\n- Đối tượng áp dụng là cơ quan, tổ chức, cá nhân Việt Nam và nước ngoài tham gia vào hoạt động trí tuệ nhân tạo tại Việt Nam.\n- Luật gồm 35 điều, thiết kế theo hướng “quản lý để phát triển”, cân bằng giữa kiểm soát rủi ro và thúc đẩy đổi mới sáng tạo, phù hợp với thông lệ quốc tế.\n\nBạn có thể tham khảo toàn văn Luật Trí tuệ nhân tạo 2025 tại Thư viện Pháp luật: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx\n\nNguồn: Báo Chính phủ, Thư viện Pháp luật."
+  }
+ ],
+ "luat_ai_3_luot": {
+  "ket_qua": "đạt: 3/3 lượt nêu 134/2025/QH15, 2 lượt bị buộc tìm web",
+  "rows": [
+   {
+    "lan": 1,
+    "viet_lai": "Luật về trí tuệ nhân tạo",
+    "tool": [
+     [
+      "vector_search",
+      {
+       "query": "Luật về trí tuệ nhân tạo"
+      },
+      11,
+      []
+     ],
+     [
+      "web_search",
+      {
+       "query": "Luật về trí tuệ nhân tạo Việt Nam"
+      },
+      4,
+      [
+       "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+       "https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+       "https://vietnamnet.vn/luat-tri-tue-nhan-tao-viet-nam-hai-hoa-giua-an-toan-va-phat-trien-2477967.html",
+       "https://cov.gov.vn/tin-tuc/viet-nam-chinh-thuc-co-khung-phap-ly-toan-dien-ve-tri-tue-nhan-tao-168707.html"
+      ]
+     ]
+    ],
+    "buoc": [
+     "câu hỏi nêu một văn bản cụ thể mà không kết quả Pháp Điển nào thuộc văn bản đó"
+    ],
+    "cau": "Luật AI thì sao",
+    "ep_tra_phap_dien_truoc": true,
+    "dat": true,
+    "usd": 0.0628,
+    "tra_loi": "Tính đến thời điểm hiện tại (tháng 12/2026), Việt Nam đã có Luật Trí tuệ nhân tạo (Luật AI) – đây là văn bản pháp luật đầu tiên điều chỉnh toàn diện về lĩnh vực trí tuệ nhân tạo tại Việt Nam:\n\n- Tên chính thức: Luật Trí tuệ nhân tạo số 134/2025/QH15.\n- Hiệu lực: từ ngày 01/3/2026.\n- Phạm vi điều chỉnh: Luật này quy định về nghiên cứu, phát triển, cung cấp, triển khai và sử dụng hệ thống trí tuệ nhân tạo (AI); quyền, nghĩa vụ của tổ chức, cá nhân có liên quan và quản lý nhà nước đối với hoạt động AI tại Việt Nam.\n- Đối tượng áp dụng: Cơ quan, tổ chức, cá nhân Việt Nam và tổ chức, cá nhân nước ngoài tham gia vào hoạt động AI tại Việt Nam.\n- Ngoại lệ: Các hoạt động AI chỉ phục vụ cho mục đích quốc phòng, an ninh, cơ yếu không thuộc phạm vi điều chỉnh của Luật này.\n\nMột số nguyên tắc nổi bật của Luật:\n- Đặt con người là trung tâm, AI là công cụ hỗ trợ, không thay thế vai trò quyết định của con người.\n- Phát triển AI phải bảo đảm an toàn, minh bạch, có trách nhiệm và vì lợi ích con người.\n- Cân bằng giữa thúc đẩy đổi mới sáng tạo và kiểm soát rủi ro, bảo vệ quyền lợi công dân và lợi ích quốc gia.\n\nLuật gồm 8 chương, 35 điều, quy định rõ các nguyên tắc, chính sách, quyền và nghĩa vụ của các bên liên quan, cơ chế quản lý nhà nước, giám sát rủi ro và xử lý vi phạm trong lĩnh vực AI.\n\nBạn có thể tham khảo toàn văn Luật Trí tuệ nhân tạo 2025 tại Thư viện Pháp luật: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx\n\n(Nguồn: Thư viện Pháp luật, Cổng thông tin Chính phủ, Vietnamnet, Cục An toàn thông tin)"
+   },
+   {
+    "lan": 2,
+    "viet_lai": "Luật về trí tuệ nhân tạo",
+    "tool": [
+     [
+      "vector_search",
+      {
+       "query": "Luật về trí tuệ nhân tạo"
+      },
+      11,
+      []
+     ],
+     [
+      "web_search",
+      {
+       "query": "Luật về trí tuệ nhân tạo Việt Nam"
+      },
+      4,
+      [
+       "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+       "https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+       "https://vietnamnet.vn/luat-tri-tue-nhan-tao-viet-nam-hai-hoa-giua-an-toan-va-phat-trien-2477967.html",
+       "https://cov.gov.vn/tin-tuc/viet-nam-chinh-thuc-co-khung-phap-ly-toan-dien-ve-tri-tue-nhan-tao-168707.html"
+      ]
+     ]
+    ],
+    "buoc": [
+     "câu hỏi nêu một văn bản cụ thể mà không kết quả Pháp Điển nào thuộc văn bản đó"
+    ],
+    "cau": "Luật AI thì sao",
+    "ep_tra_phap_dien_truoc": true,
+    "dat": true,
+    "usd": 0.0636,
+    "tra_loi": "Tính đến thời điểm hiện tại (tháng 12/2026), Việt Nam đã có Luật Trí tuệ nhân tạo (Luật AI) – đây là văn bản pháp luật đầu tiên điều chỉnh toàn diện về lĩnh vực trí tuệ nhân tạo tại Việt Nam:\n\n- Tên chính thức: Luật Trí tuệ nhân tạo số 134/2025/QH15.\n- Hiệu lực: từ ngày 01/3/2026.\n\nNội dung chính:\n- Luật quy định về nghiên cứu, phát triển, cung cấp, triển khai và sử dụng hệ thống trí tuệ nhân tạo (AI); quyền, nghĩa vụ của tổ chức, cá nhân liên quan và quản lý nhà nước đối với hoạt động AI tại Việt Nam.\n- Đối tượng áp dụng: cơ quan, tổ chức, cá nhân Việt Nam và nước ngoài tham gia vào hoạt động AI tại Việt Nam.\n- Ngoại lệ: Hoạt động AI chỉ phục vụ cho mục đích quốc phòng, an ninh, cơ yếu không thuộc phạm vi điều chỉnh của Luật này.\n- Luật xác định nguyên tắc phát triển AI là “quản lý để phát triển”, cân bằng giữa kiểm soát rủi ro và thúc đẩy đổi mới sáng tạo, bảo đảm AI phát triển an toàn, minh bạch, có trách nhiệm và vì lợi ích con người.\n- Luật gồm 8 chương, 35 điều, quy định rõ các nguyên tắc, chính sách của Nhà nước đối với AI; quyền, nghĩa vụ và trách nhiệm của các tổ chức, cá nhân tham gia phát triển, cung cấp và sử dụng hệ thống AI; cơ chế quản lý nhà nước, giám sát rủi ro và xử lý vi phạm trong lĩnh vực này.\n\nTham khảo:\n- Văn bản chính thức: Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15 (xem chi tiết tại Thư viện Pháp luật: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx)\n- Tin tức chính phủ: https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm\n\nTóm lại: Đã có Luật Trí tuệ nhân tạo điều chỉnh toàn diện về AI tại Việt Nam, có hiệu lực từ 01/3/2026. Nếu bạn cần trích dẫn điều khoản cụ thể hoặc nội dung chi tiết về quyền, nghĩa vụ, trách nhiệm, quản lý rủi ro… hãy nêu rõ vấn đề bạn quan tâm để mình tra cứu chính xác hơn."
+   },
+   {
+    "lan": 3,
+    "viet_lai": "Luật về trí tuệ nhân tạo",
+    "tool": [
+     [
+      "web_search",
+      {
+       "query": "Luật về trí tuệ nhân tạo tại Việt Nam"
+      },
+      4,
+      [
+       "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx",
+       "https://baochinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+       "https://media.chinhphu.vn/viet-nam-chinh-thuc-co-luat-tri-tue-nhan-tao-ai-102251210164948585.htm",
+       "https://cov.gov.vn/tin-tuc/viet-nam-chinh-thuc-co-khung-phap-ly-toan-dien-ve-tri-tue-nhan-tao-168707.html"
+      ]
+     ]
+    ],
+    "buoc": [],
+    "cau": "Luật AI thì sao",
+    "ep_tra_phap_dien_truoc": false,
+    "dat": true,
+    "usd": 0.0319,
+    "tra_loi": "Việt Nam đã chính thức ban hành Luật Trí tuệ nhân tạo (Luật AI) số 134/2025/QH15, có hiệu lực từ ngày 1/3/2026. Đây là đạo luật đầu tiên điều chỉnh toàn diện về lĩnh vực trí tuệ nhân tạo tại Việt Nam.\n\nMột số điểm chính của Luật Trí tuệ nhân tạo 2025:\n\n- Phạm vi điều chỉnh: Luật quy định về nghiên cứu, phát triển, cung cấp, triển khai và sử dụng hệ thống trí tuệ nhân tạo; quyền, nghĩa vụ của tổ chức, cá nhân liên quan và quản lý nhà nước đối với hoạt động AI tại Việt Nam. (Điều 1 Luật Trí tuệ nhân tạo 2025)\n- Đối tượng áp dụng: Cơ quan, tổ chức, cá nhân Việt Nam và nước ngoài tham gia vào hoạt động AI tại Việt Nam. (Điều 2 Luật Trí tuệ nhân tạo 2025)\n- Luật gồm 8 chương, 35 điều, quy định rõ các nguyên tắc, chính sách của Nhà nước đối với AI; quyền, nghĩa vụ và trách nhiệm của các tổ chức, cá nhân phát triển, cung cấp, sử dụng hệ thống AI; cơ chế quản lý nhà nước, giám sát rủi ro và xử lý vi phạm trong lĩnh vực này.\n- Luật xác định con người là trung tâm, AI phải phục vụ con người, bảo đảm an toàn xã hội, cân bằng giữa thúc đẩy đổi mới sáng tạo và kiểm soát rủi ro.\n\nBạn có thể tham khảo toàn văn Luật Trí tuệ nhân tạo 2025 tại Thư viện Pháp luật: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx\n\nNếu bạn cần tra cứu quy định cụ thể về quyền, nghĩa vụ, trách nhiệm, quản lý rủi ro, xử phạt… trong Luật này, vui lòng nêu rõ nội dung quan tâm để mình hỗ trợ chi tiết hơn."
+   }
+  ]
+ }
+}

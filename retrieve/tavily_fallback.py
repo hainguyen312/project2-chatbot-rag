@@ -1,5 +1,9 @@
+import copy
+import hashlib
 import os
+import threading
 import time
+from collections import OrderedDict
 from dotenv import load_dotenv  # thêm dòng này
 
 load_dotenv()  # load trước khi getenv
@@ -96,10 +100,55 @@ SEARCH_DEPTH = "advanced"
 CREDITS = {"basic": 1, "advanced": 2}  # Tavily tính credit theo độ sâu tìm kiếm
 
 
+# Lưu tạm kết quả tìm trong bộ nhớ của tiến trình: cùng một câu tìm trong 24 giờ không tốn thêm credit. Mất khi khởi động lại. Khoá là mã băm nên không
+# giữ câu tìm; chỉ lưu khi có kết quả (lỗi hay rỗng thì lần sau tìm lại). TAVILY_CACHE_TTL_SECONDS=0 để tắt.
+CACHE_TTL = float(os.getenv("TAVILY_CACHE_TTL_SECONDS", "86400"))
+CACHE_MAX = 500
+_cache: "OrderedDict[str, tuple[float, list[dict]]]" = OrderedDict()
+_cache_lock = threading.Lock()
+
+
+def _cache_key(query: str, top_k: int) -> str:
+    return hashlib.sha256(f"{SEARCH_DEPTH}|{top_k}|{' '.join(query.lower().split())}".encode()).hexdigest()
+
+
+def _cache_get(key: str) -> list[dict] | None:
+    with _cache_lock:
+        luc, kq = _cache.get(key, (0.0, None))
+        if kq is None:
+            return None
+        if time.monotonic() - luc >= CACHE_TTL:
+            del _cache[key]
+            return None
+        return copy.deepcopy(kq)
+
+
+def _cache_set(key: str, kq: list[dict]) -> None:
+    if CACHE_TTL <= 0 or not kq:
+        return
+    with _cache_lock:
+        _cache[key] = (time.monotonic(), copy.deepcopy(kq))
+        _cache.move_to_end(key)
+        while len(_cache) > CACHE_MAX:
+            _cache.popitem(last=False)
+
+
+def het_han_muc(e: BaseException) -> bool:
+    """Tavily từ chối vì hết credit của gói (không phải gọi quá nhanh hay lỗi mạng)."""
+    status = getattr(getattr(e, "response", None), "status_code", None)
+    return status in (432, 433) or "usage limit" in str(e).lower()
+
+
 def search_tavily(query: str, top_k: int = MAX_WEB_RESULTS) -> list[dict]:
     from services import usage_meter
 
     started = time.monotonic()
+    key = _cache_key(query, top_k)
+    cu = _cache_get(key)
+    if cu is not None:
+        print(f"[Tavily] Dùng kết quả đã lưu tạm ({len(cu)} kết quả, 0 credit)", flush=True)
+        usage_meter.record("web_search", "tavily", provider="tavily", units=0, latency_ms=(time.monotonic() - started) * 1000, extra={"cache": True})
+        return cu
     try:
         response = client.search(
             query=f"pháp luật Việt Nam {query}",
@@ -108,8 +157,12 @@ def search_tavily(query: str, top_k: int = MAX_WEB_RESULTS) -> list[dict]:
             include_answer=True,
         )
     except Exception as e:
+        het = het_han_muc(e)
+        if het:
+            print("[Tavily] HẾT HẠN MỨC: Tavily từ chối vì gói đã dùng hết credit. Mọi lần tìm web sẽ rỗng cho tới khi nâng gói hoặc sang kỳ mới.", flush=True)
         print(f"[Tavily] Lỗi search: {e}")
-        usage_meter.record("web_search", "tavily", provider="tavily", units=0, ok=False, latency_ms=(time.monotonic() - started) * 1000)
+        usage_meter.record("web_search", "tavily", provider="tavily", units=0, ok=False, latency_ms=(time.monotonic() - started) * 1000,
+                           extra={"loi": "het_han_muc" if het else type(e).__name__})
         return []
     usage_meter.record("web_search", "tavily", provider="tavily", units=CREDITS.get(SEARCH_DEPTH, 1),
                        latency_ms=(time.monotonic() - started) * 1000, extra={"depth": SEARCH_DEPTH})
@@ -141,4 +194,5 @@ def search_tavily(query: str, top_k: int = MAX_WEB_RESULTS) -> list[dict]:
 
     filtered = _filter_and_score(raw)
     print(f"[Tavily] Trả về {len(filtered)} kết quả sau trust filter")
+    _cache_set(key, filtered)
     return filtered
