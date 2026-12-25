@@ -19,6 +19,8 @@ import { LiveWaveform } from "@/components/chat/LiveWaveform";
 import { VoiceMessage } from "@/components/chat/VoiceMessage";
 import { MemoryPanelButton } from "@/components/chat/MemoryPanel";
 import { AuthButton } from "@/components/auth/AuthButton";
+import { AuthModal } from "@/components/auth/AuthModal";
+import { DangNhapDeGui, HOP_CON_CHU, HOP_DE_HOI, useVeONhap } from "@/components/huong-dan/DangNhapDeGui";
 import { useAuth } from "@/hooks/useAuth";
 import { getOrCreateAnonId } from "@/lib/anon-id";
 import { useThemeMode } from "@/hooks/useThemeMode";
@@ -41,7 +43,7 @@ import { PrepareCard, type PrepareChoice } from "@/components/review/PrepareCard
 import { chonSan, type PrepareResult } from "@/lib/review-v2";
 import { RegionsCard } from "@/components/review/RegionsCard";
 import { type PrepareCoVung, anhXaTuIntake } from "@/lib/handwriting";
-import { OFFICE_3D } from "@/lib/flags";
+import { HUONG_DAN, OFFICE_3D } from "@/lib/flags";
 import { composeText, statusText } from "@/lib/chat-status";
 import { useFlip, useFreshFrom } from "@/hooks/useMotion";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
@@ -212,6 +214,10 @@ export default function ChatPage() {
   const { user: authUser, loading: authLoading, getIdToken } = useAuth();
   // Khách vãng lai bị chặn: mọi tính năng gọi LLM cần đăng nhập (server cũng kiểm).
   const needLogin = !authLoading && !authUser;
+  /** Cờ HUONG_DAN: khách gõ được, chỉ không gửi được. Đang tải trạng thái đăng nhập cũng chưa cho gửi. */
+  const khoaGui = needLogin || (HUONG_DAN && !authUser);
+  const [moDangNhap, setMoDangNhap] = useState(false);
+  useVeONhap(inputRef, needLogin, authUser?.uid ?? null);
   const [anonId, setAnonId]               = useState<string>("");
   useEffect(() => { setAnonId(getOrCreateAnonId()); }, []);
   // user_id ưu tiên Firebase uid khi đã login, fallback demo id ẩn danh
@@ -335,8 +341,11 @@ export default function ChatPage() {
 
   // Ô nhập tự giãn: thu về một dòng khi đã gửi xong
   useEffect(() => {
-    if (!input && inputRef.current) inputRef.current.style.height = "auto";
-  }, [input]);
+    const o = inputRef.current;
+    if (!o || (input && !HUONG_DAN)) return;
+    o.style.height = "auto";
+    if (input) o.style.height = `${Math.min(o.scrollHeight, 200)}px`;   // chữ điền sẵn, và lúc ô hẹp lại vì hiện thêm nút sau khi đăng nhập
+  }, [input, needLogin]);
 
   // Lịch sử chat (/api/chats) chỉ dành cho người đã đăng nhập: server lấy uid từ ID token.
   const chatOwner = authUser?.uid ?? null;
@@ -593,6 +602,7 @@ export default function ChatPage() {
     e?.preventDefault();
     // Chặn re-entrant: nếu đang xử lý 1 request trước đó, bỏ qua submit này.
     if (sendingRef.current) return;
+    if (HUONG_DAN && !authUser) { if (needLogin) setMoDangNhap(true); return; }
     let promptSent = (daXet ?? override ?? input).trim();
     if (!promptSent && !(REVIEW_IN_CHAT && attached && !plain)) return;
     if (needLogin) {
@@ -2086,9 +2096,9 @@ export default function ChatPage() {
                           onSend();
                         }
                       }}
-                      disabled={sending || needLogin}
+                      disabled={sending || (needLogin && !HUONG_DAN)}
                       aria-label="Câu hỏi của bạn"
-                      placeholder={needLogin ? "Đăng nhập (nút ở góc trên) để bắt đầu hỏi đáp"
+                      placeholder={needLogin && !HUONG_DAN ? "Đăng nhập (nút ở góc trên) để bắt đầu hỏi đáp"
                         : REVIEW_IN_CHAT && attached ? "Thêm câu hỏi về văn bản (không bắt buộc)…"
                         : queryMode === "situation" ? "Kể tình huống…" : "Gõ câu hỏi…"}
                       className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] leading-relaxed outline-none placeholder:text-[var(--text-muted)] disabled:opacity-70"
@@ -2141,10 +2151,10 @@ export default function ChatPage() {
                   <button
                     type={audioBlob ? "button" : "submit"}
                     onClick={audioBlob ? sendVoice : undefined}
-                    disabled={loading || sending || needLogin || (!audioBlob && !input.trim() && !(REVIEW_IN_CHAT && attached))}
+                    disabled={loading || sending || khoaGui || (!audioBlob && !input.trim() && !(REVIEW_IN_CHAT && attached))}
                     title="Gửi câu hỏi" aria-label="Gửi câu hỏi"
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors enabled:hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed"
-                    style={(loading || sending || needLogin || (!audioBlob && !input.trim() && !(REVIEW_IN_CHAT && attached)))
+                    style={(loading || sending || khoaGui || (!audioBlob && !input.trim() && !(REVIEW_IN_CHAT && attached)))
                       ? { background: "var(--bg-hover)", color: "var(--text-muted)" }
                       : { background: "var(--accent)", color: "var(--text-on-accent)" }}
                   >
@@ -2152,6 +2162,7 @@ export default function ChatPage() {
                   </button>
                 </div>
                 </ViewTransition>
+                {HUONG_DAN && needLogin && <DangNhapDeGui coChu={!!input.trim()} onMo={() => setMoDangNhap(true)} />}
                 <p className="mt-2 text-center text-xs" style={{ color: "var(--text-muted)" }}>
                   {REVIEW_IN_CHAT && isEmpty && !needLogin && (
                     <span className="block pb-0.5">Kéo thả hoặc bấm <Paperclip size={11} className="inline align-[-1px]" aria-label="đính kèm" /> để gửi hợp đồng cần rà soát.</span>
@@ -2167,8 +2178,8 @@ export default function ChatPage() {
                   {SUGGESTIONS.map((sg, i) => (
                     <li key={sg.q} className="anim-fade-up" style={{ animationDelay: `${120 + i * 60}ms` }}>
                       <button
-                        type="button" disabled={sending || needLogin}
-                        onClick={() => onSend(undefined, sg.q)}
+                        type="button" disabled={sending || (needLogin && !HUONG_DAN)}
+                        onClick={() => { if (HUONG_DAN && !authUser) { setInput(sg.q); inputRef.current?.focus(); } else void onSend(undefined, sg.q); }}
                         className="group flex h-full w-full flex-col gap-1 rounded-2xl px-4 py-3 text-left transition-[background,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] disabled:opacity-60 disabled:hover:translate-y-0"
                         style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
                       >
@@ -2213,6 +2224,7 @@ export default function ChatPage() {
           </div>
         </main>
 
+        {moDangNhap && needLogin && <AuthModal onClose={() => setMoDangNhap(false)} tieuDe={HOP_DE_HOI} moTa={input.trim() ? HOP_CON_CHU : undefined} />}
         {xoaChat && authUser && (
           <XoaChat uid={authUser.uid} token={getIdToken} ten={xoaChat.ten} the={xoaChat.the} onXoa={(giu) => removeChat(xoaChat.id, giu)} onDong={() => setXoaChat(null)} />
         )}

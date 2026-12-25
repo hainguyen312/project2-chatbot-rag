@@ -66,3 +66,8 @@ def test_drafting_flags_wired_and_off_by_default():
     # mẫu chưa đối chiếu không có đường nào lên production
     for f in ("docker-compose.prod.yml", ".env.prod.example"):
         assert "ALLOW_NHAP" not in (ROOT / f).read_text(encoding="utf-8")
+
+
+def test_first_time_guide_wired_and_off_by_default():
+    assert "NEXT_PUBLIC_HUONG_DAN" in _next_public_used()
+    assert COMPOSE["services"]["frontend"]["build"]["args"]["NEXT_PUBLIC_HUONG_DAN"] == "${NEXT_PUBLIC_HUONG_DAN:-0}"
