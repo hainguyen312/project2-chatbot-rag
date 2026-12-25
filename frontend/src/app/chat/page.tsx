@@ -21,6 +21,8 @@ import { MemoryPanelButton } from "@/components/chat/MemoryPanel";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { DangNhapDeGui, HOP_CON_CHU, HOP_DE_HOI, useVeONhap } from "@/components/huong-dan/DangNhapDeGui";
+import { GiuCho, HuongDanCuoi, HuongDanTrong, LuuY } from "@/components/huong-dan/HuongDanHoi";
+import { useHuongDan } from "@/hooks/useHuongDan";
 import { useAuth } from "@/hooks/useAuth";
 import { getOrCreateAnonId } from "@/lib/anon-id";
 import { useThemeMode } from "@/hooks/useThemeMode";
@@ -280,6 +282,9 @@ export default function ChatPage() {
   const isEmpty = !activeChat?.messages?.length;
   const composerRef = useRef<HTMLFormElement>(null);
   useFlip(composerRef, isEmpty, isEmpty);
+  const hd = useHuongDan({ uid: authUser?.uid ?? null, daTai: initialized, chats, chat: activeChat, chu: input, ban: sending, oNhap: inputRef });
+  /** Câu mẫu: khách thì điền vào ô, đã đăng nhập thì gửi luôn. */
+  const hoiMau = (q: string) => { if (HUONG_DAN && !authUser) { setInput(q); inputRef.current?.focus(); } else void onSend(undefined, q); };
   const freshFrom = useFreshFrom(activeChat?._id ?? null, activeChat?.messages?.length ?? 0);
 
   // Bước 4c: chỉ hiện giá trị thật ở trình duyệt có bảng ánh xạ; server và LLM chỉ thấy nhãn
@@ -706,6 +711,7 @@ export default function ChatPage() {
     } else {
       setInput("");
       setPendingChatId(chatId);
+      hd.daGui(chatId);
     }
     setPendingStatus(null);
 
@@ -1838,7 +1844,7 @@ export default function ChatPage() {
               </header>
 
               {/* Hội thoại + ô nhập. Trống: lời chào, ô nhập, gợi ý đứng giữa; có tin: ô nhập trượt xuống đáy */}
-              <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? "justify-center-safe overflow-y-auto py-8" : ""}`}>
+              <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? `justify-center-safe overflow-y-auto ${hd.buoc1 ? "py-3" : "py-8"}` : ""}`}>
               {!isEmpty && activeChat ? (
               // "relative": chữ ẩn cho trình đọc màn hình trên thẻ nằm trong vùng cuộn này; không có thì chúng kéo dài cả trang và trang bị trượt lên
               <div className={`${soanDuoc ? "relative " : ""}flex-1 overflow-y-auto`}>
@@ -1879,6 +1885,7 @@ export default function ChatPage() {
                         m={hienTin(m)} idx={idx} chatId={activeChat._id}
                         isSelected={selectedMsgIdx === idx}
                         onSelect={(passages, focusIndex) => {
+                          hd.daMoCanCu(idx);
                           if (focusIndex != null && focusIndex >= 0) {
                             // Bấm chip căn cứ: luôn mở panel và nhảy tới đúng điều luật
                             setKhung({ loai: "can_cu", passages, idx, focus: { index: focusIndex, nonce: Date.now() } });
@@ -1953,22 +1960,26 @@ export default function ChatPage() {
                         onHoiLuat={(c) => { setChoSua(choSua.doi || choSua.hoi ? { ...choSua, luat: null } : null); void onSend(undefined, c, true); }}
                         onGuiCau={() => { const c = choSua.cau; setChoSua(null); void onSend(undefined, c, true); }} />
                     )}
+                    <HuongDanCuoi hd={hd} ban={sending} onHoi={hoiMau} loai={soanDuoc ? loaiSoan : []} onSoan={() => setMenuSoan(true)} />
                     <div ref={bottomRef} />
                   </div>
                 </div>
               </div>
               ) : (
-                <section className="anim-fade-up mx-auto w-full px-4 pb-6 text-center md:pb-10" style={{ maxWidth: "var(--reading-width)" }}
+                <>
+                <section className={`anim-fade-up mx-auto w-full px-4 text-center ${hd.buoc1 ? "pb-4" : "pb-6 md:pb-10"}`} style={{ maxWidth: "var(--reading-width)" }}
                   aria-labelledby="empty-title">
-                  <LottiePlayer src="/lottie/hero-seal.json" width={120} height={90} delay={150} className="mx-auto mb-2" />
+                  {!hd.buoc1 && <LottiePlayer src="/lottie/hero-seal.json" width={120} height={90} delay={150} className="mx-auto mb-2" />}
                   <h2 id="empty-title" className="font-display text-[30px] leading-[1.15] md:text-[40px]"
                     style={{ color: "var(--text-primary)" }}>
                     <TypeText parts="Bạn đang gặp vấn đề pháp lý gì?" delay={250} onceKey="chat-empty" />
                   </h2>
-                  <p className="mx-auto mt-3 max-w-[34rem] text-[15px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                  {!hd.buoc1 && <p className="mx-auto mt-3 max-w-[34rem] text-[15px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                     Hỏi bằng lời của bạn. Mỗi câu trả lời dẫn điều luật cụ thể để bạn tự kiểm tra lại.
-                  </p>
+                  </p>}
                 </section>
+                <HuongDanTrong hd={hd} ban={sending} onHoi={hoiMau} />
+                </>
               )}
 
               {/* Input form */}
@@ -2164,22 +2175,23 @@ export default function ChatPage() {
                 </ViewTransition>
                 {HUONG_DAN && needLogin && <DangNhapDeGui coChu={!!input.trim()} onMo={() => setMoDangNhap(true)} />}
                 <p className="mt-2 text-center text-xs" style={{ color: "var(--text-muted)" }}>
-                  {REVIEW_IN_CHAT && isEmpty && !needLogin && (
+                  {REVIEW_IN_CHAT && isEmpty && !needLogin && !hd.buoc1 && (
                     <span className="block pb-0.5">Kéo thả hoặc bấm <Paperclip size={11} className="inline align-[-1px]" aria-label="đính kèm" /> để gửi hợp đồng cần rà soát.</span>
                   )}
-                  Thông tin chỉ để tham khảo, không thay thế tư vấn của luật sư.
+                  {HUONG_DAN ? <LuuY hd={hd} ban={sending} /> : "Thông tin chỉ để tham khảo, không thay thế tư vấn của luật sư."}
                 </p>
                 </div>
               </form>
 
-              {isEmpty && (
+              {HUONG_DAN && isEmpty && <GiuCho o={composerRef} khoa={hd.khoa && `${hd.khoa}${hd.coChu}`} />}
+              {isEmpty && !hd.buoc1 && (
                 <ul className="mx-auto grid w-full gap-2 px-3 pt-2 sm:grid-cols-2 md:px-5" style={{ maxWidth: "var(--reading-width)" }}
                   aria-label="Câu hỏi gợi ý">
                   {SUGGESTIONS.map((sg, i) => (
                     <li key={sg.q} className="anim-fade-up" style={{ animationDelay: `${120 + i * 60}ms` }}>
                       <button
                         type="button" disabled={sending || (needLogin && !HUONG_DAN)}
-                        onClick={() => { if (HUONG_DAN && !authUser) { setInput(sg.q); inputRef.current?.focus(); } else void onSend(undefined, sg.q); }}
+                        onClick={() => hoiMau(sg.q)}
                         className="group flex h-full w-full flex-col gap-1 rounded-2xl px-4 py-3 text-left transition-[background,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] disabled:opacity-60 disabled:hover:translate-y-0"
                         style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
                       >
