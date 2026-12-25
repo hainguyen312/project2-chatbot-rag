@@ -9,6 +9,7 @@ import { dungVanBan } from "@/lib/draft-build";
 import { tenBan, tenFile } from "@/lib/draft-doc";
 import { taiLieu } from "@/lib/draft-docx";
 import { dung, hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
+import KHAI_BAO_UQ from "./fixtures/draft-uy-quyen.json";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 
@@ -63,6 +64,34 @@ describe("xem trước và Word ra cùng nội dung", () => {
       cleanup();
     }
   }, 30_000);
+
+  const UQ = KHAI_BAO_UQ as unknown as MauVanBan;
+  const NEN_UQ: GiaTri = { loai_viec: "nop_nhan", mo_ta_viec: "hồ sơ nhập học", noi_lam: "Trường Thử", thu_lao: "khong", thoi_han_kieu: "xong_viec", uy_quyen_lai: "khong", uq_ho_ten: "Nguyễn Văn An", duq_ho_ten: "Trần Thị Bưởi" };
+
+  it.each(["mot", "hai"])("giấy uỷ quyền, %s người ký: từng dòng giống nhau; địa danh, ngày tháng canh phải ngay trên chỗ ký, cách một dòng, không chèn dấu cách", async (nguoi_ky) => {
+    const ks = dungVanBan(UQ, { ...NEN_UQ, nguoi_ky }), z = await moWord(ks), xml = strFromU8(z["word/document.xml"]);
+    const dau = Object.keys(z).filter((f) => /^word\/header\d*\.xml$/.test(f)).flatMap((f) => dongWord(strFromU8(z[f])));
+    expect([...dau, ...dongWord(xml)]).toEqual(dongXem(ks));
+    const p = xml.slice(0, xml.indexOf("<w:tbl>")).match(/<w:p>.*?<\/w:p>/g)!.at(-1)!;                     // không còn đoạn nào chen giữa dòng này và chỗ ký
+    expect(p).toMatch(/<w:jc w:val="right"\/>/); expect(p).toMatch(/w:before="276"/);
+    const chu = dongWord(`<w:p xmlns:w="${W}">${p.replace(/^<w:p>|<\/w:p>$/g, "")}</w:p>`);
+    expect(chu).toEqual([UQ.van_ban.truoc_ky]);
+    const xem = [...document.querySelectorAll("[data-dong]")].find((e) => e.textContent === UQ.van_ban.truoc_ky)!;
+    expect(xem.className).toContain("text-right"); expect(xem.className).toContain("mt-[1.6em]");
+  });
+
+  it("hai người ký: tên hai bên cùng một hàng, cả khi một bên có thêm câu xác nhận; áp dụng cho mọi mẫu", async () => {
+    const NO = KHAI_BAO_NO as unknown as MauVanBan;
+    for (const [mau, v, ten] of [[UQ, { ...NEN_UQ, nguoi_ky: "hai" }, ["Nguyễn Văn An", "Trần Thị Bưởi"]], [VAY, NEN, ["Ông/Bà Trần Thị Bưởi", "Ông/Bà Lê Văn Cam"]], [NO, NEN, ["Ông/Bà Trần Thị Bưởi", "Ông/Bà Lê Văn Cam"]]] as [MauVanBan, GiaTri, string[]][]) {
+      const ks = dungVanBan(mau, v), d = new DOMParser().parseFromString(strFromU8((await moWord(ks))["word/document.xml"]), "application/xml");
+      const hang = [...d.getElementsByTagNameNS(W, "tr")].map((r) => [...r.getElementsByTagNameNS(W, "tc")].map((c) => c.textContent));
+      expect(hang.length).toBe(2);
+      expect(hang[1]).toEqual(ten);
+      const { container } = render(<KhoiView khoi={ks} />), o = [...container.querySelector(".grid")!.children];
+      expect(o.slice(2).map((e) => e.textContent)).toEqual(ten);                                          // lưới hai cột: hai ô cuối là một hàng
+      cleanup();
+    }
+  });
 
   it("đoạn căn đều hai bên không có ngắt dòng bên trong (Word sẽ kéo giãn dòng ngắn)", async () => {
     const xml = strFromU8((await moWord(dungVanBan(VAY, { ...NEN, hinh_thuc_giao: "chuyen_khoan" })))["word/document.xml"]);

@@ -1,7 +1,9 @@
 # Bảng đối chiếu: giấy uỷ quyền làm một việc đơn giản
 
-Mẫu: `services/drafting/types/uy_quyen_don_gian.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 24/12/2026; chủ dự án chưa duyệt; chưa có người
-có chuyên môn luật đọc.
+Mẫu: `services/drafting/types/uy_quyen_don_gian.yaml`, phiên bản 1, mức `thu_nghiem`. AI đối chiếu ngày 24/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 26/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Phạm vi:** một cá nhân uỷ quyền cho một cá nhân nộp hồ sơ, nhận giấy tờ, nhận bưu phẩm hoặc nhận hàng, không thù lao. Không dùng để nhận tiền, lương
 hưu, trợ cấp, vay, mua bán, chuyển quyền sở hữu tài sản, việc nhà đất, đăng ký hay sang tên xe, ly hôn, việc ở Toà án.
