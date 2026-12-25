@@ -5,6 +5,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { banGui, cachIn, dungVanBan, oConThieu, phanLuu } from "@/lib/draft-build";
 import { catVanBan, docVanBan, moiVanBan, xoaVanBan, type Ban, type LienKet, type VanBan } from "@/lib/draft-doc";
+import { conLaChu } from "@/lib/chu-phien";
 import { DRAFTING } from "@/lib/drafting";
 import { hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
 
@@ -48,6 +49,7 @@ const dat = (uid: string, d: TinhTrang | null) => { tt = { uid, d }; bao(); };
 const khoaNho = (uid: string) => `draft-quyen:${uid}`;
 function docNho(uid: string): string | null { try { return localStorage.getItem(khoaNho(uid)); } catch { return null; } }
 function ghiNho(uid: string, d: "soan" | "van" | null): void {
+  if (!conLaChu(uid)) return;                                       // đã đăng xuất hoặc đổi người trong lúc chờ máy chủ
   try { if (d) localStorage.setItem(khoaNho(uid), d); else localStorage.removeItem(khoaNho(uid)); } catch { /* không nhớ được thì lần sau hỏi lại */ }
 }
 /** Được hiện thẻ và nút soạn cho tài khoản này. */
@@ -96,7 +98,7 @@ export function choDuocSoan(uid: string, ms = 3000): boolean | Promise<boolean> 
 /** null: chưa biết. `uid` null: chưa đăng nhập, không hỏi. */
 export function useTinhTrang(uid: string | null, token: LayToken): TinhTrang | null {
   useEffect(() => {
-    if (!uid || tt?.uid === uid) return;
+    if (!uid || tt?.uid === uid || !conLaChu(uid)) return;          // hiệu ứng có thể chạy sau khi vừa đăng xuất: không hỏi thay người đã đi
     dat(uid, null);
     void taiTinhTrang(uid, token);
   }, [uid, token]);
