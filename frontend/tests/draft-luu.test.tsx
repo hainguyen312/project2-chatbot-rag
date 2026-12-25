@@ -533,6 +533,67 @@ describe("đổi người dùng trên cùng máy", () => {
     expect(khoLuuTru()).not.toContain("draft-doc");
     expect(doiMa("u1", "0", "1")).toBe(false);
   });
+
+  const hoiQuyen = () => goi.filter((g) => g.url === "/api/drafting/storage").length;
+  const dauQuyen = () => Object.keys({ ...localStorage }).filter((k) => k.startsWith("draft-quyen"));
+
+  it("đăng xuất đúng lúc khung văn bản vừa hiện, trước khi khung kịp hỏi quyền lưu: không hỏi, không để lại dấu vết; đăng nhập lại thì hỏi lại", async () => {
+    ghiDuoc = false;
+    await mo("chat");
+    await waitFor(() => expect(dauQuyen()).toEqual(["draft-quyen:u1"]));
+    let truoc = -1;
+    // Trang vừa vẽ khung thì báo đăng xuất ngay: hiệu ứng của khung chưa chạy
+    const rinh = new MutationObserver(() => {
+      if (truoc >= 0 || !document.querySelector('[role=dialog][aria-labelledby$="-ten"]')) return;
+      truoc = hoiQuyen();
+      auth.nghe?.(null);
+    });
+    rinh.observe(document.body, { childList: true, subtree: true });
+    await soan("vay", "Bên cho vay").catch(() => null);                                // khung có thể đã đóng vì đăng xuất
+    await waitFor(() => expect(truoc).toBeGreaterThan(0));
+    rinh.disconnect();
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(hoiQuyen()).toBe(truoc);
+    expect(dauQuyen()).toEqual([]);
+    cleanup();
+
+    ghiDuoc = true; goi = [];
+    chats = [{ _id: "c1", title: "Chat một", title_source: "auto", pinned: false, messages: [] }];
+    await mo("chat");
+    const khung = await soan("vay", "Bên cho vay");
+    expect(await within(khung).findByRole("button", { name: "Lưu vào tài khoản" })).toBeTruthy();
+    expect(hoiQuyen()).toBe(1);
+  }, 40_000);
+
+  it("xoá một văn bản, đăng xuất trước khi máy chủ trả lời: không ghi lại dấu vết", async () => {
+    const { xoaDaLuu } = await import("@/lib/draft-luu");
+    docs = [{ id: "a1", ma_the: "m1", loai: "vay", mo_duoc: true, ban: [] }];
+    await mo("chat");
+    await waitFor(() => expect(dauQuyen()).toEqual(["draft-quyen:u1"]));
+    let tha = () => {};
+    const cho = new Promise<void>((ok) => { tha = ok; });
+    vi.stubGlobal("fetch", vi.fn(async (i: RequestInfo | URL, init?: RequestInit) => { if (init?.method === "DELETE") await cho; return mayChu(i, init); }));
+    const truoc = hoiQuyen(), xoa = xoaDaLuu("u1", async () => "tok-u1", "a1");
+    await act(async () => { auth.nghe!(null); });
+    expect(dauQuyen()).toEqual([]);
+    tha();
+    expect(await xoa).toBeNull();
+    await waitFor(() => expect(hoiQuyen()).toBe(truoc + 1));                              // xoá xong vẫn hỏi lại như cũ, chỉ không ghi
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(docs).toEqual([]);
+    expect(dauQuyen()).toEqual([]);
+  }, 40_000);
+
+  it.each([["bình thường", false], ["trình duyệt chặn sessionStorage", true]] as const)("đăng nhập, %s: vẫn hỏi máy chủ và nhớ quyền", async (_t, chan) => {
+    const { chuPhien } = await import("@/lib/chu-phien");
+    if (chan) vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => { throw new DOMException("chặn", "SecurityError"); });
+    await mo("chat");
+    await waitFor(() => expect(dauQuyen()).toEqual(["draft-quyen:u1"]));
+    expect(chuPhien()).toBe(chan ? null : "u1");
+    expect(hoiQuyen()).toBe(1);
+    expect(goi.find((g) => g.url === "/api/drafting/storage")!.toan).toContain("tok-u1");
+    expect((await screen.findAllByRole("link", { name: "Văn bản của tôi" })).length).toBeGreaterThan(0);
+  }, 40_000);
 });
 
 describe("DRAFTING_USERS: tài khoản không được soạn, trên bản build có bật soạn thảo", () => {
