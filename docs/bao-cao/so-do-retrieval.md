@@ -103,3 +103,32 @@ Ba lỗi tìm thấy, chưa sửa, đã ghi thành test đánh dấu "lỗi đã
 - Tệp `BoPhapDien_25122026.zip` không có trên máy này. Số liệu bản mới lấy từ bản đã giải nén ở thư mục chính (209 đề mục, 67.881 điều, khớp số chủ dự án đã kiểm).
 - Bộ câu viết tay trong `eval_retrieval_nogt.py` có **42 câu**, không phải 50.
 - Chạy lại mục 3: `python evaluation/eval_linh_vuc_thieu.py --hits <kết quả tìm>`; kết quả ở `evaluation/results/linh_vuc_thieu_20261225.json`.
+
+## 6. Bảng đợt 1 trong đồ án
+
+Bảng `tab_dot1.tex` lấy số từ `legacy/evaluation/results/results.json`. Số trong tệp đó sai: Hit@10 là 0,84 và 0,82 trên 5 câu, trong khi 5 câu chỉ có thể cho 0; 0,2; 0,4; 0,6; 0,8 hoặc 1.
+
+**Đối chiếu ba tệp:**
+
+- `rerank.json` khớp hoàn toàn với `retrieval_evaluation_results_1.json`, tệp có kết quả của từng câu. Tính lại trung bình từ từng câu cũng ra đúng số trong `rerank.json`.
+- `results.json` có cùng khung (4 chiến lược, 5 mức k, 5 chỉ số, 100 số). So với `rerank.json`: **90 số cao hơn, 10 số bằng, không số nào thấp hơn**; các số cao hơn gấp 1,01 đến 1,35 lần.
+
+**Lịch sử git:** `results.json` có từ commit đầu tiên (`71cb19a`, 24/3/2026, "init commit"), cùng lúc với `rerank.json` và ba tệp kết quả chi tiết. Nội dung chưa đổi lần nào; commit `6ad43fe` (16/11/2026) chỉ chuyển thư mục. Không có code nào trong ba commit chạm tới tệp này ghi ra tên `results.json`; script đánh giá ghi ra `retrieval_evaluation_results*.json`. Git không cho biết tệp được tạo thế nào.
+
+**Đã sửa:** script lấy số từ `rerank.json`, tính lại từ từng câu và dừng nếu không khớp hoặc gặp số không thể xảy ra. Bảng mới: `docs/bao-cao/bang-do-an/tab_dot1.tex`.
+
+| Chiến lược | P@10 cũ → mới | Hit@10 cũ → mới | nDCG@10 cũ → mới | MRR cũ → mới |
+|---|---|---|---|---|
+| Vector nội dung | 0,195 → 0,180 | 0,84 → 0,80 | 0,444 → 0,414 | 0,561 → 0,540 |
+| Vector + độ trùng từ | 0,200 → 0,180 | 0,82 → 0,80 | 0,504 → 0,467 | 0,696 → 0,667 |
+| Vector tên điều + độ trùng từ | 0,334 → 0,280 | 1,00 → 1,00 | 0,669 → 0,652 | 0,879 → 0,833 |
+| Vector tên điều + LLM chấm lại | 0,356 → 0,340 | 1,00 → 1,00 | 0,891 → 0,861 | 0,949 → 0,900 |
+
+Thứ tự bốn chiến lược không đổi. Tệp nguồn không ghi tên model đã dùng để chấm lại, nên bảng không nêu được.
+
+**Rà các bảng khác** do script sinh: các tỉ lệ theo câu ở bảng truy xuất, trọng số và bộ nhớ đều có thể xảy ra với cỡ mẫu của chúng; số trung bình khớp với số từng câu. Hai điểm nên ghi chú trong quyển, không phải lỗi:
+
+- Số vector ở Milvus (66.751) nhiều hơn số điều (66.706) 45 dòng; chưa tìm nguyên nhân.
+- Bảng dữ liệu là ảnh chụp ngày 16/11/2026, trước khi nạp bản Pháp Điển 4/12/2026.
+
+Thư mục quyển đồ án không có trong repo, nên các câu văn trích số cũ (0,84; 0,82; 0,891…) phải sửa tay.
