@@ -261,7 +261,11 @@ def test_storage_lists_only_types_that_open_a_card(goi, moi_truong):
     moi_truong.setenv(flags.TYPES, "vay,xac_nhan_no,uy_quyen_don_gian,thue_nha,ban_xe")
     moi_truong.setenv(flags.ALLOW_NHAP, "1")
     ds = goi("a", "GET", "/storage").json()["loai"]
-    assert [x["ma"] for x in ds] == ["vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha"] and all(x["ten"] and x["mo_ta"] for x in ds)
+    assert [x["ma"] for x in ds] == ["vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha", "ban_xe"] and all(x["ten"] and x["mo_ta"] for x in ds)
+    from datetime import date
+    from services.drafting import types as khai_bao_loai
+    moi_truong.setattr(khai_bao_loai, "hom_nay", lambda: date(2027, 7, 1))                 # mẫu thuê nhà hết hạn: không mở được thẻ nữa
+    assert [x["ma"] for x in goi("a", "GET", "/storage").json()["loai"]] == ["vay", "xac_nhan_no", "uy_quyen_don_gian", "ban_xe"]
     moi_truong.setenv(flags.TYPES, "vay")
     assert [x["ma"] for x in goi("a", "GET", "/storage").json()["loai"]] == ["vay"]
 

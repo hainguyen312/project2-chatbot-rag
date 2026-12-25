@@ -69,7 +69,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   if (url === "/api/drafting/types/xac_nhan_no") return ok({ ...NO, ra_soat: "vay" });
   if (url === "/api/drafting/types/uy_quyen_don_gian") return ok({ ...KHAI_BAO_UQ, ra_soat: null });
   const moi = MOI.find((m) => url === `/api/drafting/types/${m.ma}`);
-  if (moi) return ok({ ...moi.mau, ra_soat: moi.ma });
+  if (moi) return ok({ ...moi.mau, ra_soat: MAU_MOI[moi.ma].khong_ra_soat ? null : moi.ma });
   if (url === "/api/review/prepare") return ok(CHUAN_BI);
   if (url === "/api/review") return new Response(`data: ${JSON.stringify(KET_QUA)}\n\n`, { status: 200 });
   if (url.endsWith("/settings")) return ok({ mode: "off" });
@@ -344,6 +344,16 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     await taiWord(khung, /^[A-Z][a-z ]+ \d\d-\d\d-\d{4}\.docx$/);
     soiGoi(goi.slice(truoc), DAU);
     sach();
+    if (MAU_MOI[ma].khong_ra_soat) {                  // chưa rà soát được loại này: không có nút, không có gì được gửi đi
+      expect(within(khung).queryByRole("button", { name: "Rà soát bản này" })).toBeNull();
+      fireEvent.keyDown(khung, { key: "Escape" });
+      await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
+      await gui("Vay tiền không trả thì sao?", TRA_LOI);
+      await waitFor(() => expect(JSON.stringify(luu)).toContain("Theo quy định thì được."), { timeout: 4000 });
+      expect(goi.some((g) => g.url.startsWith("/api/review"))).toBe(false);
+      sach();
+      return;
+    }
     fireEvent.click(within(khung).getByRole("button", { name: "Rà soát bản này" }));
     expect(goi.some((g) => g.url.startsWith("/api/review"))).toBe(false);
     await act(async () => { fireEvent.click(within(khung).getByRole("button", { name: "Đồng ý, gửi rà soát" })); });

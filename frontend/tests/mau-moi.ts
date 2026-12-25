@@ -4,12 +4,15 @@ import DAT_COC from "./fixtures/draft-dat-coc.json";
 import THUE_NHA from "./fixtures/draft-thue-nha.json";
 import MUA_BAN from "./fixtures/draft-mua-ban.json";
 import DICH_VU from "./fixtures/draft-dich-vu.json";
+import BAN_XE from "./fixtures/draft-ban-xe.json";
 
 export type MauMoi = {
   mau: MauVanBan;
   /** Hai vai và tiền tố ô của mỗi vai. */
   vai: [[string, string], [string, string]];
   so_to_hop: number;
+  /** Bộ rà soát chưa có loại này: thẻ không có nút rà soát, không có file ở evaluation/drafting_review. */
+  khong_ra_soat?: true;
   /** Đủ mọi ô, dùng làm nền khi thử từng cách chọn. */
   day_du: GiaTri;
   /** Ba bản Word để đọc: [tên file, bên của người dùng, giá trị]. */
@@ -54,6 +57,11 @@ const MUA: GiaTri = {
 const VIEC: GiaTri = {
   ...NGUOI("cung_ung", 1), ...NGUOI("su_dung", 2), ...KY, ...CK, cong_viec: "thiết kế logo và bộ nhận diện cho quán cà phê", ket_qua: "ba phương án logo, một bộ file in và file gốc, in rõ ở khổ 2 cm", cach_lam: "tu_chu", noi_lam: "tại nhà bên cung ứng dịch vụ", vat_tu: "ben_cung_ung",
   ngay_bat_dau: "04/01/2027", han_ban_giao: "04/02/2027", cach_tinh: "tron_goi", thu_lao: "6.000.000", tam_ung: "2.000.000", so_ngay_tra: "5", ngay_xem: "3", so_lan_sua: "2", san_pham: "so_huu", bao_truoc: "7", thoa_thuan_khac: "bên cung ứng dịch vụ được đưa logo vào hồ sơ năng lực",
+};
+const XE: GiaTri = {
+  ...NGUOI("ban", 1), ...NGUOI("mua", 2), ...KY, ...CK, chu_xe: "ben_ban", vuong_mac: "khong", so_huu: "chung", loai_xe: "o_to", mo_ta_xe: "nhãn hiệu Ví Dụ, số loại VD5, màu trắng, sản xuất năm 2021", bien_so: "00A-000.11", so_khung: "VDKHUNG0000001", so_may: "VDMAY000001",
+  bien_dau_gia: "ban_kem", loi_da_biet: "đã thay đèn trước, xước sườn phải", giay_to: "hai chìa khoá, sổ bảo hành", gia: "420.000.000", cach_tra: "giu_lai", tien_giu_lai: "20.000.000", ngay_giao: "12/01/2027", noi_giao: "nhà bên bán, thôn Đoài",
+  phi_sang_ten: "ben_mua", thoa_thuan_khac: "bên bán rửa xe trước khi giao",
 };
 
 export const MAU_MOI: Record<string, MauMoi> = {
@@ -103,5 +111,17 @@ export const MAU_MOI: Record<string, MauMoi> = {
     ],
     spy: { ...SPY("cung_ung", "su_dung"), ...CK_SPY, cong_viec: "CONGVIECZQ", ket_qua: "KETQUAZQ", cach_lam: "tu_chu", noi_lam: "NOILAMZQ", vat_tu: "ben_cung_ung", ngay_bat_dau: "27/08/2031", han_ban_giao: "14/09/2031", cach_tinh: "tron_goi", thu_lao: "73519264", tam_ung: "9173528", so_ngay_tra: "37",
       ngay_xem: "43", so_lan_sua: "19", san_pham: "so_huu", bao_truoc: "61", thoa_thuan_khac: "THOATHUANZQ" },
+  },
+  ban_xe: {
+    mau: BAN_XE as unknown as MauVanBan, vai: [["ben_ban", "ban"], ["ben_mua", "mua"]], so_to_hop: 2 * 2 * 3 * 3 * 2 * 2, khong_ra_soat: true, day_du: XE,
+    word: [
+      ["1. Don gian - ban xe may", "ben_ban", { ...NGUOI("ban", 1), ...NGUOI("mua", 2), chu_xe: "ben_ban", vuong_mac: "khong", so_huu: "rieng", loai_xe: "xe_may", mo_ta_xe: "nhãn hiệu Ví Dụ, số loại VD1, màu đỏ, sản xuất năm 2019", bien_so: "00-X1 000.11", so_khung: "VDKHUNG0000002", so_may: "VDMAY000002",
+        bien_dau_gia: "khong", gia: "15.000.000", cach_tra: "khi_nhan", hinh_thuc_giao: "tien_mat", ngay_giao: "12/01/2027", noi_giao: "nhà bên bán", phi_sang_ten: "ben_mua" }],
+      ["2. Day du - ban o to, bien trung dau gia ban kem, vo chong cung ky", "ben_mua", XE],
+      ["3. Ca kho - ten dai, thieu giay to, giu lai so trung dau gia, chua co ngay ky", "ben_ban", { ...XE, ...DAI("ban"), ...DAI("mua"), ban_can_cuoc: "", mua_can_cuoc: "", ban_dien_thoai: "", so_tai_khoan: "", ngan_hang: "", ngay_ky: "", noi_ky: "", noi_giao: DAI("x").x_dia_chi, loi_da_biet: "", giay_to: "", thoa_thuan_khac: "",
+        mo_ta_xe: "nhãn hiệu Ví Dụ Phiên Bản Đặc Biệt Kỷ Niệm, số loại VD-2000 GX bản đủ, màu xanh đen phối bạc, sản xuất năm 2018, đăng ký lần đầu năm 2019", bien_dau_gia: "giu_lai", gia: "324.691.355", cach_tra: "khi_ky", phi_sang_ten: "ben_ban" }],
+    ],
+    spy: { ...SPY("ban", "mua"), ...CK_SPY, chu_xe: "ben_ban", vuong_mac: "khong", so_huu: "chung", loai_xe: "xe_may", mo_ta_xe: "MOTAXEZQ", bien_so: "BIENSOZQ", so_khung: "SOKHUNGZQ", so_may: "SOMAYZQ", bien_dau_gia: "khong", loi_da_biet: "LOIZQ", giay_to: "GIAYTOZQ",
+      gia: "73519264", cach_tra: "giu_lai", tien_giu_lai: "9173528", ngay_giao: "27/08/2031", noi_giao: "NOIGIAOZQ", phi_sang_ten: "ben_mua", thoa_thuan_khac: "THOATHUANZQ" },
   },
 };
