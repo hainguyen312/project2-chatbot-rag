@@ -43,6 +43,11 @@ describe.each(Object.entries(MAU_MOI))("%s", (_ma, m) => {
     }
   }, 60_000);
 
+  it("ô chữ ở cuối khoản có dấu chấm theo sau: bỏ trống thì dòng chấm ngắn lại, Word không kéo giãn chữ đứng trước", () => {
+    const o = new Map(mau.truong.map((t) => [t.id, t.kieu]));
+    for (const k of mau.dieu_khoan.flatMap((d) => d.khoan)) if (!k.noi_dung.includes("\n")) expect(o.get(k.noi_dung.match(/\{(\w+)\}$/)?.[1] ?? ""), k.id).not.toBe("chu");
+  });
+
   it("chưa điền gì vẫn dựng được: ô bắt buộc báo thiếu, chỗ trống in dòng chấm", () => {
     const san = dienSan(mau, {}, { v: {}, nguon: {}, vai_tro: null }, NAY), kq = kiem(mau, san, NAY);
     expect(conThieu(kq)).toBeGreaterThan(3);
