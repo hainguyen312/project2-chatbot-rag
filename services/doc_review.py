@@ -612,6 +612,13 @@ def promote_phapdien(cited: list[tuple[dict[str, Any], str]], hits: list[dict[st
     return out, shift
 
 
+def _loi_dan_doi_chieu(payload: list[dict[str, Any]]) -> str:
+    """Lời dặn đối chiếu; chỉ khi có điều nạp từ Công báo mới nói thêm về nguồn đó, còn lại giữ nguyên từng chữ (bản ghi eval phát lại theo lời dặn)."""
+    if any(i.get("nguon") == "Công báo" for p in payload for i in p["dieu_luat_ung_vien"]):
+        return _VERIFY_SYSTEM + '\n\nĐiều luật có "nguon": "Công báo" cũng là điều luật trong kho, dùng như điều luật Pháp Điển, nhưng không gọi là Pháp Điển.'
+    return _VERIFY_SYSTEM
+
+
 def verify_risks(client: Any, doc_type: str, risks: list[dict[str, Any]],
                  candidates: list[list[dict[str, Any]]], *, chu_the: str | None = None) -> dict[str, Any]:
     """
@@ -642,7 +649,7 @@ def verify_risks(client: Any, doc_type: str, risks: list[dict[str, Any]],
         payload.append({"id": i, "dieu_khoan": r["dieu_khoan"], "trich_dan": r["trich_dan"],
                         "van_de": r["van_de"], "dieu_luat_ung_vien": items})
     data = _chat_json(
-        client, _VERIFY_SYSTEM,
+        client, _loi_dan_doi_chieu(payload),
         f"Loại văn bản: {doc_type or 'không rõ'}\n"
         # chu_the: loại chủ thể các bên, code đọc từ nhãn che (cờ DOC_REVIEW_PII_MASK); None thì đầu vào như cũ
         + (f"Chủ thể các bên: {chu_the}\n" if chu_the else "")

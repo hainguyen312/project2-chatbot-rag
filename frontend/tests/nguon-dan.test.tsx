@@ -18,6 +18,8 @@ vi.mock("@/components/motion/Mascot", () => ({ Mascot: () => null }));
 
 const pd = (dieu: number, vb: string): Passage => ({ mapc: `${dieu}-${vb}`, ten: `Điều 1.1.LQ.${dieu}. Tên điều ${dieu}`, noidung: "nội dung", source: "phapdien", vbqppl: `(Điều ${dieu} ${vb}, có hiệu lực thi hành kể từ ngày 01/01/2017)` });
 const web = (url: string): Passage => ({ mapc: "", ten: "Trang web", noidung: "nội dung", source: "web", url });
+const cb = (dieu: number, so: string): Passage => ({ mapc: `VB:${so}:D${dieu}`, ten: `Điều ${dieu}. Tên điều ${dieu}`, noidung: "nội dung", source: "phapdien", tendemuc: "Luật Cư trú",
+  vbqppl: `(Điều ${dieu} Luật số ${so} theo văn bản hợp nhất số 06/VBHN-VPQH, có hiệu lực thi hành kể từ ngày 01/07/2021)` });
 const BLDS = "Bộ luật số 91/2015/QH13", ND = "Nghị định số 100/2019/NĐ-CP";
 const TVPL = "https://thuvienphapluat.vn/van-ban/Luat-134-2025.aspx", BCP = "https://baochinhphu.vn/bai-1.htm";
 
@@ -41,6 +43,17 @@ describe("dòng nêu nguồn dưới câu trả lời", () => {
   ])("%s", (_ten, cau, ps, ra) => {
     hien(cau, ps);
     expect(dong()).toBe(ra);
+  });
+
+  it.each([
+    ["chỉ có luật nạp từ Công báo", "Theo Điều 27 Luật Cư trú số 68/2020/QH14.", [cb(27, "68/2020/QH14"), pd(5, ND)], "Dựa trên 1 điều luật Công báo"],
+    ["Pháp Điển và Công báo", "Điều 27 Luật 68/2020/QH14, Điều 28 Luật 68/2020/QH14 và Điều 5 Nghị định 100/2019/NĐ-CP.", [cb(27, "68/2020/QH14"), cb(28, "68/2020/QH14"), pd(5, ND)],
+      "Dựa trên 1 điều luật Pháp Điển và 2 điều luật Công báo"],
+    ["đủ ba nguồn", `Điều 27 Luật 68/2020/QH14, Điều 5 Nghị định 100/2019/NĐ-CP, ${TVPL}`, [cb(27, "68/2020/QH14"), pd(5, ND), web(TVPL)],
+      "Dựa trên 1 điều luật Pháp Điển, 1 điều luật Công báo và 1 nguồn web"],
+  ])("điều mã VB: ghi là Công báo: %s", (_ten, cau, ps, ra) => {
+    expect(hien(cau, ps)).toContain(ra);
+    if (!ra.includes("Pháp Điển")) expect(document.body.textContent).not.toMatch(/Dựa trên[^.]*Pháp Điển/);
   });
 
   it("không có nguồn thì không hiện dòng này", () => {
@@ -73,6 +86,15 @@ describe("bảng tài liệu bên cạnh", () => {
     expect(dau).toEqual(["Tài liệu 1Pháp điển", "Tài liệu 2Web", "Tài liệu 3Pháp điển"]);
     const chu = document.body.textContent!;
     expect(chu.indexOf("Tên điều 5")).toBeLessThan(chu.indexOf("Tên điều 468"));       // không xếp lại theo điểm
+  });
+  it("điều mã VB: mang nhãn Công báo, câu đầu bảng nêu đúng nguồn", () => {
+    const dau = () => screen.getAllByRole("button").map((b) => b.textContent ?? "").filter((t) => t.startsWith("Tài liệu "));
+    const mo = (passages: Passage[], mobileEmbedded = false) => { cleanup(); render(createElement(PassagePanel, { passages, onClose: () => {}, mobileEmbedded })); return document.body.textContent!; };
+    expect(mo([cb(27, "68/2020/QH14"), pd(5, ND), web(TVPL)])).toContain("Dựa trên Bộ Pháp điển và Công báo.");
+    expect(dau()).toEqual(["Tài liệu 1Công báo", "Tài liệu 2Pháp điển", "Tài liệu 3Web"]);
+    expect(mo([cb(27, "68/2020/QH14")])).not.toMatch(/Pháp điển/i);
+    expect(mo([cb(27, "68/2020/QH14")], true)).toContain("Dựa trên Công báo");
+    expect(mo([pd(5, ND)])).toContain("Dựa trên Bộ Pháp điển do Bộ Tư pháp Việt Nam biên soạn.");
   });
   it("điều cần lưu ý về hiệu lực thì hiện một câu ngắn, điều bình thường thì không", () => {
     const nhan = "Không có trong bản Pháp Điển 4/12/2026, chưa xác minh hiệu lực";

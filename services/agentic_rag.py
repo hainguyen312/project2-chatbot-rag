@@ -64,7 +64,7 @@ RAG_AGENT_TOOLS: list[dict[str, Any]] = [
         "function": {
             "name": "vector_search",
             "description": (
-                "Tìm điều luật trong Pháp Điển (hybrid: semantic Milvus + từ khoá BM25). "
+                "Tìm điều luật trong kho luật: Bộ Pháp điển và các luật nạp thêm từ Công báo (hybrid: semantic Milvus + từ khoá BM25). "
                 "Dùng khi cần tìm điều luật liên quan đến chủ đề; nên dùng thuật ngữ pháp lý cụ thể. "
                 "Kết quả tự kèm các điều/khoản mà điều đứng đầu DẪN CHIẾU TỚI (trường `duoc_dan_chieu_tu`) và "
                 "các khoản CẤM / NGOẠI LỆ liên quan (trường `ngoai_le_cua`)."
@@ -112,7 +112,7 @@ RAG_AGENT_TOOLS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "web_search",
-            "description": "Tìm kiếm thông tin pháp luật mới nhất trên web. Dùng khi cần thông tin cập nhật hoặc văn bản chưa có trong Pháp Điển.",
+            "description": "Tìm kiếm thông tin pháp luật mới nhất trên web. Dùng khi cần thông tin cập nhật hoặc văn bản chưa có trong kho luật.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -154,7 +154,7 @@ _TIME_SENSITIVE = re.compile(
 )
 # Câu hỏi nêu đích danh một văn bản mà không kết quả Pháp Điển nào thuộc văn bản đó (services/ten_van_ban.py). Không lặp lại tên trong lý do: lý do
 # được ghi log, mà log không được chép tin nhắn người dùng.
-NAMED_DOC_MISSING = "câu hỏi nêu một văn bản cụ thể mà không kết quả Pháp Điển nào thuộc văn bản đó"
+NAMED_DOC_MISSING = "câu hỏi nêu một văn bản cụ thể mà không kết quả nào trong kho luật thuộc văn bản đó"
 WEB_SEARCH_TOOL_CHOICE = {"type": "function", "function": {"name": "web_search"}}
 
 
@@ -168,7 +168,7 @@ WEB_EMPTY = json.dumps({"ket_qua": [], "luu_y": (
 # Kết quả đứng đầu thuộc văn bản đã hết hiệu lực. Chỉ nêu số hiệu văn bản, không nêu câu hỏi: lý do được ghi log.
 EXPIRED_DOC = "kết quả đứng đầu thuộc văn bản đã hết hiệu lực"
 # Bước viết lại câu hỏi chọn được một lĩnh vực Pháp Điển không có. Chỉ nêu tên lĩnh vực lấy từ danh sách cố định.
-MISSING_FIELD = "câu hỏi thuộc lĩnh vực mà Pháp Điển chưa có luật chính"
+MISSING_FIELD = "câu hỏi thuộc lĩnh vực mà kho luật chưa có luật chính"
 
 
 def van_ban_het(hits: list[dict[str, Any]], top: int = 5) -> dict[str, str]:
@@ -216,7 +216,7 @@ def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: s
         searched = used_tools & {"vector_search", "graph_traverse", "get_full_article"}
         if searched and ten_van_ban.ngoai_ket_qua(named_in, []):
             return NAMED_DOC_MISSING
-        return "không tìm thấy điều luật phù hợp trong Pháp Điển" if searched else None
+        return "không tìm thấy điều luật phù hợp trong kho luật" if searched else None
     if named_in and ten_van_ban.ngoai_ket_qua(named_in, phapdien):
         return NAMED_DOC_MISSING                 # xét trước điểm số: kết quả lạc đề vẫn có thể có điểm cao
     if named_in and (het := van_ban_het(phapdien) if het is None else het):      # trước mức tiền: lý do này nêu được số hiệu mới
@@ -230,7 +230,7 @@ def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: s
         return f"kết quả có điều luật không có trong bản Pháp Điển hiện hành, chưa rõ còn hiệu lực ({', '.join(vang)})"
     top = max(float(h.get("score", 0.0)) for h in phapdien)
     if top < AGENT_WEB_VERIFY_SCORE:
-        return f"độ liên quan của kết quả Pháp Điển thấp (cao nhất {top:.2f})"
+        return f"độ liên quan của kết quả trong kho luật thấp (cao nhất {top:.2f})"
     return None
 
 
@@ -280,7 +280,9 @@ Quy trình làm việc:
 6. Sau khi đủ thông tin (thường 2-4 tool calls), tổng hợp câu trả lời
 
 Nguyên tắc:
-- Luôn trích dẫn điều luật cụ thể khi có trong công cụ Pháp Điển.
+- Luôn trích dẫn điều luật cụ thể khi có trong kết quả tra cứu.
+- NGUỒN: kho luật gồm Bộ Pháp điển và các luật nạp thêm từ Công báo. Điều có trường `nguon` = "Công báo" thì
+  khi nêu nguồn phải ghi là Công báo, KHÔNG ghi là Pháp Điển. Điều không có trường này là của Pháp Điển.
 - CÁCH TRÍCH DẪN: số điều và tên văn bản lấy NGUYÊN VĂN từ trường `vbqppl`
   (vd. "Điều 8 Nghị định số 100/2019/NĐ-CP" → ghi "Điều 8 Nghị định 100/2019/NĐ-CP"),
   kèm tên điều (trường `ten`). Trường `ma_phap_dien` (vd. "39.13.NĐ.75.8") chỉ là mã sắp xếp
@@ -296,7 +298,7 @@ Nguyên tắc:
   · Không tìm thấy quy định nào cho trường hợp được hỏi → nói rõ "chưa tìm thấy quy định
     xử phạt / bắt buộc đối với trường hợp này trong các văn bản đã tra", không suy diễn.
 - KHÔNG KẾT LUẬN "CHƯA CÓ LUẬT": không được nói Việt Nam "chưa có luật", "chưa có quy định" hay "chưa ban
-  hành" về một vấn đề khi chưa gọi web_search. Dữ liệu Pháp Điển và kiến thức của bạn đều có thể cũ hơn luật
+  hành" về một vấn đề khi chưa gọi web_search. Dữ liệu kho luật và kiến thức của bạn đều có thể cũ hơn luật
   mới. Đã gọi web_search mà không ra thì nói "chưa tìm thấy", không khẳng định là chưa có.
 - Chỉ đưa vào câu trả lời các khoản/điểm liên quan trực tiếp đến câu hỏi; không liệt kê
   các mức phạt cho hành vi khác.
@@ -314,12 +316,12 @@ Nguyên tắc:
   thì gọi get_full_article.
 - `van_ban_thay_the` (nếu có): văn bản chứa điều này đã bị thay thế/bãi bỏ — ưu tiên tìm quy định
   tương ứng trong văn bản mới (vector_search kèm số hiệu văn bản mới).
-- PHÁP ĐIỂN VÀ WEB: Pháp Điển là nguồn chính về nội dung quy định nhưng có thể chưa cập nhật
+- KHO LUẬT VÀ WEB: kho luật là nguồn chính về nội dung quy định nhưng có thể chưa cập nhật
   văn bản mới. Nếu web_search từ nguồn tin cậy (`do_tin_cay_nguon` = "high": vbpl.vn,
-  chinhphu.vn, thuvienphapluat.vn…) cho thấy văn bản trong Pháp Điển đã bị sửa đổi/thay thế
+  chinhphu.vn, thuvienphapluat.vn…) cho thấy văn bản trong kho đã bị sửa đổi/thay thế
   hoặc mức tiền đã đổi → nêu rõ quy định hiện hành theo văn bản mới (kèm nguồn), ghi chú quy
-  định cũ theo Pháp Điển, và khuyên đối chiếu văn bản chính thức. Nguồn web độ tin cậy thấp
-  hoặc không nói rõ văn bản → ưu tiên Pháp Điển.
+  định cũ, và khuyên đối chiếu văn bản chính thức. Nguồn web độ tin cậy thấp
+  hoặc không nói rõ văn bản → ưu tiên kho luật.
 - `tinh_trang_hieu_luc` (nếu có) là tình trạng văn bản theo sổ cái dữ liệu: văn bản ĐÃ HẾT
   HIỆU LỰC thì không dùng làm căn cứ chính — nói rõ đã hết hiệu lực và tìm văn bản thay thế
   được nêu; văn bản ĐÃ ĐƯỢC SỬA ĐỔI thì lưu ý người dùng nội dung có thể đã thay đổi; điều KHÔNG CÓ
@@ -456,7 +458,22 @@ _PHAPDIEN_CODE = re.compile(r"^\s*Điều\s+([\w.\-]+?)\.\s+(.*)$", re.UNICODE |
 def split_phapdien_title(ten: str) -> tuple[str, str]:
     """'Điều 39.13.NĐ.75.8. Xử phạt…' → ('39.13.NĐ.75.8', 'Xử phạt…')."""
     m = _PHAPDIEN_CODE.match(ten or "")
-    return (m.group(1), m.group(2).strip()) if m else ("", (ten or "").strip())
+    if not m:
+        return "", (ten or "").strip()
+    return (m.group(1) if "." in m.group(1) else ""), m.group(2).strip()       # "Điều 5. …" của luật nạp thêm: 5 là số điều, không phải mã
+
+
+def tu_cong_bao(mapc: Any) -> bool:
+    """Điều của luật nạp thêm ngoài Bộ Pháp điển (mã VB:<số hiệu>:D<số điều>)."""
+    return str(mapc or "").startswith("VB:")
+
+
+def _goi_dieu(mapc: str, ma: str) -> str:
+    """Cách gọi một điều nguồn khi gửi mô hình: mã Pháp điển, hoặc "Điều 5 văn bản 31/2024/QH15" với luật nạp thêm."""
+    if tu_cong_bao(mapc) and ":D" in mapc:
+        so_hieu, _, dieu = mapc[3:].rpartition(":D")
+        return f"Điều {dieu} văn bản {so_hieu}"
+    return f"mã Pháp điển {ma}" if ma else mapc
 
 
 def row_to_llm_item(row: dict[str, Any], query: str = "") -> dict[str, Any]:
@@ -474,6 +491,7 @@ def row_to_llm_item(row: dict[str, Any], query: str = "") -> dict[str, Any]:
     return {
         "mapc": row.get("mapc", ""),
         "ma_phap_dien": ma,
+        **({"nguon": "Công báo"} if tu_cong_bao(row.get("mapc")) else {}),
         "ten": ten,
         "vbqppl": row.get("vbqppl"),
         "tenchude": row.get("tenchude"),
@@ -507,11 +525,12 @@ def hit_to_llm_item(h: dict[str, Any], query: str = "") -> dict[str, Any]:
             ("điểm " + ", ".join(h["diem"])) if h.get("diem") else "",
             ("khoản " + ", ".join(h["khoan"])) if h.get("khoan") else "",
         ]))
-        item["duoc_dan_chieu_tu"] = (f"mã Pháp điển {ma}" if ma else h["dan_chieu_tu"]) + (
+        item["duoc_dan_chieu_tu"] = _goi_dieu(h["dan_chieu_tu"], ma) + (
             f" (dẫn chiếu {where})" if where else "")
     if h.get("ngoai_le_cua"):
         ma, ten_nguon = split_phapdien_title(h.get("ten_nguon") or "")
-        item["ngoai_le_cua"] = (f"mã Pháp điển {ma} ({ten_nguon})" if ma else h["ngoai_le_cua"]) + \
+        goi = _goi_dieu(h["ngoai_le_cua"], ma)
+        item["ngoai_le_cua"] = (f"{goi} ({ten_nguon})" if goi != h["ngoai_le_cua"] else goi) + \
             " — khoản cấm/ngoại lệ, đối chiếu trước khi kết luận"
     if h.get("van_ban_thay_the"):
         v = h["van_ban_thay_the"]
@@ -845,6 +864,7 @@ def execute_agent_tool(
             llm_payload = {
                 "mapc": mapc,
                 "ma_phap_dien": ma,
+                **({"nguon": "Công báo"} if tu_cong_bao(mapc) else {}),
                 "ten": ten_dieu,
                 "tenchuong": row.get("tenchuong"),
                 "tendemuc": row.get("tendemuc"),

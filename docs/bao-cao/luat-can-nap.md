@@ -1,6 +1,6 @@
 # Nạp luật hiện hành vào kho
 
-Tra ngày 25/12/2026. **Chưa nạp gì vào production.** Danh sách ở mục 1 chờ chủ dự án duyệt.
+Tra ngày 25/12/2026. **Chưa nạp gì vào production.** Chủ dự án đã duyệt: nạp trước 7 luật (Cư trú, Đất đai, Nhà ở, Bảo hiểm xã hội, Trật tự an toàn giao thông đường bộ, Quản lý thuế bản gốc, Trí tuệ nhân tạo bản gốc); **Thuế TNCN và Công chứng chờ bản áp dụng từ 1/1/2027**. Cách nạp, kiểm và gỡ: [NAP-LUAT.md](../deploy/NAP-LUAT.md).
 
 **Bản hợp nhất mới nhất không phải lúc nào cũng là bản đúng để nạp.** Văn phòng Quốc hội gộp luật sửa đổi ngay khi thông qua, kể cả khi luật đó mấy tháng nữa mới áp dụng. Trong 9 luật có 3 luật như vậy: thuế TNCN, quản lý thuế, công chứng. Công cụ nạp nay cảnh báo khi gặp bản này.
 
@@ -26,7 +26,7 @@ Quản lý thuế nạp bản gốc không trái quy tắc "đã sửa thì dùn
 
 - 24 luật tháng 11/2026 chưa có trên Công báo điện tử. "Không thấy" nghĩa là không thấy trong các luật năm 2026 đã đọc được, trong 43 bản hợp nhất tháng 12/2026 và trong [danh sách 38 luật vừa thông qua](https://luatvietnam.vn/tin-van-ban-moi/danh-sach-cac-luat-duoc-thong-qua-tai-ky-hop-thu-2-quoc-hoi-xvi-186-115980-article.html) (trang luật, không phải nguồn chính thức; chỉ có tên luật, không đọc được điều khoản sửa luật khác).
 - Luật 53/2026 (sửa Bảo hiểm xã hội) chỉ biết qua danh sách đó.
-- Câu "Luật Nhà ở 27/2023 hết hiệu lực" chỉ thấy ở [trang luật](https://luatvietnam.vn/linh-vuc-khac/diem-moi-cua-luat-nha-o-2026-so-56-2026-qh16-883-116849-article.html).
+- Câu "Luật Nhà ở 27/2023 hết hiệu lực" chưa thấy ở văn bản chính thức nào; nguồn hiện có là [Báo Xây dựng](https://batdongsan.baoxaydung.vn/bo-xay-dung-bien-soan-tai-lieu-gioi-thieu-luat-nha-o-2026-192261211200400857.htm) dẫn tài liệu của Bộ Xây dựng. Sổ hiệu lực ghi dòng này là nguồn thứ cấp; Công báo đăng Luật 56/2026 thì thay nguồn.
 - Các tệp tháng 12/2026 ở `datafiles.chinhphu.vn` để trống số văn bản hợp nhất. Công cụ nạp sẽ đòi điền tay; nên chờ bản có số trên Công báo.
 
 ## 2. Thử công cụ nạp
@@ -77,7 +77,7 @@ Bản sao đã xoá. Production vẫn 68.971 điều, không có điều nào c�
 
 - Tên của một điều (Điều 22 Luật Nhà ở) bị cắt ở chỗ ngắt dòng; phần còn lại nằm ở đầu nội dung, không mất chữ.
 - Trang ghi địa chỉ nhà in ở cuối tệp Công báo cũ bị báo là "trang scan". Vô hại, nhưng người duyệt phải mở xem.
-- Nếu backend khởi động lại trong khoảng 30 giây sau khi duyệt thì chỉ mục từ khoá BM25 có thể vẫn là bản cũ, vì tệp lưu không ghi dấu dữ liệu. Nạp xong nên đợi dòng log "[BM25] Rebuilt" rồi mới khởi động lại. Chưa sửa.
+- ~~Khởi động lại ngay sau khi duyệt thì chỉ mục từ khoá BM25 có thể vẫn là bản cũ.~~ Đã sửa: tệp lưu ghi dấu dữ liệu MySQL, khác thì dựng lại. Trên bản sao, tiến trình nạp luật cuối tắt trước khi dựng xong; lần khởi động sau tự dựng lại đủ 69.784 điều.
 - Tải nhiều tệp PDF rời lên thì mỗi tệp vẫn là một văn bản; chỉ đường dán link Công báo mới ghép.
 
 ## 3. Mốc cần theo dõi

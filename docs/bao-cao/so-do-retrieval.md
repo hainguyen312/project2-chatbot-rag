@@ -293,4 +293,50 @@ Chi phí: 0,37 USD. Không gọi Tavily. Số thô: `evaluation/results/linh_vuc
 
 ## 9. Nạp luật hiện hành
 
-Xem [luat-can-nap.md](luat-can-nap.md): bảng 9 luật, kết quả nạp thử 2 luật trên bản sao, lỗi đã sửa ở công cụ nạp, và các mốc 1/1/2027, 1/3/2027, 1/7/2027, 1/1/2028. Chưa nạp gì vào production.
+Xem [luat-can-nap.md](luat-can-nap.md) (bảng 9 luật, lỗi đã sửa ở công cụ nạp, các mốc 1/1/2027 đến 1/1/2028) và [NAP-LUAT.md](../deploy/NAP-LUAT.md) (cách nạp, kiểm, gỡ). **Chưa nạp gì vào production.**
+
+### 9.1. Tập dượt nạp 7 luật rồi gỡ
+
+Ngày 25/12/2026, trên bản sao đầy đủ của production, mạng riêng không ra ngoài, chạy mã của PR #87. Đã xoá bản sao.
+
+- **Nạp:** 813 điều của 7 luật, 68.971 thành 69.784 điều, khớp ở MySQL, Milvus và Neo4j. Nội dung mọi điều giống bản công cụ đã đọc. Mỗi luật mất 18 đến 130 giây.
+- **Đất đai, Nhà ở** có ngay ngày hết hiệu lực 1/7/2027 và văn bản thay thế.
+- **BM25:** tiến trình nạp tắt trước khi dựng xong chỉ mục của luật cuối; lần khởi động sau nhận ra dữ liệu đã đổi, tự dựng lại trong 63 giây (lúc máy đang bận). Dữ liệu không đổi thì dùng tệp lưu, 1,8 giây.
+- **Gỡ Luật Cư trú:** 38 điều ra khỏi cả ba kho và chỉ mục từ khoá trong 31 giây, sáu luật kia còn nguyên. 461 câu không câu nào còn trả về điều của luật này. Chạy lại lệnh lần nữa không hỏng gì.
+- **Gỡ nốt sáu luật:** về đúng 68.971 điều. Còn lại có chủ ý: hai dòng sổ ghi ngày hết hiệu lực của Đất đai, Nhà ở. Đồ thị dư 50 cạnh "thay thế" và 39 nút văn bản, lấy từ 60 dòng sổ hiệu lực đã duyệt chứ không phải từ luật vừa gỡ; bước tìm không dùng tới.
+
+### 9.2. Đo lại 461 câu
+
+Cùng công cụ tìm của agent, câu gốc, mỗi câu một lượt, cờ như production (`LINH_VUC_THIEU` tắt). Nhúng bằng `text-embedding-3-small`, 1.185 đoạn, 50.051 token, 0,001 USD. **Không gọi mô hình trả lời, không gọi Tavily.**
+
+| | Trước | Sau khi nạp 7 luật | Gỡ Cư trú | Gỡ cả 7 |
+|---|---|---|---|---|
+| **Buộc tìm web** | **135 (29,3%)** | **132 (28,6%)** | 134 (29,1%) | 137 (29,7%) |
+| Câu có điều mới đứng đầu / trong 5 / trong 10 | 0 | 28 / 50 / 67 | 27 / 48 / 67 | 0 |
+| 100 câu tự sinh, Hit@1 / @5 / @10 | 28 / 57 / 66 | 28 / 56 / 66 | 28 / 54 / 66 | 29 / 54 / 66 |
+| 32 câu có điều `claude-sonnet-5-5` chấm mức 2 (16/11/2026), Hit@10 | 27 | 26 | 26 | 27 |
+| nDCG@10, 47 câu có nhãn mức liên quan | 0,539 | 0,515 | 0,514 | 0,529 |
+
+**Nạp luật gần như không làm giảm số lần buộc tìm web.** 73 câu bị buộc vì hỏi mức tiền, mức phạt, quy định hiện hành; 52 câu vì kết quả đứng đầu là văn bản đã hết hiệu lực. Hai số này không đổi.
+
+Trong 28 câu có điều mới đứng đầu, 20 câu trước đó không bị buộc tìm web dù nhiều câu đang trả về điều lạc đề. Đọc từng câu:
+
+- **Tốt lên rõ:** "Rút bảo hiểm xã hội một lần cần điều kiện gì" (Điều 70), "bán đất cho người nước ngoài được không" (Điều 44 Luật Đất đai, trước là điều về bán tiền ở biên giới), "bán nhà chưa có sổ có được không", các câu thuê nhà.
+- **Xấu đi:** "Lao động nữ đang mang thai có bị sa thải không": trước là quyền chấm dứt hợp đồng của lao động mang thai (Bộ luật Lao động), nay là chế độ thai sản khi mang thai hộ. Điều cũ còn ở hạng 3.
+- **Vẫn lạc đề, chỉ đổi điều sai này lấy điều sai khác:** "ban toi vay tien roi tron luon" ra điều về đất di tích, "gara sửa xe thay đồ dỏm" ra điều về người lái xe máy, câu đổ rác ra điều về mua nhà.
+
+**Điều đúng bị đẩy khỏi 10 kết quả đầu:** xét 132 câu có nhãn (100 câu tự sinh, 32 câu mức 2). Cả thảy ba câu mất:
+
+| Câu | Hạng trước, sau | Do luật mới? |
+|---|---|---|
+| Lao động nữ đang mang thai có bị sa thải không | 7, 13 | **Có.** Bảy điều thai sản của Luật Bảo hiểm xã hội chen lên trên một điều nghị định xử phạt. Câu này không còn điều nhãn mức 2 nào trong 10 kết quả đầu |
+| Đăng ký thường trú cần giấy tờ gì | 9, 11 | **Có, và đúng ý.** Điều bị đẩy thuộc Luật Cư trú 2006 đã hết hiệu lực, nhường chỗ cho luật 2020 |
+| Báo cáo hãng hàng không vi phạm | 5, ngoài danh sách | Không. Gỡ hết 7 luật vẫn mất |
+
+**Dao động sẵn có:** thêm rồi xoá vectơ làm Milvus sắp lại chỉ mục tìm gần đúng. Sau khi gỡ cả 7 luật, dữ liệu như cũ mà 31/461 câu vẫn đổi kết quả đứng đầu, 89 câu đổi danh sách 10 điều. Đo hai lượt trên cùng dữ liệu thì giống hệt nhau. Vì vậy chênh lệch dưới khoảng 3 câu ở bảng trên không nói lên điều gì; nDCG giảm một phần còn do điều mới chưa có nhãn nên bị tính là không liên quan.
+
+**21 câu kiểm** trong NAP-LUAT.md: điều cần dẫn đứng thứ nhất ở 10 câu, xa nhất là thứ 6. 18 câu chưa có vectơ nên chỉ thử bằng BM25 và đồ thị, chạy thật có thêm tìm theo nghĩa nên thứ hạng có thể khác.
+
+Số thô: `evaluation/results/nap_7_luat_20261225.json`.
+
+**Còn yếu:** câu chỉ có tên viết tắt ("luật BHXH", "luật ATGT", "luật AI") nhận ra đúng tên luật, nhưng khi thử không có vectơ thì tìm không ra điều nào của luật đó, nên vẫn buộc tìm web.

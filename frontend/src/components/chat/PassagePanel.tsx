@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Passage } from "@/store/chat-store";
+import { laCongBao, nguonBang } from "@/lib/nguon-dan";
 import { BookOpen, ChevronDown, ChevronRight, Folder } from "lucide-react";
 
 function LegalBasisMetaRow({ label, value }: { label: string; value?: string | null }) {
@@ -127,6 +128,7 @@ export function PassagePanel({
   const [open, setOpen]         = useState<Record<number, boolean>>({});
   const [fullView, setFullView] = useState<Passage | null>(null);
   const focusRef = useRef<HTMLDivElement>(null);
+  const nguon = nguonBang(passages);
 
   // Panel được remount (key = nonce) mỗi lần bấm chip → cuộn tới điều luật đó
   useEffect(() => {
@@ -159,7 +161,7 @@ export function PassagePanel({
                 <span>Căn cứ pháp lý</span>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                Dựa trên Bộ Pháp điển do Bộ Tư pháp Việt Nam biên soạn.
+                {nguon === "Bộ Pháp điển" ? "Dựa trên Bộ Pháp điển do Bộ Tư pháp Việt Nam biên soạn." : `Dựa trên ${nguon}.`}
               </p>
               <p className="mt-2 text-xs italic" style={{ color: "var(--text-muted)" }}>
                 Tìm thấy {passages.length} văn bản liên quan
@@ -178,7 +180,7 @@ export function PassagePanel({
         {/* mobileEmbedded: show count */}
         {mobileEmbedded && (
           <div className="px-4 py-3 text-xs italic" style={{ color: "var(--text-muted)", borderBottom: "0.5px solid var(--border)" }}>
-            Dựa trên Bộ Pháp điển — {passages.length} văn bản liên quan
+            Dựa trên {nguon} — {passages.length} văn bản liên quan
           </div>
         )}
 
@@ -227,7 +229,7 @@ export function PassagePanel({
                       color: isWeb ? "var(--seal-text)" : "#3B6D11",
                     }}
                   >
-                    {isWeb ? "Web" : "Pháp điển"}
+                    {isWeb ? "Web" : laCongBao(p) ? "Công báo" : "Pháp điển"}
                   </span>
                 </button>
 

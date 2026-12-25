@@ -3,12 +3,16 @@ Lĩnh vực Pháp Điển (bản 4/12/2026) không có điều nào: bước vi�
 Cờ LINH_VUC_THIEU, mặc định tắt: tắt thì lời nhắc viết lại giữ nguyên từng chữ.
 
 Danh sách lấy từ law-crawler/de_muc_thieu_20261204.json (`linh_vuc_thieu_that`), gộp các đề mục trùng nhau. Phần trong ngoặc là phạm vi của luật, viết
-từ tên đề mục, không viết theo câu thử. Nạp xong luật của lĩnh vực nào thì bỏ dòng đó.
+từ tên đề mục, không viết theo câu thử. Nạp xong luật của lĩnh vực nào thì lĩnh vực đó tự rời danh sách (da_co), gỡ luật hoặc luật hết hiệu lực thì
+tự vào lại. Số thứ tự của các lĩnh vực còn lại không đổi.
 """
 from __future__ import annotations
 
 import os
 import re
+import time
+
+from services import ten_van_ban
 
 # (tên ngắn dùng trong lý do, phạm vi cho mô hình, các đề mục tương ứng)
 LINH_VUC: tuple[tuple[str, str, tuple[str, ...]], ...] = (
@@ -95,7 +99,7 @@ HE_THONG = """
             - Dòng thứ hai chỉ có một con số.
 
             Danh sách:
-""" + "\n".join(f"            {i} {ten}" + (f": {pham_vi}" if pham_vi else "") for i, (ten, pham_vi, _) in enumerate(LINH_VUC, 1))
+"""
 NHAC = """
             - Dòng thứ hai: chỉ một con số lĩnh vực theo danh sách, hoặc 0
             """
@@ -110,11 +114,52 @@ def bat() -> bool:
     return os.getenv("LINH_VUC_THIEU", "0").strip().lower() in ("1", "true", "yes")
 
 
-def tach(tra_loi: str | None) -> CauVietLai:
+def _chuan(ten: str) -> str:
+    return " ".join(ten_van_ban._bo_loai(ten_van_ban._chu(ten_van_ban.bo_dau(ten).lower())))
+
+
+def linh_vuc_da_co(ten_luat: list[str]) -> frozenset[str]:
+    """Lĩnh vực đã có luật chính, so tên luật nạp thêm ("Luật Đất đai") với tên đề mục ("Đất đai")."""
+    co = {_chuan(t) for t in ten_luat}
+    return frozenset(ten for ten, _, muc in LINH_VUC if any(_chuan(m) in co for m in muc))
+
+
+_nho: tuple[float, frozenset[str]] = (float("-inf"), frozenset())
+
+
+def da_co() -> frozenset[str]:
+    """Đọc MySQL, nhớ 5 phút. Chỉ tính luật, bộ luật nạp thêm (mã VB:) đang còn hiệu lực. Lỗi thì coi như chưa nạp gì."""
+    global _nho
+    if time.monotonic() - _nho[0] < 300:
+        return _nho[1]
+    try:
+        from services.lawdata import status, store
+
+        conn = store.connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT v.loai, v.trich_yeu, v.trang_thai, v.hieu_luc_tu, v.hieu_luc_den FROM vanban v WHERE v.loai IN ('Luật', 'Bộ luật') "
+                            "AND EXISTS (SELECT 1 FROM pddieu d WHERE d.mapc LIKE CONCAT('VB:', v.so_hieu, ':D%'))")
+                rows = cur.fetchall()
+        finally:
+            conn.close()
+        ra = linh_vuc_da_co([r["trich_yeu"] or "" for r in rows if status.tinh_trang(r) == "con_hieu_luc"])
+    except Exception as e:
+        print(f"[Lĩnh vực thiếu] Không đọc được luật đã nạp: {e}")
+        ra = frozenset()
+    _nho = (time.monotonic(), ra)
+    return ra
+
+
+def he_thong(bo: frozenset[str] = frozenset()) -> str:
+    return HE_THONG + "\n".join(f"            {i} {ten}" + (f": {pham_vi}" if pham_vi else "") for i, (ten, pham_vi, _) in enumerate(LINH_VUC, 1) if ten not in bo)
+
+
+def tach(tra_loi: str | None, bo: frozenset[str] = frozenset()) -> CauVietLai:
     """Dòng 1 là câu viết lại, dòng cuối là số. Sai khuôn thì coi như không có lĩnh vực nào, câu viết lại vẫn dùng được."""
     dong = [d.strip() for d in (tra_loi or "").splitlines() if d.strip()]
     so = re.fullmatch(r"\d{1,3}", dong[-1]) if len(dong) > 1 else None
     ra = CauVietLai(dong[0] if dong else "")
-    if so and 1 <= int(so.group()) <= len(TEN):
+    if so and 1 <= int(so.group()) <= len(TEN) and TEN[int(so.group()) - 1] not in bo:
         ra.linh_vuc = TEN[int(so.group()) - 1]
     return ra

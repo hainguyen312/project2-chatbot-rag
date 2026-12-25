@@ -1,11 +1,19 @@
 /**
- * Dòng nêu nguồn dưới câu trả lời: "Dựa trên N điều luật Pháp Điển và M nguồn web". Chỉ đếm nguồn câu trả lời thật sự dẫn, tính lại từ passages mỗi lần
+ * Dòng nêu nguồn dưới câu trả lời: "Dựa trên N điều luật Pháp Điển, K điều luật Công báo và M nguồn web". Chỉ đếm nguồn câu trả lời thật sự dẫn, tính lại từ passages mỗi lần
  * hiển thị nên đúng cả với đoạn chat cũ. Không dùng confidence_score: đó là điểm truy hồi, không đo câu trả lời đúng hay sai.
  */
 import type { Passage } from "@/store/chat-store";
 
 const chuan = (s: string) => s.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
 const laWeb = (p: Passage) => p.source === "web" || p.source === "web_realtime";
+/** Điều của luật nạp thêm từ Công báo mang mã "VB:<số hiệu>:D<số điều>"; điều còn lại là của Bộ Pháp điển. */
+export const laCongBao = (p: { mapc?: string }) => !!p.mapc?.startsWith("VB:");
+/** Câu giới thiệu nguồn ở đầu bảng căn cứ. */
+export function nguonBang(ps: Passage[]): string {
+  const luat = ps.filter((p) => !laWeb(p)), cb = luat.some(laCongBao);
+  if (!cb) return "Bộ Pháp điển";
+  return luat.every(laCongBao) ? "Công báo" : "Bộ Pháp điển và Công báo";
+}
 const boDuoi = (u: string) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[/#?]+$/, "");
 /** Trang hay được dẫn bằng tên tiếng Việt thay vì địa chỉ. */
 const TEN_TRANG: Record<string, string> = { "thuvienphapluat.vn": "thư viện pháp luật", "baochinhphu.vn": "báo chính phủ" };
@@ -38,10 +46,11 @@ function khongChac(traLoi: string, passages: Passage[], daKhop: Set<string>): bo
   return [...chuan(traLoi).replace(/[*_`]/g, "").matchAll(DAN_BANG_TEN)].some((m) => !/\d+\/\d{4}/.test(m[2]) && chuaKhop.has(m[1]));
 }
 
-/** dieuDaDan: số điều của các điều luật Pháp Điển đã khớp với câu trả lời (citedPassages), cùng danh sách với các nút Căn cứ pháp lý. */
-export function dongNguon(traLoi: string, passages: Passage[], dieuDaDan: (string | undefined)[]): string | null {
+/** dieuDaDan: số điều và mã của các điều luật đã khớp với câu trả lời (citedPassages), cùng danh sách với các nút Căn cứ pháp lý. */
+export function dongNguon(traLoi: string, passages: Passage[], dieuDaDan: { dieu?: string; passage: Passage }[]): string | null {
   if (!passages.length) return null;
-  const n = dieuDaDan.length, m = soNguonWeb(traLoi, passages);
-  if (n + m === 0 || khongChac(traLoi, passages, new Set(dieuDaDan.map((d) => (d ?? "").toLowerCase())))) return `Đã tra ${passages.length} tài liệu`;
-  return `Dựa trên ${[n && `${n} điều luật Pháp Điển`, m && `${m} nguồn web`].filter(Boolean).join(" và ")}`;
+  const cb = dieuDaDan.filter((c) => laCongBao(c.passage)).length, n = dieuDaDan.length - cb, m = soNguonWeb(traLoi, passages);
+  if (n + cb + m === 0 || khongChac(traLoi, passages, new Set(dieuDaDan.map((d) => (d.dieu ?? "").toLowerCase())))) return `Đã tra ${passages.length} tài liệu`;
+  const phan = [n && `${n} điều luật Pháp Điển`, cb && `${cb} điều luật Công báo`, m && `${m} nguồn web`].filter(Boolean);
+  return `Dựa trên ${phan.length > 1 ? `${phan.slice(0, -1).join(", ")} và ${phan.at(-1)}` : phan[0]}`;
 }

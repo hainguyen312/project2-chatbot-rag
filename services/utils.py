@@ -151,7 +151,8 @@ def rewrite_query_v2(prompt, history, max_history_turns=3):
 
         chon = linh_vuc_thieu.bat()
         if chon:
-            system_prompt = system_prompt.replace("DUY NHẤT 1 dòng truy vấn", "DUY NHẤT 1 dòng truy vấn, rồi dòng số ở VIỆC THỨ HAI") + linh_vuc_thieu.HE_THONG
+            bo = linh_vuc_thieu.da_co()
+            system_prompt = system_prompt.replace("DUY NHẤT 1 dòng truy vấn", "DUY NHẤT 1 dòng truy vấn, rồi dòng số ở VIỆC THỨ HAI") + linh_vuc_thieu.he_thong(bo)
             user_prompt = user_prompt.replace("- Chỉ trả về 1 dòng", "- Chỉ 1 dòng truy vấn").rstrip() + linh_vuc_thieu.NHAC
 
         messages = [
@@ -160,7 +161,7 @@ def rewrite_query_v2(prompt, history, max_history_turns=3):
         ]
 
         tra_loi = _openai_chat(messages, temperature=0.0, max_tokens=200, feature="rewrite")
-        return linh_vuc_thieu.tach(tra_loi) if chon else tra_loi
+        return linh_vuc_thieu.tach(tra_loi, bo) if chon else tra_loi
 
     except Exception as e:
         return f"Lỗi rewrite câu hỏi người dùng: {e}"

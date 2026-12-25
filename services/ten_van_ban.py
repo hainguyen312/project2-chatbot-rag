@@ -12,7 +12,9 @@ from typing import Any, Iterable, NamedTuple, Optional
 
 
 # Tên gọi thường ngày của đề mục: "luật hôn nhân ly hôn chia tài sản", "luật thừa kế"
-TEN_GOI = {"hon nhan": "hon nhan gia dinh", "ly hon": "hon nhan gia dinh", "thua ke": "dan su", "giao thong": "giao thong duong bo"}
+TEN_GOI = {"hon nhan": ("hon nhan gia dinh",), "ly hon": ("hon nhan gia dinh",), "thua ke": ("dan su",), "ho khau": ("cu tru",), "tam tru": ("cu tru",), "thuong tru": ("cu tru",),
+           "giao thong": ("giao thong duong bo", "trat tu an toan giao thong duong bo"), "an toan giao thong": ("trat tu an toan giao thong duong bo",)}
+_GIAO_THONG_KHAC = re.compile(r"giao thong (?:duong )?(?:thuy|sat|hang khong)")
 
 
 class VanBan(NamedTuple):
@@ -35,7 +37,7 @@ _TRUOC = set("pháp kỷ kỉ quy định điều học viên ngành khoa trư�
 # Chữ đứng ngay sau "luật" cho biết đây không phải tên. Người/vật trong câu "theo luật con tôi được…" cũng ở đây.
 _KHONG_MO_DAU = set("sư gia pháp lệ định quy hiện mới nào này đó kia ấy cũ chơi bóng rừng liên tương riêng chung khác người con vợ chồng cha mẹ bố ông bà anh chị hai một nhà bên "
                     "tôi mình em bạn họ nó chúng ta ai gì".split())
-_VAN_LA_TEN = {("người", "cao"), ("người", "khuyết"), ("nhà", "ở"), ("nhà", "giáo")}
+_VAN_LA_TEN = {("người", "cao"), ("người", "khuyết"), ("nhà", "ở"), ("nhà", "giáo"), ("cư", "trú")}
 _DUNG = set("là gì thì có được bị phải không chưa nào sao thế như này đó kia ấy hiện mới cũ năm số ở tại vn cho khi nếu hoặc hay của với để mà nhé ạ theo vừa sẽ đã đang cũng "
             "tôi mình em bạn ai đi quy điều khoản điểm ra giờ vậy nhỉ hả rồi nói bắt cấm mức".split())
 # "luật ai cũng phải theo": chữ "ai" viết thường là đại từ, không phải AI
@@ -64,11 +66,20 @@ def _trong(tap: set, chu: str, khong_dau: bool) -> bool:
     return chu in tap or (khong_dau and chu in _BO_DAU[id(tap)])
 
 
+_VAN_LA_TEN_KD = {(bo_dau(a), bo_dau(b)) for a, b in _VAN_LA_TEN}
+
+
+def _van_la_ten(a: str, b: str, khong_dau: bool) -> bool:
+    """Hai chữ liền nhau là một phần của tên dù từng chữ nằm trong danh sách loại: "nhà ở", không dấu thì cả "cu tru" (cũ/cư)."""
+    return (a, b) in _VAN_LA_TEN or (khong_dau and (a, b) in _VAN_LA_TEN_KD)
+
+
 def _cat(goc: list[str], khong_dau: bool) -> tuple[str, ...]:
     """Phần tên: tới chữ đầu tiên không thể thuộc tên, tối đa 8 chữ."""
     ra: list[str] = []
-    for i, c in enumerate(x.lower() for x in goc[:8]):
-        if c[0].isdigit() or (_trong(_DUNG, c, khong_dau) and not (i and (goc[i - 1].lower(), c) in _VAN_LA_TEN)):
+    nho = [x.lower() for x in goc[:9]] + [""]
+    for i, c in enumerate(nho[:-1][:8]):
+        if c[0].isdigit() or (_trong(_DUNG, c, khong_dau) and not (i and _van_la_ten(nho[i - 1], c, khong_dau)) and not _van_la_ten(c, nho[i + 1], khong_dau)):
             break
         ra.append(bo_dau(c))
     return tuple(ra)
@@ -104,7 +115,7 @@ def _ten_luat(goc: list[str]) -> Iterable[VanBan]:
             mo = tuple(MO_RONG.get(dau, "").split())
             yield VanBan(mo or (dau,), mo or (dau,), not mo, nam=_nam_sau(chu, j + 1))
             continue
-        if _trong(_KHONG_MO_DAU, nho[j], kd) and (nho[j], sau) not in _VAN_LA_TEN and not (kd and (dau, sau) in {(bo_dau(a), bo_dau(b)) for a, b in _VAN_LA_TEN}) \
+        if _trong(_KHONG_MO_DAU, nho[j], kd) and not _van_la_ten(nho[j], sau, kd) \
                 and (not goc[j][0].isupper() or cau_hoa):
             continue
         ten = _cat(goc[j:], kd)
@@ -137,21 +148,44 @@ def _mo_dau(a: list[str], b: list[str]) -> bool:
     return bool(a) and b[:len(a)] == a
 
 
+_LOAI_DAU = (["bo", "luat"], ["luat"], ["phap", "lenh"], ["nghi", "quyet"], ["nghi", "dinh"], ["thong", "tu"], ["quyet", "dinh"])
+
+
+def _bo_loai(dm: list[str]) -> list[str]:
+    """Văn bản nạp thêm có đề mục "Luật Đất đai", Pháp Điển ghi "Đất đai": bỏ chữ chỉ loại ở đầu. Giữ nguyên đề mục "Luật sư"."""
+    for loai in _LOAI_DAU:
+        if dm[:len(loai)] == loai and len(dm) > len(loai) and dm != ["luat", "su"]:
+            return dm[len(loai):]
+    return dm
+
+
+def _trai_tat(ten: list[str], muc: list[str]) -> list[str]:
+    """Trải chữ viết tắt nằm giữa tên theo tên đề mục: "thuế TNCN" với "thuế thu nhập cá nhân" thành tên đủ."""
+    ra: list[str] = []
+    for c in ten:
+        sau = muc[len(ra):len(ra) + len(c)]
+        ra += sau if len(c) >= 3 and len(sau) == len(c) and "".join(x[0] for x in sau) == c else [c]
+    return ra
+
+
 def thuoc(v: VanBan, h: dict[str, Any]) -> bool:
     """Kết quả Pháp Điển `h` có thuộc văn bản hoặc đề mục được nêu không."""
     vb = bo_dau(str(h.get("vbqppl") or "")).lower().split(" boi ")[0]       # phần sau "bởi" là văn bản sửa đổi, không phải văn bản chứa điều này
     if v.so:
         return re.search(rf"{re.escape(v.loai)}[^/\d]*\s0*{v.so}/{v.nam or r'[0-9]{4}'}(?!\d)" if v.loai else rf"(?<!\d)0*{v.so}/{v.nam}(?!\d)", vb) is not None
-    dm = _chu(bo_dau(str(h.get("tendemuc") or "")).lower())
+    dm = _bo_loai(_chu(bo_dau(str(h.get("tendemuc") or "")).lower()))
     if not dm or (v.nam and f"/{v.nam}/" not in vb):
         return False
     if v.viet_tat:
-        return any("".join(c[0] for c in ds).startswith(v.ten[0]) for ds in (dm, _bo_noi(dm)))
-    ten, muc = _bo_noi(v.ten), _bo_noi(dm)
-    goi = TEN_GOI.get(" ".join(ten[:2]))
-    if goi and _mo_dau(goi.split(), muc):
+        dau = ["".join(c[0] for c in ds) for ds in (dm, _bo_noi(dm))]
+        return any(d.startswith(v.ten[0]) or (len(v.ten[0]) >= 4 and v.ten[0] in d) for d in dau)       # ATGT trong "trật tự, an toàn giao thông…"
+    muc = _bo_noi(dm)
+    ten, chu = _trai_tat(_bo_noi(v.ten), muc), _trai_tat(_bo_noi(v.chu), muc)
+    noi = " ".join(ten)
+    goi = next((g for k, g in TEN_GOI.items() if noi == k or noi.startswith(k + " ")), ()) if not _GIAO_THONG_KHAC.match(noi) else ()
+    if any(_mo_dau(g.split(), muc) for g in goi):
         return True
-    return _mo_dau(muc, _bo_noi(v.chu)) or _mo_dau(ten, muc)                # "luật đất đai thu hồi đất" ⊃ "Đất đai"; "luật giao thông" ⊂ "Giao thông đường bộ"
+    return _mo_dau(muc, chu) or _mo_dau(ten, muc)                # "luật đất đai thu hồi đất" ⊃ "Đất đai"; "luật giao thông" ⊂ "Giao thông đường bộ"
 
 
 _NAM_THEM = re.compile(r"(?:\s*\b(?:trong\s+)?năm)?\s*(?<![\w/.-])20\d\d(?![\w/]|-\w)", re.IGNORECASE)

@@ -148,7 +148,7 @@ export function MessageRow({
   const passages = m.passages ?? [];
   const cited = citedPassages(m.content, passages);
   const webSources = passages.filter((p) => p.source === "web" && p.url);
-  const nguon = dongNguon(m.content, passages, cited.map((c) => c.dieu));
+  const nguon = dongNguon(m.content, passages, cited);
   const open = () => onSelect(passages);
 
   return (
