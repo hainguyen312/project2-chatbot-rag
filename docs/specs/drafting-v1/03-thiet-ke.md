@@ -379,8 +379,10 @@ Mức do code suy từ ba trường trên, không ghi tay. Đổi `phien_ban` th
 
 ## 7. Dựng và xuất
 
-- Một bộ dựng duy nhất ra danh sách khối (`quoc_hieu`, `tieu_de`, `doan`, `ben`, `muc`, `dieu`, `khoan`, `ky`); xem trước và Word cùng đọc danh sách đó nên
+- Một bộ dựng duy nhất ra danh sách khối (`quoc_hieu`, `tieu_de`, `doan`, `ben`, `muc`, `dieu`, `khoan`, `noi_ngay`, `ky`); xem trước và Word cùng đọc danh sách đó nên
   không lệch nhau.
+- `noi_ngay` (dòng địa danh, ngày tháng, từ `truoc_ky`): canh phải, ngay trên chỗ ký, cách phần trên một dòng, không chèn dấu cách. Chỗ ký có hai hàng: hàng đầu là
+  vai, lời dặn, câu xác nhận; hàng sau là tên, nên tên hai bên luôn thẳng hàng. `vay` và `xac_nhan_no` ghi nơi, ngày ký ở câu mở đầu nên không có dòng này (chủ dự án chốt 26/12/2026).
 - Word: thư viện npm `docx` (tạo file từ code), import động. Trước khi thêm: kiểm giấy phép, kích thước gói, chạy trong
   trình duyệt. Khổ A4, Times New Roman 13, có quốc hiệu, chỗ ký hai bên; điều cuối luôn cùng trang với chỗ ký.
   `docx` 9.19.0, giấy phép MIT, chunk riêng 98 KB gzip, chỉ tải khi bấm [Tải Word].

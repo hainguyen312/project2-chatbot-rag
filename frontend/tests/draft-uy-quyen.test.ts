@@ -27,7 +27,7 @@ describe("giấy uỷ quyền: mọi cách chọn", () => {
     for (const v of xs) {
       expect(conThieu(kiem(UQ, { v, nguon: {}, vai_tro: "ben_uy_quyen" }, NAY))).toBe(0);
       const ks = dungVanBan(UQ, v), khoan = Object.fromEntries(ks.filter((k) => k.k === "khoan").map((k) => [k.so!, k.chu]));
-      const than = ks.filter((k) => !(k.k === "doan" && k.chu.startsWith("……")));     // dòng nơi, ngày ký luôn để điền tay
+      const than = ks.filter((k) => k.k !== "noi_ngay");     // dòng nơi, ngày ký luôn để điền tay
       expect(chuThuan(than)).not.toMatch(/[{}…]|undefined|null/);
       expect(khoan["1.3"]).toContain("nêu tại khoản 1.1.");
       expect(khoan["1.1"]).toContain(NEN.mo_ta_viec);
@@ -151,8 +151,8 @@ describe("lưu, rà soát, in", () => {
   it("Word: một người ký thì ô bên trái trống", async () => {
     const xml = async (v: GiaTri) => strFromU8(unzipSync(new Uint8Array(await docx.Packer.toArrayBuffer(taiLieu(docx, dungVanBan(UQ, { ...NEN, ...v }), UQ.ten))))["word/document.xml"]);
     const mot = await xml({}), hai = await xml({ nguoi_ky: "hai" });
-    expect([mot, hai].map((s) => s.match(/<w:tc>/g)!.length)).toEqual([2, 2]);
-    expect(mot.split("<w:tc>")[1]).not.toMatch(/<w:t[ >]/);
+    expect([mot, hai].map((s) => s.match(/<w:tc>/g)!.length)).toEqual([4, 4]);     // hàng đầu và hàng tên
+    for (const i of [1, 3]) expect(mot.split("<w:tc>")[i]).not.toMatch(/<w:t[ >]/);
     expect(dung({ khac: { nguoi_ky: "hai" } }, hieuLuc(UQ, NEN).x)).toBe(true);
   });
 });

@@ -2,7 +2,7 @@
 /** Văn bản đã tạo: thẻ file trong chat và khung xem trước bên phải (docs/specs/drafting-v1/03-thiet-ke.md mục 11). Mọi nút áp cho phiên bản đang xem. */
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Download, FileSearch, FileText, Pencil, Printer, X } from "lucide-react";
-import { khoanDu, type Khoi } from "@/lib/draft-build";
+import { khoanDu, tachKy, type Khoi } from "@/lib/draft-build";
 import { HopThoai, chinh, nut, phu } from "@/components/chat/HopThoai";
 import { LuuTaiKhoan, NHAC_BEN_KIA, useMoDaLuu } from "@/components/chat/DraftLuu";
 import { tenBan, useVanBan } from "@/lib/draft-doc";
@@ -30,19 +30,21 @@ export function KhoiView({ khoi }: { khoi: Khoi[] }) {
           case "ben": return <p key={i} data-dong className="mb-1 mt-4 font-bold">{k.chu}</p>;
           case "dieu": return <h4 key={i} data-dong className="mb-1.5 mt-5 font-bold">{k.chu}</h4>;
           case "khoan": return <div key={i} className="mb-1.5"><Dong chu={khoanDu(k)} /></div>;
+          case "noi_ngay": return <p key={i} data-dong className="mt-[1.6em] text-right">{k.chu}</p>;      // cách phần trên một dòng
           default: return <div key={i} className="mb-1"><Dong chu={k.chu} /></div>;
         }
       })}
       {ky.length > 0 && (
-        <div className="mt-8 grid grid-cols-2 gap-4 text-center">
+        <div className={`${khoi.some((k) => k.k === "noi_ngay") ? "mt-1" : "mt-8"} grid grid-cols-2 gap-x-4 text-center`}>
           {ky.length === 1 && <div />}
           {ky.map((k, i) => (
             <div key={i} className="min-w-0">
-              {k.chu.split("\n").map((t, j, xs) => (
-                <p key={j} data-dong className={j > 0 && j < xs.length - 1 ? "italic" : `font-bold ${j === xs.length - 1 ? "mt-20" : ""}`}>{t}</p>
-              ))}
+              {tachKy(k).dau.map((t, j) => <p key={j} data-dong className={j ? "italic" : "font-bold"}>{t}</p>)}
             </div>
           ))}
+          {/* Tên ở hàng riêng của lưới: thẳng hàng cả khi một bên có thêm câu xác nhận */}
+          {ky.length === 1 && <div />}
+          {ky.map((k, i) => <p key={`ten-${i}`} data-dong className="mt-20 min-w-0 font-bold">{tachKy(k).ten}</p>)}
         </div>
       )}
     </div>

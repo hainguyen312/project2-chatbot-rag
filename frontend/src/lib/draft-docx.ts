@@ -1,5 +1,5 @@
 /** Danh sách khối → file Word, ngay trong trình duyệt. Thư viện `docx` chỉ tải khi người dùng bấm. Khối giống hệt bản xem trước (DraftDoc.tsx). */
-import { khoanDu, type Khoi } from "@/lib/draft-build";
+import { khoanDu, tachKy, type Khoi } from "@/lib/draft-build";
 import { tenFile } from "@/lib/draft-doc";
 
 type Docx = typeof import("docx");
@@ -23,17 +23,15 @@ export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
       case "dieu": return new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: giua(200), after: giua(80) }, children: chu(k.chu, { bold: true }) });
       // Mỗi dòng một đoạn: ngắt dòng bên trong đoạn căn đều hai bên thì Word kéo giãn dòng ngắn
       case "khoan": return khoanDu(k).split("\n").map((t, i, xs) => new d.Paragraph({ alignment: A.BOTH, keepNext, spacing: { after: i === xs.length - 1 ? giua(80) : 0 }, children: chu(t) }));
+      // Địa danh, ngày tháng: canh phải, cách phần trên đúng một dòng
+      case "noi_ngay": return new d.Paragraph({ alignment: A.RIGHT, keepNext: true, spacing: { before: gon ? 276 : 360, after: gon ? 60 : 120 }, children: chu(k.chu) });
       default: return new d.Paragraph({ keepNext, spacing: { after: giua(60) }, children: chu(k.chu) });
     }
   });
   const khongVien = { style: d.BorderStyle.NONE, size: 0, color: "auto" } as const;
-  const oKy = (k: Khoi) => new d.TableCell({
-    width: { size: 50, type: d.WidthType.PERCENTAGE },
-    children: k.chu.split("\n").map((t, i, xs) => new d.Paragraph({
-      alignment: A.CENTER, keepNext: i < xs.length - 1, spacing: { before: i === xs.length - 1 ? (gon ? 800 : 1500) : 0 },   // chỗ trống để ký
-      children: chu(t, i > 0 && i < xs.length - 1 ? { bold: false, italics: true } : { bold: true, italics: false }),
-    })),
-  });
+  const o = (children: InstanceType<Docx["Paragraph"]>[]) => new d.TableCell({ width: { size: 50, type: d.WidthType.PERCENTAGE }, children });
+  const trong = (keepNext: boolean) => (ky.length === 1 ? [o([new d.Paragraph({ keepNext, children: [] })])] : []);           // một người ký thì ký ở nửa bên phải
+  const hangKy = (keepNext: boolean, oCua: (k: Khoi) => ReturnType<typeof o>) => new d.TableRow({ cantSplit: true, children: [...trong(keepNext), ...ky.map(oCua)] });
   return new d.Document({
     title: tieuDe, creator: "VNLaw", lastModifiedBy: "VNLaw", description: muc.map((k) => k.chu).join(" "),
     styles: { default: {
@@ -47,12 +45,17 @@ export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
       headers: { default: new d.Header({ children: muc.map((k) => new d.Paragraph({ alignment: A.CENTER, children: chu(k.chu, { italics: true, size: 20 }) })) }) },
       footers: { default: new d.Footer({ children: [new d.Paragraph({ alignment: A.CENTER, children: [new d.TextRun({ size: 20, children: [d.PageNumber.CURRENT, "/", d.PageNumber.TOTAL_PAGES] })] })] }) },
       children: [...than, ...(ky.length ? [
-        new d.Paragraph({ keepNext: true, spacing: { before: 120 }, children: [] }),
+        ...(khoi.some((k) => k.k === "noi_ngay") ? [] : [new d.Paragraph({ keepNext: true, spacing: { before: 120 }, children: [] })]),
         new d.Table({
           width: { size: 100, type: d.WidthType.PERCENTAGE },
           borders: { top: khongVien, bottom: khongVien, left: khongVien, right: khongVien, insideHorizontal: khongVien, insideVertical: khongVien },
-          rows: [new d.TableRow({ cantSplit: true, children: [...(ky.length === 1 ? [new d.TableCell({ width: { size: 50, type: d.WidthType.PERCENTAGE }, children: [new d.Paragraph({ children: [] })] })] : []), ...ky.map(oKy)] })],
-        })] : [])],
+          rows: [
+            hangKy(true, (k) => o(tachKy(k).dau.map((t, i) => new d.Paragraph({ alignment: A.CENTER, keepNext: true, children: chu(t, i ? { bold: false, italics: true } : { bold: true, italics: false }) })))),
+            hangKy(false, (k) => o([new d.Paragraph({ alignment: A.CENTER, spacing: { before: gon ? 800 : 1500 }, children: chu(tachKy(k).ten, { bold: true, italics: false }) })])),      // chỗ trống để ký
+          ],
+        }),
+        // Word buộc có một đoạn sau bảng cuối; để nhỏ nhất, không thì riêng đoạn trống này có thể sang trang mới
+        new d.Paragraph({ spacing: { line: 20, lineRule: d.LineRuleType.EXACT }, children: [] })] : [])],
     }],
   });
 }

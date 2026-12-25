@@ -75,6 +75,7 @@ NEXT_PUBLIC_DRAFTING=1
 ```
 
 `DRAFTING_TYPES` phải ghi rõ mã: hai mẫu này ở mức `thu_nghiem`, để trống thì không mẫu nào chạy. Mẫu `nhap` có ghi vào cũng không chạy.
+Mẫu thứ ba, giấy uỷ quyền (`uy_quyen_don_gian`), thêm sau: mục "Thêm giấy uỷ quyền" bên dưới.
 
 **Lựa chọn thêm cho giai đoạn dùng thử.** Không thêm thì coi như tắt; bật sau cũng được, không cần build:
 
@@ -114,6 +115,40 @@ CI của commit mới nhất chưa xanh (có thể không in gì), hoặc "Đang
 7. Nếu bật `DRAFTING_SUA_LLM`: khi thẻ đang mở, nhắn một câu sửa nói vòng. Phải hiện bảng trước → sau hoặc nói chưa hiểu; ô chỉ đổi sau khi bấm [Đồng ý].
 
 Chưa bật lưu thì đóng thẻ trình duyệt là mất văn bản. Đó là đúng thiết kế.
+
+## Thêm giấy uỷ quyền (`uy_quyen_don_gian`)
+
+Chủ dự án duyệt để thử nghiệm ngày 26/12/2026; chưa có người có chuyên môn luật duyệt. Chỉ làm khi bước 1 đã chạy tốt. Không cần build lại giao diện.
+
+1. **[deploy]** Dán lại bốn dòng ở phần chuẩn bị, rồi xem bản **đang chạy** đã có lần duyệt chưa. Phải ra `1`:
+
+   ```bash
+   git -C $D/repo show $IMAGE_TAG:services/drafting/types/uy_quyen_don_gian.yaml | grep -c '^chu_du_an_duyet: {'
+   ```
+
+   Ra `0` là mẫu trên máy còn ở mức `nhap`: ghi mã vào cũng không chạy. Chờ PR vào `main` và máy tự deploy xong rồi làm lại từ đầu mục này.
+2. **[deploy]** Trong `.env.prod`, **sửa dòng `DRAFTING_TYPES` đã có**, không thêm dòng thứ hai. Các mã cách nhau dấu phẩy, không dấu cách:
+
+   ```
+   DRAFTING_TYPES=vay,xac_nhan_no,uy_quyen_don_gian
+   ```
+
+   Giữ nguyên `DRAFTING_USERS`: mẫu `thu_nghiem` chỉ mở cho nhóm dùng thử, đừng đặt `*`.
+3. **[deploy]** Tạo lại backend, trang gián đoạn khoảng 1–2 phút:
+
+   ```bash
+   $C up -d --no-build backend && $C ps backend
+   ```
+
+**Kiểm (dùng dữ liệu giả):**
+
+1. Tải lại trang, gõ "soạn giấy uỷ quyền nhận kết quả hồ sơ". Phải ra thẻ điền có dòng "Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt."
+2. Chọn "Cả hai người" ký, tạo văn bản, tải Word. Dòng địa danh, ngày tháng canh phải ngay trên chỗ ký; tên hai bên thẳng hàng; cả giấy nằm trong một trang A4; bản xem trước giống file Word.
+3. Gõ "soạn giấy uỷ quyền nhận lương hưu cho mẹ" và "làm giấy uỷ quyền cho anh tôi bán nhà". Cả hai không được ra thẻ điền.
+4. Gõ "soạn hợp đồng cho vay 10 triệu". Vẫn ra thẻ như trước.
+5. Tài khoản ngoài `DRAFTING_USERS` gõ lại câu ở mục 1: không có thẻ.
+
+Mẫu này không có nút [Rà soát bản này], vì bộ rà soát chưa có loại uỷ quyền. Muốn tắt riêng mẫu này: đưa dòng trên về `DRAFTING_TYPES=vay,xac_nhan_no` rồi chạy lại lệnh ở mục 3.
 
 ## Bước 2. Bật lưu văn bản
 

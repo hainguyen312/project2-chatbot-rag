@@ -39,7 +39,7 @@ def test_approved_text_is_what_was_approved(ma):
     assert loi(T.LOAI[ma].khai_bao) is None
 
 
-@pytest.mark.parametrize("ma", ["vay", "xac_nhan_no"])
+@pytest.mark.parametrize("ma", ["vay", "xac_nhan_no", "uy_quyen_don_gian"])
 def test_editing_an_approved_template_needs_null_and_a_new_version(ma):
     goc = T.LOAI[ma].khai_bao
     duyet = {**copy.deepcopy(goc), "phien_ban": 1, "chu_du_an_duyet": {"ten": "A"}}

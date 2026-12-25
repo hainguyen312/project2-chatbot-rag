@@ -91,7 +91,7 @@ def test_trial_level_runs_only_when_named(monkeypatch):
 
 
 def test_levels_and_sources():
-    assert {ma for ma, t in T.LOAI.items() if t.muc == "thu_nghiem"} == {"vay", "xac_nhan_no"}         # chủ dự án duyệt 24/12/2026
+    assert {ma for ma, t in T.LOAI.items() if t.muc == "thu_nghiem"} == {"vay", "xac_nhan_no", "uy_quyen_don_gian"}      # chủ dự án duyệt 24 và 26/12/2026
     assert all(t.khai_bao["nguoi_duyet"] is None for t in T.LOAI.values())                             # chưa có người có chuyên môn luật
     goc = {**yaml.safe_load((ROOT / "services/drafting/types/vay.yaml").read_text(encoding="utf-8")), "chu_du_an_duyet": None}
     assert goc["ai_doi_chieu"] and T.doc_loai(goc).muc == "nhap"                                        # AI đối chiếu xong vẫn là nhap
