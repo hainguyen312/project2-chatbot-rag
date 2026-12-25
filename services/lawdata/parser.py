@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from typing import Any, Optional
 
 # ── Mẫu nhận diện ────────────────────────────────────────────────────────────
@@ -35,13 +36,22 @@ _PHAN = re.compile(r"^PH[ẦA]N\s+(TH[ỨU]\s+[A-ZÀ-Ỹ]+|[IVXLC]+)\b\.?\s*(.*)
 _CHUONG = re.compile(r"^CH[ƯU]ƠNG\s+([IVXLC]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 _MUC = re.compile(r"^M[ỤU]C\s+(\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 _DIEU = re.compile(r"^Điều\s+(\d+)([a-zđ]?)\s*\.\s*(.*)$")
-_KHOAN = re.compile(r"^\d+[a-z]?\.\s+\S")
+# Tối đa 3 chữ số: "…năm\n2026. Hằng năm" bị ngắt dòng không phải khoản 2026. "5.Thu nhập" (thiếu dấu cách) vẫn là khoản.
+_KHOAN = re.compile(r"^\d{1,3}[a-z]?\.(?:\s+\S|(?=[A-ZĐ]))")
+_KHOAN_DINH = re.compile(r"^(\d{1,3}[a-z]?\.)(?=[A-ZĐ])")
 _DIEM = re.compile(r"^[a-zđ](?:\d)?\)\s+\S")
-_PAGE_HEADER = re.compile(r"^CÔNG BÁO\s*/.*$|^\d{1,4}$")
+_TEN_DO = re.compile(r"\s(?:tại|khi|của|và|hoặc|theo|cho|với|về|trong)$")
+_PAGE_HEADER = re.compile(r"^(?:\d{1,4}\s+)?CÔNG BÁO\s*/.*$|^\d{1,4}$")     # trang chẵn in số trang đứng trước
+_XEM_TIEP = re.compile(r"^\(?\s*Xem tiếp Công báo số", re.IGNORECASE)
+_BAI_BO = re.compile(r"^\(\s*(?:đã )?được bãi bỏ\s*\)\.?$", re.IGNORECASE)
+_SO_VBHN = re.compile(r"^Số\s*:\s*(\d{1,4}/(?:\d{4}/)?VBHN(?:-[A-ZĐ0-9]+)+)", re.MULTILINE)
+# "Luật Nhà ở số 27/2023/QH15 ngày 27 tháng 11 năm 2023 của Quốc hội, có hiệu lực …, được sửa đổi, bổ sung bởi: 1. Luật số …"
+_DAU_VBHN = re.compile(rf"^((?:Bộ luật|Luật|Pháp lệnh|Nghị quyết|Nghị định|Thông tư|Quyết định)[^“”]{{0,200}}?số\s+({SO_HIEU})[^“”]*?được sửa đổi, bổ sung)(.*)$")
+_LUAT_SUA = re.compile(rf"số\s+({SO_HIEU})\s+ngày[^;]*?có hiệu lực(?: thi hành)?(?: kể)? từ ngày\s+(\d{{1,2}})\s+tháng\s+(\d{{1,2}})\s+năm\s+(\d{{4}})")
 _END = re.compile(
-    r"^(Nơi nhận\s*:|TM\.\s|KT\.\s|Q\.\s|TL\.\s|XÁC THỰC VĂN BẢN HỢP NHẤT|"
+    r"^(Nơi nhận\s*:|TM\.\s|KT\.\s|Q\.\s|TL\.\s|XÁC THỰC VĂN BẢN HỢP NHẤT|VĂN PHÒNG QUỐC HỘI(?:\s+XÁC THỰC|$)|"
     r"CHỦ TỊCH QUỐC HỘI$|CHỦ TỊCH NƯỚC$|THỦ TƯỚNG$|BỘ TRƯỞNG$|"
-    r"(Luật|Bộ luật|Pháp lệnh|Nghị quyết) này (đã )?được .* thông qua)")
+    r"(Luật|Bộ luật|Pháp lệnh|Nghị quyết) này (đã )?được (?:.* thông qua|Quốc hội nước Cộng hòa))")
 
 
 @dataclass
@@ -76,6 +86,7 @@ class ParsedDoc:
     hieu_luc_tu: str = ""
     is_vbhn: bool = False
     goc_so_hieu: str = ""      # văn bản hợp nhất → văn bản gốc
+    sua_boi: list[dict] = field(default_factory=list)   # văn bản hợp nhất: [{"so_hieu", "hieu_luc_tu"}] của các luật sửa đổi đã gộp vào
     articles: list[Article] = field(default_factory=list)
     relations: list[Relation] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -172,6 +183,8 @@ def _parse_header(lines: list[str], doc: ParsedDoc) -> int:
     if not doc.loai:
         doc.warnings.append("Không nhận ra loại văn bản — điền tay trước khi duyệt.")
 
+    if _header_vbhn(lines, body_start, loai_idx, doc):
+        return body_start
     if doc.is_vbhn:
         # "Thông tư số 39/2025/TT-BKHCN ngày … được sửa đổi, bổ sung bởi:" ngay sau trích yếu
         for ln in lines[loai_idx or 0: (loai_idx or 0) + 15]:
@@ -183,6 +196,33 @@ def _parse_header(lines: list[str], doc: ParsedDoc) -> int:
         if not doc.goc_so_hieu:
             doc.warnings.append("Văn bản hợp nhất nhưng không tìm thấy số hiệu văn bản gốc — điền tay.")
     return body_start
+
+
+def _header_vbhn(lines: list[str], body_start: int, loai_idx: Optional[int], doc: ParsedDoc) -> bool:
+    """Văn bản hợp nhất của Văn phòng Quốc hội: số hợp nhất in ở CUỐI văn bản, câu dẫn ngay sau tên luật cho biết văn bản gốc và các luật sửa đổi.
+    Không nhận ra thì điều hợp nhất bị ghi thành luật gốc, hoặc (nặng hơn) ghi vào số hiệu của luật sửa đổi."""
+    duoi = "\n".join(lines[-15:])
+    so = _SO_VBHN.search("\n".join(lines[:body_start])) or _SO_VBHN.search(duoi)
+    if not (so or "XÁC THỰC VĂN BẢN HỢP NHẤT" in duoi or doc.is_vbhn) or loai_idx is None:
+        return False
+    header = lines[:body_start]
+    for i in range(loai_idx + 1, min(loai_idx + 6, body_start)):
+        m = _DAU_VBHN.match(" ".join(header[i:]))
+        if not m:
+            continue
+        doc.is_vbhn, doc.goc_so_hieu = True, m.group(2)
+        doc.so_hieu = so.group(1) if so else ""
+        doc.trich_yeu = _cap(" ".join(header[loai_idx + 1:i]))
+        if hl := _HIEU_LUC.search(m.group(1)):
+            doc.hieu_luc_tu = _iso(hl)
+        ngay = [d for ln in [*lines[-15:], *header[:loai_idx]] if re.search(r"^Hà Nội, ngày|, ngày", ln) and (d := _DATE.search(ln))]
+        doc.ngay_ban_hanh = _iso(ngay[0]) if ngay else ""
+        doc.co_quan = "Văn phòng Quốc hội" if "VPQH" in doc.so_hieu else doc.co_quan
+        doc.sua_boi = [{"so_hieu": x.group(1), "hieu_luc_tu": f"{int(x.group(4)):04d}-{int(x.group(3)):02d}-{int(x.group(2)):02d}"}
+                       for x in _LUAT_SUA.finditer(m.group(3))]
+        doc.relations.append(Relation("hop_nhat", doc.goc_so_hieu, m.group(1)[:200], xac_nhan=True))
+        return True
+    return False
 
 
 # ── Thân văn bản ─────────────────────────────────────────────────────────────
@@ -199,7 +239,7 @@ def _paragraphs(lines: list[str]) -> str:
             or (paras[-1].rstrip().endswith((".", ":", ";", "”", "”;", "”.")) and ln[:1].isupper())
         )
         if new_para:
-            paras.append(ln)
+            paras.append(_KHOAN_DINH.sub(r"\1 ", ln))
         else:
             paras[-1] += " " + ln
     out = []
@@ -270,8 +310,10 @@ def _parse_body(lines: list[str], doc: ParsedDoc) -> None:
                     continue
         if not preamble_done or cur is None:
             continue
-        # Tên điều dài bị ngắt dòng: dòng sau bắt đầu bằng chữ thường
-        if cur["title_open"] and not cur["body"] and ln[:1].islower() and at_top:
+        # Tên điều dài bị ngắt dòng: dòng sau bắt đầu bằng chữ thường, hoặc tên đang dừng ở một từ chưa thể hết câu ("… sở hữu nhà ở tại")
+        if cur["title_open"] and not cur["body"] and at_top and not _KHOAN.match(ln) and not _DIEM.match(ln) and (
+                ln[:1].islower() or _TEN_DO.search(cur["ten"]) or (cur["ten"].endswith(" Việt") and ln.startswith("Nam"))
+                or (cur["ten"].endswith(" số") and SO_HIEU_RE.match(ln))):
             cur["ten"] += " " + ln
             continue
         cur["title_open"] = False
@@ -321,6 +363,8 @@ def _find_relations(doc: ParsedDoc, preamble: str) -> None:
 
 
 def _find_effective(doc: ParsedDoc) -> None:
+    if doc.is_vbhn and doc.hieu_luc_tu:      # đã đọc ở câu dẫn; điều "Hiệu lực thi hành" có thể nói về phần khác
+        return
     for a in doc.articles:
         if re.search(r"hiệu lực|thi hành", a.ten, re.IGNORECASE):
             if m := _HIEU_LUC.search(a.noidung):
@@ -332,7 +376,19 @@ def _find_effective(doc: ParsedDoc) -> None:
             return
 
 
+def _bo_dieu_bai_bo(doc: ParsedDoc) -> None:
+    """Văn bản hợp nhất ghi "Điều 192. (được bãi bỏ)": không còn nội dung, không nạp, nhưng phải nói ra để đếm đủ điều."""
+    bo = [a.so for a in doc.articles if _BAI_BO.match(a.ten.strip()) or (not a.ten.strip() and _BAI_BO.match(a.noidung.strip()))]
+    if bo:
+        doc.articles = [a for a in doc.articles if a.so not in bo]
+        doc.warnings.append(f"Không nạp {len(bo)} điều đã được bãi bỏ: {', '.join(bo)}.")
+
+
 def _validate(doc: ParsedDoc) -> None:
+    chua = [s for s in doc.sua_boi if s["hieu_luc_tu"] > date.today().isoformat()]
+    if chua:
+        doc.warnings.append("Bản hợp nhất đã gộp sửa đổi CHƯA có hiệu lực: " + "; ".join(
+            f"{s['so_hieu']} từ ngày {date.fromisoformat(s['hieu_luc_tu']):%d/%m/%Y}" for s in chua) + ". Duyệt bây giờ là đưa quy định chưa áp dụng vào kho.")
     if not doc.so_hieu:
         doc.errors.append("Không tìm thấy số hiệu văn bản — điền tay trước khi duyệt.")
     if not doc.articles:
@@ -354,6 +410,8 @@ def parse_document(text: str, hints: Optional[dict] = None) -> ParsedDoc:
     hints = hints or {}
     lines = clean_lines(text)
     doc = ParsedDoc()
+    if any(_XEM_TIEP.match(ln) for ln in lines[-5:]):
+        doc.errors.append("Văn bản còn phần sau ở số Công báo khác (có dòng \"Xem tiếp Công báo số …\"): thiếu điều, chưa duyệt được.")
     start = _parse_header(lines, doc)
     # Lời dẫn (Căn cứ…, "Quốc hội ban hành Luật sửa đổi…") = trước điều/chương đầu tiên
     pre = []
@@ -371,6 +429,7 @@ def parse_document(text: str, hints: Optional[dict] = None) -> ParsedDoc:
     doc.hieu_luc_tu = doc.hieu_luc_tu or hints.get("hieu_luc_tu", "")
     if not doc.so_hieu and hints.get("so_hieu"):
         doc.so_hieu = hints["so_hieu"]
+    _bo_dieu_bai_bo(doc)
     _find_relations(doc, " ".join(pre))
     _validate(doc)
     return doc

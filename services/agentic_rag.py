@@ -167,6 +167,8 @@ WEB_EMPTY = json.dumps({"ket_qua": [], "luu_y": (
 
 # Kết quả đứng đầu thuộc văn bản đã hết hiệu lực. Chỉ nêu số hiệu văn bản, không nêu câu hỏi: lý do được ghi log.
 EXPIRED_DOC = "kết quả đứng đầu thuộc văn bản đã hết hiệu lực"
+# Bước viết lại câu hỏi chọn được một lĩnh vực Pháp Điển không có. Chỉ nêu tên lĩnh vực lấy từ danh sách cố định.
+MISSING_FIELD = "câu hỏi thuộc lĩnh vực mà Pháp Điển chưa có luật chính"
 
 
 def van_ban_het(hits: list[dict[str, Any]], top: int = 5) -> dict[str, str]:
@@ -199,11 +201,12 @@ def vang_mat(hits: list[dict[str, Any]], top: int = 5) -> list[str]:
 
 def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: set[str], *,
                       named_in: tuple[str | None, ...] = (),
-                      het: dict[str, str] | None = None) -> str | None:
+                      het: dict[str, str] | None = None, linh_vuc: str | None = None) -> str | None:
     """
     Lý do cần buộc kiểm tra web trước khi trả lời, hoặc None nếu không cần.
     `named_in`: các câu cần xét tên văn bản (câu gốc và câu viết lại). Rà soát hợp đồng không truyền, nên không đổi.
     `het`: văn bản đã hết hiệu lực trong các kết quả đứng đầu (van_ban_het); None = tự tính từ bucket.
+    `linh_vuc`: lĩnh vực Pháp Điển không có, do bước viết lại câu hỏi chọn (services/linh_vuc_thieu.py).
     """
     if not AGENT_AUTO_WEB_VERIFY or "web_search" in used_tools:
         return None
@@ -218,6 +221,8 @@ def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: s
         return NAMED_DOC_MISSING                 # xét trước điểm số: kết quả lạc đề vẫn có thể có điểm cao
     if named_in and (het := van_ban_het(phapdien) if het is None else het):      # trước mức tiền: lý do này nêu được số hiệu mới
         return f"{EXPIRED_DOC}: " + "; ".join(f"{so} (thay thế bởi {boi})" if boi else so for so, boi in list(het.items())[:2])
+    if linh_vuc:
+        return f"{MISSING_FIELD}: {linh_vuc}"
     if _TIME_SENSITIVE.search(question or ""):
         return ("câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới "
                 "sửa đổi hoặc thay thế")
@@ -236,6 +241,9 @@ def web_verify_instruction(reason: str) -> dict[str, str]:
     if reason.startswith(EXPIRED_DOC):
         them = (" Câu tìm phải nêu số hiệu văn bản thay thế. Trả lời theo văn bản đang có hiệu lực; quy định cũ chỉ nêu khi cần và phải nói rõ "
                 "đã hết hiệu lực. Web không cho nội dung mới thì nói rõ là chưa tra được, không trình bày luật cũ như luật hiện hành.")
+    if reason.startswith(MISSING_FIELD):
+        them = (" Tìm luật hiện hành của lĩnh vực này. Điều luật đã tra được ở trên có thể chỉ liên quan một phần: đừng coi là luật chính. Web không cho "
+                "nội dung thì nói rõ là chưa tra được.")
     return {
         "role": "system",
         "content": (
@@ -1046,6 +1054,7 @@ def agent_events(
     stream: bool = False,
     extra_tools: list[dict[str, Any]] | None = None,
     tool_executor: Any = None,
+    linh_vuc: str | None = None,
 ):
     """
     Vòng lặp tool-calling DUY NHẤT của agent (dùng cho cả /rag/chat và /rag/stream). Yield các sự kiện:
@@ -1060,6 +1069,7 @@ def agent_events(
     theo văn bản mới hoặc Pháp Điển yếu thì lượt kế tiếp buộc gọi web_search — không sinh rồi bỏ bản nháp.
     stream=True → token đẩy ra ngay khi model sinh (stream thật).
     system_prompt_extra: đoạn bổ sung cuối system prompt (long-term memory của người dùng).
+    linh_vuc: lĩnh vực Pháp Điển không có, buộc kiểm tra web (cờ LINH_VUC_THIEU, services/linh_vuc_thieu.py).
     extra_tools / tool_executor: tool thêm cho lượt này (chat có hợp đồng, contract_review/chat_tools.py). Tool có
       `tool_executor.handles(name)` chạy qua `tool_executor.execute(name, args)` và KHÔNG gộp vào passages (nội dung
       hợp đồng không hiện thành nguồn luật, không vào semantic cache). Mặc định None → như cũ.
@@ -1096,7 +1106,7 @@ def agent_events(
     for iteration in range(max_iterations):
         tool_choice: Any = "auto"
         het = van_ban_het(da_thay)
-        reason = web_verify_reason(user_prompt, bucket, used_tools, named_in=named_in, het=het) if tool_rounds else None
+        reason = web_verify_reason(user_prompt, bucket, used_tools, named_in=named_in, het=het, linh_vuc=linh_vuc) if tool_rounds else None
         if reason and iteration < max_iterations - 1:
             messages.append(web_verify_instruction(reason))
             tool_choice = WEB_SEARCH_TOOL_CHOICE
@@ -1169,6 +1179,7 @@ def run_agentic_rag_sync(
     system_prompt_extra: str = "",
     extra_tools: list[dict[str, Any]] | None = None,
     tool_executor: Any = None,
+    linh_vuc: str | None = None,
 ) -> dict[str, Any]:
     """Bản không stream của agent_events: trả {answer, passage_hits, iterations}."""
     final: dict[str, Any] = {"answer": "", "passage_hits": [], "iterations": max_iterations}
@@ -1176,7 +1187,7 @@ def run_agentic_rag_sync(
                            user_prompt=user_prompt, history=history, situation_mode=situation_mode,
                            max_iterations=max_iterations, rerank_query=rerank_query,
                            system_prompt_extra=system_prompt_extra, stream=False,
-                           extra_tools=extra_tools, tool_executor=tool_executor):
+                           extra_tools=extra_tools, tool_executor=tool_executor, linh_vuc=linh_vuc):
         if ev["type"] == "final":
             final = {k: ev[k] for k in ("answer", "passage_hits", "iterations")}
     return final

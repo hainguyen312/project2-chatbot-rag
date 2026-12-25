@@ -89,7 +89,7 @@ Ngưỡng điểm 0,5 chỉ kích hoạt ở 12/472 câu.
 Chỉ đọc code và chạy test; chưa thử với trang Công báo thật.
 
 - **Nạp luật từ Công báo: có.** Nhận link trang văn bản `congbao.chinhphu.vn/….htm`, link PDF, hoặc tệp PDF. Văn bản được tách điều, chờ admin duyệt rồi mới ghi.
-- **Giới hạn:** trang có nhiều tệp PDF thì chỉ lấy tệp đầu tiên, nên luật dài chia nhiều phần có thể thiếu điều. Cần đếm số điều trước khi duyệt.
+- **Giới hạn:** trang có nhiều tệp PDF thì chỉ lấy tệp đầu tiên, nên luật dài chia nhiều phần có thể thiếu điều. Cần đếm số điều trước khi duyệt. **Đã sửa ngày 25/12/2026**, đã thử với trang Công báo thật: [luat-can-nap.md](luat-can-nap.md), mục 2.
 - **Chuyển mã `VB:` sang mã Pháp Điển: có**, tự động khi nạp bản mới, nếu trùng số điều và số hiệu. Mã cũ được giữ trong `mapc_alias` để đoạn chat cũ vẫn mở được.
 
 Ba lỗi tìm thấy. **Đã sửa ở mục 7**, test tương ứng nay là test bình thường (`tests/test_lawdata_phapdien.py`):
@@ -250,4 +250,47 @@ Milvus, etcd, MinIO, Neo4j chép từ volume production (gắn chỉ đọc); My
 
 ### 7.8. Luật mà mẫu văn bản và bộ rà soát dựa vào
 
-Xem [luat-mau-va-ra-soat-dung.md](luat-mau-va-ra-soat-dung.md), chờ chủ dự án duyệt. Không thấy văn bản nào đã hết hiệu lực; 2 trong 16 văn bản chưa xác minh được bằng nguồn chính thức.
+Xem [luat-mau-va-ra-soat-dung.md](luat-mau-va-ra-soat-dung.md), chủ dự án đã duyệt 15/16. Không thấy văn bản nào đã hết hiệu lực; Thông tư 01/2020/TT-BTP chưa xác minh được bằng nguồn chính thức.
+
+## 8. Mô hình chọn lĩnh vực thiếu trong bước viết lại câu hỏi
+
+**Không đạt.** Bắt được đủ câu cần bắt (87–89%, ngưỡng 85%) nhưng buộc oan 8,3–8,5% số câu, ngưỡng là 3%. Cờ `LINH_VUC_THIEU` để tắt mặc định và không nối vào cấu hình production. Dừng ở đây, không chỉnh lời nhắc rồi đo lại.
+
+Cách làm: `gpt-4o-mini` viết lại câu hỏi như cũ, thêm dòng thứ hai là số của một trong 60 lĩnh vực Pháp Điển thiếu, hoặc 0. Không thêm lời gọi nào. Ngưỡng ghi trong `evaluation/eval_linh_vuc_viet_lai.py` trước khi đo.
+
+Đo ngày 25/12/2026 bằng `gpt-4o-mini-2024-07-18` (mô hình production dùng cho bước này), 472 câu, 3 lượt. Nhãn có từ trước: 45 câu thuộc lĩnh vực thiếu, 48 câu liên quan một phần ("gần").
+
+| | Ngưỡng | Lượt 1 | Lượt 2 | Lượt 3 |
+|---|---|---|---|---|
+| Bắt được câu thuộc lĩnh vực thiếu | ≥ 85% | 40/45 (88,9%) | 39/45 (86,7%) | 40/45 (88,9%) |
+| **Buộc oan trên 472 câu** | **≤ 3%** | **39 (8,3%)** | **40 (8,5%)** | **40 (8,5%)** |
+| Câu "gần" bị chọn | báo riêng | 28 | 27 | 27 |
+| Tổng câu bị buộc tìm web, trước (đã có 7.6) | | 139 (29,4%) | 139 | 139 |
+| **Tổng nếu gộp thêm phần này** | | **205 (43,4%)** | **208 (44,1%)** | **205 (43,4%)** |
+
+- Nếu chỉ tính câu bị buộc *thêm* so với trước thì oan 22–25 câu (4,7–5,3%), vẫn vượt ngưỡng.
+- Oan nhiều nhất: "Bảo hiểm xã hội" cho câu về nợ lương, thai sản, trợ cấp thôi việc; "Các tổ chức tín dụng" cho câu về tài khoản, lãi suất; thuế TNCN lẫn với thuế doanh nghiệp và GTGT.
+- Một số câu bị tính oan thực ra hợp lý (đất đai, giấy phép xây dựng) vì nhãn quy ước cả bộ `synthetic_queries` là "có trong kho". Không sửa nhãn.
+- Sót ở cả ba lượt: bán xe không sang tên, tổng đài nhà mạng trừ tiền, cầm dao làm bếp ra đường, tiền điện chủ trọ.
+- 21 câu đổi ý giữa ba lượt.
+- Người viết lời nhắc đã xem các câu có nhãn trước khi đo, và câu dặn ghi 0 dựa trên lỗi của cách dùng từ điển ở mục 3. Số trên câu mới có thể kém hơn.
+
+**Bước viết lại câu hỏi có kém đi không?** Kết quả tìm kiếm không kém đi rõ rệt, nhưng câu viết lại bị thay đổi nhiều và có lỗi mới.
+
+| | Lời nhắc cũ, 2 lượt | Lời nhắc mới, 2 lượt |
+|---|---|---|
+| Hit@1, 100 câu có điều đúng | 24, 21 | 23, 23 |
+| Hit@5 | 45, 44 | 43, 43 |
+| Hit@10 | 58, 55 | 59, 57 |
+| MRR | 0,337; 0,310 | 0,321; 0,319 |
+| nDCG@10, 47 câu có nhãn mức liên quan | 0,488; 0,488 | 0,479; 0,502 |
+
+- Hai lượt của lời nhắc cũ giống nhau 415/461 câu; cũ và mới chỉ giống nhau 230/461 câu.
+- **Lỗi mới:** con số lĩnh vực dính vào câu tìm ở 3, 1, 3 câu mỗi lượt, vd "nợ lương công ty 0". Lời nhắc cũ không có câu nào.
+- Tìm bằng công cụ của agent trên production, chỉ đọc, nhúng `text-embedding-3-small`. 47 câu vì 3 trong 50 câu có nhãn không nằm trong bộ 472. Điều chưa có nhãn tính là không liên quan: 136–151 trên 470 vị trí.
+
+Chi phí: 0,37 USD. Không gọi Tavily. Số thô: `evaluation/results/linh_vuc_viet_lai_20261225.json`.
+
+## 9. Nạp luật hiện hành
+
+Xem [luat-can-nap.md](luat-can-nap.md): bảng 9 luật, kết quả nạp thử 2 luật trên bản sao, lỗi đã sửa ở công cụ nạp, và các mốc 1/1/2027, 1/3/2027, 1/7/2027, 1/1/2028. Chưa nạp gì vào production.

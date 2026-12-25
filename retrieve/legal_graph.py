@@ -265,13 +265,14 @@ def _num_key(s: str) -> tuple[int, str]:
 
 
 # ── Khoản ────────────────────────────────────────────────────────────────────
-_KHOAN_START = re.compile(r"(?m)^[ \t]*(\d{1,3})\.\s")
+_KHOAN_START = re.compile(r"(?m)^[ \t]*(\d{1,3})([a-zđ]?)\.\s")
 
 
 def split_khoan(text: str | None) -> list[tuple[str, str]]:
     """
     Tách nội dung điều thành khoản theo dòng bắt đầu bằng "1. ", "2. "… (đánh số tăng dần liên tục —
     số lạc thứ tự, vd. danh sách đánh số bên trong một điểm, không bị coi là khoản mới).
+    Khoản chèn thêm khi sửa luật ("18a.") là khoản riêng nếu đứng ngay sau khoản 18.
     Phần trước khoản 1 (nếu có) trả với số "0". Không có khoản → [("0", toàn văn)].
     """
     text = (text or "").strip()
@@ -280,12 +281,13 @@ def split_khoan(text: str | None) -> list[tuple[str, str]]:
     parts: list[tuple[str, str]] = []
     cur, last, expected = "0", 0, 1
     for m in _KHOAN_START.finditer(text):
-        if int(m.group(1)) != expected:
+        so, chu = int(m.group(1)), m.group(2)
+        if so != (expected - 1 if chu else expected) or (chu and so == 0):
             continue
         seg = text[last:m.start()].strip()
         if seg:
             parts.append((cur, seg))
-        cur, last, expected = m.group(1), m.start(), expected + 1
+        cur, last, expected = m.group(1) + chu, m.start(), so + 1
     parts.append((cur, text[last:].strip()))
     return [(s, t) for s, t in parts if t]
 
