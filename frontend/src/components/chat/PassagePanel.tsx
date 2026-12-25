@@ -219,11 +219,6 @@ export function PassagePanel({
                   >
                     {isWeb ? "Web" : "Pháp điển"}
                   </span>
-                  {p.score !== undefined && (
-                    <span className="shrink-0 text-[10px] tabular-nums" style={{ color: "var(--text-muted)" }}>
-                      {(p.score * 100).toFixed(0)}%
-                    </span>
-                  )}
                 </button>
 
                 {/* Accordion body */}
