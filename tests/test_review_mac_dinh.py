@@ -64,7 +64,7 @@ def test_exception_in_one_sentence_does_not_cover_the_next():
 
 @pytest.mark.parametrize("cited, van_de, giu", [
     ([(D328, T328)], "Trái quy định về đặt cọc", False),
-    ([(D466, T466B)], "Lãi quá hạn khác quy định", False),
+    ([(D466, T466B)], "Trái quy định", True),                                                     # về lãi: trần lãi có thể ở văn bản khác
     ([(D468, T468)], "Lãi cao", True),
     ([(D328, T328), (D468, T468)], "Trái quy định", True),                                      # còn một căn cứ bắt buộc
     ([(D466, T466A + " … " + T466B)], "Trái quy định", True),                                    # trích cả phần không cho thoả thuận khác
@@ -73,16 +73,51 @@ def test_exception_in_one_sentence_does_not_cover_the_next():
     ([(D466, T466B)], "Thoả thuận này thuộc điều cấm của luật", True),
 ])
 def test_only_pure_default_violations_are_lowered(cited, van_de, giu):
-    assert (MD.xet(cited, van_de, "") is None) is giu
+    assert (MD.xet(cited, "", van_de, "") is None) is giu
+
+
+CAU_LAI = "Nợ gốc quá hạn chưa trả chịu lãi 40%/năm cho tới khi trả xong."
+
+
+@pytest.mark.parametrize("cau, van_de, giai_thich", [
+    (CAU_LAI, "Lãi quá hạn 40%/năm, cao hơn 20%/năm", "Trái quy định [1]."),
+    (CAU_LAI, "Mức lãi quá hạn 40%/năm là quá cao", "Trái quy định [1]."),
+    (CAU_LAI, "Lãi quá hạn 40%/năm quá mức pháp luật cho phép", "Trái quy định [1]."),
+    (CAU_LAI, "Lãi quá hạn không nằm trong giới hạn của luật", "Trái quy định [1]."),
+    (CAU_LAI, "Trái quy định về trả nợ", "Trái quy định [1]."),                                    # chỉ câu hợp đồng nói tới lãi
+    ("Trả chậm thì mỗi năm chịu thêm 40% số nợ.", "Trái quy định về trả nợ", "Trái quy định [1]."),   # chỉ câu luật nói tới lãi
+])
+def test_overdue_interest_is_never_lowered(cau, van_de, giai_thich):
+    assert not any("vượt" in x for x in (cau, van_de, giai_thich))
+    assert MD.ap([(D466, T466B)], cau, van_de, giai_thich, "Sửa lại [1].", "nguoi_dung") is None
+
+
+@pytest.mark.parametrize("trich_hd, van_de, giai_thich", [
+    ("Bên B trả thêm 3%/tháng.", "Trái quy định", ""), ("Trả chậm thì tính tiền lời.", "Trái quy định", ""), ("", "Trái quy định", "Đây là khoản lãi [1]."),
+    ("", "Trái quy định về la\u0303i", ""),                                                         # chữ có dấu tách rời (NFD)
+])
+def test_interest_anywhere_keeps_illegal_even_when_the_cited_rule_is_not_about_interest(trich_hd, van_de, giai_thich):
+    assert MD.xet([(D328, T328)], trich_hd, van_de, giai_thich) is None
+
+
+@pytest.mark.parametrize("noi", ["cao hơn mức quy định", "quá mức", "quá cao", "ngoài giới hạn", "thấp hơn luật định", "chưa đạt mức luật định", "không đủ mức", "dưới mức quy định",
+                                 "ít nhất 30 ngày", "tối thiểu", "quá 8% giá trị hợp đồng"])
+def test_talk_of_a_level_keeps_illegal_in_every_place(noi):
+    c = [(D328, T328)]
+    assert MD.xet(c, "", "Trái quy định", "") and [MD.xet(c, noi, "Trái quy định", ""), MD.xet(c, "", noi, ""), MD.xet(c, "", "Trái quy định", noi)] == [None] * 3
+
+
+def test_overdue_is_not_mistaken_for_a_level():
+    assert MD.xet([(D328, T328)], "Quá hạn ký hợp đồng thì Bên B chỉ trả lại tiền đặt cọc.", "Trái quy định", "")
 
 
 def test_web_source_repeating_the_same_article_adds_nothing_but_another_article_does():
     web = lambda ten, nd: {"mapc": "web:1", "ten": ten, "noidung": nd, "source": "web", "trust_level": "high"}  # noqa: E731
     t = "bên nhận cọc phải trả gấp đôi theo Điều 328 Bộ luật Dân sự"
-    assert MD.xet([(D328, T328), (web("Phạt cọc", t), t)], "Trái quy định", "")
+    assert MD.xet([(D328, T328), (web("Phạt cọc", t), t)], "", "Trái quy định", "")
     t2 = "theo Điều 328 và Điều 123 thì thoả thuận này vô hiệu"
-    assert MD.xet([(D328, T328), (web("Phạt cọc", t2), t2)], "Trái quy định", "") is None
-    assert MD.xet([(web("Phạt cọc", D328["noidung"]), T328)], "Trái quy định", "") is None        # chỉ có web: không đủ để hạ
+    assert MD.xet([(D328, T328), (web("Phạt cọc", t2), t2)], "", "Trái quy định", "") is None
+    assert MD.xet([(web("Phạt cọc", D328["noidung"]), T328)], "", "Trái quy định", "") is None        # chỉ có web: không đủ để hạ
 
 
 # ── trong luồng rà soát ───────────────────────────────────────────────────────
@@ -108,7 +143,8 @@ def test_deposit_clause_is_disadvantage_not_illegal(monkeypatch):
     r = _chay(monkeypatch, D328, T328)
     [f] = r["canh_bao"]
     chu = f"{f['van_de']} {f['giai_thich']} {f['khuyen_nghi']}"
-    assert f["danh_gia"] == "rui_ro" and f["ben_bi_bat_loi"] == "nguoi_dung" and "bất lợi cho bạn" in f["van_de"] and "không trái luật" in chu
+    assert f["danh_gia"] == "rui_ro" and f["ben_bi_bat_loi"] == "nguoi_dung" and "bất lợi cho bạn" in f["van_de"]
+    assert "Riêng quy định này cho phép hai bên thoả thuận khác" in chu and "không trái luật" not in chu
     assert "trái quy định" not in chu and "trái với" not in chu and "vì trái luật" not in chu
     assert r["passages"][f["can_cu"][0]["p"]]["mapc"] == "M328" and f["can_cu"][0]["trich"].endswith("trừ trường hợp có thoả thuận khác.")
 
@@ -118,6 +154,11 @@ def test_mandatory_rule_stays_illegal_and_flag_off_is_unchanged(monkeypatch):
     assert f["danh_gia"] == "vi_pham" and f["giai_thich"] == "Điều khoản này trái quy định [1]."
     [f] = _chay(monkeypatch, D328, T328, bat=False)["canh_bao"]
     assert f["danh_gia"] == "vi_pham"
+
+
+def test_overdue_interest_stays_illegal_in_the_review_flow(monkeypatch):
+    [f] = _chay(monkeypatch, D466, T466B, goc="Lãi quá hạn 40%/năm, cao hơn 20%/năm", cau=CAU)["canh_bao"]
+    assert f["danh_gia"] == "vi_pham" and f["van_de"] == "Lãi quá hạn 40%/năm, cao hơn 20%/năm" and f["giai_thich"] == "Điều khoản này trái quy định [1]."
 
 
 def test_lowered_finding_against_the_other_side_is_hidden_like_any_disadvantage(monkeypatch):

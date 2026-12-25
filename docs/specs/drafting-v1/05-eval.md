@@ -112,6 +112,11 @@ Kết quả: `evaluation/results/drafting_review_thoa_thuan_khac_html_gpt-4.1_20
   case nào; 6 case khác không phát lại được vì bản ghi đã lỗi thời từ trước.
 - **Còn lại, chưa sửa:** ở `no2_qh200`, ngoài câu cố ý sai, câu 5.2 (lãi trên tiền lãi chậm trả) cũng bị báo "trái luật", dù điểm a khoản 5 Điều 466 cho phép. Mô hình dẫn điểm b và một trang web; trang web không nêu số điều luật nên chốt chung giữ
   nguyên mức, theo nguyên tắc chỉ hạ khi mọi căn cứ đều chắc.
+- **Thu hẹp chốt chung sau lần đo (25/12/2026, chủ dự án phát hiện, không đo lại bằng mô hình):** bản đầu hạ nhầm "Lãi quá hạn 40%/năm, cao hơn 20%/năm" khi mô hình chỉ dẫn điểm b khoản 5 Điều 466. Điểm đó cho thoả thuận khác,
+  nhưng điểm c khoản 2 Điều 5 Nghị quyết 01/2019/NQ-HĐTP giới hạn lãi quá hạn do hai bên thoả thuận ở 150% mức lãi suất tại khoản 1 Điều 468, tức 30%/năm (chủ dự án cung cấp; mới đối chiếu qua kết quả tìm kiếm ngày 25/12/2026, chưa mở văn bản gốc).
+  Nay chốt không áp dụng cho điều khoản nào về lãi, và giữ nguyên "trái luật" khi câu hợp đồng, nhận định hay lời giải thích nói tới một mức ("cao hơn", "quá cao", "giới hạn", "thấp hơn", "chưa đạt"…).
+- **Giới hạn của chốt chung:** chốt chỉ đọc các điều luật được dẫn, không biết giới hạn nằm ở văn bản khác mà lượt rà soát không dẫn ra. Ngoài lãi, trường hợp như vậy vẫn có thể bị hạ nhầm nếu không chỗ nào nói tới mức hay điều cấm. Vì thế lời
+  giải thích chỉ nói riêng quy định được dẫn cho phép thoả thuận khác, không khẳng định điều khoản "không trái luật". Đổi lại, báo nhầm "trái luật" ở điều khoản về lãi sẽ không được chốt này sửa.
 
 Vòng này đo hai bộ phận của cùng hệ thống nên **không thay được người có chuyên môn duyệt mẫu**.
 

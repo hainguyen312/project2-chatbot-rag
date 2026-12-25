@@ -201,7 +201,7 @@ Bộ câu: một hợp đồng đặt cọc giả, bốn bản cố ý sai, hai 
 | Bản vay đúng và bản xác nhận nợ đúng: không báo "trái luật" | 0/2 bị báo | đạt |
 
 - Ngoài tiêu chí: một bản cố ý sai (`no2_qh200`) còn bị báo nhầm thêm một câu đúng luật về lãi trên tiền lãi chậm trả. Chưa sửa.
-- Cả 3 lượt cọc do quy tắc đọc câu xử lý. Chốt chung cho các điều luật khác mới kiểm bằng test không gọi mô hình; trong lần đo này chưa có trường hợp nào chốt hạ mức.
+- Cả 3 lượt cọc do quy tắc đọc câu xử lý. Chốt chung cho các điều luật khác mới kiểm bằng test không gọi mô hình; trong lần đo này không phát hiện nào ở kết quả cuối do chốt hạ mức. Sau lần đo, chốt được thu hẹp: không áp dụng cho điều khoản về lãi (chi tiết ở `05-eval.md`); chưa đo lại bằng mô hình.
 - Chưa đo với kho luật production.
 
 ## 4. Thử tay nút [Tôi có bản sẵn, rà soát giúp]

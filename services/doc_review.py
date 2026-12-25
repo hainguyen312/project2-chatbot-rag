@@ -700,8 +700,8 @@ def verify_risks(client: Any, doc_type: str, risks: list[dict[str, Any]],
         giai_thich = remap_markers(_s(k.get("giai_thich"), 1500), mapping)
         khuyen_nghi = remap_markers(_s(k.get("khuyen_nghi"), 1000), mapping)
         if verdict == "vi_pham" and flags.on(flags.RULES):
-            # luật cho phép thoả thuận khác → không phải trái luật (rules/mac_dinh.py)
-            md = mac_dinh.ap(cited, base["van_de"], giai_thich, khuyen_nghi, base.get("ben_bi_bat_loi"))
+            # chỉ dựa vào quy định cho phép thoả thuận khác → bất lợi (rules/mac_dinh.py)
+            md = mac_dinh.ap(cited, base["trich_dan"], base["van_de"], giai_thich, khuyen_nghi, base.get("ben_bi_bat_loi"))
             if md:
                 cited, verdict, giai_thich, khuyen_nghi = md["cited"], md["danh_gia"], md["giai_thich"], md["khuyen_nghi"]
                 base["van_de"] = md["van_de"]
