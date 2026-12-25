@@ -6,7 +6,7 @@ Sinh các bảng LaTeX cho quyển đồ án từ file kết quả trong repo �
 
 Nguồn (ghi trong comment đầu mỗi file .tex sinh ra):
   evaluation/results/nogt_eval_*.json        truy xuất (pooled LLM-judge + known-item)
-  legacy/evaluation/results/results.json     đợt 1 (5 câu, có đáp án)
+  legacy/evaluation/results/rerank.json      đợt 1 (5 câu, có đáp án), đối chiếu retrieval_evaluation_results_1.json
   evaluation/results/tool_eval_*.json        gọi công cụ
   evaluation/results/memory_eval_*.json      bộ nhớ
   evaluation/results/exception_eval_*.json   kiểm tra ngoại lệ
@@ -74,6 +74,13 @@ def sign_p(w: int, l: int) -> float:
 
 def fmt_p(p: float) -> str:
     return r"$<$0{,}001" if p < 0.001 else vn(p, 3)
+
+
+def boi_so(x: float, mau: int, ten: str) -> float:
+    """Trung bình của `mau` lượt đúng/sai phải là bội số của 1/mau; không phải thì số đó không thể có thật."""
+    if abs(x * mau - round(x * mau)) > 1e-6:
+        raise SystemExit(f"{ten} = {x} không thể xảy ra với {mau} lượt chấm")
+    return x
 
 
 def write(name: str, sources: list[str], body: str) -> None:
@@ -277,17 +284,40 @@ def tab_sign_hybrid() -> None:
         "Kiểm định dấu hai phía trên 50 câu."))
 
 
+DOT1, DOT1_CHI_TIET = "rerank.json", "retrieval_evaluation_results_1.json"
+
+
+def dot1_metrics() -> dict[str, dict]:
+    """Chỉ số k=10 của bốn chiến lược đợt 1. Không dùng results.json: số trong đó không khớp lượt chạy chi tiết
+    và có số không thể xảy ra với 5 câu (Hit@10 = 0,84). Ở đây tính lại từ từng câu và bắt buộc phải khớp."""
+    base = os.path.join(ROOT, "legacy", "evaluation", "results")
+    tong, chi_tiet = load(DOT1, base), load(DOT1_CHI_TIET, base)
+    out = {}
+    for k in ("semantic_search", "hybrid_search", "two_stage_search", "hybrid_rerank"):
+        m = tong[k]["k=10"]["average_metrics"]["retrieval_metrics"]
+        cau = [c["retrieval_metrics"] for c in chi_tiet[k]["k=10"]["detailed_results"]]
+        n = tong[k]["k=10"]["num_queries"]
+        if len(cau) != n:
+            raise SystemExit(f"{DOT1} ghi {n} câu, {DOT1_CHI_TIET} có {len(cau)} câu ({k})")
+        for ten, v in m.items():
+            tinh = statistics.mean(c[ten] for c in cau)
+            if abs(tinh - v) > 1e-6:
+                raise SystemExit(f"{k} {ten}: {DOT1} ghi {v}, tính lại từ từng câu được {tinh}")
+        boi_so(m["hit@k"], n, f"{k} Hit@10")
+        boi_so(m["precision@k"], n * 10, f"{k} P@10")
+        out[k] = {**m, "n": n}
+    return out
+
+
 def tab_dot1() -> None:
-    d = load("results.json", os.path.join(ROOT, "legacy", "evaluation", "results"))
+    d = dot1_metrics()
     names = {"semantic_search": "Vector nội dung", "hybrid_search": "Vector + độ trùng từ ($\\alpha=0{,}6$)",
              "two_stage_search": "Vector tên điều + xếp hạng theo độ trùng từ",
              "hybrid_rerank": "Vector tên điều + LLM chấm lại"}
-    rows = []
-    for k, label in names.items():
-        m = d[k]["k=10"]["average_metrics"]["retrieval_metrics"]
-        rows.append([label, vn(m["precision@k"]), vn(m["hit@k"], 2), vn(m["ndcg@k"]), vn(m["mrr@k"])])
-    n = d["semantic_search"]["k=10"]["num_queries"]
-    write("tab_dot1.tex", ["legacy/evaluation/results/results.json"], table(
+    rows = [[label, vn(d[k]["precision@k"]), vn(d[k]["hit@k"], 2), vn(d[k]["ndcg@k"]), vn(d[k]["mrr@k"])]
+            for k, label in names.items()]
+    n = d["semantic_search"]["n"]
+    write("tab_dot1.tex", [f"legacy/evaluation/results/{DOT1}", f"đối chiếu {DOT1_CHI_TIET}"], table(
         f"Thử nghiệm ban đầu trên {n} câu hỏi có đáp án gán tay (10 kết quả đầu)", "tab:dot1",
         "|L{6.6cm}|c|c|c|c|", ["Chiến lược", "P@10", "Hit@10", "nDCG@10", "MRR"], rows,
         f"Chỉ {n} câu hỏi nên kết quả chỉ mang tính định hướng."))
@@ -408,7 +438,11 @@ def tab_snapshot() -> None:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh-snapshot", action="store_true")
+    ap.add_argument("--out", help="thư mục ghi các file .tex (mặc định: thư mục tables của quyển)")
     args = ap.parse_args()
+    if args.out:
+        global OUT
+        OUT = args.out
     if args.refresh_snapshot:
         refresh_snapshot()
     tab_truyxuat()
