@@ -189,7 +189,7 @@ dieu_khoan:
     khoan:
       - {id: 1a, noi_dung: "Bên cho thuê cho Bên thuê thuê {loai_nha} tại địa chỉ: {dia_chi_nha}."}
       - {id: 1b, noi_dung: "Đặc điểm nhà cho thuê: {dac_diem}."}
-      - {id: 1c, noi_dung: "Thửa đất gắn với nhà: {thua_dat}"}
+      - {id: 1c, noi_dung: "Thửa đất gắn với nhà: {thua_dat}."}
       - {id: 1d, khi: {co: [do_dac]}, noi_dung: "Đồ đạc, thiết bị kèm theo: {do_dac}."}
       - {id: 1d_trong, khi: {trong: [do_dac]}, noi_dung: "Đồ đạc, thiết bị kèm theo (nếu có) ghi trong biên bản giao nhận nhà."}
       - {id: 1đ, noi_dung: "Mục đích thuê: để ở."}
