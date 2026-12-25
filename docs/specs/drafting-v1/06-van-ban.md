@@ -77,14 +77,14 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
   - Chỉ dùng khi bên bán là cá nhân đứng tên trên đăng ký xe. Xe công ty, xe mua lại chưa sang tên, xe thế chấp hoặc tranh chấp: không tạo văn bản, chỉ chỗ để hỏi.
 - **Điều 6 khoản 5 Thông tư 79/2024:** bên bán giữ lại đăng ký và biển số, nộp khi làm thủ tục thu hồi, trong 30 ngày kể từ ngày làm giấy. Bán kèm biển số trúng đấu giá thì
   chỉ nộp đăng ký.
-- **Xe chung vợ chồng:** mẫu có chỗ cho người còn lại cùng ký. Đây là đề xuất, chủ dự án chưa duyệt.
+- **Xe chung vợ chồng:** mẫu có chỗ cho người còn lại cùng ký. Chủ dự án đã quyết giữ (26/12/2026).
 
 ## dich_vu: Dịch vụ cá nhân (Điều 513–521)
 
 Đã có mẫu ở mức `nhap`: `types/dich_vu.yaml`, bảng `doi-chieu/dich_vu.md`.
 
 - **Trường:** ◆ công việc; ◆ kết quả bàn giao; ◆ thù lao; ◆ hạn; tạm ứng; số lần sửa; quyền với sản phẩm.
-- **Bẫy:** có dấu hiệu quan hệ lao động (giờ làm cố định, chịu quản lý, trả lương tháng) → nhắc, dẫn sang hỏi đáp.
+- **Bẫy:** có dấu hiệu quan hệ lao động → dẫn sang hỏi đáp. Chọn giờ cố định, bên thuê quản lý hằng ngày thì chặn; tính tiền theo tháng thì nhắc.
 
 ## Danh mục kiểm tay cho mỗi mẫu
 

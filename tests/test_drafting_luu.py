@@ -153,7 +153,7 @@ def goi(kho):
 
 
 def _than(v=None, **k):
-    return {"loai": "xac_nhan_no", "phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "ma_the": str(uuid.uuid4()), "dong_y": 2, "v": {**TOI, **KHOAN} if v is None else v, **k}
+    return {"loai": "xac_nhan_no", "phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "ma_the": str(uuid.uuid4()), "dong_y": 3, "v": {**TOI, **KHOAN} if v is None else v, **k}
 
 
 def _luu(goi, uid="a", **k):
@@ -445,36 +445,54 @@ def test_consent_text_and_proof(goi, kho, moi_truong):
     chu = " ".join(d["doan"])
     assert "Người Phụ Trách, lien.he@example.com" in chu and "{" not in chu and "14 ngày" in chu and "nhạy cảm" in chu
     assert "Không lưu: họ tên" in chu and "đã đồng ý cho bạn" not in chu
-    for dy in (None, 0, 1, 3, True, "2"):
+    for dy in (None, 0, 1, 2, 4, True, "3"):
         assert goi("a", "POST", "/docs", _than(dong_y=dy)).json()["ma"] == "can_dong_y"
     assert _byte(kho.docs) == b""
     did = _luu(goi)
     x = kho.docs.find_one({"_id": did})["dong_y"]
-    assert x["phien_ban"] == 2 and len(x["bam"]) == 64 and x["luc"]
-    moi_truong.setattr(luu, "_cau", lambda: {**yaml.safe_load((ROOT / "services/drafting/dong_y.yaml").read_text(encoding="utf-8")), "phien_ban": 3})
+    assert x["phien_ban"] == 3 and len(x["bam"]) == 64 and x["luc"]
+    moi_truong.setattr(luu, "_cau", lambda: {**yaml.safe_load((ROOT / "services/drafting/dong_y.yaml").read_text(encoding="utf-8")), "phien_ban": 4})
     t = {"phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "so_hien_co": 1, "v": KHOAN}
     assert goi("a", "POST", f"/docs/{did}/versions", t).json()["ma"] == "can_dong_y"      # câu hỏi đã đổi thì hỏi lại
-    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "dong_y": 3}).status_code == 200
+    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "dong_y": 4}).status_code == 200
 
 
-def test_account_that_agreed_to_text_1_is_asked_again(goi, kho, moi_truong):
-    """Văn bản cũ lưu khi còn câu đồng ý bản 1 (chỉ nói khoản vay): lưu bản sửa thì hỏi lại bằng câu bản 2, chưa đồng ý thì không ghi gì."""
+@pytest.mark.parametrize("cu", [1, 2])
+def test_account_that_agreed_to_older_text_is_asked_again(goi, kho, moi_truong, cu):
+    """Văn bản cũ lưu khi còn câu đồng ý bản 1 hoặc 2: lưu bản sửa thì hỏi lại bằng câu bản 3, chưa đồng ý thì không ghi gì."""
     that = luu._cau
-    moi_truong.setattr(luu, "_cau", lambda: {**that(), "phien_ban": 1})
-    did = _luu(goi, dong_y=1)
-    assert kho.docs.find_one({"_id": did})["dong_y"]["phien_ban"] == 1
+    moi_truong.setattr(luu, "_cau", lambda: {**that(), "phien_ban": cu})
+    did = _luu(goi, dong_y=cu)
+    assert kho.docs.find_one({"_id": did})["dong_y"]["phien_ban"] == cu
     moi_truong.setattr(luu, "_cau", that)
     truoc = _byte(kho.docs)
     t = {"phien_ban_mau": 1, "vai_tro": "ben_cho_vay", "so_hien_co": 1, "v": {**TOI, "so_tien": "9.000.000"}}
-    for dy in ({}, {"dong_y": 1}):
+    for dy in ({}, {"dong_y": cu}):
         r = goi("a", "POST", f"/docs/{did}/versions", {**t, **dy})
         assert r.status_code == 409 and r.json()["ma"] == "can_dong_y"
     assert _byte(kho.docs) == truoc and goi("a", "GET", f"/docs/{did}").status_code == 200       # vẫn mở, vẫn xoá được
     hoi = goi("a", "GET", "/storage").json()["dong_y"]
-    assert hoi["phien_ban"] == 2 and "phần bạn tự mô tả (như mục đích vay, việc uỷ quyền)" in " ".join(hoi["doan"]) and "nơi làm việc" in " ".join(hoi["doan"])
-    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "dong_y": 2}).status_code == 200
-    assert kho.docs.find_one({"_id": did})["dong_y"]["phien_ban"] == 2
-    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "so_hien_co": 2}).status_code == 200   # đã đồng ý bản 2 thì thôi hỏi
+    assert hoi["phien_ban"] == 3 and "phần bạn tự mô tả (như mục đích vay, việc uỷ quyền" in " ".join(hoi["doan"]) and "nơi làm việc" in " ".join(hoi["doan"])
+    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "dong_y": 3}).status_code == 200
+    assert kho.docs.find_one({"_id": did})["dong_y"]["phien_ban"] == 3
+    assert goi("a", "POST", f"/docs/{did}/versions", {**t, "so_hien_co": 2}).status_code == 200   # đã đồng ý bản 3 thì thôi hỏi
+
+
+def test_consent_text_names_every_field_that_is_not_stored():
+    """Ô không của riêng bên nào (nhà cho thuê, tài sản, biển số…) không bao giờ được lưu, và câu đồng ý phải nói đúng như vậy."""
+    luu_, khong, *_ = luu._cau()["doan"]
+    noi = {"địa chỉ nhà cho thuê": {"dia_chi_nha"}, "mô tả tài sản (nhà đất, món đồ, xe)": {"dac_diem", "thua_dat", "do_dac", "mo_ta_nha_dat", "mo_ta_thue", "mo_ta_mua_ban", "mo_ta_hang", "loi_da_biet", "giay_to", "mo_ta_xe"},
+           "biển số": {"bien_so"}, "số khung": {"so_khung"}, "số máy": {"so_may"}, "nơi ký": {"noi_ky"}, "nơi giao": {"noi_giao"}, "nơi làm việc": {"noi_lam"},
+           "phần bạn tự mô tả": {"muc_dich", "mo_ta_viec", "mo_ta_dich_vu", "cong_viec", "ket_qua", "dich_vu_khac", "thoa_thuan_khac"}}
+    ca_hai = set()
+    for loai in filter(lambda x: x.co_mau, T.LOAI.values()):
+        rieng = {t["id"] for t in loai.khai_bao["truong"] if t.get("cua") == "ca_hai"}
+        for vai in loai.vai_tro:
+            assert rieng <= set(luu.khong_luu(loai, vai)), loai.ma
+        ca_hai |= rieng
+    assert ca_hai == set().union(*noi.values())                 # thêm ô mới thì phải xem lại câu đồng ý
+    for cum in noi:
+        assert cum in khong and cum not in luu_, cum
 
 
 def test_authorization_paper_stores_own_part_only(goi, kho, moi_truong):

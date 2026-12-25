@@ -69,7 +69,7 @@ Luật nói (LHNGĐ):
 - Điều 33: tài sản tạo ra trong thời kỳ hôn nhân là của chung; có tranh chấp mà không chứng minh được là của riêng thì coi là của chung.
 - Nghị định 126/2014/NĐ-CP Điều 13 khoản 2 (kho Pháp Điển): người kia có quyền yêu cầu Toà án tuyên giao dịch vô hiệu.
 
-**Đề xuất, mẫu đang làm theo: người còn lại cùng ký**, không chỉ nhắc. Chọn "của chung vợ chồng" thì khoản cuối của Điều 8 có câu đồng ý kèm chỗ để người đó tự ghi tên, số
+**Chủ dự án đã quyết: người còn lại cùng ký**, không chỉ nhắc. Chọn "của chung vợ chồng" thì khoản cuối của Điều 8 có câu đồng ý kèm chỗ để người đó tự ghi tên, số
 căn cước và ký tay; thẻ không hỏi thông tin của người này. Cùng ký là đã có văn bản mà Điều 35 đòi; chỉ nhắc thì bên mua chịu rủi ro giao dịch vô hiệu.
 
 Nơi đăng ký xe cũng xét tới hôn nhân: điểm c khoản 2 Điều 16 TT 79 (sửa năm 2026) chỉ cho dùng dữ liệu điện tử thay giấy chuyển quyền khi "dữ liệu về tình trạng hôn nhân của chủ xe"
@@ -77,12 +77,14 @@ Nơi đăng ký xe cũng xét tới hôn nhân: điểm c khoản 2 Điều 16 T
 
 Chỗ chưa chắc: chưa thấy văn bản nào nói thẳng đăng ký xe là "đăng ký quyền sở hữu". Mẫu chọn cách an toàn hơn là coi như có.
 
-## Cần chủ dự án quyết
+## Chủ dự án đã quyết (26/12/2026)
 
-1. Xe chung vợ chồng: giữ cách cùng ký như trên, hay chỉ nhắc.
-2. Vợ chồng cùng đứng tên trên đăng ký xe: hiện không tạo văn bản, vì mẫu chỉ dành cho một người đứng tên.
-3. 4d: rủi ro chuyển sang bên mua khi nhận xe, khác mốc của Điều 441 khoản 2.
-4. Số khung, số máy là ô bắt buộc.
+Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+
+1. Xe chung vợ chồng: vợ hoặc chồng của bên bán cùng ký. Giữ.
+2. Nhiều người cùng đứng tên trên đăng ký xe, kể cả hai vợ chồng: không tạo văn bản. Giữ.
+3. 4d: rủi ro chuyển sang bên mua khi nhận xe, khác mốc của Điều 441 khoản 2. Giữ.
+4. Số khung, số máy là ô bắt buộc. Giữ.
 
 ## Chưa xác minh được
 

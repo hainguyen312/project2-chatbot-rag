@@ -67,7 +67,7 @@ LNO là Luật Nhà ở.
 | 8a | Khi nào chấm dứt | LNO Điều 171 khoản 2 | Theo luật |
 | 8b | Bên cho thuê được chấm dứt khi nào | LNO Điều 172 khoản 1, 2 | Theo luật; bỏ điểm a (nhà công, nhà xã hội), điểm g vào câu cuối |
 | 8c | Bên thuê được chấm dứt khi nào | LNO Điều 172 khoản 3 | Theo luật |
-| 8c_som | Bên thuê được trả nhà sớm nếu báo trước | Điều 398, Điều 428 khoản 1 | Thoả thuận, chỉ có khi hai bên chọn |
+| 8c_som | Bên thuê được trả nhà sớm nếu báo trước | Điều 398, Điều 428 khoản 1 | Thoả thuận, chỉ có khi hai bên chọn. Thẻ không chọn sẵn, người dùng phải chọn |
 | 8d | Báo trước mấy ngày | LNO Điều 172 khoản 4 | 30 ngày: theo luật. 15, 60 ngày: "các bên có thỏa thuận khác" |
 | 8đ | Biên bản trả nhà, trả lại tiền thuê trả trước | Điều 428 khoản 3 | Trả lại tiền: suy từ luật. Biên bản: thoả thuận |
 | 9a | Có quyền cho thuê; nhà đủ điều kiện | LNO Điều 160 khoản 1 điểm c, d, đ, khoản 3; Điều 161 | Theo luật. Khoản 2 điểm d: cho thuê không buộc có Giấy chứng nhận, nên mẫu không đòi |
@@ -93,12 +93,14 @@ Nguồn: [Luật Nhà ở 56/2026/QH16, Cổng Thông tin điện tử Chính ph
   nghị định. Từ ngày đó máy chủ ghi cảnh báo mỗi lần khởi động. Hợp đồng đã lưu vẫn mở xem được.
 - Ngày ký hoặc ngày giao nhà từ 01/07/2027 thì thẻ nhắc hỏi lại quy định mới.
 
-## Cần chủ dự án quyết
+## Chủ dự án đã quyết (26/12/2026)
 
-1. Mặc định báo trước 30 ngày (theo luật) và mặc định bên thuê chỉ được trả nhà sớm khi luật cho phép. Người thuê trọ thường muốn được trả sớm; đổi mặc
-   định thì có lợi cho bên thuê.
-2. 4d: bên thuê bỏ ngang thì mất cả tiền cọc, dù còn ở được bao lâu.
-3. Thửa đất: Điều 163 khoản 2 đòi mô tả, nhưng người thuê phòng thường không biết. Mẫu nhắc và để dòng chấm, không chặn.
+Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+
+1. Trả nhà sớm: không chọn sẵn, bắt buộc người dùng chọn.
+2. Báo trước: chọn sẵn 30 ngày, theo luật.
+3. 4d: bên thuê bỏ ngang thì mất tiền cọc. Giữ.
+4. Thửa đất: Điều 163 khoản 2 đòi mô tả, nhưng người thuê phòng thường không biết. Bỏ trống thì nhắc và in dòng chấm, không chặn. Giữ.
 
 ## Chưa xác minh được
 

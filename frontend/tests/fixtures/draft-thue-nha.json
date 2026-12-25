@@ -370,7 +370,6 @@
    "ten": "Bên thuê có được trả nhà sớm không?",
    "kieu": "chon",
    "bat_buoc": true,
-   "mac_dinh_gia_tri": "theo_luat",
    "lua_chon": [
     {
      "ma": "theo_luat",

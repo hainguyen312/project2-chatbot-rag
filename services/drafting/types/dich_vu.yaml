@@ -49,7 +49,7 @@ hinh_thuc:
   den_ngay: null
 ghi_chu_the:
   - Mẫu này dùng khi cả hai bên là cá nhân, thuê làm một việc có kết quả rõ. Không dùng để thuê người làm việc theo giờ cố định, nhận lương tháng.
-truong:                             # dấu hiệu lao động (Bộ luật Lao động Điều 13 khoản 1): nhắc và dẫn sang hỏi đáp, không chặn
+truong:                             # dấu hiệu lao động (Bộ luật Lao động Điều 13 khoản 1): chọn "bên thuê quản lý hằng ngày" thì chặn; trả theo tháng hoặc gõ vào ô chữ thì nhắc
   - id: cong_viec
     ten: Công việc
     kieu: chu
@@ -76,7 +76,7 @@ truong:                             # dấu hiệu lao động (Bộ luật Lao 
     lua_chon:
       - {ma: tu_chu, ten: Người làm tự sắp xếp, giai_thich: "Miễn xong việc đúng hạn, đúng kết quả."}
       - {ma: theo_lich, ten: Làm theo lịch hẹn của hai bên, giai_thich: "Ví dụ dạy kèm tối thứ ba và thứ năm."}
-      - {ma: bi_quan_ly, ten: "Làm theo giờ cố định, bên thuê quản lý hằng ngày", nhac: "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"}
+      - {ma: bi_quan_ly, ten: "Làm theo giờ cố định, bên thuê quản lý hằng ngày", chan: "Mẫu này không dùng cho trường hợp đó: làm theo giờ cố định, bên thuê quản lý hằng ngày thì luật có thể coi là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, bên thuê quản lý hằng ngày thì có phải hợp đồng lao động không?”"}
   - {id: noi_lam, ten: Nơi làm, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, cua: ca_hai, goi_nhap: "Tại nhà bên sử dụng dịch vụ, số … đường …"}
   - id: vat_tu
     ten: "Ai lo vật tư, dụng cụ?"
@@ -113,7 +113,7 @@ truong:                             # dấu hiệu lao động (Bộ luật Lao 
       - {ma: tien_mat, ten: Tiền mặt}
   - {id: so_tai_khoan, ten: Số tài khoản của bên cung ứng dịch vụ, kieu: so_tai_khoan, dinh_danh: true, nhan_che: STK, cua: ben_cung_ung_dich_vu, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}, nhac_trong: "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay."}
   - {id: ngan_hang, ten: Ngân hàng, kieu: chu, dinh_danh: true, nhan_che: NGAN_HANG, cua: ben_cung_ung_dich_vu, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}}
-  - {id: ngay_xem, ten: Có mấy ngày để kiểm tra kết quả, nhom: Nghiệm thu, kieu: so, dinh_danh: false, bat_buoc: true, goi_nhap: "3"}
+  - {id: ngay_xem, ten: Có mấy ngày để kiểm tra kết quả, nhom: Nghiệm thu, kieu: so, dinh_danh: false, bat_buoc: true, goi_nhap: "3", giai_thich: "Tính từ khi bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn là đã bàn giao."}
   - {id: so_lan_sua, ten: Sửa theo ý bên thuê tối đa mấy lần, kieu: so, dinh_danh: false, goi_nhap: "2", giai_thich: "Chỉ tính lần sửa theo ý thích. Làm chưa đạt thì phải làm lại, không tính vào số này.", nhac_trong: "Để trống thì văn bản không ghi số lần sửa theo ý thích."}
   - id: san_pham
     ten: "Sản phẩm làm ra (thiết kế, bài viết, ảnh, phần mềm) là của ai?"
@@ -145,10 +145,8 @@ van_ban:
   mo_dau: "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:"
   sau_cac_ben: "Hai bên tự nguyện thoả thuận như sau:"
   cach_in:                          # lời nhắc cạnh nút Tải Word, không in ra giấy
-    - chu: "Hai bên ký vào từng trang, mỗi bên giữ một bản. Khi bàn giao, ghi lại ngày giao và kết quả nghiệm thu."
-    - khi: {bang: {cach_lam: bi_quan_ly}}
-      chu: "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"
-    - khi: {bang: {cach_tinh: theo_thang}, khac: {cach_lam: bi_quan_ly}}
+    - chu: "Hai bên ký vào từng trang, mỗi bên giữ một bản. Khi bàn giao, bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn và giữ lại tin đó: hạn kiểm tra tính từ lúc báo."
+    - khi: {bang: {cach_tinh: theo_thang}}
       chu: "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"
 # Luôn đủ 9 điều, chỉ các khoản bên trong đổi theo `khi`.
 dieu_khoan:
@@ -158,7 +156,6 @@ dieu_khoan:
       - {id: 1b, noi_dung: "Kết quả bàn giao và tiêu chuẩn phải đạt: {ket_qua}."}
       - {id: 1c, khi: {bang: {cach_lam: tu_chu}}, noi_dung: "Bên cung ứng dịch vụ tự sắp xếp thời gian và cách làm để đạt kết quả đúng hạn."}
       - {id: 1c_lich, khi: {bang: {cach_lam: theo_lich}}, noi_dung: "Bên cung ứng dịch vụ làm việc theo lịch hai bên hẹn trước. Bên nào muốn đổi lịch thì báo sớm cho bên kia."}
-      - {id: 1c_quan_ly, khi: {bang: {cach_lam: bi_quan_ly}}, noi_dung: "Bên cung ứng dịch vụ làm việc theo thời gian và hướng dẫn của Bên sử dụng dịch vụ."}
       - {id: 1d, khi: {co: [noi_lam]}, noi_dung: "Nơi thực hiện công việc: {noi_lam}."}
       - {id: 1đ, noi_dung: "Vật tư, dụng cụ: {vat_tu}."}
   - tieu_de: Thời hạn
@@ -177,7 +174,7 @@ dieu_khoan:
       - {id: 3đ, noi_dung: "Bên sử dụng dịch vụ trả chậm thì phải trả thêm lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."}
   - tieu_de: Nghiệm thu
     khoan:
-      - {id: 4a, noi_dung: "Bên sử dụng dịch vụ kiểm tra kết quả theo Điều 1 và trả lời trong {ngay_xem} ngày kể từ ngày nhận bàn giao. Hết thời gian này mà không trả lời thì coi như đã nghiệm thu."}
+      - {id: 4a, noi_dung: "Bên sử dụng dịch vụ kiểm tra kết quả theo Điều 1 và trả lời trong {ngay_xem} ngày kể từ khi Bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn là đã bàn giao. Hết thời gian này mà không trả lời thì coi như đã nghiệm thu."}
       - {id: 4b, noi_dung: "Kết quả chưa đạt tiêu chuẩn tại Điều 1 thì Bên cung ứng dịch vụ phải sửa hoặc làm lại, không được tính thêm tiền."}
       - {id: 4c, khi: {co: [so_lan_sua]}, noi_dung: "Ngoài việc sửa tại khoản {khoan:4b}, Bên sử dụng dịch vụ được yêu cầu chỉnh sửa theo ý mình tối đa {so_lan_sua} lần. Từ lần sau, hai bên thoả thuận thêm tiền."}
       - {id: 4d, noi_dung: "Dịch vụ không đạt như thoả thuận hoặc không xong đúng hạn thì Bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại."}
@@ -206,7 +203,7 @@ dieu_khoan:
     khoan:
       - {id: 8a, khi: {co: [thoa_thuan_khac]}, noi_dung: "Thoả thuận khác: {thoa_thuan_khac}."}
       - {id: 8b, khi: {co: [cung_ung_dien_thoai, su_dung_dien_thoai]}, noi_dung: "Thông báo theo hợp đồng này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu hợp đồng."}
-      - {id: 8b_trong_1, khi: {trong: [cung_ung_dien_thoai]}, noi_dung: &van_ban "Thông báo theo hợp đồng này gửi bằng văn bản."}
+      - {id: 8b_trong_1, khi: {trong: [cung_ung_dien_thoai]}, noi_dung: &van_ban "Ngoài việc báo đã bàn giao tại khoản {khoan:4a}, thông báo theo hợp đồng này gửi bằng văn bản."}
       - {id: 8b_trong_2, khi: {co: [cung_ung_dien_thoai], trong: [su_dung_dien_thoai]}, noi_dung: *van_ban}
       - {id: 8c, noi_dung: "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."}
   - tieu_de: Hiệu lực

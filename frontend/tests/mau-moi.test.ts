@@ -188,6 +188,13 @@ describe("thuê nhà", () => {
     expect(khong).not.toContain("tương đương tiền đặt cọc");
   });
 
+  it("trả nhà sớm: không chọn sẵn, chưa chọn thì báo thiếu", () => {
+    const san = dienSan(mau, {}, { v: {}, nguon: {}, vai_tro: null }, NAY);
+    expect(san.v.tra_nha_som).toBeFalsy();
+    expect(kiem(mau, san, NAY).thieu).toContain("tra_nha_som");
+    expect(loi({ tra_nha_som: "" }).thieu).toContain("tra_nha_som");
+  });
+
   it("câu dẫn trả nhà sớm chỉ có khi hai bên chọn", () => {
     expect(chu({ tra_nha_som: "theo_luat" })).not.toContain("trả nhà sớm");
     expect(chu({ tra_nha_som: "bao_truoc" })).toMatch(/Ngoài các trường hợp tại khoản 8\.3, Bên thuê cũng được chấm dứt/);
@@ -232,11 +239,19 @@ describe("dịch vụ", () => {
   const loi = (v: GiaTri) => kiem(mau, { v: { ...NEN, ...v }, nguon: {}, vai_tro: "ben_su_dung_dich_vu" }, NAY);
   const LAO_DONG = /hợp đồng lao động[\s\S]*hỏi mình ngay ở khung chat/, O = ["cong_viec", "ket_qua", "thoa_thuan_khac"];
 
-  it("dấu hiệu lao động ở ô chọn: nhắc trên thẻ và cạnh nút tải, dẫn sang hỏi đáp", () => {
+  it("bên thuê quản lý hằng ngày thì chặn, dẫn sang hỏi đáp; trả theo tháng chỉ nhắc trên thẻ và cạnh nút tải", () => {
+    const kq = loi({ cach_lam: "bi_quan_ly" });
+    expect(kq.loi.cach_lam).toMatch(/không dùng cho[\s\S]*hợp đồng lao động[\s\S]*hỏi mình ngay ở khung chat/);
+    expect(mau.dieu_khoan.flatMap((d) => d.khoan).some((k) => JSON.stringify(k).includes("bi_quan_ly"))).toBe(false);
     const nhac = (o: string) => mau.truong.find((t) => t.id === o)!.lua_chon!.filter((c) => LAO_DONG.test(c.nhac ?? "")).map((c) => c.ma);
-    expect([nhac("cach_lam"), nhac("cach_tinh")]).toEqual([["bi_quan_ly"], ["theo_thang"]]);
+    expect([nhac("cach_lam"), nhac("cach_tinh")]).toEqual([[], ["theo_thang"]]);
+    expect(loi({ cach_tinh: "theo_thang" }).loi).toEqual({});
     const tai = (v: GiaTri) => cachIn(mau, { ...NEN, ...v })!.filter((s) => LAO_DONG.test(s)).length;
-    expect([tai({}), tai({ cach_lam: "bi_quan_ly" }), tai({ cach_tinh: "theo_thang" }), tai({ cach_lam: "bi_quan_ly", cach_tinh: "theo_thang" })]).toEqual([0, 1, 1, 1]);
+    expect([tai({}), tai({ cach_tinh: "theo_thang" })]).toEqual([0, 1]);
+  });
+  it("hạn kiểm tra tính từ khi bên cung ứng báo đã bàn giao, kể cả khi thiếu số điện thoại", () => {
+    expect(chu({})).toContain("trong 3 ngày kể từ khi Bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn là đã bàn giao");
+    for (const o of ["cung_ung_dien_thoai", "su_dung_dien_thoai"]) expect(chu({ [o]: "" })).toContain("Ngoài việc báo đã bàn giao tại khoản 4.1, thông báo theo hợp đồng này gửi bằng văn bản.");
   });
   it.each(["lương 8 triệu một tháng, lương tháng trả mùng 5", "làm giờ hành chính", "làm từ 8 giờ đến 17 giờ", "8h đến 17h hằng ngày", "làm 8 tiếng một ngày", "làm theo ca", "chịu sự quản lý của cửa hàng", "cham cong hang ngay", "nhân viên bán hàng", "giúp việc nhà"])(
     "dấu hiệu lao động gõ vào ô chữ thì nhắc, không chặn: %s", (s) => { for (const o of O) { const k = loi({ [o]: s }); expect(k.nhac[o], o).toMatch(LAO_DONG); expect(k.loi).toEqual({}); } });

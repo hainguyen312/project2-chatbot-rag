@@ -101,13 +101,13 @@ export const MAU_MOI: Record<string, MauMoi> = {
       bao_hanh: "co", thang_bao_hanh: "43", thoa_thuan_khac: "THOATHUANZQ" },
   },
   dich_vu: {
-    mau: DICH_VU as unknown as MauVanBan, vai: [["ben_cung_ung_dich_vu", "cung_ung"], ["ben_su_dung_dich_vu", "su_dung"]], so_to_hop: 3 * 3 * 3 * 2 * 3, day_du: VIEC,
+    mau: DICH_VU as unknown as MauVanBan, vai: [["ben_cung_ung_dich_vu", "cung_ung"], ["ben_su_dung_dich_vu", "su_dung"]], so_to_hop: 2 * 3 * 3 * 2 * 3, day_du: VIEC,
     word: [
       ["1. Don gian - don nha", "ben_su_dung_dich_vu", { ...NGUOI("cung_ung", 1), ...NGUOI("su_dung", 2), ...KY, cong_viec: "dọn nhà trước Tết", ket_qua: "ba phòng, bếp và cửa kính sạch bụi", cach_lam: "tu_chu", vat_tu: "ben_cung_ung", ngay_bat_dau: "20/01/2027", han_ban_giao: "21/01/2027", cach_tinh: "tron_goi",
         thu_lao: "1.200.000", hinh_thuc_giao: "tien_mat", ngay_xem: "1", san_pham: "khong_co" }],
       ["2. Day du - thiet ke logo, tam ung, ban quyen thuoc ben thue", "ben_cung_ung_dich_vu", VIEC],
-      ["3. Ca kho - ten dai, thieu giay to, gio co dinh, tra theo thang", "ben_cung_ung_dich_vu", { ...VIEC, ...DAI("cung_ung"), ...DAI("su_dung"), cung_ung_can_cuoc: "", su_dung_can_cuoc: "", su_dung_dien_thoai: "", so_tai_khoan: "", ngan_hang: "", noi_ky: "", noi_lam: DAI("x").x_dia_chi,
-        cong_viec: "viết bài và chụp ảnh sản phẩm cho cửa hàng, mỗi tuần ba bài", ket_qua: "bài viết đúng chính tả kèm hai ảnh rõ nét", cach_lam: "bi_quan_ly", vat_tu: "ben_su_dung", cach_tinh: "theo_thang", thu_lao: "7.654.321", tam_ung: "", so_ngay_tra: "", so_lan_sua: "", bao_truoc: "", thoa_thuan_khac: "", san_pham: "chi_dung", han_ban_giao: "30/06/2027" }],
+      ["3. Ca kho - ten dai, thieu giay to, theo lich hen, tra theo thang", "ben_cung_ung_dich_vu", { ...VIEC, ...DAI("cung_ung"), ...DAI("su_dung"), cung_ung_can_cuoc: "", su_dung_can_cuoc: "", su_dung_dien_thoai: "", so_tai_khoan: "", ngan_hang: "", noi_ky: "", noi_lam: DAI("x").x_dia_chi,
+        cong_viec: "viết bài và chụp ảnh sản phẩm cho cửa hàng, mỗi tuần ba bài", ket_qua: "bài viết đúng chính tả kèm hai ảnh rõ nét", cach_lam: "theo_lich", vat_tu: "ben_su_dung", cach_tinh: "theo_thang", thu_lao: "7.654.321", tam_ung: "", so_ngay_tra: "", so_lan_sua: "", bao_truoc: "", thoa_thuan_khac: "", san_pham: "chi_dung", han_ban_giao: "30/06/2027" }],
     ],
     spy: { ...SPY("cung_ung", "su_dung"), ...CK_SPY, cong_viec: "CONGVIECZQ", ket_qua: "KETQUAZQ", cach_lam: "tu_chu", noi_lam: "NOILAMZQ", vat_tu: "ben_cung_ung", ngay_bat_dau: "27/08/2031", han_ban_giao: "14/09/2031", cach_tinh: "tron_goi", thu_lao: "73519264", tam_ung: "9173528", so_ngay_tra: "37",
       ngay_xem: "43", so_lan_sua: "19", san_pham: "so_huu", bao_truoc: "61", thoa_thuan_khac: "THOATHUANZQ" },

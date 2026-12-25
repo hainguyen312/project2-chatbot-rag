@@ -16,7 +16,6 @@ Mở ngày 26/12/2026. "Điều N" không ghi tên luật là của BLDS.
 |---|---|---|---|
 | 1a, 1b | Công việc, kết quả, tiêu chuẩn | Điều 513, Điều 514 | Thoả thuận |
 | 1c, 1c_lich | Tự sắp xếp, hoặc làm theo lịch hẹn | BLLĐ Điều 13 khoản 1 (đọc ngược) | Thoả thuận, để rõ là không chịu quản lý hằng ngày |
-| 1c_quan_ly | Làm theo thời gian và hướng dẫn của bên thuê | BLLĐ Điều 13 khoản 1 | **Dấu hiệu lao động**: thẻ và chỗ tải đều nhắc, văn bản ghi đúng sự thật |
 | 1d, 1đ | Nơi làm; ai lo vật tư | Điều 515 khoản 1, Điều 517 khoản 1 | Thoả thuận |
 | 2a | Ngày bắt đầu, hạn bàn giao | Điều 517 khoản 1 | Thoả thuận |
 | 2b | Bên thuê đưa tài liệu chậm thì lùi hạn | Điều 515 khoản 1 | Thoả thuận: luật buộc cung cấp tài liệu, không nói lùi hạn |
@@ -25,7 +24,7 @@ Mở ngày 26/12/2026. "Điều N" không ghi tên luật là của BLDS.
 | 3c, 3c_buoi, 3c_thang | Trả khi nào | Điều 519 khoản 3 | Thoả thuận. Luật: không thoả thuận thì trả khi hoàn thành |
 | 3d, 3d_ck | Giấy nhận tiền, số tài khoản | Điều 519 khoản 3 | Thoả thuận; giá trị của chứng từ chuyển khoản: chưa có căn cứ riêng |
 | 3đ | Trả chậm chịu lãi theo khoản 2 Điều 468 | Điều 357, Điều 468 khoản 2 | Theo luật |
-| 4a | Quá hạn kiểm tra mà im lặng thì coi như nghiệm thu | | **Thoả thuận, chưa có căn cứ trong phần dịch vụ** |
+| 4a | Hạn kiểm tra tính từ khi bên cung ứng báo bằng văn bản hoặc tin nhắn là đã bàn giao; quá hạn mà im lặng thì coi như nghiệm thu | | **Thoả thuận, chưa có căn cứ trong phần dịch vụ** |
 | 4b | Chưa đạt thì làm lại, không thêm tiền | Điều 517 khoản 1 | Suy từ luật: phải làm đúng chất lượng |
 | 4c | Số lần sửa theo ý thích | | Thoả thuận |
 | 4d | Không đạt, không đúng hạn thì được giảm tiền, đòi bồi thường | Điều 519 khoản 4 | Theo luật |
@@ -47,16 +46,20 @@ Mở ngày 26/12/2026. "Điều N" không ghi tên luật là của BLDS.
 | 9b, 9c | Sửa đổi bằng văn bản; 02 bản | Điều 421 khoản 3 | Sửa đổi: theo luật. Số bản: thoả thuận |
 
 **Trên thẻ**
-- Dấu hiệu lao động: giờ cố định, chịu quản lý, lương tháng. Có ở ô chọn (cách làm, cách tính tiền) hoặc gõ vào ô chữ (công việc, kết quả, thoả thuận khác) thì
-  nhắc và đưa sẵn câu để hỏi ở khung chat. Chỉ nhắc, không chặn: có việc trả theo tháng mà vẫn là dịch vụ. Căn cứ: BLLĐ Điều 13 khoản 1.
+- Chọn "làm theo giờ cố định, bên thuê quản lý hằng ngày" thì **chặn**, không tạo văn bản, đưa sẵn câu để hỏi ở khung chat. Căn cứ: BLLĐ Điều 13 khoản 1, việc làm có
+  trả công và có sự quản lý, điều hành, giám sát của một bên thì được coi là hợp đồng lao động, dù gọi bằng tên khác.
+- Trả theo tháng, hoặc gõ dấu hiệu lao động vào ô chữ (công việc, kết quả, thoả thuận khác) thì nhắc và đưa sẵn câu để hỏi, không chặn: có việc trả theo tháng mà vẫn
+  là dịch vụ.
 - Chặn việc bị cấm hoặc cần giấy phép riêng (đòi nợ, khám chữa bệnh…). Dịch vụ đòi nợ bị cấm kinh doanh: Điều 6 khoản 1 điểm h
   [Luật Đầu tư 143/2025/QH15](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/luat143-2025.pdf).
 
-## Cần chủ dự án quyết
+## Chủ dự án đã quyết (26/12/2026)
 
-1. Dấu hiệu lao động chỉ nhắc hay chặn hẳn. Mẫu đang nhắc, đúng như yêu cầu, nên người dùng vẫn tải được văn bản.
-2. 4a: im lặng quá hạn kiểm tra thì coi như đã nghiệm thu. Có lợi cho người làm; bỏ thì bên thuê có thể trì hoãn trả tiền.
-3. 6d: thẻ không chọn sẵn ai giữ bản quyền; người dùng phải chọn.
+Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+
+1. Chọn "làm theo giờ cố định, bên thuê quản lý hằng ngày" thì chặn, dẫn sang hỏi đáp; bỏ khoản 1c_quan_ly. Tính tiền theo tháng chỉ nhắc.
+2. 4a: giữ câu im lặng coi như nghiệm thu; hạn kiểm tra tính từ khi bên cung ứng báo bằng văn bản hoặc tin nhắn là đã bàn giao.
+3. 6d: thẻ không chọn sẵn ai giữ bản quyền, người dùng phải chọn. Giữ.
 
 ## Chưa xác minh được
 
