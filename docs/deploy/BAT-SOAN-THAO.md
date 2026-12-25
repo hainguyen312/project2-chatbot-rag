@@ -20,24 +20,52 @@ Người ngoài danh sách nhận câu trả lời như lúc tắt cờ, trang c
 Thêm người: thêm uid, tạo lại backend, người đó tải lại trang. Bớt người: xoá uid, tạo lại backend; họ vẫn mở, tải và xoá được văn bản đã lưu, nhưng văn bản chưa lưu trong
 thẻ trình duyệt thì không mở lại được từ chat. Báo họ lưu hoặc tải Word trước.
 
+## Chạy lệnh ở đâu
+
+| Ký hiệu | Cách vào, gõ trong PowerShell trên Windows | Dùng cho |
+|---|---|---|
+| **[deploy]** | `wsl -d Ubuntu -u deploy` | Mọi lệnh có `$D`, `$C`, sửa `.env.prod` |
+| **[root]** | `wsl -d Ubuntu -u root` | `systemctl`, chép file vào `/etc/systemd`. User `deploy` không có sudo |
+
+Gõ `exit` để ra. Không lệnh nào trong tài liệu này chạy thẳng trong PowerShell, trừ hai lệnh vào máy ở trên. Không mở Docker Desktop: nó làm hỏng Docker đang chạy trong Ubuntu.
+
+Đã kiểm ngày 24/12/2026, **chỉ đọc**: hai user, đường dẫn, `docker compose` với đúng các tham số dưới đây (`ps`, `config -q`), file timer, `openssl`, `nano`. Các lệnh có ghi (deploy, tạo lại backend,
+cài timer, sao lưu, khôi phục) chưa chạy thử.
+
 ## Chuẩn bị
 
-- Code đã ở `main`, CI xanh, máy chủ đang chạy đúng bản đó: `cat /home/deploy/deploy/state/current_tag`.
+- Code đã ở `main`, CI xanh. Máy tự deploy trong khoảng 5 phút sau khi CI xanh, cộng thời gian build.
 - uid của bạn: Firebase console → Authentication → Users → cột "User UID" ở dòng tài khoản của bạn.
 - Chọn lúc vắng người: mỗi lần tạo lại backend, trang gián đoạn khoảng 1–2 phút.
 
-Đặt lệnh tắt trong phiên làm việc (user `deploy`). Phải có `IMAGE_TAG`; thiếu nó thì compose tìm image `local` không có trên máy.
+**[deploy]** Đặt lệnh tắt. Mất khi `exit`, nên **mỗi lần vào lại máy, và sau mỗi lần deploy, dán lại bốn dòng này**. Thiếu `IMAGE_TAG` thì compose tìm image `local` không có trên máy.
 
 ```bash
+cd ~
 D=/home/deploy/deploy
 export IMAGE_TAG=$(cat $D/state/current_tag) FIREBASE_CRED_FILE=$D/secrets/firebase-credentials.json
 C="docker compose -p chatbot -f $D/repo/docker-compose.prod.yml --env-file $D/secrets/.env.prod"
-cp -p /home/deploy/apps/chatbot/.env.prod /home/deploy/apps/chatbot/.env.prod.truoc-soan-thao     # chứa bí mật: xoá khi xong
 ```
+
+**[deploy]** Chỉ một lần, trước khi sửa gì (`-n`: đã có bản chép thì không ghi đè). Bản chép chứa bí mật, xoá khi xong:
+
+```bash
+cp -np /home/deploy/apps/chatbot/.env.prod /home/deploy/apps/chatbot/.env.prod.truoc-soan-thao
+```
+
+**[deploy]** Xem máy đang chạy bản nào và đã biết các cờ chưa:
+
+```bash
+git -C $D/repo log --oneline -1 $IMAGE_TAG
+grep -c 'DRAFTING_SUA_LLM:' $D/repo/docker-compose.prod.yml      # phải là 1
+grep -c 'DRAFTING_HUONG_DAN:' $D/repo/docker-compose.prod.yml    # 1 mới dùng được DRAFTING_HUONG_DAN
+```
+
+Tối 24/12/2026 máy chạy `24276a215a7b` (tới PR #71): dòng thứ hai ra 1, dòng thứ ba ra **0**. PR #75 (gồm cả #74) phải vào `main` và lên máy thì `DRAFTING_HUONG_DAN` mới có tác dụng.
 
 ## Bước 1. Bật phần soạn
 
-Sửa `/home/deploy/apps/chatbot/.env.prod`:
+**[deploy]** Mở file: `nano /home/deploy/apps/chatbot/.env.prod` (lưu Ctrl+O, Enter; thoát Ctrl+X). `$D/secrets/.env.prod` là liên kết tới chính file này. Hiện file chưa có dòng `DRAFTING` nào; thêm vào cuối:
 
 ```
 DRAFTING=1
@@ -48,24 +76,42 @@ NEXT_PUBLIC_DRAFTING=1
 
 `DRAFTING_TYPES` phải ghi rõ mã: hai mẫu này ở mức `thu_nghiem`, để trống thì không mẫu nào chạy. Mẫu `nhap` có ghi vào cũng không chạy.
 
-Build lại giao diện rồi khởi động cả hai:
+**Lựa chọn thêm cho giai đoạn dùng thử.** Không thêm thì coi như tắt; bật sau cũng được, không cần build:
+
+```
+DRAFTING_SUA_LLM=1
+DRAFTING_HUONG_DAN=1
+```
+
+- `DRAFTING_SUA_LLM=1`: câu sửa mà code chưa hiểu thì hỏi gpt-4o-mini. **Chỉ bật khi `DRAFTING_USERS` có đúng một mình bạn**: số đo trên câu lạ chưa đạt ngưỡng (`05-eval.md` mục 6), nên phải đọc bảng trước → sau
+  rồi mới bấm [Đồng ý]. Thêm người khác vào danh sách thì đưa về `0` trước.
+- `DRAFTING_HUONG_DAN=1`: loại chưa có mẫu thì hiện hướng dẫn ngắn. **Chỉ hiện mục đã duyệt**; mục chưa duyệt thì người dùng vẫn thấy câu cũ "chưa soạn được". Tới 24/12/2026 chưa mục nào được duyệt, nên bật
+  lúc này chưa thấy gì khác. Duyệt một mục (làm trong repo, không phải trên máy chủ):
+  1. đọc mục đó ở `docs/specs/drafting-v1/09-cau-chu-huong-dan.md`;
+  2. tự điền `chu_du_an_duyet` của mục trong `services/drafting/huong_dan.yaml`;
+  3. chạy `python scripts/ghi_cau_chu_huong_dan.py`, rồi `python -m pytest tests/test_drafting_huong_dan.py`. Test sẽ báo đỏ và in dòng cần thêm vào `tests/data_drafting_huong_dan_da_duyet.yaml`, dưới mã của mục;
+  4. mở PR, CI xanh, merge, chờ máy tự deploy.
+
+**[deploy]** Build lại giao diện rồi khởi động cả hai:
 
 ```bash
 FORCE=1 $D/bin/deploy.sh
 ```
 
-Lệnh này lấy bản mới nhất của `main`, build, khởi động, chờ hai dịch vụ khoẻ, và tự lùi nếu lỗi. Nếu `main` vừa có commit mới thì commit đó cũng được đưa lên.
-Chạy xong thì đặt lại `IMAGE_TAG` như ở phần chuẩn bị.
+Lệnh này lấy bản mới nhất của `main`, build, khởi động, chờ hai dịch vụ khoẻ, và tự lùi code nếu lỗi. Nếu `main` vừa có commit mới thì commit đó cũng được đưa lên. Hai trường hợp lệnh thoát mà **chưa làm gì**:
+CI của commit mới nhất chưa xanh (có thể không in gì), hoặc "Đang có deploy/rollback khác chạy". Chờ vài phút rồi chạy lại. Chạy xong thì dán lại bốn dòng ở phần chuẩn bị.
 
 **Kiểm:**
 
-1. `tail -5 $D/logs/deploy.log` có dòng `Deploy … OK`.
+1. **[deploy]** `tail -5 $D/logs/deploy.log` có dòng `=== Deploy … OK` với giờ vừa chạy.
 2. Đăng nhập tài khoản của bạn, tải lại trang, gõ "soạn hợp đồng cho vay 10 triệu". Phải ra thẻ điền có dòng "Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt."
 3. Điền dữ liệu giả, tạo văn bản, tải Word. Dòng "Mẫu thử nghiệm…" có ở đầu bản xem trước và đầu mọi trang Word.
-4. Gõ "soạn hợp đồng thuê nhà". Phải trả lời là chưa soạn được loại này, không ra thẻ điền.
+4. Gõ "soạn hợp đồng thuê nhà". Không được ra thẻ điền. Tắt `DRAFTING_HUONG_DAN` hoặc mục đó chưa duyệt: trả lời là chưa soạn được loại này. Bật và mục đã duyệt: ra hướng dẫn ngắn có
+   căn cứ, kèm nút [Tôi có bản sẵn, rà soát giúp].
 5. Hỏi "lãi suất vay tối đa là bao nhiêu". Phải trả lời có căn cứ như trước.
 6. Đăng nhập **tài khoản khác**, gõ lại câu ở mục 2. Phải được trả lời như trước khi bật, không có thẻ, thanh bên không có "Văn bản của tôi". Có thẻ thì tắt ngay
    (mục "Tắt lại") rồi xem lại `DRAFTING_USERS`.
+7. Nếu bật `DRAFTING_SUA_LLM`: khi thẻ đang mở, nhắn một câu sửa nói vòng. Phải hiện bảng trước → sau hoặc nói chưa hiểu; ô chỉ đổi sau khi bấm [Đồng ý].
 
 Chưa bật lưu thì đóng thẻ trình duyệt là mất văn bản. Đó là đúng thiết kế.
 
@@ -73,14 +119,15 @@ Chưa bật lưu thì đóng thẻ trình duyệt là mất văn bản. Đó là
 
 Chỉ làm khi bước 1 đã chạy tốt.
 
-1. **Sao lưu riêng trước.** Cài timer theo `BACKUP.md` mục "Văn bản của tôi". Lần chạy đầu chưa có văn bản nào là bình thường.
-2. **Tạo khoá** ở máy chủ, cất ngay một bản trong trình quản lý mật khẩu. Mất khoá là mất mọi văn bản đã lưu; khoá không nằm trong bản sao lưu nào.
+1. **[root] Sao lưu riêng trước.** Cài timer bằng khối lệnh ở `BACKUP.md` mục "Văn bản của tôi" (tối 24/12/2026 chưa cài). Lần chạy đầu chưa có văn bản nào là bình thường; thư mục
+   `/home/deploy/backups-drafting` tự được tạo.
+2. **[deploy] Tạo khoá** ở máy chủ, cất ngay một bản trong trình quản lý mật khẩu. Mất khoá là mất mọi văn bản đã lưu; khoá không nằm trong bản sao lưu nào.
 
    ```bash
    printf 'k1:%s\n' "$(openssl rand -base64 32)"
    ```
 
-3. Thêm vào `.env.prod`:
+3. **[deploy]** Thêm vào `.env.prod`:
 
    ```
    DRAFTING_STORAGE=1
@@ -91,7 +138,7 @@ Chỉ làm khi bước 1 đã chạy tốt.
    ```
 
    Thiếu một trong các biến này thì nút lưu không hiện. `DRAFTING_STORAGE_USERS` để trống là không ai lưu được.
-4. Tạo lại backend, không cần build:
+4. **[deploy]** Tạo lại backend, không cần build (dán lại bốn dòng ở phần chuẩn bị nếu vừa vào lại máy):
 
    ```bash
    $C up -d --no-build backend && $C ps backend
@@ -102,13 +149,15 @@ Chỉ làm khi bước 1 đã chạy tốt.
 1. Tài khoản của bạn: mở văn bản, bấm [Lưu vào tài khoản]. Hộp đồng ý có đúng tên và email liên hệ. Đồng ý xong hiện "Đã lưu Bản 1".
 2. Đăng xuất, đăng nhập lại, vào "Văn bản của tôi" rồi mở văn bản. Ô của bên kia phải trống.
 3. Tài khoản khác: không có nút lưu, không có mục "Văn bản của tôi".
-4. Chạy sao lưu một lần rồi thử khôi phục không ghi: `systemctl start chatbot-backup-drafting.service` (root), sau đó `$D/bin/restore_drafting.sh`.
+4. Chạy sao lưu một lần rồi thử khôi phục không ghi: **[root]** `systemctl start chatbot-backup-drafting.service`, sau đó **[deploy]** `$D/bin/restore_drafting.sh`.
 5. Xoá văn bản thử, tải lại trang, văn bản không còn trong danh sách.
-6. `$C logs --since 30m backend` không có tên hay số bạn vừa điền.
+6. **[deploy]** `$C logs --since 30m backend` không có tên hay số bạn vừa điền.
 
 Trước khi thêm uid của người khác: hỏi người có chuyên môn về hồ sơ đánh giá tác động (Luật 91/2025/QH15 Điều 20, 21; `docs/specs/drafting-v1/04-ke-hoach.md`).
 
 ## Tắt lại
+
+Mọi lệnh ở đây chạy ở **[deploy]**, sau khi dán bốn dòng ở phần chuẩn bị.
 
 | Muốn | Sửa `.env.prod` | Chạy |
 |---|---|---|
@@ -125,4 +174,4 @@ Trước khi thêm uid của người khác: hỏi người có chuyên môn v�
 - Không gỡ timer sao lưu khi còn văn bản: chính nó xoá các bản sao lưu quá hạn 14 ngày.
 - `rollback.sh` lùi code, không lùi `.env.prod`. Muốn tắt cờ thì sửa biến như bảng trên.
 
-Xong việc thì xoá bản chép có bí mật: `rm /home/deploy/apps/chatbot/.env.prod.truoc-soan-thao`.
+Xong việc thì xoá bản chép có bí mật, **[deploy]**: `rm /home/deploy/apps/chatbot/.env.prod.truoc-soan-thao`.
