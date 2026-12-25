@@ -31,7 +31,7 @@ import type { DeXuatSua, HuongXuLy } from "@/lib/review-remedies";
 
 // ── Kiểu dữ liệu trả về từ /review/analyze ──────────────────────────────────
 /** Điều luật đã tra — cùng khuôn passages của chat (thêm ghi chú hiệu lực nếu có). */
-type LawPassage = Passage & { hieu_luc?: string };
+type LawPassage = Passage;
 type Finding = {
   dieu_khoan: string; trich_dan: string; van_de: string;
   danh_gia: "vi_pham" | "rui_ro";

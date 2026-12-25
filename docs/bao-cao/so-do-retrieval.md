@@ -1,6 +1,6 @@
 # Số đo dữ liệu và retrieval
 
-Ngày đo: 25/12/2026. Mới xong phần 1 (độ phủ dữ liệu). Phần 2 (đo đường chạy thật) và phần 3 (sửa bảng trong đồ án) chưa làm.
+Ngày đo: 25/12/2026. Đã xong phần 1 (độ phủ dữ liệu), phần 3 (bảng đồ án, mục 6) và phần sửa nhãn hiệu lực (mục 7, chưa chạy ở production). Phần 2 (đo đường chạy thật) chưa làm. Mục 1 đến 5 mô tả tình trạng **trước khi sửa**.
 
 Mô hình: chỉ `text-embedding-3-small` để nhúng câu tìm, như production; không gọi mô hình trả lời, không gọi Tavily. Production chỉ đọc.
 
@@ -92,7 +92,7 @@ Chỉ đọc code và chạy test; chưa thử với trang Công báo thật.
 - **Giới hạn:** trang có nhiều tệp PDF thì chỉ lấy tệp đầu tiên, nên luật dài chia nhiều phần có thể thiếu điều. Cần đếm số điều trước khi duyệt.
 - **Chuyển mã `VB:` sang mã Pháp Điển: có**, tự động khi nạp bản mới, nếu trùng số điều và số hiệu. Mã cũ được giữ trong `mapc_alias` để đoạn chat cũ vẫn mở được.
 
-Ba lỗi tìm thấy, chưa sửa, đã ghi thành test đánh dấu "lỗi đã biết" (`tests/test_lawdata_phapdien.py`):
+Ba lỗi tìm thấy. **Đã sửa ở mục 7**, test tương ứng nay là test bình thường (`tests/test_lawdata_phapdien.py`):
 
 1. Nguồn ghi dạng liên kết `<a href=…>Điều 5</a>` thì không đọc được số điều. 1.941/67.881 điều của bản mới không đọc được số điều hoặc số hiệu, nên nếu trùng với mã `VB:` thì hai bản cùng tồn tại.
 2. Điều chỉ đổi mã bị ghi hết hiệu lực (nguyên nhân của 538 dòng ở mục 2.1).
@@ -132,3 +132,75 @@ Thứ tự bốn chiến lược không đổi. Tệp nguồn không ghi tên mo
 - Bảng dữ liệu là ảnh chụp ngày 16/11/2026, trước khi nạp bản Pháp Điển 4/12/2026.
 
 Thư mục quyển đồ án không có trong repo, nên các câu văn trích số cũ (0,84; 0,82; 0,891…) phải sửa tay.
+
+## 7. Sửa nhãn hiệu lực
+
+Code và script đã xong, **chưa chạy vào production**. Danh sách văn bản chờ duyệt: `docs/bao-cao/hieu-luc-van-ban-cho-duyet.md`.
+
+### 7.1. Cách làm mới
+
+- Vắng mặt ở bản Pháp Điển mới không còn bị coi là hết hiệu lực. Chỉ ghi "hết hiệu lực" khi Pháp Điển có ghi chú bãi bỏ, hoặc văn bản nằm trong danh sách đã duyệt và có link nguồn chính thức.
+- Dòng tiêu đề và điều đổi mã bị bỏ khỏi MySQL, Milvus, đồ thị, BM25. Mã cũ trỏ sang điều đang dùng để đoạn chat cũ vẫn mở được.
+- Điều còn lại mang nhãn "Không có trong bản Pháp Điển 4/12/2026, chưa xác minh hiệu lực". Nếu nằm trong 10 kết quả đầu thì chat buộc phải tìm web. Rà soát hợp đồng không bị buộc, vì có ghi chú hiệu lực riêng.
+- Người dùng thấy nhãn này, ở dạng câu ngắn, trong bảng căn cứ.
+
+### 7.2. Chạy thử trên production (chỉ đọc)
+
+| | Số dòng |
+|---|---|
+| Dòng tiêu đề bị bỏ | 1.660 |
+| Điều đổi mã, thay bằng alias | 542 |
+| Điều đổi nhãn sang "chưa xác minh" | 1.090 |
+| **`pddieu`** | **71.173 → 68.971** |
+| `mapc_alias` thêm | 2.636 |
+| `dieu_lichsu` thêm (giữ bản cũ) | 2.202 |
+
+- Mục 2.1 ghi 538 và 1.094. Bộ đọc nguồn mới đọc được thêm số hiệu, nên 4 điều chuyển từ "chưa xác minh" sang "đổi mã". Tổng 1.632 không đổi.
+- 1.552 dòng "tiêu đề" thật ra trùng nội dung với một điều đang có; mã cũ của chúng cũng được trỏ sang điều đó.
+- 108 dòng tiêu đề không trùng điều nào. 79 tệp và 24 mục liên quan gắn ở các dòng này bị xoá cùng, có trong bản sao lưu.
+
+**Ghi và hoàn tác thật trên cơ sở dữ liệu tạm** (MySQL và Neo4j tạm, dữ liệu chép từ bảng luật của production): sau khi ghi không còn mã nào bị bỏ sót; sau khi hoàn tác, 12/12 phần so sánh giống hệt ban đầu. Hoàn tác lần hai bị chặn. Milvus trong vòng này là bản giả trong bộ nhớ; dựng lại BM25 và xoá bộ nhớ đệm chưa được chạy thật.
+
+### 7.3. Đo lại 461 câu
+
+Mô phỏng dữ liệu sau khi sửa ngay trong tiến trình production, không ghi gì. Nhúng bằng `text-embedding-3-small`, không gọi mô hình trả lời.
+
+| | Trước | Sau |
+|---|---|---|
+| Câu có điều bị ghi sai là hết hiệu lực (10 kết quả đầu) | 77 | **0** |
+| Câu có dòng tiêu đề trong kết quả | có, không đếm | **0** |
+| Câu có mã cũ đã bị thay | có, không đếm | **0** |
+| Câu có điều "chưa xác minh" trong 5 / 10 kết quả đầu | | 2 / 12 |
+| Câu bị buộc tìm web thêm vì lý do này | 0 | 12 (2,6%) |
+
+77 là số câu có điều mang nhãn hết hiệu lực chỉ vì vắng mặt; một phần trong đó sau khi tra đúng là đã hết hiệu lực. Hạn chế: trọng số từ của BM25 chưa tính lại, đồ thị chỉ lọc bớt chứ chưa nối lại cạnh, nên thứ tự sau khi chạy thật có thể lệch nhẹ.
+
+Trong 12 câu bị buộc web, nhiều câu chỉ dính điều không liên quan ở cuối danh sách (vd "bố tôi đánh bài thua hết tiền"). Siết còn 5 kết quả đầu thì chỉ còn 2 câu.
+
+### 7.4. Kết quả tra hiệu lực
+
+267 văn bản: 64 văn bản của 1.090 điều vắng mặt (A4), 203 luật, bộ luật, pháp lệnh trong bản 4/12/2026 (A5).
+
+| | Đã hết hiệu lực | Còn hiệu lực | Chưa xác minh |
+|---|---|---|---|
+| A4 | 21 văn bản, 435 điều | 2 văn bản, 20 điều | 41 văn bản, 635 điều |
+| A5 | **26 văn bản, 1.747 điều** | 11 văn bản, 1.440 điều | 166 văn bản, 10.858 điều |
+
+- **26 luật, pháp lệnh ở A5 đã hết hiệu lực nhưng vẫn được trả về như đang có hiệu lực, không cảnh báo**: trong 5 kết quả đầu ở 46/461 câu, 10 kết quả đầu ở 77/461 câu. Nhiều nhất là Luật Thi hành án hình sự 41/2019/QH14 và Luật Quản lý thuế 38/2019/QH14.
+- **Không luật thay thế nào của 26 văn bản đó có trong kho.** Duyệt danh sách thì các điều cũ mang nhãn và bị hạ điểm (cả A4 và A5: từ 47 xuống khoảng 1 câu còn chúng trong 5 kết quả đầu, ước tính trên kết quả đã lưu), nhưng kho không có điều mới để thay. Hiện chỉ có câu dặn mô hình tìm văn bản thay thế, chưa có code buộc tìm web.
+- 10 luật nữa còn hiệu lực hôm nay nhưng sẽ hết: Luật Tín ngưỡng, tôn giáo từ 1/1/2027; 9 luật từ 1/3/2027, có Bộ luật Hình sự 2015 và Bộ luật Tố tụng hình sự 2015. Nhãn không tự đổi, tới ngày đó phải cập nhật.
+- Luật Kinh doanh bảo hiểm 24/2000/QH10 ghi còn hiệu lực: đúng 8 điều đang có trong kho được Luật 08/2022/QH15 giữ đến hết 31/12/2027.
+- Thông tư hướng dẫn một văn bản đã bị thay thế **không** được suy ra là hết hiệu lực: Điều 57 khoản 2 Luật 64/2025/QH15 cho chúng tiếp tục có hiệu lực nếu không trái văn bản mới. Sáu thông tư về việc làm đã có thông tư bãi bỏ, nhưng từ 15/1/2027.
+- Nguồn: Công báo điện tử và trang văn bản Chính phủ. `vbpl.vn` chặn truy cập tự động nên không dùng. Đã đọc 362 luật, pháp lệnh và 3.068 văn bản khác. "Chưa xác minh" ở A5 nghĩa là không thấy câu bãi bỏ, không phải đã xác nhận còn hiệu lực. Danh sách luật tải được thiếu năm 2021 và một phần năm 2019, 2020.
+
+### 7.5. Chạy vào production (sau khi duyệt)
+
+Trong container backend, sau khi đã triển khai bản có mã này:
+
+```
+python -m scripts.sua_nhan_hieu_luc                  # chạy thử
+python -m scripts.sua_nhan_hieu_luc --apply          # sao lưu, ghi, in lệnh hoàn tác
+python -m scripts.sua_nhan_hieu_luc --undo <bản lưu> # hoàn tác
+```
+
+Ghi hoặc hoàn tác xong phải khởi động lại backend. Dòng nào trong danh sách chưa được duyệt thì script bỏ qua; duyệt thêm sau rồi chạy lại cũng được.

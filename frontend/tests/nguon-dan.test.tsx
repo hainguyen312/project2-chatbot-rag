@@ -74,6 +74,12 @@ describe("bảng tài liệu bên cạnh", () => {
     const chu = document.body.textContent!;
     expect(chu.indexOf("Tên điều 5")).toBeLessThan(chu.indexOf("Tên điều 468"));       // không xếp lại theo điểm
   });
+  it("điều cần lưu ý về hiệu lực thì hiện một câu ngắn, điều bình thường thì không", () => {
+    const nhan = "Không có trong bản Pháp Điển 4/12/2026, chưa xác minh hiệu lực";
+    render(createElement(PassagePanel, { passages: [{ ...pd(4, "Luật số 57/2020/QH14"), hieu_luc: nhan }, pd(468, BLDS)], onClose: () => {} }));
+    expect(screen.getAllByText(nhan)).toHaveLength(1);
+    expect(document.body.textContent).not.toMatch(/hết hiệu lực/i);
+  });
 });
 
 describe("đoạn chat cũ", () => {

@@ -45,7 +45,7 @@ export function PhapdienTab({ onQueued }: { onQueued: () => void }) {
         </div>
         <label className="mt-3 flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={full} onChange={(e) => setFull(e.target.checked)} />
-          <span>Đây là <b>bản đầy đủ</b> — điều không còn trong bản mới sẽ được đánh dấu hết hiệu lực (không xoá).
+          <span>Đây là <b>bản đầy đủ</b> — điều không còn trong bản mới sẽ được ghi “chưa xác minh hiệu lực” (không xoá); điều chỉ đổi mã thì chuyển sang mã mới.
             Bỏ chọn nếu file chỉ chứa một phần pháp điển.</span>
         </label>
         <div className="mt-4"><Button variant="primary" onClick={submit} disabled={!file || busy}>{busy ? "Đang so sánh…" : "Tải lên và so sánh"}</Button></div>

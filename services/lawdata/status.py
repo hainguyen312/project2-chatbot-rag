@@ -1,7 +1,9 @@
 """
 Gắn tình trạng hiệu lực vào kết quả tra cứu (dùng bảng phụ của công cụ dữ liệu).
 
-- Văn bản đã hết hiệu lực → hạ điểm và ghi chú rõ văn bản thay thế/bãi bỏ.
+- Văn bản đã hết hiệu lực → hạ điểm và ghi chú rõ văn bản thay thế/bãi bỏ. Chỉ nói "hết hiệu lực" khi có ghi chú bãi bỏ
+  của Pháp Điển, hoặc sổ cái văn bản đã ghi (admin duyệt / đối chiếu nguồn chính thức).
+- Điều vắng mặt ở bản Pháp Điển mới → "chưa xác minh hiệu lực", không phải hết hiệu lực.
 - Văn bản đã bị sửa đổi / có văn bản hợp nhất → ghi chú để agent nói rõ cho người dùng.
 Văn bản chưa có trong sổ cái → để nguyên như trước (không đoán).
 Mọi lỗi (chưa có bảng phụ, MySQL lỗi) → trả nguyên kết quả.
@@ -14,6 +16,8 @@ from typing import Any
 from services.lawdata.store import connect, source_pair
 
 HET_HIEU_LUC_PENALTY = 0.4
+VANG_MAT = "vang_mat"               # vắng mặt ở bản Pháp Điển mới nhất, chưa biết còn hiệu lực hay không
+NGUON_XAC_MINH = "xac_minh"         # vanban.nguon: tình trạng đã đối chiếu nguồn chính thức (kèm nguon_url)
 _TEN_TT = {
     "het_hieu_luc": "đã hết hiệu lực",
     "het_hieu_luc_mot_phan": "đã hết hiệu lực một phần",
@@ -25,8 +29,31 @@ def _fmt(d: Any) -> str:
     return d.strftime("%d/%m/%Y") if isinstance(d, date) else ""
 
 
+def _tinh_trang_dieu(d: dict | None) -> str:
+    """Tình trạng ở mức điều. Lần nạp trước ghi 'het_hieu_luc' chỉ vì điều vắng mặt (nguồn phapdien, không có ngày hết
+    hiệu lực): đọc là vắng mặt, kể cả khi dữ liệu chưa được sửa."""
+    if not d:
+        return ""
+    if d["trang_thai"] == "het_hieu_luc" and d.get("nguon") == "phapdien" and not d.get("hieu_luc_den"):
+        return VANG_MAT
+    return d["trang_thai"]
+
+
+def _ghi_vang_mat(d: dict, v: dict | None, so: str) -> dict:
+    ngay = d.get("cap_nhat_luc")            # ngày nạp bản Pháp Điển mà điều này vắng mặt
+    ban = f"bản Pháp Điển {ngay.day}/{ngay.month}/{ngay.year}" if isinstance(ngay, date) else "bản Pháp Điển mới nhất"
+    if v and v.get("nguon") == NGUON_XAC_MINH and v["trang_thai"] == "con_hieu_luc":
+        return {"trang_thai": VANG_MAT, "con_hieu_luc": True,
+                "nhan": f"Không có trong {ban}; văn bản còn hiệu lực",
+                "ghi_chu": f"Điều này không có trong {ban}. Văn bản {so} còn hiệu lực theo nguồn chính thức, nhưng nội dung ở "
+                           "đây có thể chưa cập nhật các lần sửa đổi."}
+    return {"trang_thai": VANG_MAT, "nhan": f"Không có trong {ban}, chưa xác minh hiệu lực",
+            "ghi_chu": f"Điều này không có trong {ban}, chưa xác minh hiệu lực: không được nói là còn hay đã hết hiệu lực "
+                       "nếu chưa kiểm tra."}
+
+
 def status_notes(hits: list[dict]) -> dict[str, dict]:
-    """mapc → {trang_thai, ghi_chu}."""
+    """mapc → {trang_thai, ghi_chu (cho mô hình), nhan? (câu ngắn cho người dùng)}."""
     pairs = {h.get("mapc"): source_pair(h.get("vbqppl") or "") for h in hits if h.get("mapc")}
     so_hieus = sorted({p[1] for p in pairs.values() if p})
     mapcs = [m for m in pairs if m]
@@ -38,7 +65,7 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
             vb, rel, dieu = {}, {}, {}
             if so_hieus:
                 ph = ",".join(["%s"] * len(so_hieus))
-                cur.execute(f"SELECT so_hieu, trang_thai, hieu_luc_tu, hieu_luc_den, thay_the_boi FROM vanban "
+                cur.execute(f"SELECT so_hieu, trang_thai, hieu_luc_tu, hieu_luc_den, thay_the_boi, nguon FROM vanban "
                             f"WHERE so_hieu IN ({ph})", so_hieus)
                 vb = {r["so_hieu"]: r for r in cur.fetchall()}
                 cur.execute(f"SELECT so_hieu, loai, doi_tuong FROM vanban_quanhe WHERE doi_tuong IN ({ph}) "
@@ -47,7 +74,7 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
                     rel.setdefault(r["doi_tuong"], []).append(r)
             if mapcs:
                 ph = ",".join(["%s"] * len(mapcs))
-                cur.execute(f"SELECT mapc, trang_thai, hieu_luc_tu, hieu_luc_den FROM dieu_hieuluc "
+                cur.execute(f"SELECT mapc, trang_thai, hieu_luc_tu, hieu_luc_den, nguon, cap_nhat_luc FROM dieu_hieuluc "
                             f"WHERE mapc IN ({ph})", mapcs)
                 dieu = {r["mapc"]: r for r in cur.fetchall()}
     finally:
@@ -57,12 +84,17 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
     for mapc, pair in pairs.items():
         so = pair[1] if pair else ""
         v, d = vb.get(so), dieu.get(mapc)
-        trang_thai, notes = "", []
-        src = d if d and d["trang_thai"] != "con_hieu_luc" else v
+        trang_thai, notes, nhan = "", [], ""
+        tt = _tinh_trang_dieu(d)
+        if tt == VANG_MAT and not (v and v["trang_thai"] == "het_hieu_luc"):
+            out[mapc] = _ghi_vang_mat(d, v, so)
+            continue
+        src = d if tt and tt not in ("con_hieu_luc", VANG_MAT) else v
         if src and src["trang_thai"] in _TEN_TT:
             trang_thai = src["trang_thai"]
             if trang_thai == "chua_hieu_luc":
                 notes.append(f"Văn bản {so} chưa có hiệu lực (có hiệu lực từ {_fmt(src.get('hieu_luc_tu'))}).")
+                nhan = "Chưa có hiệu lực"
             else:
                 s = f"Văn bản {so} {_TEN_TT[trang_thai]}"
                 if src.get("hieu_luc_den"):
@@ -70,6 +102,7 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
                 if v and v.get("thay_the_boi"):
                     s += f", bị bãi bỏ/thay thế bởi {v['thay_the_boi']}"
                 notes.append(s + ".")
+                nhan = _TEN_TT[trang_thai].capitalize() + (f" từ {_fmt(src['hieu_luc_den'])}" if src.get("hieu_luc_den") else "")
         amend = sorted({r["so_hieu"] for r in rel.get(so, []) if r["loai"] == "sua_doi"})
         if amend:
             notes.append(f"Văn bản {so} đã được sửa đổi, bổ sung bởi {', '.join(amend)} — kiểm tra nội dung mới.")
@@ -77,7 +110,8 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
         if vbhn:
             notes.append(f"Có văn bản hợp nhất: {', '.join(vbhn)}.")
         if notes:
-            out[mapc] = {"trang_thai": trang_thai or "con_hieu_luc", "ghi_chu": " ".join(notes)}
+            out[mapc] = {"trang_thai": trang_thai or "con_hieu_luc", "ghi_chu": " ".join(notes),
+                         **({"nhan": nhan} if nhan else {})}
     return out
 
 
@@ -103,12 +137,14 @@ def vbqppl_notes(hits: list[dict]) -> dict[str, dict]:
             for a in p["sua_doi_boi"]
         )
         if "bai_bo" in p["hanh_vi"]:
-            out[h["mapc"]] = {"trang_thai": "het_hieu_luc", "ghi_chu": f"Điều này đã bị bãi bỏ bởi {refs}."}
+            out[h["mapc"]] = {"trang_thai": "het_hieu_luc", "nhan": "Đã bị bãi bỏ",
+                              "ghi_chu": f"Điều này đã bị bãi bỏ bởi {refs}."}
             continue
         acts = [t for k, t in (("sua_doi", "sửa đổi"), ("bo_sung", "bổ sung"), ("bai_bo_mot_phan", "bãi bỏ một phần"))
                 if k in p["hanh_vi"]]
         out[h["mapc"]] = {
             "trang_thai": "het_hieu_luc_mot_phan" if "bai_bo_mot_phan" in p["hanh_vi"] else "con_hieu_luc",
+            **({"nhan": "Đã bị bãi bỏ một phần"} if "bai_bo_mot_phan" in p["hanh_vi"] else {}),
             "ghi_chu": f"Điều này có nội dung được {', '.join(acts)} bởi {refs}; nội dung Pháp Điển đã cập nhật "
                        "đến lần sửa đổi này — văn bản sửa đổi mới hơn (nếu có) cần kiểm tra thêm.",
         }
@@ -133,14 +169,15 @@ def annotate_hits(hits: list[dict]) -> list[dict]:
         n = notes.get(h.get("mapc"))
         if n:
             h["hieu_luc"] = n
-            if n["trang_thai"] == "het_hieu_luc":
+            # Chưa xác minh thì vẫn xếp sau điều chắc chắn còn hiệu lực; đã xác minh còn hiệu lực thì không hạ
+            if n["trang_thai"] == "het_hieu_luc" or (n["trang_thai"] == VANG_MAT and not n.get("con_hieu_luc")):
                 h["score"] = float(h.get("score", 0.0)) * HET_HIEU_LUC_PENALTY
     return sorted(hits, key=lambda h: -float(h.get("score", 0.0)))
 
 
 def resolve_aliases(mapcs: list[str]) -> list[str]:
-    """Mã tạm VB:… đã được thay bằng mapc pháp điển → trả mapc mới (chip ở chat cũ vẫn mở được)."""
-    vb = [m for m in mapcs if m.startswith("VB:")]
+    """Mã cũ (mã tạm VB:…, mapc hoặc mã Pháp Điển đã đổi số) → mapc hiện hành, để đoạn chat cũ vẫn mở được."""
+    vb = list(mapcs)
     if not vb:
         return mapcs
     try:

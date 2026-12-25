@@ -427,7 +427,7 @@ def publish(iid: str) -> None:
         _set(iid, status="published", publish_report=report, diff=item["diff"], error=None, published_at=_now())
 
 
-def reindex_all(changed: list[str], deleted: list[str] = (), *, embed_title_only: bool = False,
+def reindex_all(changed: list[str], deleted: list[str] = (), *, moves: list[tuple[str, str]] = (), embed_title_only: bool = False,
                 progress: Optional[Progress] = None) -> dict:
     """Cập nhật mọi chỉ mục sau khi MySQL đổi: Milvus (vector) + Neo4j (đồ thị) + BM25 (nền).
     Lỗi ở chỉ mục nào → ghi lỗi + `pending_index` để lần 'Thử lại' làm nốt."""
@@ -442,7 +442,7 @@ def reindex_all(changed: list[str], deleted: list[str] = (), *, embed_title_only
         prog.log(f"Milvus lỗi: {e}", "error")
     try:
         prog.step(f"Đồng bộ đồ thị Neo4j ({len(changed)} điều" + (f", xoá {len(deleted)}" if deleted else "") + ")")
-        report.update(store.sync_graph(changed, deleted))
+        report.update(store.sync_graph(changed, deleted, *([moves] if moves else [])))
         prog.log(f"Neo4j xong: {report.get('graph_dieu', 0)} điều, {report.get('graph_khoan', 0)} khoản", "ok")
     except Exception as e:
         traceback.print_exc()

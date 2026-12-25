@@ -65,6 +65,11 @@ VB_CHUDE = "VB"
 VB_CHUDE_TEN = "Văn bản bổ sung ngoài pháp điển"
 TRANG_THAI = ("con_hieu_luc", "chua_hieu_luc", "het_hieu_luc_mot_phan", "het_hieu_luc")
 _SOURCE_PAIR = re.compile(r"Điều\s+(\d+[a-zđ]?)\s+[^,()]*?số\s+([^\s,()]+)")
+_THE_HTML = re.compile(r"<[^>]*>")
+# Dạng không chuẩn trong nguồn Pháp Điển: "Điều 13Nghị định số …", "Điều 2 Luật 81/2006/QH11 …" (thiếu chữ "số")
+_SOURCE_PAIR_LONG = re.compile(r"Điều\s*(\d+[a-zđ]?)(?![\w.])?\s*(?:Bộ luật|Luật|Pháp lệnh|Nghị quyết|Nghị định|Thông tư|Quyết định)[^,()\d]*"
+                               r"(\d+/[^\s,()]+)")
+_DINH_CHU = re.compile(r"(QH\d+)[^\d\W].*")          # chữ dính sau số hiệu: "40/2009/QH12có", "65/2006/QH11Luật"
 _schema_ready = False
 
 
@@ -107,7 +112,11 @@ def norm_text(s: str) -> str:
 def source_pair(vbqppl: str) -> tuple[str, str] | None:
     """'(Điều 21 Luật số 26/2023/QH15, …)' → ('21', '26/2023/QH15')."""
     m = _SOURCE_PAIR.search(vbqppl or "")
-    return (m.group(1), m.group(2)) if m else None
+    if m:
+        return m.group(1), _DINH_CHU.sub(r"\1", m.group(2))
+    t = re.sub(r"\s+", " ", _THE_HTML.sub(" ", vbqppl or ""))       # nguồn ghi dạng liên kết <a href=…>Điều 5</a>
+    m = _SOURCE_PAIR.search(t) or _SOURCE_PAIR_LONG.search(t)
+    return (m.group(1), _DINH_CHU.sub(r"\1", m.group(2))) if m else None
 
 
 # ── Văn bản → điều cần ghi ───────────────────────────────────────────────────
@@ -360,6 +369,26 @@ def list_demuc() -> list[dict]:
         conn.close()
 
 
+def thay_ma(cur, cu: str, moi: str) -> None:
+    """Chuyển mọi thứ trỏ tới điều `cu` sang `moi` (tệp, bảng, mục liên quan, mã cũ hơn) trước khi xoá điều `cu`."""
+    for bang, cot in (("pdfile", "link"), ("pdtable", "html")):      # điều mới đã có sẵn tệp/bảng này thì không nhân đôi
+        cur.execute(f"DELETE a FROM {bang} a JOIN {bang} b ON b.dieu_id=%s AND b.{cot}=a.{cot} WHERE a.dieu_id=%s", (moi, cu))
+        cur.execute(f"UPDATE {bang} SET dieu_id=%s WHERE dieu_id=%s", (moi, cu))
+    for cot, kia in (("dieu_id1_id", "dieu_id2_id"), ("dieu_id2_id", "dieu_id1_id")):
+        cur.execute(f"DELETE a FROM pdmuclienquan a JOIN pdmuclienquan b ON b.{cot}=%s AND b.{kia}=a.{kia} WHERE a.{cot}=%s",
+                    (moi, cu))
+        cur.execute(f"UPDATE pdmuclienquan SET {cot}=%s WHERE {cot}=%s", (moi, cu))
+    cur.execute("DELETE FROM pdmuclienquan WHERE dieu_id1_id=%s AND dieu_id2_id=%s", (moi, moi))
+    cur.execute("UPDATE mapc_alias SET mapc=%s WHERE mapc=%s", (moi, cu))
+
+
+def bo_dong_phu(cur, mapc: str) -> None:
+    """Gỡ các dòng phụ thuộc của một dòng sắp xoá mà không có điều nào thay (tiêu đề bị lưu nhầm thành điều)."""
+    for bang in ("pdfile", "pdtable"):
+        cur.execute(f"DELETE FROM {bang} WHERE dieu_id=%s", (mapc,))
+    cur.execute("DELETE FROM pdmuclienquan WHERE dieu_id1_id=%s OR dieu_id2_id=%s", (mapc, mapc))
+
+
 # ── Chỉ mục: Milvus (cùng collection) + BM25 ─────────────────────────────────
 def milvus_id(mapc: str) -> int:
     """id ổn định theo mapc, tách khỏi dải id tuần tự của dữ liệu pháp điển ban đầu."""
@@ -418,7 +447,7 @@ def reindex_mapcs(mapcs: Iterable[str], *, embed_title_only: bool = False,
     return {"embedded": done}
 
 
-def sync_graph(mapcs: Iterable[str], deleted: Iterable[str] = ()) -> dict:
+def sync_graph(mapcs: Iterable[str], deleted: Iterable[str] = (), moves: Iterable[tuple[str, str]] = ()) -> dict:
     """Đồng bộ Neo4j cho các điều vừa đổi trong MySQL (Dieu, Khoan, VanBan, THAM_CHIEU đi ra) + xoá điều
     đã bị xoá. Bắt buộc: agent đọc nội dung điều từ Neo4j trước, lệch thì sẽ trả nội dung CŨ."""
     mapcs, deleted = list(mapcs), list(deleted)
@@ -430,7 +459,7 @@ def sync_graph(mapcs: Iterable[str], deleted: Iterable[str] = ()) -> dict:
     driver = get_neo4j()
     conn = connect()
     try:
-        return sync_mapcs(driver, conn, mapcs, deleted)
+        return sync_mapcs(driver, conn, mapcs, deleted, moves)
     finally:
         conn.close()
         driver.close()

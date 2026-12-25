@@ -418,6 +418,7 @@ def _build_passages(results: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "url":       hit.get("url", ""),
             "trust_level": hit.get("trust_level", "medium"),
             "source_label": hit.get("source_label", "[Web]"),
+            **({"hieu_luc": hit["hieu_luc"]["nhan"]} if (hit.get("hieu_luc") or {}).get("nhan") else {}),
         })
     return passages
 

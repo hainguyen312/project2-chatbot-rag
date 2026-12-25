@@ -18,6 +18,15 @@ function LegalBasisMetaRow({ label, value }: { label: string; value?: string | n
   );
 }
 
+function HieuLuc({ text }: { text?: string }) {
+  if (!text) return null;
+  return (
+    <p className="my-2 rounded-lg px-2 py-1.5 text-xs font-medium leading-snug" style={{ background: "var(--seal-light)", color: "var(--seal-text)" }}>
+      {text}
+    </p>
+  );
+}
+
 export function PassageFullModal({
   passage,
   onClose,
@@ -62,6 +71,7 @@ export function PassageFullModal({
             {passage.tenchuong && ` › ${passage.tenchuong}`}
           </div>
         )}
+        <HieuLuc text={passage.hieu_luc} />
 
         <div
           className="whitespace-pre-wrap break-words text-xs leading-relaxed"
@@ -224,6 +234,7 @@ export function PassagePanel({
                 {/* Accordion body */}
                 {expanded && (
                   <div className="px-3 pb-3 pt-1">
+                    <HieuLuc text={p.hieu_luc} />
                     <LegalBasisMetaRow label="Chủ đề"  value={p.tenchude} />
                     <LegalBasisMetaRow label="Đề mục"  value={p.tendemuc} />
                     <LegalBasisMetaRow label="Chương"  value={p.tenchuong} />
