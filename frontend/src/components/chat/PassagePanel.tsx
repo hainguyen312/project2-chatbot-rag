@@ -166,7 +166,7 @@ export function PassagePanel({
               </p>
             </div>
             <button
-              type="button" onClick={onClose}
+              type="button" onClick={onClose} aria-label="Đóng căn cứ pháp lý"
               className="shrink-0 rounded-lg px-2 py-1 text-sm"
               style={{ color: "var(--text-muted)", background: "var(--bg-hover)" }}
             >

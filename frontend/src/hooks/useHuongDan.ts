@@ -18,8 +18,8 @@ export function useHuongDan({ uid, daTai, chats, chat, chu, ban, oNhap }: {
   const xemRoi = useSyncExternalStore(ngheDaXem, () => daXem("hoi"), () => true);
   /** Người dùng tự bấm "Xem hướng dẫn". `so`: số tin lúc bấm; có tin mới thì thẻ tự đóng. */
   const [mo, setMo] = useState<{ chatId: string | null; so: number; lan: number } | null>(null);
-  /** Đoạn chat đang được dẫn qua bước 2. */
-  const [theo, setTheo] = useState<{ chatId: string; xong: boolean } | null>(null);
+  /** Đoạn chat đang được dẫn qua bước 2. `loi`: lượt vừa rồi hỏng nên chưa có gì để dẫn; hỏi lại được thì dẫn tiếp. */
+  const [theo, setTheo] = useState<{ chatId: string; xong: boolean; loi: boolean } | null>(null);
   if (theo && theo.chatId !== chat?._id) setTheo(null);             // sang đoạn chat khác thì thẻ không đi theo
 
   const so = chat?.messages.length ?? 0, an = coAnToan(chat);
@@ -32,7 +32,7 @@ export function useHuongDan({ uid, daTai, chats, chat, chu, ban, oNhap }: {
   const [luc, setLuc] = useState({ khoa: "", coChu: false });
   if (luc.khoa !== khoa) setLuc({ khoa, coChu: !!chu.trim() });
 
-  const buoc2 = HUONG_DAN && !an && !ban && !buoc1 && theo && theo.chatId === chat?._id ? theBuoc2(chat.messages.at(-1)) : null;
+  const buoc2 = HUONG_DAN && !an && !ban && !buoc1 && theo && theo.chatId === chat?._id && !theo.loi ? theBuoc2(chat.messages.at(-1)) : null;
   /** Nút vừa bấm bằng bàn phím sắp biến mất: đưa tiêu điểm về ô nhập. Bấm bằng tay thì thôi, để điện thoại không bật bàn phím. */
   const veO = (e: MouseEvent) => { if (e.detail === 0) oNhap.current?.focus({ preventScroll: true }); };
   return {
@@ -42,9 +42,11 @@ export function useHuongDan({ uid, daTai, chats, chat, chu, ban, oNhap }: {
     moLai() { setMo((m) => ({ chatId: chat?._id ?? null, so, lan: (m?.lan ?? 0) + 1 })); },
     /** Tin của người dùng vừa lưu xong vào đoạn chat này. */
     daGui(chatId: string) {
-      if (buoc1) { ghiDaXem("hoi"); setMo(null); setTheo({ chatId, xong: false }); }
-      else if (theo?.xong) setTheo(null);
+      if (buoc1) { ghiDaXem("hoi"); setMo(null); setTheo({ chatId, xong: false, loi: false }); }
+      else setTheo((t) => (t && !t.xong ? { ...t, loi: false } : null));
     },
+    /** Lượt vừa gửi hỏng: mất mạng, máy chủ báo lỗi, hoặc luồng trả lời báo lỗi hay đứt giữa chừng. */
+    daLoi() { setTheo((t) => t && { ...t, loi: true }); },
     /** Mở khung căn cứ của câu trả lời ở vị trí này. */
     daMoCanCu(idx: number) { if (buoc2 && idx === so - 1) setTheo((t) => t && { ...t, xong: true }); },
   };

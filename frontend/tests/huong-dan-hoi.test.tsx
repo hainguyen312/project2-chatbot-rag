@@ -156,8 +156,40 @@ describe("bước 2 và xong", () => {
     await act(async () => { chatActions.setActiveChat(id); }); expect(the()).toBeNull();
   });
 
-  it("bỏ qua ở bước 2 thì thôi; câu trả lời lỗi rơi vào nhóm không có tài liệu", async () => {
-    may.suKien = [{ type: "error", message: "hỏng" }]; await mo(); await bam(CAU_MAU[2]);
+  /** Thay trả lời của /api/stream cho tới khi gọi hàm trả về. */
+  const hong = (f: () => Response) => { const cu = globalThis.fetch; vi.stubGlobal("fetch", vi.fn(async (u: RequestInfo | URL, i?: RequestInit) => (String(u) === "/api/stream" ? f() : cu(u, i)))); return () => vi.stubGlobal("fetch", cu); };
+  const dong = (xs: object[]) => new Response(xs.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), { status: 200 });
+  const META = { type: "meta", action: "proceed", passages: [DIEU] }, CHU = { type: "token", text: DO };
+  it.each([
+    ["mất mạng trước khi có trả lời", () => { throw new TypeError("mất mạng"); }],
+    ["mất mạng giữa chừng", () => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(META)}\n\n`)); c.error(new TypeError("đứt")); } }), { status: 200 })],
+    ["HTTP 502", () => new Response(JSON.stringify({ error: "x" }), { status: 502 })],
+    ["HTTP 429", () => new Response(JSON.stringify({ error: "Hết lượt hôm nay." }), { status: 429 })],
+    ["sự kiện error, kể cả khi đã có chữ và tài liệu", () => dong([META, CHU, { type: "error", message: "hỏng" }, { type: "done" }])],
+    ["luồng đứt, thiếu done", () => dong([META, CHU])],
+    ["xong mà không có chữ nào", () => dong([META, { type: "done" }])],
+  ] as [string, () => Response][])("lỗi (%s): không hiện thẻ; hỏi lại được thì bước 2 vẫn hiện", async (_t, f) => {
+    const lanh = hong(f), so = () => [...may.chats.values()].flatMap((c) => c.messages as Message[]).filter((m) => m.role === "assistant").length;
+    await mo(); await bam(CAU_MAU[2]); await waitFor(() => expect(so()).toBe(1)); await yen();
+    expect(the()).toBeNull(); expect(screen.getByRole("button", { name: "Xem hướng dẫn" })).toBeTruthy();
+    await guiCau("Hỏi lại lần nữa"); await waitFor(() => expect(so()).toBe(2)); expect(the()).toBeNull();      // vẫn hỏng
+    lanh(); traLoi(DO, [DIEU]); await guiCau(CAU_MAU[2]); await waitFor(() => expect(tieuDe()).toBe(NUT_DO));
+  });
+
+  it("đang ở bước 2 mà câu sau hỏng thì thẻ ẩn; câu sau nữa được thì hiện lại", async () => {
+    traLoi(DO, [DIEU]); await mo(); await bam(CAU_MAU[0]); await waitFor(() => expect(tieuDe()).toBe(NUT_DO));
+    const lanh = hong(() => new Response("{}", { status: 500 })); await guiCau("Câu hai"); await waitFor(() => expect(document.querySelectorAll("article").length).toBe(2)); expect(the()).toBeNull();
+    lanh(); await guiCau("Câu ba"); await waitFor(() => expect(tieuDe()).toBe(NUT_DO));
+  });
+
+  it("nút đóng bảng căn cứ có tên cho trình đọc màn hình", async () => {
+    traLoi(DO, [DIEU]); await mo(); await bam(CAU_MAU[0]); await waitFor(() => expect(tieuDe()).toBe(NUT_DO)); await bam(/Điều 137, Bộ luật/);
+    const nut = screen.getAllByRole("button", { name: "Đóng căn cứ pháp lý" }); expect(nut.length).toBe(2);       // bản máy tính và bản điện thoại
+    fireEvent.click(nut[0]); expect(screen.queryByRole("button", { name: "Đóng căn cứ pháp lý" })).toBeNull();
+  });
+
+  it("bỏ qua ở bước 2 thì thôi", async () => {
+    await mo(); await bam(CAU_MAU[2]);
     await waitFor(() => expect(tieuDe()).toBe("Câu này chưa có điều luật kèm theo"));
     await bam("Bỏ qua"); expect(the()).toBeNull();
   });

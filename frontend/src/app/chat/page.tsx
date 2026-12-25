@@ -866,6 +866,7 @@ export default function ChatPage() {
         fullText.trim() ||
         "Mình chưa thể tạo câu trả lời. Vui lòng thử lại.";
 
+      if (failed || !streamDone || !fullText.trim()) hd.daLoi();
       // Lưu ngay — không phụ thuộc animation (chuyển tab / chuyển hội thoại vẫn có câu trả lời)
       await persistAssistant(answer);
       setPendingStatus(null); setPendingChatId(null);
@@ -907,6 +908,7 @@ export default function ChatPage() {
         chatActions.setError(err instanceof UserFacingError ? err.message : "Mình chưa trả lời được phần pháp luật. Bạn bấm lại nút giúp mình nhé.");
         return;
       }
+      hd.daLoi();
       const errMsg = keepSafety(safetyText, err instanceof UserFacingError ? err.message : "Mình gặp lỗi kết nối. Vui lòng thử lại sau.");
       metaPassages = [];
       await persistAssistant(errMsg);
@@ -2216,7 +2218,7 @@ export default function ChatPage() {
                     <div className="flex items-center gap-2 text-base font-bold" style={{ color: "var(--text-primary)" }}>
                       <BookOpen className="h-5 w-5" style={{ color: "var(--seal-text)" }} aria-hidden />Căn cứ pháp lý
                     </div>
-                    <button onClick={() => setKhung(null)}
+                    <button onClick={() => setKhung(null)} aria-label="Đóng căn cứ pháp lý"
                       className="rounded-lg px-2 py-1 text-sm"
                       style={{ background: "var(--bg-hover)", color: "var(--text-muted)" }}>
                       <X size={18} />
