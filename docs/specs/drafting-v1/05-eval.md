@@ -110,7 +110,8 @@ Kết quả: `evaluation/results/drafting_review_thoa_thuan_khac_html_gpt-4.1_20
 - Sửa hai lớp: bộ đọc hiểu vế phủ định; và một chốt chung (`rules/mac_dinh.py`) hạ "trái luật" xuống "bất lợi" khi **mọi** căn cứ đều là câu luật có "trừ trường hợp có thoả thuận khác".
 - **Giới hạn của lần đo:** cả 3 lượt cọc đều do lớp thứ nhất xử lý. Chốt chung mới chỉ được kiểm bằng test không gọi mô hình. Phát lại 32 case cũ (96 lượt, gpt-4o-mini đã ghi sẵn): kết quả trước và sau giống hệt, chốt không hạ nhầm
   case nào; 6 case khác không phát lại được vì bản ghi đã lỗi thời từ trước.
-- **Còn lại, chưa sửa:** ở `no2_qh200`, ngoài câu cố ý sai, câu 5.2 (lãi trên tiền lãi chậm trả, đúng khoản 5 Điều 466) cũng bị báo "trái luật". Đây là báo nhầm loại khác: điểm luật đó không có vế "thoả thuận khác".
+- **Còn lại, chưa sửa:** ở `no2_qh200`, ngoài câu cố ý sai, câu 5.2 (lãi trên tiền lãi chậm trả) cũng bị báo "trái luật", dù điểm a khoản 5 Điều 466 cho phép. Mô hình dẫn điểm b và một trang web; trang web không nêu số điều luật nên chốt chung giữ
+  nguyên mức, theo nguyên tắc chỉ hạ khi mọi căn cứ đều chắc.
 
 Vòng này đo hai bộ phận của cùng hệ thống nên **không thay được người có chuyên môn duyệt mẫu**.
 
