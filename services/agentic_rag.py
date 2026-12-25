@@ -165,7 +165,32 @@ WEB_EMPTY = json.dumps({"ket_qua": [], "luu_y": (
 )}, ensure_ascii=False)
 
 
-def vang_mat(hits: list[dict[str, Any]], top: int = 10) -> list[str]:
+# Kết quả đứng đầu thuộc văn bản đã hết hiệu lực. Chỉ nêu số hiệu văn bản, không nêu câu hỏi: lý do được ghi log.
+EXPIRED_DOC = "kết quả đứng đầu thuộc văn bản đã hết hiệu lực"
+
+
+def van_ban_het(hits: list[dict[str, Any]], top: int = 5) -> dict[str, str]:
+    """Văn bản đã hết hiệu lực → số hiệu văn bản thay thế ("" nếu sổ cái chưa ghi), trong `top` kết quả TRƯỚC KHI hạ điểm.
+    Hạ điểm đẩy luật cũ xuống dưới, nên xét sau khi hạ thì không còn thấy là câu hỏi vốn khớp với luật cũ."""
+    diem = lambda h: float(h.get("diem_goc", h.get("score", 0.0)))
+    dau: dict[Any, dict[str, Any]] = {}
+    for h in sorted((h for h in hits if h.get("source") == "phapdien"), key=diem, reverse=True):
+        dau.setdefault(h.get("mapc") or id(h), h)          # một điều có thể về ở nhiều lượt tìm
+    nhan = [h.get("hieu_luc") or {} for h in list(dau.values())[:top]]
+    return {n["van_ban_het"]: n.get("thay_the_boi") or "" for n in nhan if n.get("van_ban_het")}
+
+
+def _so_hieu_thay_the(het: dict[str, str]) -> list[str]:
+    """Số hiệu thay thế cần tìm: của tối đa hai văn bản cũ đứng đầu, để câu tìm không loãng."""
+    return list(dict.fromkeys(s.strip() for boi in list(het.values())[:2] for s in boi.split(",") if s.strip()))
+
+
+def cau_tim_thay_the(query: str, het: dict[str, str]) -> str:
+    """Thêm vào câu tìm web các số hiệu văn bản thay thế mà mô hình chưa viết."""
+    return " ".join([query.strip(), *(s for s in _so_hieu_thay_the(het) if s.lower() not in query.lower())]).strip()
+
+
+def vang_mat(hits: list[dict[str, Any]], top: int = 5) -> list[str]:
     """Số hiệu các văn bản có điều vắng mặt ở bản Pháp Điển mới, trong `top` kết quả điểm cao nhất."""
     dau = sorted(hits, key=lambda h: -float(h.get("score", 0.0)))[:top]
     return list(dict.fromkeys((source_pair(h.get("vbqppl") or "") or ("", "không rõ số hiệu"))[1] for h in dau
@@ -173,10 +198,12 @@ def vang_mat(hits: list[dict[str, Any]], top: int = 10) -> list[str]:
 
 
 def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: set[str], *,
-                      named_in: tuple[str | None, ...] = ()) -> str | None:
+                      named_in: tuple[str | None, ...] = (),
+                      het: dict[str, str] | None = None) -> str | None:
     """
     Lý do cần buộc kiểm tra web trước khi trả lời, hoặc None nếu không cần.
     `named_in`: các câu cần xét tên văn bản (câu gốc và câu viết lại). Rà soát hợp đồng không truyền, nên không đổi.
+    `het`: văn bản đã hết hiệu lực trong các kết quả đứng đầu (van_ban_het); None = tự tính từ bucket.
     """
     if not AGENT_AUTO_WEB_VERIFY or "web_search" in used_tools:
         return None
@@ -189,6 +216,8 @@ def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: s
         return "không tìm thấy điều luật phù hợp trong Pháp Điển" if searched else None
     if named_in and ten_van_ban.ngoai_ket_qua(named_in, phapdien):
         return NAMED_DOC_MISSING                 # xét trước điểm số: kết quả lạc đề vẫn có thể có điểm cao
+    if named_in and (het := van_ban_het(phapdien) if het is None else het):      # trước mức tiền: lý do này nêu được số hiệu mới
+        return f"{EXPIRED_DOC}: " + "; ".join(f"{so} (thay thế bởi {boi})" if boi else so for so, boi in list(het.items())[:2])
     if _TIME_SENSITIVE.search(question or ""):
         return ("câu hỏi về mức phạt / mức tiền / quy định hiện hành, có thể đã bị văn bản mới "
                 "sửa đổi hoặc thay thế")
@@ -204,6 +233,9 @@ def web_verify_instruction(reason: str) -> dict[str, str]:
     print(f"[Agent] Buộc web_search trước khi trả lời: {reason}", flush=True)
     them = (" Tìm đúng tên hoặc số hiệu văn bản người dùng hỏi, tên viết tắt thì viết đủ (AI = trí tuệ nhân tạo); đừng dùng điều luật "
             "lạc đề ở trên để trả lời thay.") if reason == NAMED_DOC_MISSING else ""
+    if reason.startswith(EXPIRED_DOC):
+        them = (" Câu tìm phải nêu số hiệu văn bản thay thế. Trả lời theo văn bản đang có hiệu lực; quy định cũ chỉ nêu khi cần và phải nói rõ "
+                "đã hết hiệu lực. Web không cho nội dung mới thì nói rõ là chưa tra được, không trình bày luật cũ như luật hiện hành.")
     return {
         "role": "system",
         "content": (
@@ -1046,6 +1078,7 @@ def agent_events(
     used_tools: set[str] = set()
     tool_rounds = 0
     named_in = (user_prompt, rerank_query)
+    da_thay: list[dict[str, Any]] = []      # mọi điều đã tra được: bucket chỉ giữ phần đầu SAU khi hạ điểm luật cũ
 
     def answer(turn, iteration: int):
         """Đẩy compose + token; trả text cuối (hoặc None nếu lượt này là tool call)."""
@@ -1062,7 +1095,8 @@ def agent_events(
 
     for iteration in range(max_iterations):
         tool_choice: Any = "auto"
-        reason = web_verify_reason(user_prompt, bucket, used_tools, named_in=named_in) if tool_rounds else None
+        het = van_ban_het(da_thay)
+        reason = web_verify_reason(user_prompt, bucket, used_tools, named_in=named_in, het=het) if tool_rounds else None
         if reason and iteration < max_iterations - 1:
             messages.append(web_verify_instruction(reason))
             tool_choice = WEB_SEARCH_TOOL_CHOICE
@@ -1091,6 +1125,8 @@ def agent_events(
                 args = {}
             if name == "web_search" and reason == NAMED_DOC_MISSING and isinstance(args.get("query"), str):
                 args = {**args, "query": ten_van_ban.bo_nam_them(args["query"], named_in)}
+            if name == "web_search" and (reason or "").startswith(EXPIRED_DOC) and isinstance(args.get("query"), str):
+                args = {**args, "query": cau_tim_thay_the(args["query"], het)}
             yield {"type": "tool", "tool": name, "call_id": tc.id, "args": args,
                    "iteration": iteration + 1, "max": max_iterations}
             if tool_executor is not None and tool_executor.handles(name):
@@ -1099,6 +1135,7 @@ def agent_events(
                 tool_content, full_hits = execute_agent_tool(
                     name, args, retriever=retriever, neo4j_driver=neo4j_driver, rerank_query=rerank_ctx,
                 )
+                da_thay += full_hits
                 apply_agent_tool_result(name, tool_content, full_hits, bucket)
                 if name == "web_search" and not full_hits:
                     tool_content = WEB_EMPTY
