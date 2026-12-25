@@ -103,6 +103,9 @@ Chốt 24/12/2026, **trước khi có số đo nào**. Xem `05-eval.md` mục 6.
 
 Chỉ cho người trong `DRAFTING_USERS`. Trình duyệt chờ tối đa 3 giây.
 
+**Chủ dự án chốt 24/12/2026:** mặc định vẫn `0`. Chủ dự án tự bật khi dùng thử cho riêng mình; **chưa mở cho người khác**, vì Holdout 2 chưa đạt ngưỡng ở `hieu_dung`, `sai_o` và `bang_nham`
+(`05-eval.md` mục 6). Không sửa quy tắc hay lời dặn để cố đạt ngưỡng. Cờ này không có danh sách người riêng: bật là áp cho mọi người trong `DRAFTING_USERS`, nên thêm người khác vào đó thì đưa về `0` trước.
+
 **Câu nào được hỏi:** mọi câu mà phần code chưa hiểu trọn, trừ những câu ở "Không gọi" bên dưới. Không đòi câu phải có tên ô, giá trị hay động từ sửa: câu nói vòng thường không có thứ nào
 trong đó. Trước đây các câu ấy rơi thẳng xuống chat, mô hình không bao giờ thấy. Kết quả chia hai trường hợp:
 - Có dấu hiệu sửa: mô hình không hiểu nốt thì giữ câu lại (mục 8).
@@ -155,22 +158,22 @@ Lớp 3 dựa trên cách nói, nên vẫn có thể sót một cách nói lạ.
 
 Ảnh ở 360px, dữ liệu giả: [danh sách loại](anh/nut-soan-360.png); [câu bị giữ lại có nút Gửi như câu hỏi](anh/giu-cau-360.png) (mục 8, 10).
 
-## 13. Đề xuất: hỏi mô hình song song với chat (chưa làm, chờ chủ dự án chốt)
+## 13. Hỏi mô hình song song với chat: KHÔNG làm (chủ dự án chốt 24/12/2026)
+
+Giữ lại phần phân tích dưới đây để biết đã cân nhắc gì. Cách rẻ hơn ở cuối mục cũng chưa làm.
 
 **Vì sao:** khi thẻ đang mở, khoảng 16 đến 27% câu chat thường phải chờ mô hình, mỗi câu chậm thêm trung vị 1,9 giây (`05-eval.md` mục 6).
 
-**Cách làm:** chỉ với câu mà code **không thấy dấu hiệu sửa** (`khong`). Câu có dấu hiệu sửa vẫn chờ như hiện nay, vì gửi nhầm nó vào chat là hỏng.
+**Cách đã xét:** chỉ với câu mà code **không thấy dấu hiệu sửa** (`khong`). Câu có dấu hiệu sửa vẫn chờ như hiện nay, vì gửi nhầm nó vào chat là hỏng.
 
 1. Gửi câu vào chat ngay, đồng thời hỏi mô hình. Chưa lưu và chưa hiện chữ nào của câu trả lời khi mô hình chưa xong.
 2. Mô hình nói không phải câu sửa, lỗi hoặc quá giờ: hiện câu trả lời, phần đã về hiện ngay. Người dùng gần như không thấy chậm, vì chat thường cũng mất vài giây mới có chữ đầu.
 3. Mô hình thấy yêu cầu sửa: huỷ lượt chat, bỏ phần đã nhận, hiện bảng trước → sau như hiện nay.
 
-**Phải chấp nhận hoặc giải quyết trước khi làm:**
+**Những chỗ vướng:**
 - **Riêng tư:** ở bước 3 câu đã tới máy chủ. Ngày nay câu sửa chỉ rời trình duyệt sau khi mọi giá trị đã thành nhãn. Vì vậy **chỉ chạy song song khi câu không có giá trị nào** (không số tiền, ngày,
   phần trăm, tên đang có trong thẻ); câu có giá trị vẫn chờ mô hình trước.
 - **Tiền:** lượt chat bị huỷ vẫn tốn tiền agent gpt-4.1 cho tới lúc máy chủ biết là đã huỷ, và phải hoàn lại một lượt hỏi cho người dùng.
 - **Bộ nhớ và lịch sử:** máy chủ không được ghi lượt bị huỷ vào bộ nhớ, semantic cache hay tên đoạn chat. Cần kiểm từng chỗ ghi, có test.
 
-**Cách rẻ hơn, làm được ngay:** hạ hạn chờ của riêng nhóm câu `khong` từ 3 giây xuống khoảng 1 giây. Đỡ chậm, nhưng trung vị của mô hình đã 1,9 giây nên phần lớn câu nói vòng sẽ không còn được đỡ.
-
-Đề xuất: chưa làm gì khi `DRAFTING_SUA_LLM` còn tắt. Nếu holdout cho thấy đáng bật thì làm cách song song trước khi mở cho nhiều người.
+**Cách rẻ hơn:** hạ hạn chờ của riêng nhóm câu `khong` từ 3 giây xuống khoảng 1 giây. Đỡ chậm, nhưng trung vị của mô hình đã 1,9 giây nên phần lớn câu nói vòng sẽ không còn được đỡ.
