@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MessageRow } from "@/components/chat/MessageRow";
+import { PassagePanel } from "@/components/chat/PassagePanel";
 import { soNguonWeb } from "@/lib/nguon-dan";
 import type { Message, Passage } from "@/store/chat-store";
 import { dongMay, dungMay, may, moChat } from "./may-chat";
@@ -60,6 +61,18 @@ describe("dòng nêu nguồn dưới câu trả lời", () => {
     expect(soNguonWeb("xem cov.gov.vn", ps)).toBe(1);
     expect(soNguonWeb("xem media.cov.gov.vn hoặc cov.gov.vnx", ps)).toBe(0);
     expect(soNguonWeb("không dẫn gì", [{ ...web(""), ten: "Tổng hợp từ web" }])).toBe(0);
+  });
+});
+
+describe("bảng tài liệu bên cạnh", () => {
+  it("không hiện phần trăm ở từng tài liệu; giữ thứ tự và nhãn nguồn", () => {
+    render(createElement(PassagePanel, { passages: [{ ...pd(5, ND), score: 0.61 }, { ...web(TVPL), score: 0.9 }, { ...pd(468, BLDS), score: 0.97 }], onClose: () => {} }));
+    expect(document.body.textContent).not.toMatch(/\d\s*%/);
+    expect(document.querySelector("[role=meter], [role=progressbar], meter, progress")).toBeNull();
+    const dau = screen.getAllByRole("button").map((b) => b.textContent ?? "").filter((t) => t.startsWith("Tài liệu "));
+    expect(dau).toEqual(["Tài liệu 1Pháp điển", "Tài liệu 2Web", "Tài liệu 3Pháp điển"]);
+    const chu = document.body.textContent!;
+    expect(chu.indexOf("Tên điều 5")).toBeLessThan(chu.indexOf("Tên điều 468"));       // không xếp lại theo điểm
   });
 });
 
