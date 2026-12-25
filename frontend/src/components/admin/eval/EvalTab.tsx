@@ -246,6 +246,10 @@ function SuiteView({ suite, runs, onRun, onOpenRun, onCompare }: {
           {spec.better === "up" ? "Cao hơn là tốt hơn." : spec.better === "down" ? "Thấp hơn là tốt hơn." : ""}
           {variants.length > 1 && " Chỉ so các lần chạy cùng biến thể."}
         </p>
+        <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+          <code>confidence_score</code> mà API chat trả về là điểm truy hồi: tính từ thứ hạng tìm kiếm và độ trùng chữ, không đo câu trả lời đúng hay sai.
+          Không dùng nó làm chỉ số chất lượng.
+        </p>
       </Card>
 
       <Card className="space-y-3">
