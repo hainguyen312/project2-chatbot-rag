@@ -194,7 +194,7 @@ dieu_khoan:
   - tieu_de: Giao tài sản và chuyển quyền sở hữu
     khoan:
       - {id: 3a, noi_dung: "Bên bán giao tài sản vào ngày {ngay_giao}."}
-      - {id: 3b, noi_dung: "Địa điểm giao: {noi_giao}"}
+      - {id: 3b, noi_dung: "Địa điểm giao: {noi_giao}."}
       - {id: 3c, noi_dung: "Chi phí vận chuyển đến địa điểm giao do {phi_giao} chịu."}
       - {id: 3d, noi_dung: "Khi nhận, Bên mua kiểm tra số lượng, tình trạng, giấy tờ và phụ kiện. Tài sản không đúng thoả thuận thì Bên mua có quyền không nhận, hoặc nhận và yêu cầu Bên bán khắc phục."}
       - {id: 3đ, noi_dung: "Bên bán chịu rủi ro đối với tài sản trước khi giao. Bên mua chịu rủi ro kể từ thời điểm nhận tài sản."}
