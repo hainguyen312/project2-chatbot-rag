@@ -55,10 +55,10 @@ const CLAIM_FLAG = "rag_anon_claimed";
 
 async function claimAnonymousIfNeeded(token: string) {
   if (typeof window === "undefined") return;
-  if (window.localStorage.getItem(CLAIM_FLAG)) return;
-  const anon = window.localStorage.getItem(ANON_KEY);
-  if (!anon || !anon.startsWith("demo_")) return;
   try {
+    if (window.localStorage.getItem(CLAIM_FLAG)) return;
+    const anon = window.localStorage.getItem(ANON_KEY);
+    if (!anon || !anon.startsWith("demo_")) return;
     const res = await fetch("/api/auth/claim_anonymous", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -129,9 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await fbSignOut(getFirebaseAuth());
     donKhiDoiNguoi(null);
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem(CLAIM_FLAG);
-    }
+    try { window.localStorage.removeItem(CLAIM_FLAG); } catch { /* trình duyệt chặn lưu: không có gì để xoá */ }
   }, []);
 
   const getIdToken = useCallback(async () => {

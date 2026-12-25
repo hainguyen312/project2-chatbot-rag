@@ -20,6 +20,7 @@ import { VoiceMessage } from "@/components/chat/VoiceMessage";
 import { MemoryPanelButton } from "@/components/chat/MemoryPanel";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { useAuth } from "@/hooks/useAuth";
+import { getOrCreateAnonId } from "@/lib/anon-id";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { AttachmentChip, ReviewProgressCard } from "@/components/chat/ReviewCard";
 import {
@@ -108,18 +109,6 @@ if (typeof CanvasRenderingContext2D !== "undefined" &&
 
 /** Lỗi có thông điệp hiển thị nguyên cho người dùng (cần đăng nhập, hết lượt hỏi…). */
 class UserFacingError extends Error {}
-
-/** Lấy hoặc tạo demo user_id lưu trong localStorage (sau này thay bằng auth thực). */
-function getOrCreateUserId(): string {
-  if (typeof window === "undefined") return "guest";
-  const key = "rag_user_id";
-  let id = window.localStorage.getItem(key);
-  if (!id) {
-    id = `demo_${crypto.randomUUID().slice(0, 8)}`;
-    window.localStorage.setItem(key, id);
-  }
-  return id;
-}
 
 function sleep(ms: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -224,7 +213,7 @@ export default function ChatPage() {
   // Khách vãng lai bị chặn: mọi tính năng gọi LLM cần đăng nhập (server cũng kiểm).
   const needLogin = !authLoading && !authUser;
   const [anonId, setAnonId]               = useState<string>("");
-  useEffect(() => { setAnonId(getOrCreateUserId()); }, []);
+  useEffect(() => { setAnonId(getOrCreateAnonId()); }, []);
   // user_id ưu tiên Firebase uid khi đã login, fallback demo id ẩn danh
   const userId = authUser?.uid || anonId;
   /** Khung bên phải: mỗi lúc một thứ, mở cái này thì cái kia đóng. `focus`: điều luật cần cuộn tới; nonce đổi mỗi lần bấm để bấm lại vẫn cuộn */
@@ -1808,11 +1797,11 @@ export default function ChatPage() {
                 {/* Mở bản xem trước thì cột chat hẹp lại: chỉ còn biểu tượng, để nút đổi nền và đăng xuất không bị đẩy ra ngoài */}
                 <div className={`flex shrink-0 items-center gap-0.5 ${vanBanMo ? "[&_a>span]:hidden [&_button>span]:hidden [&_div>span]:hidden" : "md:gap-1"}`}>
                   <a
-                    href="/review"
+                    href="/review" aria-label="Rà soát hợp đồng"
                     title="Tải hợp đồng / văn bản lên để tóm tắt và cảnh báo điều khoản trái luật"
                     className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                     style={{ color: "var(--text-secondary)" }}>
-                    <FileSearch size={16} aria-hidden /><span className="hidden lg:inline">Rà soát văn bản</span>
+                    <FileSearch size={16} aria-hidden /><span className="hidden lg:inline">Rà soát hợp đồng</span>
                   </a>
                   {OFFICE_3D && (
                     <a
@@ -1839,7 +1828,7 @@ export default function ChatPage() {
               </header>
 
               {/* Hội thoại + ô nhập. Trống: lời chào, ô nhập, gợi ý đứng giữa; có tin: ô nhập trượt xuống đáy */}
-              <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? "justify-center overflow-y-auto py-8" : ""}`}>
+              <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? "justify-center-safe overflow-y-auto py-8" : ""}`}>
               {!isEmpty && activeChat ? (
               // "relative": chữ ẩn cho trình đọc màn hình trên thẻ nằm trong vùng cuộn này; không có thì chúng kéo dài cả trang và trang bị trượt lên
               <div className={`${soanDuoc ? "relative " : ""}flex-1 overflow-y-auto`}>
@@ -2101,7 +2090,7 @@ export default function ChatPage() {
                       aria-label="Câu hỏi của bạn"
                       placeholder={needLogin ? "Đăng nhập (nút ở góc trên) để bắt đầu hỏi đáp"
                         : REVIEW_IN_CHAT && attached ? "Thêm câu hỏi về văn bản (không bắt buộc)…"
-                        : queryMode === "situation" ? "Mô tả tình huống của bạn…" : "Nhập câu hỏi pháp luật…"}
+                        : queryMode === "situation" ? "Kể tình huống…" : "Gõ câu hỏi…"}
                       className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] leading-relaxed outline-none placeholder:text-[var(--text-muted)] disabled:opacity-70"
                       style={{ color: "var(--text-primary)", minWidth: 0, boxShadow: "none" }}
                     />
