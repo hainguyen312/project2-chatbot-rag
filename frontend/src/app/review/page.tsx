@@ -947,15 +947,15 @@ export default function ReviewPage() {
 
   return (
     <div className="flex h-screen flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
-      <header className="flex shrink-0 items-center gap-3 px-4 py-3 md:px-6" style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-surface)" }}>
+      <header className="flex shrink-0 items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4 md:px-6" style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-surface)" }}>
         <Link href="/chat" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" aria-label="Về trang chat">
           <ArrowLeft size={18} />
         </Link>
-        <FileSearch size={20} style={{ color: "var(--accent)" }} aria-hidden />
-        <h1 className="text-base font-semibold">Rà soát văn bản</h1>
+        <FileSearch size={20} className="hidden sm:block" style={{ color: "var(--accent)" }} aria-hidden />
+        <h1 className="whitespace-nowrap text-base font-semibold">Rà soát hợp đồng</h1>
         <div className="ml-auto flex items-center gap-1">
           <button type="button" onClick={() => setDrawer(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm hover:bg-[var(--bg-hover)] lg:hidden"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm hover:bg-[var(--bg-hover)] lg:hidden"
             style={{ color: "var(--text-secondary)" }}>
             <History size={16} aria-hidden />Lịch sử
           </button>
