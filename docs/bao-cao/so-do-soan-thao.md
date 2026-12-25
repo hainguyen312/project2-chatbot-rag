@@ -1,6 +1,6 @@
 # Số đo phần soạn thảo văn bản
 
-Gom từ các lần đo đã có, tới 24/12/2026, để viết báo cáo. Không đo thêm. Nguồn: `docs/specs/drafting-v1/05-eval.md` và `evaluation/results/drafting_*.json`.
+Gom từ các lần đo đã có, tới 25/12/2026, để viết báo cáo. Nguồn: `docs/specs/drafting-v1/05-eval.md` và `evaluation/results/drafting_*.json`.
 
 ## Đọc trước
 
@@ -18,7 +18,7 @@ Gom từ các lần đo đã có, tới 24/12/2026, để viết báo cáo. Khô
 | Sửa bằng lời, chỉ code | **98,0% trên bộ dev, 37,5% trên câu lạ** | **Chưa đạt** |
 | Sửa bằng lời, code + gpt-4o-mini, câu lạ | Hiểu đúng 81–84%, một lượt có 1 đề xuất sai | **Chưa đạt** 3 ngưỡng |
 | Chặn thông tin cá nhân có dấu hiệu rõ | 0 lọt trên mọi bộ | Đạt, bộ nhỏ |
-| Rà soát lại văn bản vừa soạn, gpt-4.1 | Sau khi sửa: 0 báo "trái luật" trên bản đúng, bắt được cả 3 bản cố ý sai | Đạt phần đã đo; chưa đủ số bản theo kế hoạch |
+| Rà soát lại văn bản vừa soạn, gpt-4.1 | Lần đo gần nhất: 0 báo "trái luật" trên 2 bản đúng, bắt được cả 4 bản cố ý sai | Đạt phần đã đo; chưa đủ số bản theo kế hoạch |
 
 ## 1. Nhận diện yêu cầu soạn
 
@@ -189,6 +189,21 @@ Bộ câu: biến thể hợp đồng vay (`bt`) và giấy xác nhận nợ (`n
 
 Bản bị báo ở dòng xác nhận nợ (`no4`) là câu lãi chậm trả, bị cho là tính lãi chồng lãi. Sau khi thêm quy tắc, bản này không còn bị báo. Production rà soát bằng gpt-4.1, nên hai dòng có gpt-4o-mini chỉ để tham khảo.
 
+### 3.1. Sửa báo nhầm "trái luật" ở quy định cho phép thoả thuận khác
+
+Bộ câu: một hợp đồng đặt cọc giả, bốn bản cố ý sai, hai bản đúng. Số bản: 7, tổng 9 lượt. Người viết: AI. Model: gpt-4.1, kho luật HTML trong repo, có tìm web. Ngày đo: 25/12/2026. Tiền: 0,496 USD. Tiêu chí đặt trước khi đo.
+
+| Tiêu chí | Kết quả | |
+|---|---|---|
+| Hợp đồng cọc: không báo "trái luật" | 0/3 lượt bị báo (trước khi sửa: 1/1, lượt thử ở mục 4) | đạt |
+| Hợp đồng cọc: vẫn nêu bất lợi cho bên đặt cọc | 3/3 lượt | đạt |
+| Bản cố ý sai vẫn bị bắt đúng câu | 4/4 | đạt |
+| Bản vay đúng và bản xác nhận nợ đúng: không báo "trái luật" | 0/2 bị báo | đạt |
+
+- Ngoài tiêu chí: một bản cố ý sai (`no2_qh200`) còn bị báo nhầm thêm một câu đúng luật về lãi trên tiền lãi chậm trả. Chưa sửa.
+- Cả 3 lượt cọc do quy tắc đọc câu xử lý. Chốt chung cho các điều luật khác mới kiểm bằng test không gọi mô hình; trong lần đo này không phát hiện nào ở kết quả cuối do chốt hạ mức. Sau lần đo, chốt được thu hẹp: không áp dụng cho điều khoản về lãi (chi tiết ở `05-eval.md`); chưa đo lại bằng mô hình.
+- Chưa đo với kho luật production.
+
 ## 4. Thử tay nút [Tôi có bản sẵn, rà soát giúp]
 
 Bộ câu: một hợp đồng đặt cọc giả, file Word. Số bản: 1, một lượt. Người viết: AI. Model: gpt-4.1. Ngày: 24/12/2026. Đây là thử chức năng trên máy phát triển, kho luật HTML trong repo, tắt tìm web; không phải số đo chất lượng.
@@ -200,7 +215,7 @@ Bộ câu: một hợp đồng đặt cọc giả, file Word. Số bản: 1, m�
 | Nhận định về Điều 4 (bên nhận cọc đổi ý chỉ trả lại cọc) | Báo "dấu hiệu trái luật" | **sai mức** |
 
 Khoản 2 Điều 328 Bộ luật Dân sự 2015 có câu "trừ trường hợp có thoả thuận khác", nên đúng ra chỉ là bất lợi cho bên đặt cọc. Quy tắc của bộ rà soát (`services/contract_review/rules/dan_su.yaml`) cũng ghi như vậy nhưng
-không chặn được câu này. Lỗi thuộc bộ rà soát, không thuộc nút; chưa sửa.
+không chặn được câu này. Lỗi thuộc bộ rà soát, không thuộc nút; đã sửa ngày 25/12/2026, số đo ở mục 3.1.
 
 ## 5. Chưa đo
 

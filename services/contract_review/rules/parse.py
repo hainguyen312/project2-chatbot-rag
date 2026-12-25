@@ -129,6 +129,19 @@ class CocDoc:
     nguyen_van: str
 
 
+# "không phải trả thêm khoản nào", "không bị phạt", "không phải trả gấp đôi": nói KHÔNG có khoản thêm. Phải bỏ ra trước khi tìm khoản thêm,
+# nếu không chữ "thêm", "gấp đôi" trong vế phủ định bị đọc thành có. Vế phủ định dừng ở dấu câu hoặc chữ "nhưng", "mà".
+_KHONG_THEM = re.compile(r"(?:không|chẳng)\s+(?:(?:phải|bị|cần|chịu|có nghĩa vụ|có trách nhiệm)\s+)+(?:(?!\bnhưng\b|\bmà\b)[^.;,])*?"
+                         r"\b(?:thêm|phạt|gấp|bồi thường|đền|tương đương)\b(?:(?!\bnhưng\b|\bmà\b)[^.;,])*")
+_TRA_LAI = re.compile(r"\b(?:hoàn trả|trả lại|hoàn lại)\b[^.;]*\bcọc\b")
+
+
+def _bo_phu_dinh(s: str) -> tuple[str, bool]:
+    """→ (câu đã bỏ các vế nói không có khoản thêm, có vế như vậy hay không)."""
+    t = _KHONG_THEM.sub(" ", s)
+    return t, t != s
+
+
 def _chuan(s: str) -> str:
     return " ".join((s or "").lower().split())
 
@@ -147,6 +160,7 @@ def coc_ben_nhan(trich: str) -> Optional[CocDoc]:
     s = _chuan(trich)
     if not _kich_hoat(s):
         return None
+    s, khong_them = _bo_phu_dinh(s)
     gap = list(_GAP.finditer(s))
     td = _TUONG_DUONG.search(s)
     if td and not gap:
@@ -160,7 +174,7 @@ def coc_ben_nhan(trich: str) -> Optional[CocDoc]:
         return None
     if gap:
         return None
-    ct = _CHI_TRA_LAI.search(s)
+    ct = _CHI_TRA_LAI.search(s) or (_TRA_LAI.search(s) if khong_them else None)
     if ct and not _THEM.search(s):
         return CocDoc(0.0, ct.group(0))
     return None
@@ -172,6 +186,7 @@ def coc_ben_dat(trich: str) -> Optional[CocDoc]:
     mat = _MAT.search(s)
     if not _kich_hoat(s) or not mat:
         return None
+    s, _ = _bo_phu_dinh(s)
     if not _THEM.search(s):
         return CocDoc(0.0, mat.group(0))
     gap = list(_GAP.finditer(s))

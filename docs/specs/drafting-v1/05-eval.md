@@ -96,6 +96,28 @@ có đồ thị) khi máy không có CSDL, nên kết quả chỉ **gần giốn
 Production rà soát bằng `OPENAI_AGENT_MODEL` (23/12/2026: `gpt-4.1`), khác mặc định `gpt-4o-mini` của các lần đo; dùng `--model` để nói rõ.
 **Quy tắc đo:** kết quả nào cũng ghi tên model; đo để quyết định thì dùng đúng model production.
 
+**Báo nhầm "trái luật" ở quy định cho phép thoả thuận khác, đo lại 25/12/2026:** **gpt-4.1**, kho luật HTML trong repo, web `auto`, văn bản giả do AI viết, 0,496 USD trên trần 0,5.
+Kết quả: `evaluation/results/drafting_review_thoa_thuan_khac_html_gpt-4.1_20261225.json`.
+
+| Tiêu chí đặt trước | Kết quả | |
+|---|---|---|
+| Hợp đồng cọc "bên nhận cọc đổi ý chỉ trả lại cọc", 3 lượt: không "trái luật", vẫn nêu bất lợi cho bên đặt cọc | 0/3 lượt "trái luật", 3/3 lượt nêu bất lợi | đạt |
+| Bản cố ý sai (`bt2_lai30`, `bt7_lai30`, `no2_lai30`, `no2_qh200`) vẫn bị bắt | 4/4, đúng câu sai | đạt |
+| Một bản vay đúng (`bt2`), một bản xác nhận nợ đúng (`no4`): không "trái luật" | 0/2 | đạt |
+
+- Nguyên nhân: bộ đọc câu đặt cọc gặp chữ "thêm" trong "không phải trả **thêm** khoản nào" thì tưởng có khoản phạt thêm, nên coi là không đọc được. Quy tắc trong `dan_su.yaml` không chạy và kết luận "trái luật" của mô hình
+  đi thẳng ra ngoài.
+- Sửa hai lớp: bộ đọc hiểu vế phủ định; và một chốt chung (`rules/mac_dinh.py`) hạ "trái luật" xuống "bất lợi" khi **mọi** căn cứ đều là câu luật có "trừ trường hợp có thoả thuận khác".
+- **Giới hạn của lần đo:** cả 3 lượt cọc đều do lớp thứ nhất xử lý. Chốt chung mới chỉ được kiểm bằng test không gọi mô hình. Phát lại 32 case cũ (96 lượt, gpt-4o-mini đã ghi sẵn): kết quả trước và sau giống hệt, chốt không hạ nhầm
+  case nào; 6 case khác không phát lại được vì bản ghi đã lỗi thời từ trước.
+- **Còn lại, chưa sửa:** ở `no2_qh200`, ngoài câu cố ý sai, câu 5.2 (lãi trên tiền lãi chậm trả) cũng bị báo "trái luật", dù điểm a khoản 5 Điều 466 cho phép. Mô hình dẫn điểm b và một trang web; trang web không nêu số điều luật nên chốt chung giữ
+  nguyên mức, theo nguyên tắc chỉ hạ khi mọi căn cứ đều chắc.
+- **Thu hẹp chốt chung sau lần đo (25/12/2026, chủ dự án phát hiện, không đo lại bằng mô hình):** bản đầu hạ nhầm "Lãi quá hạn 40%/năm, cao hơn 20%/năm" khi mô hình chỉ dẫn điểm b khoản 5 Điều 466. Điểm đó cho thoả thuận khác,
+  nhưng điểm c khoản 2 Điều 5 Nghị quyết 01/2019/NQ-HĐTP giới hạn lãi quá hạn do hai bên thoả thuận ở 150% mức lãi suất tại khoản 1 Điều 468, tức 30%/năm (chủ dự án cung cấp; mới đối chiếu qua kết quả tìm kiếm ngày 25/12/2026, chưa mở văn bản gốc).
+  Nay chốt không áp dụng cho điều khoản nào về lãi, và giữ nguyên "trái luật" khi câu hợp đồng, nhận định hay lời giải thích nói tới một mức ("cao hơn", "quá cao", "giới hạn", "thấp hơn", "chưa đạt"…).
+- **Giới hạn của chốt chung:** chốt chỉ đọc các điều luật được dẫn, không biết giới hạn nằm ở văn bản khác mà lượt rà soát không dẫn ra. Ngoài lãi, trường hợp như vậy vẫn có thể bị hạ nhầm nếu không chỗ nào nói tới mức hay điều cấm. Vì thế lời
+  giải thích chỉ nói riêng quy định được dẫn cho phép thoả thuận khác, không khẳng định điều khoản "không trái luật". Đổi lại, báo nhầm "trái luật" ở điều khoản về lãi sẽ không được chốt này sửa.
+
 Vòng này đo hai bộ phận của cùng hệ thống nên **không thay được người có chuyên môn duyệt mẫu**.
 
 `xac_nhan_no`, `uy_quyen_don_gian`, `ban_xe`: bộ rà soát chưa có loại riêng → kiểm tay theo danh mục ở `06-van-ban.md`.
