@@ -96,15 +96,14 @@ describe("thẻ điền", () => {
     render(<DraftCardView card={THE} content="" {...xuLy()} />);
     await screen.findByRole("button", { name: "Tạo văn bản" });
     expect([o("ngay_giao").type, o("ngay_giao").placeholder]).toEqual(["text", "dd/mm/yyyy"]);
-    const lich = document.querySelector<HTMLInputElement>('[data-truong="ngay_giao"] input[type=date]')!;
-    lich.showPicker = vi.fn();
-    fireEvent.click(screen.getByRole("button", { name: "Chọn ngày giao tiền trên lịch" }));
-    expect(lich.showPicker).toHaveBeenCalledOnce();
-    fireEvent.change(lich, { target: { value: "2027-01-05" } });
-    expect(o("ngay_giao").value).toBe("05/01/2027");
     fireEvent.change(o("ngay_giao"), { target: { value: "7/2/2027" } });
     fireEvent.blur(o("ngay_giao"));
-    expect([o("ngay_giao").value, lich.value]).toEqual(["07/02/2027", "2027-02-07"]);
+    expect(o("ngay_giao").value).toBe("07/02/2027");
+    fireEvent.click(screen.getByRole("button", { name: "Chọn ngày giao tiền trên lịch" }));
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Chủ Nhật, 07/02/2027");
+    fireEvent.click(screen.getByRole("button", { name: "Thứ Sáu, 05/02/2027" }));
+    expect(o("ngay_giao").value).toBe("05/02/2027");
+    expect(document.querySelector("input[type=date]")).toBeNull();
   });
 
   const DU = { ngay_giao: "05/01/2027", hinh_thuc_giao: "tien_mat", thoi_han_kieu: "theo_thang", thoi_han_thang: "6", cach_tra: "mot_lan", co_lai: "khong", lai_cham_tra: "theo_luat",

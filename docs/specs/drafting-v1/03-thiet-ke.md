@@ -244,7 +244,8 @@ Tin nhắn lưu trong chat:
   nơi ký. Giá trị vào ô bằng đường nào thì ô cũng tự hiện; ô người dùng vừa xoá trắng chỉ gập khi họ bấm [Thu gọn]. Danh sách ô gập của từng loại nằm ở `frontend/tests/draft-gon.test.tsx`:
   thêm ô không bắt buộc vào mẫu thì test đỏ để có người quyết.
 - Số cột theo bề ngang của thẻ, không theo màn hình. Thứ tự ô giữ đúng thứ tự trong mẫu; ô lẻ giãn cả hàng.
-- Ô ngày là ô chữ dd/mm/yyyy ở mọi ngôn ngữ trình duyệt, kèm nút mở lịch của trình duyệt (chữ trong lịch theo ngôn ngữ máy).
+- Ô ngày là ô chữ dd/mm/yyyy ở mọi ngôn ngữ trình duyệt, kèm nút mở lịch riêng của web (`LichChonNgay.tsx`): tiếng Việt, tuần bắt đầu
+  từ thứ Hai, ngày mẫu không nhận thì không chọn được (`gioiHanNgay`, cùng luật với `kiem()`).
 
 **Nhãn nguồn** ở mỗi ô điền sẵn: "Từ bộ nhớ", "Từ tin nhắn của bạn", "Gợi ý". Người dùng sửa thì bỏ nhãn.
 
