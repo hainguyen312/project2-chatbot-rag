@@ -226,6 +226,13 @@ export function kiem(mau: MauVanBan, b: BanDien, nay: string): KetQuaKiem {
   }
   return kq;
 }
+/** Khoảng ngày ô này nhận, để lịch làm mờ ngày ngoài khoảng. Cùng luật với kiem(). */
+export type GioiHan = { tu?: string; den?: string };
+export function gioiHanNgay(t: TruongMau, x: GiaTri, nay: string): GioiHan {
+  const sau = t.sau_ngay && x[t.sau_ngay] ? new Date(Date.parse(x[t.sau_ngay]) + 864e5).toISOString().slice(0, 10) : "";
+  const tu = [sau, t.chi_nhan_ngay === "tu_hom_nay" ? nay : ""].sort().at(-1), den = [t.chi_nhan_ngay === "da_qua" ? nay : "", t.trong_thang ? congThang(nay, t.trong_thang) : ""].filter(Boolean).sort()[0];
+  return { ...(tu ? { tu } : {}), ...(den ? { den } : {}) };
+}
 export const conThieu = (k: KetQuaKiem) => k.thieu.length + Object.keys(k.loi).length;
 
 /** Ô đầu tiên cần sửa khi bấm tạo, theo thứ tự trên thẻ. */

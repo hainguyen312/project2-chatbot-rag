@@ -5,12 +5,13 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { CalendarDays, FileText, X } from "lucide-react";
+import { FileText, X } from "lucide-react";
 import { NHAC_BEN_KIA } from "@/components/chat/DraftLuu";
+import { LichChonNgay } from "@/components/chat/LichChonNgay";
 import { bangChu, dongMuc, dungVanBan } from "@/lib/draft-build";
 import { docVanBan, goBan } from "@/lib/draft-doc";
 import {
-  HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
+  HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, gioiHanNgay, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
   readMemory, theoDoiBan, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
 import { caHang, gapDuoc } from "@/lib/draft-gon";
@@ -400,21 +401,6 @@ function LuaChonRadio({ name, ma, ten, giai_thich, chon, onChon }: {
   );
 }
 
-/** Nút mở lịch của trình duyệt. Ô ngày gốc bị ẩn vì nó hiện theo ngôn ngữ máy (có nơi là tháng/ngày); ngày luôn hiện dd/mm/yyyy ở ô chữ. */
-function Lich({ nhan, iso, onChon }: { nhan: string; iso: string; onChon: (iso: string) => void }) {
-  const o = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <input ref={o} type="date" tabIndex={-1} aria-hidden value={iso} onChange={(e) => { if (e.target.value) onChon(e.target.value); }}
-        className="pointer-events-none absolute bottom-0 right-0 h-full w-11 opacity-0 [.dark_&]:[color-scheme:dark]" />
-      <button type="button" aria-label={nhan} title={nhan} onClick={() => { try { o.current?.showPicker(); } catch { o.current?.focus(); } }}
-        className="absolute right-0 top-0 inline-flex h-10 w-11 scroll-mb-32 scroll-mt-4 items-center justify-center rounded-lg outline-none hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)]">
-        <CalendarDays size={16} aria-hidden />
-      </button>
-    </>
-  );
-}
-
 /** Một ô: nhãn, nhãn nguồn, ô nhập, dòng phụ (đổi đơn vị, đọc số), nhắc, lỗi. */
 function O({ t, goc, ban, x, ca, loi, nhac, onSua, onRoi }: {
   t: TruongMau; goc: string; /** Chiếm cả hàng. */ ca: boolean; ban: BanCat; x: Record<string, string>; loi?: string; nhac?: string;
@@ -496,7 +482,7 @@ function O({ t, goc, ban, x, ca, loi, nhac, onSua, onRoi }: {
       ) : ngay ? (
         <div className="relative">
           {input}
-          <Lich nhan={`Chọn ${t.ten.toLowerCase()} trên lịch`} iso={x[t.id] ?? ""} onChon={(iso) => onSua(t.id, vietNgay(iso))} />
+          <LichChonNgay ten={t.ten} iso={x[t.id] ?? ""} gioiHan={gioiHanNgay(t, x, homNay())} onChon={(iso) => onSua(t.id, iso && vietNgay(iso))} />
         </div>
       ) : input}
       {duoi}
