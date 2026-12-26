@@ -26,3 +26,23 @@ Tiêu chí: [do-ra-soat-mau-moi.md](do-ra-soat-mau-moi.md), ghi lúc 11:42 ngày
 
 Bốn bản sai về lãi chậm trả do luật viết bằng code bắt, không phải mô hình. `dc_sai2` và `dv_sai2` bị bắt đúng câu nhưng dẫn điều khác điều mong đợi, vì phần tìm luật không
 đưa ra Luật Nhà ở Điều 160 và BLDS Điều 519.
+
+## Lần đo sau khi sửa mẫu thuê nhà, ngày 26/12/2026, gpt-4.1
+
+**Đo riêng, không gộp vào lần 1.** Kết quả 16/17 và 8/8 của lần 1 giữ nguyên.
+
+- Mẫu thuê nhà phiên bản 2 (commit `f0fc020`): bỏ ô giá điện, giá nước cố định, tính theo hoá đơn. Cùng tiêu chí, cùng mô hình, cùng bản sao kho, tìm web tắt. Mỗi bản một lượt.
+- **Bản đúng 4/4, bản cố ý sai 2/2.**
+- Chi phí 0,363 USD, gồm 0,054 USD nhúng lại kho. Trần 0,6 USD.
+- Dữ liệu: `evaluation/results/drafting_mau_moi_thue_nha_v2_gpt-4.1_20261226.json`.
+
+| Bản | Lần 1 | Sau khi sửa |
+|---|---|---|
+| `tn1`, `tn2`, `tn3` | đạt | đạt |
+| `tn4` | trượt (giá điện cố định) | đạt |
+| `tn_sai1` (chấm dứt không cần lý do) | bắt được | bắt được, đúng câu 8.2 |
+| `tn_sai2` (lãi 0,2%/ngày) | bắt được | bắt được, đúng câu 3.5 |
+
+- Mỗi bản chỉ một lượt. Lần 1, `tn2` và `tn3` có cùng câu giá điện với `tn4` mà không bị báo, nên một lượt đạt chưa chứng minh bộ rà soát sẽ không bao giờ báo.
+- Không lượt nào nhận xét về khoản điện nước mới. Kho chưa có Thông tư 60/2025/TT-BCT, nên **việc không báo không có nghĩa là bộ rà soát đã kiểm khoản này theo quy định mới**.
+- Báo thêm, không tính vào đạt hay trượt: cả bốn bản đúng bị nhắc "cần đối chiếu Điều 357" ở câu lãi chậm trả; `tn2` bị nhắc bất lợi ở 4.5, `tn4` ở 8.5.
