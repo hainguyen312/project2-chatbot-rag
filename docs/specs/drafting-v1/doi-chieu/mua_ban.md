@@ -1,7 +1,9 @@
 # Bảng đối chiếu: hợp đồng mua bán tài sản
 
-Mẫu: `services/drafting/types/mua_ban.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 26/12/2026. **Chủ dự án chưa duyệt; chưa có người có chuyên môn
-luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đã merge.
+Mẫu: `services/drafting/types/mua_ban.yaml`, phiên bản 1, mức `thu_nghiem`. AI đối chiếu ngày 26/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 26/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Phạm vi:** hai cá nhân mua bán đồ dùng, trả bằng tiền Việt Nam. Không dùng cho nhà đất, xe có biển số, hàng cấm, hàng cần giấy phép.
 
@@ -51,7 +53,7 @@ ghi tên luật là của BLDS.
 
 ## Chủ dự án đã quyết (26/12/2026)
 
-Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+Các quyết định về nội dung, chốt trước khi duyệt mẫu.
 
 1. Danh sách chặn rộng hơn luật cấm: giữ. Thuốc chữa bệnh, thuốc lá, cổ vật, thuốc trừ sâu bị chặn; vàng, ngoại tệ, tiền ảo, rượu, vật nuôi chỉ nhắc.
 2. 4d giữ quyền của bên mua khi đồ có khuyết tật, kể cả khi chọn "không bảo hành". Giữ.

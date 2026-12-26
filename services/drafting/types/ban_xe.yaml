@@ -1,12 +1,13 @@
 # Giấy bán xe giữa hai cá nhân, bên bán đứng tên trên đăng ký xe. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/ban_xe.md.
-# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án duyệt để thử nghiệm ngày 26/12/2026.
+# Sửa nội dung thì đưa chu_du_an_duyet về null và tăng phien_ban (tests/test_drafting_da_duyet.py).
 ma: ban_xe
 ten: giấy bán xe
 phien_ban: 1
 ai_doi_chieu:
   ngay: 2026-12-26
   nguon: [docs/specs/drafting-v1/doi-chieu/ban_xe.md, "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf"]
-chu_du_an_duyet: null
+chu_du_an_duyet: {ten: Nguyễn Đức Hải, ngay: 2026-12-26}
 nguoi_duyet: null
 ten_van_ban:                       # "giấy tờ mua xe" không nằm ở đây: chưa rõ mua luôn hay mới đặt cọc
   - '(?:hợp đồng|giấy|biên bản)(?: tay)? (?:mua bán|bán|sang tên|sang nhượng|chuyển nhượng|thanh lý)(?: (?:lại|cái|con|chiếc|một|1))* (?:xe(?! đạp)|ô tô|oto|mô tô|xế)(?: (?:máy|hơi|ô tô|tải))?'

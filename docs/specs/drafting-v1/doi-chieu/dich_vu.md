@@ -1,7 +1,9 @@
 # Bảng đối chiếu: hợp đồng dịch vụ
 
-Mẫu: `services/drafting/types/dich_vu.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 26/12/2026. **Chủ dự án chưa duyệt; chưa có người có chuyên môn
-luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đã merge.
+Mẫu: `services/drafting/types/dich_vu.yaml`, phiên bản 1, mức `thu_nghiem`. AI đối chiếu ngày 26/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 26/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Phạm vi:** hai cá nhân, thuê làm một việc có kết quả rõ, trả bằng tiền Việt Nam. Không dùng để thuê người làm theo giờ cố định, nhận lương tháng.
 
@@ -55,7 +57,7 @@ Mở ngày 26/12/2026. "Điều N" không ghi tên luật là của BLDS.
 
 ## Chủ dự án đã quyết (26/12/2026)
 
-Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+Các quyết định về nội dung, chốt trước khi duyệt mẫu.
 
 1. Chọn "làm theo giờ cố định, bên thuê quản lý hằng ngày" thì chặn, dẫn sang hỏi đáp; bỏ khoản 1c_quan_ly. Tính tiền theo tháng chỉ nhắc.
 2. 4a: giữ câu im lặng coi như nghiệm thu; hạn kiểm tra tính từ khi bên cung ứng báo bằng văn bản hoặc tin nhắn là đã bàn giao.

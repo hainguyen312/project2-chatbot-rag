@@ -1,12 +1,13 @@
 # Hợp đồng dịch vụ giữa hai cá nhân. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/dich_vu.md.
-# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án duyệt để thử nghiệm ngày 26/12/2026.
+# Sửa nội dung thì đưa chu_du_an_duyet về null và tăng phien_ban (tests/test_drafting_da_duyet.py).
 ma: dich_vu
 ten: hợp đồng dịch vụ
 phien_ban: 1
 ai_doi_chieu:
   ngay: 2026-12-26
   nguon: [docs/specs/drafting-v1/doi-chieu/dich_vu.md, "https://vbpl.vn/van-ban/chi-tiet/95942"]
-chu_du_an_duyet: null
+chu_du_an_duyet: {ten: Nguyễn Đức Hải, ngay: 2026-12-26}
 nguoi_duyet: null
 scope: dich_vu
 ten_van_ban:

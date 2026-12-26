@@ -50,10 +50,12 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 - **Căn cứ:** kho Pháp Điển **chưa có** Luật Nhà ở 2023 → dùng văn bản hợp nhất chính thức, ghi URL và ngày mở vào YAML;
   luật này đã được sửa đổi sau 2023, phải đọc bản mới nhất.
 - **Hình thức:** văn bản; không buộc công chứng. Nhắc bên cho thuê về đăng ký tạm trú, thuế (chỉ nhắc, không tư vấn).
+- **Điện, nước:** không có ô giá cố định. Đồng hồ riêng thì tính theo giá bình quân trên hoá đơn tháng đó, tổng thu không vượt hoá đơn
+  (Thông tư 60/2025/TT-BCT Điều 12 khoản 5 điểm c).
 
 ## dat_coc: Hợp đồng đặt cọc (Điều 328)
 
-Đã có mẫu ở mức `nhap`: `types/dat_coc.yaml`, bảng `doi-chieu/dat_coc.md`.
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/dat_coc.yaml`, bảng `doi-chieu/dat_coc.md`.
 
 - **Trường:** ◆ đặt cọc để làm gì (giao kết/thực hiện hợp đồng nào); ◆ số tiền cọc; ◆ hạn ký hợp đồng chính; mô tả tài
   sản; giá dự kiến; cách xử lý khi một bên từ chối (mặc định theo luật).
@@ -62,14 +64,14 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## mua_ban: Mua bán đồ dùng (Điều 430–454)
 
-Đã có mẫu ở mức `nhap`: `types/mua_ban.yaml`, bảng `doi-chieu/mua_ban.md`. Danh sách chặn xét ở mọi ô chữ tự gõ.
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/mua_ban.yaml`, bảng `doi-chieu/mua_ban.md`. Danh sách chặn xét ở mọi ô chữ tự gõ.
 
 - **Trường:** ◆ món đồ; tình trạng; ◆ giá; ◆ ngày giao; cách trả; bảo hành; nguồn gốc.
 - **Loại trừ:** nhà đất, xe có đăng ký, động vật hoang dã, vũ khí, thuốc, hàng cấm → không dựng thẻ.
 
 ## ban_xe: Giấy bán xe (Thông tư 79/2024/TT-BCA Điều 6, 12, 16, 17; Luật 36/2024 Điều 38, 39; Luật Hôn nhân và gia đình Điều 26, 33, 35)
 
-Đã có mẫu ở mức `nhap`: `types/ban_xe.yaml`, bảng `doi-chieu/ban_xe.md`.
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/ban_xe.yaml`, bảng `doi-chieu/ban_xe.md`.
 
 - **Trường:** ◆ ai đứng tên; ◆ có thế chấp, tranh chấp không; ◆ của riêng hay của chung vợ chồng; ◆ loại xe, nhãn hiệu; ◆ biển số; ◆ số khung; ◆ số máy; ◆ giá; ngày giao.
 - **Chủ dự án chốt 26/12/2026:**
@@ -81,7 +83,7 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## dich_vu: Dịch vụ cá nhân (Điều 513–521)
 
-Đã có mẫu ở mức `nhap`: `types/dich_vu.yaml`, bảng `doi-chieu/dich_vu.md`.
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/dich_vu.yaml`, bảng `doi-chieu/dich_vu.md`.
 
 - **Trường:** ◆ công việc; ◆ kết quả bàn giao; ◆ thù lao; ◆ hạn; tạm ứng; số lần sửa; quyền với sản phẩm.
 - **Bẫy:** có dấu hiệu quan hệ lao động → dẫn sang hỏi đáp. Chọn giờ cố định, bên thuê quản lý hằng ngày thì chặn; tính tiền theo tháng thì nhắc.

@@ -1,7 +1,9 @@
 # Bảng đối chiếu: hợp đồng đặt cọc
 
-Mẫu: `services/drafting/types/dat_coc.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 26/12/2026. **Chủ dự án chưa duyệt; chưa có người có chuyên môn
-luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đã merge.
+Mẫu: `services/drafting/types/dat_coc.yaml`, phiên bản 1, mức `thu_nghiem`. AI đối chiếu ngày 26/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 26/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Phạm vi:** hai cá nhân, đặt cọc bằng tiền Việt Nam, để bảo đảm việc ký hoặc thực hiện một hợp đồng mua bán, thuê nhà hoặc dịch vụ.
 
@@ -46,7 +48,7 @@ luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đ
 
 ## Chủ dự án đã quyết (26/12/2026)
 
-Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+Các quyết định về nội dung, chốt trước khi duyệt mẫu.
 
 1. 3b: không nhận cọc của người khác trong thời hạn. Giữ.
 2. 4d: hết hạn mà không ký thì coi là từ chối. Giữ.

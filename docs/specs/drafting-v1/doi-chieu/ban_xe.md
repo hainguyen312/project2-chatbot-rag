@@ -1,7 +1,9 @@
 # Bảng đối chiếu: giấy bán xe
 
-Mẫu: `services/drafting/types/ban_xe.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 26/12/2026. **Chủ dự án chưa duyệt; chưa có người có chuyên môn
-luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đã merge.
+Mẫu: `services/drafting/types/ban_xe.yaml`, phiên bản 1, mức `thu_nghiem`. AI đối chiếu ngày 26/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 26/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Phạm vi:** hai cá nhân mua bán xe máy hoặc ô tô, bên bán một mình đứng tên trên đăng ký xe, trả bằng tiền Việt Nam. Xe của công ty, xe mua lại chưa sang
 tên, xe nhiều người cùng đứng tên, xe đang thế chấp, cầm cố hoặc tranh chấp: thẻ không tạo văn bản, chỉ chỗ để hỏi.
@@ -79,7 +81,7 @@ Chỗ chưa chắc: chưa thấy văn bản nào nói thẳng đăng ký xe là 
 
 ## Chủ dự án đã quyết (26/12/2026)
 
-Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+Các quyết định về nội dung, chốt trước khi duyệt mẫu.
 
 1. Xe chung vợ chồng: vợ hoặc chồng của bên bán cùng ký. Giữ.
 2. Nhiều người cùng đứng tên trên đăng ký xe, kể cả hai vợ chồng: không tạo văn bản. Giữ.

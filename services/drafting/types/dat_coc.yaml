@@ -1,12 +1,13 @@
 # Hợp đồng đặt cọc giữa hai cá nhân, đặt cọc bằng tiền. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/dat_coc.md.
-# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án duyệt để thử nghiệm ngày 26/12/2026.
+# Sửa nội dung thì đưa chu_du_an_duyet về null và tăng phien_ban (tests/test_drafting_da_duyet.py).
 ma: dat_coc
 ten: hợp đồng đặt cọc
 phien_ban: 1
 ai_doi_chieu:
   ngay: 2026-12-26
   nguon: [docs/specs/drafting-v1/doi-chieu/dat_coc.md, "https://vbpl.vn/van-ban/chi-tiet/95942"]
-chu_du_an_duyet: null
+chu_du_an_duyet: {ten: Nguyễn Đức Hải, ngay: 2026-12-26}
 nguoi_duyet: null
 scope: dat_coc
 ten_van_ban:

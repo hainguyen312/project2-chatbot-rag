@@ -339,7 +339,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     await dienHet();
     fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
     const khung = await screen.findByRole("dialog");
-    expect(khung.textContent).toContain("Mẫu nháp, chưa được người có chuyên môn luật duyệt");
+    expect(khung.textContent).toContain(`Mẫu ${mau.muc === "nhap" ? "nháp" : "thử nghiệm"}, chưa được người có chuyên môn luật duyệt`);
     for (const t of mau.truong) if (t.dinh_danh && gia[t.id]) expect(khung.textContent, t.id).toContain(gia[t.id]);
     await taiWord(khung, /^[A-Z][a-z ]+ \d\d-\d\d-\d{4}\.docx$/);
     soiGoi(goi.slice(truoc), DAU);

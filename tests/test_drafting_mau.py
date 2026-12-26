@@ -360,7 +360,18 @@ def _moi_khoan(d):
     return {k["id"]: k for x in d["dieu_khoan"] for k in x["khoan"]}
 
 
-@pytest.mark.parametrize("ma", MAU_MOI)
+@pytest.mark.parametrize("ma", [m for m in MAU_MOI if m != "thue_nha"])
+def test_approved_new_template_is_trial_level_and_only_opens_when_named(monkeypatch, ma):
+    """Chủ dự án duyệt 26/12/2026: thu_nghiem, chỉ mở khi ghi rõ mã và chỉ cho người trong danh sách."""
+    d = T.LOAI[ma].khai_bao
+    assert T.LOAI[ma].muc == "thu_nghiem" and d["chu_du_an_duyet"]["ten"] == "Nguyễn Đức Hải" and str(d["chu_du_an_duyet"]["ngay"]) == "2026-12-26" and d["nguoi_duyet"] is None
+    _bat(monkeypatch, "vay", nhap="0")
+    assert drafting.khai_bao(ma, "u1") is None
+    _bat(monkeypatch, ma, nhap="0")
+    assert drafting.khai_bao(ma, "u1")["muc"] == "thu_nghiem" and drafting.khai_bao(ma, "u2") is None
+
+
+@pytest.mark.parametrize("ma", ["thue_nha"])
 def test_new_template_is_a_draft_nobody_sees(monkeypatch, ma):
     """Mức nháp: bật cờ và ghi tên loại mà không có DRAFTING_ALLOW_NHAP thì vẫn không ai mở được."""
     d = T.LOAI[ma].khai_bao
