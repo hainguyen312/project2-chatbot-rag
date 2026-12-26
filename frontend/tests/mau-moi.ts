@@ -47,7 +47,7 @@ const COC: GiaTri = {
 const THUE: GiaTri = {
   ...NGUOI("cho_thue", 1), ...NGUOI("thue", 2), ...KY, ...CK, loai_nha: "can_ho", dia_chi_nha: "căn hộ 1203, toà Ví Dụ, số 9 phố Thử, phường Yên Hoà, thành phố Hà Nội", dac_diem: "68 m2, hai phòng ngủ, hai phòng vệ sinh, còn tốt",
   thua_dat: "thửa đất số 21, tờ bản đồ số 4", do_dac: "hai giường, một tủ lạnh, hai máy lạnh", so_nguoi_o: "4", ngay_giao: "04/01/2027", thoi_han_thang: "6", gia_thue: "9.500.000", ky_tra: "hang_thang", ngay_tra: "5",
-  tang_gia: "giu_nguyen", co_coc: "co", tien_coc: "19.000.000", so_ngay_tra_coc: "7", dien_nuoc: "dong_ho", gia_dien: "3.500", gia_nuoc: "25.000", dich_vu_khac: "Internet 200.000 đồng/tháng", bao_truoc: "ngay_30", tra_nha_som: "theo_luat",
+  tang_gia: "giu_nguyen", co_coc: "co", tien_coc: "19.000.000", so_ngay_tra_coc: "7", dien_nuoc: "dong_ho", dich_vu_khac: "Internet 200.000 đồng/tháng", bao_truoc: "ngay_30", tra_nha_som: "theo_luat",
   thoa_thuan_khac: "Bên thuê được nuôi một con mèo",
 };
 const MUA: GiaTri = {
@@ -86,7 +86,7 @@ export const MAU_MOI: Record<string, MauMoi> = {
         cho_thue_dien_thoai: "", so_tai_khoan: "", ngan_hang: "", noi_ky: "", ky_tra: "ba_thang", thoi_han_thang: "14", gia_thue: "21.500.000", tang_gia: "thoa_thuan", tien_coc: "43.000.000", so_ngay_tra_coc: "", bao_truoc: "ngay_60", tra_nha_som: "bao_truoc" }],
     ],
     spy: { ...SPY("cho_thue", "thue"), ...CK_SPY, loai_nha: "phong", dia_chi_nha: "NHATHUEZQ", dac_diem: "DACDIEMZQ", thua_dat: "THUADATZQ", do_dac: "DODACZQ", so_nguoi_o: "37", ngay_giao: "27/08/2031", thoi_han_thang: "43", gia_thue: "73519264", ky_tra: "hang_thang", ngay_tra: "17",
-      tang_gia: "giu_nguyen", co_coc: "co", tien_coc: "91735284", so_ngay_tra_coc: "19", dien_nuoc: "dong_ho", gia_dien: "8264", gia_nuoc: "61937", dich_vu_khac: "DICHVUZQ", bao_truoc: "ngay_30", tra_nha_som: "theo_luat", thoa_thuan_khac: "THOATHUANZQ" },
+      tang_gia: "giu_nguyen", co_coc: "co", tien_coc: "91735284", so_ngay_tra_coc: "19", dien_nuoc: "dong_ho", dich_vu_khac: "DICHVUZQ", bao_truoc: "ngay_30", tra_nha_som: "theo_luat", thoa_thuan_khac: "THOATHUANZQ" },
   },
   mua_ban: {
     mau: MUA_BAN as unknown as MauVanBan, vai: [["ben_ban", "ban"], ["ben_mua", "mua"]], so_to_hop: 2 * 4 * 2 * 2 * 2, day_du: MUA,

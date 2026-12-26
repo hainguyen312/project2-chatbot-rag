@@ -1,11 +1,13 @@
 # Bảng đối chiếu: hợp đồng thuê nhà ở
 
-Mẫu: `services/drafting/types/thue_nha.yaml`, phiên bản 1, mức `nhap`. AI đối chiếu ngày 26/12/2026. **Chủ dự án chưa duyệt; chưa có người có chuyên môn
+Mẫu: `services/drafting/types/thue_nha.yaml`, phiên bản 2, mức `nhap`. AI đối chiếu ngày 26/12/2026. **Chủ dự án chưa duyệt; chưa có người có chuyên môn
 luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đã merge.
 
 **Phạm vi:** hai cá nhân, thuê nhà, căn hộ hoặc phòng để ở. Không dùng cho nhà ở xã hội, nhà ở công vụ, nhà thuộc tài sản công, thuê để kinh doanh.
 
 **Nguồn:** Luật Nhà ở 27/2023/QH15, đọc ở [văn bản hợp nhất 79/VBHN-VPQH](https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-79-vbhn-vpqh-469209.htm) ngày 26/3/2026 (kho: `VB:27/2023/QH15`);
+[Thông tư 60/2025/TT-BCT, Bộ Công Thương](https://moit.gov.vn/van-ban-phap-luat/thong-tu-quy-dinh-ve-thuc-hien-gia-ban-dien2.html) và
+[Nghị định 133/2026/NĐ-CP, bản ký số ở cổng tỉnh Nghệ An](https://hcc.nghean.gov.vn/laws/detail/Trang-chu-Nghi-dinh-so-133-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-dien-luc-2491/), đọc bản quét có chữ ký;
 Bộ luật Dân sự 91/2015/QH13 (BLDS), Bộ luật Tố tụng dân sự 92/2015/QH13 (BLTTDS), kho Pháp Điển. Mở ngày 26/12/2026.
 
 **Cột "Loại":** *Theo luật*: chép ý của điều luật. *Thoả thuận*: luật để hai bên tự định (Điều 398 BLDS), câu trong mẫu chỉ là thoả thuận thông thường.
@@ -50,8 +52,11 @@ LNO là Luật Nhà ở.
 | 4c | Trả lại cọc, trừ khoản nào, có chứng từ | Điều 328 khoản 2 (trả lại hoặc trừ) | Trả lại: theo luật. Hạn trả, chứng từ: thoả thuận |
 | 4d | Bên thuê từ chối hoặc bỏ ngang thì mất cọc | Điều 328 khoản 2 | Theo luật; đếm việc bỏ ngang là "từ chối thực hiện": thoả thuận |
 | 4đ | Bên cho thuê từ chối hoặc đuổi trái thoả thuận thì trả cọc và khoản tương đương | Điều 328 khoản 2 | Như trên |
-| 5a, 5a_gom, 5b, 5b_trong | Điện, nước, dịch vụ | Điều 398 | Thoả thuận |
-| 5a_dong_ho | Giá điện, nước theo đồng hồ riêng | | **Chưa có căn cứ**: chưa đọc quy định về giá điện cho người thuê nhà. Câu "Nhà nước có quy định mức giá thì áp dụng mức đó" để không trái |
+| 5a, 5b, 5b_trong | Trả đúng hoá đơn; dịch vụ khác | Điều 398 | Thoả thuận |
+| 5a_dong_ho | Đồng hồ riêng: số kWh nhân giá bình quân trên hoá đơn tháng đó | Thông tư 60/2025/TT-BCT Điều 12 khoản 5 điểm c | Trần thu: theo luật. Cách chia theo giá bình quân: thoả thuận, để cộng các phòng lại không vượt hoá đơn |
+| 5a_nuoc | Nước tính cùng cách | Điều 398 | Thoả thuận. **Chưa rõ** có quy định riêng cho chủ nhà thu tiền nước không, xem mục "Tiền điện, nước" |
+| 5a_tran | Tổng tiền thu không vượt hoá đơn; cho xem hoá đơn | Thông tư 60/2025/TT-BCT Điều 12 khoản 5 điểm c; Nghị định 133/2026/NĐ-CP Điều 13 khoản 7 | Điện: theo luật. Nước, cho xem hoá đơn: thoả thuận |
+| 5a_gom | Điện, nước đã gồm trong giá thuê | | **Chưa xác minh**: chưa rõ có vướng Thông tư 60/2025/TT-BCT không. Thẻ nhắc |
 | 6a | Nhận tiền thuê, nhận lại nhà | Điều 481, Điều 482 khoản 1 | Theo luật |
 | 6b | Giao nhà đúng; chất lượng, an toàn, điện, nước | Điều 476; LNO Điều 160 khoản 3 | Theo luật |
 | 6c | Sửa hư hỏng; bên thuê tự sửa khi bên cho thuê không sửa | Điều 477 | Theo luật |
@@ -81,6 +86,33 @@ LNO là Luật Nhà ở.
 **Trên thẻ:** thuê để kinh doanh thì chặn; báo trước 15 ngày, không ghi hạn trả cọc, không ghi thửa đất, trả một lần, trả tiền mặt thì nhắc. Hình thức: thuê
 nhà ở không phải công chứng, chứng thực (LNO Điều 164 khoản 2). Đăng ký tạm trú và thuế: chỉ nhắc đi hỏi, chưa có căn cứ trong bảng này.
 
+## Tiền điện, nước (phiên bản 2, 26/12/2026)
+
+Lý do sửa: lần đo ngày 26/12/2026 (gpt-4.1) báo khoản ghi giá điện cố định 3.500 đồng/kWh là trái luật. Phiên bản 2 bỏ ô giá điện, giá nước cố định.
+
+**Điện**
+
+- Điểm c nói về "sinh viên và người lao động thuê nhà (bên thuê nhà không phải là một hộ gia đình)" và chỉ khi người thuê không ký hợp đồng trực tiếp với bên bán điện. Hộ
+  gia đình thuê nhà theo điểm b, điểm đó **không** có câu về mức thu tối đa. Mẫu áp cùng một trần cho mọi người thuê: hộ gia đình được bảo vệ hơn mức luật ghi, không trái luật.
+- **Hiệu lực.** Thông tư có hiệu lực từ 02/12/2025. Riêng điểm c khoản 5 Điều 12 (Điều 21 khoản 1) có hiệu lực từ "ngày thực hiện điều chỉnh mức giá bán lẻ điện bình
+  quân gần nhất sau ngày Quyết định số 14/2025/QĐ-TTg có hiệu lực thi hành". Giá bình quân được điều chỉnh từ 01/11/2026
+  ([Cổng Thông tin điện tử Chính phủ](https://xaydungchinhsach.chinhphu.vn/dieu-chinh-giam-gia-ban-le-dien-binh-quan-tu-ngay-1-11-2026-119261101071241627.htm)), nên muộn nhất từ ngày đó đã áp dụng.
+- **Sửa đổi.** Nghị định 133/2026/NĐ-CP có hiệu lực từ 25/05/2026 (Điều 30 khoản 1), chưa thấy văn bản sửa. Thông tư 60/2025/TT-BCT chưa thấy văn bản sửa đã ban hành; có
+  dự thảo sửa đổi ngày 18/11/2026 kèm công văn 9838/BCT-ĐL, dự thảo này không đụng tới Điều 12.
+- Nghị định 133/2026/NĐ-CP bãi bỏ Điều 5 đến Điều 18 Nghị định 134/2013/NĐ-CP (Điều 30 khoản 2 điểm a). Kho luật còn Điều 11 cũ.
+- Phần điện dùng chung và hao hụt giữa đồng hồ tổng và các đồng hồ riêng không ai trả theo công thức này. Muốn thu thì vẫn không được để tổng tiền thu vượt hoá đơn.
+
+**Nước**
+
+- [Nghị định 117/2007/NĐ-CP, bản hợp nhất của Bộ Xây dựng](https://moc.gov.vn/tl/tin-tuc/94925/hop-nhat-nghi-dinh-ve-san-xuat--cung-cap-va-tieu-thu-nuoc-sach.aspx): đọc bản
+  hợp nhất, không thấy quy định nào về người thuê nhà hay chủ nhà thu tiền nước.
+- Thông tư 145/2025/TT-BTC (hiệu lực 15/02/2026, thay Thông tư 44/2021/TT-BTC): cứ 04 người thuê tính là một hộ để áp giá bậc thang cho **hoá đơn của chủ nhà**. Không nói chủ nhà
+  được thu của người thuê bao nhiêu. Chỉ đọc được [bản chép lại](https://luatnguyen.vn/van-ban-phap-luat/thong-tu-so-145-2025-tt-btc-huong-dan-cac-noi-dung-dac-thu-khi-ap-dung-phuong-phap-dinh-gia-chung-doi-voi-hang-hoa-dich-vu-do-nha-nuoc-dinh-gia-trong-dinh-gia-nuoc-sach-4145.html), chưa mở được bản gốc.
+- **Chưa rõ** có quy định khác không, kể cả quy định của từng tỉnh. Theo quyết định của chủ dự án: tính theo hoá đơn như điện, bỏ ô giá nước.
+- Nơi dùng nước giếng, không có hoá đơn: mẫu chưa có cách tính riêng.
+
+**Đã gồm trong giá thuê: chưa xác minh.** Thông tư chỉ so "tổng tiền điện chủ nhà cho thuê thu" với hoá đơn, không nói tới tiền thuê đã gộp điện. Giữ lựa chọn này, thẻ nhắc.
+
 ## Luật Nhà ở mới từ 01/07/2027
 
 Nguồn: [Luật Nhà ở 56/2026/QH16, Cổng Thông tin điện tử Chính phủ](https://xaydungchinhsach.chinhphu.vn/toan-van-luat-nha-o-119261217183935185.htm), mở 26/12/2026.
@@ -102,10 +134,13 @@ Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu
 3. 4d: bên thuê bỏ ngang thì mất tiền cọc. Giữ.
 4. Thửa đất: Điều 163 khoản 2 đòi mô tả, nhưng người thuê phòng thường không biết. Bỏ trống thì nhắc và in dòng chấm, không chặn. Giữ.
 
+5. Điện, nước theo đồng hồ riêng: tính theo giá bình quân trên hoá đơn, bỏ ô giá cố định (phiên bản 2).
+
 ## Chưa xác minh được
 
 - Quy định chuyển tiếp cho hợp đồng thuê nhà ở thông thường (mục trên).
-- Giá điện, nước cho người thuê nhà; đăng ký tạm trú; thuế cho thuê nhà; phòng cháy, chữa cháy: chưa đọc nguyên văn.
+- Mức chủ nhà được thu tiền nước; tiền điện gộp trong giá thuê (mục "Tiền điện, nước").
+- Đăng ký tạm trú; thuế cho thuê nhà; phòng cháy, chữa cháy: chưa đọc nguyên văn.
 - Hợp đồng thiếu mô tả thửa đất thì có bị coi là không đủ nội dung không: Điều 163 không nói hậu quả.
 
 ## Nguyên văn đã mở
@@ -631,3 +666,33 @@ Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu
 > 13. Tranh chấp về kết quả bán đấu giá tài sản, thanh toán phí tổn đăng ký mua tài sản bán đấu giá theo quy định của pháp luật về thi hành án dân sự.
 >
 > 14. Các tranh chấp khác về dân sự, trừ trường hợp thuộc thẩm quyền giải quyết của cơ quan, tổ chức khác theo quy định của pháp luật.
+
+### Điều 12 Thông tư 60/2025/TT-BCT (bản ký ngày 02/12/2025, trang 10–11)
+
+`VB:60/2025/TT-BCT:D12`, chép từ bản quét. Khoản 5:
+
+> 5. Bên mua điện sử dụng vào mục đích sinh hoạt của người thuê nhà để ở áp dụng như sau:
+>
+> a) Tại mỗi địa chỉ nhà cho thuê, bên bán điện chỉ giao kết một hợp đồng mua bán điện duy nhất. Chủ nhà cho thuê có trách nhiệm cung cấp thông tin về cư trú tại địa điểm sử dụng điện của người thuê nhà;
+>
+> b) Đối với trường hợp cho hộ gia đình thuê: Chủ nhà trực tiếp giao kết hợp đồng mua bán điện hoặc ủy quyền cho hộ gia đình thuê nhà giao kết hợp đồng mua bán điện (có cam kết thanh toán tiền điện), mỗi hộ gia đình thuê nhà được tính một định mức;
+>
+> c) Trường hợp cho sinh viên và người lao động thuê nhà (bên thuê nhà không phải là một hộ gia đình):
+>
+> - Đối với trường hợp bên thuê nhà có hợp đồng thuê nhà từ 12 tháng trở lên và có đăng ký tạm trú, thường trú (xác định theo thông tin về cư trú tại địa điểm sử dụng điện) thì chủ nhà trực tiếp giao kết hợp đồng mua bán điện hoặc đại diện bên thuê nhà giao kết hợp đồng mua bán điện (có cam kết thanh toán tiền điện của chủ nhà);
+>
+> - Trường hợp thời hạn cho thuê nhà dưới 12 tháng và chủ nhà không thực hiện kê khai được đầy đủ số người sử dụng điện thì áp dụng giá bán lẻ điện sinh hoạt của bậc 2: Từ 101 - 200 kWh cho toàn bộ sản lượng điện đo đếm được tại công tơ;
+>
+> - Trường hợp chủ nhà kê khai được đầy đủ số người sử dụng điện thì bên bán điện có trách nhiệm cấp định mức cho chủ nhà căn cứ vào thông tin về cư trú tại địa điểm sử dụng điện; cứ 04 (bốn) người được tính là một hộ sử dụng điện để tính số định mức áp dụng giá bán lẻ điện sinh hoạt, cụ thể: 01 (một) người được tính là 1/4 định mức, 02 (hai) người được tính là 1/2 định mức, 03 (ba) người được tính là 3/4 định mức, 04 (bốn) người được tính là 01 định mức. Khi có thay đổi về số người thuê nhà, chủ nhà cho thuê có trách nhiệm thông báo cho bên bán điện để điều chỉnh định mức tính toán tiền điện;
+>
+> - Trường hợp người thuê nhà không giao kết hợp đồng trực tiếp với bên bán điện thì tổng tiền điện chủ nhà cho thuê thu của người thuê nhà không được vượt quá tiền điện trong hoá đơn tiền điện hằng tháng do đơn vị bán lẻ điện phát hành;
+>
+> - Bên bán điện được phép yêu cầu bên mua điện cung cấp thông tin về cư trú tại địa điểm sử dụng điện để làm căn cứ xác định số người tính số định mức khi tính toán hóa đơn tiền điện.
+
+### Điều 13 Nghị định 133/2026/NĐ-CP (bản ký ngày 06/4/2026, trang 16–17)
+
+`VB:133/2026/NĐ-CP:D13`, chép từ bản quét. Khoản 7 và khoản 11 điểm c:
+
+> 7. Phạt tiền từ 20.000.000 đồng đến 30.000.000 đồng đối với người cho thuê nhà thu tiền điện của người thuê nhà cao hơn quy định trong trường hợp mua điện theo giá bán lẻ điện để phục vụ mục đích sinh hoạt.
+>
+> 11. (…) c) Buộc nộp lại số lợi bất hợp pháp có được do thực hiện vi phạm hành chính (bao gồm cả mọi chi phí phát sinh do hành vi vi phạm gây ra) để hoàn trả cho cá nhân, tổ chức bị chiếm đoạt đối với hành vi vi phạm quy định tại khoản 7 Điều này. Người cho thuê nhà phải hoàn trả cho người thuê nhà số tiền đã thu thừa cộng với lãi suất do hai bên thỏa thuận trong hợp đồng. Trường hợp không xác định được cá nhân, tổ chức để hoàn trả thì nộp toàn bộ số tiền chênh lệch vào ngân sách nhà nước.

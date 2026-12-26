@@ -23,9 +23,9 @@ describe.each(Object.entries(MAU_MOI))("%s", (_ma, m) => {
   for (const t of mau.truong) if (t.kieu === "chon") xs = xs.flatMap((v) => (dung(t.khi, hieuLuc(mau, v).x) ? t.lua_chon!.filter((c) => !c.chan).map((c) => ({ ...v, [t.id]: c.ma })) : [v]));
   const TRONG = Object.fromEntries(mau.truong.filter((t) => !t.bat_buoc).map((t) => [t.id, ""]));
 
-  it("mức nháp: chủ dự án chưa duyệt, văn bản nào cũng có dòng báo", () => {
-    expect(mau.muc).toBe("nhap");
-    expect(dungVanBan(mau, NEN)[0]).toEqual({ k: "muc", chu: "Mẫu nháp, chưa được người có chuyên môn luật duyệt" });
+  it("văn bản nào cũng có dòng báo mức của mẫu; thuê nhà còn nháp, các mẫu khác thử nghiệm", () => {
+    expect(mau.muc).toBe(mau.ma === "thue_nha" ? "nhap" : "thu_nghiem");
+    expect(dungVanBan(mau, NEN)[0]).toEqual({ k: "muc", chu: `Mẫu ${mau.muc === "nhap" ? "nháp" : "thử nghiệm"}, chưa được người có chuyên môn luật duyệt` });
   });
 
   it("mọi cách chọn, điền đủ hay bỏ trống ô tuỳ chọn: đủ điều, không sót dấu mẫu, dẫn đúng số khoản", () => {
@@ -193,6 +193,23 @@ describe("thuê nhà", () => {
     expect(san.v.tra_nha_som).toBeFalsy();
     expect(kiem(mau, san, NAY).thieu).toContain("tra_nha_som");
     expect(loi({ tra_nha_som: "" }).thieu).toContain("tra_nha_som");
+  });
+
+  it("điện, nước theo đồng hồ riêng: giá bình quân trên hoá đơn, có trần, được xem hoá đơn; không còn ô giá cố định", () => {
+    expect(mau.truong.map((t) => t.id).filter((id) => /gia_(dien|nuoc)/.test(id))).toEqual([]);
+    const s = chu({ dien_nuoc: "dong_ho" });
+    expect(s).toContain("số kWh trên đồng hồ riêng nhân với giá điện bình quân của tháng đó. Giá điện bình quân bằng tổng số tiền chia cho tổng số kWh trên hoá đơn tiền điện tháng đó.");
+    expect(s).toContain("tổng số tiền chia cho tổng số m3 trên hoá đơn tiền nước tháng đó.");
+    expect(s).toMatch(/thu của tất cả những người thuê dùng chung một hoá đơn không được vượt quá số tiền trên hoá đơn đó.*cho Bên thuê xem hoá đơn/);
+    expect(s).not.toMatch(/đồng\/(kWh|m3)/);
+    for (const c of ["hoa_don", "da_gom"]) expect(chu({ dien_nuoc: c })).not.toContain("bình quân");
+  });
+
+  it("điện, nước gộp vào giá thuê: thẻ nói là chưa xác minh", () => {
+    const c = mau.truong.find((t) => t.id === "dien_nuoc")!.lua_chon!;
+    expect(c.find((x) => x.ma === "da_gom")!.nhac).toMatch(/^Chưa xác minh/);
+    expect(c.find((x) => x.ma === "dong_ho")!.nhac).toContain("Thông tư 60/2025/TT-BCT");
+    expect(loi({ dien_nuoc: "da_gom" }).loi.dien_nuoc).toBeUndefined();
   });
 
   it("câu dẫn trả nhà sớm chỉ có khi hai bên chọn", () => {
