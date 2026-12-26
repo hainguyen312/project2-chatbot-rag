@@ -46,3 +46,18 @@ Bốn bản sai về lãi chậm trả do luật viết bằng code bắt, khôn
 - Mỗi bản chỉ một lượt. Lần 1, `tn2` và `tn3` có cùng câu giá điện với `tn4` mà không bị báo, nên một lượt đạt chưa chứng minh bộ rà soát sẽ không bao giờ báo.
 - Không lượt nào nhận xét về khoản điện nước mới. Kho chưa có Thông tư 60/2025/TT-BCT, nên **việc không báo không có nghĩa là bộ rà soát đã kiểm khoản này theo quy định mới**.
 - Báo thêm, không tính vào đạt hay trượt: cả bốn bản đúng bị nhắc "cần đối chiếu Điều 357" ở câu lãi chậm trả; `tn2` bị nhắc bất lợi ở 4.5, `tn4` ở 8.5.
+
+## Bỏ nhắc thừa ở câu lãi chậm trả, 26/12/2026
+
+Chạy lại phần gộp kết quả trên 31 lượt đã lưu (25 lượt lần 1, 6 lượt sau khi sửa thuê nhà). **Không gọi mô hình, không đo lại**; số của hai lần đo ở trên giữ nguyên.
+Câu dẫn khoản 2 Điều 468 Bộ luật Dân sự mà không ghi mức nào khác thì không còn báo "cần đối chiếu với Điều 357". Còn mức khác thì vẫn báo.
+
+| | Trước | Sau |
+|---|---|---|
+| Lần 1: bản đúng bị nhắc thừa | 15/17 | 0/17 |
+| Lần 1: bản cố ý sai bị bắt | 8/8 | 8/8 |
+| Sau khi sửa thuê nhà: bản đúng bị nhắc thừa | 4/4 | 0/4 |
+| Sau khi sửa thuê nhà: bản cố ý sai bị bắt | 2/2 | 2/2 |
+
+- Mọi phát hiện khác trong 31 lượt giữ nguyên. Ở `mb3`, chính mô hình (không phải luật viết bằng code) nhắc câu này "không quy định rõ mức lãi suất cụ thể"; nhắc đó còn nguyên.
+- Lệnh: `python evaluation/chay_lai_lai_cham_tra.py`. Dữ liệu: `evaluation/results/drafting_mau_moi_ban_luu_20261226.json`.
