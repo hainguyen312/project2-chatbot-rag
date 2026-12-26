@@ -1,7 +1,11 @@
+# Hợp đồng dịch vụ giữa hai cá nhân. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/dich_vu.md.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
 ma: dich_vu
 ten: hợp đồng dịch vụ
 phien_ban: 1
-ai_doi_chieu: null
+ai_doi_chieu:
+  ngay: 2026-12-26
+  nguon: [docs/specs/drafting-v1/doi-chieu/dich_vu.md, "https://vbpl.vn/van-ban/chi-tiet/95942"]
 chu_du_an_duyet: null
 nguoi_duyet: null
 scope: dich_vu
@@ -17,7 +21,193 @@ hoi: null
 vai_tro:
   - {ma: ben_cung_ung_dich_vu, ten: Bên cung ứng dịch vụ}
   - {ma: ben_su_dung_dich_vu, ten: Bên sử dụng dịch vụ}
-truong:
-  - {id: thu_lao, ten: Thù lao, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["thù lao", "tiền công", "phí dịch vụ", "chi phí", "phí", "giá", "số tiền"]}
-  - {id: tam_ung, ten: Tạm ứng, kieu: tien, dinh_danh: false, ten_goi: ["tiền tạm ứng", "tạm ứng", "ứng trước", "cọc"]}
-  - {id: han_ban_giao, ten: Hạn bàn giao, kieu: ngay, dinh_danh: false, ten_goi: ["hạn bàn giao", "ngày bàn giao", "hạn"]}
+can_cu:                             # nguyên văn mở ngày 26/12/2026, chép ở bảng đối chiếu
+  - {so_hieu: 91/2015/QH13, dieu: 357, mapc: "09001000000000003000001500000000000000000004000000000000000035700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 398, mapc: "09001000000000003000001500000000000000000007000000000000000039800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 400, mapc: "09001000000000003000001500000000000000000007000000000000000040000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 401, mapc: "09001000000000003000001500000000000000000007000000000000000040100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 421, mapc: "09001000000000003000001500000000000000000007000000000000000042100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 423, mapc: "09001000000000003000001500000000000000000007000000000000000042300000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 428, mapc: "09001000000000003000001500000000000000000007000000000000000042800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 468, mapc: "09001000000000003000001600000000000000000004000000000000000046800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 513, mapc: "09001000000000003000001600000000000000000009000000000000000051300000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 514, mapc: "09001000000000003000001600000000000000000009000000000000000051400000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 515, mapc: "09001000000000003000001600000000000000000009000000000000000051500000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 516, mapc: "09001000000000003000001600000000000000000009000000000000000051600000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 517, mapc: "09001000000000003000001600000000000000000009000000000000000051700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 518, mapc: "09001000000000003000001600000000000000000009000000000000000051800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 519, mapc: "09001000000000003000001600000000000000000009000000000000000051900000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 520, mapc: "09001000000000003000001600000000000000000009000000000000000052000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 521, mapc: "09001000000000003000001600000000000000000009000000000000000052100000000000000000"}
+  - {so_hieu: 45/2019/QH14, dieu: 13, mapc: "200020000000000030000010000000000000000001300000000000000000"}
+  - {so_hieu: 50/2005/QH11, dieu: 19, mapc: "VB:50/2005/QH11:D19"}
+  - {so_hieu: 50/2005/QH11, dieu: 39, mapc: "VB:50/2005/QH11:D39"}
+  - {so_hieu: 92/2015/QH13, dieu: 26, mapc: "37005000000000001000003000000000000000000010000000000000000002600000000000000000"}
+hinh_thuc:
+  cong_chung: khong                 # BLDS Điều 513-521 không đòi hình thức nào cho hợp đồng dịch vụ
+  tu_ngay: null
+  den_ngay: null
+ghi_chu_the:
+  - Mẫu này dùng khi cả hai bên là cá nhân, thuê làm một việc có kết quả rõ. Không dùng để thuê người làm việc theo giờ cố định, nhận lương tháng.
+truong:                             # dấu hiệu lao động (Bộ luật Lao động Điều 13 khoản 1): chọn "bên thuê quản lý hằng ngày" thì chặn; trả theo tháng hoặc gõ vào ô chữ thì nhắc
+  - id: cong_viec
+    ten: Công việc
+    kieu: chu
+    nhom: Công việc
+    dinh_danh: true
+    nhan_che: quy_tac
+    cua: ca_hai
+    bat_buoc: true
+    goi_nhap: "Thiết kế logo và bộ nhận diện cho quán cà phê"
+    xet_chu: &xet_viec
+      bo_qua: ['(?:hợp đồng|luật) lao động|phòng nhân sự|(?:thiết kế|viết|làm|lập|dựng|sửa|cài)(?: \w+){0,5} (?:chấm công|tính lương|bảng lương|nhân viên|nhân sự)|(?:ảnh|đồng phục|tiệc|đào tạo|tập huấn)(?: \w+){0,2} nhân viên']
+      chan:
+        - chu: "Mẫu này không dùng cho việc luật cấm hoặc việc phải có giấy phép riêng. Bạn hỏi mình về quy định của việc đó trước."
+          mau: ['đòi nợ|mại dâm|thi hộ|học hộ|mang thai hộ|đẻ thuê|làm (?:bằng|giấy tờ) giả|đánh bạc|cá độ|cho vay|môi giới hôn nhân|khám chữa bệnh|phẫu thuật|vận chuyển (?:hàng lậu|ma túy|pháo)']
+      nhac:
+        - chu: "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"
+          mau: ['lương(?: \w+)? tháng|tháng lương|lương cố định|lương cứng|trả lương|hưởng lương|toàn thời gian|full time|giờ hành chính|giờ cố định|theo ca|ca (?:sáng|chiều|tối|đêm)|chấm công|thử việc|nhân viên|người lao động|người giúp việc|giúp việc nhà|bảo hiểm xã hội|đóng bảo hiểm|chịu (?:sự )?quản lý|(?:làm việc |làm )?(?:từ )?\d+ ?(?:h|giờ)(?: \w+)? (?:đến|tới) \d+ ?(?:h|giờ)|\d+ (?:giờ|tiếng) (?:mỗi|một|1) ngày|nghỉ phép|tăng ca']
+  - {id: ket_qua, ten: Kết quả bàn giao, kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, bat_buoc: true, goi_nhap: "Ba phương án logo, một bộ file in và file gốc", giai_thich: "Ghi rõ làm xong thì có gì, đạt mức nào. Đây là căn cứ để nghiệm thu.", xet_chu: *xet_viec}
+  - id: cach_lam
+    ten: Ai quyết định giờ giấc và cách làm?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: tu_chu, ten: Người làm tự sắp xếp, giai_thich: "Miễn xong việc đúng hạn, đúng kết quả."}
+      - {ma: theo_lich, ten: Làm theo lịch hẹn của hai bên, giai_thich: "Ví dụ dạy kèm tối thứ ba và thứ năm."}
+      - {ma: bi_quan_ly, ten: "Làm theo giờ cố định, bên thuê quản lý hằng ngày", chan: "Mẫu này không dùng cho trường hợp đó: làm theo giờ cố định, bên thuê quản lý hằng ngày thì luật có thể coi là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, bên thuê quản lý hằng ngày thì có phải hợp đồng lao động không?”"}
+  - {id: noi_lam, ten: Nơi làm, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, cua: ca_hai, goi_nhap: "Tại nhà bên sử dụng dịch vụ, số … đường …"}
+  - id: vat_tu
+    ten: "Ai lo vật tư, dụng cụ?"
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: ben_cung_ung, ten: Người làm tự lo, in_ra: "Bên cung ứng dịch vụ lo và đã tính trong thù lao"}
+      - {ma: ben_su_dung, ten: Bên thuê cung cấp, in_ra: "Bên sử dụng dịch vụ cung cấp"}
+      - {ma: khong_can, ten: Không cần, in_ra: "không cần"}
+  - {id: ngay_bat_dau, ten: Ngày bắt đầu, nhom: Thời hạn, kieu: ngay, dinh_danh: false, bat_buoc: true}
+  - {id: han_ban_giao, ten: Hạn bàn giao, kieu: ngay, dinh_danh: false, ten_goi: ["hạn bàn giao", "ngày bàn giao", "hạn"], bat_buoc: true, sau_ngay: ngay_bat_dau, giai_thich: "Việc làm theo buổi hoặc theo tháng thì ghi ngày kết thúc."}
+  - id: cach_tinh
+    ten: Tính tiền thế nào?
+    kieu: chon
+    nhom: Thù lao
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: tron_goi, ten: Trọn gói, in_ra: "trọn gói"}
+      - {ma: theo_buoi, ten: Theo buổi, in_ra: "mỗi buổi"}
+      - {ma: theo_thang, ten: Theo tháng, in_ra: "mỗi tháng", nhac: "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"}
+  - {id: thu_lao, ten: Thù lao, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["thù lao", "tiền công", "phí dịch vụ", "chi phí", "phí", "giá", "số tiền"], bat_buoc: true, goi_nhap: "5.000.000"}
+  - {id: tam_ung, ten: Tạm ứng, kieu: tien, dinh_danh: false, ten_goi: ["tiền tạm ứng", "tạm ứng", "ứng trước", "cọc"], khong_qua: thu_lao, khi: {bang: {cach_tinh: tron_goi}}, giai_thich: "Tạm ứng là tiền trả trước, không phải tiền cọc."}
+  - {id: so_ngay_tra, ten: Trả tiền trong mấy ngày sau nghiệm thu, kieu: so, dinh_danh: false, khi: {bang: {cach_tinh: tron_goi}}, goi_nhap: "5", nhac_trong: "Để trống thì văn bản ghi trả ngay khi nghiệm thu.",
+     in_ra: {co: "trong {gia_tri} ngày kể từ ngày nghiệm thu", trong: "ngay khi nghiệm thu"}}
+  - id: hinh_thuc_giao
+    ten: Cách trả tiền
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: chuyen_khoan, ten: Chuyển khoản}
+      - {ma: tien_mat, ten: Tiền mặt}
+  - {id: so_tai_khoan, ten: Số tài khoản của bên cung ứng dịch vụ, kieu: so_tai_khoan, dinh_danh: true, nhan_che: STK, cua: ben_cung_ung_dich_vu, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}, nhac_trong: "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: ngan_hang, ten: Ngân hàng, kieu: chu, dinh_danh: true, nhan_che: NGAN_HANG, cua: ben_cung_ung_dich_vu, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}}
+  - {id: ngay_xem, ten: Có mấy ngày để kiểm tra kết quả, nhom: Nghiệm thu, kieu: so, dinh_danh: false, bat_buoc: true, goi_nhap: "3", giai_thich: "Tính từ khi bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn là đã bàn giao."}
+  - {id: so_lan_sua, ten: Sửa theo ý bên thuê tối đa mấy lần, kieu: so, dinh_danh: false, goi_nhap: "2", giai_thich: "Chỉ tính lần sửa theo ý thích. Làm chưa đạt thì phải làm lại, không tính vào số này.", nhac_trong: "Để trống thì văn bản không ghi số lần sửa theo ý thích."}
+  - id: san_pham
+    ten: "Sản phẩm làm ra (thiết kế, bài viết, ảnh, phần mềm) là của ai?"
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: so_huu, ten: "Bên thuê sở hữu sản phẩm, kể cả bản quyền", giai_thich: "Là cách của luật khi hai bên không thoả thuận khác. Người làm vẫn được đứng tên tác giả."}
+      - {ma: chi_dung, ten: "Người làm giữ bản quyền, bên thuê được dùng", nhac: "Khác cách của luật: bên thuê chỉ được dùng cho nhu cầu của mình, không được bán lại hoặc cho người khác dùng."}
+      - {ma: khong_co, ten: Việc này không tạo ra sản phẩm, giai_thich: "Ví dụ dọn nhà, dạy kèm, chuyển đồ."}
+  - {id: bao_truoc, ten: Muốn dừng thì báo trước mấy ngày, nhom: Chấm dứt, kieu: so, dinh_danh: false, goi_nhap: "7", nhac_trong: "Để trống thì văn bản ghi báo trước một thời gian hợp lý, như luật.",
+     in_ra: {co: "ít nhất {gia_tri} ngày", trong: "một thời gian hợp lý"}}
+  - {id: thoa_thuan_khac, ten: Thoả thuận khác, kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, xet_chu: *xet_viec}
+  - {id: cung_ung_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_cung_ung_dich_vu, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: cung_ung_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_cung_ung_dich_vu, tu_bo_nho: nam_sinh}
+  - {id: cung_ung_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_cung_ung_dich_vu, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: cung_ung_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_cung_ung_dich_vu, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: cung_ung_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_cung_ung_dich_vu}
+  - {id: su_dung_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_su_dung_dich_vu, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: su_dung_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_su_dung_dich_vu, tu_bo_nho: nam_sinh}
+  - {id: su_dung_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_su_dung_dich_vu, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: su_dung_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_su_dung_dich_vu, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: su_dung_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_su_dung_dich_vu}
+  - {id: ngay_ky, ten: Ngày ký, nhom: Ký kết, kieu: ngay, dinh_danh: false, mac_dinh_gia_tri: hom_nay}
+  - {id: noi_ky, ten: Nơi ký, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, cua: ca_hai, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
+van_ban:
+  quoc_hieu: ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc"]      # theo thói quen trình bày, không phải luật buộc
+  tieu_de: HỢP ĐỒNG DỊCH VỤ
+  mo_dau: "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:"
+  sau_cac_ben: "Hai bên tự nguyện thoả thuận như sau:"
+  cach_in:                          # lời nhắc cạnh nút Tải Word, không in ra giấy
+    - chu: "Hai bên ký vào từng trang, mỗi bên giữ một bản. Khi bàn giao, bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn và giữ lại tin đó: hạn kiểm tra tính từ lúc báo."
+    - khi: {bang: {cach_tinh: theo_thang}}
+      chu: "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"
+# Luôn đủ 9 điều, chỉ các khoản bên trong đổi theo `khi`.
+dieu_khoan:
+  - tieu_de: Công việc và kết quả
+    khoan:
+      - {id: 1a, noi_dung: "Bên cung ứng dịch vụ thực hiện cho Bên sử dụng dịch vụ công việc sau: {cong_viec}."}
+      - {id: 1b, noi_dung: "Kết quả bàn giao và tiêu chuẩn phải đạt: {ket_qua}."}
+      - {id: 1c, khi: {bang: {cach_lam: tu_chu}}, noi_dung: "Bên cung ứng dịch vụ tự sắp xếp thời gian và cách làm để đạt kết quả đúng hạn."}
+      - {id: 1c_lich, khi: {bang: {cach_lam: theo_lich}}, noi_dung: "Bên cung ứng dịch vụ làm việc theo lịch hai bên hẹn trước. Bên nào muốn đổi lịch thì báo sớm cho bên kia."}
+      - {id: 1d, khi: {co: [noi_lam]}, noi_dung: "Nơi thực hiện công việc: {noi_lam}."}
+      - {id: 1đ, noi_dung: "Vật tư, dụng cụ: {vat_tu}."}
+  - tieu_de: Thời hạn
+    khoan:
+      - {id: 2a, noi_dung: "Công việc bắt đầu từ ngày {ngay_bat_dau} và hoàn thành, bàn giao chậm nhất vào ngày {han_ban_giao}."}
+      - {id: 2b, noi_dung: "Bên sử dụng dịch vụ cung cấp thông tin, tài liệu chậm thì hạn bàn giao được lùi thêm đúng số ngày chậm."}
+  - tieu_de: Thù lao và cách trả
+    khoan:
+      - {id: 3a, noi_dung: "Thù lao là {thu_lao} đồng {cach_tinh} (bằng chữ: {thu_lao|bang_chu})."}
+      - {id: 3b, khi: {co: [tam_ung], bang: {cach_tinh: tron_goi}}, noi_dung: "Khi ký hợp đồng này, Bên sử dụng dịch vụ tạm ứng {tam_ung} đồng (bằng chữ: {tam_ung|bang_chu}). Khoản này là tiền trả trước, được trừ vào thù lao."}
+      - {id: 3c, khi: {bang: {cach_tinh: tron_goi}}, noi_dung: "Phần thù lao chưa trả được trả {so_ngay_tra}."}
+      - {id: 3c_buoi, khi: {bang: {cach_tinh: theo_buoi}}, noi_dung: "Thù lao tính theo số buổi đã làm và trả vào ngày cuối của mỗi tháng. Buổi không làm thì không tính tiền."}
+      - {id: 3c_thang, khi: {bang: {cach_tinh: theo_thang}}, noi_dung: "Thù lao trả vào ngày cuối của mỗi tháng. Tháng không đủ ngày thì tính theo số ngày thực tế."}
+      - {id: 3d, khi: {bang: {hinh_thuc_giao: tien_mat}}, noi_dung: "Tiền trả bằng tiền mặt. Nhận tiền xong, Bên cung ứng dịch vụ ký giấy nhận tiền giao cho Bên sử dụng dịch vụ."}
+      - {id: 3d_ck, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}, noi_dung: "Tiền được chuyển vào tài khoản sau của Bên cung ứng dịch vụ:\nSố tài khoản: {so_tai_khoan}\nNgân hàng: {ngan_hang}\nChứng từ chuyển khoản thành công là căn cứ xác nhận Bên sử dụng dịch vụ đã trả tiền."}
+      - {id: 3đ, noi_dung: "Bên sử dụng dịch vụ trả chậm thì phải trả thêm lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."}
+  - tieu_de: Nghiệm thu
+    khoan:
+      - {id: 4a, noi_dung: "Bên sử dụng dịch vụ kiểm tra kết quả theo Điều 1 và trả lời trong {ngay_xem} ngày kể từ khi Bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn là đã bàn giao. Hết thời gian này mà không trả lời thì coi như đã nghiệm thu."}
+      - {id: 4b, noi_dung: "Kết quả chưa đạt tiêu chuẩn tại Điều 1 thì Bên cung ứng dịch vụ phải sửa hoặc làm lại, không được tính thêm tiền."}
+      - {id: 4c, khi: {co: [so_lan_sua]}, noi_dung: "Ngoài việc sửa tại khoản {khoan:4b}, Bên sử dụng dịch vụ được yêu cầu chỉnh sửa theo ý mình tối đa {so_lan_sua} lần. Từ lần sau, hai bên thoả thuận thêm tiền."}
+      - {id: 4d, noi_dung: "Dịch vụ không đạt như thoả thuận hoặc không xong đúng hạn thì Bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại."}
+  - tieu_de: Quyền và nghĩa vụ của Bên cung ứng dịch vụ
+    khoan:
+      - {id: 5a, noi_dung: "Thực hiện công việc đúng chất lượng, số lượng, thời hạn, địa điểm đã thoả thuận."}
+      - {id: 5b, noi_dung: "Không giao cho người khác làm thay nếu Bên sử dụng dịch vụ không đồng ý."}
+      - {id: 5c, noi_dung: "Báo ngay cho Bên sử dụng dịch vụ khi thông tin, tài liệu không đầy đủ hoặc phương tiện không bảo đảm chất lượng để hoàn thành công việc."}
+      - {id: 5d, noi_dung: "Bảo quản và giao lại tài liệu, phương tiện được giao sau khi xong việc. Giữ bí mật thông tin mà mình biết được trong thời gian làm việc. Làm mất, làm hỏng hoặc tiết lộ bí mật thì phải bồi thường."}
+      - {id: 5đ, noi_dung: "Được yêu cầu Bên sử dụng dịch vụ cung cấp thông tin, tài liệu, phương tiện để làm việc và trả tiền dịch vụ."}
+  - tieu_de: Quyền và nghĩa vụ của Bên sử dụng dịch vụ
+    khoan:
+      - {id: 6a, noi_dung: "Cung cấp thông tin, tài liệu và phương tiện cần thiết để thực hiện công việc."}
+      - {id: 6b, noi_dung: "Trả tiền dịch vụ đúng Điều 3."}
+      - {id: 6c, noi_dung: "Được yêu cầu Bên cung ứng dịch vụ làm đúng chất lượng, số lượng, thời hạn, địa điểm đã thoả thuận."}
+      - {id: 6d, khi: {bang: {san_pham: so_huu}}, noi_dung: "Khi đã trả đủ thù lao, là chủ sở hữu kết quả bàn giao. Nếu kết quả là tác phẩm được bảo hộ quyền tác giả thì Bên sử dụng dịch vụ là chủ sở hữu các quyền tài sản và quyền công bố tác phẩm theo Luật Sở hữu trí tuệ; tác giả vẫn có quyền đứng tên."}
+      - {id: 6d_chi_dung, khi: {bang: {san_pham: chi_dung}}, noi_dung: "Khi đã trả đủ thù lao, được sử dụng kết quả bàn giao cho nhu cầu của mình, không giới hạn thời gian. Bên cung ứng dịch vụ giữ quyền tác giả; muốn bán lại hoặc cho người khác sử dụng thì Bên sử dụng dịch vụ phải được Bên cung ứng dịch vụ đồng ý."}
+      - {id: 6đ, khi: {khac: {san_pham: khong_co}}, noi_dung: "Bên cung ứng dịch vụ cam kết kết quả bàn giao là do mình làm ra hoặc mình có quyền sử dụng hợp pháp, không xâm phạm quyền của người khác."}
+  - tieu_de: Chấm dứt hợp đồng
+    khoan:
+      - {id: 7a, noi_dung: "Khi việc tiếp tục công việc không có lợi cho mình, Bên sử dụng dịch vụ có quyền đơn phương chấm dứt hợp đồng nhưng phải báo cho Bên cung ứng dịch vụ biết trước {bao_truoc}, trả tiền cho phần công việc đã làm và bồi thường thiệt hại."}
+      - {id: 7b, noi_dung: "Một bên vi phạm nghiêm trọng nghĩa vụ thì bên kia có quyền đơn phương chấm dứt hợp đồng và yêu cầu bồi thường thiệt hại, nhưng phải thông báo ngay."}
+      - {id: 7c, noi_dung: "Khi hợp đồng chấm dứt, hai bên thanh toán theo phần công việc đã làm. Tiền trả trước còn thừa thì Bên cung ứng dịch vụ trả lại."}
+      - {id: 7d, noi_dung: "Hết hạn mà công việc chưa xong, Bên cung ứng dịch vụ vẫn tiếp tục làm, Bên sử dụng dịch vụ biết mà không phản đối thì hợp đồng tiếp tục theo nội dung đã thoả thuận cho đến khi công việc hoàn thành."}
+  - tieu_de: Thoả thuận khác, thông báo và giải quyết tranh chấp
+    khoan:
+      - {id: 8a, khi: {co: [thoa_thuan_khac]}, noi_dung: "Thoả thuận khác: {thoa_thuan_khac}."}
+      - {id: 8b, khi: {co: [cung_ung_dien_thoai, su_dung_dien_thoai]}, noi_dung: "Thông báo theo hợp đồng này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu hợp đồng."}
+      - {id: 8b_trong_1, khi: {trong: [cung_ung_dien_thoai]}, noi_dung: &van_ban "Ngoài việc báo đã bàn giao tại khoản {khoan:4a}, thông báo theo hợp đồng này gửi bằng văn bản."}
+      - {id: 8b_trong_2, khi: {co: [cung_ung_dien_thoai], trong: [su_dung_dien_thoai]}, noi_dung: *van_ban}
+      - {id: 8c, noi_dung: "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."}
+  - tieu_de: Hiệu lực
+    khoan:
+      - {id: 9a, noi_dung: "Hợp đồng có hiệu lực từ thời điểm bên sau cùng ký."}
+      - {id: 9b, noi_dung: "Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên."}
+      - {id: 9c, noi_dung: "Hợp đồng lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản."}

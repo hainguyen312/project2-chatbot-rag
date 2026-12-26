@@ -20,7 +20,10 @@ MO_TA = {"vay": "Dùng khi sắp giao tiền: hai bên thoả thuận số tiề
          "xac_nhan_no": "Dùng khi đã giao tiền từ trước: người vay xác nhận còn nợ bao nhiêu và hẹn ngày trả.",
          "uy_quyen_don_gian": "Nhờ người khác nộp, nhận giấy tờ hoặc nhận hàng thay bạn.",
          "dat_coc": "Dùng khi đưa hoặc nhận tiền cọc để sẽ mua bán, thuê hoặc làm dịch vụ.",
-         "thue_nha": "Thuê hoặc cho thuê nhà, căn hộ, phòng trọ để ở."}
+         "thue_nha": "Thuê hoặc cho thuê nhà, căn hộ, phòng trọ để ở.",
+         "mua_ban": "Mua bán đồ dùng giữa hai người. Không dùng cho nhà đất và xe có biển số.",
+         "ban_xe": "Bán xe máy, ô tô mà bên bán đứng tên trên đăng ký xe.",
+         "dich_vu": "Thuê một người làm một việc có kết quả rõ, như thiết kế, sửa chữa, dạy kèm."}
 
 
 def danh_sach(bat: list[str]) -> list[dict[str, str]]:
