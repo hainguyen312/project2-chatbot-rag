@@ -2,7 +2,7 @@
  "ma": "thue_nha",
  "ten": "hợp đồng thuê nhà",
  "phien_ban": 2,
- "muc": "nhap",
+ "muc": "thu_nghiem",
  "vai_tro": [
   {
    "ma": "ben_cho_thue",
@@ -296,7 +296,7 @@
      "ma": "dong_ho",
      "ten": "Theo đồng hồ riêng",
      "giai_thich": "Lấy số trên đồng hồ của phòng nhân với giá bình quân của hoá đơn điện, nước tháng đó.",
-     "nhac": "Tổng tiền điện chủ nhà thu của sinh viên, người lao động thuê nhà không được vượt hoá đơn điện (Thông tư 60/2025/TT-BCT). Mỗi tháng hai bên nên cùng xem hoá đơn."
+     "nhac": "Tổng tiền điện chủ nhà thu của sinh viên, người lao động thuê nhà không được vượt hoá đơn điện (Thông tư 60/2025/TT-BCT). Mỗi tháng hai bên nên cùng xem hoá đơn. Nhà dùng nước giếng, không có hoá đơn nước, thì ghi cách tính tiền nước ở ô \"Thoả thuận khác\"."
     },
     {
      "ma": "da_gom",

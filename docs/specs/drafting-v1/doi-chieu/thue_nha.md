@@ -1,7 +1,9 @@
 # Bảng đối chiếu: hợp đồng thuê nhà ở
 
-Mẫu: `services/drafting/types/thue_nha.yaml`, phiên bản 2, mức `nhap`. AI đối chiếu ngày 26/12/2026. **Chủ dự án chưa duyệt; chưa có người có chuyên môn
-luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đã merge.
+Mẫu: `services/drafting/types/thue_nha.yaml`, phiên bản 2, mức `thu_nghiem`. AI đối chiếu ngày 26/12/2026.
+
+**Mẫu này do chủ dự án duyệt để thử nghiệm ngày 26/12/2026. Chưa có người có chuyên môn luật duyệt.** Đổi nội dung mẫu thì phải duyệt lại
+(`tests/test_drafting_da_duyet.py`).
 
 **Phạm vi:** hai cá nhân, thuê nhà, căn hộ hoặc phòng để ở. Không dùng cho nhà ở xã hội, nhà ở công vụ, nhà thuộc tài sản công, thuê để kinh doanh.
 
@@ -109,7 +111,7 @@ Lý do sửa: lần đo ngày 26/12/2026 (gpt-4.1) báo khoản ghi giá điện
 - Thông tư 145/2025/TT-BTC (hiệu lực 15/02/2026, thay Thông tư 44/2021/TT-BTC): cứ 04 người thuê tính là một hộ để áp giá bậc thang cho **hoá đơn của chủ nhà**. Không nói chủ nhà
   được thu của người thuê bao nhiêu. Chỉ đọc được [bản chép lại](https://luatnguyen.vn/van-ban-phap-luat/thong-tu-so-145-2025-tt-btc-huong-dan-cac-noi-dung-dac-thu-khi-ap-dung-phuong-phap-dinh-gia-chung-doi-voi-hang-hoa-dich-vu-do-nha-nuoc-dinh-gia-trong-dinh-gia-nuoc-sach-4145.html), chưa mở được bản gốc.
 - **Chưa rõ** có quy định khác không, kể cả quy định của từng tỉnh. Theo quyết định của chủ dự án: tính theo hoá đơn như điện, bỏ ô giá nước.
-- Nơi dùng nước giếng, không có hoá đơn: mẫu chưa có cách tính riêng.
+- Nơi dùng nước giếng, không có hoá đơn: mẫu chưa có cách tính riêng. Thẻ nhắc ghi cách tính ở ô "Thoả thuận khác" (chủ dự án quyết định 26/12/2026).
 
 **Đã gồm trong giá thuê: chưa xác minh.** Thông tư chỉ so "tổng tiền điện chủ nhà cho thuê thu" với hoá đơn, không nói tới tiền thuê đã gộp điện. Giữ lựa chọn này, thẻ nhắc.
 
@@ -127,7 +129,7 @@ Nguồn: [Luật Nhà ở 56/2026/QH16, Cổng Thông tin điện tử Chính ph
 
 ## Chủ dự án đã quyết (26/12/2026)
 
-Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+Các quyết định về nội dung, chốt trước khi duyệt mẫu.
 
 1. Trả nhà sớm: không chọn sẵn, bắt buộc người dùng chọn.
 2. Báo trước: chọn sẵn 30 ngày, theo luật.

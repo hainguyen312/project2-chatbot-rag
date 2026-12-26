@@ -23,8 +23,8 @@ describe.each(Object.entries(MAU_MOI))("%s", (_ma, m) => {
   for (const t of mau.truong) if (t.kieu === "chon") xs = xs.flatMap((v) => (dung(t.khi, hieuLuc(mau, v).x) ? t.lua_chon!.filter((c) => !c.chan).map((c) => ({ ...v, [t.id]: c.ma })) : [v]));
   const TRONG = Object.fromEntries(mau.truong.filter((t) => !t.bat_buoc).map((t) => [t.id, ""]));
 
-  it("văn bản nào cũng có dòng báo mức của mẫu; thuê nhà còn nháp, các mẫu khác thử nghiệm", () => {
-    expect(mau.muc).toBe(mau.ma === "thue_nha" ? "nhap" : "thu_nghiem");
+  it("văn bản nào cũng có dòng báo mức của mẫu, đều là thử nghiệm", () => {
+    expect(mau.muc).toBe("thu_nghiem");
     expect(dungVanBan(mau, NEN)[0]).toEqual({ k: "muc", chu: `Mẫu ${mau.muc === "nhap" ? "nháp" : "thử nghiệm"}, chưa được người có chuyên môn luật duyệt` });
   });
 

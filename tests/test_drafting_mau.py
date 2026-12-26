@@ -360,7 +360,7 @@ def _moi_khoan(d):
     return {k["id"]: k for x in d["dieu_khoan"] for k in x["khoan"]}
 
 
-@pytest.mark.parametrize("ma", [m for m in MAU_MOI if m != "thue_nha"])
+@pytest.mark.parametrize("ma", MAU_MOI)
 def test_approved_new_template_is_trial_level_and_only_opens_when_named(monkeypatch, ma):
     """Chủ dự án duyệt 26/12/2026: thu_nghiem, chỉ mở khi ghi rõ mã và chỉ cho người trong danh sách."""
     d = T.LOAI[ma].khai_bao
@@ -371,11 +371,12 @@ def test_approved_new_template_is_trial_level_and_only_opens_when_named(monkeypa
     assert drafting.khai_bao(ma, "u1")["muc"] == "thu_nghiem" and drafting.khai_bao(ma, "u2") is None
 
 
-@pytest.mark.parametrize("ma", ["thue_nha"])
-def test_new_template_is_a_draft_nobody_sees(monkeypatch, ma):
-    """Mức nháp: bật cờ và ghi tên loại mà không có DRAFTING_ALLOW_NHAP thì vẫn không ai mở được."""
-    d = T.LOAI[ma].khai_bao
-    assert T.LOAI[ma].muc == "nhap" and d["ai_doi_chieu"] and d["chu_du_an_duyet"] is None and d["nguoi_duyet"] is None
+@pytest.mark.parametrize("ma", MAU_MOI)
+def test_unapproved_template_is_a_draft_nobody_sees(monkeypatch, ma):
+    """Bỏ dòng duyệt thì mẫu về mức nháp: bật cờ và ghi tên loại mà không có DRAFTING_ALLOW_NHAP thì không ai mở được."""
+    goc = yaml.safe_load((ROOT / f"services/drafting/types/{ma}.yaml").read_text(encoding="utf-8"))
+    monkeypatch.setitem(T.LOAI, ma, T.doc_loai({**goc, "chu_du_an_duyet": None}))
+    assert T.LOAI[ma].muc == "nhap" and goc["ai_doi_chieu"]
     _bat(monkeypatch, ma, nhap="0")
     assert drafting.khai_bao(ma, "u1") is None and ma not in flags.loai_bat()
     monkeypatch.delenv(flags.ALLOW_NHAP)

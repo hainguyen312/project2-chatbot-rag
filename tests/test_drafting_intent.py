@@ -79,19 +79,27 @@ def test_off_by_default_and_draft_level_needs_dev_flag(monkeypatch):
     assert flags.loai_bat() == []                                   # rỗng: chỉ loại da_duyet
 
 
+def _ve_nhap(monkeypatch, ma):
+    """Mẫu chưa duyệt: khai báo thật, bỏ dòng duyệt."""
+    goc = yaml.safe_load((ROOT / f"services/drafting/types/{ma}.yaml").read_text(encoding="utf-8"))
+    monkeypatch.setitem(T.LOAI, ma, T.doc_loai({**goc, "chu_du_an_duyet": None}))
+
+
 def test_trial_level_runs_only_when_named(monkeypatch):
     """Mẫu chủ dự án đã duyệt chạy được ở production khi ghi rõ mã; không ghi mã thì vẫn chưa bật."""
     monkeypatch.setenv(flags.DRAFTING, "1")
     monkeypatch.setenv(flags.USERS, "u1")
     monkeypatch.delenv(flags.ALLOW_NHAP, raising=False)
     monkeypatch.setenv(flags.TYPES, "vay,xac_nhan_no,thue_nha")
+    assert flags.loai_bat() == ["vay", "xac_nhan_no", "thue_nha"]
+    _ve_nhap(monkeypatch, "thue_nha")                                                                   # chưa duyệt: ghi mã cũng không chạy
     assert flags.loai_bat() == ["vay", "xac_nhan_no"]
     monkeypatch.setenv(flags.TYPES, "")
     assert flags.loai_bat() == [] and not drafting.bat("u1")
 
 
 def test_levels_and_sources():
-    assert {ma for ma, t in T.LOAI.items() if t.muc == "thu_nghiem"} == {"vay", "xac_nhan_no", "uy_quyen_don_gian", "dat_coc", "mua_ban", "dich_vu", "ban_xe"}      # chủ dự án duyệt 24 và 26/12/2026
+    assert {ma for ma, t in T.LOAI.items() if t.muc == "thu_nghiem"} == {"vay", "xac_nhan_no", "uy_quyen_don_gian", "dat_coc", "mua_ban", "dich_vu", "ban_xe", "thue_nha"}      # chủ dự án duyệt 24 và 26/12/2026
     assert all(t.khai_bao["nguoi_duyet"] is None for t in T.LOAI.values())                             # chưa có người có chuyên môn luật
     goc = {**yaml.safe_load((ROOT / "services/drafting/types/vay.yaml").read_text(encoding="utf-8")), "chu_du_an_duyet": None}
     assert goc["ai_doi_chieu"] and T.doc_loai(goc).muc == "nhap"                                        # AI đối chiếu xong vẫn là nhap
@@ -383,7 +391,8 @@ def test_only_enabled_types_are_offered(monkeypatch, bat):
     monkeypatch.setenv(flags.DRAFTING, "1")
     monkeypatch.setenv(flags.USERS, "u1")
     monkeypatch.delenv(flags.ALLOW_NHAP, raising=False)
-    monkeypatch.setenv(flags.TYPES, ",".join([*bat, "thue_nha"]))                                    # thue_nha còn nháp: ghi mã vào cũng không được mời
+    _ve_nhap(monkeypatch, "thue_nha")
+    monkeypatch.setenv(flags.TYPES, ",".join([*bat, "thue_nha"]))                                    # mẫu nháp: ghi mã vào cũng không được mời
     e = drafting.the_draft(intent.KetQua("lam_ro"))
     assert [c["loai"] for c in e["lua_chon"]] == [x for x in T.THU_TU if x in bat] + [None]
     cau = e["lua_chon"][-1]["loi"]

@@ -75,7 +75,7 @@ NEXT_PUBLIC_DRAFTING=1
 ```
 
 `DRAFTING_TYPES` phải ghi rõ mã: hai mẫu này ở mức `thu_nghiem`, để trống thì không mẫu nào chạy. Mẫu `nhap` có ghi vào cũng không chạy.
-Mẫu thứ ba, giấy uỷ quyền (`uy_quyen_don_gian`), thêm sau: mục "Thêm giấy uỷ quyền" bên dưới. Đặt cọc, mua bán, dịch vụ, bán xe: mục "Thêm từng loại".
+Mẫu thứ ba, giấy uỷ quyền (`uy_quyen_don_gian`), thêm sau: mục "Thêm giấy uỷ quyền" bên dưới. Đặt cọc, thuê nhà, mua bán, dịch vụ, bán xe: mục "Thêm từng loại".
 
 **Lựa chọn thêm cho giai đoạn dùng thử.** Không thêm thì coi như tắt; bật sau cũng được, không cần build:
 
@@ -107,7 +107,7 @@ CI của commit mới nhất chưa xanh (có thể không in gì), hoặc "Đang
 1. **[deploy]** `tail -5 $D/logs/deploy.log` có dòng `=== Deploy … OK` với giờ vừa chạy.
 2. Đăng nhập tài khoản của bạn, tải lại trang, gõ "soạn hợp đồng cho vay 10 triệu". Phải ra thẻ điền có dòng "Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt."
 3. Điền dữ liệu giả, tạo văn bản, tải Word. Dòng "Mẫu thử nghiệm…" có ở đầu bản xem trước và đầu mọi trang Word.
-4. Gõ "soạn hợp đồng thuê nhà". Không được ra thẻ điền. Tắt `DRAFTING_HUONG_DAN` hoặc mục đó chưa duyệt: trả lời là chưa soạn được loại này. Bật và mục đã duyệt: ra hướng dẫn ngắn có
+4. Gõ "soạn hợp đồng thuê nhà" (khi chưa bật `thue_nha`). Không được ra thẻ điền. Tắt `DRAFTING_HUONG_DAN` hoặc mục đó chưa duyệt: trả lời là chưa soạn được loại này. Bật và mục đã duyệt: ra hướng dẫn ngắn có
    căn cứ, kèm nút [Tôi có bản sẵn, rà soát giúp].
 5. Hỏi "lãi suất vay tối đa là bao nhiêu". Phải trả lời có căn cứ như trước.
 6. Đăng nhập **tài khoản khác**, gõ lại câu ở mục 2. Phải được trả lời như trước khi bật, không có thẻ, thanh bên không có "Văn bản của tôi". Có thẻ thì tắt ngay
@@ -150,22 +150,22 @@ Chủ dự án duyệt để thử nghiệm ngày 26/12/2026; chưa có người
 
 Mẫu này không có nút [Rà soát bản này], vì bộ rà soát chưa có loại uỷ quyền. Muốn tắt riêng mẫu này: đưa dòng trên về `DRAFTING_TYPES=vay,xac_nhan_no` rồi chạy lại lệnh ở mục 3.
 
-## Thêm từng loại: đặt cọc, mua bán, dịch vụ, bán xe
+## Thêm từng loại: đặt cọc, thuê nhà, mua bán, dịch vụ, bán xe
 
-Chủ dự án duyệt bốn mẫu này để thử nghiệm ngày 26/12/2026; chưa có người có chuyên môn luật duyệt. **Bật từng loại một**, thử xong mới bật loại sau. Không cần build lại giao diện.
+Chủ dự án duyệt năm mẫu này để thử nghiệm ngày 26/12/2026; chưa có người có chuyên môn luật duyệt. **Bật từng loại một**, thử xong mới bật loại sau. Không cần build lại giao diện.
 Thứ tự nào cũng được. Tên loại chỉ hiện ở nút [Soạn văn bản], câu gợi ý và hướng dẫn lần đầu khi loại đó đang bật.
 
-**Chưa bật `thue_nha`:** mẫu chưa được duyệt, còn ở mức `nhap`. Ghi mã vào `DRAFTING_TYPES` cũng không chạy.
+**`thue_nha` có hạn:** hết ngày 30/06/2027 thẻ tự không mở nữa vì Luật Nhà ở mới có hiệu lực từ 01/07/2027. Từ 01/05/2027 máy chủ ghi cảnh báo nhắc xem lại mẫu.
 
 ### Bật một loại
 
 1. **[deploy]** Dán lại bốn dòng ở phần chuẩn bị, rồi xem bản **đang chạy** có lần duyệt của loại nào:
 
    ```bash
-   for m in dat_coc mua_ban dich_vu ban_xe thue_nha; do echo "$m $(git -C $D/repo show $IMAGE_TAG:services/drafting/types/$m.yaml | grep -c '^chu_du_an_duyet: {')"; done
+   for m in dat_coc thue_nha mua_ban dich_vu ban_xe; do echo "$m $(git -C $D/repo show $IMAGE_TAG:services/drafting/types/$m.yaml | grep -c '^chu_du_an_duyet: {')"; done
    ```
 
-   Loại ra `1` thì bật được. Ra `0` thì chưa: chờ PR vào `main` và máy tự deploy xong. `thue_nha` ra `0` là đúng.
+   Loại ra `1` thì bật được. Ra `0` thì chưa: chờ PR vào `main` và máy tự deploy xong.
 2. **[deploy]** Trong `.env.prod`, **sửa dòng `DRAFTING_TYPES` đã có**: thêm dấu phẩy và mã mới ở cuối, không dấu cách, không thêm dòng thứ hai. Ví dụ thêm đặt cọc:
 
    ```
@@ -198,6 +198,7 @@ Thứ tự nào cũng được. Tên loại chỉ hiện ở nút [Soạn văn b
 | Mã | Phải ra thẻ | Không được ra thẻ của loại này | Thử thêm trên thẻ | Nút [Rà soát bản này] |
 |---|---|---|---|---|
 | `dat_coc` | "soạn hợp đồng đặt cọc"; "soạn hợp đồng đặt cọc mua xe máy" | "đặt cọc rồi không mua nữa có lấy lại được tiền không?" | Chọn đặt cọc mua nhà đất, thuê nhà, mua đồ: phần mô tả đổi theo. Hạn ký trong quá khứ thì bị chặn | Có |
+| `thue_nha` | "soạn hợp đồng thuê nhà"; "làm giúp hợp đồng cho thuê phòng trọ 3 triệu một tháng" | "soạn hợp đồng đặt cọc thuê nhà"; "soạn hợp đồng thuê xe máy"; "hợp đồng thuê nhà có bắt buộc công chứng không?" | Chọn thuê mặt bằng, cửa hàng, văn phòng: bị chặn. Tiền điện, nước chọn "Theo đồng hồ riêng": có câu nhắc hoá đơn điện và nước giếng, không có ô giá điện, giá nước. Chọn "Đã gồm trong giá thuê": có câu "Chưa xác minh…" | Có |
 | `mua_ban` | "soạn hợp đồng mua bán máy tính xách tay" | "soạn giấy bán xe máy"; "soạn hợp đồng bán nhà" | Ô món đồ gõ "xe máy cũ" hoặc "căn hộ tầng 5": bị chặn, có lời giải thích | Có |
 | `dich_vu` | "soạn hợp đồng dịch vụ thiết kế logo" | "hợp đồng dịch vụ khác hợp đồng lao động chỗ nào?" | Chọn làm theo giờ cố định, bên thuê quản lý hằng ngày: bị chặn | Có |
 | `ban_xe` | "soạn giấy bán xe máy" | "soạn hợp đồng đặt cọc mua xe máy"; "bán xe máy có cần công chứng không?" | Chọn xe mua lại chưa sang tên, xe đang thế chấp: bị chặn. Chọn xe là tài sản chung: có chỗ ký cho vợ hoặc chồng | Không: bộ rà soát chưa có loại này |
