@@ -39,7 +39,7 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## thue_nha: Hợp đồng thuê nhà ở, phòng trọ (Luật Nhà ở 27/2023/QH15 Điều 163, 164, 170–172; BLDS 472–482, 328)
 
-Đã có mẫu ở mức `nhap`: `types/thue_nha.yaml`, bảng `doi-chieu/thue_nha.md`. Luật Nhà ở 27/2023 hết hiệu lực 01/07/2027: mẫu có `xem_lai`
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt phiên bản 2 ngày 26/12/2026): `types/thue_nha.yaml`, bảng `doi-chieu/thue_nha.md`. Luật Nhà ở 27/2023 hết hiệu lực 01/07/2027: mẫu có `xem_lai`
 (01/05/2027, máy chủ ghi cảnh báo khi khởi động) và `het_han` (30/06/2027, sau đó thẻ không mở; văn bản đã lưu vẫn xem được).
 
 - **Trường:** ◆ địa chỉ nhà/phòng; diện tích, tình trạng, đồ có sẵn; ◆ giá thuê/tháng; ◆ ngày trả; cách trả; ◆ ngày giao

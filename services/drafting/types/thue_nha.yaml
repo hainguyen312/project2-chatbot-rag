@@ -1,5 +1,6 @@
 # Hợp đồng thuê nhà để ở giữa hai cá nhân. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/thue_nha.md.
-# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án duyệt để thử nghiệm ngày 26/12/2026.
+# Sửa nội dung thì đưa chu_du_an_duyet về null và tăng phien_ban (tests/test_drafting_da_duyet.py).
 # Luật Nhà ở 27/2023/QH15 hết hiệu lực ngày 01/07/2027 (Điều 128 Luật 56/2026/QH16). `het_han`: qua ngày này thẻ không mở nữa, phải xem lại mẫu.
 # `xem_lai`: hạn chủ dự án và AI đọc lại mẫu theo luật mới và nghị định hướng dẫn.
 ma: thue_nha
@@ -9,7 +10,7 @@ ai_doi_chieu:
   ngay: 2026-12-26
   nguon: [docs/specs/drafting-v1/doi-chieu/thue_nha.md, "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-79-vbhn-vpqh-469209.htm", "https://xaydungchinhsach.chinhphu.vn/toan-van-luat-nha-o-119261217183935185.htm",
           "https://moit.gov.vn/van-ban-phap-luat/thong-tu-quy-dinh-ve-thuc-hien-gia-ban-dien2.html", "https://hcc.nghean.gov.vn/laws/detail/Trang-chu-Nghi-dinh-so-133-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-dien-luc-2491/"]
-chu_du_an_duyet: null
+chu_du_an_duyet: {ten: Nguyễn Đức Hải, ngay: 2026-12-26}
 nguoi_duyet: null
 scope: thue_nha
 ten_van_ban:
@@ -140,7 +141,7 @@ truong:                             # 11 nội dung của Điều 163 Luật Nh�
     bat_buoc: true
     lua_chon:
       - {ma: hoa_don, ten: Theo hoá đơn, giai_thich: "Bên thuê trả đúng số tiền trên hoá đơn của nơi cung cấp điện, nước."}
-      - {ma: dong_ho, ten: Theo đồng hồ riêng, giai_thich: "Lấy số trên đồng hồ của phòng nhân với giá bình quân của hoá đơn điện, nước tháng đó.", nhac: "Tổng tiền điện chủ nhà thu của sinh viên, người lao động thuê nhà không được vượt hoá đơn điện (Thông tư 60/2025/TT-BCT). Mỗi tháng hai bên nên cùng xem hoá đơn."}
+      - {ma: dong_ho, ten: Theo đồng hồ riêng, giai_thich: "Lấy số trên đồng hồ của phòng nhân với giá bình quân của hoá đơn điện, nước tháng đó.", nhac: "Tổng tiền điện chủ nhà thu của sinh viên, người lao động thuê nhà không được vượt hoá đơn điện (Thông tư 60/2025/TT-BCT). Mỗi tháng hai bên nên cùng xem hoá đơn. Nhà dùng nước giếng, không có hoá đơn nước, thì ghi cách tính tiền nước ở ô \"Thoả thuận khác\"."}
       - {ma: da_gom, ten: Đã gồm trong giá thuê, nhac: "Chưa xác minh được cách tính gộp này có hợp với quy định về tiền điện của người thuê nhà không: tiền điện nằm trong giá thuê nên không so được với hoá đơn. Bạn hỏi công ty điện lực trước khi chọn."}
   - {id: dich_vu_khac, ten: "Dịch vụ khác", kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, goi_nhap: "Internet 100.000 đồng/tháng, rác 30.000 đồng/tháng"}
   - id: bao_truoc
