@@ -51,6 +51,7 @@ dùng muốn soạn; câu chỉ hỏi về các việc này thì trả lời nh�
 - **D11 Mở lại.** Tải lại trang: thẻ và giá trị còn (cùng thẻ trình duyệt). Máy khác / đã đóng thẻ: phần đang điền dở và
   văn bản chưa lưu vào tài khoản thì mất, thẻ hiện "dữ liệu đã điền chỉ có ở trình duyệt đã soạn" và [Điền lại]. Văn
   bản đã lưu vào tài khoản thì mở lại được ở mọi máy sau khi đăng nhập, phần của bên kia để trống để điền lại.
+- **Đổi ngày 26/12/2026:** hệ thống không lưu văn bản, file Word tự tải về và mở lại được (`03-thiet-ke.md` mục 13). D12, D13 và phần "đã lưu vào tài khoản" ở D11 giữ trong code nhưng tắt.
 - **D12 Lưu theo từng văn bản.** Mặc định chỉ ở trình duyệt. Bấm [Lưu vào tài khoản] → đọc câu đồng ý → lưu. Không lưu thông tin nhận dạng của bên kia, mục
   đích vay, nơi ký. Chưa bấm đồng ý thì chưa gửi gì.
 - **D13 Văn bản của tôi.** Mục ở thanh bên trái → danh sách theo ngày (loại, số tiền, ngày; không có tên người) → mở, sửa, tải Word, xoá một,

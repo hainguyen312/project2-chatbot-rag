@@ -5,6 +5,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { banGui, cachIn, dungVanBan, oConThieu, phanLuu } from "@/lib/draft-build";
 import { catVanBan, docVanBan, moiVanBan, xoaVanBan, type Ban, type LienKet, type VanBan } from "@/lib/draft-doc";
+import { phanTep } from "@/lib/draft-tep";
 import { conLaChu } from "@/lib/chu-phien";
 import { DRAFTING } from "@/lib/drafting";
 import { hieuLuc, type GiaTri, type MauVanBan } from "@/lib/draft-form";
@@ -261,7 +262,7 @@ export function nhap(uid: string, d: VanBanLuu, the?: string): { id: string; so:
     const v = Object.fromEntries(Object.entries(b.v!).filter(([k]) => mau.truong.some((t) => t.id === k.split(":")[0])));
     const { x, hien } = hieuLuc(mau, v), thieu = oConThieu(mau, v, b.o_khong_luu ?? []);
     ban.push({
-      so, luc: b.luc, phien_ban_mau: mau.phien_ban, khoi: dungVanBan(mau, v), v, nguon: {}, vai_tro: b.vai_tro!, gui: banGui(mau, v), luu: phanLuu(mau, b.vai_tro!, v), cach_in: cachIn(mau, v),
+      so, luc: b.luc, phien_ban_mau: mau.phien_ban, khoi: dungVanBan(mau, v), v, nguon: {}, vai_tro: b.vai_tro!, gui: banGui(mau, v), luu: phanLuu(mau, b.vai_tro!, v), tep: phanTep(mau, v), cach_in: cachIn(mau, v),
       nhan: Object.fromEntries(hien.filter((t) => x[t.id]).map((t) => [t.id, t.ten])), ...(thieu.length ? { thieu } : {}), ...(b.mau_da_doi ? { mau_doi: true as const } : {}),
     });
     l.ban[so] = b.so;

@@ -2,6 +2,7 @@
 /** Nút [Soạn văn bản] trên ô chat và danh sách loại đang bật (docs/specs/drafting-v1/07-sua-bang-loi.md mục 12). Bấm một loại là mở thẻ, không gọi mô hình. */
 import { useEffect, useEffectEvent, useRef } from "react";
 import { FilePenLine, Paperclip, X } from "lucide-react";
+import { NutMoTep } from "@/components/chat/MoTep";
 import type { LoaiSoan } from "@/lib/draft-luu";
 
 const hoaDau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -19,7 +20,7 @@ export function NutSoan({ mo, ban, onClick }: { mo: boolean; ban: boolean; onCli
 }
 
 /** Chỉ dựng khi đang mở. Esc, nút đóng hoặc bấm ra ngoài thì đóng; hai cách đầu trả tiêu điểm về nút. */
-export function DanhSachSoan({ loai, ban, onChon, onDong }: { loai: LoaiSoan[]; ban: boolean; onChon: (l: LoaiSoan) => void; onDong: () => void }) {
+export function DanhSachSoan({ loai, ban, onChon, onDong, onTep }: { loai: LoaiSoan[]; ban: boolean; onChon: (l: LoaiSoan) => void; onDong: () => void; onTep: (f: File) => void }) {
   const khung = useRef<HTMLDivElement>(null), dong = useEffectEvent(onDong);
   useEffect(() => {
     khung.current?.querySelector<HTMLButtonElement>("li button")?.focus();
@@ -50,6 +51,10 @@ export function DanhSachSoan({ loai, ban, onChon, onDong }: { loai: LoaiSoan[]; 
           </li>
         ))}
       </ul>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 px-2 pb-1 pt-2.5" style={{ borderTop: "1px solid var(--border)" }}>
+        <NutMoTep ban={ban} onTep={onTep} />
+        <p className="min-w-0 flex-1 basis-48 text-[13px]" style={{ color: "var(--text-secondary)" }}>Sửa tiếp văn bản cũ từ file Word web đã tải về. File được đọc ngay trên máy bạn.</p>
+      </div>
     </div>
   );
 }

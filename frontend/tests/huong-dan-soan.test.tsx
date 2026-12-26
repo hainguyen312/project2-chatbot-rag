@@ -14,7 +14,7 @@ vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, p
 vi.mock("@/components/motion/Mascot", () => ({ Mascot: () => null }));
 
 const LOAI = [{ ma: "vay", ten: "hợp đồng vay tiền", mo_ta: "x" }, { ma: "xac_nhan_no", ten: "giấy xác nhận nợ", mo_ta: "y" }];
-const MA = "11111111-2222-4333-8444-555555555555", MAT = "Đóng tab trước khi tải là mất văn bản.";
+const MA = "11111111-2222-4333-8444-555555555555", MAT = "Hệ thống không lưu văn bản. Đóng tab khi chưa có file Word là mất.", GIU = "Nhớ giữ file Word vừa tải về";
 const the = () => screen.queryAllByRole("region", { name: "Hướng dẫn lần đầu" });
 const tieuDe = () => the().map((t) => within(t).getByRole("heading").textContent);
 const form = () => document.getElementById(`draft-${MA}`)!;
@@ -35,7 +35,7 @@ describe("thẻ trên thẻ điền", () => {
   it("đã xem phần hỏi vẫn hiện: nằm ngay trên thẻ điền, đúng chữ, không lấy tiêu điểm", async () => {
     await dungCanh({ the: "vay", van_ban: false, vai: "x" }); await moChat();
     expect(tieuDe()).toEqual(["Có 3 bước"]);
-    expect(within(the()[0]).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["Điền các ô có dấu *.", "Bấm “Tạo văn bản” để xem trước. Sai thì bấm “Sửa thông tin”.", "Bấm “Tải Word”, in ra, hai bên đọc lại rồi ký."]);
+    expect(within(the()[0]).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["Điền các ô có dấu *.", "Bấm “Tạo văn bản” để xem trước. Sai thì bấm “Sửa thông tin”.", "File Word tự tải về máy. In ra, hai bên đọc lại rồi ký."]);
     expect(the()[0].textContent).toContain(MAT);
     expect(the()[0].nextElementSibling).toBe(form()); expect(the()[0].contains(document.activeElement)).toBe(false);
     expect(form().style.scrollMarginTop).toMatch(/px$/);                                  // cuộn tới thẻ điền vẫn thấy hướng dẫn
@@ -51,7 +51,7 @@ describe("thẻ trên thẻ điền", () => {
   it("đang bật lưu thì không nói đóng tab là mất, và không có lời nhắc sau khi tạo", async () => {
     batLuu(); await dungCanh({ the: "vay", van_ban: false, vai: "x" }); await moChat();
     await waitFor(() => expect(tieuDe()).toEqual(["Có 3 bước"])); await waitFor(() => expect(the()[0].textContent).not.toContain("Đóng tab"));
-    await taoXong(); expect(the()).toEqual([]); expect(document.body.textContent).not.toContain("Nhớ tải Word về máy"); expect(daXem()).toEqual({ hoi: 1, soan: 1 });
+    await taoXong(); expect(the()).toEqual([]); expect(document.body.textContent).not.toContain(GIU); expect(daXem()).toEqual({ hoi: 1, soan: 1 });
   });
 
   it("chọn loại ở nút Soạn văn bản cũng thấy", async () => {
@@ -84,9 +84,9 @@ describe("thẻ trên thẻ điền", () => {
 describe("vừa tạo xong văn bản", () => {
   it("lần đầu: lời nhắc nằm dưới thẻ file, đóng bản xem trước vẫn còn; Đã hiểu thì hết; văn bản thứ hai không nhắc", async () => {
     await dungCanh({ the: "vay", van_ban: false, vai: "x" }); await moChat(); await bam("Đã hiểu"); await taoXong();
-    expect(tieuDe()).toEqual(["Nhớ tải Word về máy"]); expect(the()[0].textContent).toContain("Đóng tab là mất văn bản này. Hai bên nên đọc lại kỹ trước khi ký.");
+    expect(tieuDe()).toEqual([GIU]); expect(the()[0].textContent).toContain("Hệ thống không lưu văn bản này.");
     expect(the()[0].previousElementSibling!.contains(document.getElementById(`draft-file-${MA}`))).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Đóng bản xem trước" })); expect(tieuDe()).toEqual(["Nhớ tải Word về máy"]);
+    fireEvent.click(screen.getByRole("button", { name: "Đóng bản xem trước" })); expect(tieuDe()).toEqual([GIU]);
     await bam("Đã hiểu"); expect(the()).toEqual([]); expect(document.activeElement).toBe(document.getElementById(`draft-file-${MA}`));
     expect(daXem()).toEqual({ hoi: 1, soan: 1, tai_word: 1 });
     await dongTrang(); sessionStorage.clear();
@@ -95,7 +95,7 @@ describe("vừa tạo xong văn bản", () => {
 
   it("tạo xong khi hướng dẫn điền còn mở: tính là đã xem; văn bản cũ mở từ lịch sử không nhắc", async () => {
     await dungCanh({ the: "vay", van_ban: false, vai: "x" }); await moChat(); expect(tieuDe()).toEqual(["Có 3 bước"]); await taoXong();
-    expect(tieuDe()).toEqual(["Nhớ tải Word về máy"]); expect(daXem()).toEqual({ hoi: 1, soan: 1, tai_word: 1 });
+    expect(tieuDe()).toEqual([GIU]); expect(daXem()).toEqual({ hoi: 1, soan: 1, tai_word: 1 });
     localStorage.removeItem(KHOA_DA_XEM); await taiLai(); expect(screen.getByRole("button", { name: "Xem văn bản" })).toBeTruthy(); expect(the()).toEqual([]);
   });
 });

@@ -12,6 +12,7 @@ import {
   HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
   readMemory, theoDoiBan, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
+import { oNgoaiTep } from "@/lib/draft-tep";
 import { useTinhTrang } from "@/lib/draft-luu";
 import { botKhay, oNhan, tuDien, useKhay, type MucKhay } from "@/lib/chan-gui";
 import { TEN_LOAI } from "@/lib/rieng-tu";
@@ -104,7 +105,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
   const [lan, setLan] = useState(0);
   const [nho, setNho] = useState<BoNho>({});
   const [cham, setCham] = useState<Record<string, true>>({});
-  const [daBam, setDaBam] = useState(false);
+  const [daBam, setDaBam] = useState(() => !!ban.tu_tep);
   /** Câu báo cạnh nút tạo: chưa đổi gì, hoặc chưa cất được. */
   const [bao, setBao] = useState<{ chu: string; loi?: boolean } | null>(null);
   const [dangTao, setDangTao] = useState(false);
@@ -142,6 +143,9 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
     })().catch(() => { if (song) setTaiLoi("Mình chưa tải được mẫu văn bản."); });
     return () => { song = false; };
   }, [mo, mau, card.loai, uid, getToken, lan]);
+
+  // Nạp sẵn phần tạo file Word: bấm tạo là có file ngay, khi cú bấm còn hiệu lực với trình duyệt
+  useEffect(() => { if (mo && mau) void import("docx").catch(() => {}); }, [mo, mau]);
 
   useEffect(() => { if (mo && mau) catBan(uid, card.id, ban); }, [mo, mau, uid, card.id, ban]);
 
@@ -229,6 +233,8 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
   const matO = goc && mau && goc.phien_ban_mau !== mau.phien_ban
     ? Object.entries(goc.nhan).filter(([id]) => !mau.truong.some((t) => t.id === id)).map(([, n]) => n) : null;
 
+  const ngoaiTep = ban.tu_tep && mau ? oNgoaiTep(mau, ban.v).filter((t) => t.bat_buoc && !x[t.id]).map((t) => t.ten.replace(/\?$/, "")) : [];
+
   return (
     <form id={`draft-${card.id}`} tabIndex={-1} noValidate autoComplete="off" aria-label={`Soạn ${ten}`} className="scroll-mt-4 rounded-xl p-4 outline-none sm:p-5" style={khung}
       onSubmit={(e) => { e.preventDefault(); void tao(); }}>
@@ -257,10 +263,12 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
         <>
           <div className="mt-3 space-y-1.5 text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
             {mat && <p role="status" style={{ color: "var(--text-primary)" }}>Phần bạn đã điền trước đây không còn, vì nó chỉ được giữ trong thẻ trình duyệt cũ. Bạn điền lại giúp mình nhé.</p>}
-            <p>Nhập tên, số giấy tờ vào ô bên dưới, không cần gõ vào tin nhắn. Thông tin chỉ nằm trên trình duyệt này và mất khi bạn đóng thẻ trình duyệt.{luuDuoc ? " Tạo xong, bạn có thể tự bấm lưu văn bản vào tài khoản." : ""}</p>
+            <p>Thông tin bạn điền chỉ nằm trên trình duyệt này.</p>
+            <p>Nhập tên, số giấy tờ vào ô bên dưới, không cần gõ vào tin nhắn. Đóng tab là mất phần đang điền dở. {vanBan ? "Cập nhật" : "Tạo"} xong, file Word tự tải về máy bạn.{luuDuoc ? " Tạo xong, bạn có thể tự bấm lưu văn bản vào tài khoản." : ""}</p>
             {mau.ghi_chu_the.map((g) => <p key={g}>{g}</p>)}
             {dongMuc(mau.muc) && <p>{dongMuc(mau.muc)}.</p>}
             {!!goc?.thieu?.length && <p role="status" style={{ color: "var(--text-primary)" }}><b className="font-semibold">{NHAC_BEN_KIA}</b> Còn trống: {goc.thieu.join(", ")}.</p>}
+            {ngoaiTep.length > 0 && <p role="status" style={{ color: "var(--text-primary)" }}>File chỉ mang theo thông tin có trong văn bản, nên bạn chọn lại giúp mình: {ngoaiTep.join(", ")}.</p>}
             {matO && <p role="status" style={{ color: "var(--text-primary)" }}>Mẫu đã cập nhật từ lúc bạn tạo văn bản.{matO.length ? ` Mẫu mới không còn mục: ${matO.join(", ")}.` : ""}</p>}
           </div>
 

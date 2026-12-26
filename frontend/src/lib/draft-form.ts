@@ -308,7 +308,12 @@ const kho = (): Storage | null => {
   try { return typeof window === "undefined" ? null : window.sessionStorage; } catch { return null; }
 };
 /** `tu_ban`: đang sửa từ phiên bản nào của văn bản đã tạo. */
-export type BanCat = BanDien & { goi_y?: Record<string, string>; tu_ban?: number };
+export type BanCat = BanDien & { goi_y?: Record<string, string>; tu_ban?: number; /** Mở từ file đã tải: hiện ngay ô sai hoặc còn thiếu. */ tu_tep?: true };
+/** Mã các thẻ đang có bản điền dở của `uid` trong thẻ trình duyệt này. */
+export function moiBan(uid: string): string[] {
+  const dau = khoa(uid, "");
+  try { return Object.keys(kho() ?? {}).filter((k) => k.startsWith(dau)).map((k) => k.slice(dau.length)); } catch { return []; }
+}
 
 export function docBan(uid: string, id: string): BanCat | null {
   try {

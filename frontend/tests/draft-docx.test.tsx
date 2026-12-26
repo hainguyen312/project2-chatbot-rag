@@ -126,8 +126,8 @@ describe("xem trước và Word ra cùng nội dung", () => {
 
   it("tên file và tên phiên bản", () => {
     const luc = new Date(2026, 11, 23, 14, 5).toISOString();
-    expect(tenFile("hợp đồng vay tiền", luc)).toBe("Hop dong vay tien 23-12-2026.docx");
-    expect(tenFile("giấy uỷ quyền / đơn giản", luc)).toBe("Giay uy quyen don gian 23-12-2026.docx");
+    expect(tenFile("hợp đồng vay tiền", { so: 1, luc })).toBe("hop-dong-vay-tien-2026-12-23-ban-1.docx");
+    expect(tenFile("Giấy uỷ quyền / Đơn giản", { so: 12, luc })).toBe("giay-uy-quyen-don-gian-2026-12-23-ban-12.docx");
     expect(tenBan({ so: 2, luc })).toBe("Bản 2, 23/12/2026 14:05");
   });
 });

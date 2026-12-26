@@ -1,12 +1,14 @@
 /** Danh sách khối → file Word, ngay trong trình duyệt. Thư viện `docx` chỉ tải khi người dùng bấm. Khối giống hệt bản xem trước (DraftDoc.tsx). */
 import { khoanDu, tachKy, type Khoi } from "@/lib/draft-build";
-import { tenFile } from "@/lib/draft-doc";
+import { ghiTai, tenFile, type Ban, type VanBan } from "@/lib/draft-doc";
+import { thuocTinh } from "@/lib/draft-tep";
 
 type Docx = typeof import("docx");
 const CO = 26;                                                // cỡ chữ 13, tính bằng nửa điểm
 const mm = (x: number) => Math.round(x * 56.6929);            // milimét → twip
 
-export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
+/** `rieng`: dữ liệu để mở lại file (draft-tep.ts), không hiện khi đọc hay in. */
+export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string, rieng: { name: string; value: string }[] = []) {
   const { AlignmentType: A } = d;
   /** Xuống dòng trong khối là xuống dòng trong đoạn. */
   const chu = (s: string, o: { bold?: boolean; italics?: boolean; size?: number } = {}) =>
@@ -33,7 +35,7 @@ export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
   const trong = (keepNext: boolean) => (ky.length === 1 ? [o([new d.Paragraph({ keepNext, children: [] })])] : []);           // một người ký thì ký ở nửa bên phải
   const hangKy = (keepNext: boolean, oCua: (k: Khoi) => ReturnType<typeof o>) => new d.TableRow({ cantSplit: true, children: [...trong(keepNext), ...ky.map(oCua)] });
   return new d.Document({
-    title: tieuDe, creator: "VNLaw", lastModifiedBy: "VNLaw", description: muc.map((k) => k.chu).join(" "),
+    title: tieuDe, creator: "VNLaw", lastModifiedBy: "VNLaw", description: muc.map((k) => k.chu).join(" "), customProperties: rieng,
     styles: { default: {
       document: { run: { font: "Times New Roman", size: co }, paragraph: { spacing: { line: gon ? 240 : 300 } } },
       title: { run: { font: "Times New Roman", size: 32, color: "000000" } },
@@ -60,11 +62,18 @@ export function taiLieu(d: Docx, khoi: Khoi[], tieuDe: string) {
   });
 }
 
-export async function taiWord(khoi: Khoi[], ten: string, luc: string): Promise<void> {
+/**
+ * Tạo file rồi giao cho trình duyệt tải. `tuDong`: chạy sau khi bấm tạo hoặc cập nhật, không phải do bấm [Tải Word]. Trình duyệt không cho biết
+ * đã chặn hay chưa; nó chỉ cho tải chắc chắn khi cú bấm gần nhất còn hiệu lực, nên quá lúc đó thì coi như có thể bị chặn. Trả false khi có thể bị chặn.
+ */
+export async function taiWord(uid: string, vb: Pick<VanBan, "id" | "loai" | "ten">, b: Ban, tuDong = false): Promise<boolean> {
   const d = await import("docx");
-  const url = URL.createObjectURL(await d.Packer.toBlob(taiLieu(d, khoi, ten)));
+  const url = URL.createObjectURL(await d.Packer.toBlob(taiLieu(d, b.khoi, vb.ten, await thuocTinh(vb.loai, b))));
+  const chac = !tuDong || (navigator.userActivation?.isActive ?? true);
   const a = document.createElement("a");
-  a.href = url; a.download = tenFile(ten, luc);
+  a.href = url; a.download = tenFile(vb.ten, b);
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  ghiTai(uid, vb.id, b.so, chac ? "xong" : "chan");
+  return chac;
 }

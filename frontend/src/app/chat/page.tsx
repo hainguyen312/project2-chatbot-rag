@@ -54,10 +54,10 @@ import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import {
   DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, openFill, patchCard, pickOption, planDraft,
-  openQuestion, readDraft, reopenCard, type DraftCard, type DraftEvent, type DraftPlan,
+  openQuestion, readDraft, reopenCard, type DraftCard, type DraftFile, type DraftEvent, type DraftPlan,
 } from "@/lib/drafting";
 import { catBan, daNhap, homNay, xoaBan } from "@/lib/draft-form";
-import { docVanBan, goBan, xoaVanBan } from "@/lib/draft-doc";
+import { docVanBan, ghiTai, goBan, xoaVanBan } from "@/lib/draft-doc";
 import { DraftCardView } from "@/components/chat/DraftCard";
 import { BangSua, CHUA_HIEU_CHU, DaSua, KHONG_CO_HOAN, NGOAI_O_CHU, type ChoSua } from "@/components/chat/BangSua";
 import { apVaoThe, banCuaDich, dungHoan, gopDoi, hoanThe, hoanVanBan, layMau, taoBan, tenO, timDich, tinSua, traLoi, type Bang, type Dich, type LanSua } from "@/lib/sua-bang";
@@ -65,6 +65,8 @@ import { thoiDoi, xetSua, type Doi } from "@/lib/sua-loi";
 import { hoiMoHinh, hopVoi } from "@/lib/sua-mo-hinh";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { XoaChat } from "@/components/chat/DraftLuu";
+import { HoiMoTep, type ChoMoTep } from "@/components/chat/MoTep";
+import { LoiTep, catTep, docTep, hopMau } from "@/lib/draft-tep";
 import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang, type LoaiSoan } from "@/lib/draft-luu";
 import { chuPhien } from "@/lib/chu-phien";
 import { ChanTin, DaGiu } from "@/components/chat/ChanTin";
@@ -520,19 +522,65 @@ export default function ChatPage() {
     if (!ok) return false;
     if (dau) { setAnswers((n) => n + 1); hd.soan.daTao(id); }
     if (chatActions.getActiveChat()?._id === chatId) moVanBan(chatId, id);
+    void tuTai(id);
     return true;
+  }
+  /** Tự tải file Word của bản mới nhất, chỉ khi bản đó đã chắc chắn được giữ. Lỗi thì khung xem trước báo và mời bấm [Tải Word]. */
+  async function tuTai(id: string) {
+    const vb = docVanBan(userId, id), b = vb?.ban.at(-1);
+    if (!vb || !b) return;
+    try { await (await import("@/lib/draft-docx")).taiWord(userId, vb, b, true); } catch { ghiTai(userId, id, b.so, "chan"); }      // không ghi log: lỗi có thể kèm nội dung
   }
   /** `so` null: văn bản không còn trên trình duyệt, điền lại từ đầu. */
   async function suaVanBan(chatId: string, id: string, so: number | null, dongKhung: boolean) {
     const b = docVanBan(userId, id)?.ban.find((x) => x.so === so);
     const dangMo = openCard(chatActions.getChat(chatId)?.messages ?? [])?.id === id;
     if (!dangMo) {
-      if (b) catBan(userId, id, { v: b.v, nguon: b.nguon, vai_tro: b.vai_tro, tu_ban: b.so });
+      if (b) catBan(userId, id, { v: b.v, nguon: b.nguon, vai_tro: b.vai_tro, tu_ban: b.so, ...(b.tu_tep ? { tu_tep: true as const } : {}) });
       if (!(await doiThe(chatId, (ms) => reopenCard(ms, id, daNhapThe)))) { xoaBan(userId, id); return; }
     }
     if (dongKhung) setKhung(null);
     // Chờ thẻ vẽ xong rồi mới đưa tiêu điểm tới
     requestAnimationFrame(() => { toiThe(id); document.getElementById(`draft-${id}`)?.focus({ preventScroll: true }); });
+  }
+
+  // ── [Mở file đã tải]: đọc trong trình duyệt, máy chủ chỉ thấy mã loại (lib/draft-tep.ts) ──
+  const [choMo, setChoMo] = useState<ChoMoTep | null>(null);
+  /** `the`: bấm ở thẻ văn bản cũ thì mở vào đúng thẻ đó; không có thì thêm thẻ mới vào đoạn chat đang mở. */
+  async function moTep(f: File, the?: { chatId: string; file: DraftFile }) {
+    if (sendingRef.current) return;
+    sendingRef.current = true; setSending(true);
+    chatActions.setError(null);
+    let cho: ChoMoTep | null = null;
+    try {
+      const tep = await docTep(f), mau = await layMau(tep.loai, getIdToken);
+      if (!mau) throw new LoiTep("Chưa tải được mẫu của loại văn bản này nên chưa mở được file. Bạn thử lại sau nhé.");
+      if (the && the.file.loai !== tep.loai) throw new LoiTep(`File này là ${mau.ten}, không phải ${the.file.ten}. Muốn mở nó thì bấm “Soạn văn bản” rồi “Mở file đã tải”.`);
+      if (the && openCard(chatActions.getChat(the.chatId)?.messages ?? [])?.id === the.file.id && daNhapThe(the.file.id)) throw new LoiTep("Bạn đang điền dở thẻ của văn bản này. Đóng thẻ đó rồi mở file nhé.");
+      cho = { tep, mau, hop: hopMau(mau, tep), the };
+    } catch (e) { chatActions.setError(e instanceof LoiTep ? e.message : "Chưa mở được file này. Bạn thử lại nhé."); } finally { sendingRef.current = false; setSending(false); }
+    if (!cho) return;
+    if (cho.tep.sua_word || cho.hop.doi_mau) setChoMo(cho); else await dienTuTep(cho);
+  }
+  async function dienTuTep({ tep, mau, hop, the }: ChoMoTep) {
+    setChoMo(null);
+    const HET_CHO = "Trình duyệt không còn chỗ để mở văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé.";
+    if (the) {
+      const id = the.file.id, dangMo = openCard(chatActions.getChat(the.chatId)?.messages ?? [])?.id === id;
+      if (dangMo && !(await doiThe(the.chatId, (ms) => ({ messages: closeFill(ms, id), xoa: [id] })))) return;      // thẻ trống đang mở: đóng rồi mở lại với giá trị trong file
+      if (catTep(userId, the.file.id, mau, tep, hop)) await suaVanBan(the.chatId, the.file.id, tep.so, true); else chatActions.setError(HET_CHO);
+      return;
+    }
+    try {
+      const chat = chatActions.getActiveChat() ?? activeChat ?? (await chatActions.createChat()), id = crypto.randomUUID(), dau = !chat.messages.length;
+      if (!catTep(userId, id, mau, tep, hop)) { chatActions.setError(HET_CHO); return; }
+      const card: DraftCard = { id, the: "dien", loai: mau.ma, ten: mau.ten, trang_thai: "da_tao", luot: 1 };
+      const them = [{ role: "assistant", content: `Bạn muốn sửa tiếp ${mau.ten} từ file đã tải.`, kind: "draft", draft: card },
+        { role: "assistant", content: `Văn bản mở từ file: ${mau.ten}.`, kind: "draft_file", draft_file: { id, loai: mau.ma, ten: mau.ten } }] as Message[];
+      if (!(await doiThe(chat._id, (ms) => ({ messages: [...ms, ...them] })))) { xoaVanBan(userId, id); return; }
+      if (dau) await chatActions.patchChat(chat._id, { title: `Sửa ${mau.ten}`, title_source: "llm" }).catch(() => {});
+      await suaVanBan(chat._id, id, tep.so, true);
+    } catch { chatActions.setError("Chưa mở được thẻ để sửa, bạn thử lại nhé."); }
   }
 
   /** Từ "Văn bản của tôi" bấm Sửa: mở đoạn chat đã tạo ra văn bản; đoạn đó không còn thì mở đoạn mới có sẵn thẻ. Chat chỉ nhận mã và loại. */
@@ -1012,6 +1060,7 @@ export default function ChatPage() {
         if (!(await themTin(c.chatId, tinSua(ten, { so })))) { goBan(userId, dich.id, so); return; }
         ghiLanSua(c.chatId, { dich, mau, truoc: cu.v, sau: bang.moi, nguon: cu.nguon, so_truoc: cu.so, so_sau: so });
         if (vanBanMo?.id === dich.id) moVanBan(c.chatId, dich.id);
+        void tuTai(dich.id);
       }
       dongCho(c);
     } finally { sendingRef.current = false; setSending(false); }
@@ -1029,6 +1078,7 @@ export default function ChatPage() {
         if (so === null) { chatActions.setError("Chưa hoàn tác được, bạn thử lại nhé."); return; }
         if (!(await themTin(c.chatId, tinSua(ten, { hoan: true, so })))) { goBan(userId, l.dich.id, so); return; }
         if (vanBanMo?.id === l.dich.id) moVanBan(c.chatId, l.dich.id);
+        void tuTai(l.dich.id);
       }
       ghiLanSua(c.chatId, undefined);
       setChoSua(null);
@@ -1875,7 +1925,8 @@ export default function ChatPage() {
                       ) : soanDuoc && m.kind === "draft_file" && m.draft_file ? (
                         <>
                         <DraftFileCard file={m.draft_file} uid={userId} token={getIdToken} onEdit={(so) => void suaVanBan(activeChat._id, m.draft_file!.id, so, false)} dangXem={vanBanMo?.id === m.draft_file.id}
-                          onOpen={() => moVanBan(activeChat._id, m.draft_file!.id)} onRefill={() => void suaVanBan(activeChat._id, m.draft_file!.id, null, false)} />
+                          onOpen={() => moVanBan(activeChat._id, m.draft_file!.id)} onRefill={() => void suaVanBan(activeChat._id, m.draft_file!.id, null, false)}
+                          banViec={sending} onTep={(f) => void moTep(f, { chatId: activeChat._id, file: m.draft_file! })} />
                         {chatPrep?.vanBan === m.draft_file.id && chatPrep.chatId === activeChat._id && (
                           <div id={`ra-soat-${m.draft_file.id}`} tabIndex={-1} className="scroll-mt-4 md:max-w-[85%]" style={{ outline: "none", boxShadow: "none" }}>
                             <PrepareCard key={chatPrep.prep.draft_id} prep={chatPrep.prep} busy={sending} onConfirm={(c) => void runChatAnalyze(c)}
@@ -2031,7 +2082,7 @@ export default function ChatPage() {
                   <p role="alert" className={`mb-2 rounded-lg px-3 py-2 text-sm ${sidebarOpen ? "md:hidden" : ""}`}
                     style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-text)" }}>{error}</p>
                 )}
-                {soanDuoc && menuSoan && loaiSoan.length > 0 && <DanhSachSoan loai={loaiSoan} ban={sending} onDong={() => setMenuSoan(false)} onChon={(l) => { setMenuSoan(false); void moLoai(l); }} />}
+                {soanDuoc && menuSoan && loaiSoan.length > 0 && <DanhSachSoan loai={loaiSoan} ban={sending} onTep={(f) => { setMenuSoan(false); void moTep(f); }} onDong={() => setMenuSoan(false)} onChon={(l) => { setMenuSoan(false); void moLoai(l); }} />}
                 {soanDuoc && chanTin && (
                   <ChanTin kq={chanTin.kq} ban={sending} onDien={chanTin.kq.coThe ? () => void dienTuTin() : undefined}
                     onGuiNhan={() => guiSauKhiHoi(false)} onSua={suaLaiTin} onCuGui={() => guiSauKhiHoi(true)} />
@@ -2243,6 +2294,7 @@ export default function ChatPage() {
         {xoaChat && authUser && (
           <XoaChat uid={authUser.uid} token={getIdToken} ten={xoaChat.ten} the={xoaChat.the} onXoa={(giu) => removeChat(xoaChat.id, giu)} onDong={() => setXoaChat(null)} />
         )}
+        {choMo && <HoiMoTep cho={choMo} onMo={() => void dienTuTep(choMo)} onDong={() => setChoMo(null)} />}
         {fullViewPassage && <PassageFullModal passage={fullViewPassage} onClose={() => setFullViewPassage(null)} />}
       </div>
 
