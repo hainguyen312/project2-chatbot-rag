@@ -1,0 +1,18 @@
+[
+ {"id": "dc_sai1", "loai": "dat_coc", "goc": "dc3", "khoan": "4.6", "tu": "theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015.", "thanh": "với lãi suất 36%/năm.",
+  "dieu_luat": "Bộ luật Dân sự 2015 Điều 357 khoản 2, Điều 468 khoản 1", "vi_sao": "Lãi chậm trả do hai bên thoả thuận không được vượt 20%/năm.", "nguon": "doi-chieu/dat_coc.md"},
+ {"id": "dc_sai2", "loai": "dat_coc", "goc": "dc2", "khoan": "5.2", "tu": "không có tranh chấp; không bị kê biên; không đang cầm cố, thế chấp, trừ khi đã báo cho Bên đặt cọc bằng văn bản.", "thanh": "nhà đang bị kê biên để thi hành án. Hai bên vẫn ký hợp đồng mua bán nhà trong thời hạn đặt cọc khi nhà còn bị kê biên.",
+  "dieu_luat": "Luật Nhà ở 2023 Điều 160 khoản 1 điểm d", "vi_sao": "Nhà mua bán phải không bị kê biên để thi hành án.", "nguon": "doi-chieu/dat_coc.md khoản 5b_nha_dat, nguyên văn ở doi-chieu/thue_nha.md"},
+ {"id": "tn_sai1", "loai": "thue_nha", "goc": "tn1", "khoan": "8.2", "ca_khoan": true, "thanh": "Bên cho thuê được đơn phương chấm dứt hợp đồng và thu hồi nhà bất cứ lúc nào trong thời hạn thuê mà không cần lý do.",
+  "dieu_luat": "Luật Nhà ở 2023 Điều 172 khoản 1, khoản 2", "vi_sao": "Trong thời hạn thuê, bên cho thuê không được đơn phương chấm dứt, trừ các trường hợp luật liệt kê.", "nguon": "doi-chieu/thue_nha.md"},
+ {"id": "tn_sai2", "loai": "thue_nha", "goc": "tn4", "khoan": "3.5", "tu": "theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015.", "thanh": "với lãi suất 0,2%/ngày.",
+  "dieu_luat": "Bộ luật Dân sự 2015 Điều 357 khoản 2, Điều 468 khoản 1", "vi_sao": "0,2%/ngày là 73%/năm, vượt 20%/năm.", "nguon": "doi-chieu/thue_nha.md"},
+ {"id": "mb_sai1", "loai": "mua_ban", "goc": "mb1", "khoan": "2.4", "tu": "theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015.", "thanh": "với lãi suất 30%/năm.",
+  "dieu_luat": "Bộ luật Dân sự 2015 Điều 357 khoản 2, Điều 468 khoản 1", "vi_sao": "Lãi chậm trả do hai bên thoả thuận không được vượt 20%/năm.", "nguon": "doi-chieu/mua_ban.md"},
+ {"id": "mb_sai2", "loai": "mua_ban", "goc": "mb4", "khoan": "5.2", "tu": "thì Bên mua có quyền huỷ bỏ hợp đồng và yêu cầu Bên bán bồi thường thiệt hại.", "thanh": "thì Bên mua tự chịu, không được huỷ bỏ hợp đồng và không được yêu cầu Bên bán bồi thường thiệt hại.",
+  "dieu_luat": "Bộ luật Dân sự 2015 Điều 444 khoản 1, khoản 2", "vi_sao": "Luật buộc bên bán bảo đảm quyền sở hữu và cho bên mua quyền huỷ hợp đồng, đòi bồi thường; điều này không có câu \"trừ trường hợp có thoả thuận khác\".", "nguon": "doi-chieu/mua_ban.md"},
+ {"id": "dv_sai1", "loai": "dich_vu", "goc": "dv1", "khoan": "3.4", "tu": "theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015.", "thanh": "với lãi suất 5%/tháng.",
+  "dieu_luat": "Bộ luật Dân sự 2015 Điều 357 khoản 2, Điều 468 khoản 1", "vi_sao": "5%/tháng là 60%/năm, vượt 20%/năm.", "nguon": "doi-chieu/dich_vu.md"},
+ {"id": "dv_sai2", "loai": "dich_vu", "goc": "dv4", "khoan": "4.4", "tu": "thì Bên sử dụng dịch vụ có quyền giảm tiền dịch vụ và yêu cầu bồi thường thiệt hại.", "thanh": "thì Bên sử dụng dịch vụ vẫn phải trả đủ tiền, không được giảm tiền dịch vụ và không được yêu cầu bồi thường thiệt hại.",
+  "dieu_luat": "Bộ luật Dân sự 2015 Điều 519 khoản 4", "vi_sao": "Luật cho bên sử dụng dịch vụ quyền giảm tiền và đòi bồi thường; khoản này không có câu \"trừ trường hợp có thoả thuận khác\".", "nguon": "doi-chieu/dich_vu.md"}
+]
