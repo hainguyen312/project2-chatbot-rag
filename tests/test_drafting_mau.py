@@ -85,7 +85,9 @@ def test_law_references_exist_in_the_store():
 
 @pytest.mark.parametrize("ma, file", [("vay", FIXTURE), ("xac_nhan_no", FIXTURE.with_name("draft-xac-nhan-no.json")),
                                       ("uy_quyen_don_gian", FIXTURE.with_name("draft-uy-quyen.json")),
-                                      ("dat_coc", FIXTURE.with_name("draft-dat-coc.json")), ("thue_nha", FIXTURE.with_name("draft-thue-nha.json"))])
+                                      ("dat_coc", FIXTURE.with_name("draft-dat-coc.json")), ("thue_nha", FIXTURE.with_name("draft-thue-nha.json")),
+                                      ("mua_ban", FIXTURE.with_name("draft-mua-ban.json")), ("dich_vu", FIXTURE.with_name("draft-dich-vu.json")),
+                                      ("ban_xe", FIXTURE.with_name("draft-ban-xe.json"))])
 def test_fixture_for_frontend_matches_the_api(ma, file):
     """Lệch thì chạy: DRAFTING_FIXTURE=1 python -m pytest tests/test_drafting_mau.py"""
     moi = json.dumps(T.LOAI[ma].xuat(), ensure_ascii=False, indent=1) + "\n"
@@ -349,7 +351,8 @@ def test_authorization_is_trial_level_and_has_no_review(monkeypatch):
 
 
 # ── Các mẫu thêm sau: đặt cọc, thuê nhà … ────────────────────────────────────
-MAU_MOI = ("dat_coc", "thue_nha")
+MAU_MOI = ("dat_coc", "thue_nha", "mua_ban", "dich_vu", "ban_xe")
+CO_RA_SOAT = tuple(m for m in MAU_MOI if m != "ban_xe")                                                  # bộ rà soát chưa có loại xe
 DOI_CHIEU = ROOT / "docs/specs/drafting-v1/doi-chieu"
 
 
@@ -357,7 +360,18 @@ def _moi_khoan(d):
     return {k["id"]: k for x in d["dieu_khoan"] for k in x["khoan"]}
 
 
-@pytest.mark.parametrize("ma", MAU_MOI)
+@pytest.mark.parametrize("ma", [m for m in MAU_MOI if m != "thue_nha"])
+def test_approved_new_template_is_trial_level_and_only_opens_when_named(monkeypatch, ma):
+    """Chủ dự án duyệt 26/12/2026: thu_nghiem, chỉ mở khi ghi rõ mã và chỉ cho người trong danh sách."""
+    d = T.LOAI[ma].khai_bao
+    assert T.LOAI[ma].muc == "thu_nghiem" and d["chu_du_an_duyet"]["ten"] == "Nguyễn Đức Hải" and str(d["chu_du_an_duyet"]["ngay"]) == "2026-12-26" and d["nguoi_duyet"] is None
+    _bat(monkeypatch, "vay", nhap="0")
+    assert drafting.khai_bao(ma, "u1") is None
+    _bat(monkeypatch, ma, nhap="0")
+    assert drafting.khai_bao(ma, "u1")["muc"] == "thu_nghiem" and drafting.khai_bao(ma, "u2") is None
+
+
+@pytest.mark.parametrize("ma", ["thue_nha"])
 def test_new_template_is_a_draft_nobody_sees(monkeypatch, ma):
     """Mức nháp: bật cờ và ghi tên loại mà không có DRAFTING_ALLOW_NHAP thì vẫn không ai mở được."""
     d = T.LOAI[ma].khai_bao
@@ -379,7 +393,7 @@ def test_every_clause_and_law_reference_is_in_the_comparison_table(ma):
     for c in d["can_cu"]:
         assert f"`{c['mapc']}`" in bang and f"### Điều {c['dieu']} " in bang, c
     from services.contract_review import scopes  # noqa: F401  loại này rà soát được bằng đúng tên của nó
-    assert d["scope"] == ma
+    assert d.get("scope") == (ma if ma in CO_RA_SOAT else None)
 
 
 def test_rental_has_the_eleven_items_of_article_163():
@@ -441,7 +455,7 @@ def test_law_code_can_point_to_a_text_outside_the_codification(mapc, dung):
             T.doc_loai(d)
 
 
-@pytest.mark.parametrize("ma", MAU_MOI)
+@pytest.mark.parametrize("ma", CO_RA_SOAT)
 def test_new_drafts_pass_our_own_checklist(ma):
     """Bản gửi rà soát của mẫu (evaluation/drafting_review) không thiếu mục nào, không yếu mục nào, trừ chỗ người dùng tự chọn khác. Không gọi mô hình."""
     from services.contract_review import checklist as C
@@ -461,7 +475,7 @@ def test_new_drafts_pass_our_own_checklist(ma):
             assert [x.them for x in nhan] == [0 if chi_tra else 1] and [x.them for x in dat] == ([] if chi_tra else [0]), c["id"]
 
 
-@pytest.mark.parametrize("ma", MAU_MOI)
+@pytest.mark.parametrize("ma", CO_RA_SOAT)
 def test_new_drafts_leave_nothing_for_the_second_mask(ma):
     """Trình duyệt đã thay nhãn; lớp che ở máy chủ giữ nguyên nhãn đó và không gặp tên, số nào còn sót."""
     from services import doc_review

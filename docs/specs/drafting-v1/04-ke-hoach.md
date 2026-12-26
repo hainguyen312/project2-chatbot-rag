@@ -28,8 +28,8 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 
 Bước 3 làm trọn `vay` trước để chốt khuôn; từ bước 5, thêm loại là PR dữ liệu, gần như không đổi code.
 
-**Thêm mẫu loại khác thì phải xem lại câu đồng ý.** `services/drafting/dong_y.yaml` bản 2 (24/12/2026) nói chung cho `vay`, `xac_nhan_no`, `uy_quyen_don_gian`:
-lưu lựa chọn, số tiền, ngày tháng, thời hạn; không lưu phần tự mô tả, nơi ký, nơi làm việc. Loại mới lưu thêm thứ khác thì đổi câu và tăng `phien_ban`; người
+**Thêm mẫu loại khác thì phải xem lại câu đồng ý.** `services/drafting/dong_y.yaml` bản 3 (26/12/2026) nói chung cho cả 8 loại có mẫu:
+lưu lựa chọn, số tiền, ngày tháng, thời hạn; không lưu địa chỉ nhà cho thuê, mô tả tài sản, biển số, số khung, số máy, phần tự mô tả, nơi ký, nơi giao, nơi làm việc. Loại mới lưu thêm thứ khác thì đổi câu và tăng `phien_ban`; người
 đã đồng ý câu cũ được hỏi lại ở lần lưu bản sửa kế tiếp. Sửa cùng lúc câu đầu trang "Văn bản của tôi" (`frontend/src/app/documents/page.tsx`).
 
 **Chưa đo:** prompt tầng 2 chưa biết hai loại ngoài phạm vi `uy_quyen_luong_huu`, `uy_quyen_luong` (tầng 1 đã biết). Thêm vào prompt thì phải đo lại bằng model production.

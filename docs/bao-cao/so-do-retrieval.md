@@ -340,3 +340,18 @@ Trong 28 câu có điều mới đứng đầu, 20 câu trước đó không b�
 Số thô: `evaluation/results/nap_7_luat_20261225.json`.
 
 **Còn yếu:** câu chỉ có tên viết tắt ("luật BHXH", "luật ATGT", "luật AI") nhận ra đúng tên luật, nhưng khi thử không có vectơ thì tìm không ra điều nào của luật đó, nên vẫn buộc tìm web.
+
+## 10. Điều luật có trong kho mà bộ rà soát tìm không ra (26/12/2026)
+
+Lấy từ lần đo nút rà soát trên mẫu soạn thảo (gpt-4.1, tìm web tắt, bản sao kho 69.784 điều, `docs/specs/drafting-v1/do-ra-soat-mau-moi-ket-qua.md`). **Mới ghi nhận, chưa sửa.** Cả hai điều đều có trong kho
+(đã hỏi thẳng bảng `pddieu`). Hai bản sai vẫn bị bắt, nhưng dẫn điều khác.
+
+| Bản | Câu sai | Điều cần | Câu tìm mà mô hình đã dùng | Tìm ra |
+|---|---|---|---|---|
+| `dc_sai2` | Nhà đang bị kê biên thi hành án vẫn ký hợp đồng mua bán | Luật Nhà ở 27/2023/QH15 Điều 160 "Điều kiện của nhà ở tham gia giao dịch" | "chuyển nhượng nhà đất đang bị kê biên thi hành án"; "Điều kiện chuyển nhượng quyền sử dụng đất, quyền sở hữu nhà ở" | Nghị định 62/2015 Điều 24 (kê biên); Luật Đất đai Điều 45 |
+| `dv_sai2` | Dịch vụ không đạt vẫn phải trả đủ tiền | Bộ luật Dân sự Điều 519 "Trả tiền dịch vụ" | "quyền từ chối thanh toán, giảm giá, bồi thường khi dịch vụ không đạt"; "Quyền của bên thuê dịch vụ khi dịch vụ không đạt yêu cầu" | Bộ luật Dân sự Điều 518; các điều về thẻ, séc và dịch vụ hàng hải |
+
+- Mỗi câu tìm trả về khoảng 30 điều, không câu nào có điều cần. Vectơ trong kho làm từ **tên điều**, mà tên hai điều này không nhắc tới kê biên hay dịch vụ không đạt; nội dung nằm ở điểm d khoản 1 và khoản 4. Đây là
+  phỏng đoán về nguyên nhân, chưa đo.
+- Kho còn **Điều 11 Nghị định 134/2013/NĐ-CP**, đã bị bãi bỏ từ 25/05/2026 (Nghị định 133/2026/NĐ-CP Điều 30 khoản 2 điểm a bãi bỏ các điều từ Điều 5 đến Điều 18), và bộ rà soát đã dẫn điều này ở bản `tn4`.
+- Kho chưa có Nghị định 133/2026/NĐ-CP và Thông tư 60/2025/TT-BCT (tiền điện của người thuê nhà).

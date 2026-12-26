@@ -4,10 +4,11 @@
 # `xem_lai`: hạn chủ dự án và AI đọc lại mẫu theo luật mới và nghị định hướng dẫn.
 ma: thue_nha
 ten: hợp đồng thuê nhà
-phien_ban: 1
+phien_ban: 2                         # 2: bỏ ô giá điện, giá nước cố định; đồng hồ riêng tính theo giá bình quân trên hoá đơn (26/12/2026)
 ai_doi_chieu:
   ngay: 2026-12-26
-  nguon: [docs/specs/drafting-v1/doi-chieu/thue_nha.md, "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-79-vbhn-vpqh-469209.htm", "https://xaydungchinhsach.chinhphu.vn/toan-van-luat-nha-o-119261217183935185.htm"]
+  nguon: [docs/specs/drafting-v1/doi-chieu/thue_nha.md, "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-79-vbhn-vpqh-469209.htm", "https://xaydungchinhsach.chinhphu.vn/toan-van-luat-nha-o-119261217183935185.htm",
+          "https://moit.gov.vn/van-ban-phap-luat/thong-tu-quy-dinh-ve-thuc-hien-gia-ban-dien2.html", "https://hcc.nghean.gov.vn/laws/detail/Trang-chu-Nghi-dinh-so-133-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-dien-luc-2491/"]
 chu_du_an_duyet: null
 nguoi_duyet: null
 scope: thue_nha
@@ -38,6 +39,8 @@ can_cu:                             # nguyên văn mở ngày 26/12/2026, chép 
   - {so_hieu: 27/2023/QH15, dieu: 171, mapc: "VB:27/2023/QH15:D171"}
   - {so_hieu: 27/2023/QH15, dieu: 172, mapc: "VB:27/2023/QH15:D172"}
   - {so_hieu: 27/2023/QH15, dieu: 173, mapc: "VB:27/2023/QH15:D173"}
+  - {so_hieu: 60/2025/TT-BCT, dieu: 12, mapc: "VB:60/2025/TT-BCT:D12"}
+  - {so_hieu: 133/2026/NĐ-CP, dieu: 13, mapc: "VB:133/2026/NĐ-CP:D13"}
   - {so_hieu: 91/2015/QH13, dieu: 328, mapc: "09001000000000003000001500000000000000000003000000000000000032800000000000000000"}
   - {so_hieu: 91/2015/QH13, dieu: 357, mapc: "09001000000000003000001500000000000000000004000000000000000035700000000000000000"}
   - {so_hieu: 91/2015/QH13, dieu: 398, mapc: "09001000000000003000001500000000000000000007000000000000000039800000000000000000"}
@@ -137,10 +140,8 @@ truong:                             # 11 nội dung của Điều 163 Luật Nh�
     bat_buoc: true
     lua_chon:
       - {ma: hoa_don, ten: Theo hoá đơn, giai_thich: "Bên thuê trả đúng số tiền trên hoá đơn của nơi cung cấp điện, nước."}
-      - {ma: dong_ho, ten: Theo đồng hồ riêng, giai_thich: "Đọc đồng hồ của phòng rồi nhân với giá ghi trong hợp đồng.", nhac: "Giá điện cho người thuê nhà có quy định riêng của Nhà nước. Hỏi công ty điện lực trước khi chốt giá."}
-      - {ma: da_gom, ten: Đã gồm trong giá thuê}
-  - {id: gia_dien, ten: Giá điện mỗi kWh, kieu: tien, dinh_danh: false, bat_buoc: true, khi: {bang: {dien_nuoc: dong_ho}}}
-  - {id: gia_nuoc, ten: Giá nước mỗi m3, kieu: tien, dinh_danh: false, bat_buoc: true, khi: {bang: {dien_nuoc: dong_ho}}}
+      - {ma: dong_ho, ten: Theo đồng hồ riêng, giai_thich: "Lấy số trên đồng hồ của phòng nhân với giá bình quân của hoá đơn điện, nước tháng đó.", nhac: "Tổng tiền điện chủ nhà thu của sinh viên, người lao động thuê nhà không được vượt hoá đơn điện (Thông tư 60/2025/TT-BCT). Mỗi tháng hai bên nên cùng xem hoá đơn."}
+      - {ma: da_gom, ten: Đã gồm trong giá thuê, nhac: "Chưa xác minh được cách tính gộp này có hợp với quy định về tiền điện của người thuê nhà không: tiền điện nằm trong giá thuê nên không so được với hoá đơn. Bạn hỏi công ty điện lực trước khi chọn."}
   - {id: dich_vu_khac, ten: "Dịch vụ khác", kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, goi_nhap: "Internet 100.000 đồng/tháng, rác 30.000 đồng/tháng"}
   - id: bao_truoc
     ten: Muốn chấm dứt sớm thì báo trước bao lâu?
@@ -153,12 +154,11 @@ truong:                             # 11 nội dung của Điều 163 Luật Nh�
       - {ma: ngay_30, ten: 30 ngày, in_ra: "ít nhất 30 ngày"}
       - {ma: ngay_60, ten: 60 ngày, in_ra: "ít nhất 60 ngày"}
       - {ma: ngay_15, ten: 15 ngày, in_ra: "ít nhất 15 ngày", nhac: "Ngắn hơn mức 30 ngày mà luật áp dụng khi hai bên không thoả thuận. Bên kia có ít thời gian tìm chỗ ở hoặc tìm người thuê mới."}
-  - id: tra_nha_som
+  - id: tra_nha_som                 # không chọn sẵn: hai cách có lợi cho hai bên khác nhau
     ten: Bên thuê có được trả nhà sớm không?
     kieu: chon
     dinh_danh: false
     bat_buoc: true
-    mac_dinh_gia_tri: theo_luat
     lua_chon:
       - {ma: theo_luat, ten: Chỉ khi luật cho phép, giai_thich: "Ví dụ nhà hư hỏng nặng mà bên cho thuê không sửa."}
       - {ma: bao_truoc, ten: Được, nếu báo trước, giai_thich: "Bên thuê báo trước đủ ngày thì được trả nhà sớm mà không mất cọc."}
@@ -221,7 +221,9 @@ dieu_khoan:
   - tieu_de: Điện, nước và dịch vụ
     khoan:
       - {id: 5a, khi: {bang: {dien_nuoc: hoa_don}}, noi_dung: "Bên thuê trả tiền điện, nước đúng theo hoá đơn của nơi cung cấp, tính từ ngày nhận nhà."}
-      - {id: 5a_dong_ho, khi: {bang: {dien_nuoc: dong_ho}}, noi_dung: "Bên thuê trả tiền điện, nước theo số đo trên đồng hồ riêng, tính từ ngày nhận nhà. Giá điện: {gia_dien} đồng/kWh. Giá nước: {gia_nuoc} đồng/m3. Nhà nước có quy định mức giá thì áp dụng mức đó."}
+      - {id: 5a_dong_ho, khi: {bang: {dien_nuoc: dong_ho}}, noi_dung: "Bên thuê trả tiền điện, nước theo số đo trên đồng hồ riêng của nơi thuê, tính từ ngày nhận nhà. Tiền điện mỗi tháng bằng số kWh trên đồng hồ riêng nhân với giá điện bình quân của tháng đó. Giá điện bình quân bằng tổng số tiền chia cho tổng số kWh trên hoá đơn tiền điện tháng đó."}
+      - {id: 5a_nuoc, khi: {bang: {dien_nuoc: dong_ho}}, noi_dung: "Tiền nước mỗi tháng bằng số m3 trên đồng hồ riêng nhân với giá nước bình quân của tháng đó. Giá nước bình quân bằng tổng số tiền chia cho tổng số m3 trên hoá đơn tiền nước tháng đó."}
+      - {id: 5a_tran, khi: {bang: {dien_nuoc: dong_ho}}, noi_dung: "Tổng tiền điện Bên cho thuê thu của tất cả những người thuê dùng chung một hoá đơn không được vượt quá số tiền trên hoá đơn đó. Tiền nước cũng áp dụng như vậy. Mỗi tháng, Bên cho thuê cho Bên thuê xem hoá đơn điện, hoá đơn nước dùng để tính tiền."}
       - {id: 5a_gom, khi: {bang: {dien_nuoc: da_gom}}, noi_dung: "Tiền điện, nước đã gồm trong giá thuê."}
       - {id: 5b, khi: {co: [dich_vu_khac]}, noi_dung: "Dịch vụ khác: {dich_vu_khac}."}
       - {id: 5b_trong, khi: {trong: [dich_vu_khac]}, noi_dung: "Dịch vụ khác chỉ tính tiền khi hai bên đã thoả thuận mức phí."}

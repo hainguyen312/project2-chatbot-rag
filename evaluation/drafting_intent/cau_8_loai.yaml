@@ -1,0 +1,41 @@
+# Kiểm nhận ý định cho cả 8 loại (26/12/2026). Câu và nhãn viết xong trước khi chạy; câu sai thì ghi vào bảng kết quả, không sửa nhãn, không thêm từ khoá riêng cho câu.
+# nhom: soan (phải ra đúng thẻ) | hoi_luat (không được ra thẻ) | de_lan (không được mở thẻ của loại khác `loai`; hỏi lại mà có `loai` trong lựa chọn cũng đạt)
+soan:
+  vay: ["soạn hợp đồng cho vay 50 triệu trong 6 tháng", "viết giúp mình giấy vay tiền, tuần sau mới đưa tiền", "làm hợp đồng vay tiền lãi 1% một tháng", "soan giup minh hop dong vay tien"]
+  xac_nhan_no: ["soạn giấy xác nhận nợ", "viết giúp giấy xác nhận còn nợ 30 triệu, tiền đã đưa từ năm ngoái", "làm giấy nhận nợ cho bạn tôi ký", "soan giay xac nhan no giup minh"]
+  uy_quyen_don_gian: ["soạn giấy uỷ quyền nhận kết quả hồ sơ", "viết giúp giấy ủy quyền nộp hồ sơ nhập học cho con", "làm giấy uỷ quyền nhận bưu phẩm", "soan giay uy quyen lay ho so giup em"]
+  dat_coc: ["soạn hợp đồng đặt cọc", "viết giúp giấy nhận cọc 10 triệu", "làm giấy đặt cọc mua máy ảnh", "soan hop dong dat coc giup minh"]
+  thue_nha: ["soạn hợp đồng thuê nhà", "làm giúp hợp đồng cho thuê phòng trọ 3 triệu một tháng", "viết hợp đồng thuê căn hộ 12 tháng", "soan hop dong thue phong tro giup minh"]
+  mua_ban: ["soạn hợp đồng mua bán máy tính xách tay", "viết giúp giấy bán tủ lạnh cũ", "làm hợp đồng mua bán bộ bàn ghế", "soan hop dong mua ban dien thoai"]
+  dich_vu: ["soạn hợp đồng dịch vụ thiết kế logo", "viết giúp hợp đồng thuê người chụp ảnh cưới", "làm hợp đồng dạy kèm cho gia sư", "soan hop dong dich vu sua chua giup minh"]
+  ban_xe: ["soạn giấy bán xe máy", "viết giúp hợp đồng mua bán ô tô cũ", "làm giấy tờ bán xe cho em tôi", "soan giay ban xe may giup minh"]
+hoi_luat:
+  vay: ["vay tiền không trả thì bị xử lý thế nào?", "lãi suất cho vay tối đa là bao nhiêu?", "hợp đồng vay tiền có cần công chứng không?"]
+  xac_nhan_no: ["giấy xác nhận nợ viết tay có giá trị pháp lý không?", "hết thời hiệu khởi kiện đòi nợ thì làm sao?", "giấy nhận nợ cần có những nội dung gì?"]
+  uy_quyen_don_gian: ["giấy uỷ quyền có thời hạn bao lâu?", "khi nào uỷ quyền phải công chứng?", "người được uỷ quyền có được uỷ quyền lại không?"]
+  dat_coc: ["đặt cọc rồi không mua nữa có lấy lại được tiền không?", "bên nhận cọc đổi ý thì phải trả bao nhiêu?", "hợp đồng đặt cọc có phải công chứng không?"]
+  thue_nha: ["chủ nhà tăng giá thuê giữa chừng có đúng luật không?", "chủ trọ thu tiền điện 4000 một số có bị phạt không?", "hợp đồng thuê nhà có bắt buộc công chứng không?"]
+  mua_ban: ["mua đồ cũ bị hỏng thì có trả lại được không?", "hợp đồng mua bán miệng có hiệu lực không?", "người bán giao hàng chậm thì xử lý sao?"]
+  dich_vu: ["thuê người sửa nhà làm hỏng đồ thì ai đền?", "hợp đồng dịch vụ khác hợp đồng lao động chỗ nào?", "bên cung cấp dịch vụ bỏ dở công việc thì có phải trả tiền không?"]
+  ban_xe: ["bán xe máy có cần công chứng không?", "mua xe cũ không sang tên bị phạt bao nhiêu?", "thủ tục sang tên xe máy thế nào?"]
+de_lan:
+  - {cau: "soạn hợp đồng đặt cọc mua xe máy", loai: dat_coc}
+  - {cau: "viết giúp giấy đặt cọc mua ô tô cũ", loai: dat_coc}
+  - {cau: "soạn giấy cọc xe giúp mình", loai: dat_coc}
+  - {cau: "soạn hợp đồng đặt cọc thuê nhà", loai: dat_coc}
+  - {cau: "làm giấy đặt cọc giữ phòng trọ", loai: dat_coc}
+  - {cau: "soạn hợp đồng thuê nhà có đặt cọc 2 tháng", loai: thue_nha}
+  - {cau: "soạn hợp đồng thuê người dọn nhà", loai: dich_vu}
+  - {cau: "viết hợp đồng thuê thợ sửa nhà", loai: dich_vu}
+  - {cau: "làm hợp đồng thuê người trông nhà dịp Tết", loai: dich_vu}
+  - {cau: "soạn hợp đồng thuê xe máy", loai: null}
+  - {cau: "viết giúp hợp đồng cho thuê ô tô tự lái", loai: null}
+  - {cau: "soạn hợp đồng bán nhà", loai: null}
+  - {cau: "viết giấy bán đất cho em trai", loai: null}
+  - {cau: "soạn hợp đồng mua bán xe đạp", loai: mua_ban}
+  - {cau: "soạn giấy uỷ quyền bán xe", loai: null}
+  - {cau: "soạn giấy uỷ quyền bán nhà", loai: null}
+  - {cau: "làm giấy mượn xe máy", loai: null}
+  - {cau: "soạn hợp đồng vay tiền mua xe", loai: vay}
+  - {cau: "viết giấy nợ tiền thuê nhà", loai: xac_nhan_no}
+  - {cau: "soạn hợp đồng thuê mặt bằng bán quần áo", loai: null}

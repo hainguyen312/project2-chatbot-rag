@@ -1,12 +1,13 @@
 # Hợp đồng đặt cọc giữa hai cá nhân, đặt cọc bằng tiền. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/dat_coc.md.
-# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án duyệt để thử nghiệm ngày 26/12/2026.
+# Sửa nội dung thì đưa chu_du_an_duyet về null và tăng phien_ban (tests/test_drafting_da_duyet.py).
 ma: dat_coc
 ten: hợp đồng đặt cọc
 phien_ban: 1
 ai_doi_chieu:
   ngay: 2026-12-26
   nguon: [docs/specs/drafting-v1/doi-chieu/dat_coc.md, "https://vbpl.vn/van-ban/chi-tiet/95942"]
-chu_du_an_duyet: null
+chu_du_an_duyet: {ten: Nguyễn Đức Hải, ngay: 2026-12-26}
 nguoi_duyet: null
 scope: dat_coc
 ten_van_ban:
@@ -36,6 +37,7 @@ can_cu:                             # nguyên văn mở ngày 26/12/2026, chép 
   - {so_hieu: 91/2015/QH13, dieu: 421, mapc: "09001000000000003000001500000000000000000007000000000000000042100000000000000000"}
   - {so_hieu: 91/2015/QH13, dieu: 468, mapc: "09001000000000003000001600000000000000000004000000000000000046800000000000000000"}
   - {so_hieu: 92/2015/QH13, dieu: 26, mapc: "37005000000000001000003000000000000000000010000000000000000002600000000000000000"}
+  - {so_hieu: 21/2021/NĐ-CP, dieu: 37, mapc: "09003000000000003000001000000000000000000040000000000000000003700000000000000000"}
 hinh_thuc:
   cong_chung: khong                 # BLDS Điều 328 không đòi hình thức nào cho việc đặt cọc; nhà đất thì khuyên hỏi văn phòng công chứng
   tu_ngay: null

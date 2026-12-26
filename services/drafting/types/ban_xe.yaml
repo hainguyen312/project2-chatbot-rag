@@ -1,8 +1,13 @@
+# Giấy bán xe giữa hai cá nhân, bên bán đứng tên trên đăng ký xe. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/ban_xe.md.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án duyệt để thử nghiệm ngày 26/12/2026.
+# Sửa nội dung thì đưa chu_du_an_duyet về null và tăng phien_ban (tests/test_drafting_da_duyet.py).
 ma: ban_xe
 ten: giấy bán xe
 phien_ban: 1
-ai_doi_chieu: null
-chu_du_an_duyet: null
+ai_doi_chieu:
+  ngay: 2026-12-26
+  nguon: [docs/specs/drafting-v1/doi-chieu/ban_xe.md, "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf"]
+chu_du_an_duyet: {ten: Nguyễn Đức Hải, ngay: 2026-12-26}
 nguoi_duyet: null
 ten_van_ban:                       # "giấy tờ mua xe" không nằm ở đây: chưa rõ mua luôn hay mới đặt cọc
   - '(?:hợp đồng|giấy|biên bản)(?: tay)? (?:mua bán|bán|sang tên|sang nhượng|chuyển nhượng|thanh lý)(?: (?:lại|cái|con|chiếc|một|1))* (?:xe(?! đạp)|ô tô|oto|mô tô|xế)(?: (?:máy|hơi|ô tô|tải))?'
@@ -19,6 +24,242 @@ hoi:
 vai_tro:
   - {ma: ben_ban, ten: Bên bán}
   - {ma: ben_mua, ten: Bên mua}
+can_cu:                             # nguyên văn mở ngày 26/12/2026, chép ở bảng đối chiếu
+  - {so_hieu: 91/2015/QH13, dieu: 161, mapc: "09001000000000002000001100000000000000000001000000000000000016100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 277, mapc: "09001000000000003000001500000000000000000002000000000000000027700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 357, mapc: "09001000000000003000001500000000000000000004000000000000000035700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 398, mapc: "09001000000000003000001500000000000000000007000000000000000039800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 400, mapc: "09001000000000003000001500000000000000000007000000000000000040000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 401, mapc: "09001000000000003000001500000000000000000007000000000000000040100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 421, mapc: "09001000000000003000001500000000000000000007000000000000000042100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 423, mapc: "09001000000000003000001500000000000000000007000000000000000042300000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 427, mapc: "09001000000000003000001500000000000000000007000000000000000042700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 430, mapc: "09001000000000003000001600000000000000000001000000000000000043000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 431, mapc: "09001000000000003000001600000000000000000001000000000000000043100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 433, mapc: "09001000000000003000001600000000000000000001000000000000000043300000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 434, mapc: "09001000000000003000001600000000000000000001000000000000000043400000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 435, mapc: "09001000000000003000001600000000000000000001000000000000000043500000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 437, mapc: "09001000000000003000001600000000000000000001000000000000000043700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 440, mapc: "09001000000000003000001600000000000000000001000000000000000044000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 441, mapc: "09001000000000003000001600000000000000000001000000000000000044100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 442, mapc: "09001000000000003000001600000000000000000001000000000000000044200000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 443, mapc: "09001000000000003000001600000000000000000001000000000000000044300000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 444, mapc: "09001000000000003000001600000000000000000001000000000000000044400000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 445, mapc: "09001000000000003000001600000000000000000001000000000000000044500000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 468, mapc: "09001000000000003000001600000000000000000004000000000000000046800000000000000000"}
+  - {so_hieu: 92/2015/QH13, dieu: 26, mapc: "37005000000000001000003000000000000000000010000000000000000002600000000000000000"}
+  - {so_hieu: 52/2014/QH13, dieu: 26, mapc: "080040000000000030000002000000000000000002600000000000000000"}
+  - {so_hieu: 52/2014/QH13, dieu: 33, mapc: "080040000000000030000003000000000000000003300000000000000000"}
+  - {so_hieu: 52/2014/QH13, dieu: 35, mapc: "080040000000000030000003000000000000000003500000000000000000"}
+  - {so_hieu: 36/2024/QH15, dieu: 38, mapc: "VB:36/2024/QH15:D38"}
+  - {so_hieu: 36/2024/QH15, dieu: 39, mapc: "VB:36/2024/QH15:D39"}
+  - {so_hieu: 79/2024/TT-BCA, dieu: 6, mapc: "VB:79/2024/TT-BCA:D6"}
+  - {so_hieu: 79/2024/TT-BCA, dieu: 12, mapc: "VB:79/2024/TT-BCA:D12"}
+  - {so_hieu: 79/2024/TT-BCA, dieu: 16, mapc: "VB:79/2024/TT-BCA:D16"}
+  - {so_hieu: 79/2024/TT-BCA, dieu: 17, mapc: "VB:79/2024/TT-BCA:D17"}
+  - {so_hieu: 79/2024/TT-BCA, dieu: 30, mapc: "VB:79/2024/TT-BCA:D30"}
+hinh_thuc:
+  cong_chung: null                  # chưa xác minh được, không khẳng định "bắt buộc" hay "không cần": xem "Chưa xác minh được" ở bảng đối chiếu
+  tu_ngay: null
+  den_ngay: null
+ghi_chu_the:
+  - "Công chứng, chứng thực: quy định đăng ký xe hiện hành không nói rõ. Bạn nên công chứng hoặc chứng thực giấy này trước khi làm thủ tục sang tên, và hỏi trước nơi đăng ký xe."
+  - "Khoan ký giấy này: có thể phải ký trước mặt người chứng thực."
+  - "Mẫu này chỉ dùng khi bên bán là cá nhân đứng tên trên đăng ký xe và bên mua là cá nhân."
 truong:
-  - {id: gia, ten: Giá bán, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["giá bán", "giá xe", "giá mua", "số tiền", "giá"], dong_tu_goi: ["bán", "mua"]}
-  - {id: ngay_giao, ten: Ngày giao xe, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao xe", "ngày giao"]}
+  - id: chu_xe
+    ten: Ai đứng tên trên đăng ký xe?
+    kieu: chon
+    nhom: Quyền bán xe
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: ben_ban, ten: Chính bên bán}
+      - {ma: chua_sang_ten, ten: "Người khác, bên bán mua lại mà chưa sang tên", chan: "Mẫu này không dùng cho xe mua lại chưa sang tên. Bạn hỏi nơi đăng ký xe cách làm thủ tục, hoặc hỏi văn phòng công chứng trước khi mua bán."}
+      - {ma: cong_ty, ten: "Công ty, tổ chức", chan: "Mẫu này không dùng cho xe của công ty, tổ chức. Bạn hỏi nơi đăng ký xe hoặc văn phòng công chứng về giấy tờ cần có."}
+      - {ma: khac, ten: "Nhiều người cùng đứng tên, hoặc trường hợp khác", chan: "Mẫu này chỉ dùng khi một mình bên bán đứng tên. Bạn hỏi nơi đăng ký xe hoặc văn phòng công chứng về giấy tờ cần có."}
+  - id: vuong_mac
+    ten: Xe có đang thế chấp hoặc tranh chấp không?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    giai_thich: "Xe mua trả góp chưa trả xong thường đang thế chấp ở ngân hàng hoặc công ty tài chính."
+    lua_chon:
+      - {ma: khong, ten: Không có}
+      - {ma: the_chap, ten: Đang thế chấp hoặc cầm cố, chan: &the_chap "Mẫu này không dùng cho xe đang thế chấp, cầm cố. Bạn hỏi nơi đang nhận thế chấp và văn phòng công chứng trước khi mua bán."}
+      - {ma: tranh_chap, ten: Đang có tranh chấp, chan: &tranh_chap "Mẫu này không dùng cho xe đang có tranh chấp. Bạn hỏi văn phòng công chứng hoặc luật sư trước khi mua bán."}
+  - id: so_huu
+    ten: Xe là của riêng bên bán hay của chung vợ chồng?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    giai_thich: "Xe có được trong thời kỳ hôn nhân thường là của chung, kể cả khi chỉ một người đứng tên. Không có căn cứ chứng minh là của riêng thì khi tranh chấp xe được coi là của chung."
+    lua_chon:
+      - {ma: rieng, ten: Của riêng bên bán}
+      - {ma: chung, ten: Của chung vợ chồng, nhac: "Vợ hoặc chồng của bên bán cũng phải ký. Văn bản có sẵn chỗ để người đó tự ghi tên và ký. Thiếu chữ ký này thì việc mua bán có thể bị Toà án tuyên vô hiệu."}
+  - id: loai_xe
+    ten: Loại xe
+    kieu: chon
+    nhom: Chiếc xe
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: xe_may, ten: "Xe máy, kể cả xe máy điện", in_ra: "xe máy"}
+      - {ma: o_to, ten: Ô tô, in_ra: "ô tô"}
+  - id: mo_ta_xe
+    ten: Nhãn hiệu, số loại, màu sơn, năm sản xuất
+    kieu: chu
+    dinh_danh: true
+    nhan_che: quy_tac
+    cua: ca_hai
+    bat_buoc: true
+    goi_nhap: "nhãn hiệu …, số loại …, màu …, sản xuất năm …"
+    xet_chu: &xet_xe
+      bo_qua:
+        - '(?:không|chưa)(?: hề| từng| bị| đang| có)* (?:thế chấp|cầm cố|tranh chấp)|(?:đã )?(?:xóa|giải) (?:thế )?chấp|hết thế chấp'
+      chan:
+        - chu: *the_chap
+          mau: ['thế chấp|cầm cố|cầm đồ|đang (?:trả góp|vay ngân hàng)|còn nợ (?:ngân hàng|trả góp)|ngân hàng (?:đang )?giữ']
+        - chu: *tranh_chap
+          mau: ['tranh chấp']
+        - chu: "Mẫu này không dùng cho xe mua lại chưa sang tên. Bạn hỏi nơi đăng ký xe cách làm thủ tục, hoặc hỏi văn phòng công chứng trước khi mua bán."
+          mau: ['chưa sang tên|không chính chủ|chưa chính chủ|người khác đứng tên|chủ cũ đứng tên']
+        - chu: "Mẫu này không dùng cho xe của công ty, tổ chức. Bạn hỏi nơi đăng ký xe hoặc văn phòng công chứng về giấy tờ cần có."
+          mau: ['công ty đứng tên|đứng tên công ty|xe (?:của )?(?:công ty|cơ quan)']
+        - chu: "Xe không rõ nguồn gốc, giấy tờ hoặc biển số giả, số khung số máy bị đục sửa thì không mua bán được bằng mẫu này. Bạn hỏi nơi đăng ký xe."
+          mau: ['(?:giấy tờ|đăng ký|biển số|biển|cà vẹt) giả|xe (?:gian|trộm|ăn cắp|nhập lậu)|(?:đục|cà|sửa|tẩy) (?:lại )?số (?:khung|máy)|không có giấy tờ|xe không giấy tờ']
+      nhac:
+        - chu: "Đăng ký xe và biển số do bên bán giữ lại để nộp khi làm thủ tục thu hồi, không giao cho bên mua (trừ biển số trúng đấu giá bán kèm xe)."
+          mau: ['đăng ký xe|giấy đăng ký|cà vẹt|biển số']
+        - chu: "Bên bán vẫn chịu trách nhiệm của chủ xe cho tới khi làm xong thủ tục thu hồi đăng ký, biển số."
+          mau: ['không (?:cần |phải |làm )?(?:sang tên|thu hồi|rút hồ sơ)|khỏi sang tên|để sang tên sau']
+  - {id: bien_so, ten: Biển số, kieu: chu, dinh_danh: true, nhan_che: BIEN_SO, cua: ca_hai, bat_buoc: true, goi_nhap: "Ghi đúng như trên đăng ký xe"}
+  - {id: so_khung, ten: Số khung, kieu: chu, dinh_danh: true, nhan_che: BIEN_SO, cua: ca_hai, bat_buoc: true, goi_nhap: "Ghi đúng như trên đăng ký xe", giai_thich: "So số trên xe với số trên đăng ký xe. Hai số khác nhau thì dừng lại, hỏi nơi đăng ký xe."}      # chưa có nhãn riêng cho số khung, số máy: dùng nhãn biển số để không số nào còn nguyên
+  - {id: so_may, ten: Số máy, kieu: chu, dinh_danh: true, nhan_che: BIEN_SO, cua: ca_hai, bat_buoc: true, goi_nhap: "Ghi đúng như trên đăng ký xe"}
+  - id: bien_dau_gia
+    ten: Biển số có phải biển trúng đấu giá không?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: khong, ten: Không phải}
+      - {ma: ban_kem, ten: "Phải, bán kèm theo xe", nhac: "Bên bán không phải người trúng đấu giá mà mua lại xe kèm biển số này thì hỏi trước nơi đăng ký xe."}
+      - {ma: giu_lai, ten: "Phải, bên bán giữ lại số", giai_thich: "Bên bán nộp lại cả đăng ký và biển số. Số trúng đấu giá được giữ lại để cấp khi bên bán đăng ký xe khác."}
+  - {id: loi_da_biet, ten: "Hư hỏng, tai nạn, ngập nước đã biết", kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, goi_nhap: "Đã thay đèn trước, xước sườn phải", nhac_trong: "Để trống thì văn bản ghi: bên bán không biết hư hỏng nào.", xet_chu: *xet_xe}
+  - {id: giay_to, ten: Giấy tờ và đồ kèm theo, kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, goi_nhap: "Hai chìa khoá, sổ bảo hành", giai_thich: "Đừng ghi đăng ký xe và biển số ở đây.", xet_chu: *xet_xe}
+  - {id: gia, ten: Giá bán, nhom: Giá và cách trả, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["giá bán", "giá xe", "giá mua", "số tiền", "giá"], dong_tu_goi: ["bán", "mua"], bat_buoc: true, goi_nhap: "15.000.000", giai_thich: "Ghi đúng giá thật hai bên thoả thuận."}
+  - id: cach_tra
+    ten: Trả tiền khi nào?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: khi_nhan, ten: Trả đủ khi nhận xe}
+      - {ma: khi_ky, ten: Trả đủ khi ký giấy này, nhac: "Bên mua trả hết trước khi nhận xe thì khó đòi lại tiền hơn nếu xe không đúng."}
+      - {ma: giu_lai, ten: "Trả khi nhận xe, giữ lại một phần tới khi bên bán xong thủ tục thu hồi", giai_thich: "Bên mua chỉ đăng ký tên mình được sau khi bên bán làm xong thủ tục thu hồi."}
+  - {id: tien_giu_lai, ten: Số tiền giữ lại, kieu: tien, dinh_danh: false, bat_buoc: true, khong_qua: gia, khi: {bang: {cach_tra: giu_lai}}}
+  - id: hinh_thuc_giao
+    ten: Cách trả tiền
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: chuyen_khoan, ten: Chuyển khoản}
+      - {ma: tien_mat, ten: Tiền mặt}
+  - {id: so_tai_khoan, ten: Số tài khoản của bên bán, kieu: so_tai_khoan, dinh_danh: true, nhan_che: STK, cua: ben_ban, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}, nhac_trong: "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: ngan_hang, ten: Ngân hàng, kieu: chu, dinh_danh: true, nhan_che: NGAN_HANG, cua: ben_ban, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}}
+  - {id: ngay_giao, ten: Ngày giao xe, nhom: Giao xe và sang tên, kieu: ngay, dinh_danh: false, ten_goi: ["ngày giao xe", "ngày giao"], bat_buoc: true, giai_thich: "Nên giao xe sau khi bên bán làm xong thủ tục thu hồi: xe chưa có đăng ký mới thì bên mua chưa đi được, trừ khi xin đăng ký xe tạm thời."}
+  - {id: noi_giao, ten: Nơi giao xe, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, cua: ca_hai, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - id: phi_sang_ten
+    ten: "Ai trả lệ phí sang tên, phí công chứng?"
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: ben_mua, ten: Bên mua trả, in_ra: "Bên mua"}
+      - {ma: ben_ban, ten: Bên bán trả, in_ra: "Bên bán"}
+  - {id: thoa_thuan_khac, ten: Thoả thuận khác, kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, xet_chu: *xet_xe}
+  - {id: ban_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_ban, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: ban_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_ban, tu_bo_nho: nam_sinh}
+  - {id: ban_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_ban, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: ban_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_ban, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: ban_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_ban}
+  - {id: mua_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_mua, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: mua_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_mua, tu_bo_nho: nam_sinh}
+  - {id: mua_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_mua, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: mua_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_mua, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: mua_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_mua}
+  - {id: ngay_ky, ten: Ngày ký, nhom: Ký kết, kieu: ngay, dinh_danh: false, nhac_trong: "Chưa biết ngày ký trước người chứng thực thì để trống, điền tay khi ký."}
+  - {id: noi_ky, ten: Nơi ký, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, cua: ca_hai, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
+van_ban:
+  quoc_hieu: ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc"]      # theo thói quen trình bày, không phải luật buộc
+  tieu_de: GIẤY BÁN XE
+  mo_dau: "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:"
+  sau_cac_ben: "Hai bên tự nguyện thoả thuận như sau:"
+  cach_in:                          # lời nhắc cạnh nút Tải Word, không in ra giấy
+    - chu: "Khoan ký. Hỏi trước nơi đăng ký xe có cần công chứng, chứng thực giấy này không: quy định hiện hành không nói rõ. Nên công chứng hoặc chứng thực trước khi làm thủ tục sang tên; khi đó hai bên mang giấy này, căn cước và đăng ký xe tới, rồi ký tại đó."
+    - khi: {bang: {so_huu: chung}}
+      chu: "Vợ hoặc chồng của bên bán cũng phải ký, nên đi cùng và mang theo căn cước, giấy đăng ký kết hôn."
+    - khi: {khac: {bien_dau_gia: ban_kem}}
+      chu: "Bên bán giữ lại đăng ký xe và biển số, không giao cho bên mua. Trong 30 ngày kể từ ngày làm giấy này, bên bán mang nộp ở nơi đăng ký xe để làm thủ tục thu hồi; quá hạn có thể bị phạt. Chưa thu hồi xong thì bên bán vẫn chịu trách nhiệm của chủ xe."
+    - khi: {bang: {bien_dau_gia: ban_kem}}
+      chu: "Biển số trúng đấu giá đi theo xe. Bên bán giữ lại đăng ký xe, không giao cho bên mua. Trong 30 ngày kể từ ngày làm giấy này, bên bán mang nộp ở nơi đăng ký xe để làm thủ tục thu hồi; quá hạn có thể bị phạt. Chưa thu hồi xong thì bên bán vẫn chịu trách nhiệm của chủ xe."
+# Luôn đủ 8 điều, chỉ các khoản bên trong đổi theo `khi`.
+dieu_khoan:
+  - tieu_de: Chiếc xe
+    khoan:
+      - {id: 1a, noi_dung: "Bên bán đồng ý bán và Bên mua đồng ý mua một chiếc {loai_xe}: {mo_ta_xe}."}
+      - {id: 1b, noi_dung: "Biển số: {bien_so}\nSố khung: {so_khung}\nSố máy: {so_may}"}
+      - {id: 1c, khi: {co: [loi_da_biet]}, noi_dung: "Xe đã qua sử dụng. Hư hỏng, tai nạn mà Bên bán đã cho Bên mua biết: {loi_da_biet}."}
+      - {id: 1c_trong, khi: {trong: [loi_da_biet]}, noi_dung: "Xe đã qua sử dụng. Bên bán cam kết không biết xe có hư hỏng, tai nạn nào ngoài hao mòn thông thường."}
+      - {id: 1d, khi: {co: [giay_to]}, noi_dung: "Giấy tờ, đồ vật giao kèm xe: {giay_to}."}
+      - {id: 1d_trong, khi: {trong: [giay_to]}, noi_dung: "Không có giấy tờ, đồ vật nào khác giao kèm xe."}
+  - tieu_de: Quyền bán xe
+    khoan:
+      - {id: 2a, noi_dung: "Bên bán cam kết mình là cá nhân đứng tên trên chứng nhận đăng ký xe; xe và giấy tờ xe hợp pháp; số khung, số máy không bị đục, sửa; xe không bị người khác tranh chấp, không đang thế chấp, cầm cố."}
+      - {id: 2b_rieng, khi: {bang: {so_huu: rieng}}, noi_dung: "Bên bán cam kết xe là tài sản riêng của mình, không phải tài sản chung với vợ, chồng hoặc người khác."}
+      - {id: 2b_chung, khi: {bang: {so_huu: chung}}, noi_dung: "Xe là tài sản chung của vợ chồng Bên bán. Vợ hoặc chồng của Bên bán đồng ý bán xe theo giấy này và ký xác nhận tại Điều 8."}
+      - {id: 2c, noi_dung: "Nếu người thứ ba có quyền sở hữu một phần hoặc toàn bộ xe thì Bên mua có quyền huỷ bỏ việc mua bán và yêu cầu Bên bán bồi thường thiệt hại."}
+  - tieu_de: Giá và cách trả tiền
+    khoan:
+      - {id: 3a, noi_dung: "Giá bán xe là {gia} đồng (bằng chữ: {gia|bang_chu})."}
+      - {id: 3b_khi_nhan, khi: {bang: {cach_tra: khi_nhan}}, noi_dung: "Bên mua trả đủ tiền ngay khi nhận xe."}
+      - {id: 3b_khi_ky, khi: {bang: {cach_tra: khi_ky}}, noi_dung: "Bên mua trả đủ tiền ngay khi ký giấy này."}
+      - {id: 3b_giu_lai, khi: {bang: {cach_tra: giu_lai}}, noi_dung: "Khi nhận xe, Bên mua trả tiền cho Bên bán và giữ lại {tien_giu_lai} đồng (bằng chữ: {tien_giu_lai|bang_chu}). Bên mua trả nốt số tiền này ngay khi Bên bán giao chứng nhận thu hồi nêu tại khoản {khoan:5b}."}
+      - {id: 3c, khi: {bang: {hinh_thuc_giao: tien_mat}}, noi_dung: "Tiền trả bằng tiền mặt. Nhận tiền xong, Bên bán ký giấy nhận tiền giao cho Bên mua."}
+      - {id: 3c_ck, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}, noi_dung: "Tiền được chuyển vào tài khoản sau của Bên bán:\nSố tài khoản: {so_tai_khoan}\nNgân hàng: {ngan_hang}\nChứng từ chuyển khoản thành công là căn cứ xác nhận Bên mua đã trả tiền."}
+      - {id: 3d, noi_dung: "Bên mua trả chậm thì phải trả thêm lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."}
+  - tieu_de: Giao xe
+    khoan:
+      - {id: 4a, noi_dung: "Bên bán giao xe vào ngày {ngay_giao}."}
+      - {id: 4b, noi_dung: "Địa điểm giao: {noi_giao}."}
+      - {id: 4c, noi_dung: "Khi nhận, Bên mua kiểm tra xe, đối chiếu số khung, số máy với chứng nhận đăng ký xe. Xe không đúng thoả thuận thì Bên mua có quyền không nhận, hoặc nhận và yêu cầu Bên bán khắc phục."}
+      - {id: 4d, noi_dung: "Hai bên thoả thuận Bên bán chịu rủi ro đối với xe trước khi giao, Bên mua chịu rủi ro kể từ thời điểm nhận xe."}
+      - {id: 4đ, noi_dung: "Giữa hai bên, vi phạm giao thông và thiệt hại do sử dụng xe trước thời điểm giao xe do Bên bán chịu, kể từ thời điểm giao xe do Bên mua chịu."}
+  - tieu_de: Giấy tờ, biển số và thủ tục sang tên
+    khoan:
+      - {id: 5a_nop_ca_hai, khi: {khac: {bien_dau_gia: ban_kem}}, noi_dung: "Bên bán giữ lại chứng nhận đăng ký xe và biển số xe, không giao cho Bên mua, và nộp cho cơ quan đăng ký xe khi làm thủ tục thu hồi."}
+      - {id: 5a_ban_kem, khi: {bang: {bien_dau_gia: ban_kem}}, noi_dung: "Xe được bán kèm theo biển số trúng đấu giá. Bên bán giữ lại chứng nhận đăng ký xe, không giao cho Bên mua, và nộp cho cơ quan đăng ký xe khi làm thủ tục thu hồi; biển số trúng đấu giá đi theo xe."}
+      - {id: 5b, noi_dung: "Trong thời hạn 30 ngày kể từ ngày làm giấy này, Bên bán làm thủ tục thu hồi tại cơ quan đăng ký xe, rồi giao chứng nhận thu hồi cho Bên mua ngay khi được cấp."}
+      - {id: 5c, noi_dung: "Bên mua cho Bên bán bản chà số khung, số máy nếu xe đã giao, và làm thủ tục đăng ký sang tên ngay sau khi nhận chứng nhận thu hồi."}
+      - {id: 5d, noi_dung: "Nếu Bên mua cần đi xe trong khi chờ sang tên, Bên bán đề nghị cơ quan đăng ký xe cấp chứng nhận đăng ký xe tạm thời khi làm thủ tục thu hồi."}
+      - {id: 5đ, noi_dung: "Lệ phí sang tên và phí công chứng, chứng thực (nếu có) do {phi_sang_ten} chịu."}
+      - {id: 5e, noi_dung: "Một bên không làm phần thủ tục của mình, gây thiệt hại cho bên kia thì phải bồi thường."}
+  - tieu_de: Chất lượng xe
+    khoan:
+      - {id: 6a, noi_dung: "Bên bán cung cấp cho Bên mua thông tin cần thiết về xe và cách sử dụng xe."}
+      - {id: 6b, noi_dung: "Sau khi mua mà phát hiện khuyết tật làm mất hoặc giảm sút giá trị sử dụng của xe, Bên mua phải báo ngay cho Bên bán và có quyền yêu cầu sửa chữa, đổi xe khác, giảm giá và bồi thường thiệt hại. Bên bán không chịu trách nhiệm về khuyết tật đã ghi tại Điều 1, khuyết tật mà Bên mua đã biết hoặc phải biết khi mua, và khuyết tật do lỗi của Bên mua."}
+      - {id: 6c, noi_dung: "Một bên vi phạm nghiêm trọng nghĩa vụ làm bên kia không đạt được mục đích mua bán thì bên kia có quyền huỷ bỏ việc mua bán, nhưng phải thông báo ngay. Khi đó hai bên trả lại cho nhau những gì đã nhận, và bên vi phạm phải bồi thường thiệt hại."}
+      - {id: 6d, khi: {co: [thoa_thuan_khac]}, noi_dung: "Thoả thuận khác: {thoa_thuan_khac}."}
+  - tieu_de: Thông báo và giải quyết tranh chấp
+    khoan:
+      - {id: 7a, khi: {co: [ban_dien_thoai, mua_dien_thoai]}, noi_dung: "Thông báo theo giấy này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu giấy này."}
+      - {id: 7a_trong_1, khi: {trong: [ban_dien_thoai]}, noi_dung: &van_ban "Thông báo theo giấy này gửi bằng văn bản."}
+      - {id: 7a_trong_2, khi: {co: [ban_dien_thoai], trong: [mua_dien_thoai]}, noi_dung: *van_ban}
+      - {id: 7b, noi_dung: "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."}
+  - tieu_de: Hiệu lực và chữ ký
+    khoan:
+      - {id: 8a, noi_dung: "Giấy này có hiệu lực từ thời điểm bên sau cùng ký, trừ trường hợp luật quy định khác."}
+      - {id: 8b, noi_dung: "Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên."}
+      - {id: 8c, noi_dung: "Giấy này lập thành 03 bản có giá trị như nhau: mỗi bên giữ 01 bản, 01 bản dùng để làm thủ tục đăng ký xe."}
+      - {id: 8d, khi: {bang: {so_huu: chung}}, noi_dung: "Tôi là vợ hoặc chồng của Bên bán, đã đọc giấy này và đồng ý bán chiếc xe là tài sản chung của vợ chồng tôi.\nHọ và tên: ……………………………………………………\nSố căn cước: ……………………………………………\nChữ ký: ……………………………………………………"}

@@ -75,7 +75,7 @@ NEXT_PUBLIC_DRAFTING=1
 ```
 
 `DRAFTING_TYPES` phải ghi rõ mã: hai mẫu này ở mức `thu_nghiem`, để trống thì không mẫu nào chạy. Mẫu `nhap` có ghi vào cũng không chạy.
-Mẫu thứ ba, giấy uỷ quyền (`uy_quyen_don_gian`), thêm sau: mục "Thêm giấy uỷ quyền" bên dưới.
+Mẫu thứ ba, giấy uỷ quyền (`uy_quyen_don_gian`), thêm sau: mục "Thêm giấy uỷ quyền" bên dưới. Đặt cọc, mua bán, dịch vụ, bán xe: mục "Thêm từng loại".
 
 **Lựa chọn thêm cho giai đoạn dùng thử.** Không thêm thì coi như tắt; bật sau cũng được, không cần build:
 
@@ -150,6 +150,70 @@ Chủ dự án duyệt để thử nghiệm ngày 26/12/2026; chưa có người
 
 Mẫu này không có nút [Rà soát bản này], vì bộ rà soát chưa có loại uỷ quyền. Muốn tắt riêng mẫu này: đưa dòng trên về `DRAFTING_TYPES=vay,xac_nhan_no` rồi chạy lại lệnh ở mục 3.
 
+## Thêm từng loại: đặt cọc, mua bán, dịch vụ, bán xe
+
+Chủ dự án duyệt bốn mẫu này để thử nghiệm ngày 26/12/2026; chưa có người có chuyên môn luật duyệt. **Bật từng loại một**, thử xong mới bật loại sau. Không cần build lại giao diện.
+Thứ tự nào cũng được. Tên loại chỉ hiện ở nút [Soạn văn bản], câu gợi ý và hướng dẫn lần đầu khi loại đó đang bật.
+
+**Chưa bật `thue_nha`:** mẫu chưa được duyệt, còn ở mức `nhap`. Ghi mã vào `DRAFTING_TYPES` cũng không chạy.
+
+### Bật một loại
+
+1. **[deploy]** Dán lại bốn dòng ở phần chuẩn bị, rồi xem bản **đang chạy** có lần duyệt của loại nào:
+
+   ```bash
+   for m in dat_coc mua_ban dich_vu ban_xe thue_nha; do echo "$m $(git -C $D/repo show $IMAGE_TAG:services/drafting/types/$m.yaml | grep -c '^chu_du_an_duyet: {')"; done
+   ```
+
+   Loại ra `1` thì bật được. Ra `0` thì chưa: chờ PR vào `main` và máy tự deploy xong. `thue_nha` ra `0` là đúng.
+2. **[deploy]** Trong `.env.prod`, **sửa dòng `DRAFTING_TYPES` đã có**: thêm dấu phẩy và mã mới ở cuối, không dấu cách, không thêm dòng thứ hai. Ví dụ thêm đặt cọc:
+
+   ```
+   DRAFTING_TYPES=vay,xac_nhan_no,uy_quyen_don_gian,dat_coc
+   ```
+
+   Giữ nguyên `DRAFTING_USERS`, đừng đặt `*`.
+3. **[deploy]** Tạo lại backend, trang gián đoạn khoảng 1–2 phút:
+
+   ```bash
+   $C up -d --no-build backend && $C ps backend
+   ```
+4. **[deploy]** Xem máy đã nhận đúng danh sách chưa:
+
+   ```bash
+   $C exec backend printenv DRAFTING_TYPES
+   ```
+
+### Kiểm, chung cho mọi loại
+
+1. Tải lại trang, bấm [Soạn văn bản]. Danh sách có đúng các loại đã bật, không có loại nào khác.
+2. Gõ câu ở cột "Phải ra thẻ". Thẻ có dòng "Mẫu thử nghiệm, chưa được người có chuyên môn luật duyệt."
+3. Điền dữ liệu giả, tạo văn bản, tải Word. Bản xem trước giống file Word; dòng "Mẫu thử nghiệm…" có ở đầu mọi trang.
+4. Gõ các câu ở cột "Không được ra thẻ của loại này".
+5. Gõ "soạn hợp đồng cho vay 10 triệu". Vẫn ra thẻ vay như trước.
+6. Tài khoản ngoài `DRAFTING_USERS` gõ lại câu ở mục 2: không có thẻ.
+
+### Thử riêng từng loại
+
+| Mã | Phải ra thẻ | Không được ra thẻ của loại này | Thử thêm trên thẻ | Nút [Rà soát bản này] |
+|---|---|---|---|---|
+| `dat_coc` | "soạn hợp đồng đặt cọc"; "soạn hợp đồng đặt cọc mua xe máy" | "đặt cọc rồi không mua nữa có lấy lại được tiền không?" | Chọn đặt cọc mua nhà đất, thuê nhà, mua đồ: phần mô tả đổi theo. Hạn ký trong quá khứ thì bị chặn | Có |
+| `mua_ban` | "soạn hợp đồng mua bán máy tính xách tay" | "soạn giấy bán xe máy"; "soạn hợp đồng bán nhà" | Ô món đồ gõ "xe máy cũ" hoặc "căn hộ tầng 5": bị chặn, có lời giải thích | Có |
+| `dich_vu` | "soạn hợp đồng dịch vụ thiết kế logo" | "hợp đồng dịch vụ khác hợp đồng lao động chỗ nào?" | Chọn làm theo giờ cố định, bên thuê quản lý hằng ngày: bị chặn | Có |
+| `ban_xe` | "soạn giấy bán xe máy" | "soạn hợp đồng đặt cọc mua xe máy"; "bán xe máy có cần công chứng không?" | Chọn xe mua lại chưa sang tên, xe đang thế chấp: bị chặn. Chọn xe là tài sản chung: có chỗ ký cho vợ hoặc chồng | Không: bộ rà soát chưa có loại này |
+
+- Nút [Rà soát bản này] còn cần `DOC_REVIEW_V2` đang bật. Bấm nút là gọi mô hình, mỗi lần khoảng 0,05 USD theo lần đo ngày 26/12/2026 (gpt-4.1, chưa gồm tìm web).
+- Câu gần với hai loại thì trợ lý hỏi lại, và câu hỏi đó có thể nêu cả loại chưa bật. Bấm vào loại chưa bật thì ra câu "Mình chưa soạn được loại này", không ra thẻ.
+- Kết quả thử 76 câu cho cả 8 loại: `docs/specs/drafting-v1/kiem-nhan-y-dinh-8-loai.md`.
+
+### Tắt riêng một loại
+
+1. **[deploy]** Dán lại bốn dòng ở phần chuẩn bị, xoá đúng mã đó (và một dấu phẩy) khỏi dòng `DRAFTING_TYPES`, giữ các mã khác. **Đừng để dòng trống**: trống là tắt mọi mẫu `thu_nghiem`.
+2. **[deploy]** `$C up -d --no-build backend && $C ps backend`
+3. Tải lại trang, bấm [Soạn văn bản]: loại đó không còn. Gõ câu ở cột "Phải ra thẻ": không ra thẻ.
+
+Văn bản loại đó đã lưu vào tài khoản vẫn mở, tải Word và xoá được. Không lưu mới được. Người đang điền dở thẻ của loại đó thì báo họ tải Word trước khi tắt.
+
 ## Bước 2. Bật lưu văn bản
 
 Chỉ làm khi bước 1 đã chạy tốt.
@@ -198,7 +262,7 @@ Mọi lệnh ở đây chạy ở **[deploy]**, sau khi dán bốn dòng ở ph�
 |---|---|---|
 | Ngừng soạn ngay | `DRAFTING=0` | `$C up -d --no-build backend` |
 | Ngừng với một người | bỏ uid khỏi `DRAFTING_USERS` | `$C up -d --no-build backend` |
-| Chỉ ngừng một loại | bỏ mã khỏi `DRAFTING_TYPES` | `$C up -d --no-build backend` |
+| Chỉ ngừng một loại (mục "Tắt riêng một loại") | bỏ mã khỏi `DRAFTING_TYPES` | `$C up -d --no-build backend` |
 | Ngừng gọi mô hình cho câu sửa | `DRAFTING_SUA_LLM=0` | `$C up -d --no-build backend` |
 | Ngừng hướng dẫn loại chưa có mẫu | `DRAFTING_HUONG_DAN=0` | `$C up -d --no-build backend` |
 | Ngừng lưu mới | `DRAFTING_STORAGE=0` | `$C up -d --no-build backend` |

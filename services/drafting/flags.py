@@ -47,3 +47,10 @@ def loai_bat() -> list[str]:
     if not ghi:
         return [ma for ma, t in T.LOAI.items() if t.muc == "da_duyet"]
     return [ma for ma, t in T.LOAI.items() if ma in ghi and t.muc in muc_duoc]
+
+
+def loai_moi() -> list[str]:
+    """Loại được mời soạn: đang bật và mở được thẻ. Mẫu đã qua `het_han` thì không mời nữa dù mã còn ghi trong DRAFTING_TYPES."""
+    from . import types as T
+
+    return [ma for ma in loai_bat() if T.LOAI[ma].co_mau]

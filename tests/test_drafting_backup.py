@@ -187,7 +187,7 @@ def that(mongo, tmp_path, monkeypatch):
             return r.stdout
 
         def tao(self, uid="a", tien="30.000.000"):
-            return self.kho.tao(uid, {"loai": "xac_nhan_no", "phien_ban_mau": 1, "vai_tro": "ben_vay", "ma_the": str(uuid.uuid4()), "dong_y": 2, "v": {"so_tien": tien}})["id"]
+            return self.kho.tao(uid, {"loai": "xac_nhan_no", "phien_ban_mau": 1, "vai_tro": "ben_vay", "ma_the": str(uuid.uuid4()), "dong_y": luu.cau_dong_y()["phien_ban"], "v": {"so_tien": tien}})["id"]
 
         def ids(self, uid="a"):
             return {x["id"] for x in self.kho.danh_sach(uid)["van_ban"]}

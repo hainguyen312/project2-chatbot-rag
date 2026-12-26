@@ -1,7 +1,7 @@
 {
  "ma": "thue_nha",
  "ten": "hợp đồng thuê nhà",
- "phien_ban": 1,
+ "phien_ban": 2,
  "muc": "nhap",
  "vai_tro": [
   {
@@ -295,38 +295,15 @@
     {
      "ma": "dong_ho",
      "ten": "Theo đồng hồ riêng",
-     "giai_thich": "Đọc đồng hồ của phòng rồi nhân với giá ghi trong hợp đồng.",
-     "nhac": "Giá điện cho người thuê nhà có quy định riêng của Nhà nước. Hỏi công ty điện lực trước khi chốt giá."
+     "giai_thich": "Lấy số trên đồng hồ của phòng nhân với giá bình quân của hoá đơn điện, nước tháng đó.",
+     "nhac": "Tổng tiền điện chủ nhà thu của sinh viên, người lao động thuê nhà không được vượt hoá đơn điện (Thông tư 60/2025/TT-BCT). Mỗi tháng hai bên nên cùng xem hoá đơn."
     },
     {
      "ma": "da_gom",
-     "ten": "Đã gồm trong giá thuê"
+     "ten": "Đã gồm trong giá thuê",
+     "nhac": "Chưa xác minh được cách tính gộp này có hợp với quy định về tiền điện của người thuê nhà không: tiền điện nằm trong giá thuê nên không so được với hoá đơn. Bạn hỏi công ty điện lực trước khi chọn."
     }
    ],
-   "dinh_danh": false
-  },
-  {
-   "id": "gia_dien",
-   "ten": "Giá điện mỗi kWh",
-   "kieu": "tien",
-   "bat_buoc": true,
-   "khi": {
-    "bang": {
-     "dien_nuoc": "dong_ho"
-    }
-   },
-   "dinh_danh": false
-  },
-  {
-   "id": "gia_nuoc",
-   "ten": "Giá nước mỗi m3",
-   "kieu": "tien",
-   "bat_buoc": true,
-   "khi": {
-    "bang": {
-     "dien_nuoc": "dong_ho"
-    }
-   },
    "dinh_danh": false
   },
   {
@@ -370,7 +347,6 @@
    "ten": "Bên thuê có được trả nhà sớm không?",
    "kieu": "chon",
    "bat_buoc": true,
-   "mac_dinh_gia_tri": "theo_luat",
    "lua_chon": [
     {
      "ma": "theo_luat",
@@ -748,7 +724,25 @@
        "dien_nuoc": "dong_ho"
       }
      },
-     "noi_dung": "Bên thuê trả tiền điện, nước theo số đo trên đồng hồ riêng, tính từ ngày nhận nhà. Giá điện: {gia_dien} đồng/kWh. Giá nước: {gia_nuoc} đồng/m3. Nhà nước có quy định mức giá thì áp dụng mức đó."
+     "noi_dung": "Bên thuê trả tiền điện, nước theo số đo trên đồng hồ riêng của nơi thuê, tính từ ngày nhận nhà. Tiền điện mỗi tháng bằng số kWh trên đồng hồ riêng nhân với giá điện bình quân của tháng đó. Giá điện bình quân bằng tổng số tiền chia cho tổng số kWh trên hoá đơn tiền điện tháng đó."
+    },
+    {
+     "id": "5a_nuoc",
+     "khi": {
+      "bang": {
+       "dien_nuoc": "dong_ho"
+      }
+     },
+     "noi_dung": "Tiền nước mỗi tháng bằng số m3 trên đồng hồ riêng nhân với giá nước bình quân của tháng đó. Giá nước bình quân bằng tổng số tiền chia cho tổng số m3 trên hoá đơn tiền nước tháng đó."
+    },
+    {
+     "id": "5a_tran",
+     "khi": {
+      "bang": {
+       "dien_nuoc": "dong_ho"
+      }
+     },
+     "noi_dung": "Tổng tiền điện Bên cho thuê thu của tất cả những người thuê dùng chung một hoá đơn không được vượt quá số tiền trên hoá đơn đó. Tiền nước cũng áp dụng như vậy. Mỗi tháng, Bên cho thuê cho Bên thuê xem hoá đơn điện, hoá đơn nước dùng để tính tiền."
     },
     {
      "id": "5a_gom",

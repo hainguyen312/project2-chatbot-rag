@@ -54,9 +54,11 @@ it.each([["vay", VAY, CHUNG, BIEN_THE], ["xac_nhan_no", NO, NO_CHUNG, BIEN_THE_N
 const THEM: Record<string, [string, string, string, GiaTri][]> = {
   dat_coc: [["dc4", "ben_dat_coc", "đặt cọc dịch vụ, chỉ trả lại cọc", { loai_viec: "dich_vu", khi_tu_choi: "chi_tra_coc" }]],
   thue_nha: [["tn4", "ben_thue", "báo trước 15 ngày, trả một lần, không cọc", { bao_truoc: "ngay_15", ky_tra: "mot_lan", co_coc: "khong" }]],
+  mua_ban: [["mb4", "ben_mua", "nhận trước trả sau, bên mua chịu vận chuyển, không bảo hành", { cach_tra: "tra_sau", phi_giao: "ben_mua", bao_hanh: "khong" }]],
+  dich_vu: [["dv4", "ben_su_dung_dich_vu", "trả theo buổi, không tạo ra sản phẩm", { cach_lam: "theo_lich", cach_tinh: "theo_buoi", san_pham: "khong_co" }]],
 };
-const DAU_MA: Record<string, string> = { dat_coc: "dc", thue_nha: "tn" };
-it.each(Object.keys(MAU_MOI))("file biến thể khớp mẫu mới: %s", async (ma) => {
+const DAU_MA: Record<string, string> = { dat_coc: "dc", thue_nha: "tn", mua_ban: "mb", dich_vu: "dv" };
+it.each(Object.keys(MAU_MOI).filter((ma) => !MAU_MOI[ma].khong_ra_soat))("file biến thể khớp mẫu mới: %s", async (ma) => {
   const m = MAU_MOI[ma], ds = [...m.word.map(([ten, ben, v], i) => [`${DAU_MA[ma]}${i + 1}`, ben, ten.replace(/^\d\. /, ""), v] as const), ...THEM[ma].map(([id, ben, mo_ta, v]) => [id, ben, mo_ta, { ...m.day_du, ...v }] as const)];
   const ra = ds.map(([id, ben, mo_ta, v]) => {
     const that = chuThuan(dungVanBan(m.mau, v));

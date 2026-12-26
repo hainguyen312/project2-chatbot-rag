@@ -50,10 +50,12 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 - **Căn cứ:** kho Pháp Điển **chưa có** Luật Nhà ở 2023 → dùng văn bản hợp nhất chính thức, ghi URL và ngày mở vào YAML;
   luật này đã được sửa đổi sau 2023, phải đọc bản mới nhất.
 - **Hình thức:** văn bản; không buộc công chứng. Nhắc bên cho thuê về đăng ký tạm trú, thuế (chỉ nhắc, không tư vấn).
+- **Điện, nước:** không có ô giá cố định. Đồng hồ riêng thì tính theo giá bình quân trên hoá đơn tháng đó, tổng thu không vượt hoá đơn
+  (Thông tư 60/2025/TT-BCT Điều 12 khoản 5 điểm c).
 
 ## dat_coc: Hợp đồng đặt cọc (Điều 328)
 
-Đã có mẫu ở mức `nhap`: `types/dat_coc.yaml`, bảng `doi-chieu/dat_coc.md`.
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/dat_coc.yaml`, bảng `doi-chieu/dat_coc.md`.
 
 - **Trường:** ◆ đặt cọc để làm gì (giao kết/thực hiện hợp đồng nào); ◆ số tiền cọc; ◆ hạn ký hợp đồng chính; mô tả tài
   sản; giá dự kiến; cách xử lý khi một bên từ chối (mặc định theo luật).
@@ -62,21 +64,29 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## mua_ban: Mua bán đồ dùng (Điều 430–454)
 
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/mua_ban.yaml`, bảng `doi-chieu/mua_ban.md`. Danh sách chặn xét ở mọi ô chữ tự gõ.
+
 - **Trường:** ◆ món đồ; tình trạng; ◆ giá; ◆ ngày giao; cách trả; bảo hành; nguồn gốc.
 - **Loại trừ:** nhà đất, xe có đăng ký, động vật hoang dã, vũ khí, thuốc, hàng cấm → không dựng thẻ.
 
-## ban_xe: Giấy bán xe (Thông tư 79/2024/TT-BCA Điều 6, 12, 16 và các thông tư sửa đổi)
+## ban_xe: Giấy bán xe (Thông tư 79/2024/TT-BCA Điều 6, 12, 16, 17; Luật 36/2024 Điều 38, 39; Luật Hôn nhân và gia đình Điều 26, 33, 35)
 
-- **Trường:** ◆ loại xe, nhãn hiệu; ◆ biển số; ◆ số khung; ◆ số máy; ◆ giá; ngày giao; xe có thế chấp không.
-- **Chưa rõ, phải xác minh trước khi viết mẫu:** giấy của cá nhân có buộc công chứng/chứng thực để sang tên không. Các
-  trang tra ngày 23/12/2026 nói ngược nhau; thông tư đã sửa nhiều lần (13/2025, 51/2025, 37/2026, 62/2026, có nhắc tới
-  105/2026). Đọc bản hợp nhất hoặc hỏi cơ quan đăng ký xe. Trong lúc chưa rõ: khuyên công chứng/chứng thực.
-- **Nhắc:** người bán giữ đăng ký và biển số để làm thủ tục thu hồi trong 30 ngày.
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/ban_xe.yaml`, bảng `doi-chieu/ban_xe.md`.
+
+- **Trường:** ◆ ai đứng tên; ◆ có thế chấp, tranh chấp không; ◆ của riêng hay của chung vợ chồng; ◆ loại xe, nhãn hiệu; ◆ biển số; ◆ số khung; ◆ số máy; ◆ giá; ngày giao.
+- **Chủ dự án chốt 26/12/2026:**
+  - Không khẳng định "bắt buộc" hay "không cần" công chứng, chứng thực. Thẻ ghi quy định không nói rõ, nên làm, hỏi trước nơi đăng ký xe, và khoan ký.
+  - Chỉ dùng khi bên bán là cá nhân đứng tên trên đăng ký xe. Xe công ty, xe mua lại chưa sang tên, xe thế chấp hoặc tranh chấp: không tạo văn bản, chỉ chỗ để hỏi.
+- **Điều 6 khoản 5 Thông tư 79/2024:** bên bán giữ lại đăng ký và biển số, nộp khi làm thủ tục thu hồi, trong 30 ngày kể từ ngày làm giấy. Bán kèm biển số trúng đấu giá thì
+  chỉ nộp đăng ký.
+- **Xe chung vợ chồng:** mẫu có chỗ cho người còn lại cùng ký. Chủ dự án đã quyết giữ (26/12/2026).
 
 ## dich_vu: Dịch vụ cá nhân (Điều 513–521)
 
+Đã có mẫu ở mức `thu_nghiem` (chủ dự án duyệt 26/12/2026): `types/dich_vu.yaml`, bảng `doi-chieu/dich_vu.md`.
+
 - **Trường:** ◆ công việc; ◆ kết quả bàn giao; ◆ thù lao; ◆ hạn; tạm ứng; số lần sửa; quyền với sản phẩm.
-- **Bẫy:** có dấu hiệu quan hệ lao động (giờ làm cố định, chịu quản lý, trả lương tháng) → nhắc, dẫn sang hỏi đáp.
+- **Bẫy:** có dấu hiệu quan hệ lao động → dẫn sang hỏi đáp. Chọn giờ cố định, bên thuê quản lý hằng ngày thì chặn; tính tiền theo tháng thì nhắc.
 
 ## Danh mục kiểm tay cho mỗi mẫu
 

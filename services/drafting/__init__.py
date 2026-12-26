@@ -47,11 +47,11 @@ def ra_the(kq: Optional[KetQua]) -> bool:
 
 def meta(kq: Optional[KetQua]) -> dict[str, str]:
     """Thêm vào meta của câu trả lời thường: loại để hiện nút [Soạn văn bản này] (bước 6)."""
-    return {"soan_loai": kq.loai} if kq and kq.nhanh == "hoi_dap" and kq.loai in flags.loai_bat() else {}
+    return {"soan_loai": kq.loai} if kq and kq.nhanh == "hoi_dap" and kq.loai in flags.loai_moi() else {}
 
 
 def the_draft(kq: KetQua) -> dict[str, Any]:
-    return su_kien.dung(kq, flags.loai_bat())
+    return su_kien.dung(kq, flags.loai_moi())
 
 
 def khai_bao(ma: str, uid: str) -> Optional[dict[str, Any]]:
