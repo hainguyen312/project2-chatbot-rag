@@ -4,6 +4,7 @@
  * Giá trị người dùng điền chỉ ở state của thẻ và sessionStorage; các hàm báo ra ngoài (onPatch, onPick…) chỉ mang mã thẻ và trạng thái.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { CalendarDays, FileText, X } from "lucide-react";
 import { NHAC_BEN_KIA } from "@/components/chat/DraftLuu";
 import { bangChu, dongMuc, dungVanBan } from "@/lib/draft-build";
@@ -12,6 +13,7 @@ import {
   HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
   readMemory, theoDoiBan, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
+import { caHang, gapDuoc } from "@/lib/draft-gon";
 import { oNgoaiTep } from "@/lib/draft-tep";
 import { useTinhTrang } from "@/lib/draft-luu";
 import { botKhay, oNhan, tuDien, useKhay, type MucKhay } from "@/lib/chan-gui";
@@ -106,6 +108,10 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
   const [nho, setNho] = useState<BoNho>({});
   const [cham, setCham] = useState<Record<string, true>>({});
   const [daBam, setDaBam] = useState(() => !!ban.tu_tep);
+  /** Nhóm đang mở phần thông tin thêm. */
+  const [moNhom, setMoNhom] = useState<Record<string, boolean>>({});
+  /** Ô người dùng đã gõ vào: xoá trắng thì vẫn hiện, chỉ gập lại khi bấm [Thu gọn]. */
+  const [daGo, setDaGo] = useState<Record<string, boolean>>({});
   /** Câu báo cạnh nút tạo: chưa đổi gì, hoặc chưa cất được. */
   const [bao, setBao] = useState<{ chu: string; loi?: boolean } | null>(null);
   const [dangTao, setDangTao] = useState(false);
@@ -170,6 +176,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
 
   const sua = (id: string, g: string) => {
     setBao(null);
+    setDaGo((d) => (d[id] ? d : { ...d, [id]: true }));
     setBan((b) => { const nguon = { ...b.nguon }; delete nguon[id]; return { ...b, v: { ...b.v, [id]: g }, nguon }; });
   };
   const chonVaiTro = (ma: string) => { setBao(null); setBan((b) => (mau ? dienBoNho(mau, nho, { ...b, vai_tro: ma }) : b)); };
@@ -222,6 +229,16 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
     );
   }
 
+  const nhacO = (t: TruongMau) => kq?.nhac[t.id] ?? (t.tu_bo_nho === "nam_sinh" && nho.hai_nam_sinh && t.ben === ban.vai_tro && !ban.v[t.id] ? HAI_NAM_SINH : undefined);
+  /** Ô đang trống, không lỗi, không có lời nhắc thì gập được. Giá trị vào ô bằng đường nào thì ô cũng tự hiện. */
+  const dangGap = (t: TruongMau) => gapDuoc(t) && !(ban.v[t.id] ?? "").trim() && !kq?.loi[t.id] && !nhacO(t);
+  function batTatNhom(khoa: string, mo: boolean, o: TruongMau[]) {
+    flushSync(() => {
+      setMoNhom((m) => ({ ...m, [khoa]: mo }));
+      if (!mo) setDaGo((d) => ({ ...d, ...Object.fromEntries(o.map((t) => [t.id, false])) }));
+    });
+    if (mo) document.getElementById(`${gid}${o[0].id}`)?.querySelector<HTMLElement>("input")?.focus();      // ô mới hiện nằm phía trên nút
+  }
   const nhom: { ten: string; ben?: string; o: TruongMau[] }[] = [];
   for (const t of hien) {
     const cuoi = nhom.at(-1);
@@ -261,7 +278,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
 
       {mau && kq && (
         <>
-          <div className="mt-3 space-y-1.5 text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+          <div className="mt-2 space-y-1 text-[13px] leading-normal" style={{ color: "var(--text-secondary)" }}>
             {mat && <p role="status" style={{ color: "var(--text-primary)" }}>Phần bạn đã điền trước đây không còn, vì nó chỉ được giữ trong thẻ trình duyệt cũ. Bạn điền lại giúp mình nhé.</p>}
             <p>Thông tin bạn điền chỉ nằm trên trình duyệt này.</p>
             <p>Nhập tên, số giấy tờ vào ô bên dưới, không cần gõ vào tin nhắn. Đóng tab là mất phần đang điền dở. {vanBan ? "Cập nhật" : "Tạo"} xong, file Word tự tải về máy bạn.{luuDuoc ? " Tạo xong, bạn có thể tự bấm lưu văn bản vào tài khoản." : ""}</p>
@@ -274,9 +291,9 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
 
           {khay.length > 0 && <KhayGiu mau={mau} khay={khay} v={ban.v} hien={hien} onDien={(id, m) => { sua(id, m.chu); botKhay(uid, chatId, [m]); }} onBo={(m) => botKhay(uid, chatId, [m])} />}
 
-          <fieldset id={`${gid}${VAI_TRO}`} data-truong={VAI_TRO} className="mt-5 min-w-0" aria-describedby={daBam && kq.thieu.includes(VAI_TRO) ? `${gid}${VAI_TRO}-loi` : undefined}>
+          <fieldset id={`${gid}${VAI_TRO}`} data-truong={VAI_TRO} className="mt-3 min-w-0" aria-describedby={daBam && kq.thieu.includes(VAI_TRO) ? `${gid}${VAI_TRO}-loi` : undefined}>
             <legend className="text-sm font-medium">Bạn là bên nào?<BatBuoc /></legend>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="mt-1.5 flex flex-wrap gap-2">
               {mau.vai_tro.map((r) => (
                 <LuaChonRadio key={r.ma} name={`${gid}-vt`} ma={r.ma} ten={r.ten} chon={ban.vai_tro === r.ma} onChon={chonVaiTro} />
               ))}
@@ -284,22 +301,36 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
             {daBam && kq.thieu.includes(VAI_TRO) && <Loi id={`${gid}${VAI_TRO}-loi`}>Bạn chọn giúp mình là bên nào.</Loi>}
           </fieldset>
 
-          {nhom.map((n) => (
-            <section key={`${n.ten}${n.ben ?? ""}`} aria-label={n.ten} className="mt-6 pt-5" style={{ borderTop: "1px solid var(--border)" }}>
-              <h4 className="text-[15px] font-semibold">{n.ten}{n.ben && n.ben === ban.vai_tro ? " (bạn)" : ""}</h4>
-              <div className="mt-3 grid gap-x-4 gap-y-4 sm:grid-cols-2">
-                {n.o.map((t) => (
-                  <O key={t.id} t={t} goc={gid} ban={ban} x={x}
-                    loi={kq.loi[t.id] && (cham[t.id] || daBam || t.tran || t.khong_qua || t.xet_chu || t.kieu === "chon") ? kq.loi[t.id] : daBam && kq.thieu.includes(t.id) ? "Mục này cần điền." : undefined}
-                    nhac={kq.nhac[t.id] ?? (t.tu_bo_nho === "nam_sinh" && nho.hai_nam_sinh && t.ben === ban.vai_tro && !ban.v[t.id] ? HAI_NAM_SINH : undefined)}
-                    onSua={sua} onRoi={(id) => setCham((c) => (c[id] ? c : { ...c, [id]: true }))} />
-                ))}
-              </div>
-            </section>
-          ))}
+          {/* Số cột theo bề ngang của thẻ, không theo màn hình: thẻ hẹp lại khi mở khung xem trước */}
+          <div className="@container">
+            {nhom.map((n) => {
+              const khoa = `${n.ten}${n.ben ?? ""}`, mo = !!moNhom[khoa], gap = n.o.filter(dangGap), an = mo ? [] : gap.filter((t) => !daGo[t.id]);
+              const hienRa = n.o.filter((t) => !an.includes(t)), ca = caHang(hienRa), oGap = mo ? gap : an;
+              const tenO = oGap.map((t) => t.ten[0].toLowerCase() + t.ten.slice(1)).join(", ");
+              return (
+                <section key={khoa} aria-label={n.ten} className="mt-3 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
+                  <h4 className="text-[15px] font-semibold">{n.ten}{n.ben && n.ben === ban.vai_tro ? " (bạn)" : ""}</h4>
+                  <div className="mt-1.5 grid gap-x-4 gap-y-2.5 @md:grid-cols-2">
+                    {hienRa.map((t) => (
+                      <O key={t.id} t={t} goc={gid} ban={ban} x={x} ca={ca.has(t.id)}
+                        loi={kq.loi[t.id] && (cham[t.id] || daBam || t.tran || t.khong_qua || t.xet_chu || t.kieu === "chon") ? kq.loi[t.id] : daBam && kq.thieu.includes(t.id) ? "Mục này cần điền." : undefined}
+                        nhac={nhacO(t)} onSua={sua} onRoi={(id) => setCham((c) => (c[id] ? c : { ...c, [id]: true }))} />
+                    ))}
+                  </div>
+                  {oGap.length > 0 && (
+                    <button type="button" aria-expanded={mo} onClick={() => batTatNhom(khoa, !mo, oGap)}
+                      className="-mx-2 mt-1 min-h-9 scroll-mb-32 rounded-lg px-2 py-1.5 text-left text-sm outline-none hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)] any-pointer-coarse:min-h-10"
+                      style={{ color: "var(--accent)" }}>
+                      {mo ? <>Thu gọn<span className="sr-only">: {tenO}</span></> : `+ Thêm thông tin (${oGap.length}): ${tenO}`}
+                    </button>
+                  )}
+                </section>
+              );
+            })}
+          </div>
 
           {/* Dính ở đáy vùng cuộn của hội thoại, phía trên ô chat. Ô nhập có scroll-margin nên được đưa lên trên thanh này khi nhận tiêu điểm. */}
-          <div data-thanh-tao className="sticky bottom-0 z-[5] -mx-4 -mb-4 mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-xl px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5"
+          <div data-thanh-tao className="sticky bottom-0 z-[5] -mx-4 -mb-4 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-xl px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5"
             style={{ borderTop: "1px solid var(--border)", background: "var(--bg-surface)" }}>
             <button type="submit" disabled={dangTao} className={nut} style={chinh}>{vanBan ? "Cập nhật" : "Tạo văn bản"}</button>
             <p aria-live="polite" className="min-w-0 flex-1 basis-40 text-sm" style={{ color: bao?.loi ? "var(--danger-text)" : !con && !bao ? "var(--ok-text)" : "var(--text-secondary)" }}>
@@ -325,7 +356,7 @@ function KhayGiu({ mau, khay, v, hien, onDien, onBo }: {
   return (
     <section aria-label="Thông tin lấy từ tin nhắn" className="mt-4 rounded-lg px-3.5 py-3" style={{ background: "var(--bg-hover)" }}>
       <h4 className="text-sm font-semibold">Thông tin lấy từ tin nhắn của bạn</h4>
-      <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Chỉ nằm trên trình duyệt này. Bấm để điền vào đúng ô.</p>
+      <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Bấm để điền vào đúng ô.</p>
       <ul className="mt-1">
         {khay.map((m) => {
           const os = oNhan(mau, m.loai), an = os.filter((t) => !hien.some((h) => h.id === t.id));
@@ -350,20 +381,20 @@ function KhayGiu({ mau, khay, v, hien, onDien, onBo }: {
 
 const BatBuoc = () => <><span aria-hidden style={{ color: "var(--danger-text)" }}> *</span><span className="sr-only"> (bắt buộc)</span></>;
 const Loi = ({ id, children }: { id: string; children: React.ReactNode }) => (
-  <p id={id} role="alert" className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--danger-text)" }}>{children}</p>
+  <p id={id} role="alert" className="mt-1 text-[13px] leading-normal" style={{ color: "var(--danger-text)" }}>{children}</p>
 );
 
 function LuaChonRadio({ name, ma, ten, giai_thich, chon, onChon }: {
   name: string; ma: string; ten: string; giai_thich?: string; chon: boolean; onChon: (ma: string) => void;
 }) {
   return (
-    <label className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm"
+    <label className={`flex min-h-9 min-w-0 max-w-full cursor-pointer items-start gap-2 rounded-lg px-2.5 py-[7px] text-sm any-pointer-coarse:min-h-10 any-pointer-coarse:py-[9px] ${giai_thich ? "" : "self-start"}`}
       style={{ border: `1px solid ${chon ? "var(--accent)" : "var(--border-strong)"}`, background: chon ? "var(--accent-light)" : "transparent" }}>
       <input type="radio" name={name} value={ma} checked={chon} onChange={() => onChon(ma)} aria-labelledby={`${name}-${ma}-ten`} aria-describedby={giai_thich ? `${name}-${ma}` : undefined}
         className="mt-0.5 h-4 w-4 shrink-0 scroll-mb-40 scroll-mt-12 accent-[var(--accent)]" />
       <span className="min-w-0">
         <span id={`${name}-${ma}-ten`}>{ten}</span>
-        {giai_thich && <span id={`${name}-${ma}`} className="mt-0.5 block text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>{giai_thich}</span>}
+        {giai_thich && <span id={`${name}-${ma}`} className="mt-0.5 block text-[13px] leading-normal" style={{ color: "var(--text-secondary)" }}>{giai_thich}</span>}
       </span>
     </label>
   );
@@ -385,10 +416,11 @@ function Lich({ nhan, iso, onChon }: { nhan: string; iso: string; onChon: (iso: 
 }
 
 /** Một ô: nhãn, nhãn nguồn, ô nhập, dòng phụ (đổi đơn vị, đọc số), nhắc, lỗi. */
-function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
-  t: TruongMau; goc: string; ban: BanCat; x: Record<string, string>; loi?: string; nhac?: string;
+function O({ t, goc, ban, x, ca, loi, nhac, onSua, onRoi }: {
+  t: TruongMau; goc: string; /** Chiếm cả hàng. */ ca: boolean; ban: BanCat; x: Record<string, string>; loi?: string; nhac?: string;
   onSua: (id: string, g: string) => void; onRoi: (id: string) => void;
 }) {
+  const cot = ca ? "@md:col-span-2" : "";
   const id = `${goc}${t.id}`, g = ban.v[t.id] ?? "", nguon = ban.nguon[t.id];
   const nhanNguon = nguon && g && (
     <span className="rounded px-1.5 py-0.5 text-xs" style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>{NHAN_NGUON[nguon]}</span>
@@ -396,8 +428,8 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
   if (t.tinh) {
     const n = tinhRa(t, x);
     return (
-      <div id={id} data-truong={t.id} role="group" aria-label={t.ten} className="min-w-0">
-        <p className="mb-1.5 text-sm font-medium">{t.ten}</p>
+      <div id={id} data-truong={t.id} role="group" aria-label={t.ten} className={`min-w-0 ${cot}`}>
+        <p className="mb-1 text-sm font-medium">{t.ten}</p>
         <p aria-live="polite" className="flex min-h-10 flex-col justify-center text-sm">
           {n === null ? <span style={{ color: "var(--text-secondary)" }}>App tự tính khi có đủ hai số tiền.</span>
             : <><span>{chamNghin(String(n))} đồng</span><span className="text-[13px]" style={{ color: "var(--text-secondary)" }}>App tự tính. Bạn kiểm tra lại giúp mình.</span></>}
@@ -413,17 +445,18 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
   const duoi = (
     <>
       {phuChu && <p id={`${id}-phu`} className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>{phuChu}</p>}
-      {nhac && !loi && <p id={`${id}-nhac`} role="status" className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>Lưu ý: {nhac}</p>}
+      {nhac && !loi && <p id={`${id}-nhac`} role="status" className="mt-1 text-[13px] leading-normal" style={{ color: "var(--text-secondary)" }}>Lưu ý: {nhac}</p>}
       {loi && <Loi id={`${id}-loi`}>{loi}</Loi>}
     </>
   );
 
   if (t.kieu === "chon") {
-    const dai = t.lua_chon!.some((c) => c.giai_thich) || t.lua_chon!.length > 2;
+    // Có giải thích thì xếp cột đều nhau, tối đa ba cột; bốn lựa chọn thì hai cột cho khỏi lẻ
+    const cotDeu = t.lua_chon!.some((c) => c.giai_thich) ? { gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, max(12.5rem, ${t.lua_chon!.length === 4 ? 40 : 30}%)), 1fr))` } : undefined;
     return (
-      <fieldset id={id} data-truong={t.id} className="min-w-0 sm:col-span-2" aria-describedby={moTa}>
+      <fieldset id={id} data-truong={t.id} className={`min-w-0 ${cot}`} aria-describedby={moTa}>
         <legend className="text-sm font-medium">{t.ten}{t.bat_buoc && <BatBuoc />} {nhanNguon}</legend>
-        <div className={`mt-2 grid gap-2 ${dai ? "" : "sm:grid-cols-2"}`}>
+        <div className={`mt-1 gap-2 ${cotDeu ? "grid" : "flex flex-wrap"}`} style={cotDeu}>
           {t.lua_chon!.map((c) => <LuaChonRadio key={c.ma} name={id} {...c} chon={g === c.ma} onChon={(ma) => onSua(t.id, ma)} />)}
         </div>
         {duoi}
@@ -445,10 +478,9 @@ function O({ t, goc, ban, x, loi, nhac, onSua, onRoi }: {
       }} className={`${oNhap} ${ngay ? "pr-11" : ""}`}
       style={{ background: "var(--bg-input)", border: `1px solid ${loi ? "var(--danger-text)" : "var(--border-strong)"}`, color: "var(--text-primary)" }} />
   );
-  const rong = t.kieu === "chu" && !t.tu_bo_nho;
   return (
-    <div id={id} data-truong={t.id} className={`min-w-0 ${rong ? "sm:col-span-2" : ""}`}>
-      <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+    <div id={id} data-truong={t.id} className={`min-w-0 ${cot}`}>
+      <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
         <label htmlFor={`${id}-o`} className="text-sm font-medium">{t.ten}{t.bat_buoc && <BatBuoc />}</label>
         {nhanNguon}
       </div>

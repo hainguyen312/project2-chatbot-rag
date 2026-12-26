@@ -53,7 +53,7 @@ describe("thẻ điền", () => {
     expect(o("so_tien").value).toBe("500.000.001");
     expect(screen.queryByText("Từ tin nhắn của bạn")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Bên vay" }));
-    expect([o("vay_nam_sinh").value, o("cho_vay_nam_sinh").value]).toEqual(["1990", ""]);
+    expect([o("vay_nam_sinh").value, o("cho_vay_nam_sinh")]).toEqual(["1990", null]);      // ô còn trống thì gập
     expect(screen.getByText("Từ bộ nhớ")).toBeTruthy();
     expect(screen.getByText("Còn 6 mục cần điền")).toBeTruthy();
   });

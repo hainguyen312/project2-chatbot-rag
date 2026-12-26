@@ -98,7 +98,7 @@ describe("trang chat, đã có thẻ", () => {
     expect(screen.queryByRole("region", { name: "Thông tin lấy từ tin nhắn" })).toBeNull();
     await guiCau("số 0912345678 gọi không ai nghe thì sao");
     await bam("Điền vào thẻ");
-    expect([o("vay_dien_thoai")!.value, o("cho_vay_dien_thoai")!.value]).toEqual(["", ""]);
+    expect([o("vay_dien_thoai"), o("cho_vay_dien_thoai")]).toEqual([null, null]);      // còn trống nên đang gập
     await bam(/^Bên cho vay: .*điện thoại/);
     expect(o("cho_vay_dien_thoai")!.value).toBe("0912345678");
     sach(TEN, SO, "0912345678");
