@@ -91,7 +91,7 @@ def test_trial_level_runs_only_when_named(monkeypatch):
 
 
 def test_levels_and_sources():
-    assert {ma for ma, t in T.LOAI.items() if t.muc == "thu_nghiem"} == {"vay", "xac_nhan_no", "uy_quyen_don_gian"}      # chủ dự án duyệt 24 và 26/12/2026
+    assert {ma for ma, t in T.LOAI.items() if t.muc == "thu_nghiem"} == {"vay", "xac_nhan_no", "uy_quyen_don_gian", "dat_coc", "mua_ban", "dich_vu", "ban_xe"}      # chủ dự án duyệt 24 và 26/12/2026
     assert all(t.khai_bao["nguoi_duyet"] is None for t in T.LOAI.values())                             # chưa có người có chuyên môn luật
     goc = {**yaml.safe_load((ROOT / "services/drafting/types/vay.yaml").read_text(encoding="utf-8")), "chu_du_an_duyet": None}
     assert goc["ai_doi_chieu"] and T.doc_loai(goc).muc == "nhap"                                        # AI đối chiếu xong vẫn là nhap
@@ -374,3 +374,44 @@ def test_tier_2_prompt_is_unchanged_until_measured():
 
 def test_eval_knows_every_out_of_scope_type():
     assert set(E.NGOAI) == set(T.NGOAI) and set(E.LOAI) == set(T.LOAI)
+
+# ── Chỉ mời soạn loại đang bật ───────────────────────────────────────────────
+@pytest.mark.parametrize("bat", [["vay"], ["dat_coc", "mua_ban"], ["vay", "xac_nhan_no", "uy_quyen_don_gian", "dat_coc", "mua_ban", "ban_xe", "dich_vu"]])
+def test_only_enabled_types_are_offered(monkeypatch, bat):
+    """Câu hỏi chung, câu "hiện mình soạn được", danh sách ở nút [Soạn văn bản] và nút dưới câu trả lời: không nơi nào mời loại chưa bật."""
+    from services.drafting import su_kien
+    monkeypatch.setenv(flags.DRAFTING, "1")
+    monkeypatch.setenv(flags.USERS, "u1")
+    monkeypatch.delenv(flags.ALLOW_NHAP, raising=False)
+    monkeypatch.setenv(flags.TYPES, ",".join([*bat, "thue_nha"]))                                    # thue_nha còn nháp: ghi mã vào cũng không được mời
+    e = drafting.the_draft(intent.KetQua("lam_ro"))
+    assert [c["loai"] for c in e["lua_chon"]] == [x for x in T.THU_TU if x in bat] + [None]
+    cau = e["lua_chon"][-1]["loi"]
+    assert all((T.LOAI[x].ten in cau) == (x in bat) for x in T.THU_TU)
+    assert [x["ma"] for x in su_kien.danh_sach(flags.loai_bat())] == [x for x in T.THU_TU if x in bat]
+    for x in T.THU_TU:
+        assert drafting.meta(intent.KetQua("hoi_dap", x)) == ({"soan_loai": x} if x in bat else {})
+        assert drafting.the_draft(intent.KetQua("ro", x))["the"] == ("dien" if x in bat else "huong_dan")
+
+
+def test_expired_template_is_no_longer_offered(monkeypatch):
+    from datetime import date
+    monkeypatch.setenv(flags.DRAFTING, "1")
+    monkeypatch.setenv(flags.USERS, "u1")
+    monkeypatch.setenv(flags.ALLOW_NHAP, "1")
+    monkeypatch.setenv(flags.TYPES, "vay,thue_nha")
+    assert flags.loai_moi() == ["vay", "thue_nha"]
+    monkeypatch.setattr(T, "hom_nay", lambda: date(2027, 7, 1))
+    e = drafting.the_draft(intent.KetQua("lam_ro"))
+    assert flags.loai_moi() == ["vay"] and [c["loai"] for c in e["lua_chon"]] == ["vay", None] and "thuê nhà" not in e["lua_chon"][-1]["loi"]
+    assert drafting.meta(intent.KetQua("hoi_dap", "thue_nha")) == {} and drafting.the_draft(intent.KetQua("ro", "thue_nha"))["the"] == "huong_dan"
+
+
+def test_eight_types_no_wrong_card():
+    """evaluation/drafting_intent/cau_8_loai.yaml: câu hỏi luật không ra thẻ, câu dễ lẫn không ra sai loại, câu soạn không bao giờ mở thẻ của loại khác."""
+    sys.path.insert(0, str(ROOT / "evaluation"))
+    import eval_drafting_8_loai as E8
+    rs = E8.chay()
+    assert not [r["cau"] for r in rs if r["nhom"] != "soan" and not r["dat"]]
+    assert not [r["cau"] for r in rs if r["nhom"] == "soan" and r["nhanh"] == "ro" and r["ra"] != r["loai"]]
+    assert E8.bang(rs) in (ROOT / "docs/specs/drafting-v1/kiem-nhan-y-dinh-8-loai.md").read_text(encoding="utf-8")

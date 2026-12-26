@@ -137,7 +137,7 @@ def gan(kq: "intent.KetQua", cau: str) -> "intent.KetQua":
     if not flags.huong_dan():
         return kq
     c = chuan(cau)
-    if kq.nhanh == "ngoai_pham_vi" or (kq.nhanh == "ro" and kq.loai not in flags.loai_bat()):
+    if kq.nhanh == "ngoai_pham_vi" or (kq.nhanh == "ro" and kq.loai not in flags.loai_moi()):
         ma = _ma_neu_hien(next((m for m in MUC.values() if m.cho == kq.loai and m.hop(c)), None))
         return replace(kq, huong_dan=ma) if ma else kq
     tu_nhan = None
