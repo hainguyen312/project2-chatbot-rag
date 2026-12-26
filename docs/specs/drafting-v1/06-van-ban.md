@@ -62,18 +62,28 @@ Cột căn cứ là **danh sách cần mở nguyên văn để xác minh**, chư
 
 ## mua_ban: Mua bán đồ dùng (Điều 430–454)
 
+Đã có mẫu ở mức `nhap`: `types/mua_ban.yaml`, bảng `doi-chieu/mua_ban.md`. Danh sách chặn xét ở mọi ô chữ tự gõ.
+
 - **Trường:** ◆ món đồ; tình trạng; ◆ giá; ◆ ngày giao; cách trả; bảo hành; nguồn gốc.
 - **Loại trừ:** nhà đất, xe có đăng ký, động vật hoang dã, vũ khí, thuốc, hàng cấm → không dựng thẻ.
 
 ## ban_xe: Giấy bán xe (Thông tư 79/2024/TT-BCA Điều 6, 12, 16 và các thông tư sửa đổi)
 
 - **Trường:** ◆ loại xe, nhãn hiệu; ◆ biển số; ◆ số khung; ◆ số máy; ◆ giá; ngày giao; xe có thế chấp không.
-- **Chưa rõ, phải xác minh trước khi viết mẫu:** giấy của cá nhân có buộc công chứng/chứng thực để sang tên không. Các
-  trang tra ngày 23/12/2026 nói ngược nhau; thông tư đã sửa nhiều lần (13/2025, 51/2025, 37/2026, 62/2026, có nhắc tới
-  105/2026). Đọc bản hợp nhất hoặc hỏi cơ quan đăng ký xe. Trong lúc chưa rõ: khuyên công chứng/chứng thực.
-- **Nhắc:** người bán giữ đăng ký và biển số để làm thủ tục thu hồi trong 30 ngày.
+- **Dừng, chưa viết mẫu (26/12/2026):** chưa xác minh được giấy bán xe của cá nhân có buộc công chứng hoặc chứng thực để sang tên không. Đã đọc:
+  - Điều 12 khoản 2 Thông tư 79/2024 ở [bản hợp nhất 41/VBHN-BCA](https://xaydungchinhsach.chinhphu.vn/van-ban-hop-nhat-thong-tu-quy-dinh-ve-cap-thu-hoi-chung-nhan-dang-ky-xe-bien-so-xe-co-gioi-xe-may-chuyen-dung-119251114070809667.htm):
+    chỉ ghi "văn bản chuyển nhượng … theo quy định của pháp luật", không nhắc công chứng, chứng thực, cũng không nói là không cần.
+  - Hai thông tư sửa sau bản hợp nhất đó, đọc ở file của Bộ Công an: [37/2026](https://vanban.bocongan.gov.vn/co-so-du-lieu-van-ban/thong-tu-sua-doi-bo-sung-mot-so-dieu-cua-cac-thong-tu-quy-dinh-ve-dang-ky-kiem-dinh-phuong-tien-1778226403)
+    (sửa điểm c khoản 2 Điều 16) và [62/2026](https://vanban.bocongan.gov.vn/co-so-du-lieu-van-ban/thong-tu-quy-dinh-ve-phan-cap-cat-giam-don-gian-hoa-thu-tuc-hanh-chinh-thuoc-pham-vi-quan-ly-cua-bo-cong-an-1780647572) (Điều 7): không sửa Điều 6, Điều 12.
+    Thông tư 105/2026 nói về giấy phép lái xe, không liên quan.
+  - [Hỏi đáp của Bộ Công an](https://bocongan.gov.vn/chinh-sach-phap-luat/chi-tiet-cau-hoi/64e17db8-6cba-4dae-9503-3225401a03dd): người dân hỏi thẳng "có cần phải công chứng không", Bộ chỉ chép Điều 16, 17, không trả lời câu đó.
+  - Bản hợp nhất mới hơn (20/VBHN-BCA) chưa tìm thấy ở nguồn chính thức.
+- **Đã xác minh, dùng khi viết mẫu** (Điều 6 khoản 5): người bán giữ lại đăng ký và biển số, không giao cho người mua; nộp khi làm thủ tục thu hồi, trong 30 ngày kể
+  từ ngày làm giấy tờ chuyển quyền. Xe bán kèm biển số trúng đấu giá thì chỉ nộp đăng ký. Xong thủ tục thu hồi thì người mua mới đăng ký tên mình.
 
 ## dich_vu: Dịch vụ cá nhân (Điều 513–521)
+
+Đã có mẫu ở mức `nhap`: `types/dich_vu.yaml`, bảng `doi-chieu/dich_vu.md`.
 
 - **Trường:** ◆ công việc; ◆ kết quả bàn giao; ◆ thù lao; ◆ hạn; tạm ứng; số lần sửa; quyền với sản phẩm.
 - **Bẫy:** có dấu hiệu quan hệ lao động (giờ làm cố định, chịu quản lý, trả lương tháng) → nhắc, dẫn sang hỏi đáp.

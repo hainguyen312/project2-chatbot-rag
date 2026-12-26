@@ -193,3 +193,63 @@ describe("thuê nhà", () => {
     expect(chu({ tra_nha_som: "bao_truoc" })).toMatch(/Ngoài các trường hợp tại khoản 8\.3, Bên thuê cũng được chấm dứt/);
   });
 });
+
+describe("mua bán", () => {
+  const { mau, day_du: NEN } = MAU_MOI.mua_ban, chu = (v: GiaTri) => chuThuan(dungVanBan(mau, { ...NEN, ...v }));
+  const loi = (v: GiaTri) => kiem(mau, { v: { ...NEN, ...v }, nguon: {}, vai_tro: "ben_mua" }, NAY);
+  const O = ["mo_ta_hang", "loi_da_biet", "giay_to", "thoa_thuan_khac"];
+
+  it("mọi ô chữ tự gõ, trừ địa chỉ, tên người và ngân hàng, đều xét danh sách chặn", () => {
+    expect(mau.truong.filter((t) => t.kieu === "chu" && t.nhan_che === "quy_tac").map((t) => t.id)).toEqual(O);
+    for (const id of O) expect(mau.truong.find((t) => t.id === id)!.xet_chu, id).toEqual(mau.truong.find((t) => t.id === O[0])!.xet_chu);
+  });
+  it.each([
+    ["căn hộ tầng 5", /nhà, đất/], ["bán đất 100 m2", /nhà, đất/], ["manh dat 100m2", /nhà, đất/], ["nhà cấp 4", /nhà, đất/], ["nhà 3 tầng", /nhà, đất/], ["sổ đỏ số 12", /nhà, đất/], ["máy giặt và căn hộ", /nhà, đất/],
+    ["xe máy Ví Dụ 2019", /biển số/], ["xe may cu", /biển số/], ["ô tô bốn chỗ", /biển số/], ["mô tô", /biển số/], ["xe tải nhỏ", /biển số/], ["kèm biển số 29-X1", /biển số/], ["mũ bảo hiểm và xe máy", /biển số/], ["xe máy điện", /biển số/],
+    ["súng săn", /cấm mua bán/], ["pháo nổ", /cấm mua bán/], ["pháo", /cấm mua bán/], ["ma tuý", /cấm mua bán/], ["ngà voi", /cấm mua bán/], ["thuốc lá điện tử", /cấm mua bán/], ["thuốc kháng sinh", /cấm mua bán/], ["bán thận", /cấm mua bán/], ["bóng cười", /cấm mua bán/], ["bằng giả", /cấm mua bán/],
+  ])("chặn ở mọi ô: %s", (s, r) => { for (const o of O) expect(loi({ [o]: s }).loi[o], o).toMatch(r); });
+  it.each(["xe đạp trẻ em", "xe đạp điện", "xe đẩy em bé", "xe lăn", "lốp xe máy", "mũ bảo hiểm xe máy", "ô tô đồ chơi", "tủ nhà bếp", "tủ thuốc gia đình", "máy giặt đang để ở nhà", "đàn ghi ta", "phao bơi", "phích nước", "điện thoại dùng cho người già",
+    "đất sạch trồng rau", "sách luật nhà đất", "súng bắn keo", "máy khoan", "kiểm tra tại chỗ", "ban ghe go"])("không chặn nhầm: %s", (s) => { for (const o of O) expect(loi({ [o]: s }).loi).toEqual({}); });
+  it("vật nuôi, vàng thì nhắc, không chặn; chữ “cho” không bị hiểu là chó", () => {
+    expect(loi({ mo_ta_hang: "chó cảnh ba tháng tuổi" }).nhac.mo_ta_hang).toMatch(/tiêm phòng/);
+    expect(loi({ mo_ta_hang: "vàng miếng" }).nhac.mo_ta_hang).toMatch(/quy định riêng/);
+    expect(loi({ mo_ta_hang: "ghế cho người già" }).nhac.mo_ta_hang).toBeUndefined();
+  });
+  it("trả sau thì bên bán giữ quyền sở hữu; cách khác thì chuyển khi nhận", () => {
+    expect(chu({ cach_tra: "tra_sau" })).toContain("Bên bán giữ quyền sở hữu tài sản cho đến khi Bên mua trả đủ tiền.");
+    expect(chu({ cach_tra: "khi_nhan" })).toContain("Quyền sở hữu tài sản chuyển sang Bên mua kể từ thời điểm Bên mua nhận tài sản.");
+    expect(loi({ cach_tra: "tra_sau", han_tra_sau: "04/01/2027" }).loi.han_tra_sau).toBeTruthy();
+    expect(loi({ tien_tra_truoc: "9.000.000" }).loi.tien_tra_truoc).toBeTruthy();
+  });
+  it("không bảo hành vẫn giữ quyền khi có khuyết tật; không ghi lỗi thì bên bán cam kết không biết lỗi nào", () => {
+    expect(chu({ bao_hanh: "khong" })).toMatch(/không có thời hạn bảo hành[\s\S]*Sau khi mua mà phát hiện khuyết tật/);
+    expect(chu({ loi_da_biet: "" })).toContain("Bên bán cam kết không biết tài sản có lỗi");
+  });
+});
+
+describe("dịch vụ", () => {
+  const { mau, day_du: NEN } = MAU_MOI.dich_vu, chu = (v: GiaTri) => chuThuan(dungVanBan(mau, { ...NEN, ...v }));
+  const loi = (v: GiaTri) => kiem(mau, { v: { ...NEN, ...v }, nguon: {}, vai_tro: "ben_su_dung_dich_vu" }, NAY);
+  const LAO_DONG = /hợp đồng lao động[\s\S]*hỏi mình ngay ở khung chat/, O = ["cong_viec", "ket_qua", "thoa_thuan_khac"];
+
+  it("dấu hiệu lao động ở ô chọn: nhắc trên thẻ và cạnh nút tải, dẫn sang hỏi đáp", () => {
+    const nhac = (o: string) => mau.truong.find((t) => t.id === o)!.lua_chon!.filter((c) => LAO_DONG.test(c.nhac ?? "")).map((c) => c.ma);
+    expect([nhac("cach_lam"), nhac("cach_tinh")]).toEqual([["bi_quan_ly"], ["theo_thang"]]);
+    const tai = (v: GiaTri) => cachIn(mau, { ...NEN, ...v })!.filter((s) => LAO_DONG.test(s)).length;
+    expect([tai({}), tai({ cach_lam: "bi_quan_ly" }), tai({ cach_tinh: "theo_thang" }), tai({ cach_lam: "bi_quan_ly", cach_tinh: "theo_thang" })]).toEqual([0, 1, 1, 1]);
+  });
+  it.each(["lương 8 triệu một tháng, lương tháng trả mùng 5", "làm giờ hành chính", "làm từ 8 giờ đến 17 giờ", "8h đến 17h hằng ngày", "làm 8 tiếng một ngày", "làm theo ca", "chịu sự quản lý của cửa hàng", "cham cong hang ngay", "nhân viên bán hàng", "giúp việc nhà"])(
+    "dấu hiệu lao động gõ vào ô chữ thì nhắc, không chặn: %s", (s) => { for (const o of O) { const k = loi({ [o]: s }); expect(k.nhac[o], o).toMatch(LAO_DONG); expect(k.loi).toEqual({}); } });
+  it.each(["thiết kế logo", "dọn nhà", "sửa máy lạnh", "dạy kèm toán hai buổi một tuần", "viết phần mềm chấm công", "chụp ảnh nhân viên công ty", "chăm vườn mỗi tháng một lần"])("việc thường thì không nhắc: %s", (s) => { expect(loi({ cong_viec: s }).nhac.cong_viec).toBeUndefined(); });
+  it.each(["đòi nợ giúp", "thi hộ", "khám chữa bệnh tại nhà"])("việc cấm hoặc cần giấy phép thì chặn: %s", (s) => { for (const o of O) expect(loi({ [o]: s }).loi[o]).toBeTruthy(); });
+  it("bản quyền: ba cách khác nhau; người làm vẫn đứng tên", () => {
+    expect(chu({ san_pham: "so_huu" })).toMatch(/là chủ sở hữu các quyền tài sản[\s\S]*tác giả vẫn có quyền đứng tên/);
+    expect(chu({ san_pham: "chi_dung" })).toContain("Bên cung ứng dịch vụ giữ quyền tác giả");
+    expect(chu({ san_pham: "khong_co" })).not.toMatch(/tác giả|xâm phạm/);
+  });
+  it("tạm ứng chỉ có khi trọn gói và không quá thù lao", () => {
+    expect(chu({})).toContain("tạm ứng 2.000.000 đồng");
+    expect(chu({ cach_tinh: "theo_buoi" })).not.toContain("tạm ứng");
+    expect(loi({ tam_ung: "7.000.000" }).loi.tam_ung).toBeTruthy();
+  });
+});

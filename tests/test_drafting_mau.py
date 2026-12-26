@@ -85,7 +85,8 @@ def test_law_references_exist_in_the_store():
 
 @pytest.mark.parametrize("ma, file", [("vay", FIXTURE), ("xac_nhan_no", FIXTURE.with_name("draft-xac-nhan-no.json")),
                                       ("uy_quyen_don_gian", FIXTURE.with_name("draft-uy-quyen.json")),
-                                      ("dat_coc", FIXTURE.with_name("draft-dat-coc.json")), ("thue_nha", FIXTURE.with_name("draft-thue-nha.json"))])
+                                      ("dat_coc", FIXTURE.with_name("draft-dat-coc.json")), ("thue_nha", FIXTURE.with_name("draft-thue-nha.json")),
+                                      ("mua_ban", FIXTURE.with_name("draft-mua-ban.json")), ("dich_vu", FIXTURE.with_name("draft-dich-vu.json"))])
 def test_fixture_for_frontend_matches_the_api(ma, file):
     """Lệch thì chạy: DRAFTING_FIXTURE=1 python -m pytest tests/test_drafting_mau.py"""
     moi = json.dumps(T.LOAI[ma].xuat(), ensure_ascii=False, indent=1) + "\n"
@@ -349,7 +350,7 @@ def test_authorization_is_trial_level_and_has_no_review(monkeypatch):
 
 
 # ── Các mẫu thêm sau: đặt cọc, thuê nhà … ────────────────────────────────────
-MAU_MOI = ("dat_coc", "thue_nha")
+MAU_MOI = ("dat_coc", "thue_nha", "mua_ban", "dich_vu")
 DOI_CHIEU = ROOT / "docs/specs/drafting-v1/doi-chieu"
 
 
