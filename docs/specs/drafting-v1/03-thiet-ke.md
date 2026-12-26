@@ -239,6 +239,11 @@ Tin nhắn lưu trong chat:
 - Mất `sessionStorage` (đóng thẻ trình duyệt) thì thẻ file ghi "Văn bản đã được tải về máy bạn, hệ thống không giữ bản nào", kèm [Mở file đã tải] (mục 13) và [Điền lại].
 - Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo. Tiến độ và nút [Tạo văn bản] nằm trên thanh dính ở đáy
   thẻ; ô đang có tiêu điểm luôn được cuộn lên trên thanh.
+- **Thẻ gọn (26/12/2026, `frontend/src/lib/draft-gon.ts`).** Ô không bắt buộc, đang trống, không lỗi, không có lời nhắc thì gập sau nút "+ Thêm thông tin (2): năm sinh, điện thoại".
+  Quy tắc chỉ dựa vào khai báo của ô, chung cho mọi loại. Luôn hiện: ô có `nhac_trong` hoặc `in_ra`, ô kiểm tuổi, ô tiền, ngày, chọn, số căn cước, số tài khoản, ngân hàng, địa chỉ của một bên,
+  nơi ký. Giá trị vào ô bằng đường nào thì ô cũng tự hiện; ô người dùng vừa xoá trắng chỉ gập khi họ bấm [Thu gọn]. Danh sách ô gập của từng loại nằm ở `frontend/tests/draft-gon.test.tsx`:
+  thêm ô không bắt buộc vào mẫu thì test đỏ để có người quyết.
+- Số cột theo bề ngang của thẻ, không theo màn hình. Thứ tự ô giữ đúng thứ tự trong mẫu; ô lẻ giãn cả hàng.
 - Ô ngày là ô chữ dd/mm/yyyy ở mọi ngôn ngữ trình duyệt, kèm nút mở lịch của trình duyệt (chữ trong lịch theo ngôn ngữ máy).
 
 **Nhãn nguồn** ở mỗi ô điền sẵn: "Từ bộ nhớ", "Từ tin nhắn của bạn", "Gợi ý". Người dùng sửa thì bỏ nhãn.

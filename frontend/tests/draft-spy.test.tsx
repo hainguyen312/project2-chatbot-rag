@@ -137,9 +137,12 @@ async function taiWord(khung: HTMLElement, ten = /^hop-dong-vay-tien-\d{4}-\d\d-
   await waitFor(() => expect(within(khung).getByRole("button", { name: "Tải Word" })).toBeTruthy());
 }
 const o = (id: string) => document.querySelector<HTMLInputElement>(`[data-truong="${id}"] input:not([type=radio])`);
+/** Bấm mở mọi nhóm [+ Thêm thông tin], như người dùng làm để điền ô đang gập. */
+const moThem = () => { for (const b of document.querySelectorAll<HTMLElement>("form button[aria-expanded=false]")) if (b.textContent!.startsWith("+ Thêm thông tin")) fireEvent.click(b); };
 async function dienHet() {
   fireEvent.click(await screen.findByRole("radio", { name: VAI }));
   for (const [id, ma] of Object.entries(CHON)) fireEvent.click(document.querySelector(`[data-truong="${id}"] input[value="${ma}"]`)!);
+  moThem();
   for (const [id, g] of Object.entries(GIA)) {
     expect(o(id), `không có ô ${id}`).toBeTruthy();
     fireEvent.change(o(id)!, { target: { value: g } });

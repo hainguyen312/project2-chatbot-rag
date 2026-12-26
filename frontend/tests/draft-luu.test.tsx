@@ -127,6 +127,8 @@ async function mo(trang: "chat" | "documents", uid = "u1") {
 }
 const o = (id: string) => document.querySelector<HTMLInputElement>(`[data-truong="${id}"] input:not([type=radio])`);
 const dat = (id: string, g: string) => { expect(o(id), `không có ô ${id}`).toBeTruthy(); fireEvent.change(o(id)!, { target: { value: g } }); fireEvent.blur(o(id)!); };
+/** Bấm mở mọi nhóm [+ Thêm thông tin], như người dùng làm để điền ô đang gập. */
+const moThem = () => { for (const b of document.querySelectorAll<HTMLElement>("form button[aria-expanded=false]")) if (b.textContent!.startsWith("+ Thêm thông tin")) fireEvent.click(b); };
 async function soan(loai: Loai, vai: "Bên cho vay" | "Bên vay") {
   suKien = [{ type: "draft", the: "dien", loai, ten: TEN[loai].toLowerCase(), loi: "Bạn muốn soạn văn bản.", vai_tro: null, goi_y: {} }, { type: "done" }];
   await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")?.disabled).toBe(false));
@@ -135,6 +137,7 @@ async function soan(loai: Loai, vai: "Bên cho vay" | "Bên vay") {
   fireEvent.click(await screen.findByRole("radio", { name: vai }));
   const c = CA[loai];
   for (const [id, ma] of Object.entries(c.chon)) fireEvent.click(document.querySelector(`[data-truong="${id}"] input[value="${ma}"]`)!);
+  moThem();
   for (const [id, g] of Object.entries({ ...c.gia, ...c.choVay, ...c.vay, ...c.cam })) dat(id, g);
   fireEvent.click(screen.getByRole("button", { name: "Tạo văn bản" }));
   return screen.findByRole("dialog", { name: TEN[loai] });
