@@ -17,6 +17,12 @@ export type Ban = {
   gui?: BanGui;
   /** Đúng những ô được gửi đi khi lưu vào tài khoản, lọc cùng lúc với `khoi` theo mẫu lúc đó. Không có thì không hiện nút lưu. */
   luu?: GiaTri;
+  /** Đúng những ô được cất vào file Word để mở lại (draft-tep.ts phanTep). Không có thì file tải về không mở lại được. */
+  tep?: GiaTri;
+  /** "xong": đã giao file cho trình duyệt tải; "chan": có thể đã bị chặn, hoặc tạo file lỗi. Không có: chưa tải. */
+  tai?: "xong" | "chan";
+  /** Mở lại từ file Word đã tải. */
+  tu_tep?: true;
   /** Lời nhắc khi in và ký; không có thì dùng câu chung. */
   cach_in?: string[];
   /** Mở lại từ tài khoản: tên các ô không được lưu nên đang trống. */
@@ -63,6 +69,10 @@ export function themBan(uid: string, d: Omit<VanBan, "ban">, b: Omit<Ban, "so" |
   const cu = docVanBan(uid, d.id), so = (cu?.ban.at(-1)?.so ?? 0) + 1;
   return catVanBan(uid, { ...cu, ...d, ban: [...(cu?.ban ?? []), { ...b, so, luc: luc.toISOString() }] }) ? so : null;
 }
+export function ghiTai(uid: string, id: string, so: number, tai: "xong" | "chan"): void {
+  const d = docVanBan(uid, id);
+  if (d?.ban.some((b) => b.so === so && b.tai !== tai)) catVanBan(uid, { ...d, ban: d.ban.map((b) => (b.so === so ? { ...b, tai } : b)) });
+}
 /** Gỡ phiên bản vừa thêm khi bước lưu vào chat thất bại. */
 export function goBan(uid: string, id: string, so: number): void {
   const d = docVanBan(uid, id);
@@ -90,9 +100,9 @@ export function tenBan(b: Pick<Ban, "so" | "luc">): string {
   const d = new Date(b.luc);
   return `Bản ${b.so}, ${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`;
 }
-/** "hợp đồng vay tiền" → "Hop dong vay tien 23-12-2026.docx". Chỉ lấy tên loại và ngày tạo, không bao giờ có tên người. */
-export function tenFile(ten: string, luc: string): string {
-  const s = ten.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9 ]+/g, " ").trim().replace(/ +/g, " ");
-  const d = new Date(luc);
-  return `${s ? s[0].toUpperCase() + s.slice(1) : "Van ban"} ${hai(d.getDate())}-${hai(d.getMonth() + 1)}-${d.getFullYear()}.docx`;
+/** "hợp đồng thuê nhà", bản 2 → "hop-dong-thue-nha-2026-12-26-ban-2.docx". Chỉ có tên loại, ngày tạo và số bản, không bao giờ có tên người. */
+export function tenFile(ten: string, b: Pick<Ban, "so" | "luc">): string {
+  const s = ten.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const d = new Date(b.luc);
+  return `${s || "van-ban"}-${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}-ban-${b.so}.docx`;
 }

@@ -252,6 +252,7 @@ describe("lưu vào tài khoản", () => {
   it("bấm hai lần, hoặc mất mạng sau khi máy chủ đã lưu: chỉ có một văn bản, bản trên trình duyệt còn nguyên", async () => {
     await mo("chat");
     const khung = await soan("vay", "Bên vay");
+    await waitFor(() => expect(khung.textContent).toContain("Đã tải về máy bạn."), { timeout: 10_000 });      // tạo xong là tự tải Word
     const truoc = khoLuuTru();
     chen = (g) => { if (g.method === "POST" && g.url === "/api/drafting/docs") { chen = () => {}; return "sau"; } };
     await luuDau();
@@ -319,6 +320,8 @@ describe("Văn bản của tôi", () => {
     await soan(loai, "Bên cho vay");
     await luuDau();
     await screen.findByText("Đã lưu Bản 1");
+    await waitFor(() => expect(tep.length).toBe(1), { timeout: 10_000 });      // tạo xong là tự tải Word
+    tep = [];
     cleanup();
     if (!giu) sessionStorage.clear();
     goi = [];

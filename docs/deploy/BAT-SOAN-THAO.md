@@ -114,7 +114,7 @@ CI của commit mới nhất chưa xanh (có thể không in gì), hoặc "Đang
    (mục "Tắt lại") rồi xem lại `DRAFTING_USERS`.
 7. Nếu bật `DRAFTING_SUA_LLM`: khi thẻ đang mở, nhắn một câu sửa nói vòng. Phải hiện bảng trước → sau hoặc nói chưa hiểu; ô chỉ đổi sau khi bấm [Đồng ý].
 
-Chưa bật lưu thì đóng thẻ trình duyệt là mất văn bản. Đó là đúng thiết kế.
+Đóng thẻ trình duyệt là mất văn bản trên web; bản còn lại là file Word đã tự tải về máy. Bấm [Soạn văn bản] → [Mở file đã tải] để sửa tiếp. Đó là đúng thiết kế.
 
 ## Thêm giấy uỷ quyền (`uy_quyen_don_gian`)
 
@@ -217,7 +217,7 @@ Văn bản loại đó đã lưu vào tài khoản vẫn mở, tải Word và xo
 
 ## Bước 2. Bật lưu văn bản
 
-Chỉ làm khi bước 1 đã chạy tốt.
+**Không làm bước này.** Ngày 26/12/2026 chủ dự án chốt không lưu văn bản lên máy chủ: để `DRAFTING_STORAGE=0`. Phần dưới giữ lại để tra cứu.
 
 1. **[root] Sao lưu riêng trước.** Cài timer bằng khối lệnh ở `BACKUP.md` mục "Văn bản của tôi" (tối 24/12/2026 chưa cài). Lần chạy đầu chưa có văn bản nào là bình thường; thư mục
    `/home/deploy/backups-drafting` tự được tạo.

@@ -127,7 +127,8 @@ async function gui(cau: string, ra: object[]) {
   return goi.filter((g) => g.url === "/api/stream").at(-1)!.body as Record<string, unknown>;
 }
 let tep: { ten: string; blob: Blob }[] = [];
-async function taiWord(khung: HTMLElement, ten = /^Hop dong vay tien \d\d-\d\d-\d{4}\.docx$/) {
+async function taiWord(khung: HTMLElement, ten = /^hop-dong-vay-tien-\d{4}-\d\d-\d\d-ban-\d\.docx$/) {
+  await waitFor(() => expect(khung.textContent).toContain("Đã tải về máy bạn."), { timeout: 10_000 });      // đã tự tải xong
   const n = tep.length;
   fireEvent.click(within(khung).getByRole("button", { name: "Tải Word" }));
   await waitFor(() => expect(tep.length).toBe(n + 1), { timeout: 10_000 });
@@ -289,7 +290,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     const khung = await screen.findByRole("dialog", { name: "Giấy xác nhận nợ" });
     for (const s of ["Nợ gốc đã trả: 18.216.020 đồng", "khoản 2.2 chia đều", GIA.vay_ho_ten]) expect(khung.textContent).toContain(s);
     within(khung).getByRole("button", { name: "Rà soát bản này" });       // rà soát theo loại vay
-    await taiWord(khung, /^Giay xac nhan no \d\d-\d\d-\d{4}\.docx$/);
+    await taiWord(khung, /^giay-xac-nhan-no-\d{4}-\d\d-\d\d-ban-1\.docx$/);
     sach();
     fireEvent.click(within(khung).getByRole("button", { name: "Sửa thông tin" }));
     await screen.findByRole("button", { name: "Cập nhật" });
@@ -323,7 +324,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     for (const s of [GIA.mo_ta_viec, GIA.noi_lam, GIA.duq_ho_ten, "NGƯỜI ĐƯỢC UỶ QUYỀN", "Cả hai người cùng mang giấy này"]) expect(khung.textContent).toContain(s);
     expect(khung.textContent).not.toContain("ký nháy");
     expect(within(khung).queryByRole("button", { name: "Rà soát bản này" })).toBeNull();
-    await taiWord(khung, /^Giay uy quyen \d\d-\d\d-\d{4}\.docx$/);
+    await taiWord(khung, /^giay-uy-quyen-\d{4}-\d\d-\d\d-ban-1\.docx$/);
     fireEvent.keyDown(khung, { key: "Escape" });
     await waitFor(() => expect(document.querySelector<HTMLTextAreaElement>("form textarea")!.disabled).toBe(false), { timeout: 5000 });
     await gui("Vay tiền không trả thì sao?", TRA_LOI);
@@ -341,7 +342,7 @@ describe("giá trị trong thẻ không rời trình duyệt", () => {
     const khung = await screen.findByRole("dialog");
     expect(khung.textContent).toContain(`Mẫu ${mau.muc === "nhap" ? "nháp" : "thử nghiệm"}, chưa được người có chuyên môn luật duyệt`);
     for (const t of mau.truong) if (t.dinh_danh && gia[t.id]) expect(khung.textContent, t.id).toContain(gia[t.id]);
-    await taiWord(khung, /^[A-Z][a-z ]+ \d\d-\d\d-\d{4}\.docx$/);
+    await taiWord(khung, /^[a-z-]+-\d{4}-\d\d-\d\d-ban-1\.docx$/);
     soiGoi(goi.slice(truoc), DAU);
     sach();
     if (MAU_MOI[ma].khong_ra_soat) {                  // chưa rà soát được loại này: không có nút, không có gì được gửi đi

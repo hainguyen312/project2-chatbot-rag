@@ -5,8 +5,9 @@ import { Download, FileSearch, FileText, Pencil, Printer, X } from "lucide-react
 import { khoanDu, tachKy, type Khoi } from "@/lib/draft-build";
 import { HopThoai, chinh, nut, phu } from "@/components/chat/HopThoai";
 import { LuuTaiKhoan, NHAC_BEN_KIA, useMoDaLuu } from "@/components/chat/DraftLuu";
-import { tenBan, useVanBan } from "@/lib/draft-doc";
-import { timDaLuu, useTinhTrang, type DongLuu, type LayToken } from "@/lib/draft-luu";
+import { MO_LAI_TEP, NutMoTep } from "@/components/chat/MoTep";
+import { tenBan, useVanBan, type Ban, type VanBan } from "@/lib/draft-doc";
+import { daLuu, timDaLuu, useTinhTrang, type DongLuu, type LayToken } from "@/lib/draft-luu";
 import type { DraftFile } from "@/lib/drafting";
 
 const CACH_IN = "In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối.";
@@ -68,14 +69,15 @@ export function HoiThieu({ thieu, onDien, onTai, onDong }: { thieu: string[]; on
 }
 
 /** `thieu`: ô còn trống vì không được lưu; `onDien`: mở thẻ để điền. */
-function TaiWord({ khoi, ten, luc, kieu, thieu, onDien }: { khoi: Khoi[]; ten: string; luc: string; kieu: "chinh" | "phu"; thieu?: string[]; onDien?: () => void }) {
+function TaiWord({ uid, vb, ban, kieu, onDien }: { uid: string; vb: VanBan; ban: Ban; kieu: "chinh" | "phu"; onDien?: () => void }) {
+  const { thieu } = ban;
   const [tt, setTt] = useState<"" | "dang" | "loi">("");
   const [hoi, setHoi] = useState(false);
   async function tai() {
     setTt("dang");
     try {
       const { taiWord } = await import("@/lib/draft-docx");
-      await taiWord(khoi, ten, luc);
+      await taiWord(uid, vb, ban);
       setTt("");
     } catch { setTt("loi"); }                                 // không ghi log: lỗi có thể kèm nội dung văn bản
   }
@@ -90,8 +92,23 @@ function TaiWord({ khoi, ten, luc, kieu, thieu, onDien }: { khoi: Khoi[]; ten: s
   );
 }
 
+/** Dòng cạnh nút tải: file đã về máy chưa, và ai giữ nó. Văn bản đã nằm trong tài khoản (cờ lưu cũ) thì không nói là hệ thống không lưu. */
+function DongTai({ vb, ban }: { vb: VanBan; ban: Ban }) {
+  const khongLuu = daLuu(vb, ban) === null;
+  if (ban.tai === "xong") return (
+    <p role="status" className="mt-2 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+      Đã tải về máy bạn.{khongLuu && " Hệ thống không lưu văn bản này, bạn tự giữ file."} File chứa các thông tin đã điền, cẩn thận khi gửi cho người khác.
+    </p>
+  );
+  return (
+    <p role={ban.tai ? "alert" : "status"} className="mt-2 text-[13px] font-medium" style={{ color: ban.tai ? "var(--danger-text)" : "var(--text-secondary)" }}>
+      {ban.tai ? "File Word có thể chưa về máy vì trình duyệt chặn tải tự động. Bạn bấm “Tải Word” nhé." : "Bản này chưa tải về máy."}{khongLuu && " Hệ thống không lưu văn bản này, đóng tab là mất."}
+    </p>
+  );
+}
+
 /** Thẻ file mà trình duyệt này không còn nội dung: xem tài khoản có bản đã lưu không. */
-function MoBanLuu({ uid, token, id, onOpen, onRefill }: { uid: string; token: LayToken; id: string; onOpen: () => void; onRefill: () => void }) {
+function MoBanLuu({ uid, token, id, banViec, onOpen, onRefill, onTep }: { uid: string; token: LayToken; id: string; banViec: boolean; onOpen: () => void; onRefill: () => void; onTep: (f: File) => void }) {
   const tt = useTinhTrang(uid, token), hoi = !!tt && tt.con_van_ban !== false;
   const [xs, setXs] = useState<DongLuu[] | null | undefined>();
   const [loi, setLoi] = useState<string | null>(null);
@@ -115,11 +132,11 @@ function MoBanLuu({ uid, token, id, onOpen, onRefill }: { uid: string; token: La
   return (
     <>
       <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-        {co ? "Trình duyệt này không còn bản đầy đủ. Bản đã lưu trong tài khoản:" : "Văn bản này không còn trên trình duyệt này, vì nó chỉ được giữ trong thẻ trình duyệt đã tạo ra nó."}
+        {co ? "Trình duyệt này không còn bản đầy đủ. Bản đã lưu trong tài khoản:" : MO_LAI_TEP}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {co ? co.map((d, i) => <button key={d.id} type="button" id={i ? undefined : maTheFile(id)} disabled={dang} onClick={() => void mo(d)} className={`${nut} text-left`} style={phu}>{dang ? "Đang mở…" : `Mở ${d.ten}`}</button>)
-          : <button type="button" id={maTheFile(id)} onClick={onRefill} className={nut} style={phu}>Điền lại</button>}
+          : <><NutMoTep id={maTheFile(id)} ban={banViec} onTep={onTep} /><button type="button" disabled={banViec} onClick={onRefill} className={nut} style={phu}>Điền lại</button></>}
       </div>
       {loi && <p role="alert" className="mt-2 text-[13px]" style={{ color: "var(--danger-text)" }}>{loi}</p>}
       {hop}
@@ -129,8 +146,9 @@ function MoBanLuu({ uid, token, id, onOpen, onRefill }: { uid: string; token: La
 
 export const maTheFile = (id: string) => `draft-file-${id}`;
 
-export function DraftFileCard({ file, uid, token, dangXem, onOpen, onRefill, onEdit }: {
+export function DraftFileCard({ file, uid, token, dangXem, banViec, onOpen, onRefill, onEdit, onTep }: {
   file: DraftFile; uid: string; token: LayToken; dangXem: boolean; onOpen: () => void; onRefill: () => void; onEdit: (so: number) => void;
+  banViec: boolean; onTep: (f: File) => void;
 }) {
   const vb = useVanBan(uid, file.id), cuoi = vb?.ban.at(-1), ten = hoa(file.ten);
   return (
@@ -141,14 +159,17 @@ export function DraftFileCard({ file, uid, token, dangXem, onOpen, onRefill, onE
         <div className="min-w-0">
           <p className="text-[15px] font-semibold">{ten}</p>
           {cuoi ? <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>{tenBan(cuoi)}</p>
-            : <MoBanLuu uid={uid} token={token} id={file.id} onOpen={onOpen} onRefill={onRefill} />}
+            : <MoBanLuu uid={uid} token={token} id={file.id} banViec={banViec} onOpen={onOpen} onRefill={onRefill} onTep={onTep} />}
         </div>
       </div>
-      {cuoi && (
+      {vb && cuoi && (
+        <>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button type="button" id={maTheFile(file.id)} aria-pressed={dangXem} onClick={onOpen} className={nut} style={chinh}>Xem văn bản</button>
-          <TaiWord khoi={cuoi.khoi} ten={file.ten} luc={cuoi.luc} kieu="phu" thieu={cuoi.thieu} onDien={() => onEdit(cuoi.so)} />
+          <button type="button" id={maTheFile(file.id)} aria-pressed={dangXem} onClick={onOpen} className={nut} style={cuoi.tai === "chan" ? phu : chinh}>Xem văn bản</button>
+          <TaiWord uid={uid} vb={vb} ban={cuoi} kieu={cuoi.tai === "chan" ? "chinh" : "phu"} onDien={() => onEdit(cuoi.so)} />
         </div>
+        <DongTai vb={vb} ban={cuoi} />
+        </>
       )}
     </div>
   );
@@ -203,13 +224,17 @@ export function DraftPanel({ file, uid, token, soDau, onClose, onEdit, onReview,
               className="min-h-10 min-w-0 rounded-lg px-2.5 py-2 text-sm outline-none focus:shadow-[var(--focus-ring)] [.dark_&]:[color-scheme:dark]" style={phu}>
               {[...vb.ban].reverse().map((b) => <option key={b.so} value={b.so}>{tenBan(b)}</option>)}
             </select>
-            <TaiWord key={ban.so} khoi={ban.khoi} ten={file.ten} luc={ban.luc} kieu="chinh" thieu={ban.thieu} onDien={onEdit && (() => onEdit(ban.so, !cot))} />
+            <TaiWord key={ban.so} uid={uid} vb={vb} ban={ban} kieu="chinh" onDien={onEdit && (() => onEdit(ban.so, !cot))} />
             {onEdit && <button type="button" className={nut} style={phu} onClick={() => onEdit(ban.so, !cot)}><Pencil size={16} aria-hidden />Sửa thông tin</button>}
             {onReview && vb.ra_soat && ban.gui && (
-              <button ref={nutRaSoat} type="button" className={nut} style={phu} disabled={banViec} aria-expanded={hoiGui === ban.so}
+              <button ref={nutRaSoat} type="button" className={nut} style={phu} disabled={banViec} aria-expanded={hoiGui === ban.so} aria-describedby={`${gid}-gui`}
                 onClick={() => setHoiGui(hoiGui === ban.so ? null : ban.so)}><FileSearch size={16} aria-hidden />Rà soát bản này</button>
             )}
           </div>
+        )}
+        {vb && ban && <DongTai vb={vb} ban={ban} />}
+        {vb && ban && onReview && vb.ra_soat && ban.gui && (
+          <p id={`${gid}-gui`} className="mt-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Bấm “Rà soát bản này” thì nội dung, sau khi che thông tin cá nhân, được gửi đi để kiểm.</p>
         )}
         {vb && ban && <LuuTaiKhoan key={ban.so} uid={uid} vb={vb} ban={ban} token={token} />}
         {vb && ban && (
@@ -248,7 +273,7 @@ export function DraftPanel({ file, uid, token, soDau, onClose, onEdit, onReview,
             </div>
             <p className="mt-3 text-center text-[13px]" style={{ color: "var(--text-secondary)" }}>Bản nháp để tham khảo. Đọc kỹ trước khi ký.</p>
           </>
-        ) : <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Văn bản này không còn trên trình duyệt này.</p>}
+        ) : <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{MO_LAI_TEP}</p>}
       </div>
     </div>
   );

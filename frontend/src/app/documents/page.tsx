@@ -92,7 +92,7 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
   const sua = (id: string, so: number) => router.push(`/chat?sua=${id}&ban=${so}`);
   async function word(id: string, so: number) {
     const { vb, b } = ban(id, so), { taiWord } = await import("@/lib/draft-docx");
-    await taiWord(b.khoi, vb.ten, b.luc);
+    await taiWord(uid, vb, b);
   }
   const taiVe = (d: DongLuu) => lam(d, "tai", async (id, so) => {
     const { thieu } = ban(id, so).b;

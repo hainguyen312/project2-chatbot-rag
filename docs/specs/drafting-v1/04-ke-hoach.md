@@ -58,5 +58,9 @@ Chốt thêm 24/12/2026, sau khi có số Holdout 2:
 14. **Không làm phần hỏi mô hình song song với chat** (`07-sua-bang-loi.md` mục 13).
 15. **Không sửa quy tắc hay lời dặn để cố đạt ngưỡng.** Số chưa đạt thì ghi là chưa đạt.
 
-Trước khi bật `DRAFTING_STORAGE` ở production: tạo khoá và cất một bản ở chỗ riêng, cài timer sao lưu riêng, thử khôi phục (`docs/deploy/BACKUP.md`). Lúc đầu chỉ
+Chốt 26/12/2026:
+
+16. **Không lưu văn bản lên máy chủ.** File Word tự tải về máy, mang kèm giá trị các ô để mở lại (`03-thiet-ke.md` mục 13). Thay mục 2, 7, 8, 9, 11, 12 ở trên; code phần lưu giữ nguyên, `DRAFTING_STORAGE` tiếp tục tắt.
+
+Nếu sau này đổi ý, trước khi bật `DRAFTING_STORAGE` ở production: tạo khoá và cất một bản ở chỗ riêng, cài timer sao lưu riêng, thử khôi phục (`docs/deploy/BACKUP.md`). Lúc đầu chỉ
 bật cho tài khoản của chủ dự án với dữ liệu giả; mở cho người khác sau khi hỏi người có chuyên môn về hồ sơ đánh giá tác động (Luật 91/2025/QH15 Điều 20, 21).

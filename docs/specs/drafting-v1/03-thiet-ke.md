@@ -236,7 +236,7 @@ Tin nhắn lưu trong chat:
 - [Sửa thông tin] đưa thẻ điền về `dang_dien` với giá trị của phiên bản đang xem; bấm [Cập nhật] ra phiên bản mới. Đang có thẻ khác
   `dang_dien` thì hỏi như yêu cầu soạn mới.
 - Mã văn bản chính là mã thẻ điền. Nút X khi đang sửa thì bỏ phần sửa, thẻ về `da_tao`, các phiên bản giữ nguyên.
-- Mất `sessionStorage` (đóng thẻ trình duyệt) thì thẻ file nói rõ là không còn văn bản và có nút [Điền lại].
+- Mất `sessionStorage` (đóng thẻ trình duyệt) thì thẻ file ghi "Văn bản đã được tải về máy bạn, hệ thống không giữ bản nào", kèm [Mở file đã tải] (mục 13) và [Điền lại].
 - Thẻ có tiến độ "còn 2 mục cần điền"; ô thiếu được đưa tiêu điểm khi bấm tạo. Tiến độ và nút [Tạo văn bản] nằm trên thanh dính ở đáy
   thẻ; ô đang có tiêu điểm luôn được cuộn lên trên thanh.
 - Ô ngày là ô chữ dd/mm/yyyy ở mọi ngôn ngữ trình duyệt, kèm nút mở lịch của trình duyệt (chữ trong lịch theo ngôn ngữ máy).
@@ -254,7 +254,7 @@ Tin nhắn lưu trong chat:
 | Loại, vai trò, trạng thái thẻ; mã văn bản | Bản lưu chat |
 | Văn bản đã tạo, chưa bấm lưu | Chỉ `sessionStorage`, khoá `draft-doc:<uid>:<id>` |
 | Văn bản người dùng tự bấm [Lưu vào tài khoản] | MongoDB, đã mã hoá, theo uid, không có thông tin nhận dạng của bên kia (mục 12) |
-| File Word | Không lưu ở đâu; trình duyệt dựng lại mỗi lần tải |
+| File Word | Chỉ ở máy người dùng: tự tải về mỗi khi tạo hoặc cập nhật, mang kèm giá trị các ô để mở lại (mục 13) |
 
 - Khoá `sessionStorage` gắn uid, và đăng xuất hoặc đổi tài khoản thì xoá hết khoá `draft:` và `draft-doc:`: người dùng sau trên cùng thẻ
   trình duyệt không thấy văn bản của người trước.
@@ -464,6 +464,8 @@ Lượt ra thẻ vẫn trừ một câu vào `DAILY_QUESTION_CAP` như mọi lư
 
 ## 12. Lưu trữ (bước 4b, cờ `DRAFTING_STORAGE`)
 
+**Quyết định 26/12/2026 của chủ dự án: không dùng phần này.** Hệ thống không lưu văn bản; người dùng giữ file Word (mục 13). Code giữ nguyên, cờ tiếp tục tắt.
+
 Chốt 23/12/2026. Mặc định văn bản chỉ ở trình duyệt. Người dùng tự bấm lưu, từng văn bản một; không có lựa chọn "luôn lưu".
 
 **Lưu gì**
@@ -535,3 +537,29 @@ drafting_deleted: {_id: mã văn bản đã xoá, luc}
 - Chỉ điền lại ô của bên kia thì phần được lưu không đổi, nên vẫn ghi "Đã lưu".
 - Đăng xuất, đổi tài khoản (`lib/chu-phien.ts`, `hooks/useAuth.tsx`): xoá `draft:`, `draft-doc:`, `review-map:` và dựng lại cả trang, nên thứ nằm trong bộ nhớ trang
   cũng mất. Việc còn chạy dở của người trước không ghi thêm được.
+
+## 13. File Word giữ ở máy người dùng (26/12/2026)
+
+Chủ dự án chốt: hệ thống không lưu văn bản. File Word trên máy người dùng là bản duy nhất, và mở lại được để sửa.
+
+**Tự tải** (`draft-docx.ts` `taiWord`, `chat/page.tsx` `tuTai`)
+- Tạo, cập nhật, sửa bằng lời hay hoàn tác xong đều tự tải bản mới. Tên file: loại, ngày, số bản (`hop-dong-thue-nha-2026-12-26-ban-2.docx`), không có tên người.
+- Trình duyệt không báo cho trang biết đã chặn hay chưa. Trang coi là có thể bị chặn khi cú bấm gần nhất đã hết hiệu lực (`navigator.userActivation`) hoặc tạo file lỗi: báo rõ, đổi
+  nút [Tải Word] thành nút chính. Thư viện `docx` được nạp sẵn khi mở thẻ để file ra ngay sau cú bấm.
+
+**Dữ liệu trong file** (`draft-tep.ts`)
+- Nằm ở thuộc tính riêng của tài liệu (`docProps/custom.xml`, tên `vnlaw_du_lieu_001`…): không hiện khi đọc hay in, Word giữ lại khi lưu. **Không mã hoá**: ai có file đều lấy ra được, nên cạnh nút tải có
+  câu nhắc cẩn thận khi gửi.
+- Gồm loại, phiên bản mẫu, vai của người dùng, số bản, giờ tạo, giá trị các ô, vân tay phần chữ.
+- Chỉ cất ô đang hiện và **có trong văn bản** (in ra, hoặc quyết định câu nào được in). Ba ô chỉ để kiểm trên thẻ thì không cất, mở lại phải chọn lại: `chu_xe`, `vuong_mac` (bán xe),
+  `thu_lao` (uỷ quyền).
+
+**Mở lại**
+- [Mở file đã tải] ở danh sách [Soạn văn bản] và ở thẻ văn bản cũ. Đọc bằng code trong trình duyệt; máy chủ chỉ nhận mã loại để trả mẫu. Tên file không được ghi ở đâu.
+- Giới hạn 5 MB, mỗi phần giải nén tối đa 20 MB.
+- Vân tay phần chữ khác thì báo file đã sửa bằng Word rồi mới mở. Chỉ so phần thân, bỏ qua khoảng trắng; sửa đầu trang, chân trang hay định dạng thì không báo.
+- Mẫu khác phiên bản thì hỏi trước khi dựng theo mẫu mới.
+- Không có dữ liệu, hỏng, sai vân tay, có ô hoặc vai lạ thì từ chối. Vân tay chỉ để phát hiện hỏng hay sửa, **không phải chữ ký**: người cố ý vẫn làm giả được, nên mọi giá trị vẫn qua `kiem()` như khi gõ.
+
+**Trước khi rời** (`chua-tai.ts`): còn thẻ đang điền dở, hoặc bản mới nhất chưa tải, thì trình duyệt hỏi khi đóng tab hoặc tải lại, và có hộp hỏi khi đăng xuất. Tải lại trang không mất dữ liệu nhưng
+trình duyệt không phân biệt được với đóng tab.

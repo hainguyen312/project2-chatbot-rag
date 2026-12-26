@@ -2,8 +2,8 @@
  * Bảng trước → sau, áp dụng và hoàn tác (docs/specs/drafting-v1/07-sua-bang-loi.md mục 8). Chỉ chạy trên trình duyệt. Không hàm nào ở đây tự đổi
  * giá trị: `dungBang` chỉ tính, `apVaoThe` và `taoBan` chỉ được gọi từ nút [Đồng ý] (hoặc nút tạo trên thẻ).
  */
-import { banGui, cachIn, dungVanBan, phanLuu } from "@/lib/draft-build";
 import { docVanBan, themBan, type Ban, type VanBan } from "@/lib/draft-doc";
+import { dungBan, phanTep } from "@/lib/draft-tep";
 import { VAI_TRO, chamNghin, doc, docBan, hieuLuc, kiem, kyLai, suaBan, vietNgay, vietSo, type BanDien, type GiaTri, type MauVanBan, type TruongMau } from "@/lib/draft-form";
 import { goiLuu, type LayToken } from "@/lib/draft-luu";
 import { openCard, type DraftMessage } from "@/lib/drafting";
@@ -146,11 +146,7 @@ export function apVaoThe(uid: string, id: string, truoc: GiaTri, moi: GiaTri): b
 }
 /** Dựng và cất một phiên bản mới. null: trình duyệt không còn chỗ. */
 export function taoBan(uid: string, vb: Pick<VanBan, "id" | "ten">, mau: MauVanBan, b: BanDien): number | null {
-  const { hien, x } = hieuLuc(mau, b.v), nhan = Object.fromEntries(hien.filter((t) => x[t.id]).map((t) => [t.id, t.ten]));
-  return themBan(uid, { id: vb.id, loai: mau.ma, ten: vb.ten, ra_soat: mau.ra_soat ?? null }, {
-    phien_ban_mau: mau.phien_ban, khoi: dungVanBan(mau, b.v), v: b.v, nguon: b.nguon, vai_tro: b.vai_tro, nhan,
-    gui: banGui(mau, b.v), luu: phanLuu(mau, b.vai_tro, b.v), cach_in: cachIn(mau, b.v),
-  });
+  return themBan(uid, { id: vb.id, loai: mau.ma, ten: vb.ten, ra_soat: mau.ra_soat ?? null }, dungBan(mau, b));
 }
 
 // ── Hoàn tác ─────────────────────────────────────────────────────────────────
@@ -177,7 +173,8 @@ export function hoanVanBan(uid: string, l: LanSua): number | null {
   const d = docVanBan(uid, l.dich.id), b = d?.ban.find((x) => x.so === l.so_truoc);
   if (!d || !b) return null;
   const giong: Omit<Ban, "so" | "luc"> & Partial<Pick<Ban, "so" | "luc">> = { ...b };
-  delete giong.so; delete giong.luc;
+  delete giong.so; delete giong.luc; delete giong.tai;
+  if (!giong.tep && giong.phien_ban_mau === l.mau.phien_ban) giong.tep = phanTep(l.mau, giong.v);      // bản tạo trước khi file Word mang theo dữ liệu
   return themBan(uid, { id: d.id, loai: d.loai, ten: d.ten, ra_soat: d.ra_soat }, giong);
 }
 

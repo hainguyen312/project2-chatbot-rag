@@ -34,6 +34,7 @@ import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { donBanNhap } from "@/lib/draft-form";
 import { baoDoiVanBan } from "@/lib/draft-doc";
 import { quenTinhTrang } from "@/lib/draft-luu";
+import { conChuaTai } from "@/lib/chua-tai";
 import { chuPhien, datChuPhien } from "@/lib/chu-phien";
 import { chatActions } from "@/store/chat-store";
 
@@ -113,6 +114,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener("pageshow", veTuBoNho);
     return () => { unsub(); window.removeEventListener("pageshow", veTuBoNho); };
   }, [configured]);
+
+  // Đóng tab, tải lại hay rời trang khi còn phần chưa tải về máy, ở bất kỳ trang nào của web: trình duyệt hỏi trước
+  useEffect(() => {
+    if (!user) return;
+    const hoi = (e: BeforeUnloadEvent) => { if (conChuaTai(user.uid)) { e.preventDefault(); e.returnValue = true; } };      // returnValue: trình duyệt cũ
+    window.addEventListener("beforeunload", hoi);
+    return () => window.removeEventListener("beforeunload", hoi);
+  }, [user]);
 
   const signInEmail = useCallback(async (email: string, password: string) => {
     await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
