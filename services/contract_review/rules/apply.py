@@ -13,7 +13,8 @@ Nối tầng luật bằng code vào luồng v2 (cờ DOC_REVIEW_RULES, bước 
    - khoản trả nợ trước hạn phải trả đủ lãi, vay có kỳ hạn và có lãi (tra_som.py): LLM nói trái luật → một lưu ý "luật cho phép, nhưng bất lợi
      cho bên vay nếu trả sớm";
    - lãi chậm trả đúng mức Điều 466 khoản 5 (cham_tra.py): LLM nói trái luật hoặc vượt trần ở đúng câu đó → bỏ;
-   - rule chưa kết luận được → "cần xem lại", trừ khi LLM đã cảnh báo đúng chỗ đó;
+   - rule chưa kết luận được → "cần xem lại", trừ khi LLM đã cảnh báo đúng chỗ đó, hoặc câu lãi chậm trả chỉ dẫn mức khoản 2 Điều 468 mà
+     không ghi mức nào khác (cham_tra.theo_luat);
    - rule `mac_dinh`: điều khoản đúng mức mặc định của luật → bỏ cảnh báo "bất lợi" của LLM cùng câu; lệch mặc định
      → phát hiện "bất lợi" bằng code thay cảnh báo LLM cùng câu, ghi bên chịu thiệt (cờ DOC_REVIEW_PARTY_RISK: bất lợi
      chỉ cho bên kia thì không hiện, như tầng bất lợi của LLM).
@@ -356,8 +357,12 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
                        "ben_bi_bat_loi": r.get("ben_bi_bat_loi"), "pham_vi_rule": _pham_vi_rule(r["rule_id"])})
     moi += bl_moi + luu_y
     # 3. rule chưa kết luận → cần xem lại (trừ khi LLM đã cảnh báo đúng chỗ)
+    bo_theo_luat = 0
     for r in tl.get("can_xem_lai") or []:
         sp = (r["start"], r["end"])
+        if r["rule_id"] == "LAI_CHAM_TRA_TRAN" and CT.theo_luat(text, *sp):          # câu chỉ dẫn mức của luật, không có con số nào để đối chiếu
+            bo_theo_luat += 1
+            continue
         if r["rule_id"] == "LAI_QUA_HAN_VAY_MAC_DINH" and CT.phu(sp, dung_muc):      # không có con số, nhưng cham_tra.py đã đọc chắc
             continue
         if any(_overlap(_span(f, qi), sp) for f in canh_bao + moi + xem_lai):
@@ -376,7 +381,7 @@ def merge(result: dict[str, Any], tl: dict[str, Any], text: str) -> dict[str, An
                           "da_kiem_tra": [{**{k: d.get(k) for k in ("rule_id", "ket_qua", "gia_tri", "nguong", "ly_do")},
                                            "ten": ten_rule(d["rule_id"])}
                                           for d in tl.get("da_kiem_tra") or []],
-                          "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md, "bo_bao_thua_lai": bo_lai, "ha_tra_som": ha_tra_som, "bo_cham_tra": bo_cham_tra,
+                          "thay_llm": thay, "ha_llm": ha, "bat_loi": len(bl_moi), "bo_bat_loi_mac_dinh": bo_md, "bo_bao_thua_lai": bo_lai, "ha_tra_som": ha_tra_som, "bo_cham_tra": bo_cham_tra, "bo_theo_luat": bo_theo_luat,
                           **(tl.get("stats") or {})}}
 
 

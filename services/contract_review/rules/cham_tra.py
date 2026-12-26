@@ -7,6 +7,9 @@ LLM hay báo hai chỗ này là trái luật hoặc vượt trần. Thuần code
 - không nhập lãi vào gốc, không thu lãi trước, không có phạt hay phí đi cùng việc chậm trả;
 - mọi câu ghi phần trăm cho việc chậm trả đều nằm trong hai mức trên.
 Không chắc → [], phát hiện của LLM giữ nguyên.
+
+Hợp đồng khác (rule LAI_CHAM_TRA_TRAN): `theo_luat` nhận ra câu chỉ dẫn mức khoản 2 Điều 468 Bộ luật Dân sự, là mức Điều 357 khoản 2 áp dụng khi
+không có thoả thuận, nên không có con số nào để đối chiếu.
 """
 from __future__ import annotations
 
@@ -36,6 +39,16 @@ _KHONG_THU = re.compile(r"không\s+(?:(?:phải|bị|chịu|tính|thu|có|áp d�
 _NHAP_GOC = re.compile(r"(?:nhập|cộng|gộp|chuyển|tính)[^.;\n]{0,40}(?:vào|thành)\s+(?:(?:số|khoản|phần|tiền|nợ|dư)\s+)*gốc|lãi kép|lãi chồng lãi|lãi mẹ đẻ lãi con", _I)
 _THU_TRUOC = re.compile(r"(?:trừ|cắt|thu|trả)\s+(?:trước\s+)?(?:tiền\s+)?lãi\s+(?:trước|ngay khi)|(?:trừ|cắt|thu)\s+trước", _I)
 _LAI_TIEN = re.compile(r"(?<!\w)lãi(?!\w)[^.;\n]{0,80}?\d[\d.,]*\s*(?:đồng|đ(?!\w)|vnđ|vnd|triệu|nghìn|ngàn|k(?!\w))", _I)
+
+# Câu chỉ dẫn mức của luật (`theo_luat`)
+_THEO_LUAT = re.compile(r"(?:(?:khoản\s+2,?\s+)?Điều\s+357\s*(?:và|,)\s*)?khoản\s+2,?\s+Điều\s+468,?\s+(?:của\s+)?(?:Bộ luật Dân sự|BLDS)(?:\s+(?:năm\s+)?2015)?(?:,?\s*\(?(?:số\s+)?91/2015/QH13\)?)?", _I)
+_THOI_GIAN = re.compile(r"(?:quá|trong|sau|từ|trên)\s+(?:vòng\s+)?\d+\s*(?:\([^)\d]*\)\s*)?(?:ngày|tháng)(?!\w)", _I)
+_SO_CHU = r"(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn|triệu|rưỡi|nửa)"
+_TIEN_THEM = re.compile(r"(?<!\w)(?:phí|phạt|phụ thu)(?!\w)", _I)
+_MUC_CHU = re.compile(rf"%|phần trăm|phần nghìn|(?<!\w){_SO_CHU}\s+(?:lần|phân|đồng(?!\s+thời))(?!\w)", _I)
+_KHAC_LUAT = re.compile(r"(?<!\w)(?:gấp|nhân|nửa|tối đa|tối thiểu|ít nhất|cao hơn|thấp hơn|vượt|ngân hàng|(?:thoả thuận|thỏa thuận|mức|cách tính)\s+khác|không\s+(?:áp dụng|theo|tính|trả|phải|thấp|quá))(?!\w)", _I)
+_CHAM_TIEN = re.compile(r"(?<!\w)(?:lãi|quá hạn|(?:chậm|trễ)\s+(?:trả|thanh toán|nộp|đóng|chuyển)|(?:trả|thanh toán|nộp|đóng)\s+(?:\w+\s+){0,3}(?:chậm|trễ))(?!\w)", _I)
+_TIEN = re.compile(r"\d\s*(?:đồng|đ(?!\w)|vnđ|vnd|triệu|nghìn|ngàn|k(?!\w))|\d+\s*lần", _I)
 
 # Phát hiện của LLM
 _NOI_TRAI_LUAT = re.compile(r"trái|vi phạm|vô hiệu|không (?:phù hợp|đúng|được phép|cho phép|có hiệu lực|hợp pháp|được tính)|bất hợp pháp|vượt|(?<!\w)trần(?!\w)|quá mức|cao hơn|"
@@ -143,3 +156,30 @@ def bao_nham(f: dict[str, Any]) -> bool:
     chu = f"{vd} {f.get('giai_thich') or ''}"
     return (f.get("nguon") != "rule" and _CO_LAI.search(vd) is not None and not _CHUYEN_KHAC.search(vd) and not _THU_KHAC.search(chu)
             and (f.get("danh_gia") == "vi_pham" or _NOI_TRAI_LUAT.search(chu) is not None))
+
+
+
+def theo_luat(text: str, start: int, end: int) -> bool:
+    """
+    Câu chứa [start, end) tính lãi chậm trả theo khoản 2 Điều 468 Bộ luật Dân sự và không có mức nào khác. False (vẫn cần đối chiếu) khi:
+    - trong câu còn con số, mức viết bằng chữ, phí, phạt, hoặc chữ làm đổi mức của luật ("gấp", "cao hơn", "không áp dụng"…);
+    - cùng khoản, sau dấu chấm hay chấm phẩy, có thêm phần trăm hoặc phí, phạt;
+    - chỗ khác trong văn bản ghi phần trăm hay số tiền cho việc trả chậm.
+    """
+    a, b = _cau(text, start, end)
+    cau = text[a:b]
+    if len(_THEO_LUAT.findall(cau)) != 1 or not _CO_LAI.search(cau) or not _CHAM.search(cau):
+        return False
+    sach = lambda x: _KHONG_THU.sub(" ", x)                  # noqa: E731  "không phải chịu phạt" không phải là có phạt
+    con = _THOI_GIAN.sub(" ", _THEO_LUAT.sub(" ", sach(cau)))
+    if re.search(r"\d", con) or any(m.search(con) for m in (_MUC_CHU, _TIEN_THEM, _KHAC_LUAT, _NHAP_GOC)):
+        return False
+    dau = text.rfind("\n", 0, a) + 1
+    cuoi = text.find("\n", b)
+    quanh = sach(text[dau:a] + " " + text[b:cuoi if cuoi >= 0 else len(text)])
+    if _MUC_CHU.search(quanh) or _TIEN_THEM.search(quanh):
+        return False
+    for khac in re.split(r"\n|;|\.(?=\s|$)", text[:a] + "\n" + text[b:]):
+        if _CHAM_TIEN.search(khac) and (_MUC_CHU.search(khac) or _TIEN.search(khac)):
+            return False
+    return True
