@@ -5,7 +5,7 @@ luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đ
 
 **Phạm vi:** hai cá nhân, đặt cọc bằng tiền Việt Nam, để bảo đảm việc ký hoặc thực hiện một hợp đồng mua bán, thuê nhà hoặc dịch vụ.
 
-**Nguồn:** Bộ luật Dân sự 91/2015/QH13 (BLDS), Bộ luật Tố tụng dân sự 92/2015/QH13 (BLTTDS), kho Pháp Điển trong repo, mở ngày 26/12/2026.
+**Nguồn:** Bộ luật Dân sự 91/2015/QH13 (BLDS), Bộ luật Tố tụng dân sự 92/2015/QH13 (BLTTDS), Nghị định 21/2021/NĐ-CP về bảo đảm thực hiện nghĩa vụ, kho Pháp Điển trong repo, mở ngày 26/12/2026.
 
 **Cột "Loại":** *Theo luật*: chép ý của điều luật. *Thoả thuận*: luật để hai bên tự định (Điều 398 BLDS), câu trong mẫu chỉ là thoả thuận thông thường.
 *Chưa có căn cứ*: chưa tìm được điều luật nào nói tới, hoặc chưa đọc được nguyên văn.
@@ -17,7 +17,7 @@ luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đ
 | 1c, 1c_thue | Giá đã thống nhất | Điều 398 khoản 2 điểm c | Thoả thuận |
 | 2a | Số tiền cọc, bằng chữ | Điều 328 khoản 1 | Thoả thuận. Luật không giới hạn số tiền cọc |
 | 2b, 2c, 2c_ck | Ngày giao, cách giao, giấy nhận tiền | Điều 280 khoản 1 | Thoả thuận; giấy nhận tiền và giá trị của chứng từ chuyển khoản: chưa có căn cứ riêng |
-| 2d | Là tiền đặt cọc, không phải tiền trả trước | Điều 328 khoản 1 | Thoả thuận, để không ai hiểu là tiền trả trước. Xem "Chưa xác minh được" |
+| 2d | Là tiền đặt cọc, không phải tiền trả trước | Điều 328 khoản 1; Nghị định 21/2021/NĐ-CP Điều 37 | Theo luật là phải nói rõ: không xác định rõ là tiền đặt cọc hay tiền trả trước thì được coi là tiền trả trước. Chữ trong mẫu là thoả thuận để tránh điều đó |
 | 3a, 3a_thuc_hien | Thời hạn đặt cọc | Điều 328 khoản 1: "trong một thời hạn" | Theo luật là phải có thời hạn; ngày do hai bên chọn |
 | 3b | Không nhận cọc của người khác trong thời hạn | | Thoả thuận, chưa có điều luật nói thẳng |
 | 3c | Kéo dài thời hạn bằng văn bản | Điều 421 | Thoả thuận |
@@ -32,7 +32,7 @@ luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đ
 | 5b_nha_dat | Có giấy chứng nhận, không tranh chấp, không kê biên, không thế chấp | Luật Nhà ở 27/2023 Điều 160 khoản 1 điểm a, b, d (nhà ở; nguyên văn ở `thue_nha.md`) | Cam kết theo điều kiện giao dịch nhà. Với đất: Điều 45 Luật Đất đai, xem dưới |
 | 5c_nha_dat | Người cùng sở hữu đồng ý, sẽ ký | Điều 218 khoản 2 | Theo luật: tài sản chung hợp nhất do các chủ thoả thuận. Chung theo phần thì mỗi người chỉ bán được phần của mình, nên vẫn cần mọi người ký để mua cả nhà |
 | 5d_nha_dat | Đã báo quy hoạch, thu hồi đất, giải toả | Luật Nhà ở Điều 160 khoản 1 điểm đ (thu hồi, giải toả) | Thoả thuận; riêng quy hoạch: chưa có căn cứ |
-| 5đ_nha_dat | Cam kết sai làm không ký được thì xử lý như bên nhận cọc từ chối | Điều 328 khoản 2, "thoả thuận khác" | **Thoả thuận, cần chủ dự án quyết** |
+| 5đ_nha_dat | Cam kết sai làm không ký được thì xử lý như bên nhận cọc từ chối | Điều 328 khoản 2, "thoả thuận khác" | Thoả thuận, chủ dự án quyết giữ |
 | 6a, 6a_trong_1, 6a_trong_2 | Cách gửi thông báo | | Thoả thuận |
 | 6b | Thương lượng, rồi Toà án | Điều 398 khoản 2 điểm g; BLTTDS Điều 26 khoản 3 | Thoả thuận; quyền ra Toà: theo luật |
 | 7a | Có hiệu lực khi bên sau cùng ký | Điều 400 khoản 4, Điều 401 khoản 1 | Theo luật |
@@ -44,17 +44,18 @@ luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đ
 - Chặn: hạn ký, hạn thực hiện đã qua. Nhắc: giao tiền mặt; chưa ghi giá; chưa có số tài khoản, căn cước; "chỉ trả lại cọc".
 - `cong_chung: khong`: Điều 328 không đòi hình thức nào. Nhà đất thì khuyên hỏi văn phòng công chứng.
 
-## Cần chủ dự án quyết
+## Chủ dự án đã quyết (26/12/2026)
 
-1. 5đ_nha_dat: cam kết về nhà đất sai thì bên nhận cọc phải trả cọc và trả thêm khoản tương đương. Có lợi cho người mua. Bỏ khoản này thì khi giấy tờ có
-   vấn đề, hai bên dễ cãi nhau xem có phải "từ chối" hay không.
-2. 4d: hết hạn mà không ký thì coi là từ chối. Không có câu này thì không rõ ai mất cọc.
-3. 3b: cấm nhận cọc của người khác trong thời hạn.
+Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+
+1. 3b: không nhận cọc của người khác trong thời hạn. Giữ.
+2. 4d: hết hạn mà không ký thì coi là từ chối. Giữ.
+3. 5đ_nha_dat: cam kết về nhà đất sai thì xử lý như bên nhận cọc từ chối. Giữ.
 
 ## Chưa xác minh được
 
-- Tiền đưa trước không ghi rõ là cọc thì coi là tiền trả trước: chưa mở được nguyên văn nghị định về bảo đảm nghĩa vụ. Mẫu luôn ghi rõ "đặt cọc" nên
-  không phụ thuộc vào câu này.
+- Nghị định 21/2021/NĐ-CP: nguyên văn Điều 37 lấy ở kho Pháp Điển trong repo. Tìm trên web ngày 26/12/2026 không thấy văn bản sửa đổi hay thay thế, nhưng chưa mở được
+  trang hiệu lực chính thức của nghị định.
 - Án lệ 25/2018/AL về không phạt cọc vì lý do khách quan: mới đọc
   [bình luận của Tạp chí Toà án](https://tapchitoaan.vn/binh-luan-an-le-so-25-2018-al-ve-khong-phai-chiu-phat-coc-vi-ly-do-khach-quan), chưa mở được bản chính thức. Mẫu chỉ
   ghi bất khả kháng, không ghi "lý do khách quan".
@@ -347,3 +348,13 @@ luật duyệt.** Mẫu nháp không hiện cho người dùng, kể cả khi đ
 > 13. Tranh chấp về kết quả bán đấu giá tài sản, thanh toán phí tổn đăng ký mua tài sản bán đấu giá theo quy định của pháp luật về thi hành án dân sự.
 >
 > 14. Các tranh chấp khác về dân sự, trừ trường hợp thuộc thẩm quyền giải quyết của cơ quan, tổ chức khác theo quy định của pháp luật.
+
+### Điều 37 Nghị định 21/2021/NĐ-CP
+
+`09003000000000003000001000000000000000000040000000000000000003700000000000000000`
+
+> Điều 9.3.NĐ.37. Trường hợp không xác định rõ là tiền đặt cọc hoặc tiền trả trước
+>
+> (Điều 37 Nghị định số 21/2021/NĐ-CP, có hiệu lực thi hành kể từ ngày 15/05/2021)
+>
+> Trường hợp một bên trong hợp đồng giao cho bên kia một khoản tiền mà các bên không xác định rõ là tiền đặt cọc hoặc tiền trả trước thì số tiền này được coi là tiền trả trước.

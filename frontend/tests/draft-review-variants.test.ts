@@ -58,7 +58,7 @@ const THEM: Record<string, [string, string, string, GiaTri][]> = {
   dich_vu: [["dv4", "ben_su_dung_dich_vu", "trả theo buổi, không tạo ra sản phẩm", { cach_lam: "theo_lich", cach_tinh: "theo_buoi", san_pham: "khong_co" }]],
 };
 const DAU_MA: Record<string, string> = { dat_coc: "dc", thue_nha: "tn", mua_ban: "mb", dich_vu: "dv" };
-it.each(Object.keys(MAU_MOI))("file biến thể khớp mẫu mới: %s", async (ma) => {
+it.each(Object.keys(MAU_MOI).filter((ma) => !MAU_MOI[ma].khong_ra_soat))("file biến thể khớp mẫu mới: %s", async (ma) => {
   const m = MAU_MOI[ma], ds = [...m.word.map(([ten, ben, v], i) => [`${DAU_MA[ma]}${i + 1}`, ben, ten.replace(/^\d\. /, ""), v] as const), ...THEM[ma].map(([id, ben, mo_ta, v]) => [id, ben, mo_ta, { ...m.day_du, ...v }] as const)];
   const ra = ds.map(([id, ben, mo_ta, v]) => {
     const that = chuThuan(dungVanBan(m.mau, v));

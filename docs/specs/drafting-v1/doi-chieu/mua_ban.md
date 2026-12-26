@@ -49,11 +49,12 @@ ghi tên luật là của BLDS.
   pháo nổ, bảo vật quốc gia, thuốc lá điện tử. Luật này cấm **kinh doanh**, không nói thẳng về hai người dân mua bán một món.
 - Trả sau thì có nhắc bên bán vẫn là chủ món đồ; trả hết trước thì có nhắc rủi ro.
 
-## Cần chủ dự án quyết
+## Chủ dự án đã quyết (26/12/2026)
 
-1. Danh sách chặn rộng hơn luật cấm: thuốc chữa bệnh, thuốc lá thường, cổ vật, thuốc trừ sâu cũng bị chặn vì có quy định riêng mà mẫu không xét. Vàng, ngoại
-   tệ, tiền ảo, rượu, vật nuôi thì chỉ nhắc.
-2. 4d giữ nguyên quyền của bên mua khi đồ có khuyết tật, kể cả khi chọn "không bảo hành". Điều 445 cho hai bên thoả thuận khác, nhưng mẫu không có lựa chọn đó.
+Các quyết định về nội dung. Đây chưa phải là duyệt mẫu: `chu_du_an_duyet` vẫn để trống.
+
+1. Danh sách chặn rộng hơn luật cấm: giữ. Thuốc chữa bệnh, thuốc lá, cổ vật, thuốc trừ sâu bị chặn; vàng, ngoại tệ, tiền ảo, rượu, vật nuôi chỉ nhắc.
+2. 4d giữ quyền của bên mua khi đồ có khuyết tật, kể cả khi chọn "không bảo hành". Giữ.
 
 ## Chưa xác minh được
 

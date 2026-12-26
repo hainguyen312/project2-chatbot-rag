@@ -153,12 +153,11 @@ truong:                             # 11 nội dung của Điều 163 Luật Nh�
       - {ma: ngay_30, ten: 30 ngày, in_ra: "ít nhất 30 ngày"}
       - {ma: ngay_60, ten: 60 ngày, in_ra: "ít nhất 60 ngày"}
       - {ma: ngay_15, ten: 15 ngày, in_ra: "ít nhất 15 ngày", nhac: "Ngắn hơn mức 30 ngày mà luật áp dụng khi hai bên không thoả thuận. Bên kia có ít thời gian tìm chỗ ở hoặc tìm người thuê mới."}
-  - id: tra_nha_som
+  - id: tra_nha_som                 # không chọn sẵn: hai cách có lợi cho hai bên khác nhau
     ten: Bên thuê có được trả nhà sớm không?
     kieu: chon
     dinh_danh: false
     bat_buoc: true
-    mac_dinh_gia_tri: theo_luat
     lua_chon:
       - {ma: theo_luat, ten: Chỉ khi luật cho phép, giai_thich: "Ví dụ nhà hư hỏng nặng mà bên cho thuê không sửa."}
       - {ma: bao_truoc, ten: Được, nếu báo trước, giai_thich: "Bên thuê báo trước đủ ngày thì được trả nhà sớm mà không mất cọc."}

@@ -100,7 +100,7 @@
     {
      "ma": "bi_quan_ly",
      "ten": "Làm theo giờ cố định, bên thuê quản lý hằng ngày",
-     "nhac": "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"
+     "chan": "Mẫu này không dùng cho trường hợp đó: làm theo giờ cố định, bên thuê quản lý hằng ngày thì luật có thể coi là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, bên thuê quản lý hằng ngày thì có phải hợp đồng lao động không?”"
     }
    ],
    "dinh_danh": false
@@ -270,6 +270,7 @@
    "nhom": "Nghiệm thu",
    "bat_buoc": true,
    "goi_nhap": "3",
+   "giai_thich": "Tính từ khi bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn là đã bàn giao.",
    "dinh_danh": false
   },
   {
@@ -467,23 +468,12 @@
   "sau_cac_ben": "Hai bên tự nguyện thoả thuận như sau:",
   "cach_in": [
    {
-    "chu": "Hai bên ký vào từng trang, mỗi bên giữ một bản. Khi bàn giao, ghi lại ngày giao và kết quả nghiệm thu."
-   },
-   {
-    "khi": {
-     "bang": {
-      "cach_lam": "bi_quan_ly"
-     }
-    },
-    "chu": "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"
+    "chu": "Hai bên ký vào từng trang, mỗi bên giữ một bản. Khi bàn giao, bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn và giữ lại tin đó: hạn kiểm tra tính từ lúc báo."
    },
    {
     "khi": {
      "bang": {
       "cach_tinh": "theo_thang"
-     },
-     "khac": {
-      "cach_lam": "bi_quan_ly"
      }
     },
     "chu": "Luật có thể coi đây là hợp đồng lao động, dù hai bên gọi tên khác. Bạn hỏi mình ngay ở khung chat: “Làm theo giờ cố định, nhận lương tháng thì có phải hợp đồng lao động không?”"
@@ -519,15 +509,6 @@
       }
      },
      "noi_dung": "Bên cung ứng dịch vụ làm việc theo lịch hai bên hẹn trước. Bên nào muốn đổi lịch thì báo sớm cho bên kia."
-    },
-    {
-     "id": "1c_quan_ly",
-     "khi": {
-      "bang": {
-       "cach_lam": "bi_quan_ly"
-      }
-     },
-     "noi_dung": "Bên cung ứng dịch vụ làm việc theo thời gian và hướng dẫn của Bên sử dụng dịch vụ."
     },
     {
      "id": "1d",
@@ -632,7 +613,7 @@
    "khoan": [
     {
      "id": "4a",
-     "noi_dung": "Bên sử dụng dịch vụ kiểm tra kết quả theo Điều 1 và trả lời trong {ngay_xem} ngày kể từ ngày nhận bàn giao. Hết thời gian này mà không trả lời thì coi như đã nghiệm thu."
+     "noi_dung": "Bên sử dụng dịch vụ kiểm tra kết quả theo Điều 1 và trả lời trong {ngay_xem} ngày kể từ khi Bên cung ứng dịch vụ báo bằng văn bản hoặc tin nhắn là đã bàn giao. Hết thời gian này mà không trả lời thì coi như đã nghiệm thu."
     },
     {
      "id": "4b",
@@ -772,7 +753,7 @@
        "cung_ung_dien_thoai"
       ]
      },
-     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+     "noi_dung": "Ngoài việc báo đã bàn giao tại khoản {khoan:4a}, thông báo theo hợp đồng này gửi bằng văn bản."
     },
     {
      "id": "8b_trong_2",
@@ -784,7 +765,7 @@
        "su_dung_dien_thoai"
       ]
      },
-     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+     "noi_dung": "Ngoài việc báo đã bàn giao tại khoản {khoan:4a}, thông báo theo hợp đồng này gửi bằng văn bản."
     },
     {
      "id": "8c",
