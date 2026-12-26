@@ -1,0 +1,972 @@
+{
+ "ma": "thue_nha",
+ "ten": "hợp đồng thuê nhà",
+ "phien_ban": 1,
+ "muc": "nhap",
+ "vai_tro": [
+  {
+   "ma": "ben_cho_thue",
+   "ten": "Bên cho thuê"
+  },
+  {
+   "ma": "ben_thue",
+   "ten": "Bên thuê"
+  }
+ ],
+ "ghi_chu_the": [
+  "Mẫu này dùng khi hai bên là cá nhân, thuê nhà để ở. Không dùng cho nhà ở xã hội, nhà ở công vụ, nhà của Nhà nước.",
+  "Luật Nhà ở mới có hiệu lực từ 01/07/2027. Chưa rõ hợp đồng thuê ký trước ngày đó mà còn hạn sau ngày đó thì theo quy định nào. Thuê qua mốc này thì nên xem lại hợp đồng khi có hướng dẫn."
+ ],
+ "truong": [
+  {
+   "id": "loai_nha",
+   "ten": "Cho thuê gì?",
+   "kieu": "chon",
+   "nhom": "Nhà cho thuê",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "nha",
+     "ten": "Cả căn nhà",
+     "in_ra": "căn nhà"
+    },
+    {
+     "ma": "can_ho",
+     "ten": "Căn hộ chung cư",
+     "in_ra": "căn hộ chung cư"
+    },
+    {
+     "ma": "phong",
+     "ten": "Phòng trọ, một phòng",
+     "in_ra": "phòng ở"
+    },
+    {
+     "ma": "kinh_doanh",
+     "ten": "Mặt bằng, cửa hàng, văn phòng",
+     "in_ra": "mặt bằng",
+     "chan": "Mẫu này chỉ dùng cho thuê nhà để ở. Thuê để kinh doanh cần hợp đồng khác; bạn hỏi văn phòng công chứng hoặc luật sư."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "dia_chi_nha",
+   "ten": "Địa chỉ nhà cho thuê",
+   "kieu": "chu",
+   "bat_buoc": true,
+   "goi_nhap": "Phòng …, số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  },
+  {
+   "id": "dac_diem",
+   "ten": "Diện tích, đặc điểm",
+   "kieu": "chu",
+   "bat_buoc": true,
+   "goi_nhap": "25 m2, tầng 2, một phòng ngủ, một phòng vệ sinh, còn tốt",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  },
+  {
+   "id": "thua_dat",
+   "ten": "Thửa đất có nhà",
+   "kieu": "chu",
+   "goi_nhap": "Thửa đất số …, tờ bản đồ số …",
+   "nhac_trong": "Luật Nhà ở yêu cầu hợp đồng mô tả cả thửa đất gắn với nhà. Hỏi bên cho thuê; để trống thì văn bản in dòng chấm.",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  },
+  {
+   "id": "do_dac",
+   "ten": "Đồ đạc kèm theo",
+   "kieu": "chu",
+   "goi_nhap": "Một giường, một tủ lạnh, một máy lạnh",
+   "nhac_trong": "Để trống thì đồ đạc ghi trong biên bản giao nhận nhà.",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  },
+  {
+   "id": "so_nguoi_o",
+   "ten": "Số người ở tối đa",
+   "kieu": "so",
+   "dinh_danh": false
+  },
+  {
+   "id": "ngay_giao",
+   "ten": "Ngày giao nhà",
+   "kieu": "ngay",
+   "nhom": "Thời hạn",
+   "bat_buoc": true,
+   "giai_thich": "Thời hạn thuê và kỳ trả tiền tính từ ngày này.",
+   "dinh_danh": false,
+   "nhac_khi": [
+    {
+     "tu_moc": "2027-07-01",
+     "chu": "Từ 01/07/2027 có Luật Nhà ở mới, mẫu này soạn theo luật cũ. Bạn hỏi lại quy định mới trước khi ký."
+    }
+   ]
+  },
+  {
+   "id": "thoi_han_thang",
+   "ten": "Thời hạn thuê (tháng)",
+   "kieu": "thang",
+   "bat_buoc": true,
+   "tu_ngay": "ngay_giao",
+   "dinh_danh": false
+  },
+  {
+   "id": "gia_thue",
+   "ten": "Giá thuê mỗi tháng",
+   "kieu": "tien",
+   "nhom": "Tiền thuê và tiền cọc",
+   "bat_buoc": true,
+   "goi_nhap": "3.500.000",
+   "dinh_danh": false
+  },
+  {
+   "id": "ky_tra",
+   "ten": "Trả tiền thuê thế nào?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "hang_thang",
+     "ten": "Hằng tháng"
+    },
+    {
+     "ma": "ba_thang",
+     "ten": "Ba tháng một lần"
+    },
+    {
+     "ma": "mot_lan",
+     "ten": "Một lần cho cả thời hạn",
+     "nhac": "Bên thuê trả hết trước thì khó lấy lại tiền hơn khi có tranh chấp."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "ngay_tra",
+   "ten": "Trả trong mấy ngày đầu kỳ",
+   "kieu": "so",
+   "bat_buoc": true,
+   "khi": {
+    "co": [
+     "ky_tra"
+    ],
+    "khac": {
+     "ky_tra": "mot_lan"
+    }
+   },
+   "goi_nhap": "5",
+   "toi_da": 28,
+   "giai_thich": "Kỳ đầu trả khi nhận nhà. Ghi 5 nghĩa là từ kỳ sau, tiền thuê trả trong 5 ngày đầu của kỳ.",
+   "dinh_danh": false
+  },
+  {
+   "id": "hinh_thuc_giao",
+   "ten": "Cách trả tiền",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "chuyen_khoan",
+     "ten": "Chuyển khoản"
+    },
+    {
+     "ma": "tien_mat",
+     "ten": "Tiền mặt",
+     "nhac": "Trả tiền mặt thì nên có giấy nhận tiền do bên cho thuê ký mỗi lần."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "so_tai_khoan",
+   "ten": "Số tài khoản của bên cho thuê",
+   "kieu": "so_tai_khoan",
+   "khi": {
+    "bang": {
+     "hinh_thuc_giao": "chuyen_khoan"
+    }
+   },
+   "nhac_trong": "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "STK",
+   "cua": "ben_cho_thue",
+   "dinh_danh": true
+  },
+  {
+   "id": "ngan_hang",
+   "ten": "Ngân hàng",
+   "kieu": "chu",
+   "khi": {
+    "bang": {
+     "hinh_thuc_giao": "chuyen_khoan"
+    }
+   },
+   "nhan_che": "NGAN_HANG",
+   "cua": "ben_cho_thue",
+   "dinh_danh": true
+  },
+  {
+   "id": "tang_gia",
+   "ten": "Giá thuê có được đổi trong thời hạn không?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "mac_dinh_gia_tri": "giu_nguyen",
+   "lua_chon": [
+    {
+     "ma": "giu_nguyen",
+     "ten": "Giữ nguyên"
+    },
+    {
+     "ma": "thoa_thuan",
+     "ten": "Được đổi khi hai bên đồng ý",
+     "giai_thich": "Bên cho thuê phải báo trước ít nhất 30 ngày, và hai bên ký văn bản thì giá mới mới áp dụng."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "co_coc",
+   "ten": "Có tiền cọc không?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "suy_tu": {
+    "tien_coc": "co"
+   },
+   "lua_chon": [
+    {
+     "ma": "co",
+     "ten": "Có"
+    },
+    {
+     "ma": "khong",
+     "ten": "Không"
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "tien_coc",
+   "ten": "Tiền cọc",
+   "kieu": "tien",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "co_coc": "co"
+    }
+   },
+   "dinh_danh": false
+  },
+  {
+   "id": "so_ngay_tra_coc",
+   "ten": "Trả lại cọc trong mấy ngày",
+   "kieu": "so",
+   "khi": {
+    "bang": {
+     "co_coc": "co"
+    }
+   },
+   "goi_nhap": "7",
+   "in_ra": {
+    "co": "trong {gia_tri} ngày kể từ ngày trả nhà",
+    "trong": "ngay khi trả nhà xong"
+   },
+   "nhac_trong": "Chưa ghi hạn trả lại cọc: văn bản sẽ ghi trả ngay khi trả nhà xong.",
+   "dinh_danh": false
+  },
+  {
+   "id": "dien_nuoc",
+   "ten": "Tiền điện, nước tính thế nào?",
+   "kieu": "chon",
+   "nhom": "Điện, nước, dịch vụ",
+   "bat_buoc": true,
+   "lua_chon": [
+    {
+     "ma": "hoa_don",
+     "ten": "Theo hoá đơn",
+     "giai_thich": "Bên thuê trả đúng số tiền trên hoá đơn của nơi cung cấp điện, nước."
+    },
+    {
+     "ma": "dong_ho",
+     "ten": "Theo đồng hồ riêng",
+     "giai_thich": "Đọc đồng hồ của phòng rồi nhân với giá ghi trong hợp đồng.",
+     "nhac": "Giá điện cho người thuê nhà có quy định riêng của Nhà nước. Hỏi công ty điện lực trước khi chốt giá."
+    },
+    {
+     "ma": "da_gom",
+     "ten": "Đã gồm trong giá thuê"
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "gia_dien",
+   "ten": "Giá điện mỗi kWh",
+   "kieu": "tien",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "dien_nuoc": "dong_ho"
+    }
+   },
+   "dinh_danh": false
+  },
+  {
+   "id": "gia_nuoc",
+   "ten": "Giá nước mỗi m3",
+   "kieu": "tien",
+   "bat_buoc": true,
+   "khi": {
+    "bang": {
+     "dien_nuoc": "dong_ho"
+    }
+   },
+   "dinh_danh": false
+  },
+  {
+   "id": "dich_vu_khac",
+   "ten": "Dịch vụ khác",
+   "kieu": "chu",
+   "goi_nhap": "Internet 100.000 đồng/tháng, rác 30.000 đồng/tháng",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  },
+  {
+   "id": "bao_truoc",
+   "ten": "Muốn chấm dứt sớm thì báo trước bao lâu?",
+   "kieu": "chon",
+   "nhom": "Chấm dứt",
+   "bat_buoc": true,
+   "mac_dinh_gia_tri": "ngay_30",
+   "lua_chon": [
+    {
+     "ma": "ngay_30",
+     "ten": "30 ngày",
+     "in_ra": "ít nhất 30 ngày"
+    },
+    {
+     "ma": "ngay_60",
+     "ten": "60 ngày",
+     "in_ra": "ít nhất 60 ngày"
+    },
+    {
+     "ma": "ngay_15",
+     "ten": "15 ngày",
+     "in_ra": "ít nhất 15 ngày",
+     "nhac": "Ngắn hơn mức 30 ngày mà luật áp dụng khi hai bên không thoả thuận. Bên kia có ít thời gian tìm chỗ ở hoặc tìm người thuê mới."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "tra_nha_som",
+   "ten": "Bên thuê có được trả nhà sớm không?",
+   "kieu": "chon",
+   "bat_buoc": true,
+   "mac_dinh_gia_tri": "theo_luat",
+   "lua_chon": [
+    {
+     "ma": "theo_luat",
+     "ten": "Chỉ khi luật cho phép",
+     "giai_thich": "Ví dụ nhà hư hỏng nặng mà bên cho thuê không sửa."
+    },
+    {
+     "ma": "bao_truoc",
+     "ten": "Được",
+     "nếu báo trước": null,
+     "giai_thich": "Bên thuê báo trước đủ ngày thì được trả nhà sớm mà không mất cọc."
+    }
+   ],
+   "dinh_danh": false
+  },
+  {
+   "id": "thoa_thuan_khac",
+   "ten": "Thoả thuận khác",
+   "kieu": "chu",
+   "goi_nhap": "Bên thuê được nuôi một con mèo",
+   "nhan_che": "quy_tac",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  },
+  {
+   "id": "cho_thue_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_cho_thue",
+   "bat_buoc": true,
+   "goi_nhap": "Ghi đúng như trên giấy tờ",
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
+  },
+  {
+   "id": "cho_thue_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_cho_thue",
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "dinh_danh": true
+  },
+  {
+   "id": "cho_thue_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_cho_thue",
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
+  },
+  {
+   "id": "cho_thue_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_cho_thue",
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
+  },
+  {
+   "id": "cho_thue_dien_thoai",
+   "ten": "Điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_cho_thue",
+   "nhan_che": "SDT",
+   "dinh_danh": true
+  },
+  {
+   "id": "thue_ho_ten",
+   "ten": "Họ và tên",
+   "kieu": "chu",
+   "ben": "ben_thue",
+   "bat_buoc": true,
+   "goi_nhap": "Ghi đúng như trên giấy tờ",
+   "tu_bo_nho": "ho_ten",
+   "nhan_che": "CA_NHAN",
+   "dinh_danh": true
+  },
+  {
+   "id": "thue_nam_sinh",
+   "ten": "Năm sinh",
+   "kieu": "nam",
+   "ben": "ben_thue",
+   "tu_bo_nho": "nam_sinh",
+   "nhan_che": "NAM_SINH",
+   "dinh_danh": true
+  },
+  {
+   "id": "thue_can_cuoc",
+   "ten": "Số căn cước",
+   "kieu": "can_cuoc",
+   "ben": "ben_thue",
+   "nhac_trong": "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay.",
+   "nhan_che": "CCCD",
+   "dinh_danh": true
+  },
+  {
+   "id": "thue_dia_chi",
+   "ten": "Địa chỉ",
+   "kieu": "chu",
+   "ben": "ben_thue",
+   "goi_nhap": "số … đường …, phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "DIA_CHI",
+   "dinh_danh": true
+  },
+  {
+   "id": "thue_dien_thoai",
+   "ten": "Điện thoại",
+   "kieu": "dien_thoai",
+   "ben": "ben_thue",
+   "nhan_che": "SDT",
+   "dinh_danh": true
+  },
+  {
+   "id": "ngay_ky",
+   "ten": "Ngày ký",
+   "kieu": "ngay",
+   "nhom": "Ký kết",
+   "mac_dinh_gia_tri": "hom_nay",
+   "dinh_danh": false,
+   "nhac_khi": [
+    {
+     "tu_moc": "2027-07-01",
+     "chu": "Từ 01/07/2027 có Luật Nhà ở mới, mẫu này soạn theo luật cũ. Bạn hỏi lại quy định mới trước khi ký."
+    }
+   ]
+  },
+  {
+   "id": "noi_ky",
+   "ten": "Nơi ký",
+   "kieu": "chu",
+   "goi_nhap": "phường/xã …, tỉnh/thành phố …",
+   "nhan_che": "NOI_KY",
+   "cua": "ca_hai",
+   "dinh_danh": true
+  }
+ ],
+ "van_ban": {
+  "quoc_hieu": [
+   "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+   "Độc lập - Tự do - Hạnh phúc"
+  ],
+  "tieu_de": "HỢP ĐỒNG THUÊ NHÀ Ở",
+  "mo_dau": "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:",
+  "sau_cac_ben": "Hai bên tự nguyện thoả thuận như sau:",
+  "cach_in": [
+   {
+    "chu": "Hợp đồng thuê nhà ở không buộc công chứng, chứng thực. Khi nhận nhà, chụp ảnh tình trạng nhà và ghi chỉ số điện, nước vào biên bản."
+   },
+   {
+    "chu": "Bên thuê đến ở thì hỏi công an xã, phường về đăng ký tạm trú. Bên cho thuê hỏi cơ quan thuế xem có phải khai thuế cho thuê nhà không."
+   }
+  ]
+ },
+ "dieu_khoan": [
+  {
+   "tieu_de": "Nhà cho thuê",
+   "khoan": [
+    {
+     "id": "1a",
+     "noi_dung": "Bên cho thuê cho Bên thuê thuê {loai_nha} tại địa chỉ: {dia_chi_nha}."
+    },
+    {
+     "id": "1b",
+     "noi_dung": "Đặc điểm nhà cho thuê: {dac_diem}."
+    },
+    {
+     "id": "1c",
+     "noi_dung": "Thửa đất gắn với nhà: {thua_dat}."
+    },
+    {
+     "id": "1d",
+     "khi": {
+      "co": [
+       "do_dac"
+      ]
+     },
+     "noi_dung": "Đồ đạc, thiết bị kèm theo: {do_dac}."
+    },
+    {
+     "id": "1d_trong",
+     "khi": {
+      "trong": [
+       "do_dac"
+      ]
+     },
+     "noi_dung": "Đồ đạc, thiết bị kèm theo (nếu có) ghi trong biên bản giao nhận nhà."
+    },
+    {
+     "id": "1đ",
+     "noi_dung": "Mục đích thuê: để ở."
+    },
+    {
+     "id": "1e",
+     "khi": {
+      "co": [
+       "so_nguoi_o"
+      ]
+     },
+     "noi_dung": "Số người ở tối đa: {so_nguoi_o} người."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Giao nhà và thời hạn thuê",
+   "khoan": [
+    {
+     "id": "2a",
+     "noi_dung": "Bên cho thuê giao nhà cho Bên thuê vào ngày {ngay_giao}. Khi giao nhà, hai bên lập biên bản ghi tình trạng nhà, đồ đạc và chỉ số điện, nước."
+    },
+    {
+     "id": "2b",
+     "noi_dung": "Thời hạn thuê là {thoi_han_thang} tháng, tính từ ngày {ngay_giao}."
+    },
+    {
+     "id": "2c",
+     "noi_dung": "Bên thuê muốn thuê tiếp thì báo cho Bên cho thuê ít nhất 30 ngày trước khi hết hạn. Hai bên đồng ý gia hạn thì ký văn bản."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Giá thuê và cách trả",
+   "khoan": [
+    {
+     "id": "3a",
+     "noi_dung": "Giá thuê là {gia_thue} đồng mỗi tháng (bằng chữ: {gia_thue|bang_chu})."
+    },
+    {
+     "id": "3b",
+     "khi": {
+      "bang": {
+       "ky_tra": "hang_thang"
+      }
+     },
+     "noi_dung": "Tiền thuê trả hằng tháng. Mỗi kỳ là 01 tháng, tính từ ngày {ngay_giao}. Kỳ đầu trả khi nhận nhà. Từ kỳ thứ hai, tiền thuê trả trong {ngay_tra} ngày đầu của kỳ."
+    },
+    {
+     "id": "3b_ba_thang",
+     "khi": {
+      "bang": {
+       "ky_tra": "ba_thang"
+      }
+     },
+     "noi_dung": "Tiền thuê trả ba tháng một lần. Mỗi kỳ là 03 tháng, tính từ ngày {ngay_giao}. Kỳ đầu trả khi nhận nhà. Từ kỳ thứ hai, tiền thuê trả trong {ngay_tra} ngày đầu của kỳ. Kỳ cuối không đủ 03 tháng thì trả theo số tháng còn lại."
+    },
+    {
+     "id": "3b_mot_lan",
+     "khi": {
+      "bang": {
+       "ky_tra": "mot_lan"
+      }
+     },
+     "noi_dung": "Bên thuê trả một lần toàn bộ tiền thuê của cả thời hạn thuê khi nhận nhà."
+    },
+    {
+     "id": "3c",
+     "khi": {
+      "bang": {
+       "hinh_thuc_giao": "tien_mat"
+      }
+     },
+     "noi_dung": "Tiền thuê trả bằng tiền mặt. Mỗi lần nhận tiền, Bên cho thuê ký giấy nhận tiền giao cho Bên thuê."
+    },
+    {
+     "id": "3c_ck",
+     "khi": {
+      "bang": {
+       "hinh_thuc_giao": "chuyen_khoan"
+      }
+     },
+     "noi_dung": "Tiền thuê chuyển vào tài khoản sau của Bên cho thuê:\nSố tài khoản: {so_tai_khoan}\nNgân hàng: {ngan_hang}\nChứng từ chuyển khoản thành công là căn cứ xác nhận Bên thuê đã trả tiền."
+    },
+    {
+     "id": "3d",
+     "khi": {
+      "bang": {
+       "tang_gia": "giu_nguyen"
+      }
+     },
+     "noi_dung": "Giá thuê giữ nguyên trong suốt thời hạn thuê."
+    },
+    {
+     "id": "3d_doi",
+     "khi": {
+      "bang": {
+       "tang_gia": "thoa_thuan"
+      }
+     },
+     "noi_dung": "Bên cho thuê muốn đổi giá thuê thì phải báo cho Bên thuê trước ít nhất 30 ngày. Giá mới chỉ áp dụng khi hai bên đồng ý bằng văn bản."
+    },
+    {
+     "id": "3đ",
+     "noi_dung": "Bên thuê trả chậm thì phải trả thêm lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Tiền đặt cọc",
+   "khoan": [
+    {
+     "id": "4a_khong",
+     "khi": {
+      "bang": {
+       "co_coc": "khong"
+      }
+     },
+     "noi_dung": "Hai bên không có tiền đặt cọc."
+    },
+    {
+     "id": "4a",
+     "khi": {
+      "bang": {
+       "co_coc": "co"
+      }
+     },
+     "noi_dung": "Khi ký hợp đồng này, Bên thuê giao cho Bên cho thuê tiền đặt cọc {tien_coc} đồng (bằng chữ: {tien_coc|bang_chu}) để bảo đảm thực hiện hợp đồng. Bên cho thuê ký giấy nhận tiền đặt cọc."
+    },
+    {
+     "id": "4b",
+     "khi": {
+      "bang": {
+       "co_coc": "co"
+      }
+     },
+     "noi_dung": "Tiền đặt cọc không phải tiền thuê trả trước. Trong thời hạn thuê, chỉ được dùng tiền đặt cọc để trừ tiền thuê khi hai bên đồng ý."
+    },
+    {
+     "id": "4c",
+     "khi": {
+      "bang": {
+       "co_coc": "co"
+      }
+     },
+     "noi_dung": "Khi hợp đồng chấm dứt, Bên cho thuê trả lại tiền đặt cọc {so_ngay_tra_coc}, sau khi trừ tiền thuê, tiền điện, nước, dịch vụ còn nợ và chi phí sửa chữa hư hỏng do lỗi của Bên thuê. Khoản nào bị trừ thì phải có chứng từ hoặc biên bản. Hai trường hợp dưới đây thì làm theo khoản riêng."
+    },
+    {
+     "id": "4d",
+     "khi": {
+      "bang": {
+       "co_coc": "co"
+      }
+     },
+     "noi_dung": "Bên thuê từ chối nhận nhà, hoặc chấm dứt hợp đồng trước hạn mà không thuộc trường hợp được chấm dứt nêu tại Điều 8, thì tiền đặt cọc thuộc về Bên cho thuê."
+    },
+    {
+     "id": "4đ",
+     "khi": {
+      "bang": {
+       "co_coc": "co"
+      }
+     },
+     "noi_dung": "Bên cho thuê từ chối giao nhà, hoặc chấm dứt hợp đồng trước hạn mà không thuộc trường hợp được chấm dứt nêu tại Điều 8, thì Bên cho thuê phải trả lại tiền đặt cọc và trả thêm cho Bên thuê một khoản tiền tương đương tiền đặt cọc."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Điện, nước và dịch vụ",
+   "khoan": [
+    {
+     "id": "5a",
+     "khi": {
+      "bang": {
+       "dien_nuoc": "hoa_don"
+      }
+     },
+     "noi_dung": "Bên thuê trả tiền điện, nước đúng theo hoá đơn của nơi cung cấp, tính từ ngày nhận nhà."
+    },
+    {
+     "id": "5a_dong_ho",
+     "khi": {
+      "bang": {
+       "dien_nuoc": "dong_ho"
+      }
+     },
+     "noi_dung": "Bên thuê trả tiền điện, nước theo số đo trên đồng hồ riêng, tính từ ngày nhận nhà. Giá điện: {gia_dien} đồng/kWh. Giá nước: {gia_nuoc} đồng/m3. Nhà nước có quy định mức giá thì áp dụng mức đó."
+    },
+    {
+     "id": "5a_gom",
+     "khi": {
+      "bang": {
+       "dien_nuoc": "da_gom"
+      }
+     },
+     "noi_dung": "Tiền điện, nước đã gồm trong giá thuê."
+    },
+    {
+     "id": "5b",
+     "khi": {
+      "co": [
+       "dich_vu_khac"
+      ]
+     },
+     "noi_dung": "Dịch vụ khác: {dich_vu_khac}."
+    },
+    {
+     "id": "5b_trong",
+     "khi": {
+      "trong": [
+       "dich_vu_khac"
+      ]
+     },
+     "noi_dung": "Dịch vụ khác chỉ tính tiền khi hai bên đã thoả thuận mức phí."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Quyền và nghĩa vụ của Bên cho thuê",
+   "khoan": [
+    {
+     "id": "6a",
+     "noi_dung": "Nhận đủ tiền thuê đúng hạn, và nhận lại nhà khi hợp đồng chấm dứt."
+    },
+    {
+     "id": "6b",
+     "noi_dung": "Giao nhà đúng ngày, đúng tình trạng đã thoả thuận. Nhà phải bảo đảm chất lượng, an toàn, có đủ hệ thống điện, cấp nước, thoát nước và bảo đảm vệ sinh môi trường."
+    },
+    {
+     "id": "6c",
+     "noi_dung": "Sửa chữa hư hỏng của nhà trong thời gian cho thuê, trừ hư hỏng nhỏ và hư hỏng do lỗi của Bên thuê. Đã được báo mà không sửa hoặc sửa không kịp thời thì Bên thuê được tự sửa với chi phí hợp lý, sau khi báo cho Bên cho thuê, và Bên cho thuê thanh toán chi phí đó."
+    },
+    {
+     "id": "6d",
+     "noi_dung": "Bảo đảm cho Bên thuê sử dụng nhà ổn định trong thời hạn thuê. Bên cho thuê chỉ vào nhà khi đã báo trước và được Bên thuê đồng ý, trừ trường hợp khẩn cấp."
+    },
+    {
+     "id": "6đ",
+     "noi_dung": "Cung cấp giấy tờ cần thiết để Bên thuê đăng ký cư trú tại nhà thuê."
+    },
+    {
+     "id": "6e",
+     "noi_dung": "Muốn bán nhà trong thời hạn thuê thì phải báo bằng văn bản cho Bên thuê biết việc bán và điều kiện bán. Bên thuê đã trả đủ tiền thuê thì được ưu tiên mua theo quy định của Luật Nhà ở. Nhà được chuyển cho chủ mới thì Bên thuê vẫn được thuê tiếp đến hết thời hạn thuê."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Quyền và nghĩa vụ của Bên thuê",
+   "khoan": [
+    {
+     "id": "7a",
+     "noi_dung": "Nhận nhà và sử dụng nhà ổn định trong thời hạn thuê; yêu cầu Bên cho thuê sửa chữa hư hỏng theo Điều 6."
+    },
+    {
+     "id": "7b",
+     "noi_dung": "Trả đủ tiền thuê và các khoản nêu tại Điều 5, đúng hạn."
+    },
+    {
+     "id": "7c",
+     "noi_dung": "Sử dụng nhà đúng mục đích để ở, giữ gìn nhà và đồ đạc, tự sửa hư hỏng nhỏ. Làm mất, làm hỏng thì phải bồi thường, trừ hao mòn tự nhiên."
+    },
+    {
+     "id": "7d",
+     "noi_dung": "Không đục phá, cơi nới, cải tạo nhà; không cho thuê lại, cho mượn, chuyển nhà cho người khác nếu Bên cho thuê không đồng ý."
+    },
+    {
+     "id": "7đ",
+     "noi_dung": "Giữ trật tự, vệ sinh, an toàn phòng cháy, chữa cháy tại nơi thuê."
+    },
+    {
+     "id": "7e",
+     "khi": {
+      "bang": {
+       "loai_nha": "can_ho"
+      }
+     },
+     "noi_dung": "Tuân thủ nội quy của nhà chung cư."
+    },
+    {
+     "id": "7g",
+     "noi_dung": "Khi hợp đồng chấm dứt, trả lại nhà trong tình trạng như khi nhận, trừ hao mòn tự nhiên. Trả nhà chậm thì phải trả tiền thuê trong thời gian chậm trả và bồi thường thiệt hại nếu có."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Chấm dứt hợp đồng",
+   "khoan": [
+    {
+     "id": "8a",
+     "noi_dung": "Hợp đồng chấm dứt khi hết thời hạn thuê, khi hai bên thoả thuận chấm dứt, hoặc trong trường hợp khác do pháp luật quy định."
+    },
+    {
+     "id": "8b",
+     "noi_dung": "Bên cho thuê chỉ được đơn phương chấm dứt hợp đồng khi Bên thuê: không trả đủ tiền thuê từ 03 tháng trở lên mà không có lý do đã thoả thuận trong hợp đồng; sử dụng nhà không đúng mục đích để ở; tự ý đục phá, cơi nới, cải tạo, phá dỡ nhà; chuyển đổi, cho mượn, cho thuê lại nhà mà không được Bên cho thuê đồng ý; làm mất trật tự, vệ sinh môi trường, ảnh hưởng nghiêm trọng đến sinh hoạt của những người xung quanh, đã bị lập biên bản đến lần thứ ba mà vẫn không khắc phục; hoặc trong trường hợp khác mà Luật Nhà ở cho phép."
+    },
+    {
+     "id": "8c",
+     "noi_dung": "Bên thuê được đơn phương chấm dứt hợp đồng khi: Bên cho thuê không sửa chữa nhà khi có hư hỏng nặng; Bên cho thuê tăng giá thuê bất hợp lý hoặc tăng giá mà không báo trước theo Điều 3; hoặc quyền sử dụng nhà bị hạn chế do lợi ích của người thứ ba."
+    },
+    {
+     "id": "8c_som",
+     "khi": {
+      "bang": {
+       "tra_nha_som": "bao_truoc"
+      }
+     },
+     "noi_dung": "Ngoài các trường hợp tại khoản {khoan:8c}, Bên thuê cũng được chấm dứt hợp đồng trước hạn nếu báo trước cho Bên cho thuê {bao_truoc}. Khi đó Bên thuê không mất tiền đặt cọc (nếu có) và không phải bồi thường vì trả nhà sớm."
+    },
+    {
+     "id": "8d",
+     "noi_dung": "Bên đơn phương chấm dứt hợp đồng phải báo cho bên kia biết trước {bao_truoc}. Không báo trước như vậy mà gây thiệt hại thì phải bồi thường."
+    },
+    {
+     "id": "8đ",
+     "noi_dung": "Khi hợp đồng chấm dứt, hai bên lập biên bản trả nhà và thanh toán các khoản còn nợ. Tiền thuê đã trả trước cho thời gian Bên thuê không còn thuê thì Bên cho thuê trả lại."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Cam kết của các bên",
+   "khoan": [
+    {
+     "id": "9a",
+     "noi_dung": "Bên cho thuê cam kết là chủ sở hữu nhà hoặc được chủ sở hữu đồng ý cho thuê; nhà còn trong thời hạn sở hữu nếu là nhà sở hữu có thời hạn, không bị kê biên, không thuộc trường hợp đã có quyết định thu hồi đất hoặc thông báo giải toả, phá dỡ."
+    },
+    {
+     "id": "9b",
+     "noi_dung": "Hai bên cam kết thông tin về mình trong hợp đồng này là đúng, tự nguyện ký và thực hiện đúng hợp đồng."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Thông báo và giải quyết tranh chấp",
+   "khoan": [
+    {
+     "id": "10a",
+     "khi": {
+      "co": [
+       "cho_thue_dien_thoai",
+       "thue_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu hợp đồng."
+    },
+    {
+     "id": "10a_trong_1",
+     "khi": {
+      "trong": [
+       "cho_thue_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+    },
+    {
+     "id": "10a_trong_2",
+     "khi": {
+      "co": [
+       "cho_thue_dien_thoai"
+      ],
+      "trong": [
+       "thue_dien_thoai"
+      ]
+     },
+     "noi_dung": "Thông báo theo hợp đồng này gửi bằng văn bản."
+    },
+    {
+     "id": "10b",
+     "noi_dung": "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."
+    }
+   ]
+  },
+  {
+   "tieu_de": "Thoả thuận khác và hiệu lực",
+   "khoan": [
+    {
+     "id": "11a",
+     "khi": {
+      "co": [
+       "thoa_thuan_khac"
+      ]
+     },
+     "noi_dung": "Thoả thuận khác: {thoa_thuan_khac}."
+    },
+    {
+     "id": "11a_trong",
+     "khi": {
+      "trong": [
+       "thoa_thuan_khac"
+      ]
+     },
+     "noi_dung": "Hai bên không có thoả thuận nào khác ngoài hợp đồng này."
+    },
+    {
+     "id": "11b",
+     "noi_dung": "Hợp đồng có hiệu lực từ thời điểm bên sau cùng ký."
+    },
+    {
+     "id": "11c",
+     "noi_dung": "Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên."
+    },
+    {
+     "id": "11d",
+     "noi_dung": "Hợp đồng lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản."
+    }
+   ]
+  }
+ ]
+}

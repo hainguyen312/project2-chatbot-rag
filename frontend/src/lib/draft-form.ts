@@ -38,7 +38,7 @@ export type TruongMau = {
   chan_chua_15?: string;
   /** Dòng phụ dưới ô chữ. */
   giai_thich?: string;
-  nhac_khi?: { chu: string; truoc_ngay?: string; qua_nam?: { so: number; den: string }; lai_vuot?: { goc: string; tu: string; den: string; nguong: number } }[];
+  nhac_khi?: { chu: string; truoc_ngay?: string; tu_moc?: string; qua_nam?: { so: number; den: string }; lai_vuot?: { goc: string; tu: string; den: string; nguong: number } }[];
 };
 export type MauVanBan = {
   ma: string; ten: string; phien_ban: number; muc: "nhap" | "thu_nghiem" | "da_duyet";
@@ -172,6 +172,7 @@ function nhacKhi(t: TruongMau, x: GiaTri): string[] {
   const g = x[t.id];
   return (t.nhac_khi ?? []).filter((n) => {
     if (n.truoc_ngay) return g < n.truoc_ngay;
+    if (n.tu_moc) return g >= n.tu_moc;
     if (n.qua_nam) return !!x[n.qua_nam.den] && congThang(g, n.qua_nam.so * 12) < x[n.qua_nam.den];
     const l = n.lai_vuot;
     if (!l || !x[l.goc] || !x[l.tu] || !x[l.den]) return false;

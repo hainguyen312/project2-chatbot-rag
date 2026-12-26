@@ -258,10 +258,10 @@ def test_open_returns_the_template_even_when_drafting_is_off(goi, moi_truong):
 
 def test_storage_lists_only_types_that_open_a_card(goi, moi_truong):
     """Nút [Soạn văn bản]: chỉ loại đang bật và có mẫu, mỗi loại một dòng giải thích."""
-    moi_truong.setenv(flags.TYPES, "vay,xac_nhan_no,uy_quyen_don_gian,thue_nha")
+    moi_truong.setenv(flags.TYPES, "vay,xac_nhan_no,uy_quyen_don_gian,thue_nha,ban_xe")
     moi_truong.setenv(flags.ALLOW_NHAP, "1")
     ds = goi("a", "GET", "/storage").json()["loai"]
-    assert [x["ma"] for x in ds] == ["vay", "xac_nhan_no", "uy_quyen_don_gian"] and all(x["ten"] and x["mo_ta"] for x in ds)
+    assert [x["ma"] for x in ds] == ["vay", "xac_nhan_no", "uy_quyen_don_gian", "thue_nha"] and all(x["ten"] and x["mo_ta"] for x in ds)
     moi_truong.setenv(flags.TYPES, "vay")
     assert [x["ma"] for x in goi("a", "GET", "/storage").json()["loai"]] == ["vay"]
 

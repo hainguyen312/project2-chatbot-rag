@@ -1,7 +1,11 @@
+# Hợp đồng đặt cọc giữa hai cá nhân, đặt cọc bằng tiền. Bảng đối chiếu từng khoản với nguyên văn luật: docs/specs/drafting-v1/doi-chieu/dat_coc.md.
+# Cách viết `khi`, `in_ra`, `khoan`: docs/specs/drafting-v1/03-thiet-ke.md mục 6. Chủ dự án chưa duyệt: mức nhap.
 ma: dat_coc
 ten: hợp đồng đặt cọc
 phien_ban: 1
-ai_doi_chieu: null
+ai_doi_chieu:
+  ngay: 2026-12-26
+  nguon: [docs/specs/drafting-v1/doi-chieu/dat_coc.md, "https://vbpl.vn/van-ban/chi-tiet/95942"]
 chu_du_an_duyet: null
 nguoi_duyet: null
 scope: dat_coc
@@ -15,7 +19,205 @@ hoi: null
 vai_tro:
   - {ma: ben_dat_coc, ten: Bên đặt cọc}
   - {ma: ben_nhan_dat_coc, ten: Bên nhận đặt cọc}
-truong:
-  - {id: so_tien_coc, ten: Số tiền cọc, kieu: tien, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền đặt cọc", "số tiền cọc", "tiền đặt cọc", "tiền cọc", "số tiền"], dong_tu_goi: ["đặt cọc", "đưa cọc", "nhận cọc", "cọc trước", "cọc"]}
-  - {id: gia_du_kien, ten: Giá dự kiến, kieu: tien, dinh_danh: false, ten_goi: ["giá bán", "giá mua", "giá dự kiến", "tổng giá", "trị giá", "giá"]}
-  - {id: han_ky, ten: Hạn ký hợp đồng chính, kieu: ngay, dinh_danh: false, ten_goi: ["hạn ký", "ngày ký"]}
+can_cu:                             # nguyên văn mở ngày 26/12/2026, chép ở bảng đối chiếu
+  - {so_hieu: 91/2015/QH13, dieu: 117, mapc: "090010000000000010000008000000000000000011700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 156, mapc: "09001000000000001000001000000000000000000002000000000000000015600000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 158, mapc: "09001000000000002000001100000000000000000001000000000000000015800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 218, mapc: "09001000000000002000001300000000000000000002000000000000000021800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 277, mapc: "09001000000000003000001500000000000000000002000000000000000027700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 278, mapc: "09001000000000003000001500000000000000000002000000000000000027800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 280, mapc: "09001000000000003000001500000000000000000002000000000000000028000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 328, mapc: "09001000000000003000001500000000000000000003000000000000000032800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 351, mapc: "09001000000000003000001500000000000000000004000000000000000035100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 357, mapc: "09001000000000003000001500000000000000000004000000000000000035700000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 398, mapc: "09001000000000003000001500000000000000000007000000000000000039800000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 400, mapc: "09001000000000003000001500000000000000000007000000000000000040000000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 401, mapc: "09001000000000003000001500000000000000000007000000000000000040100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 421, mapc: "09001000000000003000001500000000000000000007000000000000000042100000000000000000"}
+  - {so_hieu: 91/2015/QH13, dieu: 468, mapc: "09001000000000003000001600000000000000000004000000000000000046800000000000000000"}
+  - {so_hieu: 92/2015/QH13, dieu: 26, mapc: "37005000000000001000003000000000000000000010000000000000000002600000000000000000"}
+hinh_thuc:
+  cong_chung: khong                 # BLDS Điều 328 không đòi hình thức nào cho việc đặt cọc; nhà đất thì khuyên hỏi văn phòng công chứng
+  tu_ngay: null
+  den_ngay: null
+ghi_chu_the:
+  - Mẫu này dùng khi cả hai bên là cá nhân và đặt cọc bằng tiền Việt Nam. Đặt cọc với chủ đầu tư, công ty thì không dùng mẫu này.
+truong:                             # `khi`: chỉ hiện ô khi đúng điều kiện. Mô tả mỗi loại việc là một ô riêng để cảnh báo nhà đất không bị bỏ qua
+  - id: loai_viec
+    ten: Đặt cọc để làm gì?
+    kieu: chon
+    nhom: Việc đặt cọc
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:                       # in_ra nối sau "để bảo đảm việc giao kết"
+      - ma: nha_dat
+        ten: Mua bán nhà, đất
+        in_ra: "hợp đồng mua bán, chuyển nhượng nhà, đất, trong đó Bên đặt cọc là bên mua, Bên nhận đặt cọc là bên bán"
+        nhac: "Trước khi đưa tiền, kiểm tra: giấy chứng nhận bản gốc và người đứng tên; quy hoạch, thu hồi đất; có tranh chấp, thế chấp hay kê biên không; có ai là đồng sở hữu, kể cả vợ hoặc chồng, thì họ phải cùng ký. Nên hỏi văn phòng công chứng trước khi ký."
+      - {ma: thue_nha, ten: "Thuê nhà, thuê phòng", in_ra: "hợp đồng thuê nhà, trong đó Bên đặt cọc là bên thuê, Bên nhận đặt cọc là bên cho thuê", nhac: "Kiểm tra bên nhận cọc có phải là chủ nhà, hoặc có được chủ nhà đồng ý cho thuê không."}
+      - {ma: mua_ban, ten: "Mua bán xe, đồ dùng", in_ra: "hợp đồng mua bán tài sản, trong đó Bên đặt cọc là bên mua, Bên nhận đặt cọc là bên bán"}
+      - {ma: dich_vu, ten: "Thuê làm dịch vụ", in_ra: "hợp đồng dịch vụ, trong đó Bên đặt cọc là bên sử dụng dịch vụ, Bên nhận đặt cọc là bên cung ứng dịch vụ"}
+  - id: bao_dam
+    ten: Hai bên đã ký hợp đồng chính chưa?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    mac_dinh_gia_tri: giao_ket
+    giai_thich: "Hợp đồng chính là hợp đồng mua bán, thuê hoặc dịch vụ mà khoản cọc này bảo đảm."
+    lua_chon:
+      - {ma: giao_ket, ten: "Chưa, cọc để sẽ ký", in_ra: "giao kết"}
+      - {ma: thuc_hien, ten: "Đã ký, cọc để làm đúng hợp đồng", in_ra: "thực hiện"}
+  - {id: mo_ta_nha_dat, ten: Mô tả nhà đất, kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, bat_buoc: true, khi: {bang: {loai_viec: nha_dat}},
+     goi_nhap: "Địa chỉ, diện tích, số thửa, số tờ bản đồ, số giấy chứng nhận"}
+  - {id: mo_ta_thue, ten: Mô tả nhà hoặc phòng thuê, kieu: chu, dinh_danh: true, nhan_che: quy_tac, cua: ca_hai, bat_buoc: true, khi: {bang: {loai_viec: thue_nha}}, goi_nhap: "Phòng số …, địa chỉ …, diện tích …"}
+  - id: mo_ta_mua_ban
+    ten: Mô tả món đồ
+    kieu: chu
+    dinh_danh: true
+    nhan_che: quy_tac
+    cua: ca_hai
+    bat_buoc: true
+    khi: {bang: {loai_viec: mua_ban}}
+    goi_nhap: "Tên, nhãn hiệu, số máy hoặc biển số, tình trạng"
+    xet_chu:                        # chữ thường, có dấu; người dùng gõ không dấu vẫn khớp trừ mẫu can_dau
+      bo_qua: ['đồ chơi|mô hình|sách|tranh|đất (?:sét|nặn|sạch|trồng)|(?:tủ|bàn|ghế|giường|đèn|chuông|máy|đồ|cửa|sàn)(?: \w+){0,2} (?:nhà|căn hộ|chung cư)|(?:trong|ở|tại|giao tận) nhà|nhà (?:sản xuất|cung cấp|bán|xe|thuốc|sách|bếp|bạt)']
+      chan:
+        - chu: "Đặt cọc mua bán nhà, đất thì chọn “Mua bán nhà, đất” ở trên, để văn bản có phần cam kết về giấy tờ nhà đất."
+          mau: &nha_dat
+            - 'sổ hồng|quyền sử dụng đất|thửa đất|lô đất|mảnh đất|miếng đất|đất (?:nền|thổ cư|ở|vườn|ruộng|nông nghiệp|dự án)|bất động sản|nhà đất|căn hộ|chung cư|căn nhà|ngôi nhà|nhà (?:cấp|phố|ở|riêng|mặt tiền)'
+            - {mau: 'sổ đỏ', can_dau: true}
+        - chu: "Món này thuộc loại bị cấm hoặc hạn chế mua bán, mẫu này không dùng được."
+          mau: ['súng|vũ khí|đạn|thuốc nổ|pháo nổ|pháo hoa nổ|ma túy|cần sa|động vật hoang dã|thú rừng|ngà voi|sừng tê(?: giác)?|vảy tê tê|nội tạng']
+      nhac:
+        - chu: "Mua bán xe thì kiểm tra người đứng tên đăng ký xe và xe có đang thế chấp không."
+          mau: ['xe(?! (?:đạp|đẩy|lăn))|ô tô|mô tô|biển số']
+  - id: mo_ta_dich_vu
+    ten: Mô tả công việc
+    kieu: chu
+    dinh_danh: true
+    nhan_che: quy_tac
+    cua: ca_hai
+    bat_buoc: true
+    khi: {bang: {loai_viec: dich_vu}}
+    goi_nhap: "Chụp ảnh cưới ngày …, thiết kế logo …"
+    xet_chu:
+      chan:
+        - chu: "Đặt cọc mua bán nhà, đất thì chọn “Mua bán nhà, đất” ở trên, để văn bản có phần cam kết về giấy tờ nhà đất."
+          mau: ['(?:mua|bán|mua bán|chuyển nhượng|sang nhượng|sang tên)(?: \w+){0,2} (?:nhà|đất|căn hộ|chung cư)|quyền sử dụng đất|thửa đất|sổ hồng', {mau: 'sổ đỏ', can_dau: true}]
+  - {id: gia_du_kien, ten: Giá dự kiến, kieu: tien, dinh_danh: false, ten_goi: ["giá bán", "giá mua", "giá dự kiến", "tổng giá", "trị giá", "giá"], nhac_trong: "Nên ghi giá đã thống nhất, để sau này không cãi nhau về giá.",
+     giai_thich: "Giá sẽ ghi trong hợp đồng chính. Thuê nhà thì ghi giá thuê mỗi tháng."}
+  - {id: so_tien_coc, ten: Số tiền cọc, kieu: tien, nhom: Tiền cọc, dinh_danh: false, mac_dinh: true, ten_goi: ["số tiền đặt cọc", "số tiền cọc", "tiền đặt cọc", "tiền cọc", "số tiền"], dong_tu_goi: ["đặt cọc", "đưa cọc", "nhận cọc", "cọc trước", "cọc"], bat_buoc: true, goi_nhap: "50.000.000"}
+  - {id: ngay_giao_coc, ten: Ngày giao tiền cọc, kieu: ngay, dinh_danh: false, bat_buoc: true, mac_dinh_gia_tri: hom_nay}
+  - id: hinh_thuc_giao
+    ten: Cách giao tiền
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    lua_chon:
+      - {ma: chuyen_khoan, ten: Chuyển khoản, giai_thich: "Nội dung chuyển khoản nên ghi rõ chữ “đặt cọc”."}
+      - {ma: tien_mat, ten: Tiền mặt, nhac: "Giao tiền mặt thì nên có giấy nhận tiền do bên nhận cọc ký, ghi rõ chữ “đặt cọc”."}
+  - {id: so_tai_khoan, ten: Số tài khoản của bên nhận cọc, kieu: so_tai_khoan, dinh_danh: true, nhan_che: STK, cua: ben_nhan_dat_coc, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}, nhac_trong: "Chưa có số tài khoản: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: ngan_hang, ten: Ngân hàng, kieu: chu, dinh_danh: true, nhan_che: NGAN_HANG, cua: ben_nhan_dat_coc, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}}
+  - {id: han_ky, ten: Hạn ký hợp đồng chính, kieu: ngay, nhom: Thời hạn và xử lý tiền cọc, dinh_danh: false, ten_goi: ["hạn ký", "ngày ký"], bat_buoc: true, khi: {bang: {bao_dam: giao_ket}}, chi_nhan_ngay: tu_hom_nay}
+  - {id: ngay_hop_dong_chinh, ten: Ngày đã ký hợp đồng chính, kieu: ngay, dinh_danh: false, bat_buoc: true, khi: {bang: {bao_dam: thuc_hien}}, chi_nhan_ngay: da_qua}
+  - {id: han_thuc_hien, ten: Hạn thực hiện xong hợp đồng chính, kieu: ngay, dinh_danh: false, bat_buoc: true, khi: {bang: {bao_dam: thuc_hien}}, chi_nhan_ngay: tu_hom_nay}
+  - id: khi_xong
+    ten: Khi việc thành, tiền cọc xử lý thế nào?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    mac_dinh_gia_tri: tru_tien
+    lua_chon:
+      - {ma: tru_tien, ten: Trừ vào tiền phải trả}
+      - {ma: tra_lai, ten: Trả lại cho bên đặt cọc}
+  - id: khi_tu_choi
+    ten: Khi một bên đổi ý thì sao?
+    kieu: chon
+    dinh_danh: false
+    bat_buoc: true
+    mac_dinh_gia_tri: theo_luat
+    lua_chon:
+      - {ma: theo_luat, ten: Theo luật, giai_thich: "Bên đặt cọc đổi ý thì mất cọc. Bên nhận cọc đổi ý thì trả lại cọc và trả thêm một khoản bằng tiền cọc."}
+      - {ma: chi_tra_coc, ten: Chỉ trả lại cọc, giai_thich: "Bên nào đổi ý thì tiền cọc cũng chỉ được trả lại, không ai phải trả thêm.", nhac: "Khi đó hai bên đổi ý mà gần như không mất gì, nên tiền cọc ít tác dụng ràng buộc."}
+  - {id: so_ngay_tra, ten: Trả lại tiền trong mấy ngày, kieu: so, dinh_danh: false, goi_nhap: "7", nhac_trong: "Để trống thì văn bản ghi trả ngay khi bên đặt cọc yêu cầu.",
+     in_ra: {co: "trong {gia_tri} ngày kể từ ngày Bên đặt cọc yêu cầu", trong: "ngay khi Bên đặt cọc yêu cầu"}}
+  - {id: dat_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_dat_coc, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: dat_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_dat_coc, tu_bo_nho: nam_sinh}
+  - {id: dat_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_dat_coc, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: dat_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_dat_coc, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: dat_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_dat_coc}
+  - {id: nhan_ho_ten, ten: Họ và tên, kieu: chu, dinh_danh: true, nhan_che: CA_NHAN, ben: ben_nhan_dat_coc, bat_buoc: true, tu_bo_nho: ho_ten, goi_nhap: "Ghi đúng như trên giấy tờ"}
+  - {id: nhan_nam_sinh, ten: Năm sinh, kieu: nam, dinh_danh: true, nhan_che: NAM_SINH, ben: ben_nhan_dat_coc, tu_bo_nho: nam_sinh}
+  - {id: nhan_can_cuoc, ten: Số căn cước, kieu: can_cuoc, dinh_danh: true, nhan_che: CCCD, ben: ben_nhan_dat_coc, nhac_trong: "Chưa có số căn cước: văn bản sẽ in dòng chấm để điền tay."}
+  - {id: nhan_dia_chi, ten: Địa chỉ, kieu: chu, dinh_danh: true, nhan_che: DIA_CHI, ben: ben_nhan_dat_coc, goi_nhap: "số … đường …, phường/xã …, tỉnh/thành phố …"}
+  - {id: nhan_dien_thoai, ten: Điện thoại, kieu: dien_thoai, dinh_danh: true, nhan_che: SDT, ben: ben_nhan_dat_coc}
+  - {id: ngay_ky, ten: Ngày ký, nhom: Ký kết, kieu: ngay, dinh_danh: false, mac_dinh_gia_tri: hom_nay}
+  - {id: noi_ky, ten: Nơi ký, kieu: chu, dinh_danh: true, nhan_che: NOI_KY, cua: ca_hai, goi_nhap: "phường/xã …, tỉnh/thành phố …"}
+van_ban:
+  quoc_hieu: ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc"]      # theo thói quen trình bày, không phải luật buộc
+  tieu_de: HỢP ĐỒNG ĐẶT CỌC
+  mo_dau: "Hôm nay, ngày {ngay_ky}, tại {noi_ky}, chúng tôi gồm:"
+  sau_cac_ben: "Hai bên tự nguyện thoả thuận như sau:"
+  cach_in:                          # lời nhắc cạnh nút Tải Word, không in ra giấy
+    - khi: {bang: {loai_viec: nha_dat}}
+      chu: "Trước khi đưa tiền, kiểm tra: giấy chứng nhận bản gốc và người đứng tên; quy hoạch, thu hồi đất; có tranh chấp, thế chấp hay kê biên không; có ai là đồng sở hữu, kể cả vợ hoặc chồng, thì họ phải cùng ký."
+    - khi: {bang: {loai_viec: nha_dat}}
+      chu: "Nhà, đất là của chung thì mọi người cùng sở hữu nên cùng ký vào giấy này. Mẫu chỉ có chỗ ký cho hai người; thêm người ký thì hỏi văn phòng công chứng."
+    - chu: "Hai bên ký vào từng trang. Mỗi bên giữ một bản, kèm giấy nhận tiền hoặc chứng từ chuyển khoản."
+# Luôn đủ 7 điều, chỉ các khoản bên trong đổi theo `khi`. Không khoản nào gọi tiền cọc là tiền trả trước.
+dieu_khoan:
+  - tieu_de: Mục đích đặt cọc
+    khoan:
+      - {id: 1a, khi: {bang: {bao_dam: giao_ket}}, noi_dung: "Bên đặt cọc giao cho Bên nhận đặt cọc một khoản tiền đặt cọc để bảo đảm việc giao kết {loai_viec} (sau đây gọi là hợp đồng chính)."}
+      - {id: 1a_thuc_hien, khi: {bang: {bao_dam: thuc_hien}}, noi_dung: "Bên đặt cọc giao cho Bên nhận đặt cọc một khoản tiền đặt cọc để bảo đảm việc thực hiện {loai_viec}, đã ký ngày {ngay_hop_dong_chinh} (sau đây gọi là hợp đồng chính)."}
+      - {id: 1b_nha_dat, khi: {bang: {loai_viec: nha_dat}}, noi_dung: "Nhà, đất của hợp đồng chính: {mo_ta_nha_dat}."}
+      - {id: 1b_thue, khi: {bang: {loai_viec: thue_nha}}, noi_dung: "Nhà hoặc phòng của hợp đồng chính: {mo_ta_thue}."}
+      - {id: 1b_mua_ban, khi: {bang: {loai_viec: mua_ban}}, noi_dung: "Tài sản của hợp đồng chính: {mo_ta_mua_ban}."}
+      - {id: 1b_dich_vu, khi: {bang: {loai_viec: dich_vu}}, noi_dung: "Công việc của hợp đồng chính: {mo_ta_dich_vu}."}
+      - {id: 1c, khi: {co: [gia_du_kien, loai_viec], khac: {loai_viec: thue_nha}}, noi_dung: "Giá hai bên đã thống nhất cho hợp đồng chính: {gia_du_kien} đồng (bằng chữ: {gia_du_kien|bang_chu})."}
+      - {id: 1c_thue, khi: {co: [gia_du_kien], bang: {loai_viec: thue_nha}}, noi_dung: "Giá thuê hai bên đã thống nhất cho hợp đồng chính: {gia_du_kien} đồng mỗi tháng (bằng chữ: {gia_du_kien|bang_chu})."}
+  - tieu_de: Tiền đặt cọc
+    khoan:
+      - {id: 2a, noi_dung: "Số tiền đặt cọc là {so_tien_coc} đồng (bằng chữ: {so_tien_coc|bang_chu})."}
+      - {id: 2b, noi_dung: "Bên đặt cọc giao đủ tiền đặt cọc cho Bên nhận đặt cọc vào ngày {ngay_giao_coc}."}
+      - {id: 2c, khi: {bang: {hinh_thuc_giao: tien_mat}}, noi_dung: "Tiền được giao bằng tiền mặt. Khi nhận đủ tiền, Bên nhận đặt cọc viết và ký giấy nhận tiền đặt cọc giao cho Bên đặt cọc."}
+      - {id: 2c_ck, khi: {bang: {hinh_thuc_giao: chuyen_khoan}}, noi_dung: "Tiền được chuyển vào tài khoản sau của Bên nhận đặt cọc:\nSố tài khoản: {so_tai_khoan}\nNgân hàng: {ngan_hang}\nChứng từ chuyển khoản thành công là căn cứ xác nhận Bên nhận đặt cọc đã nhận tiền đặt cọc."}
+      - {id: 2d, noi_dung: "Khoản tiền này là tiền đặt cọc, không phải tiền trả trước."}
+  - tieu_de: Thời hạn đặt cọc
+    khoan:
+      - {id: 3a, khi: {bang: {bao_dam: giao_ket}}, noi_dung: "Thời hạn đặt cọc tính từ ngày Bên nhận đặt cọc nhận đủ tiền đến hết ngày {han_ky}. Hai bên phải ký hợp đồng chính trong thời hạn này."}
+      - {id: 3a_thuc_hien, khi: {bang: {bao_dam: thuc_hien}}, noi_dung: "Thời hạn đặt cọc tính từ ngày Bên nhận đặt cọc nhận đủ tiền đến hết ngày {han_thuc_hien}. Hai bên phải thực hiện xong hợp đồng chính trong thời hạn này."}
+      - {id: 3b, noi_dung: "Trong thời hạn đặt cọc, Bên nhận đặt cọc không được nhận đặt cọc hoặc giao kết hợp đồng với người khác làm cho hợp đồng chính không giao kết hoặc không thực hiện được."}
+      - {id: 3c, noi_dung: "Hai bên có thể kéo dài thời hạn đặt cọc bằng văn bản có chữ ký của cả hai bên."}
+  - tieu_de: Xử lý tiền đặt cọc
+    khoan:
+      - {id: 4a, khi: {bang: {bao_dam: giao_ket, khi_xong: tru_tien}}, noi_dung: "Khi hai bên giao kết hợp đồng chính, tiền đặt cọc được trừ vào tiền Bên đặt cọc phải trả theo hợp đồng chính."}
+      - {id: 4a_tra_lai, khi: {bang: {bao_dam: giao_ket, khi_xong: tra_lai}}, noi_dung: "Khi hai bên giao kết hợp đồng chính, Bên nhận đặt cọc trả lại đủ tiền đặt cọc cho Bên đặt cọc."}
+      - {id: 4a_thuc_hien, khi: {bang: {bao_dam: thuc_hien, khi_xong: tru_tien}}, noi_dung: "Khi hợp đồng chính được thực hiện, tiền đặt cọc được trừ vào tiền Bên đặt cọc phải trả theo hợp đồng chính."}
+      - {id: 4a_thuc_hien_tra_lai, khi: {bang: {bao_dam: thuc_hien, khi_xong: tra_lai}}, noi_dung: "Khi hợp đồng chính được thực hiện xong, Bên nhận đặt cọc trả lại đủ tiền đặt cọc cho Bên đặt cọc."}
+      - {id: 4b, khi: {bang: {khi_tu_choi: theo_luat}}, noi_dung: "Nếu Bên đặt cọc từ chối {bao_dam} hợp đồng chính thì tiền đặt cọc thuộc về Bên nhận đặt cọc."}
+      - {id: 4c, khi: {bang: {khi_tu_choi: theo_luat}}, noi_dung: "Nếu Bên nhận đặt cọc từ chối {bao_dam} hợp đồng chính thì Bên nhận đặt cọc phải trả lại tiền đặt cọc và trả thêm cho Bên đặt cọc một khoản tiền tương đương tiền đặt cọc."}
+      - {id: 4b_chi_tra, khi: {bang: {khi_tu_choi: chi_tra_coc}}, noi_dung: "Nếu Bên đặt cọc từ chối {bao_dam} hợp đồng chính thì Bên nhận đặt cọc trả lại tiền đặt cọc cho Bên đặt cọc."}
+      - {id: 4c_chi_tra, khi: {bang: {khi_tu_choi: chi_tra_coc}}, noi_dung: "Nếu Bên nhận đặt cọc từ chối {bao_dam} hợp đồng chính thì Bên nhận đặt cọc trả lại tiền đặt cọc cho Bên đặt cọc, không phải trả thêm khoản tiền nào."}
+      - {id: 4d, noi_dung: "Hết thời hạn đặt cọc mà một bên không {bao_dam} hợp đồng chính, dù bên kia đã sẵn sàng, thì bên đó được coi là từ chối, trừ trường hợp nêu tại khoản {khoan:4đ}."}
+      - {id: 4đ, noi_dung: "Nếu hai bên cùng thoả thuận dừng lại, hoặc hợp đồng chính không {bao_dam} được do sự kiện bất khả kháng, thì Bên nhận đặt cọc trả lại đủ tiền đặt cọc và không bên nào phải trả thêm."}
+      - {id: 4e, noi_dung: "Khi phải trả tiền theo Điều này, Bên nhận đặt cọc trả {so_ngay_tra}. Trả chậm thì phải trả thêm lãi trên số tiền chậm trả, tương ứng với thời gian chậm trả, theo mức lãi suất quy định tại khoản 2 Điều 468 Bộ luật Dân sự năm 2015."}
+  - tieu_de: Cam kết của các bên
+    khoan:
+      - {id: 5a, noi_dung: "Bên nhận đặt cọc cam kết có quyền giao kết và thực hiện hợp đồng chính, và đã cho Bên đặt cọc biết đúng những thông tin quan trọng mà mình biết về tài sản hoặc công việc nêu tại Điều 1."}
+      - {id: 5b_nha_dat, khi: {bang: {loai_viec: nha_dat}}, noi_dung: "Bên nhận đặt cọc cam kết: nhà, đất đã có giấy chứng nhận và Bên đặt cọc đã được xem bản gốc; không có tranh chấp; không bị kê biên; không đang cầm cố, thế chấp, trừ khi đã báo cho Bên đặt cọc bằng văn bản."}
+      - {id: 5c_nha_dat, khi: {bang: {loai_viec: nha_dat}}, noi_dung: "Bên nhận đặt cọc cam kết mọi người cùng sở hữu nhà, cùng sử dụng đất, kể cả vợ hoặc chồng, đều đồng ý và sẽ ký hợp đồng chính."}
+      - {id: 5d_nha_dat, khi: {bang: {loai_viec: nha_dat}}, noi_dung: "Bên nhận đặt cọc cam kết đã báo cho Bên đặt cọc những thông tin về quy hoạch, thu hồi đất, giải toả liên quan tới nhà, đất mà mình biết. Bên đặt cọc có quyền tự tra cứu những thông tin này trước khi ký hợp đồng chính."}
+      - {id: 5đ_nha_dat, khi: {bang: {loai_viec: nha_dat}}, noi_dung: "Nếu một cam kết của Bên nhận đặt cọc tại Điều này không đúng làm hợp đồng chính không {bao_dam} được thì xử lý như trường hợp Bên nhận đặt cọc từ chối nêu tại Điều 4."}
+      - {id: 5e, noi_dung: "Bên đặt cọc cam kết tiền đặt cọc là của mình hoặc mình có quyền dùng để đặt cọc."}
+  - tieu_de: Thông báo và giải quyết tranh chấp
+    khoan:
+      - {id: 6a, khi: {co: [dat_dien_thoai, nhan_dien_thoai]}, noi_dung: "Thông báo theo hợp đồng này gửi bằng văn bản hoặc tin nhắn tới số điện thoại ghi ở phần đầu hợp đồng."}
+      - {id: 6a_trong_1, khi: {trong: [dat_dien_thoai]}, noi_dung: &van_ban "Thông báo theo hợp đồng này gửi bằng văn bản."}
+      - {id: 6a_trong_2, khi: {co: [dat_dien_thoai], trong: [nhan_dien_thoai]}, noi_dung: *van_ban}
+      - {id: 6b, noi_dung: "Khi có tranh chấp, hai bên thương lượng trước. Thương lượng không được thì mỗi bên có quyền yêu cầu Toà án có thẩm quyền giải quyết theo quy định của pháp luật."}
+  - tieu_de: Hiệu lực
+    khoan:
+      - {id: 7a, noi_dung: "Hợp đồng này có hiệu lực từ thời điểm bên sau cùng ký."}
+      - {id: 7b, noi_dung: "Mọi sửa đổi, bổ sung phải lập thành văn bản có chữ ký của hai bên."}
+      - {id: 7c, noi_dung: "Hợp đồng này lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản."}

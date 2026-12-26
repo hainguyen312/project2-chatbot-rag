@@ -344,7 +344,7 @@ dieu_khoan:                              # một điều có nhiều khoản; `k
 - Ô: `khi` để ẩn hiện, `suy_tu` chọn sẵn theo ô khác, `mac_dinh_gia_tri` là gợi ý, `nhac_trong`/`nhac_qua_khu` chỉ nhắc chứ không chặn,
   `tu_ngay` để hiện ngày đến hạn dự kiến, `in_ra` là chữ thay thế khi có giá trị hoặc khi trống.
 - `tinh: {hieu: [a, b]}`: ô app tự tính a − b, chỉ hiện, không nhập; ra 0 thì coi như trống. `khong_qua`: lớn hơn ô kia thì chặn. `chi_nhan_ngay`: `da_qua`
-  hoặc `tu_hom_nay`. `toi_thieu`: số nhỏ nhất. `nhac_khi`: câu nhắc có một điều kiện (`truoc_ngay`, `qua_nam`, `lai_vuot`), không chặn.
+  hoặc `tu_hom_nay`. `toi_thieu`: số nhỏ nhất. `nhac_khi`: câu nhắc có một điều kiện (`truoc_ngay`, `tu_moc`, `qua_nam`, `lai_vuot`), không chặn.
   `nhac_qua_khu_bat`: câu thay cho `nhac_qua_khu` khi loại nêu trong đó đang bật.
 - `toi_da`: số lớn nhất. `trong_thang: 12`: ngày không quá 12 tháng kể từ hôm nay. `nhac_chua_18`: câu nhắc tuổi riêng của ô năm sinh;
   `chan_chua_15`: câu chặn khi năm sinh cho thấy chắc chắn dưới 15 tuổi.

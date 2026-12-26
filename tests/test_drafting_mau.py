@@ -77,14 +77,15 @@ def test_law_references_exist_in_the_store():
     if not all((kho / f).exists() for f in ten.values()):
         pytest.skip("không có kho Pháp Điển trong môi trường này")
     chu = {k: (kho / f).read_text(encoding="utf-8") for k, f in ten.items()}
-    for c in GOC["can_cu"] + NO["can_cu"]:
+    for c in [c for x in T.LOAI.values() for c in x.khai_bao.get("can_cu") or [] if c["so_hieu"] in chu]:
         s = chu[c["so_hieu"]]
         i = s.find(c["mapc"])                             # bản kho cũ: name='…', bản mới: id="…"
         assert i > 0 and f"LQ.{c['dieu']}. " in s[i:i + 400], c
 
 
 @pytest.mark.parametrize("ma, file", [("vay", FIXTURE), ("xac_nhan_no", FIXTURE.with_name("draft-xac-nhan-no.json")),
-                                      ("uy_quyen_don_gian", FIXTURE.with_name("draft-uy-quyen.json"))])
+                                      ("uy_quyen_don_gian", FIXTURE.with_name("draft-uy-quyen.json")),
+                                      ("dat_coc", FIXTURE.with_name("draft-dat-coc.json")), ("thue_nha", FIXTURE.with_name("draft-thue-nha.json"))])
 def test_fixture_for_frontend_matches_the_api(ma, file):
     """Lệch thì chạy: DRAFTING_FIXTURE=1 python -m pytest tests/test_drafting_mau.py"""
     moi = json.dumps(T.LOAI[ma].xuat(), ensure_ascii=False, indent=1) + "\n"
@@ -183,6 +184,8 @@ def test_endpoint_follows_the_flags(monkeypatch):
     assert goi("vay", "u1")["muc"] == "thu_nghiem"                # đã duyệt để thử nghiệm: không cần cờ của máy phát triển
     monkeypatch.setenv(flags.ALLOW_NHAP, "1")
     assert not re.search(r"chu_du_an_duyet|tu_khoa|ten_goi|mapc", json.dumps(d))
+    goc = T.LOAI["thue_nha"]
+    monkeypatch.setitem(T.LOAI, "thue_nha", dataclasses.replace(goc, khai_bao={k: v for k, v in goc.khai_bao.items() if k != "dieu_khoan"}))
     for ma in ("thue_nha", "khong_co", "../vay"):                 # bật rồi mà chưa có điều khoản thì cũng không mở thẻ
         with pytest.raises(HTTPException):
             goi(ma, "u1")
@@ -343,3 +346,128 @@ def test_authorization_is_trial_level_and_has_no_review(monkeypatch):
     t = T.LOAI["uy_quyen_don_gian"]
     assert t.muc == "thu_nghiem" and "scope" not in t.khai_bao                    # bộ rà soát chưa có loại này; không gán tạm vào loại khác
     assert t.khai_bao["chu_du_an_duyet"]["ten"] == "Nguyễn Đức Hải" and t.khai_bao["nguoi_duyet"] is None
+
+
+# ── Các mẫu thêm sau: đặt cọc, thuê nhà … ────────────────────────────────────
+MAU_MOI = ("dat_coc", "thue_nha")
+DOI_CHIEU = ROOT / "docs/specs/drafting-v1/doi-chieu"
+
+
+def _moi_khoan(d):
+    return {k["id"]: k for x in d["dieu_khoan"] for k in x["khoan"]}
+
+
+@pytest.mark.parametrize("ma", MAU_MOI)
+def test_new_template_is_a_draft_nobody_sees(monkeypatch, ma):
+    """Mức nháp: bật cờ và ghi tên loại mà không có DRAFTING_ALLOW_NHAP thì vẫn không ai mở được."""
+    d = T.LOAI[ma].khai_bao
+    assert T.LOAI[ma].muc == "nhap" and d["ai_doi_chieu"] and d["chu_du_an_duyet"] is None and d["nguoi_duyet"] is None
+    _bat(monkeypatch, ma, nhap="0")
+    assert drafting.khai_bao(ma, "u1") is None and ma not in flags.loai_bat()
+    monkeypatch.delenv(flags.ALLOW_NHAP)
+    assert drafting.khai_bao(ma, "u1") is None
+    _bat(monkeypatch, ma)
+    assert drafting.khai_bao(ma, "u1")["muc"] == "nhap" and drafting.khai_bao(ma, "u2") is None
+
+
+@pytest.mark.parametrize("ma", MAU_MOI)
+def test_every_clause_and_law_reference_is_in_the_comparison_table(ma):
+    d, bang = T.LOAI[ma].khai_bao, (DOI_CHIEU / f"{ma}.md").read_text(encoding="utf-8")
+    o_dau = [o.strip() for l in bang.splitlines() if l.startswith("| ") and l.count("|") == 5 for o in l.split("|")[1].split(",")]
+    khoan = list(_moi_khoan(d))
+    assert sorted(o for o in o_dau if o != "Khoản") == sorted(khoan)
+    for c in d["can_cu"]:
+        assert f"`{c['mapc']}`" in bang and f"### Điều {c['dieu']} " in bang, c
+    from services.contract_review import scopes  # noqa: F401  loại này rà soát được bằng đúng tên của nó
+    assert d["scope"] == ma
+
+
+def test_rental_has_the_eleven_items_of_article_163():
+    """Mỗi nội dung Điều 163 Luật Nhà ở nằm ở ít nhất một khoản luôn hiện, hoặc một nhóm khoản mà cách chọn nào cũng hiện đúng một."""
+    d = T.LOAI["thue_nha"].khai_bao
+    khoan, chon = _moi_khoan(d), {t["id"]: {c["ma"] for c in t["lua_chon"] if not c.get("chan")} for t in d["truong"] if t["kieu"] == "chon"}
+    o = {t["id"]: t for t in d["truong"]}
+
+    def luon(*ids):
+        khi = [khoan[i].get("khi") for i in ids]
+        if khi == [None]:
+            return True
+        if all(set(k) == {"bang"} and len(k["bang"]) == 1 for k in khi):
+            (ten,), gia_tri = {next(iter(k["bang"])) for k in khi}, {next(iter(k["bang"].values())) for k in khi}
+            return gia_tri == chon[ten] and o[ten]["bat_buoc"] and "khi" not in o[ten]
+        return sorted(next(iter(k)) for k in khi) == ["co", "trong"] and len({str(next(iter(k.values()))) for k in khi}) == 1
+    noi_dung = {2: [("1a",), ("1b",), ("1c",)], 3: [("3a",)], 4: [("3b", "3b_ba_thang", "3b_mot_lan"), ("3c", "3c_ck")], 5: [("2a",), ("2b",)],
+                6: [("6c",), ("7b",)], 7: [("9a",), ("9b",)], 8: [("11a", "11a_trong")], 9: [("11b",)]}
+    for n, nhom in noi_dung.items():
+        for ids in nhom:
+            assert luon(*ids), (n, ids)
+    assert "{thua_dat}" in khoan["1c"]["noi_dung"] and "{thoi_han_thang}" in khoan["2b"]["noi_dung"]
+    for b in ("cho_thue", "thue"):                                                                      # 1, 11: tên, địa chỉ, chỗ ký
+        assert o[f"{b}_ho_ten"]["bat_buoc"] and f"{b}_dia_chi" in o
+    assert "ky" not in d["van_ban"] and "{ngay_ky}" in d["van_ban"]["mo_dau"]                            # 10, 11: ngày ký; không khai `ky` thì cả hai bên ký
+
+
+def test_rental_card_closes_when_the_housing_act_expires(monkeypatch, caplog):
+    from datetime import date
+    _bat(monkeypatch, "thue_nha,dat_coc")
+    for ngay, mo, xem in ((date(2027, 4, 30), True, False), (date(2027, 5, 1), True, True), (date(2027, 6, 30), True, True), (date(2027, 7, 1), False, True)):
+        monkeypatch.setattr(T, "hom_nay", lambda n=ngay: n)
+        t = T.LOAI["thue_nha"]
+        assert (t.co_mau, t.can_xem_lai, drafting.khai_bao("thue_nha", "u1") is not None) == (mo, xem, mo)
+        assert t.co_dieu_khoan and T.LOAI["dat_coc"].co_mau                                               # văn bản đã lưu vẫn dựng lại được; mẫu khác không đổi
+        caplog.clear()
+        T.nhac_xem_lai(T.LOAI)
+        assert [r.args[0] for r in caplog.records] == (["thue_nha"] if xem else [])
+
+
+def test_housing_act_template_must_have_an_expiry():
+    d = copy.deepcopy(T.LOAI["thue_nha"].khai_bao)
+    d.pop("het_han")
+    with pytest.raises(T.KhaiBaoLoi, match="het_han"):
+        T.doc_loai(d)
+    d["het_han"] = "2027-06-30"
+    with pytest.raises(T.KhaiBaoLoi, match="phải là ngày"):
+        T.doc_loai(d)
+
+
+@pytest.mark.parametrize("mapc, dung", [("VB:27/2023/QH15:D163", True), ("VB:27/2023/QH15", False), ("VB:27/2023/QH15:163", False), ("123", False)])
+def test_law_code_can_point_to_a_text_outside_the_codification(mapc, dung):
+    d = copy.deepcopy(T.LOAI["thue_nha"].khai_bao)
+    d["can_cu"][0]["mapc"] = mapc
+    if dung:
+        T.doc_loai(d)
+    else:
+        with pytest.raises(T.KhaiBaoLoi):
+            T.doc_loai(d)
+
+
+@pytest.mark.parametrize("ma", MAU_MOI)
+def test_new_drafts_pass_our_own_checklist(ma):
+    """Bản gửi rà soát của mẫu (evaluation/drafting_review) không thiếu mục nào, không yếu mục nào, trừ chỗ người dùng tự chọn khác. Không gọi mô hình."""
+    from services.contract_review import checklist as C
+    from services.contract_review.rules import parse as P
+    for c in json.loads((ROOT / f"evaluation/drafting_review/{ma}.json").read_text(encoding="utf-8")):
+        vb = C.VanBan.of(c["text"])
+        assert C.ung_vien_thieu(vb, ma) == [], c["id"]
+        yeu = {(m.id, y.ten) for m in C.items_for(ma) for y in m.yeu_to if y.regex and not y.regex.search(C.chuan(c["text"]))}
+        # tn4: không có tiền cọc. dc3, dc4: hai bên chọn "chỉ trả lại cọc", có câu xử lý nhưng không phải câu "mất cọc"
+        tru = {"tn4": {("CL_TIEN_COC", "thời hạn trả lại cọc")}, **dict.fromkeys(("dc3", "dc4"), {("CL_MUC_DICH_COC", "xử lý khi bên đặt cọc từ chối")})}
+        assert yeu == tru.get(c["id"], set()), c["id"]
+        if ma == "dat_coc" and c["id"] != "coc1":
+            dong = c["text"].split("\n")
+            nhan = [x for x in (P.coc_ben_nhan(l) for l in dong if "Nếu Bên nhận đặt cọc từ chối" in l) if x]
+            dat = [x for x in (P.coc_ben_dat(l) for l in dong if "Nếu Bên đặt cọc từ chối" in l and "thuộc về" in l) if x]
+            chi_tra = c["id"] in ("dc3", "dc4")
+            assert [x.them for x in nhan] == [0 if chi_tra else 1] and [x.them for x in dat] == ([] if chi_tra else [0]), c["id"]
+
+
+@pytest.mark.parametrize("ma", MAU_MOI)
+def test_new_drafts_leave_nothing_for_the_second_mask(ma):
+    """Trình duyệt đã thay nhãn; lớp che ở máy chủ giữ nguyên nhãn đó và không gặp tên, số nào còn sót."""
+    from services import doc_review
+    from services.contract_review import pii
+    for c in json.loads((ROOT / f"evaluation/drafting_review/{ma}.json").read_text(encoding="utf-8")):
+        if c["id"] == "coc1":
+            continue                                     # viết tay từ trước, để nguyên tên cho lớp máy chủ che
+        m = pii.mask(doc_review.prepare_text(c["text"])[0])
+        assert not any(p in m.text for p in c["pii_gia"]) and "[CA_NHAN_1]" in m.text and "[CA_NHAN_2]" in m.text, c["id"]
