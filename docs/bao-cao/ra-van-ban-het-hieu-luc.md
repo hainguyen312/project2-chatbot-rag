@@ -1,18 +1,64 @@
 # Rà văn bản hết hiệu lực trong kho luật
 
-Tra ngày 28/12/2026. Chỉ đọc và báo cáo: chưa ghi gì vào production, chưa nạp văn bản nào, chưa duyệt dòng nào trong danh sách mới.
+Tra ngày 28/12/2026. Chưa ghi gì vào production, chưa nạp văn bản nào, chưa duyệt dòng nào.
 
 ## 1. Kết luận chính
 
-- **766 nghị định, thông tư, quyết định trong kho có câu bãi bỏ hoặc thay thế trên Công báo và đã hết hiệu lực, nhưng chưa có nhãn.** Chúng chiếm 12.470 điều, khoảng 18% kho. Chat hiện vẫn có thể dẫn các điều này như luật đang áp dụng.
-- Thêm 42 văn bản (536 điều) còn hiệu lực nhưng đã có ngày hết.
-- 413 văn bản (4.837 điều) ghi "chưa rõ".
-- **Thông tư 35/2014/TT-BCA đã hết hiệu lực từ 1/7/2021**, thay bởi [55/2021/TT-BCA](https://congbao.chinhphu.vn/van-ban/thong-tu-so-55-2021-tt-bca-33935.htm). Bản thay này cũng đã bị [116/2026/TT-BCA](https://congbao.chinhphu.vn/van-ban/thong-tu-so-116-2026-tt-bca-470078.htm) thay từ 1/7/2026.
-- **Nghị định 134/2013/NĐ-CP không hết hiệu lực toàn bộ.** Khoản 2 Điều 30 [Nghị định 133/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-133-2026-nd-cp-469331.htm) (hiệu lực 25/5/2026) chỉ bãi bỏ phần điện lực. Phần an toàn đập thủy điện và phần tiết kiệm năng lượng vẫn còn. Vì vậy dòng này ghi "chưa rõ"; muốn gắn nhãn đúng thì phải gắn theo từng điều.
+| Nhóm | Văn bản | Điều | Đề nghị |
+|---|---|---|---|
+| A1. Hết hiệu lực toàn bộ | 621 | 8.868 | Duyệt được |
+| A2. Chưa hết, đã có ngày hết toàn bộ | 40 | 514 | Duyệt được, nhãn tự bật đúng ngày |
+| B. Có ngoại lệ hoặc còn áp dụng một phần | 142 | 3.558 | Xem từng dòng |
+| C. Chưa chắc | 418 | 4.903 | Không gắn nhãn |
 
-Danh sách đầy đủ có link từng dòng: [ra-van-ban-het-hieu-luc-danh-sach.md](ra-van-ban-het-hieu-luc-danh-sach.md).
+Danh sách từng dòng, có link: [ra-van-ban-het-hieu-luc-danh-sach.md](ra-van-ban-het-hieu-luc-danh-sach.md). **Chưa duyệt dòng nào**, nên chat chưa đổi cách trả lời.
 
-## 2. Script cho production
+Trong nhóm A và B có:
+
+- **16 văn bản cũ nay nằm ở nhiều văn bản mới.** 100/2019/NĐ-CP → 168/2024 và 336/2025 (đường bộ), 81/2026 (đường sắt). 144/2021/NĐ-CP → 282/2025 (an ninh trật tự, tệ nạn xã hội, bạo lực gia đình) và 106/2025 (phòng cháy).
+- **56 văn bản cũ có bản thay cũng đã hết hiệu lực.** Cột "Thay thế bởi" ghi bản đang có hiệu lực, chuỗi nằm ở ghi chú. Ví dụ 35/2014/TT-BCA → 55/2021 → 116/2026.
+- **146 văn bản chỉ bị bãi bỏ, không có bản thay.** Chat sẽ ghi "bị bãi bỏ bởi" và không dùng số đó để tìm nội dung mới. Trong đó 30 dòng là phán đoán của mình sau khi đọc nội dung hai văn bản, ghi chú có câu "Đã đối chiếu nội dung".
+
+**Nghị định 134/2013/NĐ-CP không hết hiệu lực toàn bộ:** khoản 2 Điều 30 [133/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-133-2026-nd-cp-469331.htm) chỉ bãi bỏ phần điện lực, nên dòng này ở nhóm C.
+
+### Dòng sai trong bản trước
+
+Mình mở lại nguồn của cả 766 dòng "đã hết hiệu lực" ở PR #102, và thấy **6 dòng sai**. Cả 6 chưa được duyệt nên chưa ảnh hưởng tới chat.
+
+| Văn bản | Bản trước ghi | Đúng là |
+|---|---|---|
+| **15/2018/NĐ-CP** (an toàn thực phẩm, 44 điều) | Hết từ 26/1/2026, thay bởi 46/2026 | **Vẫn còn hiệu lực.** [15/2026/NQ-CP](https://congbao.chinhphu.vn/van-ban/nghi-quyet-so-15-2026-nq-cp-469344.htm) tạm ngưng 46/2026 cho tới khi có Luật An toàn thực phẩm sửa đổi |
+| 11/2020/TT-BLĐTBXH | Bị 68/2025/TT-BXD thay thế | Không có câu thay thế. Chuyển nhóm C |
+| 17/2024/TT-BCA | Bị 116/2026/TT-BCA bãi bỏ | 116/2026 chỉ bãi bỏ hai điều của văn bản sửa đổi nó. Chuyển nhóm C |
+| 160/2010/TT-BTC | Hết toàn bộ | Chỉ bị bãi bỏ một phần. Chuyển nhóm C |
+| 153/2020/NĐ-CP | Sai ngày và sai nguồn | Hết từ 5/6/2026 theo 200/2026/NĐ-CP, có ngoại lệ. Nhóm B |
+| 124/2007/TT-BTC | Sai ngày | Hết từ 1/7/2022 |
+
+Kết quả theo phép kiểm bạn yêu cầu cho nhóm A1, làm sau khi đã sửa 5 dòng cuối bảng trên:
+
+- **Văn bản từ 40 điều trở lên: kiểm đủ 47, sai 1** (15/2018/NĐ-CP). Sau khi chuyển dòng này sang nhóm C còn 46.
+- **40 dòng ngẫu nhiên còn lại: sai 0** (hạt giống 20261228).
+
+Mình cũng đối chiếu với các nghị quyết, quyết định "tiếp tục có hiệu lực" hoặc "tạm ngưng hiệu lực", và danh mục hết hiệu lực hằng năm của các bộ. Ngoài 15/2018 không thấy thêm dòng nào mâu thuẫn.
+
+## 2. Tỉ lệ câu bị buộc tìm web
+
+Đo ngày 28/12/2026. Không gọi Tavily, không gọi mô hình, chi phí 0 đồng.
+
+| Bộ câu hỏi | Số câu | Trước | Gắn nhóm A | Gắn A và B |
+|---|---|---|---|---|
+| **Kết quả tra thật đã lưu ngày 25/12** (vector `text-embedding-3-small`) | 461 | **28,6%** | **49,7%** | **54,7%** |
+| Tra bằng BM25 trên máy, để đối chiếu | 430 | 24,9% | 54,4% | 59,3% |
+
+- **Số câu phải tìm web tăng gần gấp đôi.** Chi phí Tavily và thời gian chờ của các câu này tăng theo.
+- Lý do: hệ thống buộc tìm web khi **bất kỳ** điều nào trong 5 điều đứng đầu thuộc văn bản đã hết hiệu lực. Nếu chỉ xét 3 điều đầu thì tỉ lệ là 48,4%, chỉ xét điều đứng đầu thì 36,2% (gắn cả A và B). Đây là số tham khảo, mình chưa đổi cách xét.
+- Mức "trước" tính với kho đã nạp 7 luật. Dòng tra thật dùng kết quả tra trên bản sao đầy đủ của production.
+- 68 trong 2.305 điều không tra được số hiệu, tính là không có nhãn, nên tỉ lệ thật có thể cao hơn một chút.
+- Phép đo chỉ cho biết bao nhiêu câu phải tìm web, không cho biết câu trả lời có đúng hơn không.
+
+Chạy lại: `python evaluation/eval_nhan_hieu_luc.py --cache <thư mục ngoài repo>`. Kết quả: `evaluation/results/nhan_hieu_luc_20261228.json`.
+
+## 3. Script cho production
 
 Script chỉ đọc: mở giao dịch `READ ONLY` và chỉ dùng `SELECT`. Đặt biến `$C` như ở [NAP-LUAT.md](../deploy/NAP-LUAT.md), rồi chạy:
 
@@ -21,7 +67,7 @@ $C exec -T backend python -m scripts.ra_luat_het_hieu_luc
 $C exec -T backend python -m scripts.ra_luat_het_hieu_luc --json > ra-luat.json   # nếu cần bản JSON
 ```
 
-Script chỉ thấy văn bản **đã có nhãn** hết hiệu lực trong MySQL. 766 văn bản ở mục 1 chỉ xuất hiện sau khi bạn duyệt và gắn nhãn.
+Script chỉ thấy văn bản **đã có nhãn** hết hiệu lực trong MySQL. Văn bản ở nhóm A và B chỉ xuất hiện sau khi bạn duyệt và gắn nhãn.
 
 Mình chưa chạy script trên MySQL thật. Kết quả thử trên bản chụp dữ liệu ngày 25/12/2026, giả định 7 luật đã nạp: 47 văn bản hết hiệu lực, trong đó 34 văn bản (1.817 điều) thiếu ít nhất một văn bản thay thế. Đứng đầu:
 
@@ -34,34 +80,6 @@ Mình chưa chạy script trên MySQL thật. Kết quả thử trên bản ch�
 | Công nghệ thông tin 67/2006/QH11 | 79 | 148/2025/QH15 |
 | Thi hành tạm giữ, tạm giam 94/2015/QH13 | 73 | 128/2025/QH15 |
 | Tương trợ tư pháp 08/2007/QH12 | 72 | 100, 101, 102 và 103/2025/QH15 |
-
-## 3. Văn bản hay gặp, đã hết hoặc sắp hết hiệu lực
-
-| Văn bản | Tên | Số điều trong kho | Hết từ | Văn bản bãi bỏ hoặc thay thế | Ghi chú |
-|---|---|---|---|---|---|
-| 35/2014/TT-BCA | Quy định chi tiết thi hành một số điều của Luật Cư trú và Nghị định số 31/2014/NĐ-CP ngày… | 28 | 1/7/2021 | [55/2021/TT-BCA](https://congbao.chinhphu.vn/van-ban/thong-tu-so-55-2021-tt-bca-33935.htm) |  |
-| 36/2014/TT-BCA | Quy định về biểu mẫu sử dụng trong đăng ký, quản lý cư trú | 24 | 1/7/2021 | [56/2021/TT-BCA](https://congbao.chinhphu.vn/van-ban/thong-tu-so-56-2021-tt-bca-33936.htm) |  |
-| 31/2014/NĐ-CP | Quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú | 10 | 1/7/2021 | [62/2021/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-62-2021-nd-cp-33956.htm) |  |
-| 144/2021/NĐ-CP | Quy định xử phạt vi phạm hành chính trong lĩnh vực an ninh, trật tự, an toàn xã hội;… | 81 | 15/12/2025 | [282/2025/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-282-2025-nd-cp-46543.htm) |  |
-| 100/2019/NĐ-CP | Quy định xử phạt vi phạm hành chính trong lĩnh vực giao thông đường bộ và đường sắt | 86 | 15/5/2026 | [81/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-81-2026-nd-cp-469163.htm) |  |
-| 82/2020/NĐ-CP | Quy định xử phạt vi phạm hành chính trong lĩnh vực bổ trợ tư pháp; hành chính tư pháp;… | 94 | 18/5/2026 | [109/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-109-2026-nd-cp-469352.htm) |  |
-| 117/2020/NĐ-CP | Quy định xử phạt vi phạm hành chính trong lĩnh vực y tế | 118 | 15/5/2026 | [90/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-90-2026-nd-cp-469243.htm) |  |
-| 12/2022/NĐ-CP | Quy định xử phạt vi phạm hành chính trong lĩnh vực lao động, bảo hiểm xã hội, người lao… | 64 | 10/9/2026 | [283/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-283-2026-nd-cp-470103.htm) |  |
-| 16/2022/NĐ-CP | Quy định về xử phạt vi phạm hành chính về xây dựng | 86 | 26/8/2026 | [339/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-339-2026-nd-cp-470389.htm) |  |
-| 45/2022/NĐ-CP | Quy định xử phạt vi phạm hành chính lĩnh vực bảo vệ môi trường | 78 | 14/11/2026 | [412/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-412-2026-nd-cp-471966.htm) |  |
-| 01/2021/NĐ-CP | Về đăng ký doanh nghiệp | 101 | 1/7/2025 | [168/2025/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-168-2025-nd-cp-45354.htm) |  |
-| 123/2020/NĐ-CP | Quy định về hóa đơn, chứng từ | 61 | 1/7/2026 | [254/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-254-2026-nd-cp-469957.htm) |  |
-| 126/2020/NĐ-CP | Quy định chi tiết một số điều của Luật Quản lý thuế | 44 | 1/7/2026 | [252/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-252-2026-nd-cp-469958.htm) |  |
-| 200/2014/TT-BTC | Hướng dẫn Chế độ kế toán Doanh nghiệp | 130 | 1/1/2026 | [99/2025/TT-BTC](https://congbao.chinhphu.vn/van-ban/thong-tu-so-99-2025-tt-btc-46529.htm) | Có ngoại lệ: các nội dung về kế toán cổ phần hóa doanh nghiệp nhà nước nêu tại khoản 2 Điều 31 Thông tư 99/2025/TT-BTC (ví dụ Điều 71, khoản 3.11 và 3.12 Điều 21) còn áp dụng tới khi có văn bản thay thế. |
-| 146/2018/NĐ-CP | Quy định chi tiết và hướng dẫn biện pháp thi hành một số điều của Luật bảo hiểm y tế | 43 | 15/8/2025 | [188/2025/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-188-2025-nd-cp-45593.htm) |  |
-| 54/2017/NĐ-CP | Quy định chi tiết một số điều và biện pháp thi hành Luật dược | 129 | 1/7/2025 | [163/2025/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-163-2025-nd-cp-45343.htm) |  |
-| 151/2017/NĐ-CP | Quy định chi tiết một số điều của Luật Quản lý, sử dụng tài sản công | 138 | 1/7/2025 | [186/2025/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-186-2025-nd-cp-45548.htm) |  |
-| 115/2020/NĐ-CP | quy định về tuyển dụng, sử dụng và quản lý viên chức | 68 | 1/7/2026 | [259/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-259-2026-nd-cp-469993.htm) |  |
-| 62/2015/NĐ-CP | Quy định chi tiết và hướng dẫn thi hành một số điều của Luật Thi hành án dân sự | 82 | 1/7/2026 | [152/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-152-2026-nd-cp-469524.htm) |  |
-| 20/2021/NĐ-CP | Quy định chính sách trợ giúp xã hội đối với đối tượng bảo trợ xã hội | 39 | 5/10/2026 | [335/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-335-2026-nd-cp-470340.htm) |  |
-| 293/2025/NĐ-CP | Quy định mức lương tối thiểu đối với người lao động làm việc theo hợp đồng lao động | 5 | 1/1/2027 | [399/2026/NĐ-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-399-2026-nd-cp-470908.htm) |  |
-
-Riêng 100/2019: xử phạt **đường bộ** nay theo 168/2024/NĐ-CP; 81/2026 chỉ thay phần đường sắt. Kho mới có 6 điều của 168/2024.
 
 ## 4. Đề xuất nạp trước
 
@@ -90,12 +108,15 @@ Chưa đề xuất, dù hay được hỏi:
 
 ## 5. Cần xem kỹ khi duyệt
 
-- **32 dòng có ngoại lệ** (cột ghi chú): văn bản cũ hết hiệu lực trừ vài điều. Nhãn hiện gắn cho cả văn bản, nên sẽ sai với các điều được giữ lại.
+- **Nhóm B:** nhãn gắn cho cả văn bản, nên sẽ sai với phần còn áp dụng. Nhóm này gồm cả câu "tiếp tục thực hiện theo", như 205/2011, 53/2014 và 94/2017/TT-BTC.
+- **12/2015/NĐ-CP** ở nhóm C: điều trong kho thuộc phần thuế tài nguyên, còn 320/2025/NĐ-CP là nghị định về thuế thu nhập doanh nghiệp.
+- **37/2010, 166/2015 và 142/2014/TT-BTC** ở nhóm C: danh mục của Bộ Tài chính ghi đã hết hiệu lực, nhưng mình chưa mở được câu bãi bỏ gốc.
+- **6 văn bản thay thế sẽ hết hiệu lực đầu năm 2027** đã có sẵn trong sổ (mục TG), nên câu tìm web tự chuyển sang bản mới đúng ngày. Mục này cũng cần duyệt cùng nhóm A.
 - **177/2026/NĐ-CP** ký ngày 19/5/2026 nhưng Công báo ghi hiệu lực từ 1/5/2026. Danh sách lấy ngày in trên Công báo.
 - **36/2009/TTLT-BQP-BNV-BLĐTBXH-BTC**: ngày hết 1/12/2024 sớm hơn ngày ký 52/2025/NĐ-CP. Đây là hiệu lực trở về trước, đúng câu trong nguồn.
 - Kho có 138 số hiệu ghi sai dạng (427 điều), ví dụ `17/2016/TT-BTTTTQuy`, `35/2021/TT-`. Mình không kết luận về các số hiệu này.
 
-Cách duyệt: báo mình dòng nào được, dòng nào không. Mình đổi `duyet` thành `true` trong sổ, rồi gắn nhãn ở production theo quy trình `scripts/sua_nhan_hieu_luc.py` như lần trước.
+Cách duyệt: báo mình nhóm hoặc dòng nào được. Mình đổi `duyet` thành `true` trong sổ, rồi bạn gắn nhãn ở production theo `scripts/sua_nhan_hieu_luc.py` như lần trước.
 
 ## 6. Cách tra và giới hạn
 
@@ -104,3 +125,6 @@ Cách duyệt: báo mình dòng nào được, dòng nào không. Mình đổi `
 - Máy lọc câu trước, mình đọc lại sau. Phần lớn văn bản ít điều chỉ được đọc nhanh, nên vẫn có thể sót lỗi.
 - Không quét vbpl.vn vì trang này không cho máy đọc tự động.
 - "Không thấy câu bãi bỏ" không có nghĩa là văn bản còn hiệu lực.
+- Kho chữ Công báo còn thiếu khoảng 1.779 văn bản giai đoạn 2020-2026, chủ yếu là thông tư, một số là bản quét. Mình đã tìm theo tên và tải thêm phần liên quan, nhưng vẫn có thể sót một bản thay mới hơn.
+- Câu chuyển tiếp không nêu số hiệu cũ thì không bắt được, nên nhóm A vẫn có thể còn dòng đáng lẽ thuộc nhóm B.
+- Danh mục hằng năm của các bộ: khoảng một phần ba là bản quét hoặc không tải được chữ, chưa đối chiếu.

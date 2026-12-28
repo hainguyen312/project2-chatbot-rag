@@ -1,0 +1,126 @@
+{
+ "ngay": "2026-12-28",
+ "model_nhung": "text-embedding-3-small",
+ "model_tra_loi": null,
+ "ghi_chu": "không gọi mô hình, không gọi web; sau_A/sau_AB/sau_ABC: gắn nhãn nhóm A, A và B, cả ba nhóm",
+ "so_van_ban": {
+  "A": 621,
+  "AB": 761,
+  "ABC": 762
+ },
+ "dieu_khong_ro_so_hieu": 68,
+ "ket_qua": {
+  "tra thật (text-embedding-3-small)": {
+   "cau": 461,
+   "truoc": 132,
+   "sau_A": 229,
+   "sau_AB": 252,
+   "sau_ABC": 252,
+   "sau_ABC_top1": 167,
+   "sau_ABC_top3": 223,
+   "co_nhan_moi_trong_top5": 197
+  },
+  "BM25: tool_call_cases": {
+   "cau": 21,
+   "truoc": 9,
+   "sau_A": 14,
+   "sau_AB": 14,
+   "sau_ABC": 14,
+   "sau_ABC_top1": 11,
+   "sau_ABC_top3": 14,
+   "co_nhan_moi_trong_top5": 10
+  },
+  "BM25: data + data_v2 + gold": {
+   "cau": 5,
+   "truoc": 4,
+   "sau_A": 4,
+   "sau_AB": 4,
+   "sau_ABC": 4,
+   "sau_ABC_top1": 4,
+   "sau_ABC_top3": 4,
+   "co_nhan_moi_trong_top5": 3
+  },
+  "BM25: exception_cases": {
+   "cau": 30,
+   "truoc": 7,
+   "sau_A": 17,
+   "sau_AB": 17,
+   "sau_ABC": 17,
+   "sau_ABC_top1": 10,
+   "sau_ABC_top3": 13,
+   "co_nhan_moi_trong_top5": 15
+  },
+  "BM25: synthetic_queries": {
+   "cau": 100,
+   "truoc": 25,
+   "sau_A": 46,
+   "sau_AB": 54,
+   "sau_ABC": 54,
+   "sau_ABC_top1": 36,
+   "sau_ABC_top3": 47,
+   "co_nhan_moi_trong_top5": 43
+  },
+  "BM25: drafting_intent hoi_dap (dev)": {
+   "cau": 47,
+   "truoc": 4,
+   "sau_A": 21,
+   "sau_AB": 24,
+   "sau_ABC": 24,
+   "sau_ABC_top1": 11,
+   "sau_ABC_top3": 19,
+   "co_nhan_moi_trong_top5": 22
+  },
+  "BM25: escalate luat": {
+   "cau": 227,
+   "truoc": 58,
+   "sau_A": 132,
+   "sau_AB": 142,
+   "sau_ABC": 142,
+   "sau_ABC_top1": 88,
+   "sau_ABC_top3": 116,
+   "co_nhan_moi_trong_top5": 113
+  },
+  "BM25: TỔNG": {
+   "cau": 430,
+   "truoc": 107,
+   "sau_A": 234,
+   "sau_AB": 255,
+   "sau_ABC": 255,
+   "sau_ABC_top1": 160,
+   "sau_ABC_top3": 213,
+   "co_nhan_moi_trong_top5": 206
+  }
+ },
+ "van_ban_buoc_them_nhieu_nhat": {
+  "82/2020/NĐ-CP": 7,
+  "200/2014/TT-BTC": 7,
+  "100/2019/NĐ-CP": 6,
+  "88/2021/NĐ-CP": 5,
+  "144/2021/NĐ-CP": 5,
+  "129/2015/TT-BTC": 5,
+  "167/2017/NĐ-CP": 4,
+  "10/2018/NĐ-CP": 4,
+  "01/2021/NĐ-CP": 4,
+  "72/2023/NĐ-CP": 3,
+  "91/2019/NĐ-CP": 3,
+  "13/2023/NĐ-CP": 3,
+  "111/2013/TT-BTC": 3,
+  "20/2014/TT-BTC": 2,
+  "62/2015/NĐ-CP": 2,
+  "100/2020/NĐ-CP": 2,
+  "26/2014/NĐ-CP": 2,
+  "13/2021/TT-BTP": 2,
+  "02/2016/TTLT-VKSNDTC-TANDTC": 2,
+  "14/2015/TT-BGTVT": 2,
+  "96/2020/NĐ-CP": 2,
+  "63/2020/TT-BCA": 2,
+  "38/2021/NĐ-CP": 2,
+  "65/2020/NĐ-CP": 2,
+  "109/2013/NĐ-CP": 2,
+  "40/2018/NĐ-CP": 2,
+  "16/2022/NĐ-CP": 2,
+  "105/2021/NĐ-CP": 2,
+  "68/2013/TT-BCA": 2,
+  "75/2012/NĐ-CP": 2
+ }
+}

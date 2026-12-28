@@ -27,7 +27,7 @@ AGENT_EXCEPTION_MAX = int(os.getenv("AGENT_EXCEPTION_MAX", "3"))
 from retrieve.legal_graph import parse_vbqppl, select_relevant_text
 from services import chat_safety, ten_van_ban
 from services import usage_meter
-from services.lawdata.status import VANG_MAT, annotate_hits, resolve_aliases
+from services.lawdata.status import VANG_MAT, annotate_hits, bai_bo_boi, resolve_aliases
 from services.lawdata.store import source_pair
 
 _MYSQL_CFG = {
@@ -167,6 +167,7 @@ WEB_EMPTY = json.dumps({"ket_qua": [], "luu_y": (
 
 # Kết quả đứng đầu thuộc văn bản đã hết hiệu lực. Chỉ nêu số hiệu văn bản, không nêu câu hỏi: lý do được ghi log.
 EXPIRED_DOC = "kết quả đứng đầu thuộc văn bản đã hết hiệu lực"
+NO_REPLACEMENT = "bị bãi bỏ, không có văn bản thay thế"
 # Bước viết lại câu hỏi chọn được một lĩnh vực Pháp Điển không có. Chỉ nêu tên lĩnh vực lấy từ danh sách cố định.
 MISSING_FIELD = "câu hỏi thuộc lĩnh vực mà kho luật chưa có luật chính"
 
@@ -187,8 +188,13 @@ def _so_hieu_thay_the(het: dict[str, str]) -> list[str]:
     return list(dict.fromkeys(s.strip() for boi in list(het.values())[:2] for s in boi.split(",") if s.strip()))
 
 
-def cau_tim_thay_the(query: str, het: dict[str, str]) -> str:
-    """Thêm vào câu tìm web các số hiệu văn bản thay thế mà mô hình chưa viết."""
+def cau_tim_thay_the(query: str, het: dict[str, str], cau_hoi: tuple[str | None, ...] = ()) -> str:
+    """Thêm vào câu tìm web các số hiệu văn bản thay thế mà mô hình chưa viết. Văn bản chỉ bãi bỏ thì không chứa nội dung mới: bỏ số hiệu của nó khỏi
+    câu tìm, trừ khi chính người dùng hỏi về nó."""
+    hoi = " ".join(c or "" for c in cau_hoi).lower()
+    for bo in {b for so in het if (b := bai_bo_boi(so)) and b.lower() not in hoi}:
+        bot = re.sub(rf"(?:(?:theo|bởi|tại)\s+)?(?:(?:nghị định|thông tư liên tịch|thông tư|quyết định|luật)\s+)?(?:số\s+)?(?<![\w/]){re.escape(bo)}(?![\w-])", " ", query, flags=re.I)
+        query = " ".join(bot.split()) or " ".join(het)
     return " ".join([query.strip(), *(s for s in _so_hieu_thay_the(het) if s.lower() not in query.lower())]).strip()
 
 
@@ -206,7 +212,7 @@ def luu_y_luat_cu(cu: dict[str, str]) -> str:
     """Câu do code đặt ở đầu câu trả lời: không trông vào việc mô hình có tự nói luật cũ đã hết hiệu lực hay không."""
     if not cu:
         return ""
-    ds = "; ".join(f"{so} (thay thế bởi {boi})" if boi else so for so, boi in cu.items())
+    ds = "; ".join(f"{so} (thay thế bởi {boi})" if boi else f"{so} (bị bãi bỏ bởi {bo})" if (bo := bai_bo_boi(so)) else so for so, boi in cu.items())
     return (f"> **Lưu ý về hiệu lực:** văn bản đã hết hiệu lực: {ds}. Mình chưa tra được nội dung quy định thay thế, nên phần nào dưới đây dựa vào "
             "văn bản này chỉ là quy định cũ để tham khảo, không phải quy định đang áp dụng.\n\n")
 
@@ -239,7 +245,8 @@ def web_verify_reason(question: str, bucket: list[dict[str, Any]], used_tools: s
     if named_in and ten_van_ban.ngoai_ket_qua(named_in, phapdien):
         return NAMED_DOC_MISSING                 # xét trước điểm số: kết quả lạc đề vẫn có thể có điểm cao
     if named_in and (het := van_ban_het(phapdien) if het is None else het):      # trước mức tiền: lý do này nêu được số hiệu mới
-        return f"{EXPIRED_DOC}: " + "; ".join(f"{so} (thay thế bởi {boi})" if boi else so for so, boi in list(het.items())[:2])
+        return f"{EXPIRED_DOC}: " + "; ".join(
+            f"{so} (thay thế bởi {boi})" if boi else f"{so} ({NO_REPLACEMENT})" if bai_bo_boi(so) else so for so, boi in list(het.items())[:2])
     if linh_vuc:
         return f"{MISSING_FIELD}: {linh_vuc}"
     if _TIME_SENSITIVE.search(question or ""):
@@ -258,7 +265,11 @@ def web_verify_instruction(reason: str) -> dict[str, str]:
     them = (" Tìm đúng tên hoặc số hiệu văn bản người dùng hỏi, tên viết tắt thì viết đủ (AI = trí tuệ nhân tạo); đừng dùng điều luật "
             "lạc đề ở trên để trả lời thay.") if reason == NAMED_DOC_MISSING else ""
     if reason.startswith(EXPIRED_DOC):
-        them = (" Câu tìm phải nêu số hiệu văn bản thay thế. Trả lời theo văn bản đang có hiệu lực; quy định cũ chỉ nêu khi cần và phải nói rõ "
+        cach = " Câu tìm phải nêu số hiệu văn bản thay thế." if "thay thế bởi" in reason or NO_REPLACEMENT not in reason else ""
+        if NO_REPLACEMENT in reason:
+            cach += (" Văn bản chỉ bị bãi bỏ thì tìm quy định hiện hành theo nội dung câu hỏi, không tìm theo số hiệu văn bản đã bãi bỏ nó và không nói văn "
+                     "bản đó là văn bản thay thế.")
+        them = (f"{cach} Trả lời theo văn bản đang có hiệu lực; quy định cũ chỉ nêu khi cần và phải nói rõ "
                 "đã hết hiệu lực. Web không cho nội dung mới thì nói rõ là chưa tra được, không trình bày luật cũ như luật hiện hành.")
     if reason.startswith(MISSING_FIELD):
         them = (" Tìm luật hiện hành của lĩnh vực này. Điều luật đã tra được ở trên có thể chỉ liên quan một phần: đừng coi là luật chính. Web không cho "
@@ -1178,7 +1189,7 @@ def agent_events(
             if name == "web_search" and reason == NAMED_DOC_MISSING and isinstance(args.get("query"), str):
                 args = {**args, "query": ten_van_ban.bo_nam_them(args["query"], named_in)}
             if name == "web_search" and (reason or "").startswith(EXPIRED_DOC) and isinstance(args.get("query"), str):
-                args = {**args, "query": cau_tim_thay_the(args["query"], het)}
+                args = {**args, "query": cau_tim_thay_the(args["query"], het, named_in)}
             yield {"type": "tool", "tool": name, "call_id": tc.id, "args": args,
                    "iteration": iteration + 1, "max": max_iterations}
             if tool_executor is not None and tool_executor.handles(name):
