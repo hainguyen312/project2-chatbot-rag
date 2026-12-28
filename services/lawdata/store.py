@@ -333,9 +333,11 @@ def publish_document(staging: dict) -> dict:
                 cur.execute("INSERT IGNORE INTO vanban_quanhe (so_hieu, loai, doi_tuong, trich, staging_id, tao_luc) "
                             "VALUES (%s,%s,%s,%s,%s,%s)", (doc["so_hieu"], r["loai"], r["so_hieu"], r.get("trich"), sid, now))
                 if r["loai"] in ("bai_bo", "het_hieu_luc"):
-                    _upsert_vanban(cur, r["so_hieu"], {"trang_thai": "het_hieu_luc",
-                                                        "hieu_luc_den": _d(doc.get("hieu_luc_tu")),
-                                                        "thay_the_boi": doc["so_hieu"], "cap_nhat_luc": now})
+                    # Sổ đã duyệt ghi đủ mọi văn bản đang thay; văn bản vừa nạp có thể chỉ thay một phần, là bản trung gian, hoặc chỉ bãi bỏ
+                    so = so_da_duyet().get(r["so_hieu"]) or {}
+                    so = so if so.get("het_hieu_luc_tu") else {"het_hieu_luc_tu": doc.get("hieu_luc_tu"), "thay_the_boi": doc["so_hieu"]}
+                    _upsert_vanban(cur, r["so_hieu"], {"trang_thai": "het_hieu_luc", "hieu_luc_den": _d(so["het_hieu_luc_tu"]),
+                                                        "thay_the_boi": so.get("thay_the_boi"), "cap_nhat_luc": now})
                 applied.append(f"{r['loai']}:{r['so_hieu']}")
         conn.commit()
     except Exception:
@@ -375,6 +377,7 @@ def list_vanban(q: str = "", limit: int = 100) -> list[dict]:
         for k, v in r.items():
             if isinstance(v, (date, datetime)):
                 r[k] = v.isoformat()
+        r["bai_bo_boi"] = (so_da_duyet().get(r["so_hieu"]) or {}).get("bai_bo_boi")
     return rows
 
 

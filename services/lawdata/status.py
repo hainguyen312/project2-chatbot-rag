@@ -65,12 +65,45 @@ def luu_y_rieng(so: str, ngay: date | None = None) -> str:
     return r.get("noi_dung", "") if den and (ngay or hom_nay()) <= den else ""
 
 
+def bai_bo_boi(so: str, ngay: date | None = None) -> str:
+    """Số hiệu văn bản chỉ bãi bỏ `so` mà không quy định thay (sổ đã duyệt). Không được coi số này là nơi có nội dung mới."""
+    r = so_da_duyet().get(so) or {}
+    den = _ngay(r.get("het_hieu_luc_tu"))
+    return r.get("bai_bo_boi") or "" if den and den <= (ngay or hom_nay()) else ""
+
+
+def ban_moi_nhat(thay_the_boi: str | None, ngay: date | None = None) -> str:
+    """Dò từng văn bản thay thế tới bản đang có hiệu lực ở `ngay`, theo sổ đã duyệt. Bản cuối chuỗi bị bãi bỏ mà không có bản thay thì bỏ ra."""
+    ngay, so_cai, ra = ngay or hom_nay(), so_da_duyet(), []
+
+    def do(so: str, da_qua: tuple[str, ...]) -> None:
+        r = so_cai.get(so) or {}
+        den = _ngay(r.get("het_hieu_luc_tu"))
+        if not den or den > ngay or so in da_qua:
+            ra.append(so)
+        elif not r.get("bai_bo_boi"):
+            sau = _tach(r.get("thay_the_boi"))
+            for s in sau:
+                do(s, (*da_qua, so))
+            if not sau:
+                ra.append(so)
+
+    for s in _tach(thay_the_boi):
+        do(s, ())
+    return ", ".join(dict.fromkeys(ra))
+
+
+def _tach(ds: str | None) -> list[str]:
+    return [s.strip() for s in (ds or "").split(",") if s.strip()]
+
+
 def _se_het(v: dict | None, so: str) -> tuple[str, str]:
     """(ghi chú cho mô hình, nhãn cho người dùng) khi văn bản còn hiệu lực nhưng đã có ngày hết hiệu lực."""
     if not v or tinh_trang(v) != "con_hieu_luc" or not v.get("hieu_luc_den"):
         return "", ""
     ngay = _fmt(v["hieu_luc_den"])
-    boi = f", được thay thế bởi {v['thay_the_boi']}" if v.get("thay_the_boi") else ""
+    chi_bo = (so_da_duyet().get(so) or {}).get("bai_bo_boi")
+    boi = f", bị bãi bỏ bởi {chi_bo}" if chi_bo else f", được thay thế bởi {v['thay_the_boi']}" if v.get("thay_the_boi") else ""
     return f"Văn bản {so} đang còn hiệu lực, sẽ hết hiệu lực từ {ngay}{boi}.", f"Sẽ hết hiệu lực từ {ngay}"
 
 
@@ -135,6 +168,9 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
         if tt == VANG_MAT and tt_vb != "het_hieu_luc":
             out[mapc] = _ghi_vang_mat(d, v, so)
             continue
+        chi_bo = bai_bo_boi(so)
+        thay = "" if chi_bo or not v else v.get("thay_the_boi") or ""
+        moi_nhat = ban_moi_nhat(thay)
         src, tt_src = (d, tt) if tt and tt not in ("con_hieu_luc", VANG_MAT) else (v, tt_vb)
         if src and tt_src in _TEN_TT:
             trang_thai = tt_src
@@ -145,8 +181,12 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
                 s = f"Văn bản {so} {_TEN_TT[trang_thai]}"
                 if src.get("hieu_luc_den"):
                     s += f" từ {_fmt(src['hieu_luc_den'])}"
-                if v and v.get("thay_the_boi"):
-                    s += f", bị bãi bỏ/thay thế bởi {v['thay_the_boi']}"
+                if chi_bo:
+                    s += f", bị bãi bỏ bởi {chi_bo}, không có văn bản thay thế"
+                elif thay:
+                    s += f", bị bãi bỏ/thay thế bởi {thay}"
+                    if moi_nhat != thay:
+                        s += f"; văn bản đang có hiệu lực hiện nay là {moi_nhat}" if moi_nhat else "; văn bản đó cũng đã bị bãi bỏ, không có văn bản thay thế"
                 notes.append(s + ".")
                 nhan = _TEN_TT[trang_thai].capitalize() + (f" từ {_fmt(src['hieu_luc_den'])}" if src.get("hieu_luc_den") else "")
         else:
@@ -164,7 +204,7 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
         if notes:
             out[mapc] = {"trang_thai": trang_thai or "con_hieu_luc", "ghi_chu": " ".join(notes),
                          **({"nhan": nhan} if nhan else {}),
-                         **({"van_ban_het": so, "thay_the_boi": v.get("thay_the_boi") or ""} if tt_vb == "het_hieu_luc" else {})}
+                         **({"van_ban_het": so, "thay_the_boi": moi_nhat} if tt_vb == "het_hieu_luc" else {})}
     return out
 
 

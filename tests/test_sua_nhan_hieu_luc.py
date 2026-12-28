@@ -84,16 +84,20 @@ def test_nothing_is_written_when_the_backup_fails(monkeypatch):
 
 
 def test_shipped_list_approves_only_decided_rows():
+    ra_sao = lambda r: bool(r["thay_the_boi"] or r.get("bai_bo_boi"))  # noqa: E731
     rows = json.loads(N.DANH_SACH.read_text(encoding="utf-8"))["van_ban"]
     assert len({r["so_hieu"] for r in rows}) == len(rows) > 200
     for r in rows:
         assert r["ket_luan"] in ("het_hieu_luc", "con_hieu_luc", "chua_xac_minh")
         # Mục B2 (rà 28/12/2026) chưa được duyệt dòng nào; các mục khác chủ dự án duyệt 25/12/2026
-        assert r["duyet"] is (None if r["ket_luan"] == "chua_xac_minh" or r["muc"] == "B2" else True), r["so_hieu"]
+        assert r["duyet"] is (None if r["ket_luan"] == "chua_xac_minh" or r["muc"] in ("B2", "TG") else True), r["so_hieu"]
         assert r["ket_luan"] == "chua_xac_minh" or r.get("nguon_thu_cap") or r["nguon_url"].startswith(("https://congbao.chinhphu.vn/", "https://datafiles.chinhphu.vn/", "https://vanban.chinhphu.vn/"))
-        assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= ("2026-12-28" if r["muc"] == "B2" else "2026-12-25") and r["thay_the_boi"] and r["trich"])
+        assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= ("2026-12-28" if r["muc"] == "B2" else "2026-12-25") and ra_sao(r) and r["trich"])
+        # Chỉ bị bãi bỏ thì không ghi văn bản thay thế; mỗi dòng của đợt rà 28/12/2026 thuộc một nhóm duyệt
+        assert not (r.get("bai_bo_boi") and r["thay_the_boi"]), r["so_hieu"]
+        assert r["muc"] not in ("B2", "TG") or r["nhom"] in "ABC" and (r["ket_luan"] != "chua_xac_minh" or r["nhom"] == "C")
         # Còn hiệu lực mà đã có luật thay thế thì phải có ngày hết, và ngược lại
-        assert r["ket_luan"] != "con_hieu_luc" or bool(r["het_hieu_luc_tu"]) == bool(r["thay_the_boi"])
+        assert r["ket_luan"] != "con_hieu_luc" or bool(r["het_hieu_luc_tu"]) == ra_sao(r)
         assert len(r["thay_the_boi"] or "") <= 80                   # vanban.thay_the_boi VARCHAR(80)
     assert [r["so_hieu"] for r in rows if r.get("nguon_thu_cap")] == ["27/2023/QH15"]     # chủ dự án duyệt riêng; Công báo chưa đăng Luật 56/2026/QH16
     hinh_su = {r["so_hieu"]: r["het_hieu_luc_tu"] for r in rows if r["so_hieu"] in ("100/2015/QH13", "101/2015/QH13")}

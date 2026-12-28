@@ -7,7 +7,7 @@ import { Badge, Button, Card, Field, Notice, fmtTime, inputCls, inputStyle } fro
 type Vanban = {
   so_hieu: string; loai: string | null; trich_yeu: string | null; trang_thai: string; hieu_luc_tu: string | null;
   hieu_luc_den: string | null; thay_the_boi: string | null; is_vbhn: number; goc_so_hieu: string | null;
-  nguon: string | null; cap_nhat_luc: string | null;
+  nguon: string | null; cap_nhat_luc: string | null; bai_bo_boi?: string | null;
 };
 
 export function VanbanTab() {
@@ -80,7 +80,7 @@ export function VanbanTab() {
               <span className="mt-1 block truncate text-sm" style={{ color: "var(--text-secondary)" }}>{[v.loai, v.trich_yeu].filter(Boolean).join(" ")}</span>
               <span className="mt-1 block text-xs" style={{ color: "var(--text-muted)" }}>
                 {v.hieu_luc_tu && `Hiệu lực ${v.hieu_luc_tu}`}{v.hieu_luc_den && ` → ${v.hieu_luc_den}`}
-                {v.thay_the_boi && ` · thay bởi ${v.thay_the_boi}`}{v.nguon && ` · nguồn ${v.nguon}`} · {fmtTime(v.cap_nhat_luc)}
+                {v.bai_bo_boi ? ` · bị bãi bỏ bởi ${v.bai_bo_boi}` : v.thay_the_boi && ` · thay bởi ${v.thay_the_boi}`}{v.nguon && ` · nguồn ${v.nguon}`} · {fmtTime(v.cap_nhat_luc)}
               </span>
             </button>
           </li>

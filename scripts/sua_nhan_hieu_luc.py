@@ -64,7 +64,8 @@ def doc_danh_sach(path: Path) -> tuple[list[dict], Counter]:
         return [], Counter()
     rows = json.loads(path.read_text(encoding="utf-8"))["van_ban"]
     dem = Counter("đã duyệt" if r.get("duyet") is True else "chưa duyệt" for r in rows)
-    chon = [r for r in rows if r.get("duyet") is True and r["ket_luan"] in ("con_hieu_luc", "het_hieu_luc") and r.get("nguon_url")]
+    # Mục TG là văn bản trung gian không có trong kho: chỉ dùng để dò chuỗi thay thế lúc chạy, không thành dòng sổ cái
+    chon = [r for r in rows if r.get("duyet") is True and r.get("muc") != "TG" and r["ket_luan"] in ("con_hieu_luc", "het_hieu_luc") and r.get("nguon_url")]
     return chon, dem
 
 
