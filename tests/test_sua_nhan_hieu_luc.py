@@ -88,9 +88,10 @@ def test_shipped_list_approves_only_decided_rows():
     assert len({r["so_hieu"] for r in rows}) == len(rows) > 200
     for r in rows:
         assert r["ket_luan"] in ("het_hieu_luc", "con_hieu_luc", "chua_xac_minh")
-        assert r["duyet"] is (None if r["ket_luan"] == "chua_xac_minh" else True), r["so_hieu"]     # chủ dự án duyệt 25/12/2026
+        # Mục B2 (rà 28/12/2026) chưa được duyệt dòng nào; các mục khác chủ dự án duyệt 25/12/2026
+        assert r["duyet"] is (None if r["ket_luan"] == "chua_xac_minh" or r["muc"] == "B2" else True), r["so_hieu"]
         assert r["ket_luan"] == "chua_xac_minh" or r.get("nguon_thu_cap") or r["nguon_url"].startswith(("https://congbao.chinhphu.vn/", "https://datafiles.chinhphu.vn/", "https://vanban.chinhphu.vn/"))
-        assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= "2026-12-25" and r["thay_the_boi"] and r["trich"])
+        assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= ("2026-12-28" if r["muc"] == "B2" else "2026-12-25") and r["thay_the_boi"] and r["trich"])
         # Còn hiệu lực mà đã có luật thay thế thì phải có ngày hết, và ngược lại
         assert r["ket_luan"] != "con_hieu_luc" or bool(r["het_hieu_luc_tu"]) == bool(r["thay_the_boi"])
         assert len(r["thay_the_boi"] or "") <= 80                   # vanban.thay_the_boi VARCHAR(80)

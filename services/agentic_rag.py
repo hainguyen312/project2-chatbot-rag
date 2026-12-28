@@ -192,6 +192,25 @@ def cau_tim_thay_the(query: str, het: dict[str, str]) -> str:
     return " ".join([query.strip(), *(s for s in _so_hieu_thay_the(het) if s.lower() not in query.lower())]).strip()
 
 
+def het_chua_co_ban_thay(da_thay: list[dict[str, Any]]) -> dict[str, str]:
+    """Văn bản hết hiệu lực đứng đầu kết quả mà cả lượt không đọc được gì thay cho nó: web không ra kết quả nào và không điều nào
+    tra được thuộc văn bản thay thế. Trả {số hiệu cũ: số hiệu thay thế}."""
+    het = van_ban_het(da_thay)
+    if not het or any(h.get("source") == "web" for h in da_thay):
+        return {}
+    co = {p[1] for h in da_thay if h.get("source") == "phapdien" and (p := source_pair(h.get("vbqppl") or ""))}
+    return {so: boi for so, boi in het.items() if not co & {s.strip() for s in boi.split(",")}}
+
+
+def luu_y_luat_cu(cu: dict[str, str]) -> str:
+    """Câu do code đặt ở đầu câu trả lời: không trông vào việc mô hình có tự nói luật cũ đã hết hiệu lực hay không."""
+    if not cu:
+        return ""
+    ds = "; ".join(f"{so} (thay thế bởi {boi})" if boi else so for so, boi in cu.items())
+    return (f"> **Lưu ý về hiệu lực:** văn bản đã hết hiệu lực: {ds}. Mình chưa tra được nội dung quy định thay thế, nên phần nào dưới đây dựa vào "
+            "văn bản này chỉ là quy định cũ để tham khảo, không phải quy định đang áp dụng.\n\n")
+
+
 def vang_mat(hits: list[dict[str, Any]], top: int = 5) -> list[str]:
     """Số hiệu các văn bản có điều vắng mặt ở bản Pháp Điển mới, trong `top` kết quả điểm cao nhất."""
     dau = sorted(hits, key=lambda h: -float(h.get("score", 0.0)))[:top]
@@ -1113,14 +1132,17 @@ def agent_events(
     def answer(turn, iteration: int):
         """Đẩy compose + token; trả text cuối (hoặc None nếu lượt này là tool call)."""
         started = False
+        dau = luu_y_luat_cu(het_chua_co_ban_thay(da_thay))
         for ev in turn:
             if ev[0] == "token":
                 if not started:
                     started = True
                     yield {"type": "compose", "iteration": iteration, "max": max_iterations, "passage_hits": bucket}
+                    if dau:
+                        yield {"type": "token", "text": dau}
                 yield {"type": "token", "text": ev[1]}
             else:
-                return ev[1], ev[2]
+                return ev[1], dau + ev[2] if dau and not ev[1] and (ev[2] or "").strip() else ev[2]
         return None, ""
 
     for iteration in range(max_iterations):
@@ -1169,6 +1191,10 @@ def agent_events(
                 apply_agent_tool_result(name, tool_content, full_hits, bucket)
                 if name == "web_search" and not full_hits:
                     tool_content = WEB_EMPTY
+                    if cu := het_chua_co_ban_thay(da_thay):
+                        tool_content = json.dumps({**json.loads(WEB_EMPTY), "luat_cu": (
+                            f"Đã hết hiệu lực: {', '.join(cu)}. Không được trình bày các văn bản này như quy định hiện hành. Hệ thống đã tự đặt lưu ý "
+                            "về hiệu lực ở đầu câu trả lời, không cần chép lại.")}, ensure_ascii=False)
             yield {"type": "tool_done", "tool": name, "call_id": tc.id, "count": len(full_hits or []),
                    "titles": [str(h.get("ten") or h.get("title") or "")[:80] for h in (full_hits or [])[:5]],
                    "iteration": iteration + 1, "max": max_iterations}
