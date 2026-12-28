@@ -89,8 +89,9 @@ def test_shipped_list_approves_only_decided_rows():
     assert len({r["so_hieu"] for r in rows}) == len(rows) > 200
     for r in rows:
         assert r["ket_luan"] in ("het_hieu_luc", "con_hieu_luc", "chua_xac_minh")
-        # Mục B2 (rà 28/12/2026) chưa được duyệt dòng nào; các mục khác chủ dự án duyệt 25/12/2026
-        assert r["duyet"] is (None if r["ket_luan"] == "chua_xac_minh" or r["muc"] in ("B2", "TG") else True), r["so_hieu"]
+        # Mục B2 (rà 28/12/2026) chủ dự án chỉ duyệt nhóm A; các mục khác duyệt 25/12/2026
+        cho = r["ket_luan"] == "chua_xac_minh" or r["muc"] == "TG" or r["muc"] == "B2" and r["nhom"] != "A"
+        assert r["duyet"] is (None if cho else True), r["so_hieu"]
         assert r["ket_luan"] == "chua_xac_minh" or r.get("nguon_thu_cap") or r["nguon_url"].startswith(("https://congbao.chinhphu.vn/", "https://datafiles.chinhphu.vn/", "https://vanban.chinhphu.vn/"))
         assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= ("2026-12-28" if r["muc"] == "B2" else "2026-12-25") and ra_sao(r) and r["trich"])
         # Chỉ bị bãi bỏ thì không ghi văn bản thay thế; mỗi dòng của đợt rà 28/12/2026 thuộc một nhóm duyệt

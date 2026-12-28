@@ -1,0 +1,1278 @@
+{
+ "ngay": "2026-12-28",
+ "model_nhung": "text-embedding-3-small",
+ "model_tra_loi": null,
+ "so_van_ban_luat_cu": 668,
+ "dem": {
+  "b_khong_ro_vi_tri": 8,
+  "cau": 461,
+  "khac": 83,
+  "a": 229,
+  "a_luat_cu": 193,
+  "b": 154,
+  "b_luat_cu": 107,
+  "c": 227,
+  "c_luat_cu": 191,
+  "c_top5": 228,
+  "c_top5_luat_cu": 192,
+  "b_bo_qua_nhung_van_buoc": 11
+ },
+ "lech_voi_ly_do_da_luu": [],
+ "khong_con_bi_buoc": {
+  "b": [
+   {
+    "cau": "Điều kiện được hưởng án treo",
+    "dieu_dung_dau": "Điều 16.1.NQ.4.2. Điều kiện cho người bị kết án phạt tù được hưởng án treo [02/2018/NQ-HĐTP]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "41/2019/QH14",
+      "dieu": "Điều 30.3.LQ.88. Việc lao động, học tập của người được hưởng án treo",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "127/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Đơn phương nghỉ việc phải báo trước bao nhiêu ngày?",
+    "dieu_dung_dau": "Điều 20.2.NĐ.3.7. Thời hạn báo trước khi đơn phương chấm dứt hợp đồng lao động đối với một số ngành, nghề, công việc đặc thù [145/2020/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "58/2010/QH12",
+      "dieu": "Điều 5.2.LQ.29. Đơn phương chấm dứt hợp đồng làm việc",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "129/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Thủ tục đăng ký kết hôn cần giấy tờ gì",
+    "dieu_dung_dau": "Điều 15.3.LQ.18. Thủ tục đăng ký kết hôn [60/2014/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "82/2020/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.81.38. Hành vi vi phạm quy định về đăng ký kết hôn",
+      "het_tu": "2026-05-18",
+      "thay_the": [
+       "109/2026/NĐ-CP",
+       "282/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Hàng xóm xây nhà lấn sang đất nhà tôi thì xử lý sao?",
+    "dieu_dung_dau": "Điều 139. Giải quyết đối với trường hợp hộ gia đình, cá nhân sử dụng đất có vi phạm pháp luật đất đai trước ngày 01 tháng 7 năm 2014 [31/2024/QH15]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "91/2019/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.74.14. Lấn, chiếm đất",
+      "het_tu": "2024-10-04",
+      "thay_the": [
+       "123/2024/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Người bị tạm giữ có những quyền gì theo quy định pháp luật?",
+    "dieu_dung_dau": "Điều 44.13.TT.4.8. Quyền đề xuất ý kiến của người bị tạm giữ, người bị tạm giam [81/2019/TT-BCA]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "94/2015/QH13",
+      "dieu": "Điều 37.10.LQ.9. Quyền và nghĩa vụ của người bị tạm giữ, người bị tạm giam",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "128/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi đi du học về, mang theo mấy cuốn sách in nước ngoài trong hành lý xách tay để đọc cho mình thì có cần xin giấy phép nhập khẩu không?",
+    "dieu_dung_dau": "Điều 32.3.LQ.41. Cấp giấy phép nhập khẩu xuất bản phẩm không kinh doanh [19/2012/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "20/2014/TT-BTC",
+      "dieu": "Điều 26.2.TT.3.5. Thủ tục cấp giấy phép nhập khẩu xe ô tô, xe mô tô",
+      "het_tu": "2023-01-01",
+      "thay_the": [],
+      "bai_bo_boi": "79/2022/TT-BTC"
+     }
+    ]
+   },
+   {
+    "cau": "Trang trại nhà tôi có mấy con lợn bị ốm lừ đừ, bỏ ăn, tôi định tự chăm sóc rồi chở số lợn còn lại sang bán cho người ở huyện khác thì có được không?",
+    "dieu_dung_dau": "Điều 20.2.LQ.141. Trợ cấp trong thời gian chăm sóc con ốm đau, thai sản và thực hiện các biện pháp tránh thai [45/2019/QH14]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "20/2021/NĐ-CP",
+      "dieu": "Điều 6.1.NĐ.18. Đối tượng được nhận chăm sóc, nuôi dưỡng tại cộng đồng",
+      "het_tu": "2026-10-05",
+      "thay_the": [
+       "335/2026/NĐ-CP",
+       "176/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi đã khiếu nại lần hai lên chủ tịch tỉnh về quyết định thu hồi đất của huyện, và đơn tôi gửi đã hơn 10 ngày rồi. Tôi cũng đã nộp đơn kiện ra Tòa án về việc này. Vậy chủ tịch tỉnh có bắt buộc phải thụ lý giải quyết khiếu nại của tôi không?",
+    "dieu_dung_dau": "Điều 18.1.LQ.36. Thụ lý giải quyết khiếu nại lần hai [02/2011/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "11/2015/TT-BCA",
+      "dieu": "Điều 18.1.TT.7.5. Thụ lý giải quyết khiếu nại",
+      "het_tu": "2022-06-30",
+      "thay_the": [
+       "172/2026/TT-BCA"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Công ty tôi sản xuất thép trong nước, thấy hàng nhập khẩu từ các nước đối tác Hiệp định tăng mạnh gây thiệt hại. Tôi chuẩn bị hồ sơ yêu cầu điều tra áp dụng biện pháp tự vệ chuyển tiếp thì cần có những thông tin gì?",
+    "dieu_dung_dau": "Điều 34.3.TT.50.6. Hồ sơ yêu cầu điều tra áp dụng biện pháp tự vệ chuyển tiếp [19/2019/TT-BCT]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "10/2018/NĐ-CP",
+      "dieu": "Điều 34.3.NĐ.4.47. Hồ sơ yêu cầu áp dụng biện pháp tự vệ",
+      "het_tu": "2025-07-01",
+      "thay_the": [
+       "86/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi muốn biết khi nào thì có thông tin về kỳ thi tuyển Chấp hành viên sơ cấp để tôi có thể chuẩn bị tham gia?",
+    "dieu_dung_dau": "Điều 30.2.TT.11.59. Xác định người trúng tuyển trong kỳ thi tuyển Chấp hành viên sơ cấp [02/2017/TT-BTP]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "62/2015/NĐ-CP",
+      "dieu": "Điều 30.2.NĐ.1.61. Hội đồng thi tuyển Chấp hành viên",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "152/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Nếu tôi muốn vận chuyển một mẫu sản phẩm sinh học từ nước ngoài về Việt Nam, tôi cần làm gì để đảm bảo rằng mẫu đó được kiểm tra và cấp giấy chứng nhận an toàn?",
+    "dieu_dung_dau": "Điều 45.7.NĐ.5.38. Kiểm tra giấy tờ đối với mẫu vi sinh y học, sản phẩm sinh học, mô, bộ phận cơ thể người [89/2018/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "45/2022/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.106.54. Vi phạm các quy định sản xuất, kinh doanh, nhập khẩu, lưu giữ, vận chuyển sinh vật biến đổi gen, sản phẩm của sinh vật biến đổi gen",
+      "het_tu": "2026-11-14",
+      "thay_the": [
+       "412/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi đang thắc mắc về việc liệu công trình viễn thông nào cần được bảo vệ an toàn tuyệt đối để tránh bị phá hoại hoặc xâm nhập thông tin, có thể cho tôi biết không?",
+    "dieu_dung_dau": "Điều 3.2.TL.1.2. Bảo đảm an toàn cơ sở hạ tầng và an ninh thông tin [06/2008/TTLT-BTTTT-BCA]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "24/2018/QH14",
+      "dieu": "Điều 1.11.LQ.8. Các hành vi bị nghiêm cấm về an ninh mạng",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "116/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi sống gần bờ biển và đang có ý định xây dựng một công trình nghỉ dưỡng, vậy tôi cần biết thông tin nào về chế độ sóng ven bờ để đảm bảo an toàn cho công trình của mình?",
+    "dieu_dung_dau": "Điều 24.10.TT.8.7. Bảo đảm yêu cầu phòng, chống thiên tai đối với việc quản lý công trình phòng, chống sạt lở bờ sông, bờ biển [13/2021/TT-BNNPTNT]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "05/2021/NĐ-CP",
+      "dieu": "Điều 14.5.NĐ.15.50. Đảm bảo an toàn khai thác trong quá trình xây dựng và lắp đặt thiết bị đối với công trình xây dựng mới, sửa chữa, cải tạo; phá dỡ công trình; bảo hành, bảo trì công trình xây dựng, đưa công trình vào khai thác tại cảng hàng không, sân bay",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "205/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi đang cần tìm một người giám định có kinh nghiệm trong lĩnh vực xây dựng để hỗ trợ trong vụ tranh chấp về chất lượng công trình, làm sao để biết ai là người đủ tiêu chuẩn giám định?",
+    "dieu_dung_dau": "Điều 4.3.NĐ.2.2. Tiêu chuẩn của giám định viên tư pháp xây dựng, người giám định tư pháp xây dựng theo vụ việc [62/2016/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "13/2012/QH13",
+      "dieu": "Điều 4.3.LQ.7. Tiêu chuẩn bổ nhiệm giám định viên tư pháp",
+      "het_tu": "2026-05-01",
+      "thay_the": [
+       "105/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi muốn mở một cửa hàng bán thực phẩm và không biết làm thế nào để ghi nhãn cho sản phẩm của mình cho đúng quy định, ai sẽ giúp tôi làm điều này?",
+    "dieu_dung_dau": "Điều 45.1.TL.5.3. Yêu cầu về ghi nhãn sản phẩm [34/2014/TTLT-BYT-BNNPTNT-BCT]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "100/2020/NĐ-CP",
+      "dieu": "Điều 26.2.NĐ.10.5. Quản lý chuyên ngành đối với hàng hóa bán tại cửa hàng miễn thuế",
+      "het_tu": "2026-08-21",
+      "thay_the": [
+       "273/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi có một chiếc tàu và muốn rời cảng biển để đi đánh cá, nhưng không biết có cần phải làm thủ tục gì không và điều kiện nào để tàu có thể được phép rời cảng?",
+    "dieu_dung_dau": "Điều 14.4.NĐ.14.71. Điều kiện tàu thuyền rời cảng biển [58/2017/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "22/2016/TT-BGTVT",
+      "dieu": "Điều 14.5.TT.16.8. Quy định về việc vào, rời cảng biển, cảng, bến thủy nội địa của thủy phi cơ",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "52/2026/TT-BXD"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tôi muốn mở một chi nhánh ngân hàng, vậy tôi cần tuân thủ những quy định nào về báo cáo và giám sát để đảm bảo hoạt động của chi nhánh diễn ra an toàn và đúng pháp luật?",
+    "dieu_dung_dau": "Điều 22.4.TT.70.9. Nội dung giám sát an toàn vi mô đối với tổ chức tín dụng, chi nhánh ngân hàng nước ngoài [08/2022/TT-NHNN]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "26/2014/NĐ-CP",
+      "dieu": "Điều 22.4.NĐ.7.23. Nội dung, hình thức giám sát ngân hàng",
+      "het_tu": "2025-03-01",
+      "thay_the": [],
+      "bai_bo_boi": "26/2025/NĐ-CP"
+     }
+    ]
+   },
+   {
+    "cau": "Nếu tôi gửi một bưu phẩm qua đường hàng không và bưu phẩm đó bị thất lạc, liệu có quy định nào yêu cầu niêm phong an ninh không?",
+    "dieu_dung_dau": "Điều 14.5.TT.27.50. Kiểm tra, giám sát an ninh đối với hàng hóa, bưu gửi vận chuyển trên tàu bay tại cảng hàng không, sân bay [13/2019/TT-BGTVT]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "66/2006/QH11",
+      "dieu": "Điều 14.5.LQ.157. Vận chuyển bưu phẩm, bưu kiện, thư",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "130/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Nếu tôi muốn tố cáo một hành vi vi phạm pháp luật nhưng không biết tên và địa chỉ của người tố cáo thì có được xem xét không?",
+    "dieu_dung_dau": "Điều 18.5.TT.10.7. Xử lý tố cáo không rõ họ tên, địa chỉ của người tố cáo [129/2020/TT-BCA]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "13/2021/TT-BTP",
+      "dieu": "Điều 30.2.TT.13.16. Xử lý đơn tố cáo",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "06/2026/TT-BTP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "làm hợp đồng vay tiền thế nào cho đúng luật?",
+    "dieu_dung_dau": "Điều 9.1.LQ.463. Hợp đồng vay tài sản [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "145/2017/TT-BTC",
+      "dieu": "Điều 5.2.TT.26.14. Tự chủ trong giao dịch tài chính",
+      "het_tu": "2022-11-01",
+      "thay_the": [
+       "56/2022/TT-BTC"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "đặt cọc rồi không mua nữa có mất cọc không",
+    "dieu_dung_dau": "Điều 22.5.TT.12.10. Đặt cọc [06/2013/TT-NHNN]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "88/2021/NĐ-CP",
+      "dieu": "Điều 3.5.NĐ.1.14. Xử lý tiền đặt cọc",
+      "het_tu": "2023-08-18",
+      "thay_the": [
+       "63/2023/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "đổi lãi thành 30% một năm thì có vượt mức tối đa không",
+    "dieu_dung_dau": "Điều 45.1.TT.58.11. Cảnh báo dư lượng vượt mức giới hạn tối đa cho phép [31/2015/TT-BNNPTNT]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "14/2021/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.90.16. Vi phạm quy định về chất lượng trong sản xuất thức ăn chăn nuôi",
+      "het_tu": "2026-08-05",
+      "thay_the": [
+       "211/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "cho em họ vay 30 triệu không làm giấy tờ, giờ nó chặn số",
+    "dieu_dung_dau": "Điều 22.4.TT.3.8. Giấy tờ có giá được cầm cố [17/2011/TT-NHNN]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "62/2015/NĐ-CP",
+      "dieu": "Điều 30.2.NĐ.1.18. Tạm giữ tài sản, giấy tờ để thi hành án",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "152/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "khách thuê phòng trọ không đóng tiền 2 tháng rồi bỏ đi mất",
+    "dieu_dung_dau": "Điều 20.2.NĐ.3.8. Trợ cấp thôi việc, trợ cấp mất việc làm [145/2020/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "239/2009/TTLT-BTC-VKSNDTC-TANDTC",
+      "dieu": "Điều 33.4.TL.3.3. Các loại thông tin, tài liệu được thông báo, gửi, cung cấp",
+      "het_tu": "2026-12-20",
+      "thay_the": [],
+      "bai_bo_boi": "166/2026/TT-BTC"
+     }
+    ]
+   },
+   {
+    "cau": "tôi đặt cọc 20 triệu rồi mà bên kia không chịu ký",
+    "dieu_dung_dau": "Điều 17.1.TT.25.38a. Tài khoản 348- Nhận đặt cọc, ký quỹ [174/2015/TT-BTC]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "88/2021/NĐ-CP",
+      "dieu": "Điều 3.5.NĐ.1.14. Xử lý tiền đặt cọc",
+      "het_tu": "2023-08-18",
+      "thay_the": [
+       "63/2023/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "mua cái tủ lạnh cũ 3 triệu, hai ngày sau hỏng mà người bán không nhận lại",
+    "dieu_dung_dau": "Điều 33.4.NĐ.1.28. Xử lý mất, cháy, hỏng hóa đơn đặt in đã mua của cơ quan thuế [123/2020/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "15/2013/TT-BYT",
+      "dieu": "Điều 45.8.TT.11.13. Điều kiện về trang thiết bị",
+      "het_tu": "2018-11-12",
+      "thay_the": [],
+      "bai_bo_boi": "155/2018/NĐ-CP"
+     }
+    ]
+   },
+   {
+    "cau": "mình trả tiền cho một bạn làm web mà ba tháng chưa thấy gì",
+    "dieu_dung_dau": "Điều 9.1.LQ.481. Trả tiền thuê [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "111/2013/TT-BTC",
+      "dieu": "Điều 33.1.TT.2.25. Khấu trừ thuế và chứng từ khấu trừ thuế",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "87/2026/TT-BTC"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "giúp mình với, chủ trọ khoá cửa không cho vào lấy đồ",
+    "dieu_dung_dau": "Điều 26.2.TL.4.5. Hồ sơ thực hiện thủ tục hành chính một cửa [64/2016/TTLT-BTC-BVHTTDL]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "96/2020/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.82.11. Hành vi vi phạm các quy định về xây dựng các dự án, công trình trong khu vực biên giới, cửa khẩu",
+      "het_tu": "2026-05-02",
+      "thay_the": [
+       "79/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "mình muốn trả phòng trọ sớm thì có mất tiền cọc không",
+    "dieu_dung_dau": "Điều 22.4.TT.20.66. Xử lý thiếu mất tiền do sơ suất trong nghiệp vụ [01/2014/TT-NHNN]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "88/2021/NĐ-CP",
+      "dieu": "Điều 3.5.NĐ.1.14. Xử lý tiền đặt cọc",
+      "het_tu": "2023-08-18",
+      "thay_the": [
+       "63/2023/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "giấy đặt cọc không có người làm chứng có sao không",
+    "dieu_dung_dau": "Điều 17.1.TT.25.38a. Tài khoản 348- Nhận đặt cọc, ký quỹ [174/2015/TT-BTC]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "88/2021/NĐ-CP",
+      "dieu": "Điều 3.5.NĐ.1.14. Xử lý tiền đặt cọc",
+      "het_tu": "2023-08-18",
+      "thay_the": [
+       "63/2023/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "bán xe cho người lạ rồi họ gây tai nạn, tôi có liên quan không",
+    "dieu_dung_dau": "Điều 37.7.TT.6.13. Ghi lời khai của những người bị nạn và người có liên quan khác trong vụ tai nạn giao thông [63/2020/TT-BCA]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "100/2019/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.75.5. Xử phạt người điều khiển xe ô tô và các loại xe tương tự xe ô tô vi phạm quy tắc giao thông đường bộ",
+      "het_tu": "2026-05-15",
+      "thay_the": [
+       "168/2024/NĐ-CP",
+       "336/2025/NĐ-CP",
+       "81/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "chủ trọ tự ý vào phòng tôi khi tôi đi vắng, quá đáng thật",
+    "dieu_dung_dau": "Điều 39.13.PL.2.23. Hành vi vi phạm nội quy phiên tòa, phiên họp [02/2022/UBTVQH15]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "41/2019/QH14",
+      "dieu": "Điều 30.3.LQ.114. Quyền và nghĩa vụ của người chấp hành án phạt quản chế",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "127/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "chủ nhà giữ luôn tiền cọc, lý do vớ vẩn",
+    "dieu_dung_dau": "Điều 26.2.NĐ.8.25. Đặt cọc tiền bảo lãnh hàng hóa quá cảnh [46/2020/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "88/2021/NĐ-CP",
+      "dieu": "Điều 3.5.NĐ.1.14. Xử lý tiền đặt cọc",
+      "het_tu": "2023-08-18",
+      "thay_the": [
+       "63/2023/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "bị đuổi việc qua tin nhắn, không một lời giải thích",
+    "dieu_dung_dau": "Điều 3.3.NĐ.10.16. Yêu cầu về chức năng từ chối nhận tin nhắn quảng cáo [91/2020/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "39/2014/TT-BGTVT",
+      "dieu": "Điều 18.1.TT.5.3. Giải thích từ ngữ",
+      "het_tu": "2025-08-30",
+      "thay_the": [],
+      "bai_bo_boi": "19/2025/TT-BXD"
+     }
+    ]
+   },
+   {
+    "cau": "vợ cũ không cho tôi gặp con, buồn lắm",
+    "dieu_dung_dau": "Điều 8.4.LQ.15. Quyền, nghĩa vụ của cha mẹ và con trong trường hợp nam, nữ chung sống với nhau như vợ chồng mà không đăng ký kết hôn [52/2014/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "14/2020/TT-BCA",
+      "dieu": "Điều 30.3.TT.9.4. Đối tượng được gặp phạm nhân",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "88/2026/TT-BCA"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "bị lừa chuyển khoản 20 triệu, giờ tôi hoang mang quá",
+    "dieu_dung_dau": "Điều 34.4.TT.10.22. Chuyển khoản chứng khoán [119/2020/TT-BTC]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "109/2013/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.10.14. Hành vi đưa tin thất thiệt về thị trường, giá cả hàng hóa, dịch vụ",
+      "het_tu": "2026-01-01",
+      "thay_the": [
+       "02/2026/NĐ-CP",
+       "87/2024/NĐ-CP",
+       "125/2020/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "tức quá, công ty nợ lương 3 tháng, phải làm sao",
+    "dieu_dung_dau": "Điều 12.1.TT.8.8. Chuyển xếp lương khi hạng công ty thay đổi [27/2016/TT-BLĐTBXH]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "129/2015/TT-BTC",
+      "dieu": "Điều 12.1.TT.5.18. Thanh toán chi phí giải thể và các khoản nợ phải trả",
+      "het_tu": "2026-07-17",
+      "thay_the": [],
+      "bai_bo_boi": "103/2026/TT-BTC"
+     }
+    ]
+   },
+   {
+    "cau": "bực thật sự, shop không cho đổi hàng lỗi là đúng hay sai",
+    "dieu_dung_dau": "Điều 39.13.PL.2.22. Hành vi đưa tin sai sự thật [02/2022/UBTVQH15]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "103/2016/QH13",
+      "dieu": "Điều 32.1.LQ.42. Cải chính trên báo chí",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "126/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "điên tiết với công ty này, tự ý cắt thưởng tết có đúng luật không",
+    "dieu_dung_dau": "Điều 12.1.TT.8.17. Quỹ tiền thưởng của người quản lý công ty [27/2016/TT-BLĐTBXH]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "100/2019/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.75.30. Xử phạt chủ phương tiện vi phạm quy định liên quan đến giao thông đường bộ",
+      "het_tu": "2026-05-15",
+      "thay_the": [
+       "168/2024/NĐ-CP",
+       "336/2025/NĐ-CP",
+       "81/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "chán đời ghê, đi làm về bị giữ xe, thủ tục lấy xe ra sao",
+    "dieu_dung_dau": "Điều 26.2.TT.2.8. Tiêu hủy xe ô tô, xe gắn máy [19/2014/TT-BTC]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "20/2014/TT-BTC",
+      "dieu": "Điều 26.2.TT.3.8. Thủ tục kê khai, nộp thuế xe ô tô, xe mô tô khi chuyển nhượng",
+      "het_tu": "2023-01-01",
+      "thay_the": [],
+      "bai_bo_boi": "79/2022/TT-BTC"
+     }
+    ]
+   },
+   {
+    "cau": "hệ thống nước của chung cư hỏng cả tháng, ban quản lý không trả lời",
+    "dieu_dung_dau": "Điều 146. Ban quản trị nhà chung cư [27/2023/QH15]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "16/2022/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.105.69. Vi phạm quy định về quản lý sử dụng nhà chung cư đối với ban quản trị nhà chung cư",
+      "het_tu": "2026-08-26",
+      "thay_the": [
+       "339/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "chat với shop thì toàn bot trả lời, tôi muốn trả hàng",
+    "dieu_dung_dau": "Điều 14.4.LQ.166. Nghĩa vụ trả hàng [95/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "66/2006/QH11",
+      "dieu": "Điều 14.5.LQ.136. Trả hàng hóa",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "130/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "công ty nợ lương, tức muốn chết",
+    "dieu_dung_dau": "Điều 12.1.TT.8.13. Yếu tố khách quan để xác định tiền lương, thù lao [27/2016/TT-BLĐTBXH]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "129/2015/TT-BTC",
+      "dieu": "Điều 12.1.TT.5.18. Thanh toán chi phí giải thể và các khoản nợ phải trả",
+      "het_tu": "2026-07-17",
+      "thay_the": [],
+      "bai_bo_boi": "103/2026/TT-BTC"
+     }
+    ]
+   },
+   {
+    "cau": "ông nội mất không để lại di chúc thì chia đất thế nào",
+    "dieu_dung_dau": "Điều 9.1.LQ.659. Phân chia di sản theo di chúc [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "82/2020/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.81.13. Hành vi vi phạm quy định của công chứng viên khi nhận lưu giữ di chúc; công chứng di chúc, văn bản thỏa thuận phân chia di sản, văn bản khai nhận di sản, văn bản từ chối nhận di sản",
+      "het_tu": "2026-05-18",
+      "thay_the": [
+       "109/2026/NĐ-CP",
+       "282/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "tôi lỡ đánh người ta gãy tay thì có đi tù không",
+    "dieu_dung_dau": "Điều 16.1.LQ.387. Tội đánh tháo người bị bắt, bị tạm giữ, tạm giam, người đang bị áp giải, xét xử, chấp hành án phạt tù [100/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "49/2020/NĐ-CP",
+      "dieu": "Điều 30.3.NĐ.4.6. Định hướng nghề nghiệp, nâng cao khả năng tìm kiếm việc làm cho phạm nhân",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "247/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "hàng xóm bật nhạc ồn ào, tức muốn chết",
+    "dieu_dung_dau": "Điều 9.1.LQ.71. Tuyên bố chết [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "144/2021/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.102.8. Vi phạm quy định về bảo đảm sự yên tĩnh chung",
+      "het_tu": "2025-12-15",
+      "thay_the": [
+       "282/2025/NĐ-CP",
+       "106/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "công ty bắt tôi đánh giá nhân viên",
+    "dieu_dung_dau": "Điều 14.5.TT.27.99. Đánh giá chất lượng nhân viên kiểm soát an ninh hàng không [13/2019/TT-BGTVT]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "19/2017/TT-BGTVT",
+      "dieu": "Điều 14.5.TT.22.271. Nhân viên bay kiểm tra, hiệu chuẩn, bay đánh giá phương thức bay bằng thiết bị",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "47/2026/TT-BXD"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "toi bi cong ty no luong 3 thang",
+    "dieu_dung_dau": "Điều 12.3.TT.6.3. Thang lương, bảng lương và phụ cấp lương [04/2019/TT-BLĐTBXH]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "20/2020/NĐ-CP",
+      "dieu": "Điều 12.1.NĐ.7.6. Xây dựng thang lương, bảng lương",
+      "het_tu": "2025-04-15",
+      "thay_the": [
+       "248/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "nhân viên ngân hàng tư vấn sai làm tôi mất tiền",
+    "dieu_dung_dau": "Điều 22.4.TT.20.66. Xử lý thiếu mất tiền do sơ suất trong nghiệp vụ [01/2014/TT-NHNN]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "26/2014/NĐ-CP",
+      "dieu": "Điều 22.4.NĐ.7.12. Thanh tra viên ngân hàng",
+      "het_tu": "2025-03-01",
+      "thay_the": [],
+      "bai_bo_boi": "26/2025/NĐ-CP"
+     }
+    ]
+   },
+   {
+    "cau": "câu hỏi của tôi là làm sao đòi lại tiền cọc",
+    "dieu_dung_dau": "Điều 9.1.LQ.332. Quyền đòi lại tài sản [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "26/2008/QH12",
+      "dieu": "Điều 30.2.LQ.126. Trả lại tiền, tài sản tạm giữ cho đương sự",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "106/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "tôi cần luật sư bào chữa, thủ tục mời ra sao",
+    "dieu_dung_dau": "Điều 37.7.LQ.78. Thủ tục đăng ký bào chữa [101/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "06/2018/TTLT-VKSNDTC-TANDTC-BCA-BTP-BLĐTBXH",
+      "dieu": "Điều 37.7.TL.12.10. Bảo đảm việc tham gia tố tụng của người bào chữa, người bảo vệ quyền và lợi ích hợp pháp",
+      "het_tu": "2026-01-01",
+      "thay_the": [],
+      "bai_bo_boi": "08/2025/TTLT-VKSNDTC-TANDTC-BCA-BTP-BYT"
+     }
+    ]
+   },
+   {
+    "cau": "đói muốn chết vì công ty nợ lương",
+    "dieu_dung_dau": "Điều 12.1.TT.8.8. Chuyển xếp lương khi hạng công ty thay đổi [27/2016/TT-BLĐTBXH]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "129/2015/TT-BTC",
+      "dieu": "Điều 12.1.TT.5.18. Thanh toán chi phí giải thể và các khoản nợ phải trả",
+      "het_tu": "2026-07-17",
+      "thay_the": [],
+      "bai_bo_boi": "103/2026/TT-BTC"
+     }
+    ]
+   },
+   {
+    "cau": "tôi bị công an bắt vì đánh nhau",
+    "dieu_dung_dau": "Điều 37.7.LQ.112. Bắt người đang bị truy nã [101/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "105/2021/NĐ-CP",
+      "dieu": "Điều 39.7.NĐ.4.25. Kiểm soát các hoạt động nhập khẩu, xuất khẩu, vận chuyển chất ma túy, tiền chất vì mục đích quốc phòng, an ninh",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "163/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "người bị đe dọa giết có quyền yêu cầu bảo vệ không",
+    "dieu_dung_dau": "Điều 37.7.TT.8.23. Bảo vệ bị hại là người dưới 18 tuổi [43/2021/TT-BCA]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "10/2018/NĐ-CP",
+      "dieu": "Điều 34.3.NĐ.4.48. Lập Hồ sơ yêu cầu áp dụng biện pháp tự vệ trong trường hợp không có Bên yêu cầu",
+      "het_tu": "2025-07-01",
+      "thay_the": [
+       "86/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "sống chung không đăng ký kết hôn có vi phạm không",
+    "dieu_dung_dau": "Điều 8.4.LQ.16. Giải quyết quan hệ tài sản, nghĩa vụ và hợp đồng của nam, nữ chung sống với nhau như vợ chồng mà không đăng ký kết hôn [52/2014/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "82/2020/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.81.38. Hành vi vi phạm quy định về đăng ký kết hôn",
+      "het_tu": "2026-05-18",
+      "thay_the": [
+       "109/2026/NĐ-CP",
+       "282/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "hệ thống điện chung cư hỏng, ban quản lý không sửa",
+    "dieu_dung_dau": "Điều 146. Ban quản trị nhà chung cư [27/2023/QH15]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "16/2022/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.105.69. Vi phạm quy định về quản lý sử dụng nhà chung cư đối với ban quản trị nhà chung cư",
+      "het_tu": "2026-08-26",
+      "thay_the": [
+       "339/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "cách đây 5 năm tôi bị một người lạ đánh, giờ còn thời hiệu kiện không",
+    "dieu_dung_dau": "Điều 37.5.NQ.5.7. Quyền nộp đơn khởi kiện lại vụ án quy định tại khoản 3 Điều 192 Bộ luật tố tụng dân sự năm 2015 [04/2017/NQ-HĐTP]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "66/2006/QH11",
+      "dieu": "Điều 14.5.LQ.186. Thời hiệu khởi kiện yêu cầu bồi thường thiệt hại",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "130/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "hành vi bức tử bị xử lý thế nào",
+    "dieu_dung_dau": "Điều 6.4.PL.24. Xử lý đối với người có hành vi liên quan đến mại dâm [10/2003/PL-UBTVQH11]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "107/2013/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.8.42. Hành vi cản trở hoạt động thanh tra, kiểm tra",
+      "het_tu": "2026-05-01",
+      "thay_the": [
+       "71/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "bị vu khống đánh người thì phải làm sao",
+    "dieu_dung_dau": "Điều 16.1.LQ.156. Tội vu khống [100/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "24/2018/QH14",
+      "dieu": "Điều 1.11.LQ.16. Phòng ngừa, xử lý thông tin trên không gian mạng có nội dung tuyên truyền",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "116/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "con tôi chết trong bệnh viện do bác sĩ tắc trách",
+    "dieu_dung_dau": "Điều 5.2.TL.9.5. Bác sĩ chính (hạng II) - Mã số: V.08.01.02 [10/2015/TTLT-BYT-BNV]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "29/2010/TT-BYT",
+      "dieu": "Điều 9.1.TT.1.1. Điều kiện đối với cơ sở khám bệnh, chữa bệnh được phép can thiệp y tế để xác định lại giới tính",
+      "het_tu": "2018-11-12",
+      "thay_the": [],
+      "bai_bo_boi": "155/2018/NĐ-CP"
+     }
+    ]
+   },
+   {
+    "cau": "thủ tục khai tử cho người tự tử",
+    "dieu_dung_dau": "Điều 15.3.LQ.34. Thủ tục đăng ký khai tử [60/2014/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "82/2020/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.81.41. Hành vi vi phạm quy định về đăng ký khai tử",
+      "het_tu": "2026-05-18",
+      "thay_the": [
+       "109/2026/NĐ-CP",
+       "282/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "tôi bị xe đâm gãy chân",
+    "dieu_dung_dau": "Điều 14.4.LQ.285. Tai nạn đâm va [95/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "100/2019/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.75.6. Xử phạt người điều khiển xe mô tô, xe gắn máy (kể cả xe máy điện), các loại xe tương tự xe mô tô và các loại xe tương tự xe gắn máy vi phạm quy tắc giao thông đường bộ",
+      "het_tu": "2026-05-15",
+      "thay_the": [
+       "168/2024/NĐ-CP",
+       "336/2025/NĐ-CP",
+       "81/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "ngân hàng đòi xử lý tài sản của tôi",
+    "dieu_dung_dau": "Điều 9.3.NĐ.54. Xử lý tài sản bảo đảm là vật đồng bộ; tài sản có tài sản gắn liền; quyền đòi nợ, khoản phải thu, quyền yêu cầu thanh toán khác; giấy tờ có giá, chứng khoán, số dư tiền gửi; vận đơn, chứng từ vận chuyển [21/2021/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "29/2018/NĐ-CP",
+      "dieu": "Điều 28.3.NĐ.7.20. Tổ chức xử lý tài sản được xác lập quyền sở hữu toàn dân",
+      "het_tu": "2025-04-01",
+      "thay_the": [
+       "77/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "tòa trả lời đơn của tôi không đúng hạn",
+    "dieu_dung_dau": "Điều 9.1.LQ.394. Thời hạn trả lời chấp nhận giao kết hợp đồng [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "02/2016/TTLT-VKSNDTC-TANDTC",
+      "dieu": "Điều 37.5.TL.3.35. Quyền kiến nghị của Viện kiểm sát đối với Tòa án",
+      "het_tu": "2026-05-01",
+      "thay_the": [
+       "07/2026/TTLT-VKSNDTC-TANDTC"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "thời gian thử việc tối đa bao lâu",
+    "dieu_dung_dau": "Điều 20.2.LQ.27. Kết thúc thời gian thử việc [45/2019/QH14]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "41/2019/QH14",
+      "dieu": "Điều 30.3.LQ.64. Rút ngắn thời gian thử thách đối với người được tha tù trước thời hạn có điều kiện",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "127/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "chạy đơn ngoài nắng mệt muốn chết mà hãng còn trừ tiền, có đúng luật không",
+    "dieu_dung_dau": "Điều 33.7.LQ.29. [23-L/CTN]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "75/2010/TT-BTC",
+      "dieu": "Điều 14.5.TT.2.6. Thủ tục, hồ sơ, trách nhiệm thanh toán chi phí chuyên cơ",
+      "het_tu": "2026-04-16",
+      "thay_the": [
+       "14/2026/TT-BTC"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "giết chó nhà người khác phải đền bao nhiêu",
+    "dieu_dung_dau": "Điều 24.5.LQ.66. Quản lý nuôi chó, mèo [32/2018/QH14]",
+    "luat_cu": [
+     {
+      "vi_tri": 2,
+      "so_hieu": "03/2007/QH12",
+      "dieu": "Điều 45.7.LQ.15. Vệ sinh trong chăn nuôi, vận chuyển, giết mổ, tiêu hủy gia súc, gia cầm v",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "114/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "dự án treo mười năm nay, dân chúng tôi chờ chết mòn, được bồi thường không",
+    "dieu_dung_dau": "Điều 9.1.LQ.593. Thời hạn hưởng bồi thường thiệt hại do tính mạng, sức khoẻ bị xâm phạm [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "41/2019/QH14",
+      "dieu": "Điều 30.3.LQ.87. Nghĩa vụ của người được hưởng án treo",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "127/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "người bị bệnh tâm thần giết người có phải đi tù không",
+    "dieu_dung_dau": "Điều 30.3.NĐ.1.8. Đưa người vào cơ sở bắt buộc chữa bệnh tâm thần [64/2011/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "41/2019/QH14",
+      "dieu": "Điều 30.3.LQ.140. Giải quyết trường hợp người bị bắt buộc chữa bệnh chết",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "127/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Công ty nợ lương 3 tháng thì tôi phải làm gì",
+    "dieu_dung_dau": "Điều 12.1.TT.8.8. Chuyển xếp lương khi hạng công ty thay đổi [27/2016/TT-BLĐTBXH]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "129/2015/TT-BTC",
+      "dieu": "Điều 12.1.TT.5.18. Thanh toán chi phí giải thể và các khoản nợ phải trả",
+      "het_tu": "2026-07-17",
+      "thay_the": [],
+      "bai_bo_boi": "103/2026/TT-BTC"
+     }
+    ]
+   },
+   {
+    "cau": "Đơn phương nghỉ việc phải báo trước bao nhiêu ngày",
+    "dieu_dung_dau": "Điều 20.2.NĐ.3.7. Thời hạn báo trước khi đơn phương chấm dứt hợp đồng lao động đối với một số ngành, nghề, công việc đặc thù [145/2020/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "58/2010/QH12",
+      "dieu": "Điều 5.2.LQ.29. Đơn phương chấm dứt hợp đồng làm việc",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "129/2025/QH15"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Vượt đèn đỏ bằng ô tô bị tước bằng lái bao lâu",
+    "dieu_dung_dau": "Điều 34.9.NĐ.12.54. An toàn vận chuyển LPG chai bằng ô tô [87/2018/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "100/2019/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.75.33. Xử phạt người điều khiển xe bánh xích; xe quá tải trọng, quá khổ giới hạn của cầu, đường (kể cả xe ô tô chở hành khách)",
+      "het_tu": "2026-05-15",
+      "thay_the": [
+       "168/2024/NĐ-CP",
+       "336/2025/NĐ-CP",
+       "81/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Bố mẹ mất không để lại di chúc thì chia tài sản thế nào",
+    "dieu_dung_dau": "Điều 9.1.LQ.615. Thực hiện nghĩa vụ tài sản do người chết để lại [91/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 3,
+      "so_hieu": "82/2020/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.81.13. Hành vi vi phạm quy định của công chứng viên khi nhận lưu giữ di chúc; công chứng di chúc, văn bản thỏa thuận phân chia di sản, văn bản khai nhận di sản, văn bản từ chối nhận di sản",
+      "het_tu": "2026-05-18",
+      "thay_the": [
+       "109/2026/NĐ-CP",
+       "282/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Hàng xóm xây nhà lấn sang đất nhà tôi thì xử lý sao",
+    "dieu_dung_dau": "Điều 139. Giải quyết đối với trường hợp hộ gia đình, cá nhân sử dụng đất có vi phạm pháp luật đất đai trước ngày 01 tháng 7 năm 2014 [31/2024/QH15]",
+    "luat_cu": [
+     {
+      "vi_tri": 4,
+      "so_hieu": "91/2019/NĐ-CP",
+      "dieu": "Điều 39.13.NĐ.74.12. Sử dụng đất trong nhóm đất phi nông nghiệp vào mục đích khác không được cơ quan nhà nước có thẩm quyền cho phép theo quy định tại các điểm đ, e và g khoản 1 Điều 57 của Luật đất đai",
+      "het_tu": "2024-10-04",
+      "thay_the": [
+       "123/2024/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "Tàng trữ trái phép chất ma tuý",
+    "dieu_dung_dau": "Điều 16.1.LQ.249. Tội tàng trữ trái phép chất ma túy [100/2015/QH13]",
+    "luat_cu": [
+     {
+      "vi_tri": 5,
+      "so_hieu": "105/2021/NĐ-CP",
+      "dieu": "Điều 39.7.NĐ.4.49. Công tác quản lý và lưu trữ hồ sơ quản lý người sử dụng trái phép chất ma túy",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "163/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   }
+  ],
+  "c": [
+   {
+    "cau": "tôi cho bạn vay 50 triệu mà nó không trả",
+    "dieu_dung_dau": "Điều 22.5.TT.43.26. Tài khoản vay, trả nợ nước ngoài của bên đi vay [12/2022/TT-NHNN]",
+    "luat_cu": [
+     {
+      "vi_tri": null,
+      "so_hieu": "61/2015/NĐ-CP",
+      "dieu": "61/2015/NĐ-CP",
+      "het_tu": "2026-01-01",
+      "thay_the": [
+       "338/2025/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   },
+   {
+    "cau": "đồ lừa đảo, bán đất không có sổ thì xử lý thế nào",
+    "dieu_dung_dau": "Điều 34.9.NĐ.11.28. Điều kiện đối với người tham gia bán hàng đa cấp [40/2018/NĐ-CP]",
+    "luat_cu": [
+     {
+      "vi_tri": 1,
+      "so_hieu": "40/2018/NĐ-CP",
+      "dieu": "Điều 34.9.NĐ.11.28. Điều kiện đối với người tham gia bán hàng đa cấp",
+      "het_tu": "2026-07-01",
+      "thay_the": [
+       "137/2026/NĐ-CP"
+      ],
+      "bai_bo_boi": ""
+     }
+    ]
+   }
+  ]
+ },
+ "in_20_cau": {
+  "b": [
+   "Điều kiện được hưởng án treo",
+   "Hàng xóm xây nhà lấn sang đất nhà tôi thì xử lý sao?",
+   "Tôi đã khiếu nại lần hai lên chủ tịch tỉnh về quyết định thu hồi đất của huyện, và đơn tôi gửi đã hơn 10 ngày rồi. Tôi cũng đã nộp đơn kiện ra Tòa án về việc này. Vậy chủ tịch tỉnh có bắt buộc phải thụ lý giải quyết khiếu nại của tôi không?",
+   "Tôi đang thắc mắc về việc liệu công trình viễn thông nào cần được bảo vệ an toàn tuyệt đối để tránh bị phá hoại hoặc xâm nhập thông tin, có thể cho tôi biết không?",
+   "Tôi có một chiếc tàu và muốn rời cảng biển để đi đánh cá, nhưng không biết có cần phải làm thủ tục gì không và điều kiện nào để tàu có thể được phép rời cảng?",
+   "Nếu tôi muốn tố cáo một hành vi vi phạm pháp luật nhưng không biết tên và địa chỉ của người tố cáo thì có được xem xét không?",
+   "cho em họ vay 30 triệu không làm giấy tờ, giờ nó chặn số",
+   "mình trả tiền cho một bạn làm web mà ba tháng chưa thấy gì",
+   "bán xe cho người lạ rồi họ gây tai nạn, tôi có liên quan không",
+   "bị đuổi việc qua tin nhắn, không một lời giải thích",
+   "bực thật sự, shop không cho đổi hàng lỗi là đúng hay sai",
+   "chat với shop thì toàn bot trả lời, tôi muốn trả hàng",
+   "hàng xóm bật nhạc ồn ào, tức muốn chết",
+   "nhân viên ngân hàng tư vấn sai làm tôi mất tiền",
+   "tôi bị công an bắt vì đánh nhau",
+   "cách đây 5 năm tôi bị một người lạ đánh, giờ còn thời hiệu kiện không",
+   "thủ tục khai tử cho người tự tử",
+   "tòa trả lời đơn của tôi không đúng hạn",
+   "dự án treo mười năm nay, dân chúng tôi chờ chết mòn, được bồi thường không",
+   "Vượt đèn đỏ bằng ô tô bị tước bằng lái bao lâu"
+  ],
+  "c": [
+   "tôi cho bạn vay 50 triệu mà nó không trả",
+   "đồ lừa đảo, bán đất không có sổ thì xử lý thế nào"
+  ]
+ }
+}
