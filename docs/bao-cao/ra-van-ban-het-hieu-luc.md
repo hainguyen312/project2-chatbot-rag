@@ -1,17 +1,17 @@
 # Rà văn bản hết hiệu lực trong kho luật
 
-Tra ngày 28/12/2026. Chưa ghi gì vào production, chưa nạp văn bản nào, chưa duyệt dòng nào.
+Tra ngày 28/12/2026. Chưa ghi gì vào production, chưa nạp văn bản nào. **Nhóm A đã duyệt ngày 28/12/2026: 661 văn bản, người duyệt là chủ dự án, không phải luật sư.** Nhóm B và C chưa duyệt.
 
 ## 1. Kết luận chính
 
 | Nhóm | Văn bản | Điều | Đề nghị |
 |---|---|---|---|
-| A1. Hết hiệu lực toàn bộ | 621 | 8.868 | Duyệt được |
-| A2. Chưa hết, đã có ngày hết toàn bộ | 40 | 514 | Duyệt được, nhãn tự bật đúng ngày |
+| A1. Hết hiệu lực toàn bộ | 621 | 8.868 | Đã duyệt |
+| A2. Chưa hết, đã có ngày hết toàn bộ | 40 | 514 | Đã duyệt, nhãn tự bật đúng ngày |
 | B. Có ngoại lệ hoặc còn áp dụng một phần | 142 | 3.558 | Xem từng dòng |
 | C. Chưa chắc | 418 | 4.903 | Không gắn nhãn |
 
-Danh sách từng dòng, có link: [ra-van-ban-het-hieu-luc-danh-sach.md](ra-van-ban-het-hieu-luc-danh-sach.md). **Chưa duyệt dòng nào**, nên chat chưa đổi cách trả lời.
+Danh sách từng dòng, có link: [ra-van-ban-het-hieu-luc-danh-sach.md](ra-van-ban-het-hieu-luc-danh-sach.md). Nhãn chỉ có trong chat sau khi chạy lệnh ở [GAN-NHAN.md](../deploy/GAN-NHAN.md).
 
 Trong nhóm A và B có:
 
@@ -111,12 +111,12 @@ Chưa đề xuất, dù hay được hỏi:
 - **Nhóm B:** nhãn gắn cho cả văn bản, nên sẽ sai với phần còn áp dụng. Nhóm này gồm cả câu "tiếp tục thực hiện theo", như 205/2011, 53/2014 và 94/2017/TT-BTC.
 - **12/2015/NĐ-CP** ở nhóm C: điều trong kho thuộc phần thuế tài nguyên, còn 320/2025/NĐ-CP là nghị định về thuế thu nhập doanh nghiệp.
 - **37/2010, 166/2015 và 142/2014/TT-BTC** ở nhóm C: danh mục của Bộ Tài chính ghi đã hết hiệu lực, nhưng mình chưa mở được câu bãi bỏ gốc.
-- **6 văn bản thay thế sẽ hết hiệu lực đầu năm 2027** đã có sẵn trong sổ (mục TG), nên câu tìm web tự chuyển sang bản mới đúng ngày. Mục này cũng cần duyệt cùng nhóm A.
+- **6 văn bản thay thế sẽ hết hiệu lực đầu năm 2027** đã có sẵn trong sổ (mục TG), nên câu tìm web tự chuyển sang bản mới đúng ngày. Mục này **chưa duyệt**. Từ 15/1/2027 mới có khác biệt: khi đó câu tìm web cho 112/2008/QĐ-BNN sẽ nêu 58/2025/TT-BNNMT, đã bị 67/2026 thay.
 - **177/2026/NĐ-CP** ký ngày 19/5/2026 nhưng Công báo ghi hiệu lực từ 1/5/2026. Danh sách lấy ngày in trên Công báo.
 - **36/2009/TTLT-BQP-BNV-BLĐTBXH-BTC**: ngày hết 1/12/2024 sớm hơn ngày ký 52/2025/NĐ-CP. Đây là hiệu lực trở về trước, đúng câu trong nguồn.
 - Kho có 138 số hiệu ghi sai dạng (427 điều), ví dụ `17/2016/TT-BTTTTQuy`, `35/2021/TT-`. Mình không kết luận về các số hiệu này.
 
-Cách duyệt: báo mình nhóm hoặc dòng nào được. Mình đổi `duyet` thành `true` trong sổ, rồi bạn gắn nhãn ở production theo `scripts/sua_nhan_hieu_luc.py` như lần trước.
+Cách gắn nhãn nhóm A ở production: [GAN-NHAN.md](../deploy/GAN-NHAN.md). Đề xuất cho nhóm B: [de-xuat-nhom-b.md](de-xuat-nhom-b.md). Đo cách giảm tìm web: [giam-tim-web.md](giam-tim-web.md).
 
 ## 6. Cách tra và giới hạn
 

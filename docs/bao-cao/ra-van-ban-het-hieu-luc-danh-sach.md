@@ -1,6 +1,6 @@
 # Danh sách để duyệt: văn bản hết hiệu lực trong kho luật
 
-Tra ngày 28/12/2026. **Chưa duyệt dòng nào.** Câu trích nguyên văn của từng dòng, kể cả của văn bản trong chuỗi, nằm ở `services/lawdata/hieu_luc_van_ban.json`, mục B2. Tóm tắt, số đo và giới hạn: [ra-van-ban-het-hieu-luc.md](ra-van-ban-het-hieu-luc.md).
+Tra ngày 28/12/2026. **Nhóm A (A1 và A2, 661 văn bản) đã duyệt ngày 28/12/2026, người duyệt là chủ dự án, không phải luật sư. Nhóm B và C chưa duyệt.** Câu trích nguyên văn của từng dòng, kể cả của văn bản trong chuỗi, nằm ở `services/lawdata/hieu_luc_van_ban.json`, mục B2. Tóm tắt, số đo và giới hạn: [ra-van-ban-het-hieu-luc.md](ra-van-ban-het-hieu-luc.md).
 
 | Nhóm | Văn bản | Điều |
 |---|---|---|

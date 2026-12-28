@@ -131,8 +131,9 @@ def test_mixed_reason_keeps_both_instructions(duyet):
     assert "phải nêu số hiệu văn bản thay thế" in lenh and "chỉ bị bãi bỏ" in lenh
 
 
-def test_unapproved_rows_change_nothing(tra):
-    assert not any(r["duyet"] for r in SO if r["muc"] in ("B2", "TG"))
+def test_unapproved_rows_change_nothing(duyet, tra):
+    assert not any(r["duyet"] for r in SO if r["muc"] == "TG" or r.get("nhom") in ("B", "C"))
+    duyet()                                 # sổ không có dòng nào được duyệt
     assert status.bai_bo_boi(CHI_BO) == "" and status.ban_moi_nhat("26/2025/TT-BNNMT", datetime.date(2028, 1, 1)) == "26/2025/TT-BNNMT"
     assert tra(CHI_BO, "155/2018/NĐ-CP")["hieu_luc"]["thay_the_boi"] == "155/2018/NĐ-CP"
 

@@ -5,7 +5,8 @@ Lần nạp Pháp Điển 4/12/2026 ghi "hết hiệu lực" cho mọi điều v
   dòng tiêu đề (Mục, Tiểu mục) bị lưu thành điều   → bỏ khỏi MySQL, Milvus, đồ thị, BM25 (giữ trong dieu_lichsu)
   điều chỉ đổi mã, vẫn có trong bản mới            → bỏ dòng cũ khỏi mọi đường tìm, mã cũ thành alias sang mã mới
   còn lại                                          → nhãn "vắng mặt, chưa xác minh hiệu lực"
-và nạp vào sổ cái văn bản (bảng vanban) những dòng đã được chủ dự án duyệt trong danh sách tra hiệu lực.
+và nạp vào sổ cái văn bản (bảng vanban) những dòng đã được chủ dự án duyệt trong danh sách tra hiệu lực, trừ mục B2.
+Chỉ cần gắn nhãn cho văn bản (mục B2, duyệt 28/12/2026) thì dùng scripts/gan_nhan_van_ban.py, đừng dùng script này.
 
   python -m scripts.sua_nhan_hieu_luc                      chạy thử, chỉ đọc
   python -m scripts.sua_nhan_hieu_luc --apply              sao lưu rồi ghi; in lệnh hoàn tác
@@ -64,8 +65,9 @@ def doc_danh_sach(path: Path) -> tuple[list[dict], Counter]:
         return [], Counter()
     rows = json.loads(path.read_text(encoding="utf-8"))["van_ban"]
     dem = Counter("đã duyệt" if r.get("duyet") is True else "chưa duyệt" for r in rows)
-    # Mục TG là văn bản trung gian không có trong kho: chỉ dùng để dò chuỗi thay thế lúc chạy, không thành dòng sổ cái
-    chon = [r for r in rows if r.get("duyet") is True and r.get("muc") != "TG" and r["ket_luan"] in ("con_hieu_luc", "het_hieu_luc") and r.get("nguon_url")]
+    # Mục TG là văn bản trung gian không có trong kho: chỉ dùng để dò chuỗi thay thế lúc chạy, không thành dòng sổ cái.
+    # Mục B2 gắn bằng scripts/gan_nhan_van_ban.py: script này còn bỏ điều, đổi mã, xoá vectơ nên không dùng cho đợt đó
+    chon = [r for r in rows if r.get("duyet") is True and r.get("muc") not in ("TG", "B2") and r["ket_luan"] in ("con_hieu_luc", "het_hieu_luc") and r.get("nguon_url")]
     return chon, dem
 
 
