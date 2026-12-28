@@ -11,8 +11,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight, ArrowUp, BookOpen, Building2, Check, ChevronDown, FileSearch, MessagesSquare, Moon, Scale, Sun,
+  ArrowRight, ArrowUp, Building2, Check, ChevronDown, FilePenLine, FileSearch, MessagesSquare, Moon, Scale, Sun,
 } from "lucide-react";
+import dynamic from "next/dynamic";
+import styles from "./DraftShowcase.module.css";
+import { FeatureMotion, InkLines, MockChat, MockDraft, MockReview, MockSituation, replayFeature, useFeaturePlayback } from "./FeatureMotion";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
@@ -20,6 +23,8 @@ import { OFFICE_3D } from "@/lib/flags";
 import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { MascotHello } from "@/components/motion/MascotHello";
 import { TypeText, typeDuration, type TypePart } from "@/components/motion/TypeText";
+
+const DraftShowcase = dynamic(() => import("./DraftShowcase"));
 
 const EXAMPLES = [
   "Công ty nợ lương 2 tháng thì tôi làm gì?",
@@ -69,7 +74,7 @@ function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <Image src="/mascot-mark.svg" alt="" width={34} height={34} unoptimized className="shrink-0" />
-      <span className="text-[15px] font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>VNLaw</span>
+      <span className="hidden min-[360px]:inline text-[15px] font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>VNLaw</span>
     </span>
   );
 }
@@ -77,7 +82,7 @@ function Logo() {
 function PillLink({ href, children, dark = true }: { href: string; children: React.ReactNode; dark?: boolean }) {
   return (
     <Link href={href}
-      className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-[background,transform] duration-200 hover:-translate-y-px"
+      className="hidden min-[480px]:inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-[background,transform] duration-200 hover:-translate-y-px"
       style={dark
         ? { background: "var(--accent)", color: "var(--text-on-accent)" }
         : { background: "var(--bg-surface)", color: "var(--text-primary)", border: "1px solid var(--border-strong)" }}>
@@ -86,62 +91,9 @@ function PillLink({ href, children, dark = true }: { href: string; children: Rea
   );
 }
 
-// ── Minh hoạ giao diện (vẽ bằng HTML, không dùng ảnh) ────────────────────────
-function MockChat() {
-  return (
-    <div className="space-y-3 text-[13px]">
-      <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md px-3 py-2"
-        style={{ background: "var(--bg-msg-user)", color: "var(--text-primary)" }}>
-        Công ty nợ lương 2 tháng thì tôi làm gì?
-      </div>
-      <div className="space-y-1.5 font-[family-name:var(--font-serif)] text-[14px] leading-relaxed" style={{ color: "var(--text-primary)" }}>
-        <p>Bạn có quyền yêu cầu công ty trả đủ tiền lương còn nợ. Nếu không được giải quyết, có thể yêu cầu hoà giải hoặc khởi kiện…</p>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {["Bộ luật Lao động", "Nghị định hướng dẫn"].map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium"
-            style={{ background: "var(--seal-light)", color: "var(--seal-text)", border: "1px solid var(--seal)" }}>
-            <BookOpen size={12} aria-hidden />{t}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function MockSituation() {
-  return (
-    <div className="space-y-2 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-      {[["Các bên", "Người lao động · Công ty"], ["Vấn đề", "Chậm trả lương"], ["Hướng xử lý", "Yêu cầu → Hoà giải → Khởi kiện"]].map(([k, v]) => (
-        <div key={k} className="flex items-baseline justify-between gap-3 rounded-lg px-3 py-2"
-          style={{ background: "var(--bg-base)", border: "1px solid var(--border)" }}>
-          <span style={{ color: "var(--text-muted)" }}>{k}</span>
-          <span className="text-right" style={{ color: "var(--text-primary)" }}>{v}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function MockReview() {
-  return (
-    <div className="space-y-2 text-[13px]">
-      <div className="flex items-center gap-2 rounded-lg px-3 py-2" style={{ background: "var(--bg-base)", border: "1px solid var(--border)" }}>
-        <FileSearch size={15} aria-hidden style={{ color: "var(--text-muted)" }} />
-        <span style={{ color: "var(--text-primary)" }}>hop-dong-thue-nha.pdf</span>
-      </div>
-      {[["Cần lưu ý", "Phạt cọc gấp ba nếu trả nhà sớm", "var(--danger-text)", "var(--danger-bg)"],
-        ["Bất lợi cho bạn", "Bên cho thuê được tăng giá bất kỳ lúc nào", "var(--text-primary)", "var(--bg-hover)"]].map(([tag, t, fg, bg]) => (
-        <div key={t} className="rounded-lg px-3 py-2" style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}>
-          <span className="rounded px-1.5 py-0.5 text-[11px] font-medium" style={{ color: fg, background: bg }}>{tag}</span>
-          <p className="mt-1" style={{ color: "var(--text-primary)" }}>{t}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function Landing() {
+  const { grid, active, reduced, optIn, toggleMotion } = useFeaturePlayback();
+  const [demo, setDemo] = useState(false);
   const router = useRouter();
   const { user, loading } = useAuth();
   const [dark, toggleDark] = useThemeMode();
@@ -193,6 +145,8 @@ export function Landing() {
       <main>
         {/* ── Hero ── */}
         <section className="relative overflow-hidden">
+          <div className={styles.glow} aria-hidden />
+          <InkLines />
           <div className="dot-grid pointer-events-none absolute inset-0 opacity-60"
             style={{ maskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 35%, black 20%, transparent 70%)" }}
             aria-hidden />
@@ -209,7 +163,7 @@ export function Landing() {
             <p className="anim-fade-up mx-auto mt-6 max-w-xl text-[16px] leading-relaxed md:text-[17px]"
               style={{ color: "var(--text-secondary)", animationDelay: `${HERO_AFTER}ms` }}>
               Mỗi câu trả lời dẫn tới điều luật cụ thể trong Bộ pháp điển để bạn tự đọc nguyên văn và kiểm tra lại.
-              Hỏi đáp, phân tích tình huống và rà soát hợp đồng ở cùng một nơi.
+              Bạn cũng có thể phân tích tình huống, rà soát hợp đồng và soạn văn bản trong chat.
             </p>
 
             <form onSubmit={onAsk} className="anim-fade-up relative mx-auto mt-[72px] max-w-xl" style={{ animationDelay: `${HERO_AFTER + 120}ms` }}>
@@ -242,39 +196,60 @@ export function Landing() {
         {/* ── Tính năng ── */}
         <section id="tinh-nang" className="scroll-mt-20 py-16 md:py-24" style={{ background: "var(--bg-sidebar)" }}>
           <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <Reveal>
+            <Reveal className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-[32px] leading-tight md:text-[44px]">
-                <TypeText parts={[{ text: "Ba cách dùng,", style: MUTED }, { text: " một nơi để hỏi" }]} delay={250} onceKey="landing-features" />
+                <TypeText parts={[{ text: "Bốn tính năng,", style: MUTED }, { text: " một trợ lý" }]} delay={250} onceKey="landing-features" />
               </h2>
+              {reduced && (
+                <button type="button" onClick={toggleMotion}
+                  className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm hover:bg-[var(--bg-hover)]">
+                  {optIn ? "Tắt hiệu ứng minh họa" : "Bật hiệu ứng minh họa"}
+                </button>
+              )}
             </Reveal>
-            <ul className="mt-10 grid gap-4 md:grid-cols-3">
+            <ul ref={grid} data-motion={optIn ? "on" : undefined} className={`mt-10 grid gap-4 ${styles.features}`}>
               {[
                 { icon: MessagesSquare, title: "Hỏi đáp pháp luật", body: "Đặt câu hỏi như nói chuyện. Bấm vào căn cứ để mở nguyên văn điều luật ngay bên cạnh câu trả lời.", mock: <MockChat />, href: "/chat" },
                 { icon: Scale, title: "Phân tích tình huống", body: "Kể lại sự việc: ai, đã làm gì, hậu quả ra sao. Nhận phân tích quyền, nghĩa vụ và hướng xử lý.", mock: <MockSituation />, href: "/chat" },
                 { icon: FileSearch, title: "Rà soát hợp đồng", body: "Tải PDF, Word hoặc dán nội dung. Nhận tóm tắt và các điều khoản cần lưu ý, kèm căn cứ.", mock: <MockReview />, href: "/review" },
+                { icon: FilePenLine, title: "Soạn thảo văn bản", body: "Nói điều bạn cần, điền thông tin ngay trong câu trả lời rồi tạo văn bản theo mẫu. Bạn có thể rà soát ngay bản vừa tạo.", mock: <MockDraft />, href: null },
               ].map((f, i) => (
                 <Reveal as="li" key={f.title} delay={i * 90}>
-                  <Link href={f.href}
-                    className="group flex h-full flex-col overflow-hidden rounded-[20px] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]"
-                    style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
-                    <div className="m-2 rounded-[14px] p-4" style={{ background: "var(--bg-base)" }}>
-                      <div className="rounded-xl p-3.5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", boxShadow: "var(--shadow-sm)" }}>
-                        {f.mock}
-                      </div>
-                    </div>
+                  <div id={f.href ? undefined : "soan-thao"} className={styles.feature}
+                    onPointerEnter={e => {
+                      if (e.pointerType === "mouse") replayFeature(e.currentTarget);
+                    }}
+                    onFocus={e => {
+                      if (e.target.matches(":focus-visible")) replayFeature(e.currentTarget);
+                    }}
+                    onPointerMove={e => {
+                      if (e.pointerType !== "mouse") return;
+                      const el = e.currentTarget;
+                      const rect = el.getBoundingClientRect();
+                      el.style.setProperty("--x", String((e.clientX - rect.left) / rect.width - .5));
+                      el.style.setProperty("--y", String((e.clientY - rect.top) / rect.height - .5));
+                    }}
+                    onPointerLeave={e => {
+                      e.currentTarget.style.removeProperty("--x");
+                      e.currentTarget.style.removeProperty("--y");
+                    }}>
+                    <FeatureMotion playing={active === null || active === i}>{f.mock}</FeatureMotion>
                     <div className="flex flex-1 flex-col px-5 pb-5 pt-3">
                       <span className="flex items-center gap-2 text-[16px] font-semibold">
                         <f.icon size={18} aria-hidden /> {f.title}
                       </span>
                       <p className="mt-2 flex-1 text-[14.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>{f.body}</p>
-                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium">
-                        Thử ngay <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
-                      </span>
+                      {f.href ? (
+                        <Link href={f.href} className={styles.try} aria-label={`Thử ngay · ${f.title}`}>Thử ngay <ArrowRight size={15} aria-hidden /></Link>
+                      ) : (
+                        <button type="button" className={styles.try} aria-haspopup="dialog" aria-label="Thử ngay · Soạn thảo văn bản" onClick={() => setDemo(true)}>Thử ngay <ArrowRight size={15} aria-hidden /></button>
+                      )}
                     </div>
-                  </Link>
+                  </div>
                 </Reveal>
               ))}
             </ul>
+            {demo && <DraftShowcase onClose={() => setDemo(false)} />}
             {OFFICE_3D && (
               <Reveal delay={120}>
                 <Link href="/office?live=1"
@@ -294,7 +269,7 @@ export function Landing() {
 
         {/* ── Cách hoạt động ── */}
         <section id="cach-hoat-dong" className="scroll-mt-20 py-16 md:py-24">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-[1fr_1.3fr] md:px-6">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 md:grid-cols-[1fr_1.3fr] md:px-6">
             <Reveal>
               <h2 className="font-display text-[32px] leading-tight md:text-[44px]">
                 <TypeText parts={[{ text: "Từ câu hỏi " }, { text: "đến điều luật,", style: MUTED }, { text: " trong vài giây" }]} delay={250} onceKey="landing-how" />
@@ -377,12 +352,14 @@ export function Landing() {
       </main>
 
       <footer style={{ borderTop: "1px solid var(--border)" }}>
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-[13px] md:flex-row md:items-center md:justify-between md:px-6"
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-[13px] lg:flex-row lg:items-center lg:justify-between md:px-6"
           style={{ color: "var(--text-muted)" }}>
           <Logo />
           <p>Thông tin chỉ để tham khảo, không thay thế tư vấn của luật sư.</p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4 lg:shrink-0">
             <Link href="/chat" className="hover:underline">Hỏi đáp</Link>
+            <Link href="/chat" className="hover:underline">Phân tích tình huống</Link>
+            <button type="button" className="hover:underline" onClick={() => setDemo(true)}>Soạn thảo</button>
             <Link href="/review" className="hover:underline">Rà soát hợp đồng</Link>
             {OFFICE_3D && <Link href="/office?live=1" className="hover:underline">Văn phòng 3D</Link>}
           </div>

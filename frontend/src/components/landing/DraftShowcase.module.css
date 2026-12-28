@@ -1,0 +1,124 @@
+@media (min-width: 768px) {
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+}
+@media (hover: none) and (max-height: 560px) {
+  .features { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; }
+}
+.feature {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  scroll-margin-top: 88px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  transition: transform .3s, box-shadow .3s;
+}
+.try {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 16px;
+  align-self: flex-start;
+}
+.try::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+.glow {
+  position: absolute;
+  pointer-events: none;
+  inset: -10%;
+  background: radial-gradient(ellipse 40% 50% at 40% 45%, var(--bg-hover), transparent);
+}
+.dialog {
+  margin: auto;
+  width: min(680px, 96vw);
+  max-height: 94dvh;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.dialog[open] { display: flex; flex-direction: column; }
+.dialog::backdrop { background: rgb(16 15 12 / .48); backdrop-filter: blur(5px); }
+:global(body):has(.dialog[open]) { overflow: hidden; }
+.steps { display: flex; font-size: 13px; color: var(--text-secondary); }
+.steps li { flex: 1; padding: 10px 2px; text-align: center; border-bottom: 2px solid var(--border); }
+.steps li[aria-current] { color: var(--text-primary); border-color: var(--accent); font-weight: 600; }
+.body {
+  padding: clamp(12px, 3vw, 24px);
+  background: var(--bg-base);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.note { color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+.message {
+  margin: 16px 0 16px auto;
+  padding: 12px 14px;
+  background: var(--bg-msg-user);
+  border-radius: 20px 20px 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 460px;
+}
+.message textarea { flex: 1; min-width: 0; resize: vertical; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; flex-wrap: wrap; border-top: 1px solid var(--border); }
+.pill, .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  background: var(--bg-surface);
+}
+.pill:hover { background: var(--bg-hover); }
+.primary, .pill[aria-pressed=true] { color: var(--text-on-accent); background: var(--accent); }
+.message .primary { width: 36px; height: 36px; padding: 0; }
+.answer, .paper {
+  background: var(--bg-surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: clamp(14px, 3vw, 22px);
+  box-shadow: var(--shadow-sm);
+}
+.paper { padding: clamp(14px, 4vw, 42px); border-radius: 4px; overflow-wrap: anywhere; }
+.answer + .paper { margin-top: 16px; }
+.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 16px; font-size: 13px; }
+.fields input {
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  padding: 8px;
+  margin-top: 4px;
+  width: 100%;
+  min-width: 0;
+  background: var(--bg-input);
+  font-size: 14px;
+}
+:global(.dark) .fields input { color-scheme: dark; }
+@media (max-width: 520px) {
+  .fields { grid-template-columns: 1fr; }
+  .steps, .pill, .primary { font-size: 12px; }
+  .pill, .primary { padding: 9px 10px; }
+  .message textarea { min-height: 72px; }
+  .message textarea, .fields input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feature:hover, .feature:focus-within { transform: translateY(-4px); box-shadow: var(--shadow-pop); }
+  .glow { animation: drift 10s ease-in-out alternate infinite; }
+  .answer, .paper, .dialog[open] { animation: appear .38s var(--ease-out) both; }
+  .try svg { transition: transform .28s var(--ease-out); }
+  .feature:is(:hover, :focus-within) .try svg { transform: translateX(5px); }
+}
+@keyframes drift { to { transform: translateX(10%); } }
+@keyframes appear { from { opacity: 0; transform: translateY(10px); } }

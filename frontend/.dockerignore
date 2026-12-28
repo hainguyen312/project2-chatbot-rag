@@ -19,3 +19,7 @@ Dockerfile
 # Test (vitest) không cần trong image
 tests
 vitest.config.mts
+# Ba mẫu đã đối chiếu dùng cho bản minh họa trên landing.
+!tests/fixtures/draft-thue-nha.json
+!tests/fixtures/draft-vay.json
+!tests/fixtures/draft-xac-nhan-no.json
