@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Mục A5, A4, NAP: tra ngày 25/12/2026, chủ dự án duyệt cùng ngày mọi dòng hết hiệu lực và còn hiệu lực (duyet = true); dòng chưa xác minh để null và script không nạp. Mục B2 (nghị định, thông tư, quyết định): tra ngày 28/12/2026, xem docs/bao-cao/ra-van-ban-het-hieu-luc.md. Chủ dự án (không phải luật sư) duyệt ngày 28/12/2026 đúng 661 dòng nhóm A; nhóm B, C và mục TG chưa duyệt (duyet = null). Gắn nhãn nhóm A bằng scripts/gan_nhan_van_ban.py. het_hieu_luc_tu = ngày đầu tiên không còn hiệu lực, ghi cả ở dòng còn hiệu lực đã có ngày hết. thay_the_boi: nhiều số hiệu thì cách nhau bằng dấu phẩy. luu_y_rieng: phần của văn bản có mốc khác cả văn bản, hiện kèm nhãn tới hết ngày den_het. Hai dòng muc NAP là luật nạp thêm từ Công báo (docs/bao-cao/luat-can-nap.md). Mục B2 chia nhóm duyệt (nhom): A = hết hiệu lực toàn bộ, B = có ngoại lệ hoặc còn áp dụng một phần, C = chưa chắc, không gắn nhãn. thay_the_boi là các văn bản đang có hiệu lực; văn bản trung gian nằm trong ghi_chu (chuỗi thay thế) và nguon_them. bai_bo_boi: văn bản chỉ bị bãi bỏ, không có bản thay, khi đó thay_the_boi để null. Mục TG là văn bản thay thế không có trong kho nhưng đã có ngày hết hiệu lực, chỉ dùng để dò chuỗi, script không nạp.",
+ "ghi_chu": "Mục A5, A4, NAP: tra ngày 25/12/2026, chủ dự án duyệt cùng ngày mọi dòng hết hiệu lực và còn hiệu lực (duyet = true); dòng chưa xác minh để null và script không nạp. Mục B2 (nghị định, thông tư, quyết định): tra ngày 28/12/2026, xem docs/bao-cao/ra-van-ban-het-hieu-luc.md. Chủ dự án (không phải luật sư) duyệt ngày 28/12/2026 661 dòng nhóm A, 01/2021/NĐ-CP của nhóm B (kèm luu_y_dieu cho Điều 29) và 6 dòng mục TG; phần còn lại của nhóm B và nhóm C chưa duyệt (duyet = null). Gắn nhãn nhóm A và 01/2021/NĐ-CP bằng scripts/gan_nhan_van_ban.py; mục TG chỉ để dò chuỗi thay thế, không gắn. het_hieu_luc_tu = ngày đầu tiên không còn hiệu lực, ghi cả ở dòng còn hiệu lực đã có ngày hết. thay_the_boi: nhiều số hiệu thì cách nhau bằng dấu phẩy. luu_y_rieng: phần của văn bản có mốc khác cả văn bản, hiện kèm nhãn tới hết ngày den_het. Hai dòng muc NAP là luật nạp thêm từ Công báo (docs/bao-cao/luat-can-nap.md). Mục B2 chia nhóm duyệt (nhom): A = hết hiệu lực toàn bộ, B = có ngoại lệ hoặc còn áp dụng một phần, C = chưa chắc, không gắn nhãn. thay_the_boi là các văn bản đang có hiệu lực; văn bản trung gian nằm trong ghi_chu (chuỗi thay thế) và nguon_them. bai_bo_boi: văn bản chỉ bị bãi bỏ, không có bản thay, khi đó thay_the_boi để null. Mục TG là văn bản thay thế không có trong kho nhưng đã có ngày hết hiệu lực, chỉ dùng để dò chuỗi, script không nạp.",
  "van_ban": [
   {
    "muc": "A4",
@@ -3881,8 +3881,18 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-168-2025-nd-cp-45354.htm",
    "trich": "2. Nghị định này thay thế Nghị định số 01/2021/NĐ-CP ngày 04 tháng 01 năm 2021 của Chính phủ về đăng ký doanh nghiệp và Nghị định số 122/2020/NĐ-CP ngày 15 tháng 10 năm 2020 của Chính phủ quy định về phối hợp, liên thông thủ tục đăng ký thành lập doanh nghiệp, chi nhánh, văn phòng đại diện, khai trình việc sử dụng lao động, cấp mã số đơn vị tham gia bảo hiểm xã hội, đăng ký sử dụng hóa đơn của doanh nghiệp",
    "ghi_chu": "Còn áp dụng cho trường hợp chuyển tiếp: \"…doanh cấp cho tổ chức tín dụng, chi nhánh ngân hàng nước ngoài, văn phòng đại diện nước ngoài theo quy định tại Điều 29 Nghị định số 01/2021/NĐ-CP trước ngày Luật Các tổ chức tín dụng năm 2024 có hiệu lực thi hành tiếp tục có hiệu lực, trừ các nội dung đã được Ngân hàng Nhà nước Việt Nam chấp thuận thay đổi hoặc được thay đổi theo quy định của pháp luật về các tổ chức tín dụng.\"",
-   "duyet": null,
-   "nhom": "B"
+   "duyet": true,
+   "nhom": "B",
+   "duyet_ngay": "2026-12-28",
+   "nguoi_duyet": "chủ dự án, không phải luật sư",
+   "luu_y_dieu": {
+    "29": {
+     "noi_dung": "Giấy chứng nhận đăng ký đã cấp theo Điều 29 cho tổ chức tín dụng (cả chi nhánh, văn phòng đại diện, địa điểm kinh doanh), chi nhánh ngân hàng nước ngoài và văn phòng đại diện nước ngoài có hoạt động ngân hàng trước ngày Luật Các tổ chức tín dụng năm 2024 có hiệu lực vẫn tiếp tục có hiệu lực, trừ nội dung đã được thay đổi (Điều 120 Nghị định 168/2025/NĐ-CP).",
+     "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-168-2025-nd-cp-45354.htm",
+     "trich": "Điều 120. […] 1. Giấy chứng nhận đăng ký doanh nghiệp, giấy chứng nhận đăng ký hoạt động do Cơ quan đăng ký kinh doanh cấp cho tổ chức tín dụng, chi nhánh ngân hàng nước ngoài, văn phòng đại diện nước ngoài theo quy định tại Điều 29 Nghị định số 01/2021/NĐ-CP trước ngày Luật Các tổ chức tín dụng năm 2024 có hiệu lực thi hành tiếp tục có hiệu lực, trừ các nội dung đã được Ngân hàng Nhà nước Việt Nam chấp thuận thay đổi hoặc được thay đổi theo quy định của pháp luật về các tổ chức tín dụng. […] 3. Giấy chứng nhận đăng ký hoạt động chi nhánh, văn phòng đại diện, Giấy chứng nhận đăng ký địa điểm kinh doanh do Cơ quan đăng ký kinh doanh cấp cho chi nhánh, văn phòng đại diện, địa điểm kinh doanh của tổ chức tín dụng theo quy định tại Điều 29 Nghị định số 01/2021/NĐ-CP trước ngày Luật Các tổ chức tín dụng năm 2024 có hiệu lực thi hành tiếp tục có hiệu lực",
+     "ngay_mo": "2026-12-28"
+    }
+   }
   },
   {
    "muc": "B2",
@@ -24189,8 +24199,10 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-65-2026-tt-bnnmt-472091.htm",
    "trich": "1. Thông tư này có hiệu lực kể từ ngày 15 tháng 01 năm 2027. 2. Thông tư số 26/2025/TT-BNNMT ngày 24 tháng 6 năm 2025 của Bộ trưởng Bộ Nông nghiệp và Môi trường quy định về quản lý lâm sản; xử lý lâm sản, thủy sản là tài sản được xác lập quyền sở hữu toàn dân hết hiệu lực kể từ ngày Thông tư này có hiệu lực thi hành",
    "ghi_chu": "Văn bản trung gian, không có trong kho; ghi để dò tiếp khi tới ngày.",
-   "duyet": null,
-   "nhom": "A"
+   "duyet": true,
+   "nhom": "A",
+   "duyet_ngay": "2026-12-28",
+   "nguoi_duyet": "chủ dự án, không phải luật sư"
   },
   {
    "muc": "TG",
@@ -24204,8 +24216,10 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-67-2026-tt-bnnmt-472105.htm",
    "trich": "3. Ủy ban nhân dân cấp tỉnh chỉ đạo cơ quan chuyên môn tại địa phương tổ chức triển khai thực hiện Thông tư này. Điều 16. Điều khoản thi hành 1. Thông tư này có hiệu lực thi hành kể từ ngày 15 tháng 01 năm 2027. 2. Các văn bản sau đây hết hiệu lực kể từ ngày Thông tư này có hiệu lực thi hành: … g) Thông tư số 58/2025/TT-BNNMT ngày 12 tháng 9 năm 2025 của Bộ trưởng Bộ Nông nghiệp và Môi trường quy định định mức kinh tế - kỹ thuật giao rừng, cho thuê rừng",
    "ghi_chu": "Văn bản trung gian, không có trong kho; ghi để dò tiếp khi tới ngày.",
-   "duyet": null,
-   "nhom": "A"
+   "duyet": true,
+   "nhom": "A",
+   "duyet_ngay": "2026-12-28",
+   "nguoi_duyet": "chủ dự án, không phải luật sư"
   },
   {
    "muc": "TG",
@@ -24219,8 +24233,10 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-414-2026-nd-cp-472047.htm",
    "trich": "1. Nghị định này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2027. 2. Nghị định số 95/2023/NĐ-CP ngày 29 tháng 12 năm 2023 của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Tín ngưỡng, tôn giáo … hết hiệu lực",
    "ghi_chu": "Văn bản trung gian, không có trong kho; ghi để dò tiếp khi tới ngày.",
-   "duyet": null,
-   "nhom": "A"
+   "duyet": true,
+   "nhom": "A",
+   "duyet_ngay": "2026-12-28",
+   "nguoi_duyet": "chủ dự án, không phải luật sư"
   },
   {
    "muc": "TG",
@@ -24235,8 +24251,10 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-177-2026-tt-btc-472119.htm",
    "trich": "Điều 6. Bãi bỏ một số Thông tư của Bộ trưởng Bộ Tài chính quy định về phí, lệ phí Bãi bỏ toàn bộ 06 Thông tư sau đây: … 6. Thông tư số 110/2025/TT-BTC quy định mức thu, chế độ thu, nộp phí thẩm định cấp giấy phép kinh doanh karaoke, vũ trường",
    "ghi_chu": "Văn bản trung gian, không có trong kho; ghi để dò tiếp khi tới ngày.",
-   "duyet": null,
-   "nhom": "A"
+   "duyet": true,
+   "nhom": "A",
+   "duyet_ngay": "2026-12-28",
+   "nguoi_duyet": "chủ dự án, không phải luật sư"
   },
   {
    "muc": "TG",
@@ -24251,8 +24269,10 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-177-2026-tt-btc-472119.htm",
    "trich": "Điều 6. Bãi bỏ một số Thông tư của Bộ trưởng Bộ Tài chính quy định về phí, lệ phí Bãi bỏ toàn bộ 06 Thông tư sau đây: … 3. Thông tư số 02/2021/TT-BTC quy định mức thu, chế độ thu, nộp, quản lý và sử dụng phí kiểm định phương tiện phòng cháy và chữa cháy",
    "ghi_chu": "Văn bản trung gian, không có trong kho; ghi để dò tiếp khi tới ngày.",
-   "duyet": null,
-   "nhom": "A"
+   "duyet": true,
+   "nhom": "A",
+   "duyet_ngay": "2026-12-28",
+   "nguoi_duyet": "chủ dự án, không phải luật sư"
   },
   {
    "muc": "TG",
@@ -24267,8 +24287,10 @@
    "nguon_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-177-2026-tt-btc-472119.htm",
    "trich": "Điều 6. Bãi bỏ một số Thông tư của Bộ trưởng Bộ Tài chính quy định về phí, lệ phí Bãi bỏ toàn bộ 06 Thông tư sau đây: … 2. Thông tư số 58/2020/TT-BTC quy định mức thu, chế độ thu, nộp, quản lý và sử dụng phí xử lý vụ việc cạnh tranh",
    "ghi_chu": "Văn bản trung gian, không có trong kho; ghi để dò tiếp khi tới ngày.",
-   "duyet": null,
-   "nhom": "A"
+   "duyet": true,
+   "nhom": "A",
+   "duyet_ngay": "2026-12-28",
+   "nguoi_duyet": "chủ dự án, không phải luật sư"
   }
  ]
 }

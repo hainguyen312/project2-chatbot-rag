@@ -65,6 +65,11 @@ def luu_y_rieng(so: str, ngay: date | None = None) -> str:
     return r.get("noi_dung", "") if den and (ngay or hom_nay()) <= den else ""
 
 
+def luu_y_dieu(so: str, dieu: str) -> str:
+    """Phần của một điều còn giá trị dù cả văn bản đã hết hiệu lực (vd. giấy đã cấp theo Điều 29 Nghị định 01/2021), từ sổ đã duyệt."""
+    return (((so_da_duyet().get(so) or {}).get("luu_y_dieu") or {}).get(dieu) or {}).get("noi_dung", "")
+
+
 def bai_bo_boi(so: str, ngay: date | None = None) -> str:
     """Số hiệu văn bản chỉ bãi bỏ `so` mà không quy định thay (sổ đã duyệt). Không được coi số này là nơi có nội dung mới."""
     r = so_da_duyet().get(so) or {}
@@ -189,6 +194,9 @@ def status_notes(hits: list[dict]) -> dict[str, dict]:
                         s += f"; văn bản đang có hiệu lực hiện nay là {moi_nhat}" if moi_nhat else "; văn bản đó cũng đã bị bãi bỏ, không có văn bản thay thế"
                 notes.append(s + ".")
                 nhan = _TEN_TT[trang_thai].capitalize() + (f" từ {_fmt(src['hieu_luc_den'])}" if src.get("hieu_luc_den") else "")
+                if con := luu_y_dieu(so, pair[0] if pair else ""):
+                    notes.append(f"Lưu ý: {con}")
+                    nhan += f". Lưu ý: {con}"
         else:
             se_het, nhan = _se_het(v, so)
             if se_het:

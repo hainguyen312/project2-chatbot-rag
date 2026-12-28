@@ -1,6 +1,6 @@
 # Rà văn bản hết hiệu lực trong kho luật
 
-Tra ngày 28/12/2026. Chưa ghi gì vào production, chưa nạp văn bản nào. **Nhóm A đã duyệt ngày 28/12/2026: 661 văn bản, người duyệt là chủ dự án, không phải luật sư.** Nhóm B và C chưa duyệt.
+Tra ngày 28/12/2026. Chưa ghi gì vào production, chưa nạp văn bản nào. **Nhóm A đã duyệt ngày 28/12/2026: 661 văn bản, người duyệt là chủ dự án, không phải luật sư.** Cùng ngày duyệt thêm 01/2021/NĐ-CP của nhóm B và 6 văn bản trung gian (mục TG). Phần còn lại của nhóm B và nhóm C chưa duyệt.
 
 ## 1. Kết luận chính
 
@@ -111,7 +111,7 @@ Chưa đề xuất, dù hay được hỏi:
 - **Nhóm B:** nhãn gắn cho cả văn bản, nên sẽ sai với phần còn áp dụng. Nhóm này gồm cả câu "tiếp tục thực hiện theo", như 205/2011, 53/2014 và 94/2017/TT-BTC.
 - **12/2015/NĐ-CP** ở nhóm C: điều trong kho thuộc phần thuế tài nguyên, còn 320/2025/NĐ-CP là nghị định về thuế thu nhập doanh nghiệp.
 - **37/2010, 166/2015 và 142/2014/TT-BTC** ở nhóm C: danh mục của Bộ Tài chính ghi đã hết hiệu lực, nhưng mình chưa mở được câu bãi bỏ gốc.
-- **6 văn bản thay thế sẽ hết hiệu lực đầu năm 2027** đã có sẵn trong sổ (mục TG), nên câu tìm web tự chuyển sang bản mới đúng ngày. Mục này **chưa duyệt**. Từ 15/1/2027 mới có khác biệt: khi đó câu tìm web cho 112/2008/QĐ-BNN sẽ nêu 58/2025/TT-BNNMT, đã bị 67/2026 thay.
+- **6 văn bản thay thế sẽ hết hiệu lực đầu năm 2027** đã có sẵn trong sổ (mục TG), nên câu tìm web tự chuyển sang bản mới đúng ngày. Chủ dự án duyệt mục này ngày 28/12/2026; các dòng này không ghi vào bảng `vanban`.
 - **177/2026/NĐ-CP** ký ngày 19/5/2026 nhưng Công báo ghi hiệu lực từ 1/5/2026. Danh sách lấy ngày in trên Công báo.
 - **36/2009/TTLT-BQP-BNV-BLĐTBXH-BTC**: ngày hết 1/12/2024 sớm hơn ngày ký 52/2025/NĐ-CP. Đây là hiệu lực trở về trước, đúng câu trong nguồn.
 - Kho có 138 số hiệu ghi sai dạng (427 điều), ví dụ `17/2016/TT-BTTTTQuy`, `35/2021/TT-`. Mình không kết luận về các số hiệu này.

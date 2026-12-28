@@ -45,7 +45,7 @@ def main() -> None:
     from services.lawdata.status import bai_bo_boi, ban_moi_nhat, tinh_trang
     from services.lawdata.store import so_da_duyet
 
-    het = {so for so, r in so_da_duyet().items() if r["muc"] != "TG"
+    het = {so for so, r in so_da_duyet().items() if r["muc"] != "TG" and (r["muc"] != "B2" or r["nhom"] == "A")
            and tinh_trang({"trang_thai": r["ket_luan"], "hieu_luc_den": r["het_hieu_luc_tu"]}, NGAY) == "het_hieu_luc"}
     moi = {so for so in het if so_da_duyet()[so]["muc"] == "B2"}
     thay = {so: [] if bai_bo_boi(so, NGAY) else [s.strip() for s in ban_moi_nhat(so_da_duyet()[so]["thay_the_boi"], NGAY).split(",") if s.strip()] for so in het}
