@@ -1,13 +1,13 @@
 """
-Gắn nhãn hiệu lực cho 661 văn bản nhóm A đã duyệt 28/12/2026. CHỈ ghi nhãn văn bản: bảng vanban và nút VanBan trong đồ thị. Không bỏ điều, không đổi mã,
+Gắn nhãn hiệu lực cho 661 văn bản nhóm A và 01/2021/NĐ-CP của nhóm B, duyệt 28/12/2026. CHỈ ghi nhãn văn bản: bảng vanban và nút VanBan trong đồ thị. Không bỏ điều, không đổi mã,
 không đụng tới Milvus hay BM25, không gọi mô hình. MỌI LỆNH MẶC ĐỊNH CHỈ CHẠY THỬ; thêm --apply mới ghi.
 
   python -m scripts.gan_nhan_van_ban                                 xem số dòng sẽ đổi
   python -m scripts.gan_nhan_van_ban --apply                         sao lưu, ghi, cập nhật đồ thị, xoá bộ nhớ đệm câu trả lời
   python -m scripts.gan_nhan_van_ban --go 82/2020/NĐ-CP --apply      gỡ nhãn một văn bản, trả về như trước khi gắn
-  python -m scripts.gan_nhan_van_ban --tra-lai <bản lưu> --apply     trả lại toàn bộ như trước khi gắn
+  python -m scripts.gan_nhan_van_ban --tra-lai <bản lưu> --apply     trả lại như lúc tạo bản lưu, gồm cả văn bản gắn thêm ở các lần sau
 
-Chạy lại lần hai không đổi gì. Bản lưu ở $LAWDATA_DIR/sao_luu (volume lawdata). Dòng đã bị sửa ở trang quản trị sau khi gắn thì lệnh gỡ và trả lại bỏ qua,
+Chạy lại lần hai không đổi gì; đã gắn nhóm A từ trước thì chỉ thêm dòng mới duyệt. Bản lưu ở $LAWDATA_DIR/sao_luu (volume lawdata). Dòng đã bị sửa ở trang quản trị sau khi gắn thì lệnh gỡ và trả lại bỏ qua,
 chỉ liệt kê. Backend đọc nhãn thẳng từ MySQL nên không phải khởi động lại.
 """
 from __future__ import annotations
@@ -26,7 +26,8 @@ sys.path.insert(0, str(ROOT))
 from services.lawdata import store  # noqa: E402
 from services.lawdata.status import NGUON_XAC_MINH, tinh_trang  # noqa: E402
 
-SO_VAN_BAN = 661                        # đúng số dòng chủ dự án đã duyệt; lệch thì dừng
+SO_NHOM_A = 661                         # đúng những dòng chủ dự án đã duyệt; lệch thì dừng
+NHOM_B = {"01/2021/NĐ-CP"}
 NHAN = ("trang_thai", "hieu_luc_den", "thay_the_boi", "nguon", "nguon_url")
 TIEN_TO = "nhan-van-ban-"
 LO = 500
@@ -37,11 +38,13 @@ def khoa(so: str) -> str:
     return so.lower().replace("đ", "d")
 
 
-def doc_nhom_a(path: Path | None = None) -> list[dict]:
+def doc_so(path: Path | None = None) -> list[dict]:
     rows = json.loads((path or store.SO_DA_DUYET).read_text(encoding="utf-8"))["van_ban"]
-    chon = [r for r in rows if r["muc"] == "B2" and r.get("nhom") == "A" and r.get("duyet") is True]
-    if len(chon) != SO_VAN_BAN or len({khoa(r["so_hieu"]) for r in chon}) != SO_VAN_BAN:
-        raise RuntimeError(f"Sổ có {len(chon)} dòng nhóm A đã duyệt, cần đúng {SO_VAN_BAN}. Dừng, chưa ghi gì.")
+    chon = [r for r in rows if r["muc"] == "B2" and r.get("duyet") is True]
+    a, khac = [r for r in chon if r["nhom"] == "A"], {r["so_hieu"] for r in chon if r["nhom"] != "A"}
+    if len(a) != SO_NHOM_A or khac != NHOM_B or len({khoa(r["so_hieu"]) for r in chon}) != SO_NHOM_A + len(NHOM_B):
+        raise RuntimeError(f"Sổ có {len(a)} dòng nhóm A đã duyệt (cần đúng {SO_NHOM_A}), ngoài nhóm A: {', '.join(sorted(khac)) or 'không có'} "
+                           f"(cần đúng {', '.join(sorted(NHOM_B))}). Dừng, chưa ghi gì.")
     return chon
 
 
@@ -186,6 +189,20 @@ def doc_ban_luu(f: Path) -> dict:
     return goi
 
 
+def gop_ban_sau(f: Path) -> dict:
+    """Bản lưu `f`, thêm những văn bản chỉ có ở các bản lưu sau nó: trả lại bản đầu tiên thì gỡ cả dòng được duyệt và gắn thêm về sau."""
+    goi = doc_ban_luu(f)
+    for sau in sorted(p for p in f.parent.glob(f"{TIEN_TO}*.json.gz") if p.name > f.name):
+        g = doc_ban_luu(sau)
+        them = [so for so in g["vanban"] if so not in goi["vanban"]]
+        for muc in ("vanban", "nhan", "do_thi"):
+            goi[muc].update({so: g[muc][so] for so in them})
+        # Chỉ lấy nút của dòng thêm: nút khác đã được bản trước ghi nhận đúng lúc đó
+        nut = {s.strip() for so in them for s in (so, *(g["nhan"][so]["thay_the_boi"] or "").split(",")) if s.strip()}
+        goi["nut_chua_co"] = sorted({*goi["nut_chua_co"], *(nut & set(g["nut_chua_co"]))})
+    return goi
+
+
 def tim_ban_luu(so: str) -> tuple[str, Path] | None:
     """Bản lưu mới nhất có tình trạng TRƯỚC khi gắn nhãn của `so`, kèm số hiệu đúng như trong sổ."""
     for f in sorted(_thu_muc().glob(f"{TIEN_TO}*.json.gz"), reverse=True):
@@ -200,7 +217,7 @@ def tim_ban_luu(so: str) -> tuple[str, Path] | None:
 def gan(conn, apply: bool) -> int:
     from scripts.ra_luat_het_hieu_luc import dem_dieu
 
-    rows = doc_nhom_a()
+    rows = doc_so()
     sos = [r["so_hieu"] for r in rows]
     with conn.cursor() as cur:
         cu, quan_he = doc_vanban(cur, sos), doc_quan_he(cur, sos)
@@ -212,11 +229,13 @@ def gan(conn, apply: bool) -> int:
     do_thi = doc_do_thi(driver, sos)
     doi_nut = {so: v for so, v in muon.items() if do_thi.get(so) != v}
     tt = Counter(v["trang_thai"] for v in muon.values())
-    print(f"Văn bản nhóm A đã duyệt: {len(rows)} (hôm nay: {tt['het_hieu_luc']} đã hết hiệu lực, {tt['con_hieu_luc']} chưa tới ngày hết)")
+    print(f"Văn bản đã duyệt: {len(rows)}, gồm {SO_NHOM_A} nhóm A và {', '.join(sorted(NHOM_B))} (hôm nay: {tt['het_hieu_luc']} đã hết hiệu lực, {tt['con_hieu_luc']} chưa tới ngày hết)")
     print(f"  số điều trong kho thuộc các văn bản này: {sum(dem[so] for so in sos):,}; văn bản không còn điều nào trong kho: {sum(not dem[so] for so in sos)}")
     print(f"MySQL, bảng vanban: thêm {sum(r['so_hieu'] not in cu for r in doi)}, sửa {sum(r['so_hieu'] in cu for r in doi)}, giữ nguyên {len(rows) - len(doi)}")
     print(f"Neo4j, nút VanBan: đổi {len(doi_nut)}, giữ nguyên {len(rows) - len(doi_nut)}")
     print("Không đụng tới: điều luật, mã điều, vectơ, chỉ mục từ khoá.")
+    if (them := [r["so_hieu"] for r in doi if r["so_hieu"] not in cu]) and len(them) <= 20:
+        print(f"  thêm {', '.join(them)}")
     for r in [r for r in doi if r["so_hieu"] in cu][:20]:
         a, b = _nhan(cu[r["so_hieu"]]), nhan_cua(r)
         print(f"  sửa {r['so_hieu']}: " + "; ".join(f"{c} {a[c]} → {b[c]}" for c in NHAN if a[c] != b[c]))
@@ -231,7 +250,11 @@ def gan(conn, apply: bool) -> int:
         thay = {s.strip() for r in rows for s in (r["thay_the_boi"] or "").split(",") if s.strip()}
         f = sao_luu(rows, cu, do_thi, set(doc_do_thi(driver, sorted(thay | set(sos)))))
         dau = min(_thu_muc().glob(f"{TIEN_TO}*.json.gz"))         # bản đầu tiên giữ tình trạng trước mọi lần gắn
-        print(f"\nĐã sao lưu: {f}\nTrả lại toàn bộ như trước lần gắn đầu tiên: python -m scripts.gan_nhan_van_ban --tra-lai {dau} --apply")
+        lenh = "python -m scripts.gan_nhan_van_ban --tra-lai"
+        print(f"\nĐã sao lưu: {f}")
+        if dau != f:
+            print(f"Chỉ trả lại lần gắn này: {lenh} {f} --apply")
+        print(f"Trả lại toàn bộ như trước lần gắn đầu tiên: {lenh} {dau} --apply")
         conn.rollback()
         ghi_mysql(conn, doi)
         print(f"Đã ghi MySQL: {len(doi)} dòng")
@@ -285,10 +308,10 @@ def tra_lai(conn, goi: dict, sos: list[str], apply: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Gắn nhãn hiệu lực cho văn bản nhóm A (mặc định chạy thử)")
+    ap = argparse.ArgumentParser(description="Gắn nhãn hiệu lực cho văn bản đã duyệt (mặc định chạy thử)")
     nhom = ap.add_mutually_exclusive_group()
     nhom.add_argument("--go", metavar="SỐ_HIỆU", help="gỡ nhãn một văn bản")
-    nhom.add_argument("--tra-lai", type=Path, metavar="BẢN_LƯU", help="trả lại toàn bộ như trước")
+    nhom.add_argument("--tra-lai", type=Path, metavar="BẢN_LƯU", help="trả lại như lúc tạo bản lưu này")
     ap.add_argument("--apply", action="store_true", help="ghi thật")
     a = ap.parse_args(argv)
     conn = store.connect()
@@ -301,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Gỡ nhãn {tim[0]}, theo bản lưu {tim[1].name}")
             return tra_lai(conn, doc_ban_luu(tim[1]), [tim[0]], a.apply)
         if a.tra_lai:
-            goi = doc_ban_luu(a.tra_lai)
+            goi = gop_ban_sau(a.tra_lai)
             return tra_lai(conn, goi, list(goi["vanban"]), a.apply)
         return gan(conn, a.apply)
     finally:

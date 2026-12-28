@@ -132,10 +132,36 @@ def test_mixed_reason_keeps_both_instructions(duyet):
 
 
 def test_unapproved_rows_change_nothing(duyet, tra):
-    assert not any(r["duyet"] for r in SO if r["muc"] == "TG" or r.get("nhom") in ("B", "C"))
+    assert not any(r["duyet"] for r in SO if r["muc"] == "B2" and r["nhom"] != "A" and r["so_hieu"] != "01/2021/NĐ-CP")
     duyet()                                 # sổ không có dòng nào được duyệt
     assert status.bai_bo_boi(CHI_BO) == "" and status.ban_moi_nhat("26/2025/TT-BNNMT", datetime.date(2028, 1, 1)) == "26/2025/TT-BNNMT"
     assert tra(CHI_BO, "155/2018/NĐ-CP")["hieu_luc"]["thay_the_boi"] == "155/2018/NĐ-CP"
+
+
+def test_approved_middle_laws_move_the_chain_on_their_day():
+    """Sổ thật: 112/2008/QĐ-BNN → 58/2025/TT-BNNMT, bản này lại bị 67/2026 thay từ 15/1/2027."""
+    thay = store.so_da_duyet()["112/2008/QĐ-BNN"]["thay_the_boi"]
+    assert [status.ban_moi_nhat(thay, datetime.date(2027, 1, n)) for n in (14, 15)] == ["58/2025/TT-BNNMT", "67/2026/TT-BNNMT"]
+
+
+@pytest.mark.parametrize("dieu, co", [("29", True), ("28", False), ("2", False)])
+def test_article_note_reaches_model_and_user(so_cai, monkeypatch, dieu, co):  # noqa: F811
+    from tests import test_hieu_luc_vang_mat as T
+    so, ly = "01/2021/NĐ-CP", "Điều 120 Nghị định 168/2025/NĐ-CP"
+    monkeypatch.setitem(T.HIT, "vbqppl", f"(Điều {dieu} Nghị định số {so} Về đăng ký doanh nghiệp ngày 04/01/2021 của Chính phủ, có hiệu lực thi hành kể từ ngày 04/01/2021)")
+    h = _tra(so_cai, so)
+    hl = h["hieu_luc"]            # _build_passages: chữ hiện ở khung căn cứ pháp lý của người dùng
+    assert (ly in A.hit_to_llm_item(h)["tinh_trang_hieu_luc"], ly in T._build_passages()([h])[0]["hieu_luc"]) == (co, co)
+    assert "đã hết hiệu lực từ 01/07/2025" in hl["ghi_chu"] and "168/2025/NĐ-CP" in hl["ghi_chu"] and hl["nhan"].startswith("Đã hết hiệu lực từ 01/07/2025")
+    assert h["score"] < h["diem_goc"] and A.van_ban_het([h]) == {so: "168/2025/NĐ-CP"}
+    assert "hieu_luc" not in so_cai() or ly not in so_cai()["hieu_luc"]["nhan"]        # chưa gắn nhãn thì chưa hiện gì
+
+
+def test_article_notes_have_a_source():
+    for r in SO:
+        for dieu, n in (r.get("luu_y_dieu") or {}).items():
+            assert r["duyet"] is True and dieu.isdigit() and n["nguon_url"].startswith("https://congbao.chinhphu.vn/") and f"Điều {dieu}" in n["trich"] and r["so_hieu"] in n["trich"] and n["ngay_mo"]
+    assert [r["so_hieu"] for r in SO if r.get("luu_y_dieu")] == ["01/2021/NĐ-CP"]
 
 
 def test_loading_one_replacement_keeps_the_full_list(duyet, monkeypatch):

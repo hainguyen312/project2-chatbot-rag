@@ -1,6 +1,6 @@
 # Giảm số câu bị buộc tìm web: đo ba cách
 
-Đo ngày 28/12/2026 trên 461 câu, giả định đã gắn nhãn nhóm A. **Chỉ đo, chưa đổi cách chạy.** Không gọi mô hình, không gọi web, 0 đồng. Vectơ `text-embedding-3-small` lấy từ lần đo 25/12/2026.
+Đo ngày 28/12/2026 trên 461 câu, giả định đã gắn nhãn nhóm A. **Chỉ đo. Chủ dự án chọn giữ cách a, không đổi.** Không gọi mô hình, không gọi web, 0 đồng. Vectơ `text-embedding-3-small` lấy từ lần đo 25/12/2026.
 
 | Cách | Câu bị buộc | Tỉ lệ | So với a |
 |---|---|---|---|

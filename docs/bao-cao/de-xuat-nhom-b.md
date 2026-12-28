@@ -1,6 +1,8 @@
 # Đề xuất gắn nhãn nhóm B
 
-Viết ngày 28/12/2026. **Chỉ đề xuất, chưa làm gì.** Nhóm B vẫn `duyet = null`.
+Viết ngày 28/12/2026. **Đã làm 01/2021/NĐ-CP**, chủ dự án duyệt cùng ngày. 200/2014/TT-BTC và phần còn lại để sau, vẫn `duyet = null`.
+
+Cách đã làm cho 01/2021: lưu ý nằm ở trường `luu_y_dieu` trong sổ (theo số điều, có nguồn và câu trích), hiện cho cả mô hình và người dùng khi văn bản đã mang nhãn. Các mục dưới giữ nguyên như lúc đề xuất.
 
 ## Kết luận
 

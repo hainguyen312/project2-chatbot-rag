@@ -1,4 +1,4 @@
-"""Lệnh gắn nhãn cho 661 văn bản nhóm A: chỉ ghi nhãn văn bản, sao lưu trước, chạy lại không đổi gì, gỡ và trả lại được."""
+"""Lệnh gắn nhãn cho 661 văn bản nhóm A và 01/2021/NĐ-CP: chỉ ghi nhãn văn bản, sao lưu trước, chạy lại không đổi gì, gỡ và trả lại được."""
 import datetime
 import json
 import re
@@ -111,36 +111,68 @@ def kho(monkeypatch, tmp_path):
     return db, dt, dem, tmp_path / "sao_luu"
 
 
-def test_only_the_661_rows_of_group_a_are_approved():
+B = "01/2021/NĐ-CP"
+
+
+def test_only_the_661_rows_of_group_a_and_one_of_group_b_are_approved():
     b2 = [r for r in SO if r["muc"] == "B2"]
     duyet = [r for r in b2 if r["duyet"] is not None]
-    assert len(duyet) == 661 == len(G.doc_nhom_a())
-    assert all(r["duyet"] is True and r["nhom"] == "A" and r["duyet_ngay"] == "2026-12-28" and r["nguoi_duyet"] == "chủ dự án, không phải luật sư" for r in duyet)
-    assert [sum(r["ket_luan"] == k for r in duyet) for k in ("het_hieu_luc", "con_hieu_luc")] == [621, 40]
-    con = [r for r in SO if r["muc"] in ("B2", "TG") and r not in duyet]
-    assert {n: sum(r["nhom"] == n and r["muc"] == "B2" for r in con) for n in "ABC"} == {"A": 0, "B": 142, "C": 418}
+    tg = [r for r in SO if r["muc"] == "TG"]            # văn bản trung gian: đã duyệt để dò chuỗi, không bao giờ thành dòng vanban
+    assert len(tg) == 6 and not {r["so_hieu"] for r in tg} & {r["so_hieu"] for r in G.doc_so()}
+    assert duyet == G.doc_so() and len(duyet) == 662
+    assert all(r["duyet"] is True and (r["nhom"] == "A") == (r["so_hieu"] != B) and r["duyet_ngay"] == "2026-12-28" and r["nguoi_duyet"] == "chủ dự án, không phải luật sư" for r in duyet + tg)
+    assert [sum(r["ket_luan"] == k for r in duyet) for k in ("het_hieu_luc", "con_hieu_luc")] == [622, 40]
+    con = [r for r in b2 if r not in duyet]
+    assert {n: sum(r["nhom"] == n for r in con) for n in "ABC"} == {"A": 0, "B": 141, "C": 418}
     assert not any("duyet_ngay" in r or "nguoi_duyet" in r for r in con)
 
 
-def test_wrong_number_of_rows_stops(tmp_path):
+@pytest.mark.parametrize("doi, bao", [
+    (lambda r: None if r["so_hieu"] == "82/2020/NĐ-CP" else r, "660 dòng nhóm A"),
+    (lambda r: None if r["so_hieu"] == B else r, "ngoài nhóm A: không có"),
+    (lambda r: {**r, "duyet": True} if r["so_hieu"] == "200/2014/TT-BTC" else r, "01/2021/NĐ-CP, 200/2014/TT-BTC")])
+def test_any_other_set_of_rows_stops(tmp_path, doi, bao):
     f = tmp_path / "so.json"
-    f.write_text(json.dumps({"van_ban": [r for r in SO if r["so_hieu"] != "82/2020/NĐ-CP"]}), encoding="utf-8")
-    with pytest.raises(RuntimeError, match="660"):
-        G.doc_nhom_a(f)
+    f.write_text(json.dumps({"van_ban": [x for r in SO if (x := doi(r))]}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=bao):
+        G.doc_so(f)
+
+
+def test_adding_the_new_row_leaves_the_661_alone_and_restore_covers_both(kho, monkeypatch, capsys):
+    """Production đã gắn 661 dòng bằng bản trước, rồi chạy lại sau khi duyệt thêm 01/2021."""
+    db, dt, _, luu = kho
+    vb, nut, du = {k: dict(v) for k, v in db.vb.items()}, dt.chup(), G.doc_so()
+    monkeypatch.setattr(G, "doc_so", lambda: [r for r in du if r["so_hieu"] != B])
+    G.main(["--apply"])
+    mot, nut_mot = {k: dict(v) for k, v in db.vb.items()}, dt.chup()
+    dau = next(luu.iterdir())
+    dau = dau.rename(luu / f"{G.TIEN_TO}20260101000000.json.gz")
+    monkeypatch.setattr(G, "doc_so", lambda: du)
+    capsys.readouterr()
+    assert G.main(["--apply"]) == 0
+    ra = capsys.readouterr().out
+    assert "thêm 1, sửa 0, giữ nguyên 661" in ra and f"thêm {B}" in ra and "đổi 1, giữ nguyên 661" in ra and str(dau) in ra
+    assert {k: v for k, v in db.vb.items() if k != B} == mot and db.vb[B]["thay_the_boi"] == "168/2025/NĐ-CP"
+    assert G.main(["--apply"]) == 0 and "không có gì để đổi" in capsys.readouterr().out
+    sau = max(luu.iterdir())
+    sau = sau.rename(luu / f"{G.TIEN_TO}20260102000000.json.gz")
+    assert G.main(["--tra-lai", str(sau), "--apply"]) == 0 and db.vb == mot and dt.chup() == nut_mot      # chỉ lần gắn thứ hai
+    G.main(["--apply"])
+    assert G.main(["--tra-lai", str(dau), "--apply"]) == 0 and db.vb == vb and dt.chup() == nut           # cả hai lần
 
 
 def test_dry_run_writes_nothing(kho, capsys):
     db, dt, dem, luu = kho
     truoc = dt.chup()
     assert G.main([]) == 0
-    assert "thêm 660, sửa 1, giữ nguyên 0" in (ra := capsys.readouterr().out) and "CHẠY THỬ" in ra
+    assert "thêm 661, sửa 1, giữ nguyên 0" in (ra := capsys.readouterr().out) and "CHẠY THỬ" in ra
     assert len(db.vb) == 2 and dt.chup() == truoc and dem.so == 3 and not luu.exists()
 
 
 def test_apply_labels_only_group_a_then_second_run_changes_nothing(kho, capsys):
     db, dt, dem, luu = kho
     assert G.main(["--apply"]) == 0
-    assert len(db.vb) == 662 and db.vb["15/2018/NĐ-CP"] == dict(CO_SAN, so_hieu="15/2018/NĐ-CP") and dem.so == 0
+    assert len(db.vb) == 663 and db.vb["15/2018/NĐ-CP"] == dict(CO_SAN, so_hieu="15/2018/NĐ-CP") and dem.so == 0
     bo = db.vb["26/2014/NĐ-CP"]                         # chỉ bị bãi bỏ: phải xoá số hiệu thay thế cũ, giữ tên đã có
     assert (bo["trang_thai"], bo["thay_the_boi"], bo["trich_yeu"]) == ("het_hieu_luc", None, "tên cũ")
     assert dt.nut["100/2019/NĐ-CP"]["trang_thai"] == "het_hieu_luc"
@@ -164,9 +196,9 @@ def test_remove_one_then_restore_all(kho, capsys):
     G.main(["--apply"])
     ban = next(luu.iterdir())
     assert G.main(["--go", "26/2014/nd-cp", "--apply"]) == 0          # gõ thiếu dấu vẫn nhận
-    assert db.vb["26/2014/NĐ-CP"] == vb["26/2014/NĐ-CP"] and len(db.vb) == 662
+    assert db.vb["26/2014/NĐ-CP"] == vb["26/2014/NĐ-CP"] and len(db.vb) == 663
     assert G.main(["--go", "15/2018/NĐ-CP", "--apply"]) == 1          # không thuộc nhóm A
-    assert G.main(["--tra-lai", str(ban)]) == 0 and len(db.vb) == 662  # chạy thử
+    assert G.main(["--tra-lai", str(ban)]) == 0 and len(db.vb) == 663  # chạy thử
     assert G.main(["--tra-lai", str(ban), "--apply"]) == 0
     assert db.vb == vb and dt.chup() == nut
     capsys.readouterr()
@@ -197,7 +229,7 @@ def test_failures_do_not_write_or_can_be_finished(kho, monkeypatch, capsys):
 def test_graph_failure_is_finished_by_running_again(kho, capsys):
     db, dt, dem, _ = kho
     dt.hong = True
-    assert G.main(["--apply"]) == 1 and len(db.vb) == 662 and dem.so == 3
+    assert G.main(["--apply"]) == 1 and len(db.vb) == 663 and dem.so == 3
     dt.hong = False
     assert G.main(["--apply"]) == 0 and dem.so == 0 and dt.nut["82/2020/NĐ-CP"]["trang_thai"] == "het_hieu_luc"
 

@@ -89,8 +89,8 @@ def test_shipped_list_approves_only_decided_rows():
     assert len({r["so_hieu"] for r in rows}) == len(rows) > 200
     for r in rows:
         assert r["ket_luan"] in ("het_hieu_luc", "con_hieu_luc", "chua_xac_minh")
-        # Mục B2 (rà 28/12/2026) chủ dự án chỉ duyệt nhóm A; các mục khác duyệt 25/12/2026
-        cho = r["ket_luan"] == "chua_xac_minh" or r["muc"] == "TG" or r["muc"] == "B2" and r["nhom"] != "A"
+        # Mục B2 (rà 28/12/2026) chủ dự án duyệt nhóm A và 01/2021/NĐ-CP; các mục khác duyệt 25/12/2026
+        cho = r["ket_luan"] == "chua_xac_minh" or r["muc"] == "B2" and r["nhom"] != "A" and r["so_hieu"] != "01/2021/NĐ-CP"
         assert r["duyet"] is (None if cho else True), r["so_hieu"]
         assert r["ket_luan"] == "chua_xac_minh" or r.get("nguon_thu_cap") or r["nguon_url"].startswith(("https://congbao.chinhphu.vn/", "https://datafiles.chinhphu.vn/", "https://vanban.chinhphu.vn/"))
         assert r["ket_luan"] != "het_hieu_luc" or (r["het_hieu_luc_tu"] <= ("2026-12-28" if r["muc"] == "B2" else "2026-12-25") and ra_sao(r) and r["trich"])
