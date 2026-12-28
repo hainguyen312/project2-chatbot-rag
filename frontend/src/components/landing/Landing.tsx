@@ -92,7 +92,7 @@ function PillLink({ href, children, dark = true }: { href: string; children: Rea
 }
 
 export function Landing() {
-  const { grid, active, reduced, optIn, toggleMotion } = useFeaturePlayback();
+  const { grid, active } = useFeaturePlayback();
   const [demo, setDemo] = useState(false);
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -196,18 +196,12 @@ export function Landing() {
         {/* ── Tính năng ── */}
         <section id="tinh-nang" className="scroll-mt-20 py-16 md:py-24" style={{ background: "var(--bg-sidebar)" }}>
           <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <Reveal className="flex flex-wrap items-center justify-between gap-3">
+            <Reveal>
               <h2 className="font-display text-[32px] leading-tight md:text-[44px]">
                 <TypeText parts={[{ text: "Bốn tính năng,", style: MUTED }, { text: " một trợ lý" }]} delay={250} onceKey="landing-features" />
               </h2>
-              {reduced && (
-                <button type="button" onClick={toggleMotion}
-                  className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm hover:bg-[var(--bg-hover)]">
-                  {optIn ? "Tắt hiệu ứng minh họa" : "Bật hiệu ứng minh họa"}
-                </button>
-              )}
             </Reveal>
-            <ul ref={grid} data-motion={optIn ? "on" : undefined} className={`mt-10 grid gap-4 ${styles.features}`}>
+            <ul ref={grid} className={`mt-10 grid gap-4 ${styles.features}`}>
               {[
                 { icon: MessagesSquare, title: "Hỏi đáp pháp luật", body: "Đặt câu hỏi như nói chuyện. Bấm vào căn cứ để mở nguyên văn điều luật ngay bên cạnh câu trả lời.", mock: <MockChat />, href: "/chat" },
                 { icon: Scale, title: "Phân tích tình huống", body: "Kể lại sự việc: ai, đã làm gì, hậu quả ra sao. Nhận phân tích quyền, nghĩa vụ và hướng xử lý.", mock: <MockSituation />, href: "/chat" },

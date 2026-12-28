@@ -202,10 +202,6 @@
   }
 }
 
-/* Khi hệ thống giảm chuyển động, chỉ chạy các cảnh nếu người xem chủ động bật. */
-@media (prefers-reduced-motion: reduce) {
-  ul:not([data-motion="on"]) .scene * { animation: none !important; }
-}
 :global(.reveal:not(.is-visible)) .scene * { animation-play-state: paused !important; }
 .scene[data-play="false"] * { animation: none !important; }
 .bubble { animation: send .55s .12s var(--ease-out) both; transform-origin: right bottom; }
@@ -230,6 +226,15 @@
 .values div + div span { animation-delay: 1.28s; }
 .created { animation: pop .48s 1.96s var(--ease-out) both; }
 .created svg:first-child { animation: stamp .42s 2.15s both; }
+/* Giữ nhịp xuất hiện của các bước, thay chuyển động lớn bằng hiện mờ. */
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .response, .form, .citation, .party, .issue, .options span,
+  .pages, .flag, .values span, .created, .created svg:first-child {
+    animation-name: fade;
+  }
+  .scan { animation: none; }
+}
+@keyframes fade { from { opacity: 0; } }
 @keyframes send {
   from { opacity: 0; transform: translate(10px, 28px) scale(.74); }
   70% { transform: scale(1.035); }

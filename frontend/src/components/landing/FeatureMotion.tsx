@@ -21,27 +21,9 @@ export function InkLines() {
 }
 
 // Một cột: ưu tiên hình minh họa gần giữa màn hình, kể cả khi cuộn ngược.
-const motionKey = "vnlaw-feature-motion";
 export function useFeaturePlayback() {
-  const [reduced, setReduced] = useState(false);
-  const [optIn, setOptIn] = useState(false);
-  function toggleMotion() {
-    const next = !optIn;
-    setOptIn(next);
-    try { sessionStorage.setItem(motionKey, next ? "1" : "0"); } catch { /* Chỉ giữ trong trang hiện tại. */ }
-  }
   const grid = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState<number | null>(null);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function refresh() {
-      setReduced(media.matches);
-      try { setOptIn(sessionStorage.getItem(motionKey) === "1"); } catch { /* Không có bộ nhớ phiên. */ }
-    }
-    refresh();
-    media.addEventListener("change", refresh);
-    return () => media.removeEventListener("change", refresh);
-  }, []);
   useEffect(() => {
     const frames = Array.from(grid.current!.querySelectorAll<HTMLElement>("[data-preview]"));
     const single = window.matchMedia("(hover: none) and (max-width: 767px), (hover: none) and (max-height: 560px)");
@@ -73,7 +55,7 @@ export function useFeaturePlayback() {
     }
     function sync() {
       stop();
-      if (!single.matches || (reduced && !optIn)) {
+      if (!single.matches) {
         setActive(null);
         return;
       }
@@ -87,8 +69,8 @@ export function useFeaturePlayback() {
       stop();
       single.removeEventListener("change", sync);
     };
-  }, [reduced, optIn]);
-  return { grid, active, reduced, optIn, toggleMotion };
+  }, []);
+  return { grid, active };
 }
 
 export function replayFeature(card: HTMLElement) {
