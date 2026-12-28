@@ -1,0 +1,264 @@
+.ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  opacity: .68;
+  mask-image: linear-gradient(90deg, black, transparent 31% 69%, black);
+}
+.frame {
+  margin: 8px;
+  border-radius: 14px;
+  background: var(--bg-base);
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  perspective: 920px;
+  pointer-events: none;
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(var(--border-strong) .85px, transparent 1px) center / 16px 16px;
+  mask-image: radial-gradient(ellipse, black 24%, transparent 83%);
+}
+.plane {
+  height: clamp(216px, 56cqi, 300px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.scene {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  font-size: clamp(11px, 2.68cqi, 15px);
+  line-height: 1.45;
+  --lift: 0 2px 3px color-mix(in srgb, var(--accent) 4%, transparent), var(--shadow-input);
+}
+.scene svg:not(.route) {
+  display: inline-block;
+  width: 1.17em;
+  height: 1.17em;
+  flex-shrink: 0;
+}
+.scene strong, .created, .citation, .flag, .issue, .party, .options span {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  font-weight: 500;
+}
+.bubble, .response, .citation, .issue, .party, .pages, .flag, .form, .options span {
+  position: absolute;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 1em;
+  box-shadow: var(--lift);
+}
+.bubble {
+  right: 6%;
+  top: 9%;
+  max-width: 88%;
+  width: fit-content;
+  padding: .72em 1em;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-radius: 1.4em 1.4em .3em 1.4em;
+}
+.response, .form {
+  left: 7%;
+  width: 82%;
+  top: 32%;
+  padding: 1em 1.25em 1.65em;
+  border-top-left-radius: .3em;
+}
+.response p {
+  margin-top: .5em;
+  font: 1.13em/1.45 var(--font-serif), Georgia, serif;
+  text-wrap: pretty;
+}
+.citation {
+  bottom: 8%;
+  left: 13%;
+  color: var(--seal-text);
+  background: var(--seal-light);
+  background: color-mix(in srgb, var(--seal-light) 90%, var(--bg-surface));
+  border-color: var(--seal);
+  padding: .55em .85em;
+  border-radius: .6em;
+  rotate: -3deg;
+}
+.route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+}
+.issue, .party, .options span {
+  justify-content: center;
+  padding: .75em .6em;
+  white-space: nowrap;
+}
+.party { top: 10%; left: 5%; width: 39%; }
+.party + .party { left: 56%; }
+.issue {
+  top: 42%;
+  left: 28%;
+  width: 44%;
+  border-radius: 2em;
+  color: var(--text-on-accent);
+  background: var(--accent);
+}
+.options span { top: 70%; width: 27%; left: 2.5%; }
+.options span:nth-child(2) { left: 36.5%; }
+.options span:nth-child(3) { left: 70.5%; }
+.pages {
+  left: 13%;
+  width: 62%;
+  top: 9%;
+  height: 82%;
+  border-radius: .4em;
+  padding: 1.3em;
+  rotate: -4deg;
+  box-shadow: 5px 5px var(--bg-base), 6px 6px var(--border-strong), var(--shadow-pop);
+}
+.pages strong { margin-bottom: .8em; }
+.lines {
+  height: 13%;
+  margin-block: .5em;
+  background: repeating-linear-gradient(var(--border) 0 3px, transparent 3px 9px);
+  border-radius: 3px;
+}
+.pages span {
+  font-family: var(--font-serif), Georgia, serif;
+  background: linear-gradient(var(--danger-bg), var(--danger-bg)) no-repeat;
+  color: var(--danger-text);
+  padding: .1em .25em;
+}
+.scan {
+  position: absolute;
+  height: 18%;
+  bottom: 0;
+  inset-inline: -4%;
+  background: linear-gradient(transparent, var(--accent-light));
+  border-bottom: 2px solid var(--accent);
+  opacity: 0;
+}
+.flag {
+  right: 9%;
+  top: 35%;
+  color: var(--danger-text);
+  padding: .7em 1em;
+  border-radius: .7em;
+  rotate: 3deg;
+}
+.flag + .flag { top: 60%; right: 6%; rotate: -2deg; }
+.form { top: 31%; padding-bottom: 1em; }
+.values { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin: .8em 0; }
+.values div { color: var(--text-secondary); font-size: .92em; }
+.values span {
+  display: block;
+  margin-top: .35em;
+  padding: .5em;
+  font-size: 1.05em;
+  font-weight: 500;
+  border-radius: .5em;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.created { font-size: .91em; }
+.created svg:first-child { color: var(--ok-text); }
+@container (max-width: 400px) {
+  .plane { height: 250px; }
+  .bubble { top: 7%; }
+  .form, .response { width: 90%; left: 5%; }
+  .party, .options span, .issue, .created { font-size: clamp(10px, 3.15cqi, 12px); gap: 4px; }
+  .party { top: 15%; }
+  .flag { right: 3%; top: 31%; }
+  .flag + .flag { right: 2%; top: 62%; }
+  .pages { left: 6%; width: 72%; padding: 1.1em; }
+  .pages span { font-size: 10px; }
+  .values { gap: .4em; }
+  .response p { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ink path { stroke-dasharray: 1; animation: draw 2.4s var(--ease-out) both; }
+  .plane {
+    transition: transform .32s var(--ease-out);
+    transform: rotateX(calc(var(--y, 0) * -8deg)) rotateY(calc(var(--x, 0) * 8deg));
+  }
+  .frame::before {
+    transition: transform .4s var(--ease-out);
+    transform: translate(calc(var(--x, 0) * -14px), calc(var(--y, 0) * -14px));
+  }
+}
+
+/* Khi hệ thống giảm chuyển động, chỉ chạy các cảnh nếu người xem chủ động bật. */
+@media (prefers-reduced-motion: reduce) {
+  ul:not([data-motion="on"]) .scene * { animation: none !important; }
+}
+:global(.reveal:not(.is-visible)) .scene * { animation-play-state: paused !important; }
+.scene[data-play="false"] * { animation: none !important; }
+.bubble { animation: send .55s .12s var(--ease-out) both; transform-origin: right bottom; }
+.response, .form { animation: pop .58s .58s var(--ease-out) both; transform-origin: top left; }
+.response p span { animation: word .24s ease-out both; }
+.citation { animation: stamp .55s 2.1s both; }
+.party { animation: pop .55s .12s var(--ease-out) both; }
+.party + .party { animation-delay: .34s; }
+.route path { stroke-dasharray: 1; animation: draw .65s .68s ease-in-out both; }
+.route path:last-child { animation-delay: 1.48s; }
+.issue { animation: pop .55s 1.16s var(--ease-out) both; }
+.options span { animation: pop .5s 1.98s var(--ease-out) both; }
+.options span:nth-child(2) { animation-delay: 2.1s; }
+.options span:nth-child(3) { animation-delay: 2.22s; }
+.pages { animation: paper .75s .1s var(--ease-out) both; }
+.scan { animation: sweep 1.65s .62s linear both; }
+.pages span { animation: highlight .46s 1.18s ease-out both; }
+.pages span:nth-of-type(2) { animation-delay: 1.64s; }
+.flag { animation: fly .54s 1.34s var(--ease-out) both; }
+.flag + .flag { animation-delay: 1.83s; }
+.values span { animation: transfer .72s .94s var(--ease-out) both; }
+.values div + div span { animation-delay: 1.28s; }
+.created { animation: pop .48s 1.96s var(--ease-out) both; }
+.created svg:first-child { animation: stamp .42s 2.15s both; }
+@keyframes send {
+  from { opacity: 0; transform: translate(10px, 28px) scale(.74); }
+  70% { transform: scale(1.035); }
+}
+@keyframes word { from { opacity: 0; filter: blur(3px); } }
+@keyframes pop {
+  from { opacity: 0; transform: translateY(15px) scale(.85); }
+  72% { transform: translateY(-2px) scale(1.02); }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.6) rotate(-9deg); }
+  48% { opacity: 1; transform: scale(.93); }
+  72% { transform: scale(1.05); }
+}
+@keyframes paper {
+  from { opacity: 0; transform: perspective(500px) rotateX(45deg) rotateZ(14deg) translateY(60px); }
+}
+@keyframes sweep {
+  from { opacity: 0; transform: translateY(-555%); }
+  18%, 80% { opacity: 1; }
+  to { opacity: 0; transform: translateY(0); }
+}
+@keyframes highlight { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes fly {
+  from { opacity: 0; transform: translate(-40px, 8px) scale(.65); }
+  70% { transform: translateX(4px) scale(1.03); }
+}
+@keyframes transfer {
+  from { opacity: 0; transform: translate(15%, -70px) scale(.8); }
+  70% { background: var(--accent-light); transform: translateY(3px); }
+}
