@@ -137,3 +137,13 @@ $C restart backend                                                       # để
 | 1/1/2027 | Nạp Thuế TNCN và Công chứng, dùng bản áp dụng từ ngày này |
 | 1/3/2027 | Quản lý thuế: chuyển sang bản hợp nhất 162/2026. Bảo hiểm xã hội: kiểm Luật 53/2026 |
 | 1/7/2027 | Nạp Luật Đất đai 47/2026 và Luật Nhà ở 56/2026. **Đừng gỡ Luật Đất đai 31/2024 trước 1/1/2028**: quy định về giá đất còn áp dụng |
+
+## Xem luật nào đã hết hiệu lực mà chưa có bản thay
+
+Lệnh chỉ đọc, chạy lúc nào cũng được. Nhóm thiếu bản thay thế in trước, xếp theo số điều của luật cũ:
+
+```bash
+$C exec -T backend python -m scripts.ra_luat_het_hieu_luc
+```
+
+Danh sách rà ngày 28/12/2026 và đề xuất nạp tiếp: [ra-van-ban-het-hieu-luc.md](../bao-cao/ra-van-ban-het-hieu-luc.md).
