@@ -531,15 +531,80 @@ def test_disabled_type_is_not_saved_but_still_opens(goi, moi_truong):
 
 
 # ── không lộ giá trị ──────────────────────────────────────────────────────────
-def test_table_holds_no_value_in_clear(goi, kho):
-    _luu(goi)
-    tho = _byte(kho.docs) + _byte(kho.deleted)
+def _bo_ngau_nhien(d: dict) -> dict:
+    """Bỏ đúng các trường ngẫu nhiên, đúng chỗ của chúng: bốn chữ số có thể trùng tình cờ với mã hay byte ngẫu nhiên (khoảng 1 lần trong 1.500)."""
+    ra = {k: v for k, v in d.items() if k not in ("_id", "ma_the")}
+    if "phien_ban" in ra:
+        ra["phien_ban"] = [{k: v for k, v in b.items() if k not in ("khoa", "nonce", "ma")} for b in ra["phien_ban"]]
+    return ra
+
+
+def _khong_doc_duoc(ma) -> None:
+    """Bản mã: byte, không phải JSON, không phải chữ, không có đoạn chữ thường nào dài."""
+    assert isinstance(ma, bytes) and len(ma) > 16, "ma không phải bản mã"
+    with pytest.raises(ValueError):
+        json.loads(ma)
+    with pytest.raises(UnicodeDecodeError):
+        ma.decode("utf-8")
+    assert not re.search(rb"[\x20-\x7e]{24}", ma), "ma có đoạn chữ đọc được"
+
+
+def _khong_lo_gia_tri(kho) -> None:
+    ds = [*kho.docs.find({}), *kho.deleted.find({})]
+    assert ds
+    tho, gon = _byte(kho.docs) + _byte(kho.deleted), b"".join(bson.encode(_bo_ngau_nhien(d)) for d in ds)
     for s in MOI + ["Bưởi", "Đoài", "ben_cho_vay", "mot_lan"]:
         for dang in (s, s.encode("ascii", "backslashreplace").decode(), json.dumps(s)[1:-1], base64.b64encode(s.encode()).decode().rstrip("=")):
-            assert dang.encode() not in tho, s
+            b = dang.encode()
+            assert b not in (gon if len(b) <= 4 else tho), s                             # tính theo byte: "Bưởi" dài 7 byte nên vẫn dò toàn bộ
+    # Các trường đã bỏ ở trên phải đúng dạng, để không thành chỗ giấu giá trị
+    for d in ds:
+        assert re.fullmatch(r"[0-9a-f]{32}", d["_id"]), "_id"
+        assert "ma_the" not in d or str(uuid.UUID(d["ma_the"])) == d["ma_the"], "ma_the"
+        for b in d.get("phien_ban", []):
+            assert b["khoa"] == K1.split(":")[0], "khoa"
+            assert isinstance(b["nonce"], bytes) and len(b["nonce"]) == 12, "nonce"
+            _khong_doc_duoc(b["ma"])
+
+
+def test_table_holds_no_value_in_clear(goi, kho):
+    _luu(goi)
+    _khong_lo_gia_tri(kho)
     [d] = kho.docs.find({})
     assert set(d) == {"_id", "user_id", "ma_the", "loai", "tao_luc", "sua_luc", "so_phien_ban", "dong_y", "phien_ban"}
     assert set(d["phien_ban"][0]) == {"so", "luc", "phien_ban_mau", "khoa", "nonce", "ma"}
+
+
+def test_random_bytes_equal_to_a_year_are_not_a_leak(goi, kho, monkeypatch):
+    """Ca từng đỏ ngẫu nhiên trên CI: mã văn bản, mã thẻ, nonce tình cờ chứa đúng bốn chữ số của năm sinh."""
+    monkeypatch.setattr(luu.uuid, "uuid4", lambda: uuid.UUID("708b3198-37b3-430d-915d-77b6bdb01991"))
+    monkeypatch.setattr(luu.os, "urandom", lambda n: b"19831991zzzz"[:n])
+    _luu(goi, ma_the="708b1983-37b3-430d-915d-77b6bdb01991")
+    assert b"1983" in _byte(kho.docs) and b"1991" in _byte(kho.docs)
+    _khong_lo_gia_tri(kho)
+
+
+NAM = TOI["cho_vay_nam_sinh"]
+
+
+@pytest.mark.parametrize("sua, bao", [
+    pytest.param(lambda d, x: {**x, "ma": json.dumps(d, ensure_ascii=False).encode()}, "Trần Thị Bưởi Zq", id="ca-ban-khong-ma-hoa"),
+    pytest.param(lambda d, x: {**x, "ma": json.dumps({"v": {"cho_vay_nam_sinh": d["v"]["cho_vay_nam_sinh"]}}).encode()}, "DID NOT RAISE", id="ma-la-json-chi-co-nam-sinh"),
+    pytest.param(lambda d, x: {**x, "ma": b"nam sinh " + NAM.encode() + b" cua ben cho vay"}, "DID NOT RAISE", id="ma-la-chu-co-nam-sinh"),
+    pytest.param(lambda d, x: {**x, "ma": x["ma"] + b"cho_vay_nam_sinh: " + NAM.encode() + b" ."}, "đoạn chữ đọc được", id="nam-sinh-noi-sau-ban-ma"),
+    pytest.param(lambda d, x: {**x, "ma": NAM.encode()}, "không phải bản mã", id="ma-chi-la-nam-sinh"),
+    pytest.param(lambda d, x: {**x, "nam_sinh": NAM}, NAM, id="nam-sinh-o-truong-rieng"),
+    pytest.param(lambda d, x: {**x, "them": {"ma": NAM}}, NAM, id="nam-sinh-trong-truong-long"),
+    pytest.param(lambda d, x: {**x, "khoa": NAM}, "khoa", id="nam-sinh-o-khoa"),
+    pytest.param(lambda d, x: {**x, "nonce": NAM.encode()}, "nonce", id="nam-sinh-o-nonce"),
+])
+def test_leak_check_still_fails_when_a_value_is_stored_in_clear(goi, kho, monkeypatch, sua, bao):
+    """Phép dò phải đỏ, đúng lý do, khi giá trị bị ghi thẳng, kể cả khi chỉ lọt năm sinh."""
+    ma_hoa = luu._ma_hoa
+    monkeypatch.setattr(luu, "_ma_hoa", lambda d, *k: sua(d, ma_hoa(d, *k)))
+    _luu(goi)
+    with pytest.raises((AssertionError, pytest.fail.Exception), match=re.escape(bao)):
+        _khong_lo_gia_tri(kho)
 
 
 def test_logs_and_errors_hold_no_value(goi, kho, capfd, caplog):
