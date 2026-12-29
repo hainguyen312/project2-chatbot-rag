@@ -322,16 +322,22 @@ Tên, số giấy tờ, địa chỉ đã thay bằng nhãn như [CA_NHAN_1]. Ch
 Các ô:
 {o}
 Trả JSON:
-{"o": [{"o": mã ô, "v": giá trị, "trich": đoạn trích}],
-"ben": [{"ho_ten": {"v","trich"}, "nam_sinh": {"v","trich"}, "can_cuoc": {"v","trich"}, "dia_chi": {"v","trich"}, "dien_thoai": {"v","trich"}}, … đúng hai người ký, theo thứ tự xuất hiện],
+{"o": {mã ô: {"v": giá trị, "trich": đoạn trích} hoặc null, … ghi đủ mọi mã ô ở trên, theo thứ tự},
+"ben": [{"ho_ten": …, "nam_sinh": …, "can_cuoc": …, "dia_chi": …, "dien_thoai": …}, {"ho_ten": …, "nam_sinh": …, "can_cuoc": …, "dia_chi": …, "dien_thoai": …}],
 "muc_co": [số thứ tự các mục ⟦n⟧ mà mẫu dưới đây đã có điều khoản cùng nội dung]}
-- v chép nguyên văn từ văn bản, kèm đơn vị: "50.000.000 đồng", "12 tháng", "1,5%/tháng", "ngày 05 tháng 3 năm 2027". Với ô chọn, v là mã lựa chọn.
-- trich là một câu hoặc một dòng chép nguyên văn, không cắt bớt giữa chừng, có chứa v. Với ô chọn, trich là câu nói rõ lựa chọn đó.
-- Chỉ nêu ô mà văn bản nói rõ. Không suy đoán, không tính toán, không lấy giá trị của ô này điền ô khác. Không thấy thì bỏ ô đó ra khỏi danh sách.
+- ben là đúng hai người ký, theo thứ tự xuất hiện; người tự xưng "tôi" cũng là một người. Mỗi mục là {"v","trich"} hoặc null. ho_ten chỉ gồm nhãn tên, không kèm "ông", "bà".
+- Mọi giá trị khác null, trong "o" lẫn "ben", đều phải là object đủ hai khoá, ví dụ "so_ngay": {"v": "7 ngày", "trich": "trả lại trong 7 ngày"}. Không trả chữ trơn: thiếu trich thì giá trị bị bỏ.
+- v chép y hệt từng ký tự như trong văn bản, kèm đơn vị: văn bản ghi "05/02/2027" thì v là "05/02/2027", ghi "12 triệu đồng" thì v là "12 triệu đồng". Không viết lại ngày hay số tiền theo kiểu khác. Với ô chọn, v là mã lựa chọn.
+- trich là một đoạn liền mạch chép y hệt, không bỏ chữ ở giữa, có chứa v. Với ô chọn, trich là câu nói rõ lựa chọn đó.
+- Xét lần lượt từng ô, tìm trong cả văn bản, kể cả câu mở đầu ("Hôm nay, ngày … tại …") và dòng cuối. Một câu có thể cho nhiều ô.
+- Chỉ nêu ô mà văn bản nói rõ. Không suy đoán, không tính toán, không lấy giá trị của ô này điền ô khác. Không thấy thì ghi null.
 - Mục nào nói thêm điều mà mẫu không có, dù chỉ một phần, thì không ghi vào muc_co.
 Mẫu có các điều khoản:
 {mau}"""
 _KIEU = {"tien": "số tiền", "phan_tram": "phần trăm, kèm theo tháng hay năm", "ngay": "ngày", "thang": "khoảng thời gian", "so": "số, kèm đơn vị", "chu": "chữ", "so_tai_khoan": "nhãn [STK_n]", "chon": "chọn một mã"}
+
+
+_CHO_TIM = {"ngay_ky": ', ở câu mở đầu "Hôm nay, ngày …" hoặc dòng "Ngày …" gần chỗ ký', "noi_ky": ', ở câu mở đầu "Hôm nay, ngày …, tại …" hoặc dòng "…, ngày …"'}
 
 
 def _o_hoi(ma: str) -> list[dict[str, Any]]:
@@ -343,7 +349,7 @@ def _he_thong(ma: str, the: str) -> str:
     dong = []
     for t in _o_hoi(ma):
         chon = "; ".join(f"{c['ma']} = {c['ten']}" for c in t.get("lua_chon") or [])
-        dong.append(f"- {t['id']}: {t['ten']} ({_KIEU.get(t['kieu'], 'chữ')}{': ' + chon if chon else ''})")
+        dong.append(f"- {t['id']}: {t['ten']}{_CHO_TIM.get(t['id'], '')} ({_KIEU.get(t['kieu'], 'chữ')}{': ' + chon if chon else ''})")
     mau = []
     for d in LOAI[ma].khai_bao["dieu_khoan"]:
         mau.append(f"* {d['tieu_de']}: " + " / ".join(dict.fromkeys(re.sub(r"\{[^}]*\}", "…", str(k["noi_dung"]))[:180] for k in d["khoan"])))
@@ -420,6 +426,30 @@ class _VanBan:
         return next((t for s, e, t in self.dieu if s <= a < e), "")
 
 
+_HANH_CHINH = r"(?:số nhà|ngõ|ngách|hẻm|đường|phố|tổ dân phố|tổ|khu phố|khu|ấp|thôn|xóm|bản|buôn|xã|phường|thị trấn|đặc khu|quận|huyện|thị xã|thành phố|tp\.?|tỉnh)"
+_CHU_HOA = "[A-Z" + "".join(c for c in map(chr, range(0xC0, 0x1EFA)) if c.isupper()) + r"][^\W\d_]*"
+_DOAN_DC = re.compile(rf"[ \t]*,[ \t]*(?:(?i:{_HANH_CHINH})[ \t]+(?:\d+\w?|{_CHU_HOA})(?:[ \t]+(?:\d+\w?|{_CHU_HOA}))*|(?!CCCD|CMND|SĐT|ĐT|Sinh|Số){_CHU_HOA}(?:[ \t]+{_CHU_HOA})*(?=[ \t]*[,.;\n)]|$))")
+
+
+def _het_dia_chi(s: str, cuoi: int) -> int:
+    """Bộ che chỉ thay phần đầu địa chỉ ("[DIA_CHI_1], xã …, tỉnh …"): mô hình hay chép mỗi nhãn, code nối nốt phần sau."""
+    while m := _DOAN_DC.match(s, cuoi):
+        cuoi = m.end()
+    return cuoi
+
+
+_CUM_SO = re.compile(r"\d[\d.,]*(?: ?(?:triệu|tỷ|tỉ|nghìn|ngàn|trăm|tháng|năm|đồng|đ|vnđ|vnd)(?!\w))*")
+
+
+def _cach_viet_goc(t: dict[str, Any], v: str, cau: str, don_vi: Optional[str]) -> Optional[str]:
+    """Mô hình viết lại "12 triệu" thành "12.000.000", "05/02/2027" thành "ngày 05 tháng 02 năm 2027": tìm đúng một chỗ cùng giá trị trong câu."""
+    if t["kieu"] not in ("tien", "ngay", "thang") or (gt := doc_gia_tri(t, v, "", don_vi)) is None:
+        return None
+    thap = cau.lower()
+    ds = [cau[m.start():m.end()].rstrip(" .,") for m in (_NGAY if t["kieu"] == "ngay" else _CUM_SO).finditer(thap)] if len(thap) == len(cau) else []
+    return _mot([x for x in dict.fromkeys(ds) if doc_gia_tri(t, x, "", don_vi) == gt])
+
+
 def _gan_nhat(g: str, vt: int, het: int, cues: list[tuple[str, re.Pattern]]) -> set[str]:
     """Ô (hoặc "-" cho chữ `cam`) có chữ dẫn gần giá trị nhất: ưu tiên chữ đứng trước, không có thì chữ gần nhất phía sau."""
     truoc = [(m.end(), k) for k, r in cues for m in r.finditer(g) if m.start() < vt]
@@ -446,34 +476,47 @@ def _nhan_o(vb: _VanBan, ma: str, t: dict[str, Any], v: Any, trich: Any, cung: d
             if (uu or _mot(dung)) == v:
                 ra.append({"v": v, "trich": " ".join(cau.split()), "dau": a, "cuoi": b})
             continue
-        gv = gon(v).strip(" |")
-        cho = [m.start() for m in re.finditer(rf"(?<!\w){re.escape(gv)}(?!\w)", g)] if gv else []
-        if not cho or Q.normalize(v).strip(" .,;:") not in Q.normalize(cau):
-            continue
-        gt = doc_gia_tri(t, v, v + cau[cau.find(v) + len(v):][:40] if v in cau else "", d["don_vi"])
-        if gt is None:
-            continue
-        cues = [(k, r) for k in cung[t["kieu"]] for r in _dau()[ma]["o"][k]["can"]] + [("-", r) for r in d["cam"]]
-        if t["kieu"] == "chu":
-            gan = {k for k, r in cues if k == t["id"] and r.search(g)}
-        else:                                              # một ngày có thể đứng hai lần trong câu, mỗi lần nói một việc
-            cac = [_gan_nhat(g, vt, vt + len(gv), cues) for vt in cho]
-            gan = next((x for x in cac if t["id"] in x and "-" not in x), cac[0])
-        if not gan:                                        # câu không có chữ dẫn nào: xét tên Điều
-            ten = vb.ten_dieu(a)
-            gan = {k for k, r in cues if r.search(ten)}
-            if t["kieu"] != "chu" and gan != {t["id"]}:
+        if t["kieu"] in ("tien", "ngay", "thang") and not re.search(rf"(?<!\w){re.escape(gon(v).strip(' |'))}(?!\w)", g):
+            v_cau = _cach_viet_goc(t, v, cau, d["don_vi"])
+            if v_cau is None:
                 continue
-        if t["id"] not in gan or "-" in gan:
-            continue
-        p = Q.normalize(vb.sach[ca:cb])
-        i = cau.find(v)
-        ra.append({"v": gt, "trich": " ".join(cau.split()), "dau": ca + i if i >= 0 else a, "cuoi": ca + i + len(v) if i >= 0 else b, "_": p})
+        else:
+            v_cau = v
+            if _NHAN.search(v) and "[DIA_CHI_" in v and (i := cau.find(v)) >= 0:
+                v_cau = cau[i:_het_dia_chi(cau, i + len(v))]
+        x = _o_trong_cau(vb, ma, t, v_cau, cung, d, a, b, ca, cau, g)
+        if x:
+            ra.append(x)
     if not ra or len({x["v"] for x in ra}) != 1:
         return None
-    ra[0].pop("_", None)
     ra[0]["trich"] = ra[0]["trich"][:600]
     return ra[0]
+
+
+def _o_trong_cau(vb: _VanBan, ma: str, t: dict[str, Any], v: str, cung: dict[str, list[str]], d: dict[str, Any], a: int, b: int, ca: int, cau: str, g: str) -> Optional[dict[str, Any]]:
+    """Giá trị nằm trong câu, đúng kiểu, và chữ dẫn gần nhất nói đúng về ô này."""
+    gv = gon(v).strip(" |")
+    cho = [m.start() for m in re.finditer(rf"(?<!\w){re.escape(gv)}(?!\w)", g)] if gv else []
+    if not cho or Q.normalize(v).strip(" .,;:") not in Q.normalize(cau):
+        return None
+    gt = doc_gia_tri(t, v, v + cau[cau.find(v) + len(v):][:40] if v in cau else "", d["don_vi"])
+    if gt is None or t["kieu"] == "chu" and re.search(r"(?<!\w)bên (?:a|b|1|2)(?!\w)", gon(gt)):      # "nhà Bên A": văn bản mới không gọi ai là Bên A theo file
+        return None
+    cues = [(k, r) for k in cung[t["kieu"]] for r in _dau()[ma]["o"][k]["can"]] + [("-", r) for r in d["cam"]]
+    if t["kieu"] == "chu":
+        gan = {k for k, r in cues if k == t["id"] and r.search(g)}
+    else:                                              # một ngày có thể đứng hai lần trong câu, mỗi lần nói một việc
+        cac = [_gan_nhat(g, vt, vt + len(gv), cues) for vt in cho]
+        gan = next((x for x in cac if t["id"] in x and "-" not in x), cac[0])
+    if not gan:                                        # câu không có chữ dẫn nào: xét tên Điều
+        ten = vb.ten_dieu(a)
+        gan = {k for k, r in cues if r.search(ten)}
+        if t["kieu"] != "chu" and gan != {t["id"]}:
+            return None
+    if t["id"] not in gan or "-" in gan:
+        return None
+    i = cau.find(v)
+    return {"v": gt, "trich": " ".join(cau.split()), "dau": ca + i if i >= 0 else a, "cuoi": ca + i + len(v) if i >= 0 else b}
 
 
 # ── Hai bên ───────────────────────────────────────────────────────────────────
@@ -560,6 +603,8 @@ def _mot_ben(vb: _VanBan, b: dict[str, Any], khoi: tuple[int, int]) -> dict[str,
             p = next((p for p, _ in vb.cho(v) if max(a, khoi[0]) <= p < min(c, khoi[1])), None)
             if p is None:
                 continue
+            if k == "dia_chi":
+                v = vb.sach[p:_het_dia_chi(vb.sach, p + len(v))] if vb.sach.startswith(v, p) else v
             truoc = gon(vb.sach[max(khoi[0], p - 60):p + (3 if k == "nam_sinh" else 0)])
             if can[k] and not re.search(rf"(?<!\w)(?:{can[k]})(?!\w)(?![^|]*(?:cấp|ký))", truoc):
                 continue
@@ -571,6 +616,21 @@ def _mot_ben(vb: _VanBan, b: dict[str, Any], khoi: tuple[int, int]) -> dict[str,
             ca, cb = vb.cau_chua(p, p + len(v))
             ra[k] = {"v": gt, "trich": " ".join(vb.sach[ca:cb].split())[:600], "dau": p, "cuoi": p + len(v)}
             break
+    return ra
+
+
+def _bo_danh_xung(v: str) -> str:
+    return re.sub(r"^(?:(?:ông|bà|anh|chị|cô|chú|bác|em|bạn)(?:/bà)?[ :]+)+", "", v, flags=re.I)
+
+
+def _trong_khoi(vb: _VanBan, khoi: tuple[int, int], ten: str) -> dict[str, dict[str, str]]:
+    """Mục mô hình bỏ qua mà khối của người đó có đúng một giá trị, trong 400 chữ kể từ tên. Vẫn đi qua `_mot_ben` để xét chữ dẫn."""
+    p = vb.sach.find(ten, khoi[0])
+    s = vb.sach[khoi[0]:min(khoi[1], p + 400)]
+    ra = {}
+    for k, r in (("can_cuoc", r"\[CCCD_\d+\]"), ("dien_thoai", r"\[SDT_\d+\]"), ("dia_chi", r"\[DIA_CHI_\d+\]"), ("nam_sinh", r"(?<!\w)[Ss]inh(?: năm| ngày)?:?[^\n,;:]{0,25}?(?:19|20)\d\d(?!\d)")):
+        if (v := _mot(sorted(set(re.findall(r, s))))) is not None:
+            ra[k] = {"v": v[-4:] if k == "nam_sinh" else v, "trich": v}
     return ra
 
 
@@ -639,7 +699,10 @@ def lay_gia_tri(client: Any, ma: str, text: str) -> dict[str, Any]:
         cung.setdefault(t["kieu"], []).append(t["id"])
     o: dict[str, dict[str, Any]] = {}
     hai_lan: set[str] = set()
-    for x in d.get("o") if isinstance(d.get("o"), list) else []:
+    tra = d.get("o")
+    if isinstance(tra, dict):
+        tra = [{**x, "o": k} for k, x in tra.items() if isinstance(x, dict)]
+    for x in tra if isinstance(tra, list) else []:
         k = x.get("o") if isinstance(x, dict) else None
         if k not in truong or not (kq := _nhan_o(vb, ma, truong[k], x.get("v"), x.get("trich"), cung)):
             continue
@@ -669,14 +732,22 @@ def _hai_ben(vb: _VanBan, ma: str, ds: Any) -> tuple[list[dict], Optional[list[t
     ten = []
     for b in ds[:2]:
         v = (b.get("ho_ten") or {}).get("v") if isinstance(b.get("ho_ten"), dict) else None
-        v = " ".join(_MOC.sub("", v).split()) if isinstance(v, str) else ""
+        v = _bo_danh_xung(" ".join(_MOC.sub("", v).split())) if isinstance(v, str) else ""
         ten.append(v if _ten_hop_le(v) and v in vb.sach else "")
+    if len(ds) != 2 or not all(ten) or ten[0] == ten[1]:   # mô hình nêu thiếu người: file có đúng hai tên thì hai tên đó là hai bên
+        co = list(dict.fromkeys(m.group() for m in _NHAN.finditer(vb.sach) if m[1] == "CA_NHAN"))
+        if len(co) == 2:
+            cu = {t: b for t, b in zip(ten, ds) if t}
+            ten, ds = co, [cu.get(t) or {"ho_ten": {"v": t, "trich": t}} for t in co]
     if len(ds) != 2 or not all(ten) or ten[0] == ten[1]:
         return [], None, [None, None]                      # không tách chắc được hai người: để trống hết
     khoi = _khoi(vb, ten)
     if khoi is None:
         return [], None, [None, None]
-    ben = [_mot_ben(vb, b, khoi[i]) for i, b in enumerate(ds)]
+    ben = []
+    for i, b in enumerate(ds):
+        x = _mot_ben(vb, {**b, "ho_ten": {"v": ten[i], "trich": ten[i]}}, khoi[i])
+        ben.append({**_mot_ben(vb, _trong_khoi(vb, khoi[i], ten[i]), khoi[i]), **x})
     for k in DUOI:                                         # cùng một giá trị cho cả hai người là gán nhầm, trừ địa chỉ
         if k != "dia_chi" and k != "nam_sinh" and k in ben[0] and k in ben[1] and ben[0][k]["v"] == ben[1][k]["v"]:
             del ben[0][k], ben[1][k]

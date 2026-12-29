@@ -110,7 +110,7 @@ Người uỷ quyền                Người được uỷ quyền
 ### uq_c2 | uy_quyen_don_gian | txt
 GIẤY ỦY QUYỀN
 Tôi là {uq_ho_ten:Dương Văn Bách}, sinh ngày 12/04/{uq_nam_sinh:1975}, CCCD số {uq_can_cuoc:001075000081}, hiện ở tại {uq_dia_chi:số 21 đường Cây Me, phường Mẫu Trung, thành phố Mẫu}.
-Do bận công tác, tôi ủy quyền cho em gái là bà {duq_ho_ten:Dương Thị Trúc}, CCCD số {duq_can_cuoc:001180000082}, điện thoại {duq_dien_thoai:0900000082} thay tôi {loai_viec=buu_pham:nhận bưu phẩm} tại {noi_lam:bưu cục Mẫu Trung}.
+Do bận công tác, tôi ủy quyền cho em gái là bà {duq_ho_ten:Dương Thị Trúc}, CCCD số {duq_can_cuoc:001180000082}, điện thoại {duq_dien_thoai:0900000082} thay tôi {loai_viec=buu_pham:{mo_ta_viec:nhận bưu phẩm}} tại {noi_lam:bưu cục Mẫu Trung}.
 Giấy ủy quyền có giá trị {thoi_han_kieu=xong_viec:cho đến khi nhận xong bưu phẩm}.
 Người viết giấy ủy quyền
 
@@ -205,7 +205,7 @@ Bên A không mua thì mất cọc. Bên B không bán thì trả lại cọc v�
 
 ### coc_c2 | dat_coc | txt
 GIẤY ĐẶT CỌC MUA XE
-Tôi là {dat_ho_ten:Triệu Văn Lĩnh}, CCCD {dat_can_cuoc:001089000141}, SĐT {dat_dien_thoai:0900000141}, có đặt cọc cho anh {nhan_ho_ten:Đoàn Văn Phúc}, CCCD {nhan_can_cuoc:001086000142}, SĐT {nhan_dien_thoai:0900000142}, số tiền {so_tien_coc:5.000.000 đồng} {loai_viec=mua_ban:để mua xe máy}.
+Tôi là {dat_ho_ten:Triệu Văn Lĩnh}, CCCD {dat_can_cuoc:001089000141}, SĐT {dat_dien_thoai:0900000141}, có đặt cọc cho anh {nhan_ho_ten:Đoàn Văn Phúc}, CCCD {nhan_can_cuoc:001086000142}, SĐT {nhan_dien_thoai:0900000142}, số tiền {so_tien_coc:5.000.000 đồng} {loai_viec=mua_ban:để mua {mo_ta_mua_ban:xe máy}}.
 Giá xe hai bên chốt là {gia_du_kien:32.000.000 đồng}.
 Hẹn {bao_dam=giao_ket:ký giấy bán xe trước ngày {han_ky:25/01/2027}}. {khi_xong=tru_tien:Tiền cọc được trừ vào giá xe}.
 Ngày {ngay_ky:18/01/2027}

@@ -32,8 +32,11 @@ file → doc_scan / extract_input (có sẵn) ─ chữ ────────
   Nội dung ngoài phạm vi mẫu (nhà đất, thuê mặt bằng, uỷ quyền phải công chứng, một bên là công ty) thì coi là chưa hỗ trợ.
 - **Giá trị**: mô hình chỉ trả mã ô, giá trị, đoạn trích. Code bỏ ô nếu đoạn trích không có trong văn bản, giá trị không nằm trong đoạn trích, sai
   kiểu, hoặc câu chứa nó không có chữ cho biết đó là ô ấy (`can` trong YAML). Lựa chọn phải có chữ làm chứng trong đoạn trích.
+  Mô hình viết lại số tiền, ngày theo kiểu khác thì chỉ nhận khi câu trích có đúng giá trị đó. Bộ che chỉ thay phần đầu địa chỉ nên code nối nốt
+  phần "…, xã …, tỉnh …" đứng ngay sau.
 - **Hai bên**: mô hình chỉ gom thông tin theo người. Vai do code gán từ tiêu đề mục hoặc câu định nghĩa ("Bên A cho Bên B vay"). Không chắc thì hỏi
-  người dùng. Số giấy tờ, năm sinh nằm ngoài khối của người đó thì bỏ.
+  người dùng. Mô hình nêu thiếu người mà file có đúng hai tên thì code lấy hai tên đó, và lấy số căn cước, điện thoại, địa chỉ, năm sinh khi khối của người
+  đó có đúng một giá trị. Số giấy tờ, năm sinh nằm ngoài khối của người đó thì bỏ.
 - **Trên bảng**: "Lấy từ file" (bấm xem đoạn trích), "Chưa thấy trong file", "Chữ viết tay chưa xác nhận", và với bản scan là "Cần đối chiếu". Còn ô cần
   đối chiếu thì chưa tạo được văn bản. Giá trị mặc định của mẫu và bộ nhớ không tự điền vào ô mà file không có.
 - **Điều khoản mẫu không có**: mô hình chỉ trả số thứ tự; code chép nguyên văn từ file. Điều nào mô hình không nhắc tới thì cũng nêu ra.

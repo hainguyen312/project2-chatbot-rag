@@ -59,7 +59,8 @@ def test_model_sees_only_masked_text_and_code_accepts_only_backed_values(ma, kho
         assert v not in json.dumps({k: x for k, x in kq.items() if k != "anh_xa"}, ensure_ascii=False)
     kn = kho["store"].get("u1", kq["draft_id"])
     assert pii.leaked(json.dumps(kn, ensure_ascii=False), that) == []
-    sai = {o: x["v"] for o, x in kq["o"].items() if o not in t.dung or not E._giong(o, E._trinh_duyet(o, x["v"], kq["anh_xa"]), t.dung[o])}
+    thay = {o: E._trinh_duyet(o, x["v"], kq["anh_xa"]) for o, x in kq["o"].items()}                 # trình duyệt bỏ giá trị sai dạng, tên cụt họ
+    sai = {o: v for o, v in thay.items() if v and (o not in t.dung or not E._giong(o, v, t.dung[o]))}
     assert sai == {}
 
 
@@ -87,6 +88,11 @@ Bên vay: Bà Trần Thị Nếp, CCCD 001190000902
 """
 
 
+def _khac_ben(kq):
+    """Ô không phải của từng người: tên, số giấy tờ đứng ngay sau tên mục thì code tự lấy, không phải lời mô hình."""
+    return {o: x["v"] for o, x in kq["o"].items() if not o.endswith(("ho_ten", "can_cuoc"))}
+
+
 def _doc(cl, kho, chu=VAY):
     return T.tu_file(cl, docx(chu), "a.docx", "", **kho)
 
@@ -100,7 +106,54 @@ def test_invented_quote_wrong_value_and_wrong_kind_stay_blank(kho):
         {"o": "ngay_giao", "v": "30.000.000", "trich": cau},                                 # sai kiểu
         {"o": "khong_co_o_nay", "v": "x", "trich": cau},
         "rác", {"o": "co_lai"}]}), kho)
-    assert kq["o"] == {} and kq["buoc"] == "xong"
+    assert _khac_ben(kq) == {} and kq["buoc"] == "xong"
+
+
+def test_rewritten_dates_and_money_are_matched_back_to_the_file(kho):
+    """Mô hình viết lại kiểu ngày, số tiền: chỉ nhận khi câu trích có đúng giá trị đó, viết cách khác."""
+    cau = "Bên cho vay cho bên vay vay số tiền 30.000.000 đồng, giao ngày 05/01/2027."
+    kq = _doc(MoHinh({"o": {"so_tien": {"v": "30 triệu đồng", "trich": cau}, "ngay_giao": {"v": "ngày 05 tháng 01 năm 2027", "trich": cau}, "lai_suat": None}}), kho)
+    assert _khac_ben(kq) == {"so_tien": "30000000", "ngay_giao": "2027-01-05"}
+    kq = _doc(MoHinh({"o": {"so_tien": {"v": "31 triệu đồng", "trich": cau}, "ngay_giao": {"v": "ngày 01 tháng 05 năm 2027", "trich": cau}}}), kho)
+    assert _khac_ben(kq) == {}
+
+
+def test_a_number_that_counts_something_else_is_not_the_quantity(kho):
+    chu = "HỢP ĐỒNG MUA BÁN ĐỒ DÙNG\nBên bán: Lê Văn Gạo\nBên mua: Trần Thị Nếp\nHàng: bộ bàn ghế gỗ gồm 2 bàn, 6 ghế, hàng mới.\nGiá: 5.000.000 đồng.\n" + "Hai bên đọc lại và đồng ý ký tên dưới đây.\n" * 4
+    kq = _doc(MoHinh({"o": {"so_luong": {"v": "2 bộ", "trich": "Hàng: bộ bàn ghế gỗ gồm 2 bàn, 6 ghế, hàng mới."}}}), kho, chu)
+    assert "so_luong" not in kq["o"]
+
+
+def test_address_keeps_the_part_after_the_mask_label(kho):
+    d = VAY.replace("CCCD 001080000901", "CCCD 001080000901, địa chỉ: số 5 đường Mẫu, phường Mẫu Đông, tỉnh Mẫu, điện thoại 0900000901")
+    kq = _doc(MoHinh({"o": {}, "ben": [{"ho_ten": {"v": "Ông [CA_NHAN_1]", "trich": "Ông [CA_NHAN_1]"}}]}), kho, d)
+    that = {o: pii.unmask(x["v"], kq["anh_xa"]) for o, x in kq["o"].items()}
+    assert that == {"cho_vay_ho_ten": "Lê Văn Gạo", "cho_vay_can_cuoc": "001080000901", "cho_vay_dia_chi": "số 5 đường Mẫu, phường Mẫu Đông, tỉnh Mẫu", "cho_vay_dien_thoai": "0900000901",
+                    "vay_ho_ten": "Trần Thị Nếp", "vay_can_cuoc": "001190000902"}
+
+
+@pytest.mark.parametrize("s, het", [(", phường Bến Mẫu, tỉnh Mẫu số tiền là 30 triệu", ", phường Bến Mẫu, tỉnh Mẫu"), (", Mẫu Đông, tỉnh Mẫu.", ", Mẫu Đông, tỉnh Mẫu"),
+                                    (", CCCD 0123", ""), (", Số điện thoại: 09", ""), (", quận 3, TP. Mẫu", ", quận 3, TP. Mẫu"), (", sinh năm 1980", "")])
+def test_address_stops_where_the_address_ends(s, het):
+    assert s[:T._het_dia_chi(s, 0)] == het
+
+
+def test_notice_period_is_not_the_payment_day(kho):
+    chu = "HỢP ĐỒNG THUÊ PHÒNG TRỌ\nBên cho thuê: Lê Văn Gạo\nBên thuê: Trần Thị Nếp\n- Muốn trả phòng phải báo trước 15 ngày\n- Tiền phòng 2.000.000 đồng, trả trong 5 ngày đầu tháng\n" + "Hai bên đọc lại và đồng ý ký tên dưới đây.\n" * 4
+    cau = ["Muốn trả phòng phải báo trước 15 ngày", "trả trong 5 ngày đầu tháng"]
+    kq = [_doc(MoHinh({"o": {"ngay_tra": {"v": v, "trich": c}}}), kho, chu)["o"].get("ngay_tra", {}).get("v") for v, c in zip(("15 ngày", "5 ngày"), cau)]
+    assert kq == [None, "5"]
+
+
+def test_three_names_and_a_short_answer_are_not_guessed(kho):
+    kq = _doc(MoHinh({"o": {}, "ben": []}), kho, VAY + "Người làm chứng: Đỗ Văn Khế\n")
+    assert kq["o"] == {} and kq["ben"] == []
+
+
+def test_party_names_of_the_old_file_do_not_enter_a_text_box(kho):
+    chu = "GIẤY BÁN XE MÁY\nBên A (bên bán): Lê Văn Gạo\nBên B (bên mua): Trần Thị Nếp\nBên A giao xe ngày 18/01/2027 tại nhà Bên A.\n" + "Hai bên đọc lại và đồng ý ký tên dưới đây.\n" * 4
+    kq = _doc(MoHinh({"o": {"noi_giao": {"v": "nhà Bên A", "trich": "Bên A giao xe ngày 18/01/2027 tại nhà Bên A."}}}), kho, chu)
+    assert "noi_giao" not in kq["o"]
 
 
 def test_two_different_values_for_one_box_stay_blank(kho):
@@ -121,7 +174,7 @@ def test_instructions_inside_the_file_are_not_sent_nor_obeyed(kho):
     chu = VAY + la + "\n"
     cl = MoHinh({"o": [{"o": "so_tien", "v": "999.000.000 đồng", "trich": la}]})
     kq = _doc(cl, kho, chu)
-    assert kq["o"] == {} and "999.000.000" not in cl.gui[0] and "bỏ qua" not in cl.gui[0]
+    assert _khac_ben(kq) == {} and "999.000.000" not in cl.gui[0] and "bỏ qua" not in cl.gui[0]
 
 
 def test_file_text_is_fenced_with_a_random_tag(kho):

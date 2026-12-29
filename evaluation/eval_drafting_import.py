@@ -34,7 +34,7 @@ class GhiLai:
     """Bọc client: giữ lại chữ đã gửi để xem bộ che bỏ sót gì, và số token."""
 
     def __init__(self, that: Any = None, tra: Any = None):
-        self.that, self.tra, self.gui, self.vao, self.ra = that, tra, [], 0, 0
+        self.that, self.tra, self.gui, self.dap, self.vao, self.ra = that, tra, [], [], 0, 0
         self.chat = self.completions = self
 
     def create(self, **k: Any) -> Any:
@@ -47,6 +47,7 @@ class GhiLai:
         r = self.that.chat.completions.create(**k)
         self.vao += r.usage.prompt_tokens
         self.ra += r.usage.completion_tokens
+        self.dap.append(r.choices[0].message.content)
         return r
 
 
@@ -101,7 +102,7 @@ MO_TA = {t["id"] for d in T.LOAI.values() for t in d.khai_bao["truong"] if t["ki
 def chay(t: B.Tep, that: Any) -> dict[str, Any]:
     store, kho = MemoryDrafts(), H.KhoVung()
     cl = GhiLai(that, lambda k: _che_dap_an(t, k) if "Các ô:" in k["messages"][0]["content"] else {"loai": "khac", "trich": ""})
-    ket: dict[str, Any] = {"ma": t.ma, "loai": t.loai, "dang": t.dang}
+    ket: dict[str, Any] = {"ma": t.ma, "loai": t.loai, "dang": t.dang, "hoi_loai": False}
     data = B.du_lieu(t)
     try:
         if t.dang == "scan":
@@ -127,10 +128,10 @@ def chay(t: B.Tep, that: Any) -> dict[str, Any]:
         ket["hoi_loai"] = kq["buoc"] == "chon_loai"
         if ket["hoi_loai"] and t.loai:
             kq = {**T.tu_nhap(cl, kq["draft_id"], t.loai, store=store, owner="u", kho=kho), "anh_xa": kq["anh_xa"]}
-    except T.Loi as e:
-        return {**ket, "loi": str(e), "buoc": "loi", "sot": [], "dung": [], "trong": list(t.dung), "sai": {}, "goi": len(cl.gui), "vao": cl.vao, "ra": cl.ra}
+    except Exception as e:                                  # một file lỗi không được làm mất kết quả đã trả tiền của các file khác
+        return {**ket, "loi": str(e) if isinstance(e, T.Loi) else f"{type(e).__name__}: {e}", "dap": cl.dap, "buoc": "loi", "sot": [], "dung": [], "trong": list(t.dung), "sai": {}, "goi": len(cl.gui), "vao": cl.vao, "ra": cl.ra}
     gui = "\n".join(cl.gui)
-    ket.update(buoc=kq["buoc"], nhan=kq.get("loai"), ten=kq.get("ten"), goi=len(cl.gui), vao=cl.vao, ra=cl.ra, sot=pii.leaked(gui, B.ca_nhan(t)) if gui else [], hoi_vai=bool(kq.get("ben")))
+    ket.update(buoc=kq["buoc"], nhan=kq.get("loai"), ten=kq.get("ten"), goi=len(cl.gui), vao=cl.vao, ra=cl.ra, dap=cl.dap, sot=pii.leaked(gui, B.ca_nhan(t)) if gui else [], hoi_vai=bool(kq.get("ben")))
     co: dict[str, str] = {}
     if kq["buoc"] == "xong":
         co = {o: v for o, x in kq["o"].items() if (v := _trinh_duyet(o, x["v"], kq["anh_xa"]))}
@@ -180,11 +181,14 @@ def main() -> None:
     if x.that:
         from openai import OpenAI
 
-        that = OpenAI()
+        that = OpenAI(max_retries=1)
     t0 = time.monotonic()
     with ThreadPoolExecutor(6) as ex:
         kq = list(ex.map(lambda t: chay(t, that), ds))
     goi, vao, ra = (sum(k[c] for k in kq) for c in ("goi", "vao", "ra"))
+    if x.ghi:
+        with open(x.ghi, "w", encoding="utf-8") as f:
+            json.dump({"mo_hinh": T.MODEL, "phan": x.phan, "luot_goi": goi, "token_vao": vao, "token_ra": ra, "file": kq}, f, ensure_ascii=False, indent=1)
     if not x.that:
         vao, ra = vao // 2, ra // 2                        # ước lượng dư: tiếng Việt khoảng 2,5-3 ký tự một token
     print(f"Mô hình: {T.MODEL if x.that else T.MODEL + ' (chưa gọi)'} · phần {x.phan} · {len(ds)} file · {goi} lượt gọi · {vao:,} token vào · {ra:,} token ra · ${vao / 1e6 * GIA[0] + ra / 1e6 * GIA[1]:.4f} · {time.monotonic() - t0:.0f}s")
@@ -202,9 +206,6 @@ def main() -> None:
     for k in kq:
         if k["loai"] and (k["sai"] or k["trong"] or k.get("loi") or k.get("ngoai_thieu") or k.get("nhan") != k["loai"]):
             print(f"- {k['ma']}: {k['buoc']} {k.get('ten') if k['buoc'] != 'xong' else ''} {k.get('loi', '')} trống {k['trong']} SAI {k['sai']} {k.get('trich') or ''} điều khoản chưa nêu {k.get('ngoai_thieu')}")
-    if x.ghi:
-        with open(x.ghi, "w", encoding="utf-8") as f:
-            json.dump({"mo_hinh": T.MODEL, "phan": x.phan, "luot_goi": goi, "token_vao": vao, "token_ra": ra, "file": kq}, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

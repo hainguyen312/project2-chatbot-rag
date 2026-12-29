@@ -131,7 +131,7 @@ thue_nha:
     ky_tra:
       lua: {hang_thang: '(?:trả|thanh toán|đóng)(?: \S+){0,8} (?:hàng|hằng|mỗi|từng|theo) tháng|(?:hàng|hằng|mỗi) tháng(?: \S+){0,8} (?:trả|thanh toán|đóng)|(?:trả|thanh toán|đóng)(?: \S+){0,6} (?:1|01|một) tháng (?:một|1) lần|ngày \d+ (?:hàng|hằng|mỗi) tháng|đầu (?:mỗi )?tháng', ba_thang: '(?:3|03|ba) tháng(?: \w+){0,2} (?:một|1|/) ?lần|(?:hàng|theo|mỗi) quý', mot_lan: '(?:trả|thanh toán)(?: \w+){0,8} một lần(?: \w+){0,6} (?:thời hạn|toàn bộ|cả)'}
       uu_tien: [ba_thang]
-    ngay_tra: {can: ['(?:trả|thanh toán|đóng|nộp)(?: (?!cọc)\S+){0,16} (?:trong|ngày)', 'từ ngày', 'đầu (?:của )?(?:mỗi )?(?:tháng|kỳ)', 'trong'], cam: ['báo', 'cọc', 'chậm', 'quá', 'sinh', 'cấp']}
+    ngay_tra: {can: ['(?:trả|thanh toán|đóng|nộp)(?: (?!cọc|báo)\S+){0,16} (?:trong|ngày)', 'từ ngày', 'đầu (?:của )?(?:mỗi )?(?:tháng|kỳ)', 'trong'], cam: ['báo', 'cọc', 'chậm', 'quá', 'sinh', 'cấp']}
     tang_gia:
       lua: {giu_nguyen: 'giá(?: \S+){0,10} (?:không thay đổi|không đổi|cố định|giữ nguyên|không tăng|ổn định)|(?:không (?:được )?(?:tăng|thay đổi)|giữ nguyên)(?: \w+){0,3} giá', thoa_thuan: 'giá(?: \S+){0,14} (?:hai bên (?:\w+ ){0,3}thỏa thuận|đồng ý|thương lượng)'}
     co_coc:
