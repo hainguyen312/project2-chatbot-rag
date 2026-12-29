@@ -2,8 +2,8 @@
  * Vùng chữ viết tay của bản scan/ảnh (bước 4b, 03-thiet-ke.md mục 9). Ảnh cắt, chữ máy đọc và gợi ý chỉ sống trong
  * bộ nhớ trang: không lưu sessionStorage, không gửi đi đâu ngoài backend của chính người dùng.
  *
- * Điền sẵn không phải xác nhận: vùng chỉ thành `xac_nhan`/`sua` khi người dùng bấm "Xác nhận" cho vùng đó.
- * Ô số (tiền, %, ngày, mã số) không bao giờ điền sẵn: chữ máy đọc chỉ hiện cạnh ô để người dùng đối chiếu ảnh.
+ * Có VietOCR thì chữ máy đọc điền sẵn vào mọi ô, kể cả số, tiền, ngày, %. Điền sẵn không phải xác nhận: vùng chỉ thành
+ * `xac_nhan`/`sua` khi người dùng bấm "Đúng" hoặc "Xác nhận" cho đúng ô đó. Chữ Tesseract đọc không bao giờ điền vào ô.
  */
 import type { PrepareResult } from "@/lib/review-v2";
 
@@ -13,17 +13,19 @@ export type VungXacNhan = {
   start: number; end: number; ly_do?: string[];
   /** Chữ Tesseract đọc ở vùng ("" khi máy không đọc ra chữ). Chỉ để đối chiếu, không điền sẵn. */
   chu_ocr: string;
-  /** Chữ người dùng đã sửa (trạng thái `sua`) */
+  /** Nhãn in cùng dòng ("Mã số thuế"), "" khi không đọc chắc */
+  nhan?: string;
+  /** Chữ người dùng đã xác nhận hoặc sửa */
   chu?: string;
 };
 export type GoiY = { chu_may_doc: string; o_so: boolean; dien_san: string; doc_kem: boolean };
 /** Lựa chọn của người dùng trên màn xác nhận (chưa gửi). */
 export type LuaChon = { trang_thai: "xac_nhan" | "bo_qua"; chu: string };
-export type MucGui = { id: number; trang_thai: "xac_nhan" | "sua" | "bo_qua"; chu?: string };
+export type MucGui = { id: number; trang_thai: "xac_nhan" | "sua" | "bo_qua" | "chua_xac_nhan"; chu?: string };
 
 export const LOAI_VUNG: Record<VungXacNhan["loai"], string> = { fill: "Chữ điền tay", edit: "Chỗ sửa tay", margin: "Ghi chú ngoài lề" };
 export const TEN_TRANG_THAI: Record<TrangThaiVung, string> = {
-  chua_xac_nhan: "Chưa xác nhận", xac_nhan: "Đã xác nhận", sua: "Đã sửa", bo_qua: "Bỏ qua (không đọc được)",
+  chua_xac_nhan: "Chưa xác nhận", xac_nhan: "Đã xác nhận", sua: "Đã sửa", bo_qua: "Không đọc được",
 };
 
 const gon = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
@@ -36,22 +38,26 @@ export function laSo(text: string): boolean {
   return digits > 0 && digits + lookalike >= letters;
 }
 
-/** Giá trị điền sẵn vào ô nhập: chỉ từ gợi ý VietOCR của ô chữ (backend đã áp chính sách); không có thì trống. */
+/** Giá trị có sẵn trong ô: chữ đã xác nhận, không thì chữ VietOCR đọc (kể cả số). Không có mô hình → trống. */
 export function dienSan(v: VungXacNhan, g: GoiY | null | undefined): string {
-  if (v.trang_thai === "sua" && v.chu) return v.chu;
-  if (v.trang_thai === "xac_nhan") return v.chu_ocr;
-  if (!g || g.o_so || laSo(v.chu_ocr)) return "";
-  return g.dien_san;
+  if (v.trang_thai === "sua" || v.trang_thai === "xac_nhan") return v.chu || v.chu_ocr;
+  if (v.trang_thai === "bo_qua") return "";
+  return g?.dien_san ?? "";
 }
+
+/** Tên của ô: nhãn in cùng dòng nếu máy đọc được. */
+export const tenO = (v: VungXacNhan, stt: number): string => v.nhan?.trim() || `${LOAI_VUNG[v.loai] ?? "Chữ viết tay"} ${stt}`;
 
 /**
  * Lựa chọn → mục gửi backend. Chữ trùng chữ máy đọc → `xac_nhan`, khác → `sua`; ô trống mà bấm xác nhận → bỏ (giữ
- * chưa xác nhận). Vùng người dùng chưa chạm không gửi.
+ * chưa xác nhận). Vùng người dùng chưa chạm không gửi. `boXacNhan`: vùng đã lưu nhưng người dùng gõ lại mà chưa xác nhận
+ * lại → về `chua_xac_nhan`, để giá trị cũ không còn được dùng.
  */
-export function mucGui(vung: VungXacNhan[], chon: Record<number, LuaChon>): MucGui[] {
+export function mucGui(vung: VungXacNhan[], chon: Record<number, LuaChon>, boXacNhan: ReadonlySet<number> = new Set()): MucGui[] {
   const out: MucGui[] = [];
   for (const v of vung) {
     const c = chon[v.id];
+    if (!c && boXacNhan.has(v.id)) out.push({ id: v.id, trang_thai: "chua_xac_nhan" });
     if (!c) continue;
     if (c.trang_thai === "bo_qua") { out.push({ id: v.id, trang_thai: "bo_qua" }); continue; }
     const chu = gon(c.chu);
@@ -72,6 +78,8 @@ const DRAFT = /^[0-9a-f]{32}$/;
 async function authHeaders(token: string | null, extra: Record<string, string> = {}): Promise<Record<string, string>> {
   return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
 }
+
+export const HET_HAN = "Bản nháp đã hết hạn lưu tạm (30 phút). Bạn gửi lại file nhé.";
 
 /** Ảnh cắt một vùng → object URL (người gọi giải phóng bằng URL.revokeObjectURL). */
 export async function taiAnhVung(draftId: string, rid: number, token: string | null): Promise<string | null> {

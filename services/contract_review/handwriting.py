@@ -30,11 +30,10 @@ CHUA_CO_GIA_TRI = (CHUA, BO_QUA)          # vùng mà giá trị không được
 MAX_TRANG_OCR = 20                         # quá số này: chỉ OCR chừng ấy trang đầu, báo người dùng
 TY_LE_ANH_SCAN = 0.8                       # ảnh phủ ≥ 80% trang → trang scan (kể cả khi có lớp chữ do app tạo)
 MAX_CHU_VUNG = 300
-# Ảnh cắt để người dùng đối chiếu: rộng hơn khung VietOCR để thấy nhãn in quanh ô (theo chiều cao vùng).
-HIEN_PAD_X, HIEN_PAD_Y = 4.0, 1.0
-HIEN_RONG_TOI_DA = 1000
+# Ảnh cắt: đúng một dòng viết tay (dong_viet_tay.cat), cùng một ảnh cho người dùng và cho VietOCR.
+HIEN_RONG_TOI_DA = 1600
 HIEN_CAO_TOI_DA = 400
-JPEG_CHAT_LUONG = 82
+JPEG_CHAT_LUONG = 88
 
 LY_DO_XEM_LAI = "Điều khoản có chữ viết tay chưa được xác nhận: chưa kết luận, hãy đối chiếu bản gốc."
 LY_DO_RULE = "giá trị viết tay chưa được người dùng xác nhận"
@@ -94,25 +93,25 @@ class TaiLieu:
     tu: list[tuple[int, int, int, R.Box]] = field(default_factory=list)      # chỉ khi giu_trang: (đầu, cuối, trang, khung) từng từ của `text`
 
 
-def _cat(img, r: R.Vung) -> tuple[bytes, tuple[int, int, int, int]]:
+def _cat(img, page: R.TrangOCR, r: R.Vung) -> tuple[bytes, tuple[int, int, int, int]]:
+    """(JPEG ảnh cắt, khung VietOCR trong ảnh đó = cả ảnh: máy và người dùng nhìn cùng một dòng)."""
     from PIL import Image
 
-    from services.contract_review import vietocr as V
+    from services.contract_review import dong_viet_tay as D, vietocr as V
 
-    x0, y0, x1, y1 = r.box
-    h = max(1.0, y1 - y0)
-    cx0, cy0 = max(0, int(x0 - HIEN_PAD_X * h)), max(0, int(y0 - HIEN_PAD_Y * h))
-    cx1, cy1 = min(img.width, int(x1 + HIEN_PAD_X * h) + 1), min(img.height, int(y1 + HIEN_PAD_Y * h) + 1)
-    crop = img.crop((cx0, cy0, cx1, cy1))
-    lx0, ly0, lx1, ly1 = V.line_box(r.box, img.width, img.height)
-    khung = (lx0 - cx0, ly0 - cy0, lx1 - cx0, ly1 - cy0)
+    muc = page.muc
+    if muc is not None:
+        d = next((x for x in muc.dong if x.id == r.dong_tay), None) if r.dong_tay is not None else None
+        in_box = [w.box for ln in page.dong for w in ln if w.nguon == "ocr" and w.chu_in and any(c.isalnum() for c in w.text)]
+        crop = D.cat(muc.rgb, muc.nen, muc, d or D.dong_tu_khung(muc, r.box), in_box)
+    else:
+        crop = img.crop(V.line_box(r.box, img.width, img.height))
     k = min(1.0, HIEN_RONG_TOI_DA / crop.width, HIEN_CAO_TOI_DA / crop.height)
-    if k < 1.0:                                # chỉ co ảnh hiện; khung VietOCR tính lại theo tỉ lệ
+    if k < 1.0:
         crop = crop.resize((max(1, round(crop.width * k)), max(1, round(crop.height * k))), Image.LANCZOS)
-        khung = tuple(round(v * k) for v in khung)  # type: ignore[assignment]
     buf = io.BytesIO()
     crop.save(buf, format="JPEG", quality=JPEG_CHAT_LUONG)
-    return buf.getvalue(), khung
+    return buf.getvalue(), (0, 0, crop.width, crop.height)
 
 
 def doc_tai_lieu(data: bytes, filename: str = "", content_type: str = "", *, ng: R.NguongVung = R.NguongVung(),
@@ -161,9 +160,10 @@ def doc_tai_lieu(data: bytes, filename: str = "", content_type: str = "", *, ng:
             trang_ocr.append(page)
             chu, vs = R.detect([page], ng)
             for v in vs:
-                nv = R.Vung(len(vung) + 1, offset + v.start, offset + v.end, i, v.box, v.loai, v.ly_do, v.chu_ocr)
+                nv = R.Vung(len(vung) + 1, offset + v.start, offset + v.end, i, v.box, v.loai, v.ly_do, v.chu_ocr, nhan=v.nhan)
                 vung.append(nv)
-                anh[nv.id], khung[nv.id] = _cat(img, v)
+                anh[nv.id], khung[nv.id] = _cat(img, page, v)
+            page.muc = None                        # ảnh, mặt nạ cả trang: chỉ cần để cắt
             if giu_trang:
                 trang[i] = _trang_nho(img)
                 o = offset
@@ -224,14 +224,24 @@ def ghep(text: str, vung: Sequence[R.Vung], trang_thai: dict[int, tuple[str, Opt
         out.append(text[pos:s])
         start = sum(len(x) for x in out)
         out.append(thay)
-        ds.append({"id": v.id, "trang": v.trang, "loai": v.loai, "trang_thai": tt, "start": start,
-                   "end": start + len(thay)})
+        muc = {"id": v.id, "trang": v.trang, "loai": v.loai, "trang_thai": tt, "start": start, "end": start + len(thay)}
+        if tt in (XAC_NHAN, SUA) and _dinh_nhan_sau(thay, text[e:e + 4]):
+            out.append(",")
+            muc["het"] = muc["end"] + 1            # dấu phẩy thêm vào: ngoài giá trị, chỉ để tính lại vị trí
+        ds.append(muc)
         pos = e
     out.append(text[pos:])
     return "".join(out), ds
 
 
 _DAU = ",.;:!?)(\"'“”"
+
+
+def _dinh_nhan_sau(chu: str, sau: str) -> bool:
+    """Chữ người dùng xác nhận mà ngay sau là nhãn in viết hoa ("Nguyễn Văn An CCCD số…"): không có dấu ngắt thì bộ che tên
+    nuốt luôn nhãn vào tên. Mẫu in chỉ có dải chấm ở chỗ đó nên phải thêm dấu phẩy."""
+    s = sau.lstrip(" \t")
+    return chu[-1:].isalpha() and s != sau and s[:1].isupper()
 
 
 def _loi(text: str, s: int, e: int) -> tuple[int, int]:
@@ -469,7 +479,7 @@ def goi_y(doc: dict[str, Any]) -> dict[int, Optional[dict[str, Any]]]:
             x0, y0, x1, y1 = doc["khung"][v.id]
             if x1 - x0 < 4 or y1 - y0 < 4:
                 raise ValueError("vùng quá nhỏ")
-            g = V.to_suggestion(V.recognize(V.trim_to_ink(img.crop((x0, y0, x1, y1)))), v.chu_ocr, v.ly_do)
+            g = V.to_suggestion(V.recognize(V.trim_to_ink(img.crop((x0, y0, x1, y1)))), v.chu_ocr, v.nhan)
             cache[v.id] = {"chu_may_doc": g.text, "o_so": g.so, "dien_san": g.dien_san, "doc_kem": g.doc_kem}
         except Exception as e:  # noqa: BLE001 — một vùng lỗi không chặn vùng khác; không log chữ
             print(f"[Handwriting] gợi ý lỗi ở một vùng: {type(e).__name__}")

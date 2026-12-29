@@ -108,10 +108,11 @@ viết tay toàn bộ.
 - Sau bước đọc file, hệ thống hiện **danh sách vùng cần xác nhận**: mỗi vùng có ảnh cắt từ trang gốc, chữ OCR đọc
   được (nếu có) và ô để sửa. Vùng gồm: dòng OCR có độ tin cậy thấp, chỗ điền trên đường chấm chấm/gạch chân, chỗ có
   dấu sửa/gạch xoá, ghi chú ngoài lề.
-- Ô **số** (tiền, ngày, %, số giấy tờ) không điền sẵn khi độ tin cậy thấp: để trống bắt người dùng gõ. Ô chữ được
-  điền sẵn để sửa.
-- Người dùng có ba lựa chọn cho mỗi vùng: **Xác nhận** (đúng như ô), **Sửa** (gõ lại), **Bỏ qua** (không đọc được
-  / không quan trọng). Có nút "Xác nhận tất cả ô chữ" nhưng không có nút xác nhận hàng loạt ô số.
+- ~~Ô số không điền sẵn khi độ tin cậy thấp.~~ Từ 29/12/2026 (chủ dự án quyết định): có mô hình đọc chữ tay thì **mọi ô** đọc được đều
+  điền sẵn, kể cả tiền, ngày, %, số giấy tờ, kèm nhãn "Máy đọc, chưa xác nhận" và cảnh báo khi giá trị không hợp lệ. Không có mô hình
+  hoặc tắt cờ thì ô trống.
+- Người dùng có ba lựa chọn cho mỗi vùng: **Xác nhận** (đúng như ô), **Sửa** (gõ lại), **Không đọc được**. Mỗi ô phải
+  được bấm riêng; không có nút xác nhận hàng loạt cho bất kỳ loại ô nào.
 - Văn bản viết tay toàn bộ: hiện toàn văn OCR cạnh ảnh từng trang, cho sửa trực tiếp; khuyến nghị rõ "bạn có thể gõ
   lại nội dung" nếu chất lượng OCR thấp (tỷ lệ dòng tin cậy thấp > ngưỡng).
 - Phát hiện tầng luật dựa trên giá trị **chưa xác nhận hoặc bị bỏ qua** (kể cả ngày ký) → không kết luận "trái

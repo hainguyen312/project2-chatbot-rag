@@ -275,6 +275,7 @@ export default function ChatPage() {
   const [reviewing, setReviewing] = useState<{ chatId: string; stage: string | null } | null>(null);
   // ── Nhận hợp đồng từ ô chat (bước 4d, cờ NEXT_PUBLIC_REVIEW_CHAT_INTAKE) ──
   /** Thẻ "Kiểm tra lại trước khi rà soát" (chọn bên) sau khi bấm [Rà soát] trên thẻ tài liệu */
+  const [choLuuTay, setChoLuuTay] = useState(0);              // chỗ viết tay đã xác nhận mà chưa lưu
   const [chatPrep, setChatPrep] = useState<{ chatId: string; msgIdx: number; prep: PrepareResult; vanBan?: string } | null>(null);   // vanBan: rà soát văn bản vừa soạn, msgIdx = -1
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -2112,9 +2113,9 @@ export default function ChatPage() {
                       <div className="anim-fade-up max-w-[85%] md:max-w-[75%]">
                         {(chatPrep.prep as PrepareCoVung).vung_can_xac_nhan?.length ? (
                           <RegionsCard prep={chatPrep.prep as PrepareCoVung} busy={sending} getToken={getIdToken}
-                            onApplied={(next) => setChatPrep((cp) => (cp ? { ...cp, prep: next } : cp))} />
+                            onApplied={(next) => setChatPrep((cp) => (cp ? { ...cp, prep: next } : cp))} onChoLuu={setChoLuuTay} />
                         ) : null}
-                        <PrepareCard key={chatPrep.prep.draft_id} prep={chatPrep.prep} busy={sending} onConfirm={(c) => void runChatAnalyze(c)}
+                        <PrepareCard key={chatPrep.prep.draft_id} prep={chatPrep.prep} busy={sending} choLuu={choLuuTay} onConfirm={(c) => void runChatAnalyze(c)}
                           onCancel={() => void cancelChatPrep()} />
                       </div>
                     )}

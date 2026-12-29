@@ -27,7 +27,8 @@ BI_MAT = ("Nguyễn Văn An", "50.000.000", "001203004567")
 
 
 def _trang(lines=HOP_DONG, viet_tay=VIET_TAY, w=R.RONG_ANH, h=900):
-    """Ảnh trang + OCR giả: từ viết tay tô mực xanh trong khung từ (ink), chữ in để trắng (không có mực)."""
+    """Ảnh trang + OCR giả: chữ in là khối đen cách nhau, từ viết tay là nét mực xanh liền. OCR giả vẫn trả chữ ở chỗ
+    viết tay, như Tesseract đọc rác từ vết bút: chữ đó không được lọt vào văn bản."""
     img = Image.new("RGB", (w, h), (255, 255, 255))
     d = ImageDraw.Draw(img)
     dong = []
@@ -37,9 +38,16 @@ def _trang(lines=HOP_DONG, viet_tay=VIET_TAY, w=R.RONG_ANH, h=900):
         for t in line.split(" "):
             box = (x, y, x + 13 * len(t), y + 30)
             if (li, t) in viet_tay:
-                d.rectangle(box, fill=(30, 50, 170))
+                d.line([(px, y + (28 if k % 2 else 2)) for k, px in enumerate(range(x, box[2] + 1, 11))], fill=(30, 50, 170), width=4)
+            else:
+                for k in range(len(t)):
+                    d.rectangle([x + 13 * k, y + 5, x + 13 * k + 8, y + 28], fill=(15, 15, 15))
             words.append(R.Tu(t, box, 0.93))
             x = box[2] + 10
+            if (li, t) in viet_tay and t.endswith(","):               # dấu phẩy sau chỗ điền là chữ in của mẫu
+                d.rectangle([x, y + 22, x + 5, y + 32], fill=(15, 15, 15))
+                words.append(R.Tu(",", (x, y + 20, x + 7, y + 34), 0.93))
+                x += 17
         dong.append(words)
     return img, (lambda _img: [list(ln) for ln in dong])
 
@@ -118,8 +126,10 @@ def test_image_needs_images_flag(monkeypatch, flags):
 
 
 def test_detects_handwriting_regions_with_crops(tai_lieu):
-    assert [v.chu_ocr for v in tai_lieu.vung] == ["12", "Nguyễn Văn An,", "50.000.000"]
-    assert all("ink" in v.ly_do for v in tai_lieu.vung)
+    # "12" là từ OCR có màu bút; hai dòng dài là nét bút đã tách, chữ Tesseract đọc ở đó là rác nên bỏ hẳn
+    assert [v.chu_ocr for v in tai_lieu.vung] == ["12", R.CHO_TRONG, R.CHO_TRONG]
+    assert [v.nhan for v in tai_lieu.vung] == ["Hôm nay, ngày", "BÊN ĐẶT CỌC (Bên A): Ông", "Bên A đặt cọc cho Bên B số tiền"]
+    assert "Nguyễn" not in tai_lieu.text and "50.000.000" not in tai_lieu.text
     for v in tai_lieu.vung:
         crop = Image.open(io.BytesIO(tai_lieu.anh[v.id]))
         x0, y0, x1, y1 = tai_lieu.khung_vietocr[v.id]
@@ -156,7 +166,7 @@ def test_ghep_states(tai_lieu):
     assert [d["trang_thai"] for d in ds] == [H.CHUA] * 3
     merged, ds = H.ghep(t, vs, {ngay: (H.XAC_NHAN, None), ten: (H.SUA, "  Nguyễn   Văn  Anh "),
                                 tien: (H.BO_QUA, None)})
-    assert "ngày 12 tháng 3" in merged and "Ông Nguyễn Văn Anh, CCCD" in merged
+    assert "ngày 12 tháng 3" in merged and "Ông Nguyễn Văn Anh , CCCD" in merged
     assert "số tiền [không đọc được] đồng" in merged
     assert [d["trang_thai"] for d in ds] == [H.XAC_NHAN, H.SUA, H.BO_QUA]
     assert all(merged[d["start"]:d["end"]] in ("12", "Nguyễn Văn Anh", R.CHO_TRONG) for d in ds)
@@ -170,6 +180,19 @@ def test_ghep_invalid_confirmations_stay_unconfirmed():
     _, ds = H.ghep(R.CHO_TRONG + " x", [v], {1: (H.SUA, "   ")})
     assert ds[0]["trang_thai"] == H.CHUA
     assert H.chuan_chu("a" * 1000) == "a" * H.MAX_CHU_VUNG
+
+
+def test_confirmed_name_does_not_swallow_the_next_printed_label():
+    goc = f"Ông {R.CHO_TRONG} CCCD số 001203004567, ở {R.CHO_TRONG} Điện thoại {R.CHO_TRONG} (di động)"
+    ks, i = [], -1
+    while (i := goc.find(R.CHO_TRONG, i + 1)) >= 0:
+        ks.append(i)
+    vs = [R.Vung(k + 1, i, i + len(R.CHO_TRONG), 0, (0, 0, 1, 1), "fill", ["ink"], R.CHO_TRONG) for k, i in enumerate(ks)]
+    merged, ds = H.ghep(goc, vs, {1: (H.SUA, "Nguyễn Văn An"), 2: (H.SUA, "Hà Nội"), 3: (H.SUA, "0912345678")})
+    assert merged == "Ông Nguyễn Văn An, CCCD số 001203004567, ở Hà Nội, Điện thoại 0912345678 (di động)"
+    assert [merged[d["start"]:d["end"]] for d in ds] == ["Nguyễn Văn An", "Hà Nội", "0912345678"]
+    assert "Nguyễn Văn An" in pii.mask(merged).mapping.values()
+    assert H.ghep(goc, vs, {})[0] == goc                                  # chưa xác nhận thì không thêm gì
 
 
 def test_doc_trang_thai_drops_bad_items():
@@ -311,7 +334,8 @@ def test_prepare_confirm_analyze_flow(tai_lieu, capsys):
     assert all(d1["masked_text"][v["start"]:v["end"]] == R.CHO_TRONG for v in vs)
     assert d1["vung"] == [{k: v[k] for k in ("id", "trang", "loai", "trang_thai", "start", "end")} for v in vs]
     assert out["ngay_ky"] is None                         # ngày ký nằm ở vùng chưa xác nhận
-    assert [v["chu_ocr"] for v in vs] == ["12", "Nguyễn Văn An", "50.000.000"]   # chỉ trong response
+    assert [v["chu_ocr"] for v in vs] == ["12", "", ""]   # chỉ trong response
+    assert vs[2]["nhan"] == "Bên A đặt cọc cho Bên B số tiền" and "nhan" not in d1["vung"][2]
     assert "chu_ocr" not in json.dumps(d1["vung"])
     assert out["goi_y_chu"] is False
     assert not any(s in x for x in client.sent + [json.dumps(d1, ensure_ascii=False)] for s in BI_MAT[:2])
@@ -392,7 +416,9 @@ def test_suggestions_only_in_memory(tai_lieu, monkeypatch):
     monkeypatch.setattr(V, "recognize", lambda img, s=None: V.NhanDang(next(reads), [0.9], 0.9))
     g = v2.goi_y_vung("u1", out["draft_id"], kho=kho)["goi_y"]
     assert g["2"] == {"chu_may_doc": "Nguyễn Văn An", "o_so": False, "dien_san": "Nguyễn Văn An", "doc_kem": False}
-    assert g["3"]["o_so"] and g["3"]["dien_san"] == ""                              # ô số không bao giờ điền sẵn
+    assert g["3"]["o_so"] and g["3"]["dien_san"] == "5O.OOO.OOO"                    # số cũng điền sẵn, đúng như máy đọc
+    d = store.get("u1", out["draft_id"])
+    assert d["masked_text"].count(R.CHO_TRONG) == 3 and "5O.OOO.OOO" not in json.dumps(d, ensure_ascii=False)     # chưa xác nhận: không vào bản nháp
     assert "Nguyễn Văn An" not in json.dumps(store.get("u1", out["draft_id"]), ensure_ascii=False)
     assert v2.goi_y_vung("u1", out["draft_id"], kho=kho)["goi_y"] == g             # nhớ trong bộ nhớ, không đọc lại
     with pytest.raises(v2.V2Error):

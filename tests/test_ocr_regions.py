@@ -221,15 +221,9 @@ def test_strike_detector_and_default_off():
 
 def test_phan_tich_anh_with_fake_ocr():
     img, d = _page()
-    holder: list = []
-
-    def fake_ocr(im):
-        holder.clear()
-        holder.append([_printed(ImageDraw.Draw(im), 60, 100, 4)])
-        return [list(holder[0])]
-
+    tu = _printed(d, 60, 100, 4)
     d.line([(200, 125), (260, 100), (320, 128)], fill=(30, 50, 170), width=5)
-    page = R.phan_tich_anh(img, ocr=fake_ocr)
+    page = R.phan_tich_anh(img, ocr=lambda im: [[tu]])
     assert [w.nguon for w in page.dong[0]] == ["ocr", "muc"]
     assert R.thong_ke([page]) == {"trang": 1, "tu": 1, "ty_le_tin_cay_thap": 0.0, "muc_chua_doc": 1}
 
@@ -328,9 +322,7 @@ def test_colored_regions_margin_note_tall_kept_accent_merged():
     _nguech(d, 1080, 330, 119, cao=150)                            # ghi chú lề phải: cao 5h, chạm mép phải ảnh
     _nguech(d, 400, 120, 200)                                     # chữ tay trên dòng 1
     d.line([(470, 90), (480, 102), (490, 92), (500, 104)], fill=XANH, width=4)   # dấu ngã ngay trên chữ tay
-    rgb = np.asarray(img)
-    ink = R.mat_na_muc(rgb)
-    boxes = R.vung_mau(R.mat_na_mau(rgb, ink) & ink, dong)
+    boxes = [v.box for v in R.detect([R.phan_tich_anh(img, ocr=lambda im: [list(x) for x in dong])])[1]]
     assert any(b[0] >= 1070 and b[3] - b[1] > 4 * H for b in boxes)
     tren_dong1 = [b for b in boxes if b[1] < 160]
     assert len(tren_dong1) == 1 and tren_dong1[0][1] <= 92
@@ -353,18 +345,19 @@ def test_unread_box_joins_line_it_mostly_overlaps():
     assert len(dong) == 1 and [w.nguon for w in dong[0]] == ["ocr", "ocr", "muc"]
 
 
-def test_ocr_retried_on_original_when_cleaned_page_loses_lines():
+def test_ocr_retried_without_balancing_when_page_loses_lines():
     img, d = _page()
     dong = [[_printed(d, 60, 100 + 60 * k, 6)] for k in range(6)]
     _nguech(d, 300, 100, 300)
     goi: list = []
 
-    def fake_ocr(im):          # lượt 1 (ảnh đã gỡ mực màu): Tesseract bỏ nửa dưới trang; lượt 2 (ảnh gốc): đủ dòng
+    def fake_ocr(im):          # lượt 1 (ảnh đã cân bằng nền): Tesseract bỏ nửa dưới trang; lượt 2 (chưa cân bằng): đủ dòng
         goi.append(im)
         return [list(ln) for ln in (dong[:2] if len(goi) == 1 else dong)]
 
     page = R.phan_tich_anh(img, ocr=fake_ocr)
-    assert len(goi) == 2 and goi[1] is img
+    assert len(goi) == 2 and np.asarray(goi[0])[600, 1000].min() == 255 and np.asarray(goi[1])[600, 1000].tolist() == [250, 250, 248]
+    assert all(R.mat_na_muc(np.asarray(x))[95:135, 295:610].mean() < 0.01 for x in goi)      # cả hai lượt đều đã gỡ nét bút
     assert sum(w.nguon == "ocr" for ln in page.dong for w in ln) == 6
     in_den = R.mat_na_muc(np.asarray(img))
     assert R.ty_le_phu(in_den, dong[:2]) < 0.5 <= R.ty_le_phu(in_den, dong)
@@ -379,8 +372,8 @@ def test_color_split_flag_off_is_old_path():
     _printed(d, 60, 100, 4)
     _nguech(d, 300, 100, 300)
     goi: list = []
-    R.phan_tich_anh(img, R.NguongVung(tach_mau=False), ocr=lambda im: (goi.append(im), [[_printed(d, 60, 100, 4)]])[1])
-    assert goi == [img]
+    R.phan_tich_anh(img, R.NguongVung(tach_mau=False, can_bang=False), ocr=lambda im: (goi.append(im), [[_printed(d, 60, 100, 4)]])[1])
+    assert len(goi) == 1 and np.array_equal(np.asarray(goi[0]), np.asarray(img))
 
 
 def test_ocr_garbage_on_painted_handwriting_dropped():

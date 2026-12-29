@@ -344,7 +344,7 @@ def _xac_nhan(cl, kq, kho, muc):
 def test_partial_confirmation_only_uses_confirmed_words(kho, monkeypatch):
     cl = _dap(GIAY)
     kq = T.tu_file(cl, _scan(monkeypatch), "a.pdf", "application/pdf", **kho)
-    ten = next(v["id"] for v in kq["vung_can_xac_nhan"] if "Nguyễn" in v["chu_ocr"])
+    ten = next(v["id"] for v in kq["vung_can_xac_nhan"] if v["nhan"].startswith("Bên đặt cọc"))
     p = _xac_nhan(cl, kq, kho, [{"id": ten, "trang_thai": "sua", "chu": "Nguyễn Văn An"}])
     assert cl.gui == [] and "o" not in p                   # xác nhận xong vẫn chưa gọi mô hình
     ra = T.tu_nhap(cl, p["draft_id"], "dat_coc", **kho)

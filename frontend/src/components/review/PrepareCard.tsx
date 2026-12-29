@@ -9,8 +9,10 @@ export type PrepareChoice = { party: string; contract_type: string; ten_loai: st
  * Bước xác nhận trước khi phân tích (03-thiet-ke.md mục 1): loại hợp đồng (sửa được), "Bạn là bên nào?" (gợi ý sẵn),
  * ngày ký. Tên các bên hiển thị từ bảng ánh xạ của trình duyệt; giá trị gửi đi là nhãn che của bên.
  */
-export function PrepareCard({ prep, busy, onConfirm, onCancel }: {
+export function PrepareCard({ prep, busy, choLuu = 0, onConfirm, onCancel }: {
   prep: PrepareResult; busy: boolean; onConfirm: (c: PrepareChoice) => void; onCancel: () => void;
+  /** Số chỗ viết tay đã xác nhận mà chưa lưu: rà soát ngay thì các chỗ đó bị bỏ, nên phải lưu trước */
+  choLuu?: number;
 }) {
   const goiY = prep.cac_ben.find((b) => b.ma === prep.ben_goi_y)?.nhan ?? "";
   const [party, setParty] = useState(goiY);
@@ -127,8 +129,9 @@ export function PrepareCard({ prep, busy, onConfirm, onCancel }: {
         </p>
       )}
 
-      <div className="mt-4 flex justify-end">
-        <button type="submit" disabled={!party || busy}
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+        {choLuu > 0 && <p className="min-w-0 flex-1 basis-48 text-xs" style={{ color: "var(--text-secondary)" }}>Bạn lưu {choLuu} chỗ viết tay vừa xác nhận trước khi rà soát.</p>}
+        <button type="submit" disabled={!party || busy || choLuu > 0}
           className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}>
           {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <FileSearch size={16} aria-hidden />}

@@ -14,8 +14,8 @@ Chỉ số:
 - vùng thừa/trang: vùng nằm hẳn trong nhãn in của dòng ô hoặc trên dòng chỉ có chữ in (báo nhầm); vùng trên dòng khác (chữ ký,
   số trang, chữ viết thêm) đếm riêng;
 - viết tay lọt: ô viết tay không có vùng nào phủ, nên chữ Tesseract của ô (nếu có) đi vào văn bản như chữ in (mục tiêu 0);
-- ô số bị điền sẵn: ô đáp án loại số có vùng được điền sẵn một giá trị (phải 0), tính ở backend (`dien_san`) và sau luật
-  trình duyệt;
+- ô số được điền sẵn: ô đáp án loại số có vùng được điền sẵn một giá trị, tính ở backend (`dien_san`) và sau luật trình duyệt.
+  Trước 29/12/2026 phải là 0; từ đó mọi ô đọc được đều điền sẵn, đo đúng/sai ở `eval_handwriting_confirm.py`;
 - CER ô chữ (tham khảo): chữ gợi ý so với đáp án, lấy vùng gần đáp án nhất trên dòng ô (lạc quan, như P-030).
 
 Chạy (trong môi trường có tesseract `vie`, onnxruntime và model VietOCR; không gọi mạng):
@@ -67,9 +67,7 @@ def chu_ocr_fe(v: R.Vung) -> str:
 
 def dien_san_fe(v: R.Vung, g: Optional[dict]) -> str:
     """`dienSan` của frontend cho vùng chưa xác nhận."""
-    if not g or g["o_so"] or la_so_fe(chu_ocr_fe(v)):
-        return ""
-    return g["dien_san"]
+    return (g or {}).get("dien_san") or ""
 
 
 # ---------- Chấm ----------
@@ -207,7 +205,8 @@ def score(pdfs: Path, suggest: bool) -> dict[str, Any]:
                    "prefill_be": [r["be"] for r in hits if r["be"]], "prefill_fe": [r["fe"] for r in hits if r["fe"]],
                    "prefill_fe_goc": [r["fe_goc"] for r in hits if r["fe_goc"]],
                    "hits": [{"fe": r["fe"], "min": r["min"], "truoc": r["truoc"], "ly_do": r["ly_do"], "loai": r["loai"],
-                             "chu_ocr": chu_ocr_fe(r["v"]), "goi_y": (r["g"] or {}).get("chu_may_doc")} for r in hits]}
+                             "chu_ocr": chu_ocr_fe(r["v"]), "goi_y": (r["g"] or {}).get("chu_may_doc"), "be": r["be"],
+                             "nhan": getattr(r["v"], "nhan", "")} for r in hits]}
             if hits:
                 row["cer_tess"] = min(cer(chu_ocr_fe(r["v"]), truth) for r in hits)
                 sugg = [r["g"]["chu_may_doc"] for r in hits if r["g"]]

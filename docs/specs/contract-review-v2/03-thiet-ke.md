@@ -48,7 +48,7 @@ Hai lượt gọi API thay vì một, để người dùng chọn bên **trướ
 |---|---|---|
 | `POST /review/prepare` | (0)–(3) | `draft_id`, loại HĐ gợi ý (chính, phụ, độ tin cậy, câu trích), các bên (vai trò + nhãn che), ngày ký + câu trích, cảnh báo đọc file, `vung_can_xac_nhan` (nếu có bản scan/ảnh) |
 | `GET /review/drafts/{draft_id}/regions/{rid}.jpg` | ảnh cắt một vùng (chỉ chủ draft, hết hạn cùng draft). ~~PNG~~: JPEG vì PNG của ảnh chụp nặng 5–11 MB/trang và nén chậm (đo 22/12/2026 trên 24 PDF P-030, JPEG 0,4–0,9 MB/trang) | JPEG |
-| `GET /review/drafts/{draft_id}/regions/suggestions` | cờ `DOC_REVIEW_HANDWRITING_OCR`: gợi ý chữ VietOCR cho vùng chưa xác nhận (gọi sau khi hiện màn xác nhận, không chặn `prepare`) | `{goi_y: {id: {chu_may_doc, o_so, dien_san, doc_kem}}}` |
+| `GET /review/drafts/{draft_id}/regions/suggestions` | cờ `DOC_REVIEW_HANDWRITING_OCR`: gợi ý chữ VietOCR cho vùng chưa xác nhận (gọi sau khi hiện màn xác nhận, không chặn `prepare`) | `{goi_y: {id: {chu_may_doc, o_so, dien_san, doc_kem}}}`; `dien_san` có ở mọi ô đọc được (mục 9) |
 | `POST /review/drafts/{draft_id}/regions` | nhận trạng thái từng vùng: `xac_nhan` / `sua` (kèm chữ) / `bo_qua` | văn bản sau ghép, chạy lại (1)–(3): như `prepare` với `draft_id` **mới** và `anh_xa` mới (che lại sau ghép) |
 | `POST /review/analyze` | nhận `draft_id`, `party`, `contract_type?` (loại người dùng chọn/sửa), `signed_on?`, `save`, `save_original` → (4)–(11), SSE như hiện tại | `result` v2 |
 
@@ -282,20 +282,32 @@ Quy tắc kèm theo:
   khung từ OCR nào → vùng `[không đọc được]` ở đúng dòng (Tesseract bỏ hẳn dòng gần như toàn chữ tay; recall tổng mọi ô
   78,2% → 90,5%, `..._2b_20261222.md`). **Nét gạch xoá chồng chữ**: có bộ phát hiện nhưng mặc định tắt vì đo không đạt
   (không thêm ô nào, báo nhầm tăng). Ngưỡng và quy tắc là cấu hình (`NguongVung`), có test với ảnh mẫu.
-- Phân loại ô: `so` hoặc `chu`, như P-030 `suggest.ts`: ô số khi chữ máy đọc có chữ số, hoặc chữ số cộng chữ cái dễ
+- Loại ô: `so` hoặc `chu`, như P-030 `suggest.ts`: ô số khi chữ máy đọc có chữ số, hoặc chữ số cộng chữ cái dễ
   nhầm với số (`DOoIlSBZ`) không ít hơn các chữ cái còn lại, xét cả chữ VietOCR lẫn chữ Tesseract của vùng.
-  ~~Ô số chỉ điền sẵn khi mọi ký tự đạt độ tin cậy ≥ 0,9; còn lại để trống.~~ **Ô số không bao giờ điền sẵn**: chữ máy
-  đọc chỉ hiện cạnh ô để người dùng đối chiếu ảnh rồi tự gõ. Lý do (P-030 `eval/ocr/results/finetune.md`): model tinh
-  chỉnh tự tin như nhau khi đúng và sai (label smoothing dồn xác suất về ~0,93; trên W3, W4 số đúng có `min` 0,72–0,93,
-  số sai 0,90–0,93), không ngưỡng nào tách được; với ngưỡng 0,9 cũ vẫn có số sai cùng dạng được điền sẵn
-  (`9018967419` thay cho `9018967174`). ~~Ô chữ điền sẵn khi xác suất ký tự thấp nhất ≥ 0,15, dưới 0,5 ghi "đọc
-  kém".~~ **Ô chữ chỉ điền sẵn khi** xác suất ký tự thấp nhất ≥ 0,5, có ít nhất 2 chữ cái, và vùng không phải mực
-  Tesseract không đọc ra chữ (`khong_doc_duoc`); chữ có "%" tính là ô số. Đổi ở 4b mục 5
-  (`evaluation/results/handwriting_flow_step4b_5_*.md`): với ngưỡng 0,15, ô số bị VietOCR đọc thành chữ cái vẫn được
-  điền sẵn ("8%" → "sé p", "15" → "tổ", min 0,15–0,46), và vùng `khong_doc_duoc` cả dòng được điền phần chữ in, bỏ mất
-  số tay cùng dòng ("Lãi chậm thanh toán mỗi" cho dòng có "0,9%"). Ngưỡng chọn trên người viết W3, W4. Điền sẵn không
-  phải xác nhận.
+  Từ 29/12/2026 loại ô chỉ còn dùng cho số đo và nhãn, không quyết định điền sẵn hay không.
+- **Điền sẵn mọi ô, người dùng xác nhận từng ô** (chủ dự án, không phải luật sư, quyết định ngày 29/12/2026; thay quy tắc cũ "ô số
+  không bao giờ điền sẵn, ô chữ chỉ điền khi xác suất ≥ 0,5"): có VietOCR thì chữ máy đọc điền vào mọi ô có kết quả, kể cả số,
+  tiền, ngày, %. Không điền: đọc rỗng, chỉ ra dấu câu, hoặc chỉ ra chữ in của nhãn. Dòng có cả nhãn in và chữ tay thì chỉ điền phần chữ
+  tay. Chữ Tesseract đọc từ nét bút không bao giờ dùng để điền.
+  Rủi ro đã biết: mô hình tinh chỉnh tự tin như nhau khi đúng và sai (P-030 `eval/ocr/results/finetune.md`), không ngưỡng nào tách
+  được, và phần lớn ô điền sẵn là **sai** (số đo: `evaluation/results/handwriting_confirm_20261229.md`). Bù lại bằng ba việc: ảnh cắt
+  đúng một dòng ngay trên ô; mọi ô phải được bấm riêng; kiểm tra chéo cảnh báo tại ô. "Dễ sai" hiện khi xác suất ký tự thấp nhất < 0,5.
+- **Mỗi vùng là đúng một dòng viết tay** (`dong_viet_tay.py`): tách nét bút khỏi chữ in, chấm in, mép giấy, góc bàn; gom nét thành
+  dòng theo độ nghiêng của trang; nét dính hai dòng cắt ở chỗ mảnh, dính dày hoặc không chắc thì giữ ở cả hai dòng. Ảnh cắt ôm nét
+  của dòng, nét của dòng khác tô bằng màu nền giấy, dòng nghiêng hoặc cong thì nắn. Ảnh người dùng thấy là ảnh đưa vào VietOCR.
+- **Ảnh cho Tesseract luôn cân bằng nền** (`can_bang_nen`) và bỏ nét bút màu; còn sót nhiều chữ in thì đọc thêm ảnh chưa cân bằng, chỉ
+  lấy khi được nhiều từ tin cậy hơn hẳn. Mặt nạ mực, toạ độ, ảnh cắt vẫn từ ảnh gốc. Đọc được dưới `MIN_DOC_CHARS` ký tự thì báo
+  "Ảnh chụp chưa đủ rõ để đọc chữ…".
 - Vùng gắn với khoảng offset trong văn bản ghép, để biết phát hiện nào dựa vào vùng nào.
+
+**Màn xác nhận** (`frontend/src/components/shared/XacNhanVietTay.tsx`, dùng chung cho rà soát và sửa file):
+- Ảnh thu vừa bề ngang khung, bấm vào thì phóng to. Tiêu đề ô là nhãn in cùng dòng nếu đọc được.
+- Ô điền sẵn có nền khác và nhãn "Máy đọc, chưa xác nhận". Đang chờ thì "Đang đọc...", và không ghi đè chữ người dùng đã gõ.
+- Mỗi ô phải được bấm [Đúng], sửa rồi [Xác nhận], hoặc [Không đọc được]. **Không có nút xác nhận tất cả.** Enter xác nhận và sang ô kế.
+  Chưa xác nhận thì giá trị không rời màn này: không vào mô hình, không vào bảng soạn thảo, không làm căn cứ kết luận.
+- Kiểm tra chéo (`frontend/src/lib/kiem-tra-cheo.ts`) chỉ cảnh báo, không tự sửa: căn cước 12 số, mã số thuế (10 hoặc 13 số, chữ số
+  kiểm tra), số điện thoại, ngày có thật, % hợp lý, số tiền khớp phần bằng chữ.
+- Bản nháp hết hạn (30 phút) thì báo gửi lại file.
 
 **Ghép và trạng thái:**
 - `xac_nhan` hoặc `sua` → chữ người dùng xác nhận thay vào chỗ chữ OCR; `bo_qua` → giữ chỗ trống dạng
@@ -322,12 +334,12 @@ Quy tắc kèm theo:
 **Không làm:** OCR đám mây; gửi ảnh cho mô hình thị giác của bên thứ ba (OpenAI vision, Google…). Cách này đọc chữ
 tay tốt hơn nhưng đưa ảnh có CCCD, chữ ký ra ngoài; nếu chủ repo muốn, phải là quyết định riêng có ghi lý do, sau cờ
 riêng, và người dùng đồng ý từng lần. Gợi ý chữ bằng một model nhận dạng chữ tay chạy local (vd VietOCR) là tuỳ chọn
-P2, chỉ để điền sẵn ô chữ, phải đo trước trên bộ eval mục 05.
+P2, ~~chỉ để điền sẵn ô chữ~~ (từ 29/12/2026: mọi ô), phải đo trước trên bộ eval mục 05.
 **Đã làm ở bước 4b mục 3**: VietOCR tinh chỉnh của P-030 (ONNX fp16, onnxruntime CPU trên server,
 `services/contract_review/vietocr.py`), sau cờ `DOC_REVIEW_HANDWRITING_OCR`. Model không nằm trong repo (`models/vietocr/`
 hoặc `VIETOCR_MODEL_DIR`, Docker mount thư mục), ghim SHA-256, thiếu/sai thì không có gợi ý. Gợi ý không vào bản nháp, lịch
 sử hay log. **Giấy phép**: trọng số gốc VietOCR không ghi giấy phép, bản tinh chỉnh huấn luyện thêm trên UIT-HWDB (chỉ cho
-nghiên cứu): chỉ dùng học thuật, phi thương mại (P-030 ADR 006).
+nghiên cứu): chỉ dùng học thuật, phi thương mại (P-030 ADR 006). Các bước bật ở production: `docs/deploy/BAT-VIETOCR.md`.
 
 ## 10. Cờ bật/tắt (biến môi trường, mặc định tắt)
 

@@ -194,10 +194,12 @@ describe("bản scan", () => {
     may.nhapTep = (t) => { thu.push(t.draft_id ? `lay:${t.draft_id}` : "file"); return t.draft_id ? { ...scan({ chua_xac_nhan: ["so_tien"], o: { cho_vay_ho_ten: o("[CA_NHAN_1]") } }), anh_xa: undefined } : buocVung(); };
     may.vung = (t) => { thu.push(`xac_nhan:${t.vung.map((v) => `${v.id}${v.trang_thai}${v.chu ?? ""}`)}`); return buocVung(D2, vung("sua")); };
     await mo(); const hop = await screen.findByRole("dialog", { name: "File có chữ viết tay" });
-    expect(the()).toBeNull(); expect(hop.textContent).toContain("Gợi ý của máy, chưa được xác nhận"); expect(within(hop).queryByRole("button", { name: /tất cả/i })).toBeNull();
+    expect(the()).toBeNull(); expect(hop.textContent).toContain("Đã xác nhận 0/2"); expect(hop.textContent).not.toContain("Lê Vun Gao"); expect(within(hop).queryByRole("button", { name: /tất cả/i })).toBeNull();
     for (const i of within(hop).getAllByRole("textbox")) expect((i as HTMLInputElement).value).toBe("");           // chữ máy đoán không điền sẵn
-    fireEvent.change(within(hop).getByRole("textbox", { name: "Chữ đúng ở chỗ 1" }), { target: { value: "Lê Văn Gạo" } });
-    fireEvent.click(within(hop).getAllByRole("button", { name: "Xác nhận" })[0]); await bam(/^Lưu 1 xác nhận/);
+    fireEvent.change(within(hop).getByRole("textbox", { name: /ô 1$/ }), { target: { value: "Lê Văn Gạo" } });
+    fireEvent.click(within(hop).getAllByRole("button", { name: /^Xác nhận: / })[0]);
+    expect((within(hop).getByRole("button", { name: "Lấy thông tin vào bảng" }) as HTMLButtonElement).disabled).toBe(true);        // chưa lưu mà lấy thì mất chỗ vừa xác nhận
+    await bam(/^Lưu 1 chỗ/);
     await bam("Lấy thông tin vào bảng"); await daMo();
     expect(thu).toEqual(["file", "xac_nhan:1suaLê Văn Gạo", `lay:${D2}`]);
     expect(ban().v.so_tien).toBe(""); expect(oCua("so_tien").textContent).toContain("Chữ viết tay chưa xác nhận");

@@ -721,6 +721,7 @@ export default function ReviewPage() {
   const [result, setResult] = useState<ReviewResult | null>(null);
   /** v2: gợi ý từ /review/prepare, chờ người dùng xác nhận loại hợp đồng, bên và ngày ký */
   const [prep, setPrep] = useState<PrepareResult | null>(null);
+  const [choLuuTay, setChoLuuTay] = useState(0);           // chỗ viết tay đã xác nhận mà chưa lưu
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [items, setItems] = useState<HistoryItem[]>([]);
@@ -1097,10 +1098,10 @@ export default function ReviewPage() {
             )}
 
             {prep && !saved && !openingId && result?.trang_thai !== "chua_ho_tro" && (prep as PrepareCoVung).vung_can_xac_nhan?.length ? (
-              <RegionsCard prep={prep as PrepareCoVung} busy={busy} getToken={getIdToken} onApplied={(next) => { setError(null); setPrep(next); }} />
+              <RegionsCard prep={prep as PrepareCoVung} busy={busy} getToken={getIdToken} onApplied={(next) => { setError(null); setPrep(next); }} onChoLuu={setChoLuuTay} />
             ) : null}
             {prep && !saved && !openingId && result?.trang_thai !== "chua_ho_tro" && (
-              <PrepareCard key={prep.draft_id} prep={prep} busy={busy} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
+              <PrepareCard key={prep.draft_id} prep={prep} busy={busy} choLuu={choLuuTay} onConfirm={confirmPrepare} onCancel={() => setPrep(null)} />
             )}
 
             {busy && (
