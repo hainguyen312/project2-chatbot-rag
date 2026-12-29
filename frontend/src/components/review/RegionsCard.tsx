@@ -11,9 +11,11 @@ import {
  * chữ, hoặc bấm "Không đọc được". Vùng chưa xác nhận không được làm căn cứ kết luận "trái luật".
  * Ô số không bao giờ điền sẵn; gợi ý máy đọc chỉ hiện cạnh ô.
  */
-export function RegionsCard({ prep, busy, getToken, onApplied }: {
+export function RegionsCard({ prep, busy, getToken, onApplied, soan }: {
   prep: PrepareCoVung; busy: boolean; getToken: () => Promise<string | null>;
   onApplied: (next: PrepareCoVung) => void;
+  /** Dùng trước khi điền bảng soạn thảo: chỉ khác lời dẫn, vì ở đó không có kết luận rà soát. */
+  soan?: boolean;
 }) {
   const vung = useMemo(() => prep.vung_can_xac_nhan ?? [], [prep.vung_can_xac_nhan]);
   const [anh, setAnh] = useState<Record<number, string | null>>({});
@@ -94,7 +96,7 @@ export function RegionsCard({ prep, busy, getToken, onApplied }: {
           <h3 className="flex items-center gap-2 text-base font-semibold"><ScanText size={17} aria-hidden />Xác nhận chữ viết tay</h3>
           <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
             Bản scan có {vung.length} chỗ có thể là chữ viết tay hoặc đọc chưa rõ. Máy không đọc chắc chữ tay: hãy nhìn ảnh và
-            gõ lại đúng chữ, hoặc chọn “Không đọc được”. Chỗ chưa xác nhận sẽ không được dùng để kết luận trái luật.
+            gõ lại đúng chữ, hoặc chọn “Không đọc được”. {soan ? "Chỗ chưa xác nhận sẽ để trống trong bảng." : "Chỗ chưa xác nhận sẽ không được dùng để kết luận trái luật."}
           </p>
         </div>
         <button type="button" onClick={() => setMo((x) => !x)} aria-expanded={mo}
@@ -105,7 +107,7 @@ export function RegionsCard({ prep, busy, getToken, onApplied }: {
 
       {mo && (
         <ol className="mt-4 flex flex-col gap-3">
-          {vung.map((v) => <VungItem key={v.id} v={v} anh={anh[v.id]} g={goiY[String(v.id)]} off={off}
+          {vung.map((v) => <VungItem key={v.id} v={v} soan={soan} anh={anh[v.id]} g={goiY[String(v.id)]} off={off}
             nhap={nhap[v.id] ?? ""} chon={chon[v.id]} field={field} fieldStyle={fieldStyle}
             onNhap={(s) => { setNhap((n) => ({ ...n, [v.id]: s })); setChon((c) => { const o = { ...c }; delete o[v.id]; return o; }); }}
             onChon={(c) => setChon((x) => { const o = { ...x }; if (c) o[v.id] = c; else delete o[v.id]; return o; })} />)}
@@ -115,7 +117,7 @@ export function RegionsCard({ prep, busy, getToken, onApplied }: {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs leading-relaxed" role="status" style={{ color: con.tong ? "var(--text-secondary)" : "var(--ok-text)" }}>
           {con.tong
-            ? `Còn ${con.tong} chỗ chưa xác nhận${con.so ? `, trong đó ${con.so} ô có vẻ là số (tiền, %, ngày)` : ""}. Bạn vẫn rà soát được; hệ thống coi các chỗ này là chưa đọc được.`
+            ? `Còn ${con.tong} chỗ chưa xác nhận${con.so ? `, trong đó ${con.so} ô có vẻ là số (tiền, %, ngày)` : ""}. ${soan ? "Xác nhận xong thì bấm lưu." : "Bạn vẫn rà soát được; hệ thống coi các chỗ này là chưa đọc được."}`
             : "Đã xử lý hết các chỗ cần xác nhận."}
         </p>
         <button type="button" onClick={luu} disabled={off || !items.length}
@@ -130,8 +132,8 @@ export function RegionsCard({ prep, busy, getToken, onApplied }: {
   );
 }
 
-function VungItem({ v, anh, g, off, nhap, chon, field, fieldStyle, onNhap, onChon }: {
-  v: VungXacNhan; anh: string | null | undefined; g: GoiY | null | undefined; off: boolean; nhap: string;
+function VungItem({ v, soan, anh, g, off, nhap, chon, field, fieldStyle, onNhap, onChon }: {
+  v: VungXacNhan; soan?: boolean; anh: string | null | undefined; g: GoiY | null | undefined; off: boolean; nhap: string;
   chon: LuaChon | undefined; field: string; fieldStyle: React.CSSProperties;
   onNhap: (s: string) => void; onChon: (c: LuaChon | null) => void;
 }) {
@@ -149,12 +151,12 @@ function VungItem({ v, anh, g, off, nhap, chon, field, fieldStyle, onNhap, onCho
       </div>
       <div className="mt-2 overflow-x-auto rounded" style={{ background: "var(--bg-base)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- object URL trong bộ nhớ trang, next/image không tối ưu được */}
-        {anh ? <img src={anh} alt={`Ảnh chỗ ${v.id}, trang ${v.trang + 1}`} className="max-h-40 max-w-none" />
+        {anh ? <img src={anh} alt={`Ảnh chỗ ${v.id}, trang ${v.trang + 1}`} className={soan ? "max-h-40 max-w-full" : "max-h-40 max-w-none"} />
           : <p className="px-3 py-4 text-xs" style={{ color: "var(--text-muted)" }}>{anh === null ? "Không tải được ảnh." : "Đang tải ảnh…"}</p>}
       </div>
       {(v.chu_ocr || g?.chu_may_doc) && (
         <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-          Máy đọc: {v.chu_ocr ? <q>{v.chu_ocr}</q> : null}
+          {soan ? "Gợi ý của máy, chưa được xác nhận" : "Máy đọc"}: {v.chu_ocr ? <q>{v.chu_ocr}</q> : null}
           {g?.chu_may_doc && g.chu_may_doc !== v.chu_ocr ? <> {v.chu_ocr ? "· " : ""}gợi ý <q>{g.chu_may_doc}</q>{g.doc_kem ? " (đọc kém)" : ""}</> : null}
           {so ? " — ô số: hãy tự gõ theo ảnh, máy hay đọc sai số." : " — chỉ để tham khảo, hãy đối chiếu ảnh."}
         </p>

@@ -1,0 +1,340 @@
+### vay_d1 | vay | docx
+CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập – Tự do – Hạnh phúc
+HỢP ĐỒNG VAY TÀI SẢN
+Căn cứ Bộ luật Dân sự;
+Hôm nay, ngày {ngay_ky:03 tháng 3 năm 2027}, tại {noi_ky:xã Đo Lường, tỉnh Mẫu}, chúng tôi gồm:
+I. BÊN CHO VAY (sau đây gọi là Bên A)
+- Họ và tên: {cho_vay_ho_ten:Bành Thị Xuân}
+- Ngày sinh: 20/11/{cho_vay_nam_sinh:1973}
+- Căn cước số: {cho_vay_can_cuoc:001173000401} do Bộ Công an cấp ngày 05/05/2021
+- Nơi thường trú: {cho_vay_dia_chi:số 25 đường Đo Đạc, phường Đo Mẫu, tỉnh Mẫu}
+II. BÊN VAY (sau đây gọi là Bên B)
+- Họ và tên: {vay_ho_ten:Viên Văn Hạ}
+- Ngày sinh: 01/02/{vay_nam_sinh:1986}
+- Căn cước số: {vay_can_cuoc:001086000402} do Bộ Công an cấp ngày 06/06/2021
+- Nơi thường trú: {vay_dia_chi:thôn Cầu Mẫu, xã Đo Lường, tỉnh Mẫu}
+Điều 1. Tài sản vay
+Bên A đồng ý cho Bên B vay {so_tien:200.000.000 VNĐ} (hai trăm triệu đồng chẵn).
+Điều 2. Kỳ hạn
+Thời hạn vay: {thoi_han_kieu=theo_thang:{thoi_han_thang:18 tháng} kể từ ngày Bên B nhận tiền}.
+Điều 3. Lãi suất
+{co_lai=co:Lãi suất thoả thuận là {lai_suat:0,8%/tháng:9.6}}. Lãi chậm trả bằng 150% lãi suất trong hạn.
+Điều 4. Phương thức trả
+{cach_tra=mot_lan:Bên B trả toàn bộ tiền gốc một lần vào ngày hết hạn}; {tra_lai=hang_thang:tiền lãi trả vào ngày cuối mỗi tháng}.
+Điều 5. Trả nợ trước hạn
+Bên B được trả nợ trước hạn nhưng phải báo trước cho Bên A {bao_truoc_ngay:15 ngày}.
+Điều 6. Bên A không được đòi nợ vào ban đêm. [[ngoai]]
+BÊN CHO VAY                BÊN VAY
+
+### vay_d2 | vay | txt
+GIẤY MƯỢN TIỀN
+Người cho mượn: {cho_vay_ho_ten:Nghiêm Văn Đông}
+CCCD: {cho_vay_can_cuoc:001081000411}
+Người mượn: {vay_ho_ten:Thân Thị Thu}
+CCCD: {vay_can_cuoc:001190000412}
+Chị Thu mượn anh Đông {so_tien:15.000.000 đ} {hinh_thuc_giao=tien_mat:tiền mặt} vào ngày {ngay_giao:07/03/2027}.
+{thoi_han_kieu=khong_ky_han:Khi nào anh Đông cần thì báo chị Thu trước {bao_truoc_ngay:30 ngày} để trả}.
+{co_lai=khong:Hai bên không tính lãi}.
+Ký ngày {ngay_ky:07/03/2027}
+
+### vay_d3 | vay | pdf
+HỢP ĐỒNG VAY TIỀN
+Bên vay: Bà {vay_ho_ten:Hứa Thị Liễu}, sinh năm {vay_nam_sinh:1989}, CCCD {vay_can_cuoc:001189000421}, ngụ tại {vay_dia_chi:ấp Đo Đông, xã Đo Tây, tỉnh Mẫu}, số điện thoại {vay_dien_thoai:0900000421}.
+Bên cho vay: Ông {cho_vay_ho_ten:Thi Văn Trúc}, sinh năm {cho_vay_nam_sinh:1967}, CCCD {cho_vay_can_cuoc:001067000422}, ngụ tại {cho_vay_dia_chi:khu phố Đo Nam, phường Đo Bắc, tỉnh Mẫu}, số điện thoại {cho_vay_dien_thoai:0900000422}.
+1. Số tiền cho vay: {so_tien:70 triệu đồng:70000000}.
+2. {muc_dich:Mục đích vay: mua hàng Tết:mua hàng Tết}.
+3. Ngày giao tiền: {ngay_giao:10/03/2027}. Cách giao: {hinh_thuc_giao=chuyen_khoan:chuyển khoản} đến số tài khoản {so_tai_khoan:7770008889991} của bên vay, {ngan_hang:Ngân hàng Mẫu Bưu}.
+4. {thoi_han_kieu=den_ngay:Hạn trả: {ngay_tra:10/12/2027}}.
+5. {co_lai=co:Lãi suất {lai_suat:10%/năm:10}}, {tra_lai=cung_goc:trả cả gốc và lãi một lần khi đến hạn}.
+6. Con trai bên vay cùng chịu trách nhiệm trả nợ. [[ngoai]]
+Ngày lập hợp đồng: {ngay_ky:09/03/2027}
+
+### no_d1 | xac_nhan_no | docx
+GIẤY CAM KẾT TRẢ NỢ
+Tôi tên {vay_ho_ten:Đường Văn Tiến}, sinh năm {vay_nam_sinh:1983}, CCCD số {vay_can_cuoc:001083000431}, địa chỉ {vay_dia_chi:số 66 đường Đo Xa, phường Đo Mẫu, tỉnh Mẫu}.
+Tôi còn nợ bà {cho_vay_ho_ten:Biện Thị Phượng}, CCCD số {cho_vay_can_cuoc:001171000432}, tổng số tiền gốc là {so_tien:110.000.000 đồng}.
+Số nợ trên phát sinh từ {giay_cu=hop_dong:hợp đồng vay tiền ký ngày {ngay_giay_cu:12/08/2025}}.
+Tôi cam kết {cach_tra=mot_lan:trả đủ một lần chậm nhất là ngày {han_tra:31/12/2027}}.
+Trong thời gian này {co_lai=co:tôi chịu lãi {lai_suat:6% một năm:6}}.
+Nếu sai hẹn tôi đồng ý bán xe để trả nợ. [[ngoai]]
+Viết tại {noi_ky:phường Đo Mẫu, tỉnh Mẫu}, ngày {ngay_ky:14/03/2027}
+
+### no_d2 | xac_nhan_no | txt
+GIẤY XÁC NHẬN NỢ TIỀN
+Bên A (người cho vay): bà {cho_vay_ho_ten:Trà Thị Mỹ}, điện thoại {cho_vay_dien_thoai:0900000441}
+Bên B (người vay): ông {vay_ho_ten:Ngụy Văn Sơn}, điện thoại {vay_dien_thoai:0900000442}
+- Ngày {ngay_nhan_tien:20/10/2026} Bên B đã mượn của Bên A {goc_ban_dau:35.000.000 đồng}
+- Bên B đã trả 10.000.000 đồng, còn lại {so_tien:25.000.000 đồng}
+- {lai_cu=co:Tiền lãi còn thiếu: {lai_con_no:1.200.000 đồng}}
+- Bên B sẽ {cach_tra=hang_thang:trả góp mỗi tháng, trong {so_ky:5 kỳ}}, bắt đầu từ {ngay_ky_dau:01/05/2027}
+Lập ngày {ngay_ky:01/04/2027}
+
+### no_d3 | xac_nhan_no | pdf
+GIẤY NỢ
+Hôm nay ngày {ngay_ky:21/03/2027}, tôi là {vay_ho_ten:Khương Thị Nụ}, CCCD {vay_can_cuoc:001195000451}, xác nhận có nợ anh {cho_vay_ho_ten:Bạch Văn Lâm}, CCCD {cho_vay_can_cuoc:001088000452}, số tiền {so_tien:18.500.000 đồng}.
+{giay_cu=khong:Lúc vay hai bên không viết giấy tờ}. {tinh_trang=khong_hen:Khi vay không hẹn ngày trả}.
+Tôi sẽ {cach_tra=khi_yeu_cau:trả khi anh Lâm yêu cầu}, anh Lâm báo trước cho tôi {bao_truoc_ngay:20 ngày}.
+{co_lai=khong:Khoản nợ này không tính lãi}.
+
+### uq_d1 | uy_quyen_don_gian | docx
+GIẤY UỶ QUYỀN
+Hôm nay, ngày 02 tháng 04 năm 2027
+1. Người uỷ quyền
+Ông {uq_ho_ten:Phó Văn Thạch}, sinh năm {uq_nam_sinh:1955}, số căn cước {uq_can_cuoc:001055000461}, cư trú tại {uq_dia_chi:tổ 3, phường Đo Mẫu, tỉnh Mẫu}
+2. Người được uỷ quyền
+Bà {duq_ho_ten:Phó Thị Ngân}, sinh năm {duq_nam_sinh:1985}, số căn cước {duq_can_cuoc:001185000462}, cư trú tại {duq_dia_chi:số 8 đường Đo Dài, phường Đo Mẫu, tỉnh Mẫu}, điện thoại {duq_dien_thoai:0900000462}
+3. Việc uỷ quyền
+Ông Thạch uỷ quyền cho bà Ngân {loai_viec=nop:{mo_ta_viec:nộp hồ sơ xin cấp lại sổ hộ tịch}} tại {noi_lam:bộ phận một cửa phường Đo Mẫu}.
+4. Thù lao: {thu_lao=khong:bà Ngân không nhận thù lao}.
+5. Thời hạn: {thoi_han_kieu=xong_viec:đến khi hoàn thành việc nộp hồ sơ}.
+6. Bà Ngân {uy_quyen_lai=co:được uỷ quyền lại cho người khác}.
+
+### uq_d2 | uy_quyen_don_gian | txt
+GIẤY ỦY QUYỀN NHẬN HÀNG
+Bên ủy quyền: chị {uq_ho_ten:Trưng Thị Mai}, CCCD {uq_can_cuoc:001193000471}, SĐT {uq_dien_thoai:0900000471}
+Bên nhận ủy quyền: anh {duq_ho_ten:Tăng Văn Hiếu}, CCCD {duq_can_cuoc:001094000472}, SĐT {duq_dien_thoai:0900000472}
+Chị Mai nhờ anh Hiếu {loai_viec=hang:{mo_ta_viec:nhận kiện hàng quần áo trẻ em}} tại {noi_lam:kho giao nhận Đo Mẫu}.
+Giấy có giá trị {thoi_han_kieu=den_ngay:đến hết ngày {ngay_het_han:15/04/2027}}.
+
+### uq_d3 | uy_quyen_don_gian | pdf
+GIẤY ỦY QUYỀN
+Tôi tên là: {uq_ho_ten:Mẫn Thị Quế}
+Sinh năm: {uq_nam_sinh:1948}
+CCCD: {uq_can_cuoc:001148000481}
+Địa chỉ: {uq_dia_chi:xóm Đo Núi, xã Đo Sơn, tỉnh Mẫu}
+Tôi ủy quyền cho cháu nội là: {duq_ho_ten:Đàm Quang Huy}
+Sinh năm: {duq_nam_sinh:2001}
+CCCD: {duq_can_cuoc:001201000482}
+Địa chỉ: {duq_dia_chi:xóm Đo Núi, xã Đo Sơn, tỉnh Mẫu}
+Được thay tôi {loai_viec=nhan:{mo_ta_viec:nhận kết quả khám sức khoẻ}} tại {noi_lam:Trạm y tế xã Đo Sơn}.
+Thời gian: {thoi_han_kieu=so_thang:trong {thoi_han_thang:1 tháng}} kể từ hôm nay.
+{uy_quyen_lai=khong:Cháu tôi không được phép ủy quyền lại}.
+
+### nha_d1 | thue_nha | docx
+HỢP ĐỒNG THUÊ NHÀ Ở
+Hợp đồng này được lập ngày {ngay_ky:10/04/2027} tại {noi_ky:phường Đo Hồ, thành phố Mẫu} giữa:
+Bên cho thuê nhà (gọi tắt là Bên A): bà {cho_thue_ho_ten:Hàn Thị Tuyết}, sinh năm {cho_thue_nam_sinh:1969}, CCCD {cho_thue_can_cuoc:001169000491}, hộ khẩu thường trú {cho_thue_dia_chi:số 100 đường Đo Hồ, phường Đo Hồ, thành phố Mẫu}, điện thoại {cho_thue_dien_thoai:0900000491}
+Bên thuê nhà (gọi tắt là Bên B): ông {thue_ho_ten:Tiết Văn Minh}, sinh năm {thue_nam_sinh:1990}, CCCD {thue_can_cuoc:001090000492}, hộ khẩu thường trú {thue_dia_chi:thôn Đo Chợ, xã Đo Lường, tỉnh Mẫu}, điện thoại {thue_dien_thoai:0900000492}
+Điều 1. Đối tượng thuê
+{loai_nha=nha:Bên A cho Bên B thuê toàn bộ ngôi nhà} số {dia_chi_nha:102 đường Đo Hồ, phường Đo Hồ, thành phố Mẫu}, {dac_diem:diện tích 65 m2, 1 trệt 1 lầu}, mục đích để ở.
+Điều 2. Giá thuê và thanh toán
+2.1. Tiền thuê nhà: {gia_thue:11.500.000 đồng}/tháng, chưa gồm điện, nước, internet.
+2.2. {ky_tra=hang_thang:Bên B thanh toán mỗi tháng một lần} từ ngày 01 đến ngày 05 dương lịch, {hinh_thuc_giao=tien_mat:bằng tiền mặt}.
+2.3. {tang_gia=thoa_thuan:Giá thuê chỉ được điều chỉnh khi hai bên thoả thuận}.
+Điều 3. Thời hạn
+Thời hạn thuê: {thoi_han_thang:24 tháng}, từ {ngay_giao:15/04/2027} đến 15/04/2029.
+Điều 4. Tiền đặt cọc
+{co_coc=co:Bên B đặt cọc {tien_coc:23.000.000 đồng}}. Khi hết hợp đồng Bên A hoàn lại tiền cọc trong vòng {so_ngay_tra_coc:10 ngày}.
+Điều 5. Chấm dứt trước hạn
+{bao_truoc=ngay_60:Bên nào muốn chấm dứt sớm phải báo trước 60 ngày}.
+Điều 6. Bên B mua bảo hiểm cháy nổ cho căn nhà. [[ngoai]]
+
+### nha_d2 | thue_nha | txt
+GIẤY THUÊ PHÒNG TRỌ
+Chủ nhà: ông {cho_thue_ho_ten:Ứng Văn Phát} - ĐT: {cho_thue_dien_thoai:0900000501}
+Người thuê: em {thue_ho_ten:Đèo Thị Mây} - ĐT: {thue_dien_thoai:0900000502} - CCCD: {thue_can_cuoc:001304000502}
+Thuê {loai_nha=phong:01 phòng trọ} tại {dia_chi_nha:số 14 hẻm 3 đường Đo Lúa, phường Đo Nam, tỉnh Mẫu}, ở tối đa {so_nguoi_o:2 người}
+Giá phòng {gia_thue:1.500.000đ} một tháng, {dien_nuoc=da_gom:đã bao gồm tiền điện nước}
+Cọc {tien_coc:1.000.000đ} {co_coc=co:}
+Ở từ ngày {ngay_giao:20/04/2027}
+Không nấu ăn trong phòng [[ngoai]]
+
+### nha_d3 | thue_nha | pdf
+HỢP ĐỒNG THUÊ CĂN HỘ
+Chúng tôi gồm:
+1. Bên thuê: bà {thue_ho_ten:La Thị Vân}, CCCD {thue_can_cuoc:001197000511}
+2. Bên cho thuê: ông {cho_thue_ho_ten:Đồng Văn Thắng}, CCCD {cho_thue_can_cuoc:001076000512}
+Điều 1. {loai_nha=can_ho:Bên thuê thuê căn hộ chung cư} tại {dia_chi_nha:căn hộ 808 toà B chung cư Đo Xanh, phường Đo Hồ, thành phố Mẫu}, kèm {do_dac:tủ lạnh, máy giặt, bộ sofa}.
+Điều 2. Thời hạn là {thoi_han_thang:một năm:12}, nhận nhà ngày {ngay_giao:01/05/2027}.
+Điều 3. Giá thuê hằng tháng là {gia_thue:8.500.000 đồng}. {ky_tra=ba_thang:Bên thuê trả theo quý}. {hinh_thuc_giao=chuyen_khoan:Tiền chuyển vào tài khoản} {so_tai_khoan:2220003334445} của bên cho thuê tại {ngan_hang:Ngân hàng Mẫu Đô}.
+Điều 4. {co_coc=khong:Bên thuê không phải đặt cọc}.
+Điều 5. {tang_gia=giu_nguyen:Trong thời hạn thuê, giá thuê giữ nguyên}.
+Điều 6. Bên thuê được nuôi một con mèo. [[ngoai]]
+Ngày ký {ngay_ky:25/04/2027}
+
+### coc_d1 | dat_coc | docx
+HỢP ĐỒNG ĐẶT CỌC MUA BÁN CĂN HỘ
+Ngày {ngay_ky:05/05/2027}, tại {noi_ky:thành phố Mẫu}, hai bên gồm:
+Bên nhận cọc (Bên A): ông {nhan_ho_ten:Quan Văn Bằng}, sinh năm {nhan_nam_sinh:1974}, CCCD {nhan_can_cuoc:001074000521}, địa chỉ {nhan_dia_chi:số 11 đường Đo Sen, phường Đo Hồ, thành phố Mẫu}
+Bên đặt cọc (Bên B): bà {dat_ho_ten:Thái Thị Diễm}, sinh năm {dat_nam_sinh:1992}, CCCD {dat_can_cuoc:001192000522}, địa chỉ {dat_dia_chi:tổ 9, phường Đo Nam, tỉnh Mẫu}
+Điều 1. {loai_viec=nha_dat:Bên B đặt cọc để mua căn hộ} {mo_ta_nha_dat:căn hộ số 1502 toà C chung cư Đo Sen, diện tích 70 m2}.
+Điều 2. Giá chuyển nhượng hai bên thống nhất: {gia_du_kien:2.300.000.000 đồng}.
+Điều 3. Số tiền đặt cọc: {so_tien_coc:150.000.000 đồng}. {hinh_thuc_giao=chuyen_khoan:Bên B chuyển khoản} cho Bên A trong ngày ký.
+Điều 4. {bao_dam=giao_ket:Hai bên ký hợp đồng mua bán có công chứng trước ngày {han_ky:05/07/2027}}.
+Điều 5. {khi_xong=tru_tien:Tiền cọc được khấu trừ vào giá mua căn hộ}.
+Điều 6. Phí môi giới do Bên A chịu. [[ngoai]]
+
+### coc_d2 | dat_coc | txt
+BIÊN NHẬN TIỀN CỌC
+Tôi là {nhan_ho_ten:Sử Văn Khoa}, CCCD {nhan_can_cuoc:001079000531}, có nhận của chị {dat_ho_ten:Liêu Thị Hằng}, CCCD {dat_can_cuoc:001188000532}, số tiền đặt cọc {so_tien_coc:3.000.000 đồng} {hinh_thuc_giao=tien_mat:bằng tiền mặt}, {loai_viec=thue_nha:để thuê phòng} {mo_ta_thue:phòng số 3, số 20 đường Đo Trúc, phường Đo Nam}.
+Giá thuê là {gia_du_kien:3.000.000 đồng} một tháng.
+{bao_dam=giao_ket:Hai bên hẹn ký hợp đồng thuê vào ngày {han_ky:12/05/2027}}.
+Ngày {ngay_ky:08/05/2027}
+
+### coc_d3 | dat_coc | pdf
+THOẢ THUẬN ĐẶT CỌC
+Bên đặt cọc: Ông {dat_ho_ten:Cát Văn Nhân}
+Số căn cước: {dat_can_cuoc:001087000541}
+Bên nhận đặt cọc: Bà {nhan_ho_ten:Nhan Thị Thuỷ}
+Số căn cước: {nhan_can_cuoc:001182000542}
+1. Ông Nhân đặt cọc {so_tien_coc:2 triệu đồng:2000000} {loai_viec=dich_vu:để thuê bà Thuỷ trang trí tiệc cưới} vào ngày 20/06/2027.
+2. Tổng giá dịch vụ dự kiến {gia_du_kien:12 triệu đồng:12000000}.
+3. {khi_xong=tru_tien:Tiền cọc tính vào tiền dịch vụ}.
+4. Nếu huỷ, tiền cọc được trả lại trong {so_ngay_tra:3 ngày}.
+Lập ngày {ngay_ky:15/05/2027}
+
+### mb_d1 | mua_ban | docx
+HỢP ĐỒNG MUA BÁN ĐỒ DÙNG
+Hôm nay ngày {ngay_ky:02/06/2027}, chúng tôi gồm:
+Bên mua (Bên A): bà {mua_ho_ten:Điền Thị Sương}, sinh năm {mua_nam_sinh:1981}, CCCD {mua_can_cuoc:001181000551}, địa chỉ {mua_dia_chi:số 71 đường Đo Cau, phường Đo Hồ, thành phố Mẫu}
+Bên bán (Bên B): ông {ban_ho_ten:Hoa Văn Thuận}, sinh năm {ban_nam_sinh:1977}, CCCD {ban_can_cuoc:001077000552}, địa chỉ {ban_dia_chi:ấp Đo Kênh, xã Đo Tây, tỉnh Mẫu}
+Điều 1. Bên B bán cho Bên A {so_luong:02 chiếc} {mo_ta_hang:tủ gỗ sồi 3 cánh}, {tinh_trang=moi:hàng mới nguyên}.
+Điều 2. Tổng giá: {gia:16.000.000 đồng}. {cach_tra=tra_truoc:Bên A trả trước {tien_tra_truoc:6.000.000 đồng}, số còn lại trả khi nhận tủ}. Hình thức: {hinh_thuc_giao=chuyen_khoan:chuyển khoản}.
+Điều 3. Bên B giao tủ vào ngày {ngay_giao:12/06/2027} tại {noi_giao:số 71 đường Đo Cau, phường Đo Hồ, thành phố Mẫu}. {phi_giao=ben_ban:Bên bán trả tiền vận chuyển}.
+Điều 4. {bao_hanh=co:Bảo hành {thang_bao_hanh:12 tháng}} đối với bản lề và ray trượt.
+Điều 5. Bên B lắp đặt miễn phí tại nhà Bên A. [[ngoai]]
+
+### mb_d2 | mua_ban | txt
+GIẤY MUA BÁN MÁY TÍNH
+Tôi là {ban_ho_ten:Giản Văn Tú}, CCCD {ban_can_cuoc:001099000561}, bán cho anh {mua_ho_ten:Phí Văn Long}, CCCD {mua_can_cuoc:001096000562}, một {mo_ta_hang:máy tính xách tay Mẫu Pro 14 inch, RAM 16 GB}.
+Máy {tinh_trang=da_dung:đã qua sử dụng 1 năm}, {loi_da_biet:pin chai 15%}.
+Kèm theo {giay_to:sạc và hộp máy}.
+Giá bán {gia:11 triệu đồng:11000000}, {cach_tra=khi_nhan:anh Long trả đủ khi nhận máy}.
+Ngày {ngay_ky:06/06/2027}
+
+### mb_d3 | mua_ban | pdf
+HỢP ĐỒNG MUA BÁN TÀI SẢN
+BÊN BÁN: Bà {ban_ho_ten:Bế Thị Loan}
+Điện thoại: {ban_dien_thoai:0900000571}
+BÊN MUA: Ông {mua_ho_ten:Vương Văn Lợi}
+Điện thoại: {mua_dien_thoai:0900000572}
+Hai bên thống nhất:
+1. Món đồ: {mo_ta_hang:đàn piano điện Mẫu P-45}, số lượng {so_luong:1}, {tinh_trang=da_dung:đàn cũ}.
+2. Giá: {gia:9.800.000 đồng}. {cach_tra=tra_sau:Bên mua nhận đàn trước, trả tiền sau}, chậm nhất ngày {han_tra_sau:30/06/2027}.
+3. {bao_hanh=khong:Bên bán không bảo hành}.
+4. Bên mua không được bán lại đàn khi chưa trả đủ tiền. [[ngoai]]
+Ngày ký: {ngay_ky:10/06/2027}
+
+### xe_d1 | ban_xe | docx
+GIẤY MUA BÁN XE
+Hôm nay, ngày {ngay_ky:15/06/2027}, tại {noi_ky:xã Đo Lường, tỉnh Mẫu}
+BÊN MUA XE: bà {mua_ho_ten:Ma Thị Hiên}, sinh năm {mua_nam_sinh:1997}, CCCD {mua_can_cuoc:001197000581}, địa chỉ {mua_dia_chi:thôn Đo Làng, xã Đo Lường, tỉnh Mẫu}
+BÊN BÁN XE: ông {ban_ho_ten:Lều Văn Cường}, sinh năm {ban_nam_sinh:1979}, CCCD {ban_can_cuoc:001079000582}, địa chỉ {ban_dia_chi:số 19 đường Đo Cầu, phường Đo Mẫu, tỉnh Mẫu}
+1. Bên bán bán cho bên mua {loai_xe=xe_may:chiếc xe mô tô} {mo_ta_xe:nhãn hiệu Mẫu Blade, màu đỏ, năm sản xuất 2021}, biển số {bien_so:20B1-234.56}, số khung {so_khung:RLHMBLADE00321}, số máy {so_may:JC11E7788990}.
+2. {chu_xe=ben_ban:Xe do bên bán đứng tên đăng ký}, {vuong_mac=khong:không cầm cố, không tranh chấp}.
+3. Giá bán {gia:17.000.000 đồng}, {hinh_thuc_giao=chuyen_khoan:trả bằng chuyển khoản} {cach_tra=khi_ky:ngay khi ký giấy này}.
+4. Bên bán giao xe ngày {ngay_giao:16/06/2027}.
+5. {phi_sang_ten=ben_ban:Lệ phí trước bạ và sang tên do bên bán nộp}.
+6. Bên bán tặng bên mua hai mũ bảo hiểm. [[ngoai]]
+
+### xe_d2 | ban_xe | txt
+GIẤY BÁN XE
+Tôi là {ban_ho_ten:Bồ Thị Thắm}, CCCD {ban_can_cuoc:001184000591}, SĐT {ban_dien_thoai:0900000591}.
+Tôi có mua lại chiếc xe máy Mẫu Vision biển số {bien_so:81C1-345.67} {chu_xe=chua_sang_ten:nhưng chưa sang tên}.
+Nay {loai_xe=xe_may:tôi bán xe máy này} cho ông {mua_ho_ten:Chế Văn Hoài}, CCCD {mua_can_cuoc:001073000592}, SĐT {mua_dien_thoai:0900000592}, giá {gia:21.000.000 đồng}.
+Giao xe ngày {ngay_giao:20/06/2027}.
+Ngày {ngay_ky:19/06/2027}
+
+### xe_d3 | ban_xe | pdf
+HỢP ĐỒNG MUA BÁN XE Ô TÔ CÁ NHÂN
+I. Bên bán: ông {ban_ho_ten:Đới Văn Lương}, CCCD {ban_can_cuoc:001068000601}, trú tại {ban_dia_chi:số 200 đường Đo Biển, phường Đo Cảng, thành phố Mẫu}
+II. Bên mua: ông {mua_ho_ten:Triệu Quang Bảo}, CCCD {mua_can_cuoc:001091000602}, trú tại {mua_dia_chi:khu phố 6, phường Đo Cảng, thành phố Mẫu}
+Điều 1. Đối tượng: {loai_xe=o_to:01 xe ô tô} {mo_ta_xe:hiệu Mẫu Ranger, màu bạc, sản xuất 2018}; biển số {bien_so:15C-678.90}; số khung {so_khung:MNARANGER556677}; số máy {so_may:P4AT998877}.
+Điều 2. {so_huu=rieng:Xe là tài sản riêng của bên bán}. {vuong_mac=the_chap:Xe đang thế chấp tại ngân hàng}, bên bán sẽ tất toán trước ngày giao.
+Điều 3. Giá: {gia:520 triệu đồng:520000000}, {cach_tra=khi_nhan:thanh toán khi bàn giao xe}.
+Điều 4. Giao xe: ngày {ngay_giao:01/07/2027} tại {noi_giao:số 200 đường Đo Biển, phường Đo Cảng, thành phố Mẫu}.
+Ký ngày {ngay_ky:22/06/2027}
+
+### dv_d1 | dich_vu | docx
+HỢP ĐỒNG THUÊ DỊCH VỤ
+Ngày {ngay_ky:01/07/2027}, tại {noi_ky:phường Đo Hồ, thành phố Mẫu}, chúng tôi gồm:
+Bên thuê dịch vụ (Bên A): ông {su_dung_ho_ten:Trang Văn Lễ}, sinh năm {su_dung_nam_sinh:1970}, CCCD {su_dung_can_cuoc:001070000611}, địa chỉ {su_dung_dia_chi:số 33 đường Đo Tre, phường Đo Hồ, thành phố Mẫu}
+Bên cung cấp dịch vụ (Bên B): bà {cung_ung_ho_ten:Nhâm Thị Tâm}, sinh năm {cung_ung_nam_sinh:1994}, CCCD {cung_ung_can_cuoc:001194000612}, địa chỉ {cung_ung_dia_chi:tổ 2, phường Đo Nam, tỉnh Mẫu}
+Điều 1. Nội dung dịch vụ
+Bên B nhận {cong_viec:viết 20 bài giới thiệu món ăn cho quán của Bên A}, bàn giao {ket_qua:20 bài viết, mỗi bài kèm 1 ảnh}.
+Điều 2. Tiến độ
+Bên B bắt đầu ngày {ngay_bat_dau:05/07/2027} và hoàn thành trước ngày {han_ban_giao:05/08/2027}.
+Điều 3. Phí dịch vụ
+Phí dịch vụ {cach_tinh=tron_goi:trọn gói {thu_lao:6.000.000 đồng}}, ứng trước {tam_ung:2.000.000 đồng}. Bên A thanh toán phần còn lại trong {so_ngay_tra:7 ngày} kể từ khi nghiệm thu {hinh_thuc_giao=tien_mat:bằng tiền mặt}.
+Điều 4. Bên A phản hồi trong {ngay_xem:3 ngày}; Bên B sửa bài không quá {so_lan_sua:3 lần}.
+Điều 5. {san_pham=so_huu:Bản quyền bài viết thuộc về bên thuê dịch vụ}.
+Điều 6. Bên B không viết bài cho quán khác trong cùng phường. [[ngoai]]
+
+### dv_d2 | dich_vu | txt
+HỢP ĐỒNG DỊCH VỤ DỌN NHÀ
+Khách hàng: cô {su_dung_ho_ten:Lữ Thị Hoàn}, ĐT {su_dung_dien_thoai:0900000621}
+Người cung cấp dịch vụ: chị {cung_ung_ho_ten:Ngân Thị Đượm}, ĐT {cung_ung_dien_thoai:0900000622}
+Công việc: {cong_viec:lau dọn nhà, giặt rèm}
+Địa điểm: {noi_lam:số 47 đường Đo Mía, phường Đo Hồ, thành phố Mẫu}
+Tiền công: {thu_lao:300.000đ} {cach_tinh=theo_buoi:mỗi buổi}, {hinh_thuc_giao=chuyen_khoan:chuyển khoản} sau từng buổi
+{vat_tu=ben_su_dung:Khách hàng chuẩn bị dụng cụ và nước lau}
+Bắt đầu từ ngày {ngay_bat_dau:10/07/2027}
+Báo trước {bao_truoc:3 ngày} nếu muốn ngừng
+Ngày {ngay_ky:08/07/2027}
+
+### dv_d3 | dich_vu | pdf
+HỢP ĐỒNG THIẾT KẾ
+Bên A: bà {su_dung_ho_ten:Tưởng Thị Nga}, CCCD {su_dung_can_cuoc:001180000631}
+Bên B: ông {cung_ung_ho_ten:Lưu Quang Đại}, CCCD {cung_ung_can_cuoc:001095000632}
+Bên A thuê Bên B {cong_viec:thiết kế trang giới thiệu cho lớp học vẽ}.
+Điều 1. Kết quả: {ket_qua:bản thiết kế 5 trang dạng hình ảnh}.
+Điều 2. Thù lao {thu_lao:4.000.000 đồng} {cach_tinh=tron_goi:trọn gói}, trả bằng {hinh_thuc_giao=chuyen_khoan:chuyển khoản} vào tài khoản của Bên B số {so_tai_khoan:5556667778889} {ngan_hang:Ngân hàng Mẫu Sài}.
+Điều 3. Hạn bàn giao: {han_ban_giao:31/07/2027}.
+Điều 4. {san_pham=chi_dung:Bản quyền thiết kế thuộc về bên cung cấp}, Bên A được dùng không giới hạn thời gian.
+Điều 5. Bên B được đăng bản thiết kế lên trang cá nhân. [[ngoai]]
+Ký ngày {ngay_ky:12/07/2027}
+
+### ngoai_d1 | - | docx
+HỢP ĐỒNG THUÊ MẶT BẰNG KINH DOANH
+Bên cho thuê: Ông Tề Văn Cung, CCCD 001071000701
+Bên thuê: Bà Hạ Thị Nhung, CCCD 001189000702
+Điều 1. Cho thuê mặt bằng 50 m2 tại số 9 đường Đo Chợ, phường Đo Hồ, thành phố Mẫu.
+Điều 2. Giá thuê 25.000.000 đồng/tháng, đặt cọc ba tháng.
+
+### ngoai_d2 | - | txt
+GIẤY UỶ QUYỀN
+Tôi là Giáp Văn Khởi, CCCD 001059000711, uỷ quyền cho con gái là Giáp Thị Thơ, CCCD 001187000712, thay tôi nhận lương hưu hằng tháng tại bưu điện xã.
+Thời hạn uỷ quyền 12 tháng.
+Ngày 02/06/2027
+
+### ngoai_d3 | - | docx
+HỢP ĐỒNG UỶ QUYỀN
+Bên uỷ quyền: Bà Kha Thị Mơ, CCCD 001166000721
+Bên được uỷ quyền: Ông Kha Văn Bền, CCCD 001088000722
+Điều 1. Bà Mơ uỷ quyền cho ông Bền tham gia tố tụng tại Toà án trong vụ tranh chấp ranh giới đất.
+Điều 2. Thù lao uỷ quyền do hai bên tự thoả thuận.
+
+### ngoai_d4 | - | pdf
+GIẤY MUA BÁN NHÀ VIẾT TAY
+Người bán: Ông Nhữ Văn Đoài, CCCD 001063000731
+Người mua: Bà Ấu Thị Lý, CCCD 001179000732
+Tôi bán cho bà Lý căn nhà cấp 4 trên thửa đất 60 m2 tại xóm Đo Bến, xã Đo Lường, tỉnh Mẫu, giá 450.000.000 đồng.
+Bà Lý đã trả đủ tiền, tôi giao nhà ngày 10/06/2027.
+
+### ngoai_d5 | - | docx
+HỢP ĐỒNG HỢP TÁC KINH DOANH
+Bên A: Ông Phùng Văn Chấn, CCCD 001080000741
+Bên B: Ông Ngạc Văn Triển, CCCD 001082000742
+Điều 1. Hai bên góp vốn mở quán cà phê, mỗi bên 200.000.000 đồng.
+Điều 2. Lợi nhuận chia đôi, tính theo từng quý.
+
+### ngoai_d6 | - | txt
+HỢP ĐỒNG VAY TIỀN
+Bên cho vay: Công ty Cổ phần Tài chính Đo Mẫu, mã số thuế 0100000751
+Bên vay: Ông Khổng Văn Tạo, CCCD 001092000752
+Điều 1. Công ty cho ông Tạo vay 40.000.000 đồng trong 12 tháng.
+Điều 2. Lãi suất 2%/tháng tính trên dư nợ giảm dần.
+
+### ngoai_d7 | - | docx
+HỢP ĐỒNG TẶNG CHO XE MÁY
+Bên tặng cho: Bà Thiều Thị Nhạn, CCCD 001165000761
+Bên được tặng cho: Ông Thiều Văn Én, CCCD 001099000762
+Điều 1. Bà Nhạn tặng cho ông Én xe máy Mẫu Lead biển số 29H1-111.22.
+Điều 2. Ông Én không phải trả tiền.
+
+### ngoai_d8 | - | pdf
+DI CHÚC
+Tôi là Cung Văn Thọ, sinh năm 1945, CCCD 001045000771, lập di chúc trong lúc còn minh mẫn.
+Tôi để lại căn nhà tại số 2 đường Đo Xưa, phường Đo Mẫu, tỉnh Mẫu cho con trai là Cung Văn Hậu.
+Phần tiền gửi tiết kiệm chia đều cho hai con gái.

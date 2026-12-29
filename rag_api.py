@@ -1154,6 +1154,56 @@ def drafting_edit(req: DraftEditRequest, request: Request, uid: str = Depends(re
     return drafting.sua_llm.hoi(oai_client, req.loai, req.cau) or {"viec": None, "doi": []}
 
 
+def _nhap_tep_bat(uid: str) -> None:
+    if not drafting.flags.nhap_tep(uid) or not drafting.flags.loai_moi():
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+@app.post("/drafting/import")
+async def drafting_import(request: Request, file: Optional[UploadFile] = File(default=None), draft_id: str = Form(default=""), loai: str = Form(default=""),
+                          uid: str = Depends(require_login)) -> Dict[str, Any]:
+    """Cờ DRAFTING_IMPORT (drafting-v1/10): file không do VNLaw tạo → che → loại → giá trị từng ô kèm đoạn trích. `draft_id`: tiếp tục từ bản nháp
+    đã che (đã xác nhận chữ viết tay, hoặc đã chọn `loai`). Trả `anh_xa` cho trình duyệt giữ; máy chủ không lưu, không ghi log giá trị thật."""
+    _nhap_tep_bat(uid)
+    _rate_check("question", uid, request)
+    data, ten, ct = None, "", ""
+    if file is not None and file.filename:
+        data = await file.read(doc_review.MAX_UPLOAD_BYTES + 1)
+        ten, ct = file.filename, file.content_type or ""
+    usage_meter.bind(request_id=usage_meter.new_request_id(), user_id=uid, endpoint="draft_import")
+    da_tru = False
+
+    def tru_luot() -> None:
+        """Chỉ trừ trần chung khi sắp gọi mô hình, và một lần cho mỗi lượt."""
+        nonlocal da_tru
+        if not da_tru:
+            try:
+                daily_cap.consume()
+            except usage_cap.CapExceeded:
+                raise HTTPException(status_code=429, detail=usage_cap.CAP_MESSAGE)
+            except usage_cap.CapUnavailable:
+                raise HTTPException(status_code=503, detail=usage_cap.UNAVAILABLE_MESSAGE)
+            da_tru = True
+
+    chung = {"store": _review_drafts(), "owner": uid, "truoc_khi_goi": tru_luot}
+    try:
+        if data is not None:
+            return await asyncio.to_thread(drafting.nhap_tep.tu_file, oai_client, data, ten, ct, **chung)
+        return await asyncio.to_thread(drafting.nhap_tep.tu_nhap, oai_client, draft_id.strip().lower(), loai.strip(), **chung)
+    except drafting.nhap_tep.Loi as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/drafting/import/{draft_id}/{o}.jpg")
+def drafting_import_image(draft_id: str, o: str, uid: str = Depends(require_login)) -> Response:
+    """Phần trang scan quanh một ô, để người dùng đối chiếu. Chỉ chủ bản nháp, hết hạn cùng bản nháp, không lưu ở đâu ngoài bộ nhớ tiến trình."""
+    _nhap_tep_bat(uid)
+    data = drafting.nhap_tep.anh_o(uid, draft_id.strip().lower(), o)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
 @app.get("/drafting/types/{ma}")
 def drafting_type(ma: str, uid: str = Depends(require_login)) -> Dict[str, Any]:
     """Cờ DRAFTING: khai báo của một loại văn bản cho thẻ điền. Không nhận giá trị nào của thẻ, không trừ lượt hỏi."""

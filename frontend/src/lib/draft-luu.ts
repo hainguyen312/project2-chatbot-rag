@@ -14,7 +14,7 @@ export type DongY = { phien_ban: number; tieu_de: string; doan: string[]; dong_y
 /** `soan`: tài khoản này được soạn văn bản (DRAFTING_USERS ở backend); null: chưa hỏi được. */
 /** Loại soạn được, cho nút [Soạn văn bản]. */
 export type LoaiSoan = { ma: string; ten: string; mo_ta: string };
-export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null; soan: boolean | null; /** Được hỏi mô hình khi chưa hiểu câu sửa (DRAFTING_SUA_LLM). */ sua_llm?: boolean; loai?: LoaiSoan[] };
+export type TinhTrang = { ghi_duoc: boolean; con_van_ban: boolean | null; dong_y: DongY | null; soan: boolean | null; /** Được hỏi mô hình khi chưa hiểu câu sửa (DRAFTING_SUA_LLM). */ sua_llm?: boolean; /** Được gửi file không do VNLaw tạo để điền bảng (DRAFTING_IMPORT). */ nhap_tep?: boolean; loai?: LoaiSoan[] };
 export type DongLuu = { id: string; ma_the: string; loai: string; ten: string; tao_luc: string; sua_luc: string; so_phien_ban: number; mo_duoc: boolean };
 type BanLuu = { so: number; luc: string; mo_duoc: boolean; vai_tro?: string; v?: GiaTri; mau_da_doi?: boolean; o_khong_luu?: string[] };
 export type VanBanLuu = DongLuu & { ban: BanLuu[]; mau: MauVanBan | null };
@@ -77,7 +77,7 @@ export async function taiTinhTrang(uid: string, token: LayToken): Promise<TinhTr
   if (r.ok && luot === luotNguoi) ghiNho(uid, soan ? "soan" : r.d.con_van_ban === true || (r.d.con_van_ban !== false && nho) ? "van" : null);
   // Chưa kiểm được còn văn bản hay không: chỉ coi là có thể còn khi trình duyệt này từng thấy tài khoản được soạn hoặc có văn bản
   const dongY = cauDung(r.d.dong_y) ? r.d.dong_y : null;
-  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan, ...(r.ok && soan && r.d.sua_llm === true ? { sua_llm: true } : {}), ...(r.ok && soan ? { loai: docLoai(r.d.loai) } : {}) };
+  const d: TinhTrang = { ghi_duoc: r.ok && r.d.ghi_duoc === true && !!dongY, dong_y: dongY, con_van_ban: khong ? false : (r.ok ? r.d.con_van_ban : null) ?? (DRAFTING && (soan || nho) ? null : false), soan, ...(r.ok && soan && r.d.sua_llm === true ? { sua_llm: true } : {}), ...(r.ok && soan && r.d.nhap_tep === true ? { nhap_tep: true } : {}), ...(r.ok && soan ? { loai: docLoai(r.d.loai) } : {}) };
   if (tt?.uid === uid) dat(uid, d);
   return d;
 }
@@ -96,6 +96,9 @@ export function choDuocSoan(uid: string, ms = 3000): boolean | Promise<boolean> 
     nghe.add(f);
   });
 }
+/** Loại này đang bật cho tài khoản, theo điều máy chủ trả lời gần nhất. */
+export const nhapTepBat = (uid: string): boolean => tt?.uid === uid && !!tt.d?.nhap_tep;
+export const loaiDangBat = (uid: string, ma: string): boolean => tt?.uid === uid && !!tt.d?.loai?.some((l) => l.ma === ma);
 /** null: chưa biết. `uid` null: chưa đăng nhập, không hỏi. */
 export function useTinhTrang(uid: string | null, token: LayToken): TinhTrang | null {
   useEffect(() => {

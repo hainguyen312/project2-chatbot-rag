@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import math
 import re
+import threading
 import unicodedata
 from dataclasses import dataclass, field
 from typing import Optional, Sequence
@@ -701,15 +702,19 @@ def parse_tsv(tsv: str) -> list[list[Tu]]:
     return list(lines.values())
 
 
+PDFIUM_KHOA = threading.Lock()         # pdfium không an toàn đa luồng: hai yêu cầu cùng mở PDF có thể làm sập tiến trình
+
+
 def anh_tu_pdf(data: bytes, rong: int = RONG_ANH) -> list:
     """PDF → ảnh RGB từng trang, bề rộng `rong` px."""
     import pypdfium2 as pdfium
 
-    pdf = pdfium.PdfDocument(data)
-    try:
-        return [pdf[i].render(scale=rong / pdf[i].get_width()).to_pil().convert("RGB") for i in range(len(pdf))]
-    finally:
-        pdf.close()
+    with PDFIUM_KHOA:
+        pdf = pdfium.PdfDocument(data)
+        try:
+            return [pdf[i].render(scale=rong / pdf[i].get_width()).to_pil().convert("RGB") for i in range(len(pdf))]
+        finally:
+            pdf.close()
 
 
 def anh_tu_file(data: bytes, rong: int = RONG_ANH):

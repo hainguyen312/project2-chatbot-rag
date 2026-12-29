@@ -398,10 +398,11 @@ def _resolve(hits: list[_Hit]) -> list[_Hit]:
     return sorted(chosen, key=lambda h: h.start)
 
 
-def mask(text: str) -> Masked:
-    """Che `text`; nhãn đánh số theo thứ tự xuất hiện trong từng loại."""
+def mask(text: str, ten_them: Iterable[tuple[int, int]] = ()) -> Masked:
+    """Che `text`; nhãn đánh số theo thứ tự xuất hiện trong từng loại. `ten_them`: chỗ có tên người mà nơi gọi biết thêm (soạn thảo từ file);
+    luồng rà soát không truyền."""
     san = [(m.start(), m.end(), m.group(1), int(m.group(2))) for m in _NHAN_CO_SAN.finditer(text)]
-    names = _dedupe_names(_names(text))
+    names = _dedupe_names(_names(text) + [_Hit(a, b, "CA_NHAN", text[a:b], 3) for a, b in ten_them])
     hits = _resolve([h for h in _numbers(text) + _name_occurrences(text, names) if not any(h.start < e and s < h.end for s, e, _, _ in san)])
     labels: dict[tuple[str, str], str] = {}
     counters: dict[str, int] = {}

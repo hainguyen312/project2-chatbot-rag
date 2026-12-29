@@ -11,11 +11,12 @@ import { LichChonNgay } from "@/components/chat/LichChonNgay";
 import { bangChu, dongMuc, dungVanBan } from "@/lib/draft-build";
 import { docVanBan, goBan } from "@/lib/draft-doc";
 import {
-  HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, gioiHanNgay, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
+  HAI_NAM_SINH, NHAN_NGUON, VAI_TRO, canDoiChieu, catBan, chamNghin, conThieu, congThang, dienBoNho, dienSan, docBan, gioiHanNgay, goNgay, hieuLuc, homNay, kiem, kyLai, ngayISO, oDauTien,
   readMemory, theoDoiBan, tinhRa, vietNgay, vietSo, xoaBan, type BanCat, type BoNho, type MauVanBan, type TruongMau,
 } from "@/lib/draft-form";
 import { caHang, gapDuoc } from "@/lib/draft-gon";
 import { oNgoaiTep } from "@/lib/draft-tep";
+import { THEO_MAU, anhO } from "@/lib/nhap-tep";
 import { useTinhTrang } from "@/lib/draft-luu";
 import { botKhay, oNhan, tuDien, useKhay, type MucKhay } from "@/lib/chan-gui";
 import { TEN_LOAI } from "@/lib/rieng-tu";
@@ -173,13 +174,18 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
   const nay = homNay();
   const kq = useMemo(() => (mau ? kiem(mau, ban, nay) : null), [mau, ban, nay]);
   const { hien, x } = useMemo(() => (mau ? hieuLuc(mau, ban.v) : { hien: [] as TruongMau[], x: {} as Record<string, string> }), [mau, ban.v]);
-  const con = kq ? conThieu(kq) : 0;
+  const con = kq ? conThieu(kq) : 0, tep = ban.tep, doiChieu = canDoiChieu(ban, hien);
 
   const sua = (id: string, g: string) => {
     setBao(null);
     setDaGo((d) => (d[id] ? d : { ...d, [id]: true }));
     setBan((b) => { const nguon = { ...b.nguon }; delete nguon[id]; return { ...b, v: { ...b.v, [id]: g }, nguon }; });
   };
+  /** Ô của bản scan: người dùng đã so với ảnh. Nút xác nhận biến mất nên chuyển tiêu điểm sang dấu nguồn của chính ô đó. */
+  function daXem(id: string) {
+    flushSync(() => { setBao(null); setBan((b) => (b.tep ? { ...b, tep: { ...b.tep, da_xem: [...b.tep.da_xem, id] } } : b)); });
+    document.getElementById(`${gid}${id}-nguon`)?.focus();
+  }
   const chonVaiTro = (ma: string) => { setBao(null); setBan((b) => (mau ? dienBoNho(mau, nho, { ...b, vai_tro: ma }) : b)); };
 
   async function dong() {
@@ -200,6 +206,12 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
     if (!mau || !kq || dangTao) return;
     setDaBam(true);
     const id = oDauTien(mau, kq);
+    if (!id && doiChieu.length) {
+      setBao({ chu: `Chưa tạo được: còn ${doiChieu.length} ô cần đối chiếu với bản scan. Bạn xem lại rồi bấm “Đã đúng” hoặc sửa ô đó.`, loi: true });
+      document.getElementById(`${gid}${doiChieu[0]}-nguon`)?.focus({ preventScroll: true });
+      document.getElementById(`${gid}${doiChieu[0]}`)?.scrollIntoView({ block: "center" });
+      return;
+    }
     if (!id) {
       const khoi = dungVanBan(mau, ban.v);
       if (goc && goc.phien_ban_mau === mau.phien_ban && goc.vai_tro === ban.vai_tro && JSON.stringify(goc.khoi) === JSON.stringify(khoi)) {
@@ -232,7 +244,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
 
   const nhacO = (t: TruongMau) => kq?.nhac[t.id] ?? (t.tu_bo_nho === "nam_sinh" && nho.hai_nam_sinh && t.ben === ban.vai_tro && !ban.v[t.id] ? HAI_NAM_SINH : undefined);
   /** Ô đang trống, không lỗi, không có lời nhắc thì gập được. Giá trị vào ô bằng đường nào thì ô cũng tự hiện. */
-  const dangGap = (t: TruongMau) => gapDuoc(t) && !(ban.v[t.id] ?? "").trim() && !kq?.loi[t.id] && !nhacO(t);
+  const dangGap = (t: TruongMau) => gapDuoc(t) && !tep?.chua_xn.includes(t.id) && !(ban.v[t.id] ?? "").trim() && !kq?.loi[t.id] && !nhacO(t);
   function batTatNhom(khoa: string, mo: boolean, o: TruongMau[]) {
     flushSync(() => {
       setMoNhom((m) => ({ ...m, [khoa]: mo }));
@@ -246,7 +258,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
     if (!cuoi || t.nhom || cuoi.ben !== t.ben) nhom.push({ ten: t.nhom ?? mau?.vai_tro.find((r) => r.ma === t.ben)?.ten ?? "", ben: t.ben, o: [t] });
     else cuoi.o.push(t);
   }
-  const tienDo = con ? `Còn ${con} mục cần điền` : "Đã đủ thông tin cần điền";
+  const tienDo = [con && `Còn ${con} mục cần điền`, doiChieu.length && `${con ? "còn" : "Còn"} ${doiChieu.length} ô cần đối chiếu với bản scan`].filter(Boolean).join(", ") || "Đã đủ thông tin cần điền";
   /** Mẫu đổi từ lúc tạo văn bản: nêu tên ô không còn, không lặng lẽ bỏ. */
   const matO = goc && mau && goc.phien_ban_mau !== mau.phien_ban
     ? Object.entries(goc.nhan).filter(([id]) => !mau.truong.some((t) => t.id === id)).map(([, n]) => n) : null;
@@ -281,7 +293,14 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
         <>
           <div className="mt-2 space-y-1 text-[13px] leading-normal" style={{ color: "var(--text-secondary)" }}>
             {mat && <p role="status" style={{ color: "var(--text-primary)" }}>Phần bạn đã điền trước đây không còn, vì nó chỉ được giữ trong thẻ trình duyệt cũ. Bạn điền lại giúp mình nhé.</p>}
-            <p>Thông tin bạn điền chỉ nằm trên trình duyệt này.</p>
+            {tep && (
+              <>
+                <p style={{ color: "var(--text-primary)" }}><b className="font-semibold">{THEO_MAU}</b></p>
+                <p>Bạn kiểm lại từng ô có dấu “Lấy từ file”{tep.scan ? " hoặc “Cần đối chiếu”" : ""}: bấm vào dấu để xem chỗ đó trong file.</p>
+                {tep.canh_bao.map((c) => <p key={c}>{c}</p>)}
+              </>
+            )}
+            <p>{tep ? "File đã được gửi lên máy chủ để đọc, máy chủ không lưu file. Từ đây, thông tin trong bảng chỉ nằm trên trình duyệt này." : "Thông tin bạn điền chỉ nằm trên trình duyệt này."}</p>
             {!luuDuoc && <p>Khi tạo, hệ thống chỉ ghi loại văn bản và thời điểm.</p>}
             <p>Nhập tên, số giấy tờ vào ô bên dưới, không cần gõ vào tin nhắn. Đóng tab là mất phần đang điền dở. {vanBan ? "Cập nhật" : "Tạo"} xong, file Word tự tải về máy bạn.{luuDuoc ? " Tạo xong, bạn có thể tự bấm lưu văn bản vào tài khoản." : ""}</p>
             {mau.ghi_chu_the.map((g) => <p key={g}>{g}</p>)}
@@ -291,6 +310,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
             {matO && <p role="status" style={{ color: "var(--text-primary)" }}>Mẫu đã cập nhật từ lúc bạn tạo văn bản.{matO.length ? ` Mẫu mới không còn mục: ${matO.join(", ")}.` : ""}</p>}
           </div>
 
+          {!!tep?.dieu_khoan.length && <NgoaiMau ds={tep.dieu_khoan} />}
           {khay.length > 0 && <KhayGiu mau={mau} khay={khay} v={ban.v} hien={hien} onDien={(id, m) => { sua(id, m.chu); botKhay(uid, chatId, [m]); }} onBo={(m) => botKhay(uid, chatId, [m])} />}
 
           <fieldset id={`${gid}${VAI_TRO}`} data-truong={VAI_TRO} className="mt-3 min-w-0" aria-describedby={daBam && kq.thieu.includes(VAI_TRO) ? `${gid}${VAI_TRO}-loi` : undefined}>
@@ -316,7 +336,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
                     {hienRa.map((t) => (
                       <O key={t.id} t={t} goc={gid} ban={ban} x={x} ca={ca.has(t.id)}
                         loi={kq.loi[t.id] && (cham[t.id] || daBam || t.tran || t.khong_qua || t.xet_chu || t.kieu === "chon") ? kq.loi[t.id] : daBam && kq.thieu.includes(t.id) ? "Mục này cần điền." : undefined}
-                        nhac={nhacO(t)} onSua={sua} onRoi={(id) => setCham((c) => (c[id] ? c : { ...c, [id]: true }))} />
+                        nhac={nhacO(t)} onSua={sua} daGo={!!daGo[t.id]} getToken={getToken} onDaXem={doiChieu.includes(t.id) ? daXem : undefined} onRoi={(id) => setCham((c) => (c[id] ? c : { ...c, [id]: true }))} />
                     ))}
                   </div>
                   {oGap.length > 0 && (
@@ -381,6 +401,47 @@ function KhayGiu({ mau, khay, v, hien, onDien, onBo }: {
   );
 }
 
+/** Điều khoản trong file mà mẫu không có: chép nguyên văn để người dùng biết, không đưa vào văn bản. */
+function NgoaiMau({ ds }: { ds: { nhan: string; chu: string }[] }) {
+  return (
+    <details className="mt-3 rounded-lg px-3.5 py-2.5 text-sm" style={{ background: "var(--bg-hover)" }}>
+      <summary className="min-h-9 cursor-pointer content-center rounded font-medium outline-none focus-visible:shadow-[var(--focus-ring)]">{ds.length} điều khoản trong file mà mẫu không có</summary>
+      <p className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>Các đoạn dưới đây chép nguyên văn từ file và không được đưa vào văn bản mới.</p>
+      <ul className="mt-1.5 space-y-2">
+        {ds.map((d, i) => <li key={i} className="whitespace-pre-line break-words border-l-2 pl-3" style={{ borderColor: "var(--border-strong)" }}>{d.chu}</li>)}
+      </ul>
+    </details>
+  );
+}
+
+/** Dấu nguồn của ô lấy từ file: bấm để xem ảnh trang gốc (bản scan) hoặc đoạn trích. */
+function NguonTep({ t, id, tep, getToken, onDaXem }: { t: TruongMau; id: string; tep: NonNullable<BanCat["tep"]>; getToken: () => Promise<string | null>; onDaXem?: (id: string) => void }) {
+  const [mo, setMo] = useState(false), [anh, setAnh] = useState<string | null | undefined>(undefined), khoa = tep.anh[t.id];
+  useEffect(() => {
+    if (!mo || !khoa) return;
+    let song = true, url: string | null = null;
+    void anhO(getToken, tep.draft_id, khoa).then((u) => { url = u; if (song) setAnh(u); else if (u) URL.revokeObjectURL(u); });
+    return () => { song = false; if (url) URL.revokeObjectURL(url); setAnh(undefined); };
+  }, [mo, khoa, tep.draft_id, getToken]);
+  const nhan = onDaXem ? "Cần đối chiếu" : NHAN_NGUON.tep, vien = "inline-flex min-h-7 items-center rounded px-2 py-0.5 text-xs font-normal outline-none focus-visible:shadow-[var(--focus-ring)] any-pointer-coarse:min-h-10";
+  return (
+    <>
+      <button type="button" id={`${id}-nguon`} aria-expanded={mo} aria-label={`${nhan}: ${t.ten}. ${mo ? "Ẩn" : "Xem"} chỗ này trong file`} onClick={() => setMo((x) => !x)} className={`${vien} underline decoration-dotted underline-offset-2`}
+        style={onDaXem ? { background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-text)" } : { background: "var(--bg-hover)", color: "var(--text-secondary)" }}>{nhan}</button>
+      {onDaXem && <button type="button" onClick={() => onDaXem(t.id)} aria-label={`Đã đúng: ${t.ten}`} className={`${vien} font-medium`} style={phu}>Đã đúng</button>}
+      {mo && (
+        <span role="group" aria-label={`Trong file: ${t.ten}`} className="block w-full min-w-0 rounded-lg px-3 py-2 text-[13px] font-normal leading-normal" style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- object URL trong bộ nhớ trang, next/image không tối ưu được */}
+          {anh && <img src={anh} alt={`Trang gốc quanh mục ${t.ten}, có khung quanh chỗ lấy giá trị`} className="mb-1.5 block max-w-full rounded" />}
+          {khoa && anh === undefined && <span role="status" className="block">Đang tải ảnh trang gốc…</span>}
+          {khoa && anh === null && <span className="block" style={{ color: "var(--text-secondary)" }}>Ảnh trang gốc đã hết hạn lưu tạm. Bạn so với bản giấy, hoặc gửi lại file.</span>}
+          <span className="block break-words">Trong file: “{tep.trich[t.id]}”</span>
+        </span>
+      )}
+    </>
+  );
+}
+
 const BatBuoc = () => <><span aria-hidden style={{ color: "var(--danger-text)" }}> *</span><span className="sr-only"> (bắt buộc)</span></>;
 const Loi = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <p id={id} role="alert" className="mt-1 text-[13px] leading-normal" style={{ color: "var(--danger-text)" }}>{children}</p>
@@ -403,15 +464,15 @@ function LuaChonRadio({ name, ma, ten, giai_thich, chon, onChon }: {
 }
 
 /** Một ô: nhãn, nhãn nguồn, ô nhập, dòng phụ (đổi đơn vị, đọc số), nhắc, lỗi. */
-function O({ t, goc, ban, x, ca, loi, nhac, onSua, onRoi }: {
+function O({ t, goc, ban, x, ca, loi, nhac, onSua, onRoi, daGo, getToken, onDaXem }: {
   t: TruongMau; goc: string; /** Chiếm cả hàng. */ ca: boolean; ban: BanCat; x: Record<string, string>; loi?: string; nhac?: string;
-  onSua: (id: string, g: string) => void; onRoi: (id: string) => void;
+  onSua: (id: string, g: string) => void; onRoi: (id: string) => void; daGo: boolean; getToken: () => Promise<string | null>; /** Có khi ô lấy từ bản scan và chưa ai đối chiếu. */ onDaXem?: (id: string) => void;
 }) {
   const cot = ca ? "@md:col-span-2" : "";
   const id = `${goc}${t.id}`, g = ban.v[t.id] ?? "", nguon = ban.nguon[t.id];
-  const nhanNguon = nguon && g && (
-    <span className="rounded px-1.5 py-0.5 text-xs" style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>{NHAN_NGUON[nguon]}</span>
-  );
+  const tep = ban.tep, dau = (chu: string) => <span className="rounded px-1.5 py-0.5 text-xs font-normal" style={{ background: "var(--bg-hover)", color: "var(--text-secondary)" }}>{chu}</span>;
+  const nhanNguon = nguon && g ? (nguon === "tep" && tep ? <NguonTep t={t} id={id} tep={tep} getToken={getToken} onDaXem={onDaXem} /> : dau(NHAN_NGUON[nguon]))
+    : tep && !g && !daGo ? dau(tep.chua_xn.includes(t.id) ? "Chữ viết tay chưa xác nhận" : "Chưa thấy trong file") : null;
   if (t.tinh) {
     const n = tinhRa(t, x);
     return (
@@ -442,7 +503,8 @@ function O({ t, goc, ban, x, ca, loi, nhac, onSua, onRoi }: {
     const cotDeu = t.lua_chon!.some((c) => c.giai_thich) ? { gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, max(12.5rem, ${t.lua_chon!.length === 4 ? 40 : 30}%)), 1fr))` } : undefined;
     return (
       <fieldset id={id} data-truong={t.id} className={`min-w-0 ${cot}`} aria-describedby={moTa}>
-        <legend className="text-sm font-medium">{t.ten}{t.bat_buoc && <BatBuoc />} {nhanNguon}</legend>
+        <legend className="text-sm font-medium">{t.ten}{t.bat_buoc && <BatBuoc />}{!tep && <> {nhanNguon}</>}</legend>
+        {tep && nhanNguon && <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">{nhanNguon}</div>}
         <div className={`mt-1 gap-2 ${cotDeu ? "grid" : "flex flex-wrap"}`} style={cotDeu}>
           {t.lua_chon!.map((c) => <LuaChonRadio key={c.ma} name={id} {...c} chon={g === c.ma} onChon={(ma) => onSua(t.id, ma)} />)}
         </div>
