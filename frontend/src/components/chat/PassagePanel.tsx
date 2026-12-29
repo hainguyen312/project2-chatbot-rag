@@ -46,8 +46,8 @@ export function PassageFullModal({
         style={{
           background: "var(--bg-surface)",
           border: "0.5px solid var(--border-strong)",
-          // Mobile: bottom sheet chiếm tối đa 90vh
-          maxHeight: "90vh",
+          // Mobile: bottom sheet chiếm tối đa 90% vùng nhìn thấy
+          maxHeight: "90dvh",
           overflowY: "auto",
         }}
       >

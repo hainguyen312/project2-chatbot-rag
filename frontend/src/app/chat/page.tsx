@@ -1770,7 +1770,7 @@ export default function ChatPage() {
         </div>
       )}
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-3" aria-label="Các đoạn chat">
+      <nav className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3" aria-label="Các đoạn chat">
         {pinnedChats.length > 0 && (
           <>
             {sectionLabel("Đã ghim")}
@@ -1799,8 +1799,9 @@ export default function ChatPage() {
   );
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
-      <div className="mx-auto flex h-screen">
+    // dvh, không dùng vh: trên iOS nó tính cả phần nằm dưới thanh công cụ, trang cao hơn vùng nhìn thấy và bị cuộn hai lớp
+    <div className="h-dvh" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
+      <div className="mx-auto flex h-full">
 
         {/* MOBILE SIDEBAR (ngăn kéo) */}
         {mobileSidebarOpen && (
@@ -1829,10 +1830,9 @@ export default function ChatPage() {
 
         {/* DESKTOP SIDEBAR — mở: 272px · thu gọn: thanh icon 60px */}
         <aside
-          className="relative hidden shrink-0 overflow-hidden transition-[width] duration-200 ease-out md:flex"
+          className="relative hidden h-full shrink-0 overflow-hidden transition-[width] duration-200 ease-out md:flex"
           style={{
             width: sidebarOpen ? SIDEBAR_W : RAIL_W,
-            height: "100vh",
             background: "var(--bg-sidebar)",
             borderRight: "1px solid var(--border)",
           }}
@@ -1920,10 +1920,11 @@ export default function ChatPage() {
               </header>
 
               {/* Hội thoại + ô nhập. Trống: lời chào, ô nhập, gợi ý đứng giữa; có tin: ô nhập trượt xuống đáy */}
-              <div className={`flex min-h-0 flex-1 flex-col ${isEmpty ? `justify-center-safe overflow-y-auto ${hd.buoc1 ? "py-3" : "py-8"}` : ""}`}>
+              {/* Có tin: khung này chỉ cuộn khi riêng phần ô nhập đã cao hơn màn hình (nằm ngang, đang mở danh sách loại văn bản); bình thường chỉ khung tin nhắn cuộn */}
+              <div className={`relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ${isEmpty ? `justify-center-safe [&>:not(form)_button]:scroll-mb-60 [@media(max-height:500px)]:pb-0 [@media(max-height:500px)]:pt-2 [@media(max-height:500px)]:[&>:not(form)_button]:scroll-mb-48 ${hd.buoc1 ? "py-3" : "py-8"}` : ""}`}>
               {!isEmpty && activeChat ? (
               // "relative": chữ ẩn cho trình đọc màn hình trên thẻ nằm trong vùng cuộn này; không có thì chúng kéo dài cả trang và trang bị trượt lên
-              <div className={`${soanDuoc ? "relative " : ""}flex-1 overflow-y-auto`}>
+              <div className="relative flex-1 overflow-y-auto overscroll-contain">
                 <div key={activeChat._id} className="anim-fade mx-auto w-full px-4 py-6 md:py-10" style={{ maxWidth: "var(--reading-width)" }}>
                   <div className="space-y-8">
                     {missingMapNote && (
@@ -2046,7 +2047,7 @@ export default function ChatPage() {
                 <>
                 <section className={`anim-fade-up mx-auto w-full px-4 text-center ${hd.buoc1 ? "pb-4" : "pb-6 md:pb-10"}`} style={{ maxWidth: "var(--reading-width)" }}
                   aria-labelledby="empty-title">
-                  {!hd.buoc1 && <LottiePlayer src="/lottie/hero-seal.json" width={120} height={90} delay={150} className="mx-auto mb-2" />}
+                  {!hd.buoc1 && <LottiePlayer src="/lottie/hero-seal.json" width={120} height={90} delay={150} className="mx-auto mb-2 [@media(max-height:500px)]:hidden" />}
                   <h2 id="empty-title" className="font-display text-[30px] leading-[1.15] md:text-[40px]"
                     style={{ color: "var(--text-primary)" }}>
                     <TypeText parts="Bạn đang gặp vấn đề pháp lý gì?" delay={250} onceKey="chat-empty" />
@@ -2060,7 +2061,9 @@ export default function ChatPage() {
               )}
 
               {/* Input form */}
-              <form ref={composerRef} onSubmit={onSend} className="relative z-10 shrink-0 px-3 pb-3 pt-2 md:px-5 md:pb-4">
+              {/* Trang trống mà màn hình thấp: ô nhập ghim ở đáy khung cuộn, gợi ý lên trên nó, để nút gửi luôn trong màn hình.
+                  Nút ở phần cuộn có scroll-margin để đi bằng phím Tab không dừng ở sau ô nhập */}
+              <form ref={composerRef} onSubmit={onSend} className={`${isEmpty ? "sticky bottom-0 bg-[var(--bg-main)] [@media(max-height:500px)]:order-1" : "relative"} z-10 shrink-0 px-3 pb-3 pt-2 md:px-5 md:pb-4`}>
                 <div className="mx-auto w-full" style={{ maxWidth: "var(--reading-width)" }}>
                 {/* Linh vật đứng trên mép phải ô nhập, không chiếm chiều cao: hàng này chỉ cao bằng nút chọn kiểu câu hỏi,
                     phần đầu linh vật nhô lên đè nhẹ lên hội thoại. Chừa lề phải để chữ và tệp đính kèm trong hàng không chui xuống dưới nó */}
@@ -2193,7 +2196,7 @@ export default function ChatPage() {
                       placeholder={needLogin && !HUONG_DAN ? "Đăng nhập (nút ở góc trên) để bắt đầu hỏi đáp"
                         : REVIEW_IN_CHAT && attached ? "Thêm câu hỏi về văn bản (không bắt buộc)…"
                         : queryMode === "situation" ? "Kể tình huống…" : "Gõ câu hỏi…"}
-                      className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] leading-relaxed outline-none placeholder:text-[var(--text-muted)] disabled:opacity-70"
+                      className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] leading-relaxed outline-none placeholder:text-[var(--text-muted)] disabled:opacity-70 pointer-coarse:text-base"
                       style={{ color: "var(--text-primary)", minWidth: 0, boxShadow: "none" }}
                     />
                   )}
@@ -2257,7 +2260,7 @@ export default function ChatPage() {
                 {HUONG_DAN && needLogin && <DangNhapDeGui coChu={!!input.trim()} onMo={() => setMoDangNhap(true)} />}
                 <p className="mt-2 text-center text-xs" style={{ color: "var(--text-muted)" }}>
                   {REVIEW_IN_CHAT && isEmpty && !needLogin && !hd.buoc1 && (
-                    <span className="block pb-0.5">Kéo thả hoặc bấm <Paperclip size={11} className="inline align-[-1px]" aria-label="đính kèm" /> để gửi hợp đồng cần rà soát.</span>
+                    <span className="block pb-0.5 [@media(max-height:500px)]:hidden">Kéo thả hoặc bấm <Paperclip size={11} className="inline align-[-1px]" aria-label="đính kèm" /> để gửi hợp đồng cần rà soát.</span>
                   )}
                   {HUONG_DAN ? <LuuY hd={hd} ban={sending} /> : "Thông tin chỉ để tham khảo, không thay thế tư vấn của luật sư."}
                 </p>
