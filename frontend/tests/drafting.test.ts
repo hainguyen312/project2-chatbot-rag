@@ -111,11 +111,12 @@ describe("thẻ trong tin nhắn", () => {
   });
 
   it("tạo xong: khoá thẻ, một thẻ file cho mỗi văn bản, tin nhắn không có giá trị", () => {
-    const a = markCreated(mot.messages, "a");
+    const T1 = "2026-12-29T01:00:00.000Z", T2 = "2026-12-29T02:00:00.000Z", a = markCreated(mot.messages, "a", T1);
     expect(a.dau).toBe(true);
-    expect(a.messages.at(-1)).toEqual({ role: "assistant", content: "Đã tạo hợp đồng vay tiền.", kind: "draft_file", draft_file: { id: "a", loai: "vay", ten: "hợp đồng vay tiền" } });
+    expect(a.messages.at(-1)).toEqual({ role: "assistant", content: "Đã tạo hợp đồng vay tiền.", kind: "draft_file", draft_file: { id: "a", loai: "vay", ten: "hợp đồng vay tiền", tao_luc: T1 } });
     expect(openCard(a.messages)).toBeNull();
-    const sua = reopenCard(a.messages, "a", chua).messages, b = markCreated(sua, "a");
+    const sua = reopenCard(a.messages, "a", chua).messages, b = markCreated(sua, "a", T2);
+    expect(b.messages.find((m) => m.draft_file)!.draft_file).toMatchObject({ tao_luc: T1, sua_luc: T2 });
     expect([openCard(sua)?.sua, b.dau, b.messages.length]).toEqual([1, false, a.messages.length]);
   });
 

@@ -532,7 +532,7 @@ drafting_deleted: {_id: mã văn bản đã xoá, luc}
 - Xoá đoạn chat có thẻ file trỏ tới văn bản còn lưu → [Xoá cả văn bản] / [Giữ văn bản] / [Huỷ]. Xoá văn bản trước, chat sau; văn bản xoá lỗi thì giữ chat và báo.
 - Xoá tài khoản: app chưa có, làm PR riêng. Văn bản lâu không mở: chưa tự xoá.
 
-**Trang "Văn bản của tôi"** (`/documents`, PR 4b.2): hiện khi `ghi_duoc` hoặc `con_van_ban` khác `false`, kể cả khi tắt cờ; không thì gõ thẳng địa chỉ cũng chỉ được đưa về `/chat`, trang không nhắc gì tới văn bản. Mỗi dòng [Mở], [Sửa], [Tải Word], [Xoá];
+**Trang "Văn bản của tôi"** (`/documents`, PR 4b.2; từ 29/12/2026 là một khối trong trang "Lịch sử soạn thảo", mục 14): hiện khi `ghi_duoc` hoặc `con_van_ban` khác `false`, kể cả khi tắt cờ; không thì gõ thẳng địa chỉ cũng chỉ được đưa về `/chat`, trang không nhắc gì tới văn bản. Mỗi dòng [Mở], [Sửa], [Tải Word], [Xoá];
 đầu trang [Xoá tất cả] và câu về bản sao lưu 14 ngày. [Sửa] mở đoạn chat đã tạo ra văn bản; đoạn đó đã xoá thì mở
 đoạn mới có thẻ điền sẵn. Địa chỉ trang chỉ có mã thẻ và số phiên bản.
 
@@ -569,3 +569,36 @@ Chủ dự án chốt: hệ thống không lưu văn bản. File Word trên máy
 
 **Trước khi rời** (`chua-tai.ts`): còn thẻ đang điền dở, hoặc bản mới nhất chưa tải, thì trình duyệt hỏi khi đóng tab hoặc tải lại, và có hộp hỏi khi đăng xuất. Tải lại trang không mất dữ liệu nhưng
 trình duyệt không phân biệt được với đóng tab.
+
+## 14. Lịch sử soạn thảo (29/12/2026)
+
+**Quyết định 29/12/2026 của chủ dự án:** chỉ ghi đã tạo **loại văn bản nào, lúc nào**. Không lưu nội dung, không lưu file. `DRAFTING_STORAGE` tiếp tục tắt; không dùng `luu.py`, không có
+bảng mới. Mục 13 vẫn đúng: file Word trên máy người dùng là bản duy nhất.
+
+**Dữ liệu** nằm ngay trên thẻ file trong đoạn chat (`DraftFile`, `frontend/src/lib/drafting.ts`), lưu bằng PATCH đoạn chat như trước:
+
+| Trường | Khi nào ghi |
+|---|---|
+| `tao_luc` | ISO, UTC. Lần tạo đầu tiên; sau đó không đổi |
+| `sua_luc` | ISO, UTC. Mỗi lần có thêm phiên bản: cập nhật, sửa bằng lời, hoàn tác |
+| `mo_lai: true` | Mở từ file đã tải, hoặc từ văn bản lưu theo cờ cũ. Không phải tạo mới nên không có `tao_luc`, và chưa cập nhật lần nào thì không có dòng trong lịch sử |
+
+- Giờ lấy từ máy người dùng: máy sai giờ thì lịch sử sai theo.
+- Tạo lỗi thì gỡ bản và ghi lại tin nhắn như trước, vì máy chủ có thể đã nhận rồi mới mất trả lời. Mất mạng hẳn ngay lúc đó thì lần ghi lại cũng lỗi: dòng thừa (nếu có) còn tới lần lưu kế tiếp của
+  đoạn chat.
+- `historyForLLM` bỏ ba trường này trước khi gửi, nên giờ không vào prompt, bộ nhớ dài hạn hay bộ đệm ngữ nghĩa.
+- Câu trả lời về muộn không ghi đè giờ sửa bằng bản chụp cũ (`keepCards`).
+
+**`GET /api/drafting/history`** (route Next.js, đọc thẳng bảng đoạn chat): uid từ token đã xác minh, lọc theo `user_id`, projection chỉ lấy `_id` và `messages.draft_file`.
+Trả `{lich_su: [{chat_id, id, loai, ten, tao_luc, sua_luc}]}`, mới tạo trước, tối đa 200 dòng, `Cache-Control: private, no-store`. `ten` tra theo mã ở `TEN_VAN_BAN` (`draft-lich-su.ts`, có test so với
+`services/drafting/types/*.yaml`), không dùng chuỗi trong tin nhắn. Mã lạ hoặc sai dạng thì bỏ dòng, giờ sai dạng thì coi như không có giờ. **Thêm loại văn bản mới phải thêm tên vào `TEN_VAN_BAN`.**
+
+**Trang `/documents`** đổi tên thành "Lịch sử soạn thảo", lối vào ở thanh bên hiện cho người được soạn (`duocSoan`) hoặc tài khoản còn văn bản đã lưu.
+- Giờ Việt Nam. Thiếu giờ tạo thì ghi "Không rõ giờ tạo" và xếp cuối; không suy từ `updatedAt` của đoạn chat.
+- [Mở đoạn chat] dùng `/chat?id=`; đoạn chat không có trong danh sách đang giữ thì tải lại một lần, vẫn không có thì báo.
+- [Mở file đã tải] chuyển file sang trang chat qua bộ nhớ trang và mở vào đoạn chat mới. File và tên file không vào địa chỉ, `sessionStorage` hay request.
+- Văn bản lưu theo cờ cũ nằm ở khối riêng "Văn bản của tôi" bên dưới, chỉ hiện theo điều kiện ở mục 12. Giữ tên này vì câu đồng ý đã duyệt (`dong_y.yaml`) nhắc tới nó.
+
+**Xoá đoạn chat** thì dòng lịch sử mất theo. Đoạn chat có văn bản đã tạo thì luôn hỏi trước khi xoá, và hộp hỏi nói rõ điều này.
+
+**Câu chữ:** mọi chỗ từng ghi "hệ thống không lưu văn bản" dùng chung `CHI_GHI`: "Hệ thống không lưu nội dung, chỉ ghi loại văn bản và thời điểm tạo."

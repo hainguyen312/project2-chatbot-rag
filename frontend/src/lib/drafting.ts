@@ -5,6 +5,9 @@
  */
 export const DRAFTING = process.env.NEXT_PUBLIC_DRAFTING === "1";
 
+/** Nói đúng điều hệ thống giữ lại sau khi tạo văn bản. Dùng chung mọi nơi để các câu không lệch nhau. */
+export const CHI_GHI = "Hệ thống không lưu nội dung, chỉ ghi loại văn bản và thời điểm tạo.";
+
 export type DraftOption = { nhan: string; loai: string | null; viec?: "hoi" | "khac"; loi?: string; ten?: string; moi_ra_soat?: string };
 export type DraftEvent = {
   type: "draft";
@@ -53,12 +56,16 @@ export function markDraft<T extends { role: string }>(messages: T[], mark: Draft
 
 /**
  * Lịch sử gửi cho LLM: tin nhắn của lượt soạn thảo chỉ còn tên loại, không có tên người hay con số. Bản lưu chat giữ câu gốc.
- * Hai dòng ghi lại một lần sửa bằng lời (`draft_sua`) không vào lịch sử.
+ * Hai dòng ghi lại một lần sửa bằng lời (`draft_sua`) không vào lịch sử, giờ tạo và giờ sửa văn bản cũng không.
  * Không phụ thuộc cờ: tắt cờ sau khi đã dùng thì các lượt cũ vẫn được lọc. Không có dấu nào thì trả nguyên mảng.
  */
 export function historyForLLM<T extends { role: string; content: string; soan?: DraftMark }>(messages: T[]): T[] {
-  if (!messages.some((m) => m.soan || (m as { kind?: string }).kind === "draft_sua")) return messages;
-  return messages.filter((m) => (m as { kind?: string }).kind !== "draft_sua").map((m) =>
+  const tep = (m: T) => (m as { draft_file?: DraftFile }).draft_file;
+  if (!messages.some((m) => m.soan || tep(m) || (m as { kind?: string }).kind === "draft_sua")) return messages;
+  return messages.filter((m) => (m as { kind?: string }).kind !== "draft_sua").map((m) => {
+    const f = tep(m);
+    return f ? { ...m, draft_file: { id: f.id, loai: f.loai, ten: f.ten } } : m;
+  }).map((m) =>
     m.role === "user" && m.soan ? { ...m, content: m.soan.ten ? `Tôi muốn soạn ${m.soan.ten}.` : "Tôi muốn soạn một văn bản." } : m);
 }
 
@@ -76,8 +83,19 @@ export type DraftCard = {
   /** Số lần bấm [Sửa thông tin]. Có thì thẻ này đã ra văn bản: đóng thẻ là thôi sửa, văn bản vẫn còn. */
   sua?: number;
 };
-/** Thẻ file: chỉ mã văn bản (trùng mã thẻ điền) và loại. Phiên bản, nội dung đọc từ sessionStorage (lib/draft-doc.ts). */
-export type DraftFile = { id: string; loai: string; ten: string };
+/**
+ * Thẻ file: chỉ mã văn bản (trùng mã thẻ điền), loại và thời điểm. Phiên bản, nội dung đọc từ sessionStorage (lib/draft-doc.ts).
+ * Trang "Lịch sử soạn thảo" đọc từ đây (03-thiet-ke.md mục 14).
+ */
+export type DraftFile = {
+  id: string; loai: string; ten: string;
+  /** ISO, UTC. Lần tạo đầu tiên; không có ở văn bản cũ và văn bản mở lại. */
+  tao_luc?: string;
+  /** ISO, UTC. Lần gần nhất có thêm phiên bản. */
+  sua_luc?: string;
+  /** Mở lại từ file đã tải hoặc từ tài khoản: không phải lần tạo mới. */
+  mo_lai?: true;
+};
 export type DraftMessage = { role: "user" | "assistant"; content: string; kind?: string; draft?: DraftCard; draft_file?: DraftFile; moi_ra_soat?: string };
 
 /** Sửa ô bằng lời là việc của bước 6: nói thật là chưa làm được, không để người dùng tưởng ô đã đổi. */
@@ -121,20 +139,26 @@ export function patchCard<T extends DraftMessage>(messages: T[], id: string, doi
 export const closeFill = <T extends DraftMessage>(messages: T[], id: string): T[] =>
   patchCard(messages, id, { trang_thai: messages.some((m) => m.draft?.id === id && m.draft.the === "dien" && m.draft.sua) ? "da_tao" : "huy", cho: undefined });
 
+/** Văn bản `id` vừa có thêm phiên bản: ghi giờ sửa, giờ tạo giữ nguyên. */
+export const ghiSua = <T extends DraftMessage>(messages: T[], id: string, luc = new Date().toISOString()): T[] =>
+  messages.map((m) => (m.draft_file?.id === id ? { ...m, draft_file: { ...m.draft_file, sua_luc: luc } } : m));
+
 /** Bấm tạo hoặc cập nhật xong. Mỗi văn bản một thẻ file; `dau`: lần tạo đầu tiên. */
-export function markCreated<T extends DraftMessage>(messages: T[], id: string): { messages: T[]; dau: boolean } {
+export function markCreated<T extends DraftMessage>(messages: T[], id: string, luc = new Date().toISOString()): { messages: T[]; dau: boolean } {
   const d = messages.map((m) => the(m)).find((x) => x?.the === "dien" && x.id === id);
   if (!d?.loai) return { messages, dau: false };
   const ms = patchCard(messages, id, { trang_thai: "da_tao", cho: undefined }), dau = !messages.some((m) => m.draft_file?.id === id);
   const ten = d.ten ?? "văn bản";
-  return { messages: dau ? [...ms, { role: "assistant", content: `Đã tạo ${ten}.`, kind: "draft_file", draft_file: { id, loai: d.loai, ten } } as unknown as T] : ms, dau };
+  return { messages: dau ? [...ms, { role: "assistant", content: `Đã tạo ${ten}.`, kind: "draft_file", draft_file: { id, loai: d.loai, ten, tao_luc: luc } } as unknown as T] : ghiSua(ms, id, luc), dau };
 }
 
 /** Lúc chờ trả lời người dùng vẫn bấm được trên thẻ: giữ trạng thái mới nhất và thẻ file mới, không ghi đè bằng bản chụp lúc gửi. */
 export function keepCards<T extends DraftMessage>(messages: T[], latest: DraftMessage[] | undefined): T[] {
   const moi = new Map((latest ?? []).flatMap((m) => (m.draft ? [[`${m.draft.the}:${m.draft.id}`, m.draft] as const] : [])));
-  if (!moi.size) return messages;
-  const ra = messages.map((m) => (m.draft ? { ...m, draft: moi.get(`${m.draft.the}:${m.draft.id}`) ?? m.draft } : m));
+  const tep = new Map((latest ?? []).flatMap((m) => (m.draft_file ? [[m.draft_file.id, m.draft_file] as const] : [])));
+  if (!moi.size && !tep.size) return messages;
+  const ra = messages.map((m) => (m.draft ? { ...m, draft: moi.get(`${m.draft.the}:${m.draft.id}`) ?? m.draft }
+    : m.draft_file ? { ...m, draft_file: tep.get(m.draft_file.id) ?? m.draft_file } : m));
   (latest ?? []).forEach((m, i) => { if (m.draft_file && !ra.some((x) => x.draft_file?.id === m.draft_file!.id)) ra.splice(i, 0, m as T); });
   return ra;
 }

@@ -9,6 +9,7 @@ import { chuCua, phanLuu } from "@/lib/draft-build";
 import { doiMa, luuBan } from "@/lib/draft-luu";
 import { docVanBan, type VanBan } from "@/lib/draft-doc";
 import type { MauVanBan } from "@/lib/draft-form";
+import { dongLichSu, type ThoLichSu } from "@/lib/draft-lich-su";
 import { coDinhNguon, nguonSach, soiChuoi, soiGoi, traNguon, type Cap } from "./khong-lot";
 import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
@@ -53,6 +54,7 @@ const dongCua = (d: Doc) => ({ id: d.id, ma_the: d.ma_the, loai: d.loai, ten: TE
 
 function luuTru(g: Goi): Response {
   const p = g.url.replace("/api/drafting/", ""), b = g.body as Record<string, never>;
+  if (p === "history") return tra({ lich_su: dongLichSu(chats as unknown as ThoLichSu[]) });
   if (p === "storage") return tra({ ghi_duoc: ghiDuoc, con_van_ban: docs.length > 0, dong_y: ghiDuoc ? { ...DONG_Y, phien_ban: banHoi } : null, ...(duoc ? { soan: true } : {}) });
   if (p === "docs" && g.method === "GET") return tra({ van_ban: docs.map(dongCua), tiep: null });
   if (p === "docs" && g.method === "DELETE") { const da_xoa = docs.length; docs = []; return tra({ da_xoa }); }
@@ -295,7 +297,7 @@ describe("lưu vào tài khoản", () => {
     await mo("chat");
     const k2 = await soan("vay", "Bên cho vay");
     expect(within(k2).queryByRole("button", { name: /^Lưu/ })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Văn bản của tôi" })).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Lịch sử soạn thảo" }).length).toBeGreaterThan(0);      // lối vào theo quyền soạn, không theo cờ lưu
     await act(async () => { auth.nghe?.(null); }); cleanup();
 
     ghiDuoc = true; goi = [];
@@ -449,7 +451,7 @@ describe("Văn bản của tôi", () => {
     await daCo(true);
     ghiDuoc = false;
     await mo("chat");
-    expect((await screen.findAllByRole("link", { name: "Văn bản của tôi" })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole("link", { name: "Lịch sử soạn thảo" })).length).toBeGreaterThan(0);
   }, 40_000);
 });
 
@@ -503,7 +505,7 @@ describe("xoá đoạn chat có văn bản đã lưu", () => {
     const { XoaChat } = await import("@/components/chat/DraftLuu");
     chen = (g) => (g.url === "/api/drafting/docs" ? tra({ ma: "tam_loi", detail: "x" }, 503) : undefined);
     const xoa = vi.fn(async () => true);
-    render(<XoaChat uid="u1" token={async () => "t"} ten="x" the={[docs[0].ma_the]} onXoa={xoa} onDong={() => {}} />);
+    render(<XoaChat uid="u1" token={async () => "t"} ten="x" the={[docs[0].ma_the]} coLuu lichSu onXoa={xoa} onDong={() => {}} />);
     await screen.findByText(/nên chưa xoá gì/);
     expect(xoa).not.toHaveBeenCalled();
   }, 40_000);
@@ -598,7 +600,7 @@ describe("đổi người dùng trên cùng máy", () => {
     expect(chuPhien()).toBe(chan ? null : "u1");
     expect(hoiQuyen()).toBe(1);
     expect(goi.find((g) => g.url === "/api/drafting/storage")!.toan).toContain("tok-u1");
-    expect((await screen.findAllByRole("link", { name: "Văn bản của tôi" })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole("link", { name: "Lịch sử soạn thảo" })).length).toBeGreaterThan(0);
   }, 40_000);
 });
 
@@ -642,7 +644,7 @@ describe("DRAFTING_USERS: tài khoản không được soạn, trên bản build
 
     duoc = false; ghiDuoc = false; goi = [];
     await mo("chat");
-    await screen.findAllByRole("link", { name: "Văn bản của tôi" });
+    await screen.findAllByRole("link", { name: "Lịch sử soạn thảo" });
     expect(await screen.findByText("Đã tạo hợp đồng vay tiền.")).toBeTruthy();                       // tin nhắn cũ còn là chữ thường
     expect(document.querySelector("[data-truong]")).toBeNull();
     for (const ten of [/Xem văn bản/, /Sửa thông tin/, /Tải Word/, /Lưu vào tài khoản/]) expect(screen.queryByRole("button", { name: ten }), String(ten)).toBeNull();
@@ -653,7 +655,7 @@ describe("DRAFTING_USERS: tài khoản không được soạn, trên bản build
 
     sessionStorage.clear();                                                                         // máy khác: phải dựng lại từ tài khoản
     await mo("documents");
-    const dong = await screen.findByRole("listitem");
+    const dong = await within(await screen.findByRole("list", { name: "Văn bản đã lưu" })).findByRole("listitem");
     expect(within(dong).getAllByRole("button").map((b) => b.textContent)).toEqual(["Mở", "Tải Word", "Xoá"]);
     await bam(/^Mở/, dong);
     const khung = await screen.findByRole("dialog", { name: "Hợp đồng vay tiền" });
@@ -722,7 +724,7 @@ describe("DRAFTING_USERS: tài khoản không được soạn, trên bản build
     goi = [];
     await mo("chat");
     expect(await screen.findByRole("group", { name: "Hợp đồng vay tiền" })).toBeTruthy();              // thẻ file, không phải chữ thường
-    expect((await screen.findAllByRole("link", { name: "Văn bản của tôi" })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole("link", { name: "Lịch sử soạn thảo" })).length).toBeGreaterThan(0);
     expect((await hoi("Vay tiền không trả thì sao?")).ho_tro_the).toBe(true);
   }, 40_000);
 });

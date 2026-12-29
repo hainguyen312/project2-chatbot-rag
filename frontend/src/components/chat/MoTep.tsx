@@ -7,7 +7,7 @@ import { CHU_TEP, type TepDaDoc, type TepHopMau } from "@/lib/draft-tep";
 import type { MauVanBan } from "@/lib/draft-form";
 import type { DraftFile } from "@/lib/drafting";
 
-export const MO_LAI_TEP = "Văn bản đã được tải về máy bạn, hệ thống không giữ bản nào.";
+export const MO_LAI_TEP = "Nội dung nằm trong file Word bạn đã tải về, hệ thống không giữ bản nào.";
 export type ChoMoTep = { tep: TepDaDoc; mau: MauVanBan; hop: TepHopMau; the?: { chatId: string; file: DraftFile } };
 
 export function NutMoTep({ id, ban, onTep }: { id?: string; ban: boolean; onTep: (f: File) => void }) {

@@ -105,7 +105,7 @@ export function useTinhTrang(uid: string | null, token: LayToken): TinhTrang | n
   }, [uid, token]);
   return useSyncExternalStore((f) => { nghe.add(f); return () => { nghe.delete(f); }; }, () => (uid && tt?.uid === uid ? tt.d : null), () => null);
 }
-/** Mục "Văn bản của tôi" còn hiện khi đã tắt cờ lưu mà tài khoản còn văn bản, hoặc chưa kiểm được. */
+/** Khối "Văn bản của tôi" ở trang Lịch sử soạn thảo còn hiện khi đã tắt cờ lưu mà tài khoản còn văn bản, hoặc chưa kiểm được. */
 export const hienMuc = (d: TinhTrang | null) => !!d && (d.ghi_duoc || d.con_van_ban !== false);
 /** Đổi người hoặc đăng xuất: quên mọi tài khoản khác `uid`, kể cả điều trình duyệt nhớ về họ. */
 export function quenTinhTrang(uid: string | null): void {

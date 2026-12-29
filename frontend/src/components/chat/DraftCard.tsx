@@ -282,6 +282,7 @@ function FillCard({ card, uid, chatId, getToken, openId, onPatch, onCreated }: {
           <div className="mt-2 space-y-1 text-[13px] leading-normal" style={{ color: "var(--text-secondary)" }}>
             {mat && <p role="status" style={{ color: "var(--text-primary)" }}>Phần bạn đã điền trước đây không còn, vì nó chỉ được giữ trong thẻ trình duyệt cũ. Bạn điền lại giúp mình nhé.</p>}
             <p>Thông tin bạn điền chỉ nằm trên trình duyệt này.</p>
+            {!luuDuoc && <p>Khi tạo, hệ thống chỉ ghi loại văn bản và thời điểm.</p>}
             <p>Nhập tên, số giấy tờ vào ô bên dưới, không cần gõ vào tin nhắn. Đóng tab là mất phần đang điền dở. {vanBan ? "Cập nhật" : "Tạo"} xong, file Word tự tải về máy bạn.{luuDuoc ? " Tạo xong, bạn có thể tự bấm lưu văn bản vào tài khoản." : ""}</p>
             {mau.ghi_chu_the.map((g) => <p key={g}>{g}</p>)}
             {dongMuc(mau.muc) && <p>{dongMuc(mau.muc)}.</p>}

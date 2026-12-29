@@ -10,6 +10,7 @@ import VAY from "./fixtures/draft-vay.json";
 import NO from "./fixtures/draft-xac-nhan-no.json";
 import UQ from "./fixtures/draft-uy-quyen.json";
 import type { CauSua } from "./cau-sua";
+import { dongLichSu, type ThoLichSu } from "@/lib/draft-lich-su";
 
 export const MAU = { vay: VAY, xac_nhan_no: NO, uy_quyen_don_gian: UQ } as unknown as Record<string, MauVanBan>;
 export const TEN = { vay: "hợp đồng vay tiền", xac_nhan_no: "giấy xác nhận nợ", uy_quyen_don_gian: "giấy uỷ quyền" } as Record<string, string>;
@@ -40,6 +41,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
     if (method === "PATCH" || method === "PUT") Object.assign(may.chats.get(m[1])!, JSON.parse(raw));
     return ok({ chat: { ...may.chats.get(m[1])! } });
   }
+  if (url === "/api/drafting/history") return ok({ lich_su: dongLichSu([...may.chats.values()] as unknown as ThoLichSu[]) });
   if (url === "/api/drafting/storage") { if (may.cho) await may.cho; return may.soan ? ok({ ghi_duoc: false, con_van_ban: false, dong_y: null, soan: true, ...(may.loai ? { loai: may.loai } : {}), ...(may.moHinh ? { sua_llm: true } : {}) }) : ok({ detail: "Not Found" }, 404); }
   const t = /^\/api\/drafting\/types\/(\w+)$/.exec(url);
   if (t) return ok({ ...MAU[t[1]], ra_soat: null });
@@ -120,9 +122,10 @@ export const bam = async (ten: string | RegExp) => { await act(async () => { fir
 export const luong = () => may.goi.filter((g) => g.url === "/api/stream");
 export const dangHoi = () => screen.queryByRole("group", { name: "Tin nhắn chưa gửi" });
 
-/** Mọi thứ đã rời trình duyệt hoặc được ghi lại ngoài sessionStorage. */
+/** Mọi thứ đã rời trình duyệt hoặc được ghi lại ngoài sessionStorage. Giờ tạo, giờ sửa đúng dạng ISO thì bỏ ra: đó là giờ máy, có ngày trùng ngày trong thẻ mẫu. */
 export function raNgoai(): string {
-  const s = [...may.goi.filter((g) => !g.url.startsWith("/api/drafting/types/")).map((g) => g.toan), JSON.stringify([...may.chats.values()]), may.log.join("\n"), JSON.stringify({ ...localStorage })].join("\n");
+  const tho = [...may.goi.filter((g) => !g.url.startsWith("/api/drafting/types/")).map((g) => g.toan), JSON.stringify([...may.chats.values()]), may.log.join("\n"), JSON.stringify({ ...localStorage })].join("\n");
+  const s = tho.replace(/"(?:tao|sua)_luc":"\d{4}-\d\d-\d\dT[\d:.]+Z"/g, '"luc":0');
   let giaiMa = s;
   try { giaiMa = decodeURIComponent(s.replace(/%(?![0-9a-f]{2})/gi, "%25")); } catch { /* không phải địa chỉ mã hoá */ }
   return `${s}\n${giaiMa}`.normalize("NFC");
