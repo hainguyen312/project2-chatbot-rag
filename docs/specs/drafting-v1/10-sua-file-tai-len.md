@@ -18,14 +18,15 @@ Ngoại lệ về riêng tư, chủ dự án đồng ý ngày 29/12/2026: file �
 
 ```
 file → doc_scan / extract_input (có sẵn) ─ chữ ─────────────────────────┐
-                                └ scan → còn vùng viết tay? → RegionsCard ┤ (chưa gọi mô hình)
+                                └ scan → còn vùng viết tay? → xác nhận ───┤ (chưa gọi mô hình)
                                                                          ↓
         che (pii.mask, có sẵn) → loại → mô hình lấy giá trị → code kiểm → bảng (trình duyệt ghép giá trị thật)
 ```
 
 - **Đường gọi**: `POST /drafting/import` nhận file, hoặc `draft_id` của bản nháp vừa mở (đã xác nhận chữ viết tay, đã chọn loại). Trả `buoc`:
   `vung` | `chon_loai` | `chua_ho_tro` | `xong`. Bản nháp chỉ có chữ đã che, sống 30 phút, dùng kho sẵn có của rà soát.
-- **Bản scan**: dùng `RegionsCard` và `/review/drafts/{id}/regions`. Bản nháp mang dấu `soan` nên bước xác nhận không gọi mô hình. Vùng bỏ qua hoặc
+- **Bản scan**: dùng chung màn xác nhận với rà soát (`components/shared/XacNhanVietTay.tsx`) và `/review/drafts/{id}/regions`. Giá trị máy điền sẵn mà chưa
+  được bấm xác nhận thì không vào bảng. Bản nháp mang dấu `soan` nên bước xác nhận không gọi mô hình. Vùng bỏ qua hoặc
   chưa xác nhận là `[không đọc được]`, mô hình không thấy chữ đoán. Ảnh trang giữ trong bộ nhớ tiến trình cùng ảnh cắt, hết hạn cùng lúc.
 - **Loại** (`services/drafting/nhap_tep.py`, `nhap_tep.yaml`): xét tiêu đề riêng cho luồng này, không sửa `contract_review/intake.py`. Tiêu đề rõ thì
   không gọi mô hình. Không rõ thì gpt-4o-mini đoán trên bản đã che, và chỉ nhận khi code cũng thấy dấu hiệu của loại đó; còn lại người dùng chọn.

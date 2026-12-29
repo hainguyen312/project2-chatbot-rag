@@ -2,7 +2,7 @@
 /** Các bước hỏi giữa lúc gửi file và lúc mở bảng soạn thảo (docs/specs/drafting-v1/10-sua-file-tai-len.md phần B). Mọi thứ ở đây chỉ nằm trong bộ nhớ trang. */
 import { useId, useState } from "react";
 import { HopThoai, chinh, nut, phu } from "@/components/chat/HopThoai";
-import { RegionsCard } from "@/components/review/RegionsCard";
+import { XacNhanVietTay } from "@/components/shared/XacNhanVietTay";
 import type { PrepareCoVung } from "@/lib/handwriting";
 import type { KetQuaTep, TepXong } from "@/lib/nhap-tep";
 import { unmaskText } from "@/lib/review-v2";
@@ -32,7 +32,7 @@ export function HopNhapTep({ viec, ban, getToken, onVung, onTiep, onChonLoai, on
   onVung: (p: PrepareCoVung) => void; onTiep: () => void; onChonLoai: (ma: string) => void; onVai: (vai: [string, string] | null) => void;
   onRaSoat: () => void; onHoiDap?: () => void; onDong: () => void;
 }) {
-  const { kq, loi } = viec, [chon, setChon] = useState("");
+  const { kq, loi } = viec, [chon, setChon] = useState(""), [choLuu, setChoLuu] = useState(0);
   const baoLoi = loi && <p role="alert" style={{ color: "var(--danger-text)" }}>{loi}</p>;
   const huy = <button type="button" disabled={ban} className={nut} style={phu} onClick={onDong}>Thôi</button>;
   const dangDoc = ban && <p role="status" style={{ color: "var(--text-secondary)" }}>Đang lấy thông tin từ file…</p>;
@@ -40,10 +40,10 @@ export function HopNhapTep({ viec, ban, getToken, onVung, onTiep, onChonLoai, on
   if (kq.buoc === "vung") {
     const con = (kq.vung_can_xac_nhan ?? []).filter((v) => v.trang_thai === "chua_xac_nhan").length;
     return (
-      <HopThoai ten="File có chữ viết tay" khoa={ban} onDong={onDong} cacNut={<>{huy}<button type="button" disabled={ban} className={nut} style={chinh} onClick={onTiep}>Lấy thông tin vào bảng</button></>}>
-        <p>Máy không đọc chắc chữ viết tay. Bạn nhìn ảnh rồi xác nhận từng chỗ, hoặc chọn “Không đọc được” để bỏ qua. Chỗ bỏ qua hoặc chưa xác nhận thì không gửi cho mô hình AI, ô tương ứng để trống.</p>
-        <RegionsCard prep={kq} busy={ban} getToken={getToken} onApplied={onVung} soan />
-        {con > 0 && <p role="status">Còn {con} chỗ chưa lưu xác nhận. Lấy thông tin ngay thì các chỗ đó để trống.</p>}
+      <HopThoai ten="File có chữ viết tay" khoa={ban} onDong={onDong} cacNut={<>{huy}<button type="button" disabled={ban || choLuu > 0} className={nut} style={chinh} onClick={onTiep}>Lấy thông tin vào bảng</button></>}>
+        <p>Máy đọc chữ tay hay sai, nhất là số. Bạn so với ảnh rồi xác nhận từng chỗ. Chỗ chưa xác nhận hoặc không đọc được thì không gửi cho mô hình AI, ô tương ứng để trống.</p>
+        <XacNhanVietTay prep={kq} busy={ban} getToken={getToken} onApplied={onVung} onChoLuu={setChoLuu} cauConLai="Chỗ chưa xác nhận sẽ để trống trong bảng." />
+        {choLuu > 0 ? <p>Bạn lưu {choLuu} chỗ vừa xác nhận trước khi lấy thông tin.</p> : con > 0 && <p>Còn {con} chỗ chưa xác nhận. Lấy thông tin ngay thì các chỗ đó để trống.</p>}
         {baoLoi}{dangDoc}
       </HopThoai>
     );

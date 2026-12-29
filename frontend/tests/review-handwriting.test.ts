@@ -12,12 +12,12 @@ const V = (id: number, chu_ocr: string, trang_thai: VungXacNhan["trang_thai"] = 
 const G = (dien_san: string, o_so = false): GoiY => ({ chu_may_doc: dien_san || "50.000.000", o_so, dien_san, doc_kem: false });
 
 describe("chính sách điền sẵn", () => {
-  it("ô số không bao giờ điền sẵn, kể cả khi gợi ý có chữ", () => {
-    expect(dienSan(V(1, "50.000.000"), G("50.000.000"))).toBe("");
-    expect(dienSan(V(1, "Thảo"), G("8%", true))).toBe("");
-    expect(dienSan(V(1, "15O.DDD.DDD"), G("Một trăm"))).toBe("");     // chữ Tesseract dạng số → ô số
+  it("mọi ô có kết quả đều điền sẵn, kể cả số, tiền, ngày, %", () => {
+    for (const s of ["50.000.000", "8%", "12/3/2025", "001203004567"]) expect(dienSan(V(1, ""), G(s, true))).toBe(s);
   });
-  it("ô chữ điền theo gợi ý của backend; không gợi ý thì trống", () => {
+  it("chữ Tesseract không bao giờ điền vào ô; không có mô hình thì trống", () => {
+    expect(dienSan(V(1, "50.000.000"), G("", true))).toBe("");
+    expect(dienSan(V(1, "50.000.000"), undefined)).toBe("");
     expect(dienSan(V(1, "Nguyen"), G("Nguyễn Văn An"))).toBe("Nguyễn Văn An");
     expect(dienSan(V(1, "Nguyen"), G(""))).toBe("");
     expect(dienSan(V(1, "Nguyen"), null)).toBe("");
@@ -25,6 +25,8 @@ describe("chính sách điền sẵn", () => {
   it("vùng đã xử lý hiện lại chữ đã xác nhận/sửa", () => {
     expect(dienSan(V(1, "12", "xac_nhan"), null)).toBe("12");
     expect(dienSan(V(1, "Nguyen", "sua", "Nguyễn"), null)).toBe("Nguyễn");
+    expect(dienSan(V(1, "1Z", "xac_nhan", "12"), G("13"))).toBe("12");
+    expect(dienSan(V(1, "12", "bo_qua"), G("13"))).toBe("");
   });
   it("phân loại ô số như suggest.ts", () => {
     for (const s of ["50.000.000", "8%", "12/3/2025", "150.DDD.DDD"]) expect(laSo(s)).toBe(true);
@@ -41,6 +43,10 @@ describe("mục gửi backend", () => {
     });
     expect(items).toEqual([{ id: 1, trang_thai: "xac_nhan", chu: "12" }, { id: 2, trang_thai: "sua", chu: "Nguyễn Văn" },
       { id: 3, trang_thai: "bo_qua" }]);
+  });
+  it("đã lưu rồi gõ lại mà chưa xác nhận lại → về chưa xác nhận", () => {
+    expect(mucGui([V(1, "", "sua", "cũ"), V(2, "", "sua", "b")], { 2: { trang_thai: "xac_nhan", chu: "mới" } }, new Set([1])))
+      .toEqual([{ id: 1, trang_thai: "chua_xac_nhan" }, { id: 2, trang_thai: "sua", chu: "mới" }]);
   });
   it("đếm chỗ còn lại và ô số còn lại", () => {
     expect(conLai(vung)).toEqual({ tong: 4, so: 2 });

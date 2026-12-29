@@ -437,6 +437,8 @@ def extract_input(data: bytes | None, filename: str, content_type: str, url: str
 # ── Bước 4b: bản scan / ảnh, vùng viết tay cần xác nhận (03-thiet-ke.md mục 9) ──────────────────────────────────
 ANH_CHUA_DOC = ("Máy chủ chưa đọc được ảnh (chưa có bộ nhận dạng chữ). Hãy gửi bản PDF có lớp chữ, file Word, "
                 "hoặc dán nội dung văn bản.")
+HET_HAN_SCAN = "Bản nháp đã hết hạn lưu tạm (30 phút). Bạn gửi lại file nhé."
+ANH_MO = ("Ảnh chụp chưa đủ rõ để đọc chữ. Bạn chụp lại thẳng, đủ sáng, thấy trọn trang giấy, hoặc gửi file Word.")
 
 
 def doc_scan(data: Optional[bytes], filename: str, content_type: str, *, giu_trang: bool = False) -> Any:
@@ -459,6 +461,8 @@ def doc_scan(data: Optional[bytes], filename: str, content_type: str, *, giu_tra
         if tl is not None:
             print(f"[ReviewV2] OCR {tl.trang_ocr} trang, {len(tl.vung)} vùng, {tl.thong_ke}, "
                   f"{time.monotonic() - t0:.1f}s")      # chỉ số đếm
+            if len(dr._normalize(tl.text.replace(R.CHO_TRONG, " "))) < dr.MIN_DOC_CHARS:
+                raise dr.ReviewError(ANH_MO)
         return tl
     except R.OCRKhongSanSang as e:
         print(f"[ReviewV2] OCR không sẵn sàng: {e}")
@@ -525,11 +529,13 @@ def _vung_hien(hw: dict[str, Any], ds_m: list[dict[str, Any]]) -> list[dict[str,
     from services.contract_review.ocr_regions import CHO_TRONG as R_CHO
 
     chu = {v.id: H.chuan_chu(v.chu_ocr).strip(H._DAU) for v in hw["vung"]}
+    nhan = {v.id: getattr(v, "nhan", "") for v in hw["vung"]}      # nhãn in cùng dòng ("Mã số thuế"), để làm tiêu đề ô
     # Chữ Tesseract đọc ở vùng: chỉ trả cho trình duyệt của chính người dùng để đối chiếu với ảnh (không điền sẵn,
     # không vào bản nháp/lịch sử/log). Mực chưa đọc → "".
     return [{**v, "chu_ocr": "" if R_CHO in chu.get(v["id"], "") else chu.get(v["id"], ""),
-                                 **({"chu": hw["trang_thai"][v["id"]][1]} if v["trang_thai"] == "sua"
-                                    and v["id"] in hw["trang_thai"] else {})}
+             "nhan": nhan.get(v["id"], ""),
+             **({"chu": hw["trang_thai"][v["id"]][1]} if v["trang_thai"] in ("sua", "xac_nhan")
+                and (hw["trang_thai"].get(v["id"]) or ("", None))[1] else {})}
             for v in H.cong_khai(ds_m, hw["vung"])]
 
 
@@ -574,7 +580,7 @@ def xac_nhan_vung(client: Any, *, store: Any, owner: str, draft_id: str, items: 
     kho = kho or H.KHO
     hw = kho.get(draft_id, owner) if draft_id and store.get(owner, draft_id) else None
     if hw is None:
-        raise V2Error(DRAFT_EXPIRED)
+        raise V2Error(HET_HAN_SCAN)
     moi = H.doc_trang_thai(items, {v.id for v in hw["vung"]})
     hw = {**hw, "trang_thai": {**hw["trang_thai"], **moi}}
     out = _prepare_vung(client, hw, store=store, owner=owner, kho=kho)
@@ -597,6 +603,6 @@ def goi_y_vung(owner: str, draft_id: str, kho: Any = None) -> dict[str, Any]:
 
     hw = (kho or H.KHO).get(draft_id, owner) if draft_id else None
     if hw is None:
-        raise V2Error(DRAFT_EXPIRED)
+        raise V2Error(HET_HAN_SCAN)
     g = H.goi_y(hw)
     return {"goi_y": {str(k): v for k, v in g.items()}}

@@ -922,7 +922,8 @@ def doc_cho(hw: dict[str, Any], spans: list, dau: int, cuoi: int) -> Optional[tu
             goc.append((max(a, pos) + lech, min(b, v["start"]) + lech))
         if v["start"] < b and a < v["end"]:
             goc.append((s, e))
-        lech, pos = e - v["end"], v["end"]
+        het = v.get("het", v["end"])
+        lech, pos = e - het, het
     if b > max(a, pos):
         goc.append((max(a, pos) + lech, b + lech))
     for s, e in goc:

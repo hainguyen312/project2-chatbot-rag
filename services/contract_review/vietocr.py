@@ -9,10 +9,10 @@ Port từ P-030 (origin/develop):
 - `frontend/src/lib/handwriting/suggest.ts`: khung cắt quanh vùng, bỏ trắng thừa hai bên, phân loại ô số/chữ, chính
   sách điền sẵn.
 
-Chính sách điền sẵn (P-030 `eval/ocr/results/finetune.md`): model tinh chỉnh tự tin như nhau khi đúng và sai (số đọc đúng
-`min` 0,72–0,93, sai 0,90–0,93; label smoothing dồn xác suất về ~0,93), nên **ô số không bao giờ điền sẵn**: chữ máy
-đọc chỉ hiện cạnh ô để người dùng đối chiếu ảnh rồi tự gõ. Ô chữ điền sẵn khi xác suất ký tự thấp nhất ≥ 0,15 (dưới đó
-46 ô chữ trên 24 PDF thật chỉ 1 ô gần đúng); dưới 0,5 thì ghi "đọc kém".
+Chính sách điền sẵn (chủ dự án quyết định, 03-thiet-ke.md mục 9): điền chữ VietOCR đọc được vào **mọi** ô có kết quả, kể cả số,
+tiền, ngày, %. Người dùng xem ảnh và xác nhận từng ô; ô chưa xác nhận không vào mô hình, bảng soạn thảo hay kết luận. Máy đọc
+sai nhiều và tự tin như nhau khi đúng và sai (P-030 `eval/ocr/results/finetune.md`: số đọc đúng `min` 0,72–0,93, sai
+0,90–0,93), nên không có mức tin cậy nào được coi là đã đúng; dưới 0,5 thì ghi thêm "Dễ sai".
 
 Model không nằm trong repo: `encoder.fp16.onnx`, `decoder.fp16.onnx` ở `VIETOCR_MODEL_DIR` hoặc `models/vietocr/`
 (gitignore; Docker: mount thư mục, không bake vào image). Sai SHA-256 → từ chối nạp. Thiếu model hoặc thiếu onnxruntime →
@@ -24,12 +24,14 @@ phép; bản tinh chỉnh huấn luyện thêm trên UIT-HWDB (chỉ cho nghiên
 """
 from __future__ import annotations
 
+import difflib
 import hashlib
 import logging
 import math
 import os
 import re
 import threading
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
@@ -46,11 +48,7 @@ MODEL_SHA256 = {
 CONFIG_DIR = Path(__file__).parent / "vietocr_config"
 DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[2] / "models" / "vietocr"
 
-TEXT_LOW_PROB = 0.5    # dưới mức này: ghi "đọc kém"
-# Ô chữ dưới mức này: để trống. Bước 4b mục 5 nâng 0,15 → 0,5 (chọn trên người viết W3, W4; trên W1, W2, W5 giữ lại
-# vẫn có ô số bị VietOCR đọc thành chữ cái với min 0,15–0,46 rồi được điền sẵn: "8%" → "sé p", "15" → "tổ").
-TEXT_MIN_PROB = 0.5
-MIN_CHU_CAI = 2        # điền sẵn phải có ít nhất chừng này chữ cái
+TEXT_LOW_PROB = 0.5    # dưới mức này: ghi "Dễ sai"
 
 # Khung cắt quanh box vùng, theo chiều cao box (P-030 suggest.ts): nét tay hay vượt box OCR (dấu, nét móc);
 # lề ngang rộng hơn sẽ ăn vào chữ in liền kề.
@@ -260,25 +258,43 @@ class GoiY:
     text: str             # chuỗi máy đọc, hiện cạnh ô
     min: float
     so: bool              # ô số (tiền, %, ngày, mã số)
-    dien_san: str         # giá trị điền sẵn vào ô nhập; "" = để trống (ô số luôn "")
+    dien_san: str         # giá trị điền sẵn vào ô nhập; "" = để trống
     doc_kem: bool
 
 
-def to_suggestion(rec: NhanDang, ocr_text: str = "", ly_do: Sequence[str] = ()) -> GoiY:
-    """Chính sách điền sẵn (03-thiet-ke.md mục 9): ô số không bao giờ; ô chữ chỉ khi đọc chắc (min ≥ TEXT_MIN_PROB),
-    có ít nhất MIN_CHU_CAI chữ cái, và vùng không phải mực Tesseract không đọc ra chữ nào (`khong_doc_duoc`: thường
-    cả dòng lẫn chữ in và chữ tay; VietOCR đọc một dòng nên hay sót phần số, xác nhận gợi ý là mất con số)."""
-    text = R.clean_line(_LEADER.sub(" ", rec.text))
+def _tran(s: str) -> str:
+    """Chữ thường, không dấu, chỉ chữ và số: để so chữ máy đọc với nhãn in."""
+    s = unicodedata.normalize("NFD", s.lower().replace("đ", "d"))
+    return "".join(c for c in s if c.isalnum())
+
+
+def bo_nhan_in(text: str, nhan: str) -> str:
+    """Bỏ phần nhãn in ở đầu chữ máy đọc ("Mã số thuế: 0312345678" → "0312345678"); chỉ có nhãn → "". Cần khớp từ 2 từ trở
+    lên hoặc khớp cả chuỗi: "ngày 15 tháng 5" sau nhãn "Trả lương vào ngày" là chữ viết tay, không phải nhãn."""
+    tu, nh = text.split(), [t for t in nhan.split() if _tran(t)]
+    if not tu or not nh:
+        return text
+    for k in range(len(tu), 0, -1):
+        dau = _tran(" ".join(tu[:k]))
+        if len(dau) < 4 or k < 2 and k < len(tu):
+            continue
+        for m in range(1, len(nh) + 1):
+            if difflib.SequenceMatcher(None, dau, _tran(" ".join(nh[-m:]))).ratio() >= 0.85 and (m >= 2 or m == len(nh)):
+                return " ".join(tu[k:]).lstrip(" .:,;-–")
+    return text
+
+
+def to_suggestion(rec: NhanDang, ocr_text: str = "", nhan: str = "") -> GoiY:
+    """Chính sách điền sẵn (03-thiet-ke.md mục 9): điền mọi chữ máy đọc được, kể cả số. Để trống khi máy không đọc ra gì, chỉ
+    đọc ra dấu câu, hoặc chỉ ra nhãn in. `ocr_text` (Tesseract) chỉ dùng để biết là ô số, không bao giờ dùng để điền."""
+    text = bo_nhan_in(R.clean_line(_LEADER.sub(" ", rec.text)), nhan)
+    if not any(c.isalnum() for c in text):
+        text = ""
     mn = rec.min if text else 0.0
     ocr = "" if ocr_text == R.CHO_TRONG else ocr_text
     so = (bool(re.search(r"[\d%]", text)) or is_numeric_value(text)
           or is_numeric_value(R.clean_line(_LEADER.sub(" ", ocr))))
-    if not text:
-        return GoiY(text, mn, so, "", True)
-    if (so or mn < TEXT_MIN_PROB or sum(c.isalpha() for c in text) < MIN_CHU_CAI
-            or "khong_doc_duoc" in ly_do):
-        return GoiY(text, mn, so, "", mn < TEXT_LOW_PROB)
-    return GoiY(text, mn, so, text, False)
+    return GoiY(text, mn, so, text, mn < TEXT_LOW_PROB)
 
 
 def goi_y_vung(pages_img: Sequence, regions: Sequence[R.Vung], sessions: Optional[_Sessions] = None) -> dict[int, Optional[GoiY]]:
@@ -294,7 +310,7 @@ def goi_y_vung(pages_img: Sequence, regions: Sequence[R.Vung], sessions: Optiona
             x0, y0, x1, y1 = line_box(r.box, img.width, img.height)
             if x1 - x0 < 4 or y1 - y0 < 4:
                 raise ValueError("vùng quá nhỏ")
-            out[r.id] = to_suggestion(recognize(trim_to_ink(img.crop((x0, y0, x1, y1))), s), r.chu_ocr, r.ly_do)
+            out[r.id] = to_suggestion(recognize(trim_to_ink(img.crop((x0, y0, x1, y1))), s), r.chu_ocr, r.nhan)
         except Exception:  # noqa: BLE001 — một vùng lỗi không chặn các vùng khác
             log.warning("VietOCR lỗi ở một vùng (trang %d)", r.trang)
             out[r.id] = None

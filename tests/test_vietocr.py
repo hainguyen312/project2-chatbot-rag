@@ -155,35 +155,37 @@ def nd(text: str, mn: float) -> V.NhanDang:
     return V.NhanDang(text, [mn] * len(text), mn)
 
 
-def test_numbers_never_prefilled_even_when_confident():
+def test_everything_read_is_prefilled_numbers_included():
     for text in ("67.700.000 đồng", "10%", "21/8/26", "9018967174"):
-        g = V.to_suggestion(nd(text, 0.93))
-        assert g.so and g.dien_san == "" and g.text == text
-    # Chữ máy đọc không có số nhưng chữ Tesseract của vùng là dạng số → vẫn là ô số
-    g = V.to_suggestion(nd("Sáu mươi", 0.9), ocr_text="6.7OO.OOO")
-    assert g.so and g.dien_san == ""
-    # Chữ số lẫn trong chữ → ô số
-    assert V.to_suggestion(nd("đến 100.000 khi", 0.99)).dien_san == ""
-    # Dấu % (VietOCR đọc "0,6%" ra "%") → ô số
-    g = V.to_suggestion(nd("%", 0.91))
-    assert g.so and g.dien_san == ""
-
-
-def test_text_prefill_thresholds():
+        assert V.to_suggestion(nd(text, 0.93)) == V.GoiY(text, 0.93, True, text, False)
     assert V.to_suggestion(nd("Kiên Giang", 0.6)) == V.GoiY("Kiên Giang", 0.6, False, "Kiên Giang", False)
-    # Bước 4b mục 5: đọc kém thì không điền sẵn (ô số bị đọc thành chữ cái có min 0,15–0,46: "8%" → "sé p")
+    # Đọc kém vẫn điền, kèm cờ để màn hình ghi "Dễ sai"
     g = V.to_suggestion(nd("sé p", 0.46))
-    assert g.dien_san == "" and g.doc_kem and g.text == "sé p"
-    assert V.to_suggestion(nd("Kiên Giang", 0.5)).dien_san == "Kiên Giang"
-    assert V.to_suggestion(nd("Kiên Giang", 0.14)).dien_san == ""
-    # Ít hơn 2 chữ cái → không điền sẵn
-    assert V.to_suggestion(nd("Á .", 0.95)).dien_san == ""
-    # Vùng mực Tesseract không đọc ra chữ: có thể lẫn chữ in và số tay trên cùng dòng → không điền sẵn
-    g = V.to_suggestion(nd("Lãi chậm thanh toán mỗi", 0.77), ly_do=["khong_doc_duoc", "low_confidence"])
-    assert g.dien_san == "" and not g.doc_kem
-    assert V.to_suggestion(nd("Kiên Giang", 0.77), ly_do=["low_confidence", "shape"]).dien_san == "Kiên Giang"
-    assert V.to_suggestion(nd("..... Thảo ......", 0.7)).text == "Thảo"
-    assert V.to_suggestion(nd("", 0.9)) == V.GoiY("", 0.0, False, "", True)
+    assert g.dien_san == "sé p" and g.doc_kem
+    assert V.to_suggestion(nd("..... Thảo ......", 0.7)).dien_san == "Thảo"
+
+
+def test_tesseract_text_never_fills_a_box():
+    g = V.to_suggestion(nd("Sáu mươi", 0.9), ocr_text="6.7OO.OOO")
+    assert g.so and g.dien_san == "Sáu mươi"            # chữ Tesseract chỉ dùng để biết là ô số
+    assert V.to_suggestion(nd("", 0.9), ocr_text="6.700.000").dien_san == ""
+
+
+@pytest.mark.parametrize("text", ["", " . ", "%", "....", "—"])
+def test_nothing_readable_leaves_the_box_empty(text):
+    g = V.to_suggestion(nd(text, 0.9))
+    assert g.dien_san == "" and g.doc_kem
+
+
+@pytest.mark.parametrize("text,nhan,ra", [
+    ("Mã số thuế", "Mã số thuế", ""), ("Ma so thue:", "Mã số thuế", ""), ("Số điện thoạl", "Số điện thoại", ""),
+    ("Mã số thuế: 0312345678", "Mã số thuế", "0312345678"),
+    ("0312345678", "Mã số thuế", "0312345678"),
+    ("ngày 15 tháng 5", "Trả lương vào ngày", "ngày 15 tháng 5"),
+    ("Nguyễn Văn Số", "Số", "Nguyễn Văn Số"), ("Bảy triệu", "", "Bảy triệu"),
+])
+def test_printed_label_is_not_the_value(text, nhan, ra):
+    assert V.to_suggestion(nd(text, 0.9), nhan=nhan).dien_san == ra
 
 
 def test_wants_suggestion_only_for_handwriting_signals():
@@ -226,6 +228,6 @@ def test_goi_y_vung_skips_and_isolates_errors(monkeypatch, caplog):
         out = V.goi_y_vung([page], regs, sessions=object())
     assert set(out) == {1, 4, 5}
     assert out[1].dien_san == "Thảo Nguyên"
-    assert out[4].so and out[4].dien_san == ""
+    assert out[4].so and out[4].dien_san == "1O%"
     assert out[5] is None
     assert "Thảo" not in caplog.text and "1O%" not in caplog.text

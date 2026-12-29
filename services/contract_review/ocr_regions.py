@@ -64,15 +64,12 @@ class NguongVung:
     tach_mau: bool = True
     mau_lech: float = 12.0             # cụm "màu": độ lệch xanh (hoặc đỏ) trung bình so với nền giấy cục bộ ≥ giá trị này
     mau_px_min: int = 15               # cụm mực màu nhỏ hơn: nhiễu
-    vung_mau_min: float = 0.1          # vùng mực màu: số điểm mực ≥ × h² (nét bút bi mảnh hơn chữ in)
-    phu_thu_lai: float = 0.8           # OCR ảnh đã gỡ mực màu phủ < ngần này phần mực in → OCR thêm ảnh gốc,
-    phu_lech: float = 0.15             # lấy ảnh gốc nếu phủ hơn ≥ ngần này (Tesseract có khi chia sai bố cục ảnh
-                                       # chụp đã gỡ mực, bỏ cả nửa trang: P-030 trang 05, 11 ảnh chụp)
+    can_bang: bool = True              # chia ảnh OCR cho nền giấy cục bộ (ảnh chụp nền xám → nền trắng)
+    phu_thu_lai: float = 0.8           # OCR phủ < ngần này phần mực in → đọc thêm ảnh chưa cân bằng nền, chỉ lấy khi số
+    hon_han: float = 1.1               # từ tin cậy nhiều hơn ≥ ngần này lần (để không trang nào kém cách cũ)
     tu_tren_mau: float = 0.4           # từ OCR (trên ảnh đã gỡ mực màu) có ≥ ngần này diện tích khung nằm trên chỗ đã
     tu_tren_mau_conf: float = 0.8      # tô nền và tin cậy < tu_tren_mau_conf → bỏ: Tesseract đọc quầng mực sót thành
                                        # ký tự rác, lập thành dòng riêng (đo P-030: 97 từ như vậy, không từ nào ≥ 0,8)
-    mau_cao_max: float = 6.0           # cụm mực màu ở lề (ngoài cột chữ in): cao ≤ × h (ghi chú lề viết tay có nét
-                                       # móc/đuôi cao; trong cột vẫn dùng cum_cao_max để không gộp hai dòng điền)
     mau_nhom_px: int = 600             # cụm màu chỉ được tách khi cả nhóm mực màu quanh nó (gom trong bán kính
     mau_nhom_r: int = 5                # mau_nhom_r × 4 px) có ≥ mau_nhom_px điểm: chữ in lẻ bị viền màu khi scan
                                        # ("n", "1", dấu chấm) đứng một mình, nét chữ tay đi thành chuỗi
@@ -89,6 +86,8 @@ class Tu:
     gach: bool = False             # có nét gạch xoá
     nguon: str = "ocr"             # ocr | muc (cụm mực OCR không đọc ra, text = CHO_TRONG)
     cham: bool = False             # điểm ảnh trong khung là dải chấm in sẵn (OCR đọc thành ký tự rác)
+    dong_tay: Optional[int] = None # từ `muc`: dòng viết tay trong `TrangOCR.muc` (một giá trị trên một dòng)
+    chu_in: bool = False           # không có nét bút trong khung: chữ in, đọc kém cũng không thành vùng
 
 
 @dataclass
@@ -101,6 +100,8 @@ class Run:
     gach: bool = False
     nguon: str = "ocr"
     cham: bool = False
+    dong_tay: Optional[int] = None
+    chu_in: bool = False
 
 
 @dataclass
@@ -108,6 +109,7 @@ class TrangOCR:
     dong: list[list[Tu]]   # các dòng, mỗi dòng là các từ theo thứ tự đọc
     rong: float            # bề rộng trang (cùng đơn vị với box)
     cao: float
+    muc: object = field(default=None, repr=False)    # dong_viet_tay.TrangMuc: để cắt ảnh từng dòng, bỏ ngay sau khi cắt
 
 
 @dataclass
@@ -121,6 +123,8 @@ class Vung:
     ly_do: list[str]
     chu_ocr: str = field(default="", repr=False)
     trang_thai: str = "chua_xac_nhan"
+    dong_tay: Optional[int] = None
+    nhan: str = field(default="", repr=False)        # nhãn in cùng dòng, đứng trước vùng ("Mã số thuế")
 
 
 def clean_line(line: str) -> str:
@@ -141,7 +145,7 @@ def runs_tu_dong(line: str, words: Sequence[Tu]) -> list[Run]:
         if at == -1:
             continue
         conf = None if w.conf is None or not math.isfinite(w.conf) else max(0.0, min(1.0, w.conf))
-        runs.append(Run(at, at + len(token), w.box, conf, w.colored, w.gach, w.nguon, w.cham))
+        runs.append(Run(at, at + len(token), w.box, conf, w.colored, w.gach, w.nguon, w.cham, w.dong_tay, w.chu_in))
         cursor = at + len(token)
     return runs
 
@@ -243,7 +247,7 @@ def _line_reasons(line: str, runs: Sequence[Run], page_median: float, width: flo
         if run.nguon == "muc":
             out.append(["khong_doc_duoc"] + (["margin"] if off_col else []))
             continue
-        if is_leader(token) or run.cham:
+        if is_leader(token) or run.cham or run.chu_in:
             out.append(reasons)
             continue
         if run.conf is not None and run.conf < ng.nguong_tin_cay:
@@ -270,6 +274,34 @@ def _strong(reasons: Sequence[str]) -> bool:
 
 def _union(a: Box, b: Box) -> Box:
     return min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
+
+
+_SO_CHU_THICH = re.compile(r"\s*[(\[{®°]?\s*\d{0,2}\s*[)\]}]\s*$")
+
+
+def nhan_in(line: str, runs: Sequence[Run], i: int) -> str:
+    """Nhãn in ngay trước vùng trên cùng dòng: "Mã số thuế: (3) ....." → "Mã số thuế". Đọc kém thì để trống."""
+    tu: list[str] = []
+    confs: list[float] = []
+    for k in range(i - 1, -1, -1):
+        r = runs[k]
+        t = line[r.start:r.end]
+        if r.nguon != "ocr" or r.colored:
+            break
+        if is_leader(t) or r.cham or not any(_alnum(c) for c in t):
+            if tu:
+                break
+            continue
+        ben = re.fullmatch(r"[A-D]\W*", t) and k and line[runs[k - 1].start:runs[k - 1].end].lower() == "bên"
+        if not tu and sum(c.isalpha() for c in t) < 2 and not ben:
+            continue                               # số chú thích, dải chấm đọc hỏng sát vùng
+        tu.insert(0, t)
+        confs.append(r.conf or 0.0)
+    s = _SO_CHU_THICH.sub("", re.sub(r"[._…]{3,}.*$", "", " ".join(tu))).strip(" .,:;–-")
+    s = re.sub(r"^\d{1,2}(?:\s*[.,-]\s*\d{0,2}){1,3}\s+(?=\D)", "", s)       # "2.1. Giá trị…" → "Giá trị…"
+    if not confs or sum(confs) / len(confs) < 0.6 or sum(c.isalpha() for c in s) < 2:
+        return ""
+    return s if len(s) <= 90 else "…" + s[-88:].split(" ", 1)[-1]
 
 
 def page_lines(page: TrangOCR) -> tuple[list[str], list[list[Run]]]:
@@ -301,7 +333,10 @@ def detect(pages: Sequence[TrangOCR], ng: NguongVung = NguongVung()) -> tuple[st
                     continue
                 last = groups[-1] if groups else None
                 between = [r for r in lr[last[-1] + 1:i] if not (is_leader(line[r.start:r.end]) or r.cham)] if last else []
-                if last and len(between) <= 1 and all(r.end - r.start <= ng.noi_toi_da for r in between):
+                # Mỗi dòng viết tay đã tách theo điểm ảnh là một giá trị: đứng riêng một vùng, không kéo theo chữ in.
+                if last and (lr[i].dong_tay is not None or lr[last[-1]].dong_tay is not None):
+                    groups.append([i])
+                elif last and len(between) <= 1 and all(r.end - r.start <= ng.noi_toi_da for r in between):
                     last.append(i)
                 else:
                     groups.append([i])
@@ -318,7 +353,8 @@ def detect(pages: Sequence[TrangOCR], ng: NguongVung = NguongVung()) -> tuple[st
                     box = _union(box, lr[i].box)
                 why = list(dict.fromkeys(x for i in g for x in reasons[i]))
                 loai = "margin" if "margin" in why else "edit" if "gach_xoa" in why else "fill"
-                regions.append(Vung(len(regions) + 1, offset + first.start, offset + last_run.end, pi, box, loai, why))
+                regions.append(Vung(len(regions) + 1, offset + first.start, offset + last_run.end, pi, box, loai, why,
+                                    dong_tay=first.dong_tay, nhan=nhan_in(line, lr, g[0])))
             offset += len(line) + 1
         all_lines.extend(lines)
     text = "\n".join(all_lines)
@@ -386,30 +422,47 @@ def co_gach(ink, box: Box, ng: NguongVung = NguongVung()) -> bool:
     return best >= ng.gach_phu * w
 
 
-def mat_na_mau(rgb, ink, ng: NguongVung = NguongVung()):
+def _lech_cum(rgb, ink, lab, n: int):
+    """Độ lệch xanh hoặc đỏ trung bình của từng cụm mực so với nền giấy cục bộ (chỉ số = nhãn, 0 = nền)."""
+    import numpy as np
+    from scipy import ndimage
+
+    out = np.zeros(n + 1, dtype=np.float32)
+    if n == 0:
+        return out
+    f = rgb[:, :, :3].astype(np.float32)
+    H, W = ink.shape
+    idx = np.arange(1, n + 1)
+    out[1:] = -999
+    for a, b, c in ((2, 0, 1), (0, 1, 2)):         # xanh, đỏ
+        kenh = f[..., a] - (f[..., b] + f[..., c]) / 2
+        nen = np.where(ink, np.nan, kenh)[::8, ::8]
+        giua = np.nanmedian(nen) if np.isfinite(nen).any() else 0.0
+        nen = ndimage.uniform_filter(np.where(np.isnan(nen), giua, nen), size=15)
+        nen = np.repeat(np.repeat(nen, 8, axis=0), 8, axis=1)[:H, :W]
+        out[1:] = np.maximum(out[1:], ndimage.mean(kenh - nen, lab, idx))
+    out[0] = 0
+    return out
+
+
+def mat_na_mau(rgb, ink, ng: NguongVung = NguongVung(), cum=None):
     """Mặt nạ mực màu (bool H×W): cụm mực liền (theo `ink`) có độ lệch xanh hoặc đỏ TRUNG BÌNH so với nền giấy cục bộ
     ≥ `mau_lech`. Trừ nền để khử ám màu ảnh chụp; trung bình cả cụm vì từng điểm ảnh của mực xanh trên ảnh chụp lẫn
     với chữ in đen (đo trên P-030: điểm ảnh chồng nhau, cụm tách được)."""
     import numpy as np
     from scipy import ndimage
 
-    f = rgb[:, :, :3].astype(np.float32)
-    lech = np.stack([f[..., 2] - (f[..., 0] + f[..., 1]) / 2,          # xanh
-                     f[..., 0] - (f[..., 1] + f[..., 2]) / 2])         # đỏ
     H, W = ink.shape
     out = np.zeros_like(ink)
-    lab, n = ndimage.label(ink, structure=np.ones((3, 3), dtype=bool))
+    if cum is None:
+        lab, n = ndimage.label(ink, structure=np.ones((3, 3), dtype=bool))
+        cum = lab, n, _lech_cum(rgb, ink, lab, n)
+    lab, n, lech = cum
     if n == 0:
         return out
     idx = np.arange(1, n + 1)
     lon = ndimage.sum_labels(ink, lab, idx) >= ng.mau_px_min
-    mau = np.zeros(n, dtype=bool)
-    for kenh in lech:
-        nen = np.where(ink, np.nan, kenh)[::8, ::8]
-        giua = np.nanmedian(nen) if np.isfinite(nen).any() else 0.0
-        nen = ndimage.uniform_filter(np.where(np.isnan(nen), giua, nen), size=15)
-        nen = np.repeat(np.repeat(nen, 8, axis=0), 8, axis=1)[:H, :W]
-        mau |= lon & (np.asarray(ndimage.mean(kenh - nen, lab, idx)) >= ng.mau_lech)
+    mau = lon & (lech[1:] >= ng.mau_lech)
     if not mau.any():
         return out
     out = np.isin(lab, idx[mau])
@@ -424,9 +477,7 @@ def mat_na_mau(rgb, ink, ng: NguongVung = NguongVung()):
     return out & np.isin(nhan, 1 + np.flatnonzero(px >= ng.mau_nhom_px))
 
 
-def _gom_cum(left, h: float, ng: NguongVung, px_min: float, rong_min: float, bo_cham_mep: bool = True,
-             gop_dau: bool = False, cham_ngang: bool = True, cao_max_le: Optional[float] = None,
-             cot: Optional[tuple[float, float]] = None) -> list[Box]:
+def _gom_cum(left, h: float, ng: NguongVung, px_min: float, rong_min: float) -> list[Box]:
     """Cụm điểm `left` → khung, gộp cụm cùng dòng gần nhau; bỏ cụm chạm mép ảnh, quá thấp/cao/rộng, quá ít mực."""
     import numpy as np
     from scipy import ndimage
@@ -442,11 +493,9 @@ def _gom_cum(left, h: float, ng: NguongVung, px_min: float, rong_min: float, bo_
             continue
         y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
         ch, cw = y1 - y0, x1 - x0
-        if bo_cham_mep and (y0 == 0 or y1 >= H or (cham_ngang and (x0 == 0 or x1 >= W))):   # nền ngoài tờ giấy, bóng
+        if y0 == 0 or y1 >= H or x0 == 0 or x1 >= W:   # nền ngoài tờ giấy, bóng
             continue
-        o_le = cot is not None and (x0 >= cot[1] or x1 <= cot[0])
-        cao_max = cao_max_le if (o_le and cao_max_le) else ng.cum_cao_max
-        if ch < ng.cum_cao_min * h or ch > cao_max * h or cw > ng.cum_rong_max * W:
+        if ch < ng.cum_cao_min * h or ch > ng.cum_cao_max * h or cw > ng.cum_rong_max * W:
             continue
         cum.append([x0, y0, x1, y1, float(sizes[i])])
     # Gộp cụm cùng dòng, gần nhau theo chiều ngang (lặp tới khi không gộp thêm).
@@ -465,41 +514,14 @@ def _gom_cum(left, h: float, ng: NguongVung, px_min: float, rong_min: float, bo_
             else:
                 out.append(list(b))
         cum = out
-    if gop_dau:
-        cum = _gop_dau(cum, h)
     return [(b[0], b[1], b[2], b[3]) for b in cum if b[4] >= px_min * h * h and b[2] - b[0] >= rong_min * h]
 
 
-def _gop_dau(cum: list[list[float]], h: float) -> list[list[float]]:
-    """Cụm nhỏ (dấu thanh, chấm, nét gạch ngắn của chữ tay: cao ≤ 0,8h, rộng ≤ 2h) nằm ngay trên/dưới một cụm lớn hơn,
-    chồng nhau theo chiều ngang, cách ≤ 1h → gộp vào cụm đó; không thì nó thành một "dòng" riêng, thêm một vùng phải
-    xác nhận. Chỉ gộp cụm nhỏ vào cụm lớn nên hai dòng chữ tay liền nhau không bị gộp làm một."""
-    nho = [b for b in cum if b[3] - b[1] <= 0.8 * h and b[2] - b[0] <= 2 * h]
-    lon = [b for b in cum if not (b[3] - b[1] <= 0.8 * h and b[2] - b[0] <= 2 * h)]
-    con: list[list[float]] = []
-    for b in nho:
-        best, best_d = None, h
-        for o in lon:
-            if min(o[2], b[2]) - max(o[0], b[0]) <= 0:
-                continue
-            d = max(o[1] - b[3], b[1] - o[3], 0.0)
-            if d <= best_d:
-                best, best_d = o, d
-        if best is None:
-            con.append(b)
-        else:
-            best[0], best[1], best[2], best[3] = min(best[0], b[0]), min(best[1], b[1]), max(best[2], b[2]), max(best[3], b[3])
-            best[4] += b[4]
-    return lon + con
-
-
-def _xoa_khung_tu(mask, dong: Sequence[Sequence[Tu]], h: float, ng: NguongVung, chi=None):
+def _xoa_khung_tu(mask, dong: Sequence[Sequence[Tu]], h: float, ng: NguongVung):
     left = mask.copy()
     pad = ng.che_tu * h
     for ln in dong:
         for w in ln:
-            if chi is not None and not chi(w):
-                continue
             x0, y0, x1, y1 = w.box
             left[max(0, int(y0 - pad)):int(math.ceil(y1 + pad)), max(0, int(x0 - pad)):int(math.ceil(x1 + pad))] = False
     return left
@@ -515,28 +537,6 @@ def vung_muc_chua_doc(ink, dong: Sequence[Sequence[Tu]], ng: NguongVung = Nguong
     if h <= 0:
         return []
     return _gom_cum(_xoa_khung_tu(ink, dong, h, ng), h, ng, ng.vung_muc_min, 1.0)
-
-
-def vung_mau(mau, dong: Sequence[Sequence[Tu]], ng: NguongVung = NguongVung()) -> list[Box]:
-    """Mực màu đã tách khỏi ảnh OCR → khung vùng `khong_doc_duoc`. Không trừ khung từ chữ in (dải chấm chấm in sẵn nằm
-    dưới chữ tay), chỉ trừ từ OCR có màu (đã thành vùng `ink`), để không trùng vùng."""
-    h = _h_chu_in(dong)
-    if h <= 0:
-        return []
-    left = _xoa_khung_tu(mau, dong, h, ng, chi=lambda w: w.colored and not is_leader(clean_line(w.text)))
-    # Mực màu chạm mép trái/phải vẫn là chữ (ghi chú lề bị cắt khi chụp/scan); chạm mép trên/dưới là góc nền tối.
-    return _gom_cum(left, h, ng, ng.vung_mau_min, 0.5, cham_ngang=False, gop_dau=True,
-                    cao_max_le=ng.mau_cao_max, cot=_cot_chu_in(dong))
-
-
-def _cot_chu_in(dong: Sequence[Sequence[Tu]]) -> Optional[tuple[float, float]]:
-    """Mép trái/phải của cột chữ in (phân vị 2%/98% khung từ OCR không màu, bỏ từ rác lẻ ở lề)."""
-    import numpy as np
-
-    tu = [w for ln in dong for w in ln if w.nguon == "ocr" and not w.colored]
-    if len(tu) < 10:
-        return None
-    return float(np.percentile([w.box[0] for w in tu], 2)), float(np.percentile([w.box[2] for w in tu], 98))
 
 
 def la_dai_cham(ink, box: Box, h: float) -> bool:
@@ -597,17 +597,6 @@ def ty_le_phu(in_den, dong: Sequence[Sequence[Tu]]) -> float:
             x0, y0, x1, y1 = (max(0, int(round(v))) for v in w.box)
             m[y0:y1, x0:x1] = True
     return int((in_den & m).sum()) / tong
-
-
-def _tren_dong(b: Box, dong: Sequence[Sequence[Tu]]) -> bool:
-    for ln in dong:
-        ocr = [w for w in ln if w.nguon == "ocr"]
-        if not ocr:
-            continue
-        ly0, ly1 = min(w.box[1] for w in ocr), max(w.box[3] for w in ocr)
-        if min(ly1, b[3]) - max(ly0, b[1]) >= 0.5 * min(ly1 - ly0, b[3] - b[1]):
-            return True
-    return False
 
 
 def chen_vung_muc(dong: Sequence[Sequence[Tu]], boxes: Sequence[Box]) -> list[list[Tu]]:
@@ -736,39 +725,139 @@ def phan_tich_anh(img, ng: NguongVung = NguongVung(), ocr=None) -> TrangOCR:
     from PIL import Image
     from scipy import ndimage
 
+    from services.contract_review import dong_viet_tay as D
+
     rgb = np.asarray(img.convert("RGB"))
-    ink = mat_na_muc(rgb, ng)
-    mau = mat_na_mau(rgb, ink, ng) if ng.tach_mau else None
-    anh_ocr = img
+    x0, y0, x1, y1 = D.khung_anh(rgb)              # ảnh chụp đặt trong trang có viền trắng: chỉ xét phần ảnh
+    ink = np.zeros(rgb.shape[:2], dtype=bool)
+    ngoai = np.zeros(rgb.shape[:2], dtype=bool)
+    ngoai[y0:y1, x0:x1] = D.ngoai_giay(rgb[y0:y1, x0:x1])
+    ink[y0:y1, x0:x1] = mat_na_muc(rgb[y0:y1, x0:x1], ng) & ~ngoai[y0:y1, x0:x1]
+    lech = np.zeros(1)
+    lab, n = ndimage.label(ink, structure=np.ones((3, 3), dtype=bool))
+    mau = None
+    if ng.tach_mau:
+        lech = _lech_cum(rgb, ink, lab, n)
+        mau = mat_na_mau(rgb, ink, ng, (lab, n, lech))
+    # Ảnh cho Tesseract: tô mực bút bằng nền giấy, rồi chia cho nền để ảnh chụp nền xám thành chữ đen trên giấy trắng.
+    # Chỉ ảnh OCR đổi; mặt nạ mực, toạ độ và ảnh cắt vẫn từ ảnh gốc.
+    nen = nen_giay(rgb) if (x0, y0, x1, y1) == (0, 0, img.width, img.height) else _nen_trong_khung(rgb, (x0, y0, x1, y1))
+    sach = rgb
     if mau is not None and mau.any():
         mau = ndimage.binary_dilation(mau, iterations=2)
         sach = rgb.copy()
-        sach[mau] = nen_giay(rgb)[mau]
-        anh_ocr = Image.fromarray(sach)
+        sach[mau] = nen[mau]
     doc = ocr or ocr_tesseract
-    dong = doc(anh_ocr)
     in_den = ink if mau is None else ink & ~mau
-    if anh_ocr is not img:
-        dong = _bo_tu_tren_mau(dong, mau, ng.tu_tren_mau, ng.tu_tren_mau_conf)
-        phu = ty_le_phu(in_den, dong)
-        if phu < ng.phu_thu_lai:
-            dong_goc = doc(img)
-            if ty_le_phu(in_den, dong_goc) >= phu + ng.phu_lech:
-                dong = dong_goc
+
+    def loc(ds):
+        return _bo_tu_tren_mau(ds, mau, ng.tu_tren_mau, ng.tu_tren_mau_conf) if mau is not None and mau.any() else ds
+
+    dong = loc(doc(can_bang_nen(sach, nen) if ng.can_bang else Image.fromarray(sach)))
+    if ng.can_bang and ty_le_phu(in_den, dong) < ng.phu_thu_lai:
+        # Còn sót nhiều chữ in: đọc thêm ảnh chưa cân bằng, chỉ lấy khi được nhiều từ tin cậy hơn hẳn.
+        khac = loc(doc(Image.fromarray(sach)))
+        if _tu_tin_cay(khac, ng) >= ng.hon_han * max(1, _tu_tin_cay(dong, ng)):
+            dong = khac
     h = _h_chu_in(dong)
+    dong = _bo_tu_ngoai_giay(dong, ngoai, h)
     for ln in dong:
         for w in ln:
             w.colored = ty_le_muc_mau(rgb, w.box) >= ng.ty_le_muc_mau
             w.gach = ng.bat_gach and not is_leader(clean_line(w.text)) and co_gach(ink, w.box, ng)
             # Xét trên toàn bộ mực: trên ảnh đã gỡ mực màu, phần sót của nét tay chỉ còn mẩu thấp, giống dải chấm.
             w.cham = ng.tach_mau and not w.colored and la_dai_cham(ink, w.box, h)
-    boxes = vung_muc_chua_doc(in_den, dong, ng)
+    if not ng.tach_mau:
+        return TrangOCR(chen_vung_muc(dong, vung_muc_chua_doc(in_den, dong, ng)), img.width, img.height)
+    if h <= 0:                                     # OCR không ra chữ nào: vẫn tách được nét bút, cỡ chữ lấy từ chính nét
+        h = _h_theo_muc(lab, n)
+    khung = _khung_cum(lab, n)
+    px = np.bincount(lab.ravel(), minlength=n + 1)
+    px[0] = 0
+    mau_cum = np.zeros(n + 1, dtype=bool)
     if mau is not None and mau.any():
-        # Cụm màu nhỏ (dấu, chấm) không nằm ngang dòng chữ in nào: bỏ, để không thành một "dòng" vùng riêng.
-        boxes += [b for b in vung_mau(mau & ink, dong, ng)
-                  if not (b[3] - b[1] <= h and b[2] - b[0] <= 1.5 * h) or _tren_dong(b, dong)]
-    dong = chen_vung_muc(dong, boxes)
-    return TrangOCR(dong, img.width, img.height)
+        mau_cum[np.unique(lab[mau & ink])] = True
+        mau_cum &= lech >= ng.mau_lech
+    muc = D.phan_tich(lab, khung, px, np.maximum(lech, 0), mau_cum, dong, h)
+    muc.rgb, muc.nen = rgb, nen
+    # Từ OCR đè lên nét bút là chữ rác: nét đã có vùng riêng. Từ còn lại không chứa nét bút là chữ in.
+    dong = _bo_tu_tren_but(dong, muc.but, ink & ~np.isin(lab, sorted(muc.cham)))
+    co_but = any(not d.den for d in muc.dong)
+    for ln in dong:
+        for w in ln:
+            # Từ có màu rõ mà không thuộc nét bút nào đã tách (số nhỏ đứng một mình): vẫn phải hỏi người dùng.
+            w.chu_in = not any(_alnum(c) for c in w.text) or not w.colored and D.la_tu_in(muc, w.box, co_but)
+    dong = D.bo_rac(D.chen(dong, muc), muc)
+    return TrangOCR(dong, img.width, img.height, muc)
+
+
+def _bo_tu_ngoai_giay(dong: Sequence[Sequence[Tu]], ngoai, h: float) -> list[list[Tu]]:
+    """Mảng tối ngoài tờ giấy (góc bàn) hay bị Tesseract đọc thành một "từ" to, tin cậy thấp: bỏ."""
+    def rac(w: Tu) -> bool:
+        x0, y0, x1, y1 = (int(v) for v in w.box)
+        o = ngoai[max(0, y0):y1, max(0, x0):x1]
+        return (w.conf or 0) < 0.6 and y1 - y0 > 2.5 * h > 0 and o.size > 0 and float(o.mean()) >= 0.05
+
+    return [ln for ln in ([w for w in ln if not rac(w)] for ln in dong) if ln]
+
+
+def _tu_tin_cay(dong: Sequence[Sequence[Tu]], ng: NguongVung) -> int:
+    return sum(1 for ln in dong for w in ln if (w.conf or 0) >= ng.nguong_tin_cay)
+
+
+def can_bang_nen(rgb, nen):
+    """Chia ảnh cho nền giấy cục bộ → nền trắng, chữ đen. Tesseract nhị phân hoá cả trang bằng một ngưỡng: ảnh nền xám đặt
+    trên trang A4 viền trắng làm cả tờ giấy thành đen (0 từ). Đo trên 26 trang: luôn cân bằng cho nhãn in đọc được nhiều hơn
+    chỉ thử lại khi đọc quá ít (03-thiet-ke.md mục 9)."""
+    import numpy as np
+    from PIL import Image
+
+    return Image.fromarray(np.clip(rgb.astype(np.float32) * 255 / np.maximum(nen.astype(np.float32), 1), 0, 255).astype(np.uint8))
+
+
+def _nen_trong_khung(rgb, k):
+    import numpy as np
+
+    x0, y0, x1, y1 = k
+    out = np.maximum(rgb, 1).copy()
+    out[y0:y1, x0:x1] = nen_giay(rgb[y0:y1, x0:x1])
+    return out
+
+
+def _khung_cum(lab, n: int):
+    import numpy as np
+    from scipy import ndimage
+
+    out = np.zeros((n + 1, 4), dtype=np.int64)
+    for i, sl in enumerate(ndimage.find_objects(lab), start=1):
+        if sl is not None:
+            out[i] = sl[1].start, sl[0].start, sl[1].stop, sl[0].stop
+    return out
+
+
+def _h_theo_muc(lab, n: int) -> float:
+    import numpy as np
+
+    k = _khung_cum(lab, n)
+    cao = (k[:, 3] - k[:, 1])[1:]
+    cao = cao[(cao >= 12) & (cao <= 200)]
+    return float(np.median(cao)) if cao.size >= 5 else 40.0
+
+
+def _bo_tu_tren_but(dong: Sequence[Sequence[Tu]], but, ink) -> list[list[Tu]]:
+    """Bỏ từ rác: mực trong khung (`ink` không kể chấm in của chỗ điền) phần lớn là nét bút, hoặc không có mực nào ngoài
+    chấm in. Để lại thì mẩu số đọc từ vết bút còn sót vào thẳng văn bản như chữ in, chưa ai xác nhận."""
+    out = []
+    for ln in dong:
+        giu = []
+        for w in ln:
+            x0, y0, x1, y1 = (max(0, int(round(v))) for v in w.box)
+            m = int(ink[y0:y1, x0:x1].sum())
+            if not any(_alnum(c) for c in w.text) or m and int(but[y0:y1, x0:x1].sum()) < 0.5 * m:
+                giu.append(w)
+        if giu:
+            out.append(giu)
+    return out
 
 
 def thong_ke(pages: Sequence[TrangOCR], ng: NguongVung = NguongVung()) -> dict:
