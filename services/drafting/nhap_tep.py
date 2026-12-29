@@ -104,26 +104,6 @@ def noi_dong(text: str) -> str:
     return ra
 
 
-# Tên không có "Ông/Bà/Họ và tên" đứng trước: "Tôi là …", "Người bán: …", "Chủ nợ: …". Bộ che chung bỏ qua các tên này, mà giấy viết giữa
-# hai cá nhân lại hay viết vậy. Chỉ chỉ thêm chỗ cho bộ che; luồng rà soát không truyền nên kết quả không đổi.
-_DAN_TEN = re.compile(r"(?<!\w)(?:tôi(?:\s+tên)?\s+là|tôi\s+tên|tên\s+(?:tôi|là)(?:\s+là)?|ông/bà|ông|bà|anh|chị|bạn|(?:bên|người|chủ|khách)(?!\w)[^\n:]{0,45}(?=:))\s*:?[ \t]+", re.I)
-
-
-_DINH_DUOI = re.compile(r"\s+(?:Sinh (?=năm|ngày)|Năm (?=sinh)|Ngày (?=sinh)|Căn (?=cước)|Số (?=căn|cccd|điện)|Điện (?=thoại)|Địa (?=chỉ)|CCCD|CMND|SĐT|ĐT(?!\w))")
-
-
-def ten_them(text: str) -> list[tuple[int, int]]:
-    ra = []
-    for m in _DAN_TEN.finditer(text):
-        x = pii._take_name(text, m.end())
-        if x and not re.match(r"(?:ông|bà|anh|chị|bên|điều|công|hợp|ngân|doanh|hộ)(?!\w)", text[x[0]:x[1]], re.I):
-            m2 = _DINH_DUOI.search(text[x[0]:x[1] + 8])    # "Bà: Kiều Thị Lan Sinh năm 1996": hai cột dính nhau
-            x = (x[0], x[0] + m2.start()) if m2 and m2.start() < x[1] - x[0] else x
-            if " " in text[x[0]:x[1]].strip():
-                ra.append(x)
-    return ra
-
-
 # ── Kiểm file trước khi đọc ───────────────────────────────────────────────────
 def kiem_file(data: bytes, ten: str) -> None:
     """Báo đúng lý do trước khi đưa cho bộ đọc file chung: bộ đọc gộp mọi lỗi thành một câu."""
@@ -883,7 +863,7 @@ def tu_file(client: Any, data: bytes, ten: str, ct: str, *, store: Any, owner: s
             return {**_ket_qua(client, did=out["draft_id"], doc=store.get(owner, out["draft_id"]), loai=None, kho=kho, owner=owner, truoc_khi_goi=truoc_khi_goi), "anh_xa": out["anh_xa"]}
         raw, warnings, _ = v2.extract_input(data, ten, ct, "", "")
         _du_chu(raw, TRONG)
-        text, truncated, masked = v2._mask(noi_dong(v2._nfc(raw)) if data[:5] == b"%PDF-" else raw, ten_them)
+        text, truncated, masked = v2._mask(noi_dong(v2._nfc(raw)) if data[:5] == b"%PDF-" else raw)
     except (dr.ReviewError, v2.V2Error) as e:
         raise Loi(str(e))
     warnings = [*warnings, *([f"Văn bản dài, chỉ đọc {dr.MAX_DOC_CHARS:,} ký tự đầu.".replace(",", ".")] if truncated else [])]

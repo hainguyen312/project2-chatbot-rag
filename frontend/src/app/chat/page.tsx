@@ -725,7 +725,7 @@ export default function ChatPage() {
     setChatPrep(null);
     if (dongKhung) setKhung(null);
     setPendingChatId(chatId);
-    setPendingStatus("Đang che thông tin cá nhân và đọc các bên…");
+    setPendingStatus("Đang che tên, thông tin cá nhân nhận ra được và đọc các bên…");
     try {
       const fd = new FormData();
       fd.append("text", b.gui.chu);

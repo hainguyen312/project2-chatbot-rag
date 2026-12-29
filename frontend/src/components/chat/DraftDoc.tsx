@@ -234,7 +234,7 @@ export function DraftPanel({ file, uid, token, soDau, onClose, onEdit, onReview,
         )}
         {vb && ban && <DongTai vb={vb} ban={ban} />}
         {vb && ban && onReview && vb.ra_soat && ban.gui && (
-          <p id={`${gid}-gui`} className="mt-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Bấm “Rà soát bản này” thì nội dung, sau khi che thông tin cá nhân, được gửi đi để kiểm.</p>
+          <p id={`${gid}-gui`} className="mt-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>Bấm “Rà soát bản này” thì nội dung được gửi đi để kiểm. Tên và thông tin cá nhân nhận ra được sẽ được che trước.</p>
         )}
         {vb && ban && <LuuTaiKhoan key={ban.so} uid={uid} vb={vb} ban={ban} token={token} />}
         {vb && ban && (
