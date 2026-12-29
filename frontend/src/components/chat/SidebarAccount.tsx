@@ -2,14 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { User } from "firebase/auth";
-import { Brain, ChevronsUpDown, LogOut } from "lucide-react";
+import { Brain, Building2, ChevronsUpDown, LogOut } from "lucide-react";
 import { MemoryModal } from "./MemoryPanel";
 
 const row = "flex min-h-12 md:min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors";
 
-export function SidebarAccount({ user, compact, logout }: {
+export function SidebarAccount({ user, compact, office, logout }: {
   user: User;
   compact: boolean;
+  /** Địa chỉ Văn phòng 3D; không có (tắt cờ) thì không hiện dòng này. */
+  office?: string;
   logout: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -77,6 +79,11 @@ export function SidebarAccount({ user, compact, logout }: {
             onClick={() => { close(); setMemory(true); }}>
             <Brain size={17} aria-hidden /> Bộ nhớ của tôi
           </button>
+          {office && (
+            <a href={office} className={`${row} hover:bg-[var(--bg-hover)]`} onClick={close}>
+              <Building2 size={17} aria-hidden /> Văn phòng 3D
+            </a>
+          )}
           <div className="mx-2 my-1 border-t border-[var(--border)]" />
           <button type="button" className={`${row} text-[var(--danger-text)] hover:bg-[var(--danger-bg)]`}
             onClick={() => { close(); logout(); }}>

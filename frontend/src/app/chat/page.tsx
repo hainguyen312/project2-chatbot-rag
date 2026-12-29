@@ -8,13 +8,13 @@ import { chatActions, Chat, Message, useChatStore, Passage, MemoryUsed, provisio
 import {
   Search, MoreHorizontal, Pin, Trash2, Pencil,
   BookOpen, Menu, X, PanelLeftClose, PanelLeftOpen, SquarePen,
-  ArrowUp, Building2, FileSearch, History, Mic, Moon, Paperclip, Square, Sun,
+  ArrowUp, FileSearch, History, Mic, Moon, Paperclip, Square, Sun,
 } from "lucide-react";
 import { useTTS } from "@/hooks/useTTS";
 import { useSTT } from "@/hooks/useSTT";
 import { MessageRow, BotBubble, citationOf } from "@/components/chat/MessageRow";
 import { PassagePanel, PassageFullModal } from "@/components/chat/PassagePanel";
-import { DanhSachSoan, NutSoan, NutSoanNay, MoiRaSoat } from "@/components/chat/SoanMenu";
+import { DanhSachSoan, NutRaSoat, NutSoan, NutSoanNay, MoiRaSoat } from "@/components/chat/SoanMenu";
 import { LiveWaveform } from "@/components/chat/LiveWaveform";
 import { VoiceMessage } from "@/components/chat/VoiceMessage";
 import { SidebarAccount } from "@/components/chat/SidebarAccount";
@@ -1701,7 +1701,8 @@ export default function ChatPage() {
 
   const sidebarAccount = (compact = false) => authUser && (
     <AuthButton key={authUser.uid} profile={(logout) =>
-      <SidebarAccount user={authUser} compact={compact} logout={logout} />
+      <SidebarAccount user={authUser} compact={compact} logout={logout}
+        office={OFFICE_3D ? (activeChat ? `/office?chat=${encodeURIComponent(activeChat._id)}` : "/office?live=1") : undefined} />
     } />
   );
 
@@ -1736,6 +1737,9 @@ export default function ChatPage() {
             <History size={17} aria-hidden />Lịch sử soạn thảo
           </Link>
         )}
+        <a href="/review" className="flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors hover:bg-[var(--bg-hover)]" style={{ color: "var(--text-primary)" }}>
+          <FileSearch size={17} aria-hidden />Trang rà soát
+        </a>
         <label
           className="flex h-9 items-center gap-2.5 rounded-md px-2.5 transition-shadow focus-within:shadow-[var(--focus-ring)]"
           style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
@@ -1860,6 +1864,8 @@ export default function ChatPage() {
                 <Link href="/documents" title="Lịch sử soạn thảo" aria-label="Lịch sử soạn thảo" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   style={{ color: "var(--text-secondary)" }}><History size={18} aria-hidden /></Link>
               )}
+              <a href="/review" title="Trang rà soát" aria-label="Trang rà soát" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                style={{ color: "var(--text-secondary)" }}><FileSearch size={18} aria-hidden /></a>
               {sidebarAccount(true)}
             </div>
           )}
@@ -1899,24 +1905,7 @@ export default function ChatPage() {
                     {activeChat?.title ?? "Hỏi đáp pháp luật"}
                   </h1>
                 </div>
-                {/* Mở bản xem trước thì cột chat hẹp lại: chỉ còn biểu tượng, để nút đổi nền không bị đẩy ra ngoài */}
-                <div className={`flex shrink-0 items-center gap-0.5 ${vanBanMo ? "[&_a>span]:hidden [&_button>span]:hidden [&_div>span]:hidden" : "md:gap-1"}`}>
-                  <a
-                    href="/review" aria-label="Rà soát hợp đồng"
-                    title="Tải hợp đồng / văn bản lên để tóm tắt và cảnh báo điều khoản trái luật"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                    style={{ color: "var(--text-secondary)" }}>
-                    <FileSearch size={16} aria-hidden /><span className="hidden lg:inline">Rà soát hợp đồng</span>
-                  </a>
-                  {OFFICE_3D && (
-                    <a
-                      href={activeChat ? `/office?chat=${encodeURIComponent(activeChat._id)}` : "/office?live=1"}
-                      title="Xem văn phòng luật 3D (tiếp tục hội thoại đang mở)"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                      style={{ color: "var(--text-secondary)" }}>
-                      <Building2 size={16} aria-hidden /><span className="hidden lg:inline">Văn phòng 3D</span>
-                    </a>
-                  )}
+                <div className="flex shrink-0 items-center gap-0.5 md:gap-1">
                   <button
                     onClick={toggleDarkMode}
                     className="flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -2090,7 +2079,11 @@ export default function ChatPage() {
                       </button>
                     ))}
                   </div>
-                  {soanDuoc && loaiSoan.length > 0 && <NutSoan mo={menuSoan} ban={sending || recording} onClick={() => setMenuSoan((x) => !x)} />}
+                  {/* Cột hẹp: hai nút đứng riêng một hàng phía trên, dùng cả phần lề chừa cho linh vật (linh vật chỉ cao tới hàng dưới) */}
+                  <div className="order-first -mr-[78px] mb-1.5 flex w-[calc(100%+78px)] shrink-0 items-center gap-2 @min-[40rem]:mb-0 @min-[40rem]:order-none @min-[40rem]:mr-0 @min-[40rem]:w-auto">
+                    {soanDuoc && loaiSoan.length > 0 && <NutSoan mo={menuSoan} ban={sending || recording} onClick={() => setMenuSoan((x) => !x)} />}
+                    <NutRaSoat ban={sending || recording || !!audioBlob} onChonTep={REVIEW_IN_CHAT && !needLogin ? () => fileRef.current?.click() : undefined} />
+                  </div>
                   {queryMode === "situation" && (
                     <span className="hidden text-[13px] sm:inline" style={{ color: "var(--text-muted)" }}>
                       Kể rõ ai, đã làm gì, trong hoàn cảnh nào và hậu quả ra sao.
