@@ -99,3 +99,26 @@ describe("đăng nhập xong: chữ còn nguyên, tiêu điểm về ô nhập, 
     expect(document.activeElement).toBe(document.body);
   });
 });
+
+it("hồ sơ Google và đăng xuất nằm ở thanh bên, ảnh lỗi dùng chữ đầu của tên", async () => {
+  const photoURL = "https://lh3.googleusercontent.com/avatar-test";
+  moTrang();
+  await doi({ ...AN, displayName: "Minh An", providerData: [{ providerId: "google.com", photoURL }] });
+  const profile = screen.getByRole("button", { name: /Tài khoản của Minh An/ });
+  const sidebar = screen.getByRole("complementary", { name: "Thanh bên" });
+  expect(sidebar.contains(profile)).toBe(true);
+  expect(screen.queryByRole("button", { name: "Đăng xuất" })).toBeNull();
+  fireEvent.click(profile);
+  expect(screen.getByRole("button", { name: "Bộ nhớ của tôi" })).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(sidebar.contains(screen.getByRole("button", { name: "Đăng xuất" }))).toBe(true);
+  fireEvent.keyDown(profile, { key: "Escape" });
+  expect(screen.queryByRole("button", { name: "Bộ nhớ của tôi" })).toBeNull();
+  const img = profile.querySelector("img")!;
+  expect(img.src).toBe(photoURL);
+  fireEvent.error(img);
+  expect(profile.querySelector("img")).toBeNull();
+  expect(profile.firstElementChild?.textContent).toBe("A");
+  await doi(null);
+  expect(screen.queryByRole("button", { name: /Tài khoản của Minh An/ })).toBeNull();
+});

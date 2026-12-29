@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { HopThoai, nguy, nut, phu } from "@/components/chat/HopThoai";
 import { useAuth } from "@/hooks/useAuth";
 import { conChuaTai } from "@/lib/chua-tai";
 
-export function AuthButton() {
+export function AuthButton({ profile }: { profile?: (logout: () => void) => ReactNode }) {
   const { user, loading, configured, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   /** Đăng xuất là xoá phần soạn văn bản trên trình duyệt: còn gì chưa tải về thì hỏi trước. */
@@ -33,22 +33,27 @@ export function AuthButton() {
 
   if (user) {
     const name = user.displayName || user.email || "User";
+    const logout = () => { if (conChuaTai(user.uid)) setHoiThoat(true); else void signOut(); };
     return (
-      <div className="flex items-center gap-2">
-        <span
-          className="hidden h-9 items-center gap-1.5 px-1 text-sm text-[var(--text-secondary)] md:inline-flex"
-          title={user.email ?? ""}
-        >
-          <UserIcon size={15} aria-hidden /> {name.length > 18 ? name.slice(0, 18) + "…" : name}
-        </span>
-        <button
-          onClick={() => { if (conChuaTai(user.uid)) setHoiThoat(true); else void signOut(); }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-          title="Đăng xuất"
-          aria-label="Đăng xuất"
-        >
-          <LogOut size={16} aria-hidden />
-        </button>
+      <>
+        {profile ? profile(logout) : (
+          <div className="flex items-center gap-2">
+            <span
+              className="hidden h-9 items-center gap-1.5 px-1 text-sm text-[var(--text-secondary)] md:inline-flex"
+              title={user.email ?? ""}
+            >
+              <UserIcon size={15} aria-hidden /> {name.length > 18 ? name.slice(0, 18) + "…" : name}
+            </span>
+            <button
+              onClick={logout}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              title="Đăng xuất"
+              aria-label="Đăng xuất"
+            >
+              <LogOut size={16} aria-hidden />
+            </button>
+          </div>
+        )}
         {hoiThoat && (
           <HopThoai ten="Văn bản chưa tải về máy" onDong={() => setHoiThoat(false)} cacNut={(
             <>
@@ -59,7 +64,7 @@ export function AuthButton() {
             <p>Bạn còn phần đang điền dở hoặc văn bản chưa tải về máy. Hệ thống không lưu các phần này, đăng xuất là mất.</p>
           </HopThoai>
         )}
-      </div>
+      </>
     );
   }
 

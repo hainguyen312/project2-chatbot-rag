@@ -17,7 +17,7 @@ import { PassagePanel, PassageFullModal } from "@/components/chat/PassagePanel";
 import { DanhSachSoan, NutSoan, NutSoanNay, MoiRaSoat } from "@/components/chat/SoanMenu";
 import { LiveWaveform } from "@/components/chat/LiveWaveform";
 import { VoiceMessage } from "@/components/chat/VoiceMessage";
-import { MemoryPanelButton } from "@/components/chat/MemoryPanel";
+import { SidebarAccount } from "@/components/chat/SidebarAccount";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { DangNhapDeGui, HOP_CON_CHU, HOP_DE_HOI, useVeONhap } from "@/components/huong-dan/DangNhapDeGui";
@@ -1671,6 +1671,12 @@ export default function ChatPage() {
     <div className="px-2.5 pb-1 pt-4 text-xs font-medium first:pt-1" style={{ color: "var(--text-muted)" }}>{text}</div>
   );
 
+  const sidebarAccount = (compact = false) => authUser && (
+    <AuthButton key={authUser.uid} profile={(logout) =>
+      <SidebarAccount user={authUser} compact={compact} logout={logout} />
+    } />
+  );
+
   const renderSidebarPanel = (mobile: boolean) => (
     <div className="flex h-full w-full min-w-0 flex-col">
       {/* Thương hiệu + đóng/thu gọn — cùng một hàng với header bên phải (h-14) */}
@@ -1756,6 +1762,7 @@ export default function ChatPage() {
           </p>
         )}
       </nav>
+      {sidebarAccount()}
     </div>
   );
 
@@ -1773,7 +1780,7 @@ export default function ChatPage() {
               aria-hidden
             />
             <aside
-              className="fixed left-0 top-0 z-50 flex h-full md:hidden"
+              className="fixed left-0 top-0 z-50 flex h-dvh md:hidden"
               role="dialog" aria-modal="true" aria-label="Danh sách đoạn chat"
               style={{
                 width: "min(85vw, 300px)",
@@ -1825,6 +1832,7 @@ export default function ChatPage() {
                 <Link href="/documents" title="Văn bản của tôi" aria-label="Văn bản của tôi" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   style={{ color: "var(--text-secondary)" }}><FileText size={18} aria-hidden /></Link>
               )}
+              {sidebarAccount(true)}
             </div>
           )}
         </aside>
@@ -1863,7 +1871,7 @@ export default function ChatPage() {
                     {activeChat?.title ?? "Hỏi đáp pháp luật"}
                   </h1>
                 </div>
-                {/* Mở bản xem trước thì cột chat hẹp lại: chỉ còn biểu tượng, để nút đổi nền và đăng xuất không bị đẩy ra ngoài */}
+                {/* Mở bản xem trước thì cột chat hẹp lại: chỉ còn biểu tượng, để nút đổi nền không bị đẩy ra ngoài */}
                 <div className={`flex shrink-0 items-center gap-0.5 ${vanBanMo ? "[&_a>span]:hidden [&_button>span]:hidden [&_div>span]:hidden" : "md:gap-1"}`}>
                   <a
                     href="/review" aria-label="Rà soát hợp đồng"
@@ -1881,7 +1889,6 @@ export default function ChatPage() {
                       <Building2 size={16} aria-hidden /><span className="hidden lg:inline">Văn phòng 3D</span>
                     </a>
                   )}
-                  {userId && <MemoryPanelButton userId={userId} />}
                   <button
                     onClick={toggleDarkMode}
                     className="flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -1891,8 +1898,7 @@ export default function ChatPage() {
                   >
                     {darkMode ? <Sun size={17} /> : <Moon size={17} />}
                   </button>
-                  <span className="mx-1 hidden h-5 w-px md:block" style={{ background: "var(--border)" }} aria-hidden />
-                  <AuthButton />
+                  {!authUser && <AuthButton />}
                 </div>
               </header>
 
