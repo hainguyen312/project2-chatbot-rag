@@ -28,7 +28,8 @@ it("trang chat dựng được và gửi được câu hỏi", async () => {
   await moChat();
   expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Bạn đang gặp vấn đề pháp lý gì?");
   expect(oChat().placeholder).toBe("Gõ câu hỏi…");
-  expect(screen.getByRole("link", { name: "Rà soát hợp đồng" }).getAttribute("href")).toBe("/review");
+  const raSoat = screen.getByRole("link", { name: "Rà soát hợp đồng" });      // nút trên ô chat, không còn ở đầu trang
+  expect(raSoat.getAttribute("href")).toBe("/review"); expect(oChat().closest("form")!.contains(raSoat)).toBe(true);
   await guiCau("Điều kiện để được kết hôn là gì?");
   await waitFor(() => expect(document.body.textContent).toContain("Theo quy định thì được."));
   expect(luong()).toHaveLength(1);

@@ -1,22 +1,31 @@
 "use client";
 /** Nút [Soạn văn bản] trên ô chat và danh sách loại đang bật (docs/specs/drafting-v1/07-sua-bang-loi.md mục 12). Bấm một loại là mở thẻ, không gọi mô hình. */
 import { useEffect, useEffectEvent, useRef } from "react";
-import { FilePenLine, Paperclip, X } from "lucide-react";
+import { FilePenLine, FileSearch, Paperclip, X } from "lucide-react";
 import { NutMoTep } from "@/components/chat/MoTep";
 import type { LoaiSoan } from "@/lib/draft-luu";
 
 const hoaDau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const NUT = "nut-soan-van-ban", KHUNG = "danh-sach-soan";
+/** Hai nút trên ô chat: [Soạn văn bản] và [Rà soát hợp đồng]. */
+const nutTren = "inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-medium outline-none transition-colors hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)] disabled:opacity-60";
+const vienTren = { border: "1px solid var(--border-strong)", color: "var(--text-primary)" };
 
 export function NutSoan({ mo, ban, onClick }: { mo: boolean; ban: boolean; onClick: () => void }) {
   return (
     <button id={NUT} type="button" aria-expanded={mo} aria-controls={mo ? KHUNG : undefined} disabled={ban} onClick={onClick}
-      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 py-1 text-[13px] font-medium outline-none transition-colors hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)] disabled:opacity-60"
-      style={{ border: "1px solid var(--border-strong)", color: "var(--text-primary)" }}>
+      className={nutTren} style={vienTren}>
       <FilePenLine size={15} aria-hidden />Soạn văn bản
     </button>
   );
+}
+
+/** `onChonTep`: mở ô chọn tệp của chat, chưa gửi gì đi. Không có (chưa đăng nhập, tắt cờ rà soát trong chat) thì là liên kết tới trang rà soát. */
+export function NutRaSoat({ ban, onChonTep }: { ban: boolean; onChonTep?: () => void }) {
+  const trong = <><FileSearch size={15} aria-hidden />Rà soát hợp đồng</>;
+  if (!onChonTep && !ban) return <a href="/review" className={nutTren} style={vienTren}>{trong}</a>;
+  return <button type="button" disabled={ban} onClick={onChonTep} className={nutTren} style={vienTren}>{trong}</button>;
 }
 
 /** Chỉ dựng khi đang mở. Esc, nút đóng hoặc bấm ra ngoài thì đóng; hai cách đầu trả tiêu điểm về nút. */
