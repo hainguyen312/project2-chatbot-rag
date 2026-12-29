@@ -949,7 +949,7 @@ export default function ReviewPage() {
   );
 
   return (
-    <div className="flex h-screen flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
+    <div className="flex h-dvh flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
       <header className="flex shrink-0 items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4 md:px-6" style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-surface)" }}>
         <Link href="/chat" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-hover)]" aria-label="Về trang chat">
           <ArrowLeft size={18} />
@@ -987,7 +987,7 @@ export default function ReviewPage() {
           </div>
         )}
 
-        <main className="min-w-0 flex-1 overflow-y-auto">
+        <main className="relative min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full px-4" style={{ maxWidth: "var(--reading-width)" }}>
             {openingId && (
               <p className="mt-8 flex items-center gap-2 text-sm" style={{ color: "var(--text-muted)" }}>
