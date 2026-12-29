@@ -1,0 +1,92 @@
+Ông: {Trần Thế Thắm}, sinh năm 1980
+Bà: {Trần Thế Thắm}
+Ông/Bà: {Trần Thế Thắm}
+Ông (Bà): {Trần Thế Thắm}
+Đại diện: {Trần Thế Thắm}
+Người đại diện: {Trần Thế Thắm}
+Người đại diện theo pháp luật: {Trần Thế Thắm}
+Bên A: {Trần Thế Thắm}
+Tên tôi là {Trần Thế Thắm}, sinh năm 1980.
+Tôi là {Trần Thế Thắm}, chủ căn nhà nêu trên.
+Người liên hệ: {Trần Thế Thắm}
+Người nhận: {Trần Thế Thắm}
+Chủ tài khoản: {Trần Thế Thắm}
+Người làm chứng: {Trần Thế Thắm}
+Tôi giao cho em {Trần Thế Thắm} giữ xe.
+Tiền cọc do cô {Trần Thế Thắm} nhận.
+Người được tặng cho là cháu nội là: {Trần Thế Thắm}
+Tôi để lại cho con trai là {Trần Thế Thắm} căn nhà.
+Chức vụ: Giám đốc - {Trần Thế Thắm}
+Ông {Trần Thế Thắm} ký thay.
+Bà {Trần Thế Thắm} đồng ý.
+Ông/bà {Trần Thế Thắm} có mặt.
+Họ và tên: {Trần Thế Thắm}
+Đại diện: Ông {Trần Thế Thắm}
+BÊN A (Bên thuê): {Trần Thế Thắm}
+Chồng ký, vợ là bà {Trần Thế Thắm} cùng ký.
+Ông     {Lê Hữu Quyến}   sinh năm 1971
+Ông:     {Lê Hữu Quyến}
+Đại diện   {Lê Hữu Quyến}
+Ông: ........ {Lê Hữu Quyến} ........
+Người nhận tiền: …………{Lê Hữu Quyến}…………
+Họ và tên: ______{Lê Hữu Quyến}______
+Đại diện:⏎{Lê Hữu Quyến}⏎Chức vụ: Giám đốc
+Bên A:⏎{Lê Hữu Quyến}⏎Sinh năm: 1971
+Người làm chứng⏎{Lê Hữu Quyến}⏎Người lập
+ÔNG: {LÊ HỮU QUYẾN}
+ÔNG/BÀ: {LÊ HỮU QUYẾN}
+ĐẠI DIỆN: {LÊ HỮU QUYẾN} CHỨC VỤ: GIÁM ĐỐC
+NGƯỜI ĐẠI DIỆN THEO PHÁP LUẬT: {LÊ HỮU QUYẾN}
+TÔI LÀ {LÊ HỮU QUYẾN}, SINH NĂM 1971
+CHỦ TÀI KHOẢN: {LE HUU QUYEN}
+BÊN A: {LÊ HỮU QUYẾN} SINH NĂM 1971
+Họ và tên⏎Năm sinh⏎Số CCCD⏎{Lê Hữu Quyến}⏎1971⏎001071000001⏎{Mai Thị Lụa}⏎1975⏎001075000002
+Đại diện⏎{Lê Hữu Quyến}⏎Chức vụ⏎Giám đốc
+Bên thuê⏎{Mai Thị Lụa}⏎Điện thoại⏎0905000111
+STT⏎Người nhận⏎Số tiền⏎1⏎{Mai Thị Lụa}⏎5.000.000 đồng
+BÊN CHO THUÊ⏎(Ký, ghi rõ họ tên)⏎⏎{Mai Thị Lụa}
+BÊN A BÊN B⏎(Ký, ghi rõ họ tên) (Ký, ghi rõ họ tên)⏎⏎{Mai Thị Lụa} {Lê Hữu Quyến}
+BÊN A⇥BÊN B⏎(ký và ghi rõ họ tên)⇥(ký và ghi rõ họ tên)⏎{MAI THỊ LỤA}⇥⇥{LÊ HỮU QUYẾN}
+NGƯỜI VAY⏎(Ký tên)⏎⏎⏎{Siu Hloan}
+Ong: {Mai Thi Lua}, sinh nam 1975
+Ben A: {Mai Thi Lua}
+Dai dien: {Mai Thi Lua}, chuc vu: giam doc
+Ho va ten: {Mai Thi Lua}
+Toi la {Mai Thi Lua}, sinh nam 1975
+Nguoi lam chung: {Mai Thi Lua}
+Toi giao cho em {Mai Thi Lua} giu xe
+NFD|Ông: {Phùng Khắc Diệu}, sinh năm 1966
+NFD|Người đại diện theo pháp luật: {Phùng Khắc Diệu}
+NFD|Bà {Phùng Thị Diệu} đồng ý.
+NFD|Tôi là {Phùng Khắc Diệu}. Ông {Diệu} cam kết trả đủ.
+Đại diện: {Phùng Khắc Diệu}. Mọi thông báo gửi cho {PHÙNG KHẮC DIỆU}.
+Bên A: {Phùng Khắc Diệu}. Khi bàn giao, ông {Diệu} phải có mặt; em {Diệu} giữ chìa khoá.
+Tôi tên {Phùng Khắc Diệu}. Chú {Diệu} đã nhận đủ tiền.
+Người liên hệ: {Phùng Khắc Diệu} - 0905000222
+Người nhận hàng: {Phùng Khắc Diệu}, địa chỉ số 5 đường Hoa Mai
+Con gái tôi là {Phùng Thị Diệu} được hưởng phần còn lại.
+Chồng tôi: {Phùng Khắc Diệu}
+Vợ: {Phùng Thị Diệu}, sinh năm 1970
+Mẹ đẻ là {Phùng Thị Diệu}
+Giám đốc: {Phùng Khắc Diệu}
+Kế toán trưởng: {Phùng Thị Diệu}
+Đại diện: {Phùng Khắc Diệu} – Chức vụ: Phó Giám đốc
+Đại diện bởi: {Phùng Khắc Diệu}
+Do {Phùng Thị Diệu}, sinh năm 1970 đứng tên trên giấy chứng nhận.
+Bên vay: {Phùng Khắc Diệu} CCCD số 001066000003
+Bên bán: {Phùng Khắc Diệu} và vợ là {Mai Thị Lụa}
+Chủ hộ: {Phùng Khắc Diệu}
+Khách hàng: {Phùng Khắc Diệu}
+Người thừa kế: {Phùng Khắc Diệu}
+Người bảo lãnh là {Phùng Khắc Diệu}.
+Cháu {Mai Thị Lụa} được nhận phòng số 5.
+Anh: {Vừ Mí Dia}
+Đại diện: {Ksor H'Nhung}
+Bên B: {Tôn Nữ Thị Hoài Thương}
+Bác {Nguyễn An} và dì {Lê Hoa} cùng ký.
+1. {Phùng Khắc Diệu}, CCCD số 001066000003
+Đại diện: Luật sư {Phùng Khắc Diệu}
+Bên A: {Trần Thắm}. Bên B: {Lê Thắm}. Bà {Thắm} giao nhà cho bà {Thắm}.
+Tên người thụ hưởng: {PHUNG KHAC DIEU}
+Người đại diện: {Phùng Khắc Diệu}. Tài khoản mang tên {PHUNG KHAC DIEU}.
+Ông: {Phùng Khắc Diệu} Bà: {Mai Thị Lụa}

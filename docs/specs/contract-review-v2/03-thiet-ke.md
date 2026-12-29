@@ -190,6 +190,12 @@ Quy tắc của engine:
   email, số tài khoản, mã số thuế, biển số, địa chỉ có số nhà.
 - Nhãn ổn định trong một văn bản: cùng giá trị → cùng nhãn (`[CA_NHAN_1]`, `[CCCD_1]`); tên bên lấy từ phần đầu hợp
   đồng ("BÊN A: Ông …") rồi che mọi lần xuất hiện.
+- Tên người nhận ra từ nhãn chỉ người ("Ông/Bà:", "em", "Đại diện:", "Tôi là", "Người nhận:", "Bên A:", "con trai là"…),
+  dưới "(Ký, ghi rõ họ tên)", cột tên trong bảng Word, hoặc họ tên rõ ràng ("Nguyễn Văn …"); gồm chữ hoa toàn bộ, không
+  dấu, dấu tách rời. Sau nhãn chỉ người mà không chắc có phải tên không thì che; chức vụ, cơ quan, địa danh, tên luật,
+  tiêu đề điều khoản thì không. Một bộ che cho mọi luồng (rà soát, soạn thảo, sửa file), không gọi mô hình.
+- Quy tắc không nhận ra hết mọi tên, nên giao diện chỉ nói "tên và thông tin cá nhân nhận ra được sẽ được che". Đo bằng
+  `python -m evaluation.eval_che_ten` (bộ câu giả `evaluation/che_ten/`, tách phần chỉnh và phần đo).
 - Nhãn tên giữ **loại chủ thể**: `[CA_NHAN_n]`, `[HO_KINH_DOANH_n]`, `[DOANH_NGHIEP_n]`, `[TO_CHUC_n]` (tổ chức khác),
   `[BEN_n]` khi không chắc. Loại chủ thể đọc bằng code từ cụm đứng trước tên ("Ông/Bà", "Hộ kinh doanh", "Công ty",
   "Doanh nghiệp tư nhân", có mã số thuế/số đăng ký kinh doanh…). Lý do: luật áp dụng phụ thuộc chủ thể (Luật Bảo vệ

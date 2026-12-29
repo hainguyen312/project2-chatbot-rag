@@ -124,7 +124,7 @@ export function PrepareCard({ prep, busy, choLuu = 0, onConfirm, onCancel }: {
       {daChe > 0 && (
         <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
           <ShieldCheck size={15} className="mt-0.5 shrink-0" style={{ color: "var(--ok-text)" }} aria-hidden />
-          Đã che {daChe} thông tin cá nhân (tên, số giấy tờ, điện thoại, tài khoản…) trước khi gửi cho AI phân tích.
+          Tên và thông tin cá nhân nhận ra được sẽ được che trước khi gửi cho AI phân tích: đã che {daChe}, có thể còn sót.
           Lịch sử chỉ lưu bản đã che.
         </p>
       )}

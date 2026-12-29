@@ -71,10 +71,11 @@ def test_nothing_personal_in_the_log(kho, capsys):
     assert ra and pii.leaked(ra, B.ca_nhan(t)) == [] and "Kin" not in ra
 
 
-def test_names_without_a_title_are_masked_only_in_this_flow():
+def test_names_without_a_title_are_masked_the_same_as_in_review():
     chu = "GIẤY VAY TIỀN\nTôi tên là: Đỗ Văn Khế\nNgười cho vay: Lò Thị Na\n" + "Hai bên thống nhất.\n" * 15
-    assert "Đỗ Văn Khế" not in v2._mask(chu, T.ten_them)[2].text and "Lò Thị Na" not in v2._mask(chu, T.ten_them)[2].text
-    assert v2._mask(chu)[2].text == pii.mask(v2._mask(chu)[0]).text        # luồng rà soát: đúng như cũ
+    m = v2._mask(chu)[2]
+    assert "Đỗ Văn Khế" not in m.text and "Lò Thị Na" not in m.text and not hasattr(T, "ten_them")      # một bộ che cho cả hai luồng
+    assert m.text == pii.mask(v2._mask(chu)[0]).text and m.summary() == {"CA_NHAN": 2}
 
 
 # ── Kiểm câu trả lời của mô hình ──────────────────────────────────────────────
@@ -188,7 +189,7 @@ def test_file_text_is_fenced_with_a_random_tag(kho):
 
 # ── Ai là bên nào ─────────────────────────────────────────────────────────────
 def _ben(chu):
-    m = v2._mask(chu, T.ten_them)[2]
+    m = v2._mask(chu)[2]
     ds = []
     for so in ("1", "2"):
         dong = next(d for d in m.text.split("\n") if f"[CA_NHAN_{so}]" in d)

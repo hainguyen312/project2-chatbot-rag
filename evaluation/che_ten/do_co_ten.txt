@@ -1,0 +1,114 @@
+Ông: {Đỗ Quang Nhạ}
+Bà: {Vũ Thị Hến}, thường trú xã Thử Tân
+Ông/Bà: {Vũ Thị Hến} là chủ căn hộ.
+Ông (Bà): {Đỗ Quang Nhạ}, sinh ngày 02/03/1969
+Ông (bà) {Đỗ Quang Nhạ} đã nhận bàn giao.
+Đại diện: {Đỗ Quang Nhạ}
+Đại diện là {Đỗ Quang Nhạ}, giám đốc.
+Người đại diện: {Vũ Thị Hến}, chức vụ: Phó giám đốc
+Người đại diện theo pháp luật: {Đỗ Quang Nhạ}
+Người đại diện theo uỷ quyền: {Vũ Thị Hến} (giấy uỷ quyền số 12)
+Bên A: {Đỗ Quang Nhạ}
+Bên B: {Vũ Thị Hến}, căn cước số 001169000004
+Bên A là {Đỗ Quang Nhạ}, Bên B là {Vũ Thị Hến}.
+Tên tôi là {Đỗ Quang Nhạ}
+Tên tôi là: {Vũ Thị Hến}. Nay tôi viết giấy này.
+Tôi là {Vũ Thị Hến}, hiện ở xã Thử Tân.
+Tôi: {Đỗ Quang Nhạ}, sinh năm 1969, tự nguyện cho vay.
+Chúng tôi là: {Đỗ Quang Nhạ} và {Vũ Thị Hến}
+Người liên hệ: {Vũ Thị Hến} (0905.000.333)
+Người nhận: {Đỗ Quang Nhạ}; số tiền 5.000.000 đồng
+Người giao: {Vũ Thị Hến}
+Chủ tài khoản: {Đỗ Quang Nhạ}, số 0041000777888
+Chủ tài khoản {Đỗ Quang Nhạ}, số 0041000777888
+Tên tài khoản: {DO QUANG NHA}
+Người làm chứng: {Vũ Thị Hến}
+Người làm chứng thứ nhất: {Đỗ Quang Nhạ}
+Nhân chứng: {Vũ Thị Hến}
+Tôi có vay của em {Đỗ Quang Nhạ} hai mươi triệu đồng.
+Nhà do cô {Vũ Thị Hến} trông coi.
+Phần đất phía đông giao cho cháu nội là: {Đỗ Quang Nhạ}.
+Phần đất phía tây giao cho cháu ngoại {Vũ Thị Hến}.
+Tôi có con trai là: {Đỗ Quang Nhạ}, sinh năm 1995.
+Con dâu tôi là {Vũ Thị Hến} được ở lại nhà.
+Chức vụ: Giám đốc - {Đỗ Quang Nhạ}
+Chức vụ: Phó Tổng giám đốc – {Vũ Thị Hến}
+Giám đốc {Đỗ Quang Nhạ} ký ngày 01/02/2025.
+Người ký: {Đỗ Quang Nhạ}, Giám đốc
+Người lập biên bản: {Vũ Thị Hến}
+Thủ quỹ: {Vũ Thị Hến}
+Bên cho vay: {Đỗ Quang Nhạ}
+Bên vay (Bên B): {Vũ Thị Hến}
+Bên nhận đặt cọc: {Nghiêm Phú Tỵ} và bà {Lại Thị Mơ}
+Người bán: {Nghiêm Phú Tỵ}
+Người mua xe: {Lại Thị Mơ}, sinh năm 1988
+Người giám hộ: {Lại Thị Mơ}
+Người phụ thuộc: {Nghiêm Mơ}
+Khách thuê: {Nghiêm Phú Tỵ}
+Chủ nhà: {Nghiêm Phú Tỵ}
+Chủ nhà:    {Nghiêm Phú Tỵ}
+Ông      {Nghiêm Phú Tỵ}      là Bên A
+Đại diện :  {Nghiêm Phú Tỵ}
+Đại diện: .......... {Nghiêm Phú Tỵ} ..........
+Bà: ……………{Lại Thị Mơ}……………
+Tôi là: ....{Lại Thị Mơ}.... sinh năm: ....1988....
+Bên A: ____ {Nghiêm Phú Tỵ} ____
+Ông/Bà:⏎{Lại Thị Mơ}⏎Sinh năm: 1988
+Người đại diện theo pháp luật:⏎{Nghiêm Phú Tỵ}⏎Chức vụ: Giám đốc
+Người nhận tiền⏎{Lại Thị Mơ}⏎Người giao tiền⏎{Nghiêm Phú Tỵ}
+Người liên hệ:⏎⏎{Nghiêm Phú Tỵ}
+Bên cho thuê nhà:⏎{Lại Thị Mơ}, sinh năm 1988
+BÀ: {LẠI THỊ MƠ}
+ĐẠI DIỆN: {NGHIÊM PHÚ TỴ}
+ĐẠI DIỆN: {NGHIÊM PHÚ TỴ} - GIÁM ĐỐC
+CHỦ TÀI KHOẢN: {LẠI THỊ MƠ}
+CHỦ TÀI KHOẢN: {LAI THI MO} NGÂN HÀNG THỬ
+TÊN TÔI LÀ {NGHIÊM PHÚ TỴ}
+NGƯỜI LÀM CHỨNG: {LẠI THỊ MƠ}
+BÊN BÁN: {NGHIÊM PHÚ TỴ} VÀ VỢ LÀ {LẠI THỊ MƠ}
+CON GÁI LÀ {LẠI THỊ MƠ}
+Đại diện: {NGHIÊM PHÚ TỴ}, sinh năm 1960
+Họ tên⏎Chức vụ⏎{Nghiêm Phú Tỵ}⏎Giám đốc⏎{Lại Thị Mơ}⏎Kế toán
+Ông/Bà⏎{Nghiêm Phú Tỵ}⏎CCCD⏎001060000005
+Bên A⏎{Nghiêm Phú Tỵ}⏎Bên B⏎{Lại Thị Mơ}
+STT⏎Họ và tên⏎Quan hệ⏎1⏎{Hứa Đức Lành}⏎Con⏎2⏎{Hứa Thị Sáng}⏎Cháu
+Người đại diện⏎:⏎{Hứa Đức Lành}
+Chủ tài khoản⏎{HUA DUC LANH}⏎Số tài khoản⏎0041000777999
+NGƯỜI CHO VAY⏎(Ký, ghi rõ họ tên)⏎⏎⏎{Hứa Đức Lành}
+Người bán Người mua⏎(ký, ghi rõ họ tên) (ký, ghi rõ họ tên)⏎⏎{Hứa Đức Lành} {Hứa Thị Sáng}
+BÊN THUÊ⏎(Ký và ghi rõ họ tên)⏎{HỨA THỊ SÁNG}
+ĐẠI DIỆN BÊN A⏎GIÁM ĐỐC⏎(Ký tên, đóng dấu)⏎⏎{Hứa Đức Lành}
+NGƯỜI LÀM CHỨNG⏎(Ký, ghi rõ họ, tên)⏎{Rơ Châm Hyư}
+BÊN A                BÊN B⏎(Ký, ghi rõ họ tên)   (Ký, ghi rõ họ tên)⏎⏎{Hứa Đức Lành}            {Mùa A Páo}
+Ba: {Hua Thi Sang}, sinh nam 1977
+Ong/Ba: {Hua Duc Lanh}
+Nguoi dai dien theo phap luat: {Hua Duc Lanh}
+Ten toi la {Hua Thi Sang}
+Nguoi nhan: {Hua Thi Sang}
+Chu tai khoan: {Hua Duc Lanh}
+Con trai la {Hua Duc Lanh}
+Ong {Hua Duc Lanh} da nhan du tien.
+NFD|Bà: {Hứa Thị Sáng}
+NFD|Đại diện: {Hứa Đức Lành}, chức vụ: Giám đốc
+NFD|BÊN A: {HỨA ĐỨC LÀNH}
+NFD|Người liên hệ: {Hứa Thị Sáng}. Gọi cho chị {Sáng} trước khi đến.
+NFD|(Ký, ghi rõ họ tên)⏎⏎{Hứa Đức Lành}
+Người nhận: {Khuất Duy Mẫn}. Bà con làm chứng việc {KHUẤT DUY MẪN} đã nhận tiền.
+Tôi là {Khuất Duy Mẫn}. Chú {Mẫn} hẹn trả vào cuối năm, em {Mẫn} đứng ra bảo lãnh.
+Bên A: {Khuất Duy Mẫn}. Trước đó {Khuất Duy Mẫn} đã trả anh {MẪN} một phần.
+Đại diện: {Khuất Duy Mẫn}⏎Điều 1. Ông {Mẫn} giao tài sản.⏎Điều 2. Cô {Mẫn} không liên quan.
+Chủ tài khoản: {KHUAT DUY MAN}. Người đại diện: {Khuất Duy Mẫn}.
+Ông {Duy Mẫn} và bà {Bế Thị Lượt} thoả thuận. Người đại diện: {Khuất Duy Mẫn}
+Người thuê: {Bế Thị Lượt}, CMND 012345678
+Người được uỷ quyền: {Bế Thị Lượt}
+Người thụ hưởng: {BẾ THỊ LƯỢT}
+Bên nhận uỷ quyền: {Công Tằng Tôn Nữ Mỹ Lệ}
+Đại diện: ThS. {Bế Thị Lượt}
+Em gái tôi là {Bế Thị Lượt}; anh rể: {Khuất Duy Mẫn}
+Giấy chứng nhận đứng tên {Bế Thị Lượt}.
+Trông xe: anh {Giàng A Tủa}, chị {Y Bưởi}.
+Hôm nay {Bế Thị Lượt}, sinh năm 1982, có vay của {Khuất Duy Mẫn} số tiền sau.
+Bên thuê gồm: 1. {Bế Thị Lượt}⏎2. {Khuất Duy Mẫn}
+Đại diện: Ông: {Khuất Duy Mẫn}
+Cụ {Bế Lượt} để lại nhà cho các con.
+Mọi thư từ gửi về: chị {Bế Thị Lượt}, xã Thử Lộc

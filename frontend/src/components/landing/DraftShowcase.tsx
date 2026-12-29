@@ -112,7 +112,7 @@ export default function DraftShowcase({ onClose }: { onClose: () => void }) {
           <>
             {step === "confirm" && <div className={s.answer}>
               <b>Xác nhận rà soát bản vừa tạo</b>
-              <p className="mt-2">Trong chat, VNLaw thay thông tin cá nhân bằng nhãn trước khi gửi. Bản thử này chỉ chạy trên trình duyệt.</p>
+              <p className="mt-2">Trong chat, tên và thông tin cá nhân nhận ra được sẽ được che trước khi gửi. Bản thử này chỉ chạy trên trình duyệt.</p>
               <details className="mt-3"><summary className="cursor-pointer">Xem nội dung đã che</summary>
                 <p className="mt-2 whitespace-pre-line break-words">{draft && banGui(draft.template, draft.values)?.chu}</p>
               </details>

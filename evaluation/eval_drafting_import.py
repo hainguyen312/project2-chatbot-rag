@@ -54,7 +54,7 @@ class GhiLai:
 def _che_dap_an(t: B.Tep, k: dict[str, Any]) -> dict[str, Any]:
     """Câu trả lời lý tưởng, viết lại theo nhãn trong bản đã che mà mô hình nhìn thấy."""
     chu = "\n".join(k["messages"][1]["content"].split("\n")[1:-1])
-    goc, _, m = v2._mask(t.chu, T.ten_them)
+    goc, _, m = v2._mask(t.chu)
 
     def che(s: str) -> str:
         i = goc.find(s)

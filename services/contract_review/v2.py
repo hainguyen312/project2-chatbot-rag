@@ -96,12 +96,12 @@ def _prepare_masked(client: Any, masked_text: str, *, store: Any, owner: str, so
     return out
 
 
-def _mask(raw_text: str, ten_them: Optional[Callable[[str], Any]] = None) -> tuple[str, bool, Any]:
+def _mask(raw_text: str) -> tuple[str, bool, Any]:
     from services import doc_review as dr
 
     text, truncated = dr.prepare_text(_nfc(raw_text))
     try:
-        return text, truncated, pii.mask(text, ten_them(text)) if ten_them else pii.mask(text)
+        return text, truncated, pii.mask(text)
     except Exception as e:                  # không để lỗi che làm lộ bản gốc
         print(f"[ReviewV2] che dữ liệu cá nhân lỗi: {type(e).__name__}")
         raise V2Error(GENERIC_ERROR)
@@ -544,11 +544,11 @@ def nhap_soan(hw: dict[str, Any], *, store: Any, owner: str, kho: Any) -> dict[s
     from services.contract_review import flags as _flags
     from services.contract_review import handwriting as H
 
-    from services.drafting.nhap_tep import noi_dong, ten_them
+    from services.drafting.nhap_tep import noi_dong
 
     merged, ds = H.ghep(hw["text"], hw["vung"], hw["trang_thai"])
     merged = noi_dong(merged)               # cùng độ dài: offset vùng không đổi
-    text, truncated, masked = _mask(merged, ten_them)
+    text, truncated, masked = _mask(merged)
     if not merged.startswith(text):
         print("[ReviewV2] chuẩn hoá làm lệch offset vùng viết tay")
         raise V2Error(GENERIC_ERROR)
