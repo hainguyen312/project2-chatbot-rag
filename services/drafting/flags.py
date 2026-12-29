@@ -8,6 +8,7 @@ USERS = "DRAFTING_USERS"              # uid Firebase được soạn, cách nhau
 TYPES = "DRAFTING_TYPES"              # mã loại được bật, cách nhau dấu phẩy; rỗng → chỉ loại da_duyet
 SUA_LLM = "DRAFTING_SUA_LLM"          # hỏi mô hình khi bộ đọc câu sửa chưa hiểu; vẫn chỉ cho người trong USERS
 HUONG_DAN = "DRAFTING_HUONG_DAN"      # hướng dẫn cho loại chưa có mẫu (huong_dan.yaml); vẫn chỉ cho người trong USERS
+NHAP_TEP = "DRAFTING_IMPORT"          # đọc file không do VNLaw tạo để điền bảng (10-sua-file-tai-len.md); vẫn chỉ cho người trong USERS
 ALLOW_NHAP = "DRAFTING_ALLOW_NHAP"    # chỉ ở máy phát triển: cho chạy mẫu mức nhap. KHÔNG nối vào docker-compose.prod.yml
 
 
@@ -31,6 +32,10 @@ def cho(uid: str) -> bool:
 
 def sua_llm(uid: str) -> bool:
     return cho(uid) and _on(SUA_LLM)
+
+
+def nhap_tep(uid: str) -> bool:
+    return cho(uid) and _on(NHAP_TEP)
 
 
 def huong_dan() -> bool:

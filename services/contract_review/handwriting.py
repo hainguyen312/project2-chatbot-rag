@@ -38,6 +38,7 @@ JPEG_CHAT_LUONG = 82
 
 LY_DO_XEM_LAI = "Điều khoản có chữ viết tay chưa được xác nhận: chưa kết luận, hãy đối chiếu bản gốc."
 LY_DO_RULE = "giá trị viết tay chưa được người dùng xác nhận"
+TRANG_RONG = 1200                      # bề rộng ảnh trang giữ lại khi giu_trang
 CANH_BAO_OCR = "{n} trang là ảnh scan/ảnh chụp, đã nhận dạng chữ trên máy chủ — hãy xác nhận các vùng chữ viết tay."
 CANH_BAO_NHIEU_TRANG = "Chỉ nhận dạng {n} trang scan đầu; các trang sau chưa được đọc."
 
@@ -89,6 +90,8 @@ class TaiLieu:
     warnings: list[str] = field(default_factory=list)
     trang_ocr: int = 0
     thong_ke: dict[str, Any] = field(default_factory=dict)
+    trang: dict[int, tuple[bytes, float]] = field(default_factory=dict)      # chỉ khi giu_trang: trang → (JPEG, tỉ lệ co so với ảnh OCR)
+    tu: list[tuple[int, int, int, R.Box]] = field(default_factory=list)      # chỉ khi giu_trang: (đầu, cuối, trang, khung) từng từ của `text`
 
 
 def _cat(img, r: R.Vung) -> tuple[bytes, tuple[int, int, int, int]]:
@@ -113,10 +116,12 @@ def _cat(img, r: R.Vung) -> tuple[bytes, tuple[int, int, int, int]]:
 
 
 def doc_tai_lieu(data: bytes, filename: str = "", content_type: str = "", *, ng: R.NguongVung = R.NguongVung(),
-                 ocr: Optional[Callable] = None, anh_trang: Optional[Callable] = None) -> Optional[TaiLieu]:
+                 ocr: Optional[Callable] = None, anh_trang: Optional[Callable] = None,
+                 giu_trang: bool = False) -> Optional[TaiLieu]:
     """PDF có trang scan / ảnh → TaiLieu. PDF toàn lớp chữ hoặc định dạng khác → None (đi đường cũ).
     Tesseract chưa sẵn sàng → R.OCRKhongSanSang (người gọi báo người dùng, không OCR bằng cách khác).
-    `ocr`, `anh_trang` để test thay Tesseract / pypdfium2."""
+    `ocr`, `anh_trang` để test thay Tesseract / pypdfium2. `giu_trang`: giữ thêm ảnh trang và khung từng từ để người dùng
+    đối chiếu ô soạn thảo với bản gốc (drafting-v1/10); luồng rà soát không giữ."""
     if la_anh(data, filename, content_type) and not la_pdf(data, filename, content_type):
         from services.contract_review import flags
         if not flags.on(flags.IMAGES):
@@ -142,6 +147,8 @@ def doc_tai_lieu(data: bytes, filename: str = "", content_type: str = "", *, ng:
     anh: dict[int, bytes] = {}
     khung: dict[int, tuple[int, int, int, int]] = {}
     trang_ocr: list[R.TrangOCR] = []
+    trang: dict[int, tuple[bytes, float]] = {}
+    tu: list[tuple[int, int, int, R.Box]] = []
     offset = 0
     for i, p in enumerate(phan):
         if p is None and i not in lam:
@@ -157,13 +164,28 @@ def doc_tai_lieu(data: bytes, filename: str = "", content_type: str = "", *, ng:
                 nv = R.Vung(len(vung) + 1, offset + v.start, offset + v.end, i, v.box, v.loai, v.ly_do, v.chu_ocr)
                 vung.append(nv)
                 anh[nv.id], khung[nv.id] = _cat(img, v)
+            if giu_trang:
+                trang[i] = _trang_nho(img)
+                o = offset
+                for dong, runs in zip(*R.page_lines(page)):
+                    tu += [(o + r.start, o + r.end, i, r.box) for r in runs]
+                    o += len(dong) + 1
         if not chu:
             continue
         parts.append(chu)
         offset += len(chu) + 1
     text = "\n".join(parts)
     warnings.insert(0, CANH_BAO_OCR.format(n=len(lam)))
-    return TaiLieu(text, vung, anh, khung, warnings, len(lam), R.thong_ke(trang_ocr, ng))
+    return TaiLieu(text, vung, anh, khung, warnings, len(lam), R.thong_ke(trang_ocr, ng), trang, tu)
+
+
+def _trang_nho(img) -> tuple[bytes, float]:
+    """Ảnh trang đã co lại, đủ đọc trên màn hình."""
+    k = min(1.0, TRANG_RONG / img.width)
+    nho = img.convert("RGB").resize((max(1, round(img.width * k)), max(1, round(img.height * k)))) if k < 1 else img.convert("RGB")
+    buf = io.BytesIO()
+    nho.save(buf, format="JPEG", quality=70)
+    return buf.getvalue(), k
 
 
 # ---------- Ghép trạng thái ----------
@@ -394,7 +416,8 @@ class KhoVung:
 
     @staticmethod
     def _size(doc: dict[str, Any]) -> int:
-        return sum(len(b) for b in (doc.get("anh") or {}).values()) + len(doc.get("text") or "") * 4
+        return (sum(len(b) for b in (doc.get("anh") or {}).values()) + len(doc.get("text") or "") * 4
+                + sum(len(t[0]) for t in (doc.get("trang") or {}).values()))
 
     def put(self, did: str, owner: str, doc: dict[str, Any]) -> None:
         with self._lock:

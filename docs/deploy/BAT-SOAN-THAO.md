@@ -11,6 +11,7 @@ Tài liệu này chưa được chạy ở production. Bí mật và cách vào 
 | `DRAFTING_USERS` | **Có**: danh sách uid. Trống là không ai, đúng một dấu `*` là mọi người | Tạo lại backend, không build |
 | `DRAFTING_SUA_LLM` | Không, nhưng chỉ có tác dụng với người trong `DRAFTING_USERS`. Bật thì câu sửa mà code chưa hiểu được gửi cho mô hình, mọi giá trị đã thay bằng nhãn. Mặc định `0` | Tạo lại backend, không build |
 | `DRAFTING_HUONG_DAN` | Không, nhưng chỉ có tác dụng với người trong `DRAFTING_USERS`. Bật thì loại chưa có mẫu nhận hướng dẫn ngắn; chỉ hiện mục đã duyệt trong `huong_dan.yaml`. Mặc định `0` | Tạo lại backend, không build |
+| `DRAFTING_IMPORT` | Không, và chỉ có tác dụng với người trong `DRAFTING_USERS`. Bật thì người dùng gửi được file Word, PDF, TXT, bản scan không do VNLaw tạo để điền sẵn bảng soạn thảo: file lên máy chủ, thông tin cá nhân nhận ra được bị che rồi mới tới gpt-4o-mini (`docs/specs/drafting-v1/10-sua-file-tai-len.md`). Bản scan cần thêm `DOC_REVIEW_V2=1`, `DOC_REVIEW_HANDWRITING=1` và Tesseract. Tắt thì file loại này đi đúng như trước; file do VNLaw tạo vẫn sửa được. Mặc định `0` | Tạo lại backend, không build |
 | `NEXT_PUBLIC_DRAFTING` | Không. Nằm trong file giao diện, chung cho mọi người | **Build lại giao diện** |
 | `DRAFTING_STORAGE` và bốn biến đi kèm | **Có**: phải ở cả `DRAFTING_USERS` lẫn `DRAFTING_STORAGE_USERS` | Tạo lại backend, không build |
 
@@ -266,6 +267,7 @@ Mọi lệnh ở đây chạy ở **[deploy]**, sau khi dán bốn dòng ở ph�
 | Chỉ ngừng một loại (mục "Tắt riêng một loại") | bỏ mã khỏi `DRAFTING_TYPES` | `$C up -d --no-build backend` |
 | Ngừng gọi mô hình cho câu sửa | `DRAFTING_SUA_LLM=0` | `$C up -d --no-build backend` |
 | Ngừng hướng dẫn loại chưa có mẫu | `DRAFTING_HUONG_DAN=0` | `$C up -d --no-build backend` |
+| Ngừng đọc file không do VNLaw tạo | `DRAFTING_IMPORT=0` | `$C up -d --no-build backend` |
 | Ngừng lưu mới | `DRAFTING_STORAGE=0` | `$C up -d --no-build backend` |
 | Bỏ hẳn khỏi giao diện | `DRAFTING=0` và `NEXT_PUBLIC_DRAFTING=0` | `FORCE=1 $D/bin/deploy.sh` |
 

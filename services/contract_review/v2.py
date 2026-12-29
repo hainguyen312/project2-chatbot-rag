@@ -96,12 +96,12 @@ def _prepare_masked(client: Any, masked_text: str, *, store: Any, owner: str, so
     return out
 
 
-def _mask(raw_text: str) -> tuple[str, bool, Any]:
+def _mask(raw_text: str, ten_them: Optional[Callable[[str], Any]] = None) -> tuple[str, bool, Any]:
     from services import doc_review as dr
 
     text, truncated = dr.prepare_text(_nfc(raw_text))
     try:
-        return text, truncated, pii.mask(text)
+        return text, truncated, pii.mask(text, ten_them(text)) if ten_them else pii.mask(text)
     except Exception as e:                  # không để lỗi che làm lộ bản gốc
         print(f"[ReviewV2] che dữ liệu cá nhân lỗi: {type(e).__name__}")
         raise V2Error(GENERIC_ERROR)
@@ -439,7 +439,7 @@ ANH_CHUA_DOC = ("Máy chủ chưa đọc được ảnh (chưa có bộ nhận d
                 "hoặc dán nội dung văn bản.")
 
 
-def doc_scan(data: Optional[bytes], filename: str, content_type: str) -> Any:
+def doc_scan(data: Optional[bytes], filename: str, content_type: str, *, giu_trang: bool = False) -> Any:
     """Cờ DOC_REVIEW_HANDWRITING (+ V2): file là PDF có trang scan hoặc ảnh (cờ IMAGES) → TaiLieu; còn lại → None (đi
     đường cũ). Ảnh mà máy chủ chưa OCR được → ReviewError rõ ràng; PDF scan khi chưa có Tesseract → None (đường cũ báo
     trang scan như trước)."""
@@ -455,7 +455,7 @@ def doc_scan(data: Optional[bytes], filename: str, content_type: str) -> Any:
     anh = H.la_anh(data, filename, content_type) and not H.la_pdf(data, filename, content_type)
     try:
         t0 = time.monotonic()
-        tl = H.doc_tai_lieu(data, filename, content_type)
+        tl = H.doc_tai_lieu(data, filename, content_type, **({"giu_trang": True} if giu_trang else {}))
         if tl is not None:
             print(f"[ReviewV2] OCR {tl.trang_ocr} trang, {len(tl.vung)} vùng, {tl.thong_ke}, "
                   f"{time.monotonic() - t0:.1f}s")      # chỉ số đếm
@@ -501,6 +501,8 @@ def _prepare_vung(client: Any, hw: dict[str, Any], *, store: Any, owner: str, kh
     from services.contract_review import handwriting as H
     from services.contract_review.ocr_regions import CHO_TRONG as R_CHO
 
+    if hw.get("viec") == "soan":            # file gửi để soạn thảo (drafting-v1/10): không bóc trường, không gọi LLM ở bước này
+        return nhap_soan(hw, store=store, owner=owner, kho=kho)
     merged, ds = H.ghep(hw["text"], hw["vung"], hw["trang_thai"])
     text, truncated, masked = _mask(merged)
     if not merged.startswith(text):         # offset vùng dựa trên văn bản đã chuẩn hoá sẵn: lệch là lỗi lập trình
@@ -513,15 +515,44 @@ def _prepare_vung(client: Any, hw: dict[str, Any], *, store: Any, owner: str, kh
                           warnings=hw["warnings"], so_nhan=so_nhan, truncated=truncated, mapping=masked.mapping,
                           chars=len(text), vung=H.cong_khai(ds_m) or None, loai_chon=hw.get("loai_chon"))
     kho.put(out["draft_id"], owner, {**hw, "vung_ghep": ds})
+    out["vung_can_xac_nhan"] = _vung_hien(hw, ds_m)
+    out["goi_y_chu"] = _flags.on(_flags.HANDWRITING_OCR)
+    return out
+
+
+def _vung_hien(hw: dict[str, Any], ds_m: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from services.contract_review import handwriting as H
+    from services.contract_review.ocr_regions import CHO_TRONG as R_CHO
+
     chu = {v.id: H.chuan_chu(v.chu_ocr).strip(H._DAU) for v in hw["vung"]}
     # Chữ Tesseract đọc ở vùng: chỉ trả cho trình duyệt của chính người dùng để đối chiếu với ảnh (không điền sẵn,
     # không vào bản nháp/lịch sử/log). Mực chưa đọc → "".
-    out["vung_can_xac_nhan"] = [{**v, "chu_ocr": "" if R_CHO in chu.get(v["id"], "") else chu.get(v["id"], ""),
+    return [{**v, "chu_ocr": "" if R_CHO in chu.get(v["id"], "") else chu.get(v["id"], ""),
                                  **({"chu": hw["trang_thai"][v["id"]][1]} if v["trang_thai"] == "sua"
                                     and v["id"] in hw["trang_thai"] else {})}
-                                for v in H.cong_khai(ds_m, hw["vung"])]
-    out["goi_y_chu"] = _flags.on(_flags.HANDWRITING_OCR)
-    return out
+            for v in H.cong_khai(ds_m, hw["vung"])]
+
+
+def nhap_soan(hw: dict[str, Any], *, store: Any, owner: str, kho: Any) -> dict[str, Any]:
+    """Bản scan gửi để soạn thảo: ghép trạng thái vùng → che → bản nháp đã che, cùng dạng trả về mà màn xác nhận vùng cần. Không gọi LLM."""
+    from services.contract_review import flags as _flags
+    from services.contract_review import handwriting as H
+
+    from services.drafting.nhap_tep import noi_dong, ten_them
+
+    merged, ds = H.ghep(hw["text"], hw["vung"], hw["trang_thai"])
+    merged = noi_dong(merged)               # cùng độ dài: offset vùng không đổi
+    text, truncated, masked = _mask(merged, ten_them)
+    if not merged.startswith(text):
+        print("[ReviewV2] chuẩn hoá làm lệch offset vùng viết tay")
+        raise V2Error(GENERIC_ERROR)
+    ds_m = H.doi_offset(ds, masked, len(masked.text))
+    did = store.put(owner, {"kind": "soan", "masked_text": masked.text, "source": {"type": "file"}, "warnings": hw["warnings"], "so_nhan": masked.summary(),
+                            "truncated": truncated, "scan": True, "spans": [list(s) for s in masked.spans], "vung": H.cong_khai(ds_m)})
+    kho.put(did, owner, {**hw, "vung_ghep": ds})
+    print(f"[SoanThao] bản scan: che {masked.summary()}, vùng {len(ds_m)}")       # chỉ số đếm
+    return {"draft_id": did, "het_han_sau_giay": getattr(store, "ttl_s", 1800), "anh_xa": masked.mapping, "warnings": hw["warnings"],
+            "vung_can_xac_nhan": _vung_hien(hw, ds_m), "goi_y_chu": _flags.on(_flags.HANDWRITING_OCR)}
 
 
 def prepare_scan(client: Any, tl: Any, *, store: Any, owner: str, source: dict[str, Any],

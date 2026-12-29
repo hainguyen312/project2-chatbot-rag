@@ -62,6 +62,7 @@ def test_drafting_flags_wired_and_off_by_default():
     env = COMPOSE["services"]["backend"]["environment"]
     assert env["DRAFTING"] == "${DRAFTING:-0}" and env["DRAFTING_TYPES"] == "${DRAFTING_TYPES:-}"
     assert env["DRAFTING_USERS"] == "${DRAFTING_USERS:-}"            # trống: không ai
+    assert env["DRAFTING_IMPORT"] == "${DRAFTING_IMPORT:-0}"         # đọc file không do VNLaw tạo
     assert COMPOSE["services"]["frontend"]["build"]["args"]["NEXT_PUBLIC_DRAFTING"] == "${NEXT_PUBLIC_DRAFTING:-0}"
     # mẫu chưa đối chiếu không có đường nào lên production
     for f in ("docker-compose.prod.yml", ".env.prod.example"):

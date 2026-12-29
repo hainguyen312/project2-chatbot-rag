@@ -20,6 +20,10 @@ export const may = {
   /** Danh sách loại cho nút [Soạn văn bản]. */
   loai: null as { ma: string; ten: string; mo_ta: string }[] | null,
   /** Trả lời của /api/drafting/edit. Có thì tài khoản này được hỏi mô hình. */
+  /** Trả lời của /api/drafting/import (cờ DRAFTING_IMPORT). Có thì tài khoản này được gửi file không do VNLaw tạo. */
+  nhapTep: null as ((than: { file?: File; draft_id?: string; loai?: string }) => Promise<Response | object> | Response | object) | null,
+  /** Trả lời của /api/review/drafts/<mã>/regions. */
+  vung: null as ((than: { vung: { id: number; trang_thai: string; chu?: string }[] }) => object) | null,
   moHinh: null as ((than: { loai: string; cau: string }) => Promise<unknown>) | null,
 };
 export const TRA_LOI = [{ type: "meta", action: "proceed", passages: [] }, { type: "token", text: "Theo quy định thì được." }, { type: "done" }];
@@ -42,17 +46,20 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
     return ok({ chat: { ...may.chats.get(m[1])! } });
   }
   if (url === "/api/drafting/history") return ok({ lich_su: dongLichSu([...may.chats.values()] as unknown as ThoLichSu[]) });
-  if (url === "/api/drafting/storage") { if (may.cho) await may.cho; return may.soan ? ok({ ghi_duoc: false, con_van_ban: false, dong_y: null, soan: true, ...(may.loai ? { loai: may.loai } : {}), ...(may.moHinh ? { sua_llm: true } : {}) }) : ok({ detail: "Not Found" }, 404); }
+  if (url === "/api/drafting/storage") { if (may.cho) await may.cho; return may.soan ? ok({ ghi_duoc: false, con_van_ban: false, dong_y: null, soan: true, ...(may.loai ? { loai: may.loai } : {}), ...(may.moHinh ? { sua_llm: true } : {}), ...(may.nhapTep ? { nhap_tep: true } : {}) }) : ok({ detail: "Not Found" }, 404); }
   const t = /^\/api\/drafting\/types\/(\w+)$/.exec(url);
   if (t) return ok({ ...MAU[t[1]], ra_soat: null });
   if (url === "/api/drafting/edit") { const d = may.moHinh ? await may.moHinh(JSON.parse(raw)) : null; return d ? ok(d) : ok({ detail: "Not Found" }, 404); }
+  if (url === "/api/drafting/import") { if (!may.nhapTep) return ok({ detail: "Not Found" }, 404); const d = await may.nhapTep(Object.fromEntries(init!.body as unknown as Iterable<[string, string]>)); return d instanceof Response ? d : ok(d); }
+  if (/^\/api\/drafting\/import\/[0-9a-f]{32}\/\w+$/.test(url)) return new Response(new Blob(["jpg"]), { status: 200 });
+  if (/^\/api\/review\/drafts\/[0-9a-f]{32}\/regions$/.test(url) && may.vung) return ok(may.vung(JSON.parse(raw)));
   if (url.endsWith("/settings")) return ok({ mode: "off" });
   if (url === "/api/stream") return new Response(may.suKien.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), { status: 200 });
   return ok({});
 }
 
 export function dungMay(): void {
-  Object.assign(may, { goi: [], log: [], chats: new Map(), suKien: TRA_LOI, soan: true, hong: false, soChat: 0, cho: null, moHinh: null, loai: null });
+  Object.assign(may, { goi: [], log: [], chats: new Map(), suKien: TRA_LOI, soan: true, hong: false, soChat: 0, cho: null, moHinh: null, nhapTep: null, vung: null, loai: null });
   sessionStorage.clear(); localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(mayChu));
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));      // giảm chuyển động: câu trả lời hiện ngay

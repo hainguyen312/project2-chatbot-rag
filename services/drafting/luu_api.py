@@ -66,7 +66,7 @@ def build_router(require_login: Callable[..., str], lay_kho: Callable[[], Option
         except Exception as e:
             print(f"[LuuVanBan] trang_thai lỗi: {type(e).__name__}", flush=True)
         duoc = con is not None and luu.ghi_duoc(uid)
-        return JSONResponse({"ghi_duoc": duoc, "con_van_ban": con, "dong_y": luu.cau_dong_y() if duoc else None, **({"soan": True, "loai": su_kien.danh_sach(flags.loai_bat())} if bat(uid) else {}), **({"sua_llm": True} if bat(uid) and flags.sua_llm(uid) else {})}, headers=_KHONG_CAT)
+        return JSONResponse({"ghi_duoc": duoc, "con_van_ban": con, "dong_y": luu.cau_dong_y() if duoc else None, **({"soan": True, "loai": su_kien.danh_sach(flags.loai_bat())} if bat(uid) else {}), **({"sua_llm": True} if bat(uid) and flags.sua_llm(uid) else {}), **({"nhap_tep": True} if bat(uid) and flags.nhap_tep(uid) else {})}, headers=_KHONG_CAT)
 
     @r.get("/docs")
     async def danh_sach(req: Request, uid: str = Depends(require_login)) -> JSONResponse:

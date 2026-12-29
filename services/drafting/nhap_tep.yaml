@@ -1,0 +1,278 @@
+# Đọc file người dùng gửi để điền bảng soạn thảo (docs/specs/drafting-v1/10-sua-file-tai-len.md phần B). Khác types/*.yaml: đây chỉ là
+# dấu hiệu để KIỂM điều mô hình trả về, không có chữ nào in vào văn bản. Biểu thức chạy trên chữ thường, dấu câu đã thành " | ".
+#   tieu_de   tiêu đề của loại này
+#   dau_hieu  chữ trong thân văn bản phải có thì mới tin mô hình khi tiêu đề không rõ
+#   ngoai     dấu hiệu nằm ngoài phạm vi mẫu: coi là chưa hỗ trợ, kể cả khi người dùng tự chọn loại
+#   vai       chữ chỉ vai của một bên, ở tên mục hoặc ngay sau tên người
+#   cau       câu cho biết ai là ai khi file chỉ ghi "Bên A", "Bên B" hoặc "tôi": x giữ vai ghi ở `x`, y giữ vai còn lại
+#   o         can: chữ phải đứng gần giá trị. cam: chữ cho biết giá trị đó là thứ khác. lua: chữ làm chứng cho từng lựa chọn
+
+chung:
+  o:
+    ngay_ky: {can: ['hôm nay', 'ngày ký', '(?:ký|lập|làm|viết)(?: \w+){0,4} (?:vào )?ngày', '^(?:tại )?(?:[^|:\d]{2,50} \| ){1,4}(?:hôm nay \| )?ngày', '^ngày(?= \d[^|]*$)'], cam: ['sinh', 'cấp', 'hạn', 'giao', 'trả', 'đến ngày', 'từ ngày', 'trước ngày', '(?:hợp đồng|giấy)(?: (?!ký|này|lập|viết)\w+){0,4} ngày']}
+    noi_ky: {can: ['tại', 'hôm nay', '\| ngày']}
+    so_tai_khoan: {can: ['tài khoản', 'stk', 'chuyển khoản']}
+    ngan_hang: {can: ['ngân hàng', 'tài khoản', 'stk', 'chuyển khoản', 'mở tại']}
+    hinh_thuc_giao:
+      lua: {chuyen_khoan: 'chuyển khoản|qua (?:tài khoản|ngân hàng)|chuyển (?:tiền )?vào (?:số )?tài khoản|bằng tài khoản', tien_mat: 'tiền mặt'}
+    lai_suat: {can: ['lãi'], cam: ['quá hạn', 'chậm', 'phạt', 'trễ']}
+    co_lai:
+      lua: {khong: '(?:không|miễn)(?: \w+){0,3} lãi|lãi(?: suất)?(?: \w+){0,2} (?:không|0) ?%?(?= *(?:\||$|tính))', co: '(?<!không )(?<!không tính )(?<!không có )(?<!không lấy )(?<!không phải trả )lãi(?: \S+){0,6} \d+(?:[.,]\d+)? ?(?:%|phần trăm)'}
+    tra_lai:
+      lua: {cung_goc: 'lãi(?: \w+){0,8} (?:cùng|một lần)(?: \w+){0,6} (?:gốc|hạn)|gốc (?:và|cùng|lẫn) lãi(?: \w+){0,8} (?:một lần|đến hạn|hết hạn|khi hết)', hang_thang: 'lãi(?: \w+){0,8} (?:hàng|hằng|mỗi|từng) tháng|(?:hàng|hằng|mỗi) tháng(?: \w+){0,6} (?:trả|đóng)(?: \w+){0,3} lãi'}
+    tra_truoc_han:
+      lua: {den_ngay_tra: '(?:trước hạn|trước thời hạn|sớm)(?:[^¤]){0,80} (?:chỉ|tính)(?: \w+){0,6} (?:đến ngày trả|thực tế|tới ngày trả)', theo_luat: '(?:trước hạn|trước thời hạn|sớm)(?:[^¤]){0,80} (?:đủ|toàn bộ|cả) (?:\w+ ){0,3}(?:lãi|kỳ)'}
+    lai_cham_tra:
+      lua: {khong_tinh: '(?:chậm|quá hạn|trễ)(?:[^¤]){0,60} không (?:\w+ ){0,3}lãi', theo_luat: '(?:chậm|quá hạn|trễ)(?:[^¤]){0,60} (?:phải (?:chịu|trả) (?:\w+ ){0,3}lãi|lãi (?:\w+ ){0,4}theo (?:quy định|luật|pháp luật|bộ luật))'}
+    bao_truoc_ngay: {can: ['báo(?: \w+){0,6} trước', 'báo trước'], don_vi: ngày}
+    bao_truoc: {can: ['báo(?: \w+){0,6} trước', 'báo trước'], don_vi: ngày}
+
+vay:
+  tieu_de: ['hợp đồng (?:cho )?(?:vay|mượn)(?: nợ)?(?: tiền| tài sản)?', '(?:giấy|biên bản|bản)(?: thỏa thuận)?(?: cho)? (?:vay|mượn)(?: nợ)?(?: tiền)?', 'thỏa thuận (?:cho )?(?:vay|mượn) tiền']
+  dau_hieu: ['(?:vay|mượn)(?: \S+){0,12} (?:đồng|triệu|đ|vnđ|tỷ)(?!\w)', 'bên (?:cho )?vay', 'số tiền (?:cho )?(?:vay|mượn)']
+  ngoai:
+    - {ten: 'hợp đồng vay vàng, ngoại tệ', mau: 'vay(?: \w+){0,6} (?:cây|chỉ|lượng) vàng|(?:vay|mượn)(?: \S+){0,6} (?:usd|đô la)'}
+    - {ten: 'hợp đồng tín dụng', mau: 'hợp đồng (?:tín dụng|cấp tín dụng)|khế ước nhận nợ'}
+    - {ten: 'hợp đồng vay tài sản không phải tiền', mau: 'hợp đồng (?:cho )?mượn (?!tiền)\w+'}
+  vai: {ben_cho_vay: ['(?:bên|người) cho (?:vay|mượn)', 'chủ nợ'], ben_vay: ['(?:bên|người) (?:đi )?(?:vay|mượn)', '(?:bên|người) nợ']}
+  cau:
+    - {x: ben_cho_vay, mau: '¶(?P<x>\d)(?: \w+){0,6} cho(?: \w+){0,3} ¶(?P<y>\d)(?: \w+){0,3} (?:vay|mượn)'}
+    - {x: ben_cho_vay, mau: '¶(?P<x>\d)(?: \w+){0,6} cho (?:vay|mượn)(?: \w+){0,4} ¶(?P<y>\d)'}
+    - {x: ben_vay, mau: '¶(?P<x>\d)(?: (?!cho )\w+){0,6} (?<!cho )(?:vay|mượn)(?: [^¶|]{0,60})?(?:của|từ|với) (?:\w+ ){0,3}¶(?P<y>\d)'}
+  o:
+    so_tien: {can: ['số tiền(?: \w+){0,3}', 'vay', 'mượn', 'nợ gốc', 'tiền gốc'], cam: ['lãi', 'phạt', '(?:mỗi|hàng|hằng) tháng', 'mỗi kỳ', 'phí', 'thế chấp', 'bồi thường']}
+    ngay_giao: {can: ['giao(?: \w+){0,6} ngày', 'nhận(?: \w+){0,6} ngày', 'giao tiền', 'nhận tiền', 'giải ngân'], cam: ['trả', 'hạn', 'sinh', 'cấp']}
+    thoi_han_kieu:
+      lua: {theo_thang: '(?:thời hạn|trong|kỳ hạn|vòng)(?: \S+){0,6} \d+ (?:tháng|năm)(?! \d\S*)', den_ngay: '(?:hạn|đến|trả|chậm nhất|trước)(?: \S+){0,8} ngày \d{1,2}(?: tháng |[/.-])\d{1,2}', khong_ky_han: 'không (?:có |xác định |ghi )?(?:kỳ hạn|thời hạn)|khi (?:nào )?(?:bên cho vay |có )?(?:yêu cầu|cần)'}
+    thoi_han_thang: {can: ['thời hạn', 'kỳ hạn', 'trong(?: vòng)?', 'vay'], cam: ['lãi', 'báo', 'chậm']}
+    ngay_tra: {can: ['trả', 'đến hạn', 'hết hạn', 'chậm nhất', 'đến ngày', 'hạn'], cam: ['giao', 'nhận tiền', 'sinh', 'cấp', 'hôm nay']}
+    cach_tra:
+      lua: {mot_lan: 'một lần|1 lần|toàn bộ(?: \w+){0,6} (?:hết hạn|đến hạn)', hang_thang: '(?:gốc|trả góp|chia)(?: \w+){0,8} (?:hàng|hằng|mỗi|từng) tháng|(?:hàng|hằng|mỗi) tháng(?: \w+){0,6} gốc|trả góp'}
+    muc_dich: {can: ['mục đích', 'để', 'sử dụng', 'dùng']}
+
+xac_nhan_no:
+  tieu_de: ['(?:giấy|biên bản|bản|văn bản)(?: \w+){0,2} (?:xác nhận|nhận|chốt)(?: \w+){0,2} nợ', 'giấy (?:ghi |khất |cam kết trả |cam kết )?nợ', 'giấy cam kết trả(?: \w+)? nợ', 'xác nhận(?: \w+){0,2} nợ']
+  dau_hieu: ['(?:còn|đang) (?:nợ|thiếu)', '(?:xác nhận|thừa nhận)(?: \w+){0,6} nợ']
+  ngoai:
+    - {ten: 'biên bản đối chiếu công nợ', mau: 'đối chiếu(?: \w+){0,2} công nợ|công nợ'}
+    - {ten: 'giấy xác nhận nợ tiền hàng, tiền công', mau: 'nợ(?: \w+){0,4} (?:tiền hàng|tiền công|tiền lương|tiền thuê|tiền mua)'}
+  vai: {ben_cho_vay: ['(?:bên|người) cho (?:vay|mượn)', 'chủ nợ'], ben_vay: ['(?:bên|người) (?:đi )?(?:vay|mượn)', '(?:bên|người) (?:nhận |xác nhận )?nợ', 'con nợ']}
+  cau:
+    - {x: ben_cho_vay, mau: '¶(?P<x>\d)(?: \w+){0,6} cho(?: \w+){0,3} ¶(?P<y>\d)(?: \w+){0,3} (?:vay|mượn)'}
+    - {x: ben_vay, mau: '¶(?P<x>\d)(?: (?!cho )\w+){0,8} (?<!cho )(?:vay|mượn|nợ|thiếu)(?: [^¶|]{0,60})?(?:của|từ|với) (?:\w+ ){0,3}¶(?P<y>\d)'}
+    - {x: ben_vay, mau: '¶(?P<x>\d)(?: \w+){0,6} (?:còn|đang) (?:nợ|thiếu) (?:\w+ ){0,2}¶(?P<y>\d)'}
+  o:
+    ngay_nhan_tien: {can: ['vay', 'mượn', 'nhận(?: \w+){0,6} (?:tiền|ngày)', 'nhận đủ'], cam: ['trả', 'hạn', 'sinh', 'cấp', 'hôm nay', 'còn nợ', 'hợp đồng', 'giấy vay']}
+    goc_ban_dau: {can: ['vay', 'mượn', 'ban đầu', 'nhận đủ'], cam: ['đã trả', 'trả được', 'còn', 'lãi', '(?:mỗi|hàng|hằng) tháng', 'phạt']}
+    giay_cu:
+      lua: {hop_dong: 'hợp đồng (?:cho )?vay', giay_vay: 'giấy (?:cho )?(?:vay|mượn)', khong: '(?:không|chưa)(?: \w+){0,4} (?:giấy tờ|lập giấy|viết giấy|hợp đồng)|vay miệng'}
+    ngay_giay_cu: {can: ['hợp đồng(?: \S+){0,8}', 'giấy (?:vay|mượn)(?: \S+){0,6}'], cam: ['trả', 'hạn', 'sinh', 'cấp', 'hôm nay']}
+    tinh_trang:
+      lua: {qua_han: 'quá hạn|trễ hạn', chua_den: 'chưa đến hạn|chưa tới hạn', khong_hen: 'không(?: \w+){0,3} (?:hẹn|ấn định|thỏa thuận)(?: \w+){0,3} (?:ngày|thời hạn|hạn)'}
+    ngay_den_han_cu: {can: ['quá hạn', 'trễ hạn'], cam: ['cam kết', 'sinh', 'cấp']}
+    so_tien: {can: ['còn (?:nợ|thiếu|lại)', 'nợ gốc(?: còn)?', 'gốc còn', 'dư nợ', 'nợ(?: lại)?'], cam: ['đã trả', 'trả được', 'lãi', 'ban đầu', '(?:mỗi|hàng|hằng) tháng', 'phạt', 'đã vay', 'có vay']}
+    lai_cu:
+      lua: {khong: 'không(?: còn)?(?: nợ)?(?: tiền)? lãi|đã trả(?: \w+){0,3} lãi', co: '(?:còn|nợ)(?: \w+){0,3} lãi(?: \S+){0,6} \d\S*'}
+    lai_con_no: {can: ['lãi(?: \w+){0,4}'], cam: ['gốc', 'lãi suất']}
+    cach_tra:
+      lua: {mot_lan: 'một lần|1 lần|trả (?:hết|đủ|toàn bộ|dứt điểm)(?: \S+){0,10} (?:ngày|hạn)', hang_thang: '(?:hàng|hằng|mỗi|từng) tháng|trả góp|chia(?: \w+){0,4} kỳ', khi_yeu_cau: 'khi(?: \w+){0,5} yêu cầu'}
+    han_tra: {can: ['trả', 'hạn', 'chậm nhất', 'trước ngày', 'đến ngày'], cam: ['quá hạn', 'đã trả', 'sinh', 'cấp', 'hôm nay', 'vay']}
+    ngay_ky_dau: {can: ['kỳ (?:đầu|thứ nhất|1)', 'bắt đầu', 'tháng đầu'], cam: ['sinh', 'cấp', 'vay']}
+    so_ky: {can: ['kỳ', 'đợt', 'trong', 'chia'], cam: ['lãi', 'báo']}
+
+uy_quyen_don_gian:
+  tieu_de: ['giấy(?: giới thiệu và)? ủy quyền']
+  dau_hieu: ['(?:bên|người) (?:được |nhận )?ủy quyền', 'ủy quyền cho']
+  ngoai:
+    - {ten: 'hợp đồng uỷ quyền', mau: 'hợp đồng ủy quyền'}
+    - {ten: 'uỷ quyền phải công chứng, chứng thực', mau: 'công chứng viên|văn phòng công chứng|phòng công chứng|lời chứng'}
+    - {ten: 'uỷ quyền bán, quản lý tài sản hoặc ra toà', mau: '(?:ủy quyền|thay mặt|đại diện|được quyền|toàn quyền|nội dung|thay tôi|phạm vi)(?:[^¤]){0,120} (?:bán|chuyển nhượng|tặng cho|thế chấp|cầm cố|định đoạt|cho thuê|mua (?:nhà|đất|xe)|quản lý|khởi kiện|tham gia tố tụng|tố tụng|ra tòa|tòa án|ký(?: \w+){0,3} hợp đồng|vay|góp vốn|biểu quyết|cổ đông|điều hành)(?!\w)'}
+    - {ten: 'giấy uỷ quyền nhận tiền, lương, trợ cấp', mau: '(?:nhận|lĩnh|lãnh|rút|thu)(?: \w+){0,3} (?:tiền|lương|trợ cấp|bảo hiểm|thừa kế|bồi thường|sổ tiết kiệm)(?!\w)'}
+  vai: {ben_uy_quyen: ['(?:bên|người) ủy quyền'], ben_duoc_uy_quyen: ['(?:bên|người) (?:được|nhận) ủy quyền']}
+  cau:
+    - {x: ben_uy_quyen, mau: '¶(?P<x>\d)(?: \w+){0,8} ủy quyền(?: \w+){0,4} (?:cho )?(?:\w+ ){0,3}¶(?P<y>\d)'}
+  o:
+    loai_viec:
+      lua: {nop_nhan: 'nộp(?:[^¤]){1,120} nhận', buu_pham: 'bưu (?:phẩm|kiện|gửi)', hang: 'nhận(?: \w+){0,3} hàng', nop: 'nộp', nhan: 'nhận'}
+      uu_tien: [nop_nhan, buu_pham, hang]
+    mo_ta_viec: {can: ['nộp', 'nhận', 'nội dung', 'công việc', 'thay', 'ủy quyền']}
+    noi_lam: {can: ['tại', 'ở', 'nơi']}
+    thu_lao:
+      lua: {khong: 'không(?: \w+){0,5} (?:thù lao|thù|công)', co: '(?<!không có )(?<!không nhận )(?<!không )thù lao(?: \S+){0,8} \d\S*'}
+    thoi_han_kieu:
+      lua: {xong_viec: '(?:khi|đến khi|cho đến khi|tới khi)(?: \w+){0,6} (?:xong|hoàn thành|hoàn tất|kết thúc)', so_thang: '\d+ tháng(?! \d\S*)', den_ngay: '(?:đến|hết|tới)(?: hết)? ngày \d{1,2}(?: tháng |[/.-])\d{1,2}'}
+    thoi_han_thang: {can: ['thời hạn', 'hiệu lực', 'trong', 'có giá trị']}
+    ngay_het_han: {can: ['đến', 'hết', 'tới'], cam: ['sinh', 'cấp', 'từ ngày', 'kể từ']}
+    uy_quyen_lai:
+      lua: {khong: 'không(?: \w+){0,4} ủy quyền (?:lại|cho người|cho bên)', co: '(?<!không )được (?:phép )?ủy quyền lại'}
+
+thue_nha:
+  tieu_de: ['(?:hợp đồng|giấy|thỏa thuận|bản thỏa thuận)(?: cho)? thuê(?: \w+){0,2} (?:nhà|phòng|phòng trọ|căn hộ|chung cư|nhà trọ|nhà ở|căn hộ chung cư)']
+  dau_hieu: ['(?:bên|người)(?: cho)? thuê', 'thuê(?: \w+){0,4} (?:nhà|phòng|căn hộ)']
+  ngoai:
+    - {ten: 'hợp đồng thuê mặt bằng, văn phòng', mau: 'thuê(?: \w+){0,4} (?:mặt bằng|cửa hàng|văn phòng|kho|nhà xưởng|xưởng|ki ốt|kiot|quầy|sạp|bãi)(?!\w)|(?:làm|mở|để|vào việc|mục đích) (?:\w+ ){0,2}(?:kinh doanh|cửa hàng|văn phòng|quán|sản xuất|buôn bán|công ty|xưởng|spa|lớp học)'}
+    - {ten: 'hợp đồng thuê đất', mau: 'hợp đồng (?:cho )?thuê (?:quyền sử dụng )?đất'}
+  vai: {ben_cho_thue: ['(?:bên|người) cho thuê', 'chủ (?:nhà|trọ)'], ben_thue: ['(?:bên|người) (?:đi )?thuê', 'khách thuê']}
+  cau:
+    - {x: ben_cho_thue, mau: '¶(?P<x>\d)(?: \w+){0,6} cho(?: \w+){0,2} ¶(?P<y>\d)(?: \w+){0,3} thuê'}
+    - {x: ben_thue, mau: '¶(?P<x>\d)(?: (?!cho )\w+){0,6} (?<!cho )thuê(?: [^¶|]{0,60})?(?:của|từ|với) (?:\w+ ){0,3}¶(?P<y>\d)'}
+  o:
+    loai_nha:
+      lua: {phong: 'thuê(?: \w+){0,4} phòng|phòng trọ', can_ho: 'căn hộ|chung cư', nha: 'thuê(?: \w+){0,4} (?:căn |ngôi )?nhà(?! trọ)'}
+      uu_tien: [phong, can_ho]
+    dia_chi_nha: {can: ['thuê', 'địa chỉ (?:nhà|phòng|căn hộ)', 'tọa lạc', 'nhà tại', 'phòng tại', 'căn hộ'], cam: ['thường trú', 'chỗ ở hiện', 'hộ khẩu']}
+    dac_diem: {can: ['diện tích', 'm2', 'tầng', 'gồm', 'đặc điểm', 'kết cấu', 'phòng ngủ']}
+    thua_dat: {can: ['thửa', 'tờ bản đồ', 'giấy chứng nhận']}
+    do_dac: {can: ['đồ đạc', 'trang thiết bị', 'thiết bị', 'nội thất', 'kèm theo', 'trang bị', 'bao gồm']}
+    so_nguoi_o: {can: ['người'], don_vi: người}
+    ngay_giao: {can: ['giao(?: \w+){0,5} ngày', 'giao (?:nhà|phòng|căn hộ)', 'từ ngày', 'bắt đầu', 'nhận (?:nhà|phòng)'], cam: ['đến ngày', 'hết', 'sinh', 'cấp', 'hôm nay', 'trả tiền', 'thanh toán']}
+    thoi_han_thang: {can: ['thời hạn', 'thuê', 'trong(?: vòng)?'], cam: ['cọc', 'báo', 'chậm', 'trả trước', 'một lần']}
+    gia_thue: {can: ['giá(?: \w+){0,4}', 'tiền (?:thuê|nhà|phòng)'], cam: ['cọc', 'điện', 'nước', 'phạt', 'phí', 'dịch vụ', 'internet', 'mạng', 'rác', 'gửi xe', 'bồi thường', 'tổng']}
+    ky_tra:
+      lua: {hang_thang: '(?:trả|thanh toán|đóng)(?: \S+){0,8} (?:hàng|hằng|mỗi|từng|theo) tháng|(?:hàng|hằng|mỗi) tháng(?: \S+){0,8} (?:trả|thanh toán|đóng)|(?:trả|thanh toán|đóng)(?: \S+){0,6} (?:1|01|một) tháng (?:một|1) lần|ngày \d+ (?:hàng|hằng|mỗi) tháng|đầu (?:mỗi )?tháng', ba_thang: '(?:3|03|ba) tháng(?: \w+){0,2} (?:một|1|/) ?lần|(?:hàng|theo|mỗi) quý', mot_lan: '(?:trả|thanh toán)(?: \w+){0,8} một lần(?: \w+){0,6} (?:thời hạn|toàn bộ|cả)'}
+      uu_tien: [ba_thang]
+    ngay_tra: {can: ['(?:trả|thanh toán|đóng|nộp)(?: (?!cọc)\S+){0,16} (?:trong|ngày)', 'từ ngày', 'đầu (?:của )?(?:mỗi )?(?:tháng|kỳ)', 'trong'], cam: ['báo', 'cọc', 'chậm', 'quá', 'sinh', 'cấp']}
+    tang_gia:
+      lua: {giu_nguyen: 'giá(?: \S+){0,10} (?:không thay đổi|không đổi|cố định|giữ nguyên|không tăng|ổn định)|(?:không (?:được )?(?:tăng|thay đổi)|giữ nguyên)(?: \w+){0,3} giá', thoa_thuan: 'giá(?: \S+){0,14} (?:hai bên (?:\w+ ){0,3}thỏa thuận|đồng ý|thương lượng)'}
+    co_coc:
+      lua: {khong: 'không(?: \w+){0,3} (?:đặt )?cọc(?=[^¤]{0,3}(?:\||$))', co: '(?:đặt )?cọc(?: \S+){0,14} \d\S*'}
+    tien_coc: {can: ['(?:đặt )?cọc(?: \w+){0,3}'], cam: ['giá thuê', 'tiền thuê', 'phạt', 'bồi thường']}
+    so_ngay_tra_coc: {can: ['(?:trả|hoàn)(?: \w+){0,6} cọc(?: trong(?: vòng)?)?', 'cọc(?: trong(?: vòng)?)?'], cam: ['báo'], don_vi: ngày}
+    dien_nuoc:
+      lua: {hoa_don: 'điện(?: \S+){0,14} (?:hóa đơn|nhà nước|giá của (?:nhà cung cấp|điện lực))', dong_ho: 'điện(?: \S+){0,14} (?:đồng hồ|công tơ|số điện|kwh|/ ?số)', da_gom: '(?:đã (?:bao )?gồm)(?: \S+){0,6} điện|điện(?: \S+){0,8} đã (?:bao )?gồm'}
+    dich_vu_khac: {can: ['phí', 'internet', 'mạng', 'rác', 'gửi xe', 'dịch vụ', 'vệ sinh']}
+    bao_truoc:
+      lua: {ngay_30: 'báo(?:[^¤]){0,60} (?:30 ngày|(?:1|01|một) tháng)', ngay_60: 'báo(?:[^¤]){0,60} (?:60 ngày|(?:2|02|hai) tháng)', ngay_15: 'báo(?:[^¤]){0,60} (?:15 ngày|nửa tháng)'}
+
+dat_coc:
+  tieu_de: ['(?:hợp đồng|giấy|biên bản|thỏa thuận|bản thỏa thuận)(?: \w+){0,3} (?:đặt |nhận )?cọc']
+  dau_hieu: ['(?:bên|người)(?: nhận)? (?:đặt )?cọc', '(?:đặt|nhận|tiền) cọc']
+  ngoai:
+    - {ten: 'hợp đồng đặt cọc thuê mặt bằng', mau: 'thuê(?: \w+){0,4} (?:mặt bằng|cửa hàng|văn phòng|kho|nhà xưởng|xưởng|ki ốt|kiot|sạp)(?!\w)'}
+    - {ten: 'hợp đồng đặt cọc mua cổ phần, doanh nghiệp', mau: 'cổ phần|phần vốn góp|chuyển nhượng (?:công ty|doanh nghiệp|dự án)'}
+  vai: {ben_dat_coc: ['(?:bên|người) (?:đặt )?cọc', '(?:bên|người) mua', '(?:bên|người) thuê'], ben_nhan_dat_coc: ['(?:bên|người) nhận(?: đặt)?(?: tiền)? cọc', '(?:bên|người) bán', '(?:bên|người) cho thuê']}
+  cau:
+    - {x: ben_dat_coc, mau: '¶(?P<x>\d)(?: (?!nhận )\w+){0,6} (?:đặt )?cọc(?: trước)? (?:cho )(?:\w+ ){0,3}¶(?P<y>\d)'}
+    - {x: ben_nhan_dat_coc, mau: '¶(?P<x>\d)(?: \w+){0,6} nhận(?: [^¶|]{0,60})?cọc(?: [^¶|]{0,60})?(?:của|từ) (?:\w+ ){0,3}¶(?P<y>\d)'}
+  o:
+    loai_viec:
+      lua: {nha_dat: '(?:mua|bán|chuyển nhượng)(?: \w+){0,6} (?:nhà|đất|căn hộ|thửa đất|quyền sử dụng đất)', thue_nha: 'thuê(?: \w+){0,4} (?:nhà|phòng|căn hộ)', mua_ban: '(?:mua|bán)(?: \w+){0,5} (?:xe|máy|điện thoại|tủ|bàn|ghế|đồ|laptop|đàn|chiếc)', dich_vu: 'dịch vụ|(?:chụp|quay|trang trí|nấu|may|thiết kế|tổ chức)(?: \w+){0,6}'}
+      uu_tien: [nha_dat, thue_nha, mua_ban]
+    bao_dam:
+      lua: {giao_ket: '(?:để|nhằm|bảo đảm|đảm bảo)(?:[^¤]){0,60} (?:giao kết|ký(?: kết)?)|(?:sẽ|hạn|tiến hành)(?: \w+){0,4} ký(?: \w+){0,3} (?:hợp đồng|giấy)|ký (?:hợp đồng|giấy)(?: \w+){0,5} (?:ngày|trước)', thuc_hien: '(?:bảo đảm|đảm bảo)(?: \w+){0,4} thực hiện(?: \w+){0,3} hợp đồng'}
+      uu_tien: [giao_ket]
+    mo_ta_nha_dat: {can: ['nhà', 'đất', 'căn hộ', 'thửa']}
+    mo_ta_thue: {can: ['thuê', 'phòng', 'căn hộ']}
+    mo_ta_mua_ban: {can: ['mua', 'bán', 'xe', 'chiếc', 'máy']}
+    mo_ta_dich_vu: {can: ['dịch vụ', 'công việc', 'thuê', 'chụp', 'làm']}
+    gia_du_kien: {can: ['giá(?: \w+){0,4}', 'tổng(?: \w+){0,3}'], cam: ['cọc', 'phạt', 'còn lại', 'bồi thường']}
+    so_tien_coc: {can: ['(?:đặt |tiền |nhận )?cọc(?: \w+){0,3}'], cam: ['giá(?: \w+){0,4}', 'phạt', 'gấp', 'còn lại', 'bồi thường', 'tổng', 'thanh toán(?: \w+){0,3} lại']}
+    ngay_giao_coc: {can: ['(?:giao|nhận|chuyển)(?: \w+){0,2} ngày', '(?:giao|nhận|đặt|chuyển)(?: \w+){0,4} (?:cọc|tiền)'], cam: ['sinh', 'cấp', 'ký hợp đồng', 'công chứng', 'hạn']}
+    han_ky: {can: ['ký(?: \w+){0,6}', 'công chứng', 'chậm nhất', 'trước ngày'], cam: ['sinh', 'cấp', 'giao cọc', 'hôm nay', 'đã ký']}
+    ngay_hop_dong_chinh: {can: ['đã ký(?: \S+){0,8}', 'hợp đồng(?: \S+){0,8} (?:ký )?ngày'], cam: ['sinh', 'cấp', 'hôm nay']}
+    han_thuc_hien: {can: ['thực hiện xong', 'hoàn thành', 'hoàn tất'], cam: ['sinh', 'cấp', 'hôm nay']}
+    khi_xong:
+      lua: {tru_tien: 'cọc(?:[^¤]){0,80} (?:trừ|khấu trừ|tính vào|cấn trừ)', tra_lai: 'cọc(?:[^¤]){0,60} (?:trả lại|hoàn lại|hoàn trả) (?:cho )?(?:bên (?:a|đặt|mua|thuê))'}
+    so_ngay_tra: {can: ['trong(?: vòng)?', 'trả(?: \w+){0,6}'], cam: ['báo', 'ký'], don_vi: ngày}
+
+mua_ban:
+  tieu_de: ['(?:hợp đồng|giấy|bản|thỏa thuận|biên bản)(?: \w+){0,2} (?:mua bán|bán|mua|mua và bán)(?!(?: \w+){0,4} (?:xe|nhà|đất|căn hộ|ô tô|mô tô))']
+  dau_hieu: ['(?:bên|người) (?:mua|bán)', '(?:mua|bán)(?: \w+){0,6} (?:chiếc|cái|bộ|máy|tủ|bàn)']
+  ngoai:
+    - {ten: 'hợp đồng mua bán nhà đất', mau: '(?:mua bán|chuyển nhượng|bán|mua)(?: \w+){0,4} (?:nhà(?! hàng)|đất|căn hộ|chung cư|bất động sản|quyền sử dụng đất)(?!\w)|quyền sử dụng đất'}
+    - {ten: 'hợp đồng mua bán doanh nghiệp, cổ phần', mau: '(?:mua bán|chuyển nhượng)(?: \w+){0,4} (?:cổ phần|cổ phiếu|phần vốn góp|doanh nghiệp|cửa hàng|quán)'}
+    - {ten: 'hợp đồng mua bán hàng hoá thương mại', mau: 'luật thương mại|hợp đồng nguyên tắc|đại lý|xuất khẩu|nhập khẩu'}
+  vai: {ben_ban: ['(?:bên|người) bán'], ben_mua: ['(?:bên|người) mua']}
+  cau:
+    - {x: ben_ban, mau: '¶(?P<x>\d)(?: (?!mua )\w+){0,6} bán(?: [^¶|]{0,80})?cho (?:\w+ ){0,3}¶(?P<y>\d)'}
+    - {x: ben_mua, mau: '¶(?P<x>\d)(?: (?!bán )\w+){0,6} mua(?: [^¶|]{0,80})?(?:của|từ) (?:\w+ ){0,3}¶(?P<y>\d)'}
+  o:
+    mo_ta_hang: {can: ['bán', 'mua', 'hàng', 'món', 'chiếc', 'cái', 'bộ', 'sản phẩm', 'tài sản', 'đối tượng', 'tên']}
+    so_luong: {can: ['số lượng', 'chiếc', 'cái', 'bộ', 'bán', 'mua', 'món'], cam: ['bảo hành', 'ngày', 'tháng', 'năm']}
+    tinh_trang:
+      lua: {da_dung: 'đã (?:qua )?(?:sử dụng|dùng)|hàng cũ|đồ cũ|cũ', moi: 'mới (?:100|nguyên)|hàng mới|còn mới nguyên|chưa (?:qua )?sử dụng'}
+    loi_da_biet: {can: ['lỗi', 'hỏng', 'hư', 'trầy', 'xước', 'nứt', 'vỡ', 'khuyết', 'tình trạng', 'móp', 'chai']}
+    giay_to: {can: ['giấy tờ', 'phụ kiện', 'kèm', 'hóa đơn', 'sạc', 'hộp', 'phiếu']}
+    gia: {can: ['giá(?: \w+){0,4}', 'số tiền', 'tổng(?: \w+){0,3}'], cam: ['trả trước', 'đặt trước', 'cọc', 'còn lại', 'phạt', 'vận chuyển', 'phí', 'bồi thường', 'đợt']}
+    cach_tra:
+      lua: {tra_truoc: '(?:trả|đặt|thanh toán) trước(?:[^¤]){0,120} (?:còn lại|phần còn)', tra_sau: '(?:nhận|giao)(?: \S+){0,8} trước(?: \S+){0,8} (?:trả|thanh toán)(?: \w+){0,3} sau|(?:trả|thanh toán)(?: \S+){0,10} sau khi nhận(?: \S+){0,5} \d+ ngày', khi_nhan: '(?:trả|thanh toán|giao tiền)(?: \S+){0,12} (?:khi|ngay khi|lúc) (?:\w+ ){0,3}(?:nhận|giao)', khi_ky: '(?:trả|thanh toán)(?: \S+){0,12} (?:khi|ngay khi|sau khi) (?:\w+ ){0,2}ký'}
+      uu_tien: [tra_truoc, tra_sau]
+    tien_tra_truoc: {can: ['trước(?: \w+){0,4}', 'cọc(?: \w+){0,2}', 'đợt 1'], cam: ['còn lại', 'giá(?: \w+){0,4}', 'phạt']}
+    ngay_giao: {can: ['giao(?: \S+){0,6}', 'nhận hàng'], cam: ['sinh', 'cấp', 'hôm nay', 'trả tiền', 'thanh toán', 'bảo hành']}
+    han_tra_sau: {can: ['trả', 'thanh toán', 'hạn', 'chậm nhất'], cam: ['giao', 'sinh', 'cấp', 'hôm nay']}
+    noi_giao: {can: ['giao(?: \S+){0,12} (?:tại|đến|ở)', '(?:nơi|địa điểm|địa chỉ) giao']}
+    phi_giao:
+      lua: {ben_ban: '(?:vận chuyển|chở|giao hàng|ship)(?:[^¤]){0,50} bên bán(?: \w+){0,3} (?:chịu|trả|chi trả)|bên bán (?:chịu|trả)(?: \w+){0,4} (?:vận chuyển|chở|ship)', ben_mua: '(?:vận chuyển|chở|giao hàng|ship)(?:[^¤]){0,50} bên mua(?: \w+){0,3} (?:chịu|trả|chi trả)|bên mua (?:chịu|trả)(?: \w+){0,4} (?:vận chuyển|chở|ship)'}
+    bao_hanh:
+      lua: {khong: 'không(?: \w+){0,3} bảo hành', co: '(?<!không )(?<!không có )(?<!không được )bảo hành(?: \S+){0,8} \d+ (?:tháng|năm|ngày)'}
+    thang_bao_hanh: {can: ['bảo hành']}
+
+ban_xe:
+  tieu_de: ['(?:hợp đồng|giấy|bản|thỏa thuận|biên bản|văn bản)(?: \w+){0,2} (?:mua bán|bán|mua|mua và bán|sang nhượng|chuyển nhượng)(?: \w+){0,3} (?:xe|ô tô|mô tô)']
+  dau_hieu: ['biển(?: kiểm soát| số| số đăng ký)', 'số khung', '(?:mua|bán)(?: \w+){0,4} xe']
+  ngoai:
+    - {ten: 'hợp đồng thuê, tặng cho xe', mau: '(?:hợp đồng|giấy)(?: cho)? (?:thuê|tặng cho|tặng|cho)(?: \w+){0,2} xe'}
+    - {ten: 'giấy bán xe uỷ quyền, xe công ty', mau: 'xe (?:của|thuộc)(?: \w+){0,3} công ty|xe đầu kéo|rơ moóc|xe đạp'}
+  vai: {ben_ban: ['(?:bên|người) bán', 'chủ xe'], ben_mua: ['(?:bên|người) mua']}
+  cau:
+    - {x: ben_ban, mau: '¶(?P<x>\d)(?: (?!mua )\w+){0,8} (?:bán|sang nhượng)(?: [^¶|]{0,80})?cho (?:\w+ ){0,3}¶(?P<y>\d)'}
+    - {x: ben_mua, mau: '¶(?P<x>\d)(?: (?!bán )\w+){0,6} mua(?: [^¶|]{0,80})?(?:của|từ) (?:\w+ ){0,3}¶(?P<y>\d)'}
+  o:
+    chu_xe:
+      lua: {chua_sang_ten: 'chưa(?: \w+){0,4} sang tên|chưa làm thủ tục sang tên|mua lại(?: \S+){0,8} chưa', ben_ban: '(?:do |chính )?(?:bên bán|bên a|tôi)(?: \w+){0,4} (?:đứng tên|là chủ sở hữu|là chủ xe)|(?:thuộc )?(?:quyền )?sở hữu(?: \w+){0,3} (?:của )?(?:bên bán|bên a|tôi)'}
+      uu_tien: [chua_sang_ten]
+    vuong_mac:
+      lua: {khong: 'không(?: \S+){0,6} (?:tranh chấp|thế chấp|cầm cố)', the_chap: 'đang(?: \w+){0,3} (?:thế chấp|cầm cố)', tranh_chap: 'đang(?: \w+){0,3} tranh chấp'}
+    so_huu:
+      lua: {chung: '(?:tài sản|sở hữu|của)(?: \w+){0,2} chung(?: \w+){0,3} (?:vợ|chồng)|hai vợ chồng', rieng: '(?:tài sản|sở hữu) riêng'}
+    loai_xe:
+      lua: {o_to: 'ô tô|xe con|xe hơi', xe_may: 'xe (?:gắn )?máy|mô tô'}
+    mo_ta_xe: {can: ['nhãn hiệu', 'loại xe', 'số loại', 'màu', 'xe', 'hiệu']}
+    bien_so: {can: ['biển', 'bks', 'đăng ký']}
+    so_khung: {can: ['khung']}
+    so_may: {can: ['số máy', 'máy số', 'máy']}
+    bien_dau_gia:
+      lua: {khong: 'không(?: \w+){0,4} (?:trúng )?đấu giá', ban_kem: '(?<!không )(?:trúng )?đấu giá(?: \S+){0,10} kèm', giu_lai: 'đấu giá(?: \S+){0,10} giữ lại'}
+    loi_da_biet: {can: ['lỗi', 'hỏng', 'hư', 'trầy', 'xước', 'nứt', 'vỡ', 'tai nạn', 'ngập', 'va chạm', 'tình trạng', 'móp']}
+    giay_to: {can: ['giấy tờ', 'đăng ký', 'chìa', 'kèm', 'đăng kiểm', 'cà vẹt', 'bảo hiểm']}
+    gia: {can: ['giá(?: \w+){0,4}', 'số tiền', 'bán(?: \w+){0,6}'], cam: ['trả trước', 'cọc', 'còn lại', 'giữ lại', 'phạt', 'phí', 'bồi thường']}
+    cach_tra:
+      lua: {giu_lai: 'giữ lại(?: \S+){0,12} \d\S*', khi_nhan: '(?:trả|thanh toán|giao tiền|giao đủ)(?: \S+){0,14} (?:khi|ngay khi|lúc) (?:\w+ ){0,3}(?:nhận|giao)', khi_ky: '(?:trả|thanh toán|giao đủ|nhận đủ)(?: \S+){0,14} (?:khi|ngay khi|sau khi) (?:\w+ ){0,2}ký'}
+      uu_tien: [giu_lai]
+    tien_giu_lai: {can: ['giữ lại(?: \w+){0,3}'], cam: ['giá(?: \w+){0,3}', 'phạt']}
+    ngay_giao: {can: ['giao(?: \S+){0,6}', 'nhận xe'], cam: ['sinh', 'cấp', 'hôm nay', 'đăng ký', 'đăng kiểm']}
+    noi_giao: {can: ['giao(?: \S+){0,12} (?:tại|ở)', '(?:nơi|địa điểm|địa chỉ) giao']}
+    phi_sang_ten:
+      lua: {ben_mua: '(?:sang tên|công chứng|trước bạ)(?:[^¤]){0,60} (?:bên mua|bên b)(?: \w+){0,3} (?:chịu|trả|chi trả|nộp)|(?:bên mua|bên b)(?: \w+){0,3} (?:chịu|trả|nộp)(?:[^¤]){0,50} (?:sang tên|công chứng|trước bạ)', ben_ban: '(?:sang tên|công chứng|trước bạ)(?:[^¤]){0,60} bên bán(?: \w+){0,3} (?:chịu|trả|chi trả|nộp)|bên bán(?: \w+){0,3} (?:chịu|trả|nộp)(?:[^¤]){0,50} (?:sang tên|công chứng|trước bạ)'}
+
+dich_vu:
+  tieu_de: ['(?:hợp đồng|giấy|thỏa thuận|bản thỏa thuận)(?: \w+){0,3} dịch vụ', 'hợp đồng (?:thuê )?(?:thiết kế|chụp ảnh|quay phim|gia sư|dạy kèm|viết bài|trang trí|dọn dẹp|vệ sinh)']
+  dau_hieu: ['dịch vụ', '(?:bên|người) (?:làm|thực hiện|cung cấp|cung ứng)', 'thù lao']
+  ngoai:
+    - {ten: 'hợp đồng lao động', mau: 'hợp đồng (?:lao động|thử việc|cộng tác viên|giúp việc)|người (?:sử dụng )?lao động|bảo hiểm xã hội'}
+    - {ten: 'hợp đồng thi công, xây dựng', mau: '(?:thi công|xây dựng|xây nhà|sửa nhà|sửa chữa nhà)(?!\w)'}
+    - {ten: 'hợp đồng vận chuyển, gia công, môi giới', mau: 'hợp đồng (?:dịch vụ )?(?:vận chuyển|vận tải|gia công|môi giới|đại lý|bảo vệ|logistics|pháp lý|kiểm toán)|dịch vụ (?:pháp lý|kiểm toán|môi giới|vận chuyển|bảo vệ)'}
+  vai: {ben_cung_ung_dich_vu: ['(?:bên|người) (?:cung ứng|cung cấp|làm|thực hiện|nhận)(?: \w+){0,2}', '(?:bên|người) (?:được|nhận) thuê'], ben_su_dung_dich_vu: ['(?:bên|người) (?:sử dụng|dùng)(?: dịch vụ)?', '(?:bên|người) thuê(?: dịch vụ)?', 'khách hàng']}
+  cau:
+    - {x: ben_su_dung_dich_vu, mau: '¶(?P<x>\d)(?: (?!cho )\w+){0,5} (?<!cho )(?<!được )thuê (?:\w+ ){0,3}¶(?P<y>\d)'}
+    - {x: ben_cung_ung_dich_vu, mau: '¶(?P<x>\d)(?: \w+){0,5} (?:cung cấp|cung ứng|thực hiện|làm)(?: [^¶|]{0,80})?cho (?:\w+ ){0,3}¶(?P<y>\d)'}
+  o:
+    cong_viec: {can: ['công việc', 'dịch vụ', 'bên cung (?:cấp|ứng)', 'bên nhận', 'thực hiện', 'nội dung', 'thuê', 'làm']}
+    ket_qua: {can: ['kết quả', 'bàn giao', 'sản phẩm', 'giao']}
+    cach_lam:
+      lua: {bi_quan_ly: '(?:chấm công|giờ hành chính|(?:làm việc )?từ \d+(?: \S+){0,4} đến \d+(?: \S+){0,6} (?:hàng|hằng|mỗi) ngày|chịu sự quản lý)', tu_chu: 'tự(?: \w+){0,3} (?:sắp xếp|quyết định|chủ)', theo_lich: '(?:theo )?lịch(?: \w+){0,6} (?:hai bên|thỏa thuận|thống nhất|hẹn)'}
+      uu_tien: [bi_quan_ly]
+    noi_lam: {can: ['tại', 'địa điểm', 'nơi']}
+    vat_tu:
+      lua: {ben_cung_ung: '(?:vật tư|dụng cụ|thiết bị|máy móc|nguyên liệu)(?:[^¤]){0,40} (?:bên cung (?:ứng|cấp)|bên làm|bên nhận)(?: \w+){0,4} (?:lo|chịu|chuẩn bị|cung cấp)|(?:bên cung (?:ứng|cấp)|bên làm|bên nhận)(?: \w+){0,3} (?:tự )?(?:lo|chuẩn bị|mang)(?: \w+){0,3} (?:vật tư|dụng cụ|thiết bị|máy)', ben_su_dung: '(?:bên sử dụng|bên thuê|khách hàng)(?: \w+){0,3} (?:lo|chuẩn bị|cung cấp)(?: \w+){0,3} (?:vật tư|dụng cụ|thiết bị|máy|nguyên liệu)'}
+    ngay_bat_dau: {can: ['bắt đầu', 'từ ngày', 'kể từ'], cam: ['sinh', 'cấp', 'hôm nay', 'đến ngày', 'bàn giao']}
+    han_ban_giao: {can: ['bàn giao', 'hoàn thành', 'hoàn tất', 'chậm nhất', 'đến ngày', 'trước ngày'], cam: ['sinh', 'cấp', 'hôm nay', 'từ ngày', 'bắt đầu']}
+    cach_tinh:
+      lua: {tron_goi: 'trọn gói', theo_buoi: '(?:theo|mỗi|một|1|/) ?(?:buổi|ca)', theo_thang: '(?:theo|mỗi|một|1|/|hàng|hằng) ?tháng'}
+    thu_lao: {can: ['thù lao', 'giá(?: \w+){0,4}', 'phí(?: \w+){0,3}', 'tiền công', 'tổng(?: \w+){0,3}', 'chi phí'], cam: ['tạm ứng', 'ứng trước', 'trả trước', 'cọc', 'còn lại', 'phạt', 'bồi thường', 'đợt']}
+    tam_ung: {can: ['tạm ứng(?: \w+){0,3}', 'ứng trước(?: \w+){0,3}', 'trả trước(?: \w+){0,3}', 'cọc'], cam: ['còn lại', 'phạt', 'thù lao', 'tổng']}
+    so_ngay_tra: {can: ['(?:trả|thanh toán)(?: \S+){0,14}'], cam: ['báo', 'sửa', 'kiểm tra', 'phản hồi'], don_vi: ngày}
+    ngay_xem: {can: ['(?:kiểm tra|nghiệm thu|phản hồi|xem|góp ý)(?: \S+){0,10}'], cam: ['thanh toán', 'trả tiền', 'báo trước'], don_vi: ngày}
+    so_lan_sua: {can: ['(?:chỉnh )?sửa(?: \w+){0,6}'], don_vi: lần}
+    san_pham:
+      lua: {so_huu: '(?:bên sử dụng|bên thuê|khách hàng)(?: \w+){0,4} (?:sở hữu|toàn quyền)|(?:quyền sở hữu|bản quyền)(?: \S+){0,8} (?:thuộc|của) (?:về )?(?:bên sử dụng|bên thuê|khách hàng)', chi_dung: '(?:bản quyền|quyền tác giả)(?: \S+){0,8} (?:thuộc|của) (?:về )?(?:bên cung|bên làm|bên nhận)|(?:bên cung (?:ứng|cấp)|bên làm|bên nhận)(?: \w+){0,3} giữ (?:bản quyền|quyền tác giả)'}

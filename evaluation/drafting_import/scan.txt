@@ -1,0 +1,60 @@
+### s_c1 | vay | scan
+HỢP ĐỒNG VAY TIỀN
+Hôm nay, ngày {ngay_ky:04/01/2027}, tại {noi_ky:xã Tân Mẫu, tỉnh Mẫu}, chúng tôi gồm:
+BÊN CHO VAY (Bên A): Ông {cho_vay_ho_ten:Lê Văn Hoành}, sinh năm {cho_vay_nam_sinh:1971}, CCCD số {cho_vay_can_cuoc:001071000801}
+Địa chỉ: {cho_vay_dia_chi:thôn Đông, xã Tân Mẫu, tỉnh Mẫu}
+BÊN VAY (Bên B): Bà {vay_ho_ten:Trần Thị Nhàn}, sinh năm {vay_nam_sinh:1990}, CCCD số {vay_can_cuoc:001190000802}
+Địa chỉ: {vay_dia_chi:thôn Tây, xã Tân Mẫu, tỉnh Mẫu}
+Điều 1. Bên A cho Bên B vay số tiền {so_tien:40.000.000 đồng}, giao ngày {ngay_giao:04/01/2027} {hinh_thuc_giao=tien_mat:bằng tiền mặt}.
+Điều 2. {thoi_han_kieu=theo_thang:Thời hạn vay là {thoi_han_thang:6 tháng}}.
+Điều 3. {co_lai=khong:Khoản vay này không tính lãi}.
+
+### s_c2 | thue_nha | scan
+HỢP ĐỒNG THUÊ PHÒNG TRỌ
+BÊN CHO THUÊ: Bà [[tay]]{cho_thue_ho_ten:Ngô Thị Hạnh}[[/tay]]
+CCCD số: [[tay]]{cho_thue_can_cuoc:001168000811}[[/tay]]
+BÊN THUÊ: Ông [[tay]]{thue_ho_ten:Lý Văn Quang}[[/tay]]
+CCCD số: [[bo]]001099000812[[/bo]]
+Điều 1. {loai_nha=phong:Bên cho thuê cho bên thuê thuê phòng trọ} tại {dia_chi_nha:số 7 đường Mẫu Mới, phường Mẫu Đông, tỉnh Mẫu}.
+Điều 2. Giá thuê là [[tay]]{gia_thue:2.000.000}[[/tay]] đồng/tháng, {ky_tra=hang_thang:trả vào đầu mỗi tháng}.
+Điều 3. Tiền đặt cọc là [[bo]]1.000.000[[/bo]] đồng.
+Điều 4. Thời hạn thuê là {thoi_han_thang:12 tháng}, giao phòng ngày [[tay]]{ngay_giao:01/02/2027}[[/tay]].
+
+### s_d1 | xac_nhan_no | scan
+GIẤY XÁC NHẬN NỢ
+Bên cho vay: Bà {cho_vay_ho_ten:Phùng Thị Đậu}, CCCD {cho_vay_can_cuoc:001169000821}
+Bên vay: Ông {vay_ho_ten:Trần Văn Sung}, CCCD {vay_can_cuoc:001085000822}
+Ngày {ngay_nhan_tien:11/11/2026} bên vay đã vay của bên cho vay số tiền {goc_ban_dau:60.000.000 đồng}.
+Đến nay bên vay còn nợ gốc {so_tien:42.000.000 đồng}.
+Bên vay sẽ {cach_tra=mot_lan:trả hết một lần vào ngày {han_tra:30/09/2027}}.
+Ngày {ngay_ky:16/03/2027}
+
+### s_d2 | ban_xe | scan
+GIẤY BÁN XE
+Bên bán: Ông [[tay]]{ban_ho_ten:Đặng Văn Khôi}[[/tay]]
+CCCD số: [[tay]]{ban_can_cuoc:001078000831}[[/tay]]
+Bên mua: Bà [[tay]]{mua_ho_ten:Vũ Thị Hợi}[[/tay]]
+CCCD số: [[tay]]{mua_can_cuoc:001195000832}[[/tay]]
+{loai_xe=xe_may:Bên bán bán cho bên mua một xe máy} nhãn hiệu [[bo]]Mẫu Lead đen[[/bo]]
+Biển số: [[tay]]{bien_so:29D1-567.89}[[/tay]]
+Giá bán: [[bo]]12.500.000[[/bo]] đồng
+{vuong_mac=khong:Xe không cầm cố, không có tranh chấp}.
+Ngày giao xe: [[tay]]{ngay_giao:20/05/2027}[[/tay]]
+
+### s_d3 | dat_coc | scan
+HỢP ĐỒNG ĐẶT CỌC
+Bên đặt cọc: Bà {dat_ho_ten:Cao Thị Thìn}, CCCD {dat_can_cuoc:001176000841}
+Bên nhận đặt cọc: Ông {nhan_ho_ten:Mai Văn Tỵ}, CCCD {nhan_can_cuoc:001083000842}
+Điều 1. {loai_viec=nha_dat:Bên đặt cọc đặt cọc để mua thửa đất} {mo_ta_nha_dat:thửa đất số 88, tờ bản đồ số 4}.
+Điều 2. Số tiền đặt cọc là [[tay]]{so_tien_coc:80.000.000}[[/tay]] đồng.
+Điều 3. Hai bên {bao_dam=giao_ket:ký hợp đồng chuyển nhượng trước ngày [[tay]]{han_ky:15/08/2027}[[/tay]]}.
+Điều 4. {khi_xong=tru_tien:Tiền cọc được trừ vào giá mua đất}.
+
+### s_d4 | uy_quyen_don_gian | scan
+GIẤY UỶ QUYỀN
+Người uỷ quyền: Bà [[bo]]Hồ Thị Ngân[[/bo]]
+Số căn cước: [[bo]]001172000851[[/bo]]
+Người được uỷ quyền: Ông [[bo]]Hồ Văn Lực[[/bo]]
+Số căn cước: [[bo]]001098000852[[/bo]]
+Nội dung: {loai_viec=nop:{mo_ta_viec:nộp hồ sơ đăng ký tạm trú}} tại {noi_lam:Công an phường Đo Mẫu}.
+{uy_quyen_lai=khong:Người được uỷ quyền không được uỷ quyền lại}.

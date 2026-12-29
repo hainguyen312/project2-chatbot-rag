@@ -417,6 +417,7 @@ Lãi nhập theo tháng → code đổi ra năm (×12), hiện cả hai. Trần 
 | `DRAFTING_ALLOW_NHAP` | Chỉ ở máy phát triển: cho chạy mẫu mức `nhap` đã ghi mã ở `DRAFTING_TYPES`. Không có trong `docker-compose.prod.yml` (test giữ) |
 | `DRAFTING_HUONG_DAN` | Hướng dẫn cho loại chưa có mẫu (`services/drafting/huong_dan.yaml`). Chỉ hiện mục đã có `chu_du_an_duyet` và chưa hết hạn; mục khác thì câu trả lời như khi tắt cờ. Mặc định tắt |
 | `NEXT_PUBLIC_DRAFTING` | Giao diện thẻ. Cần `DRAFTING` ở backend |
+| `DRAFTING_IMPORT` | Sửa nội dung file không do VNLaw tạo, gửi vào ô chat (`10-sua-file-tai-len.md`). Mặc định tắt; tắt thì file loại này đi rà soát như trước |
 | `DRAFTING_STORAGE` | Cho **ghi** văn bản vào tài khoản (mục 12). Mặc định tắt. Tắt thì chỉ chặn ghi mới; xem, xoá vẫn chạy, kể cả khi `DRAFTING` tắt |
 | `DRAFTING_STORAGE_USERS` | uid Firebase được phép lưu, cách nhau dấu phẩy; rỗng = không ai |
 | `DRAFTING_STORAGE_CONTACT_NAME`, `DRAFTING_STORAGE_CONTACT_EMAIL` | Người chịu trách nhiệm, hiện trong câu đồng ý. Thiếu thì không lưu |

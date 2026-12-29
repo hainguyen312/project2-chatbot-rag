@@ -37,4 +37,9 @@ file → doc_scan / extract_input (có sẵn) ─ chữ ────────
 - **Trên bảng**: "Lấy từ file" (bấm xem đoạn trích), "Chưa thấy trong file", "Chữ viết tay chưa xác nhận", và với bản scan là "Cần đối chiếu". Còn ô cần
   đối chiếu thì chưa tạo được văn bản. Giá trị mặc định của mẫu và bộ nhớ không tự điền vào ô mà file không có.
 - **Điều khoản mẫu không có**: mô hình chỉ trả số thứ tự; code chép nguyên văn từ file. Điều nào mô hình không nhắc tới thì cũng nêu ra.
+- **Che**: ngoài `pii.mask` như rà soát, luồng này báo thêm các chỗ hay có tên trong giấy viết tay ("Tôi là …", "Người bán: …"). Rà soát không dùng phần
+  thêm này nên kết quả không đổi. Tên ở chỗ lạ vẫn có thể lọt; số liệu bỏ sót đo ở `evaluation/eval_drafting_import.py`.
+- **Ô không tự điền** vì chữ trong file không đủ chắc: `xac_nhan_no.da_tra`, `uy_quyen_don_gian.nguoi_ky`, `thue_nha.tra_nha_som`, `dat_coc.khi_tu_choi`,
+  `thoa_thuan_khac`. Người dùng tự chọn.
+- **pdfium** không chạy được nhiều luồng cùng lúc (tiến trình sập), nên mọi chỗ đọc PDF, kể cả rà soát, dùng chung một khoá.
 - **Lưu gì**: đoạn chat và Lịch sử soạn thảo chỉ có loại văn bản. Tên file cũng không lưu, vì tên file hay có tên người.

@@ -61,8 +61,8 @@ export type MauVanBan = {
 
 /** Giá trị đúng như người dùng gõ (tiền đã chấm nhóm nghìn). Lãi nhập theo tháng: `<id>:ky` = "thang". */
 export type GiaTri = Record<string, string>;
-export type Nguon = "tin_nhan" | "bo_nho" | "goi_y";
-export const NHAN_NGUON: Record<Nguon, string> = { tin_nhan: "Từ tin nhắn của bạn", bo_nho: "Từ bộ nhớ", goi_y: "Gợi ý" };
+export type Nguon = "tin_nhan" | "bo_nho" | "goi_y" | "tep";
+export const NHAN_NGUON: Record<Nguon, string> = { tin_nhan: "Từ tin nhắn của bạn", bo_nho: "Từ bộ nhớ", goi_y: "Gợi ý", tep: "Lấy từ file" };
 /** `nguon`: ô điền sẵn và chưa ai sửa. Ô không có nguồn mà có giá trị là do người dùng nhập. */
 export type BanDien = { v: GiaTri; nguon: Record<string, Nguon>; vai_tro: string | null };
 export const VAI_TRO = "vai_tro";
@@ -241,7 +241,7 @@ export function oDauTien(mau: MauVanBan, k: KetQuaKiem): string | null {
 }
 
 // ── Điền sẵn: gõ tay > tin nhắn > bộ nhớ > gợi ý của mẫu ────────────────────
-const vietVao = (t: TruongMau, g: string) => (t.kieu === "tien" ? chamNghin(g) : t.kieu === "phan_tram" ? g.replace(".", ",") : t.kieu === "ngay" ? vietNgay(g) : g);
+export const vietVao = (t: TruongMau, g: string) => (t.kieu === "tien" ? chamNghin(g) : t.kieu === "phan_tram" ? g.replace(".", ",") : t.kieu === "ngay" ? vietNgay(g) : g);
 
 export function dienSan(mau: MauVanBan, goiY: Record<string, string>, b: BanDien, nay: string): BanDien {
   const v = { ...b.v }, nguon = { ...b.nguon };
@@ -314,8 +314,18 @@ const khoa = (uid: string, id: string) => `${TIEN_TO}${uid}:${id}`;
 const kho = (): Storage | null => {
   try { return typeof window === "undefined" ? null : window.sessionStorage; } catch { return null; }
 };
+/** Bản điền từ file người dùng gửi (lib/nhap-tep.ts). Đoạn trích có thông tin thật nên chỉ nằm cùng chỗ với giá trị các ô, và mất khi tạo xong. */
+export type TepNguon = {
+  draft_id: string; scan: boolean; trich: Record<string, string>; /** Ô → tên ảnh trên máy chủ, chỉ có ở bản scan. */ anh: Record<string, string>;
+  /** Ô nằm ở chỗ chữ viết tay chưa xác nhận. */ chua_xn: string[]; /** Ô của bản scan người dùng đã đối chiếu. */ da_xem: string[];
+  canh_bao: string[]; /** Điều khoản trong file mà mẫu không có, nguyên văn. */ dieu_khoan: { nhan: string; chu: string }[];
+};
+/** Ô đang hiện, lấy từ bản scan, chưa ai xác nhận hay sửa: còn ô như vậy thì chưa tạo được văn bản. Sửa ô thì `nguon` mất nên ô tự ra khỏi danh sách. */
+export function canDoiChieu(b: BanCat, hien: TruongMau[]): string[] {
+  return b.tep?.scan ? hien.filter((t) => b.nguon[t.id] === "tep" && !!b.v[t.id] && !b.tep!.da_xem.includes(t.id)).map((t) => t.id) : [];
+}
 /** `tu_ban`: đang sửa từ phiên bản nào của văn bản đã tạo. */
-export type BanCat = BanDien & { goi_y?: Record<string, string>; tu_ban?: number; /** Mở từ file đã tải: hiện ngay ô sai hoặc còn thiếu. */ tu_tep?: true };
+export type BanCat = BanDien & { goi_y?: Record<string, string>; tu_ban?: number; /** Mở từ file đã tải: hiện ngay ô sai hoặc còn thiếu. */ tu_tep?: true; tep?: TepNguon };
 /** Mã các thẻ đang có bản điền dở của `uid` trong thẻ trình duyệt này. */
 export function moiBan(uid: string): string[] {
   const dau = khoa(uid, "");
@@ -353,10 +363,10 @@ export function xoaBan(uid: string, id: string): void {
   try { kho()?.removeItem(khoa(uid, id)); } catch { /* như trên */ }
   ngheCat.forEach((f) => f());
 }
-/** Người dùng đã tự nhập ô nào chưa (không tính ô điền sẵn). */
+/** Người dùng đã tự nhập ô nào chưa (không tính ô điền sẵn). Ô lấy từ file họ gửi thì tính: bỏ đi là phải gửi lại file. */
 export function daNhap(uid: string, id: string): boolean {
   const b = docBan(uid, id);
-  return !!b && Object.entries(b.v).some(([k, g]) => !!g && !k.includes(":") && !b.nguon[k]);
+  return !!b && Object.entries(b.v).some(([k, g]) => !!g && !k.includes(":") && (!b.nguon[k] || b.nguon[k] === "tep"));
 }
 /** Đăng xuất (uid null) hoặc đổi tài khoản: xoá bản nháp không thuộc `uid`, để người dùng sau không thấy. */
 export function donBanNhap(uid: string | null): void {
