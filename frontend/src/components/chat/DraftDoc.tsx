@@ -8,7 +8,7 @@ import { LuuTaiKhoan, NHAC_BEN_KIA, useMoDaLuu } from "@/components/chat/DraftLu
 import { MO_LAI_TEP, NutMoTep } from "@/components/chat/MoTep";
 import { tenBan, useVanBan, type Ban, type VanBan } from "@/lib/draft-doc";
 import { daLuu, timDaLuu, useTinhTrang, type DongLuu, type LayToken } from "@/lib/draft-luu";
-import type { DraftFile } from "@/lib/drafting";
+import { CHI_GHI, type DraftFile } from "@/lib/drafting";
 
 const CACH_IN = "In 2 bản, hai bên ký nháy từng trang và ký tên ở trang cuối.";
 const hoa = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -92,17 +92,17 @@ function TaiWord({ uid, vb, ban, kieu, onDien }: { uid: string; vb: VanBan; ban:
   );
 }
 
-/** Dòng cạnh nút tải: file đã về máy chưa, và ai giữ nó. Văn bản đã nằm trong tài khoản (cờ lưu cũ) thì không nói là hệ thống không lưu. */
+/** Dòng cạnh nút tải: file đã về máy chưa, và ai giữ nó. Văn bản đã nằm trong tài khoản (cờ lưu cũ) thì không nói là hệ thống không lưu nội dung. */
 function DongTai({ vb, ban }: { vb: VanBan; ban: Ban }) {
   const khongLuu = daLuu(vb, ban) === null;
   if (ban.tai === "xong") return (
     <p role="status" className="mt-2 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-      Đã tải về máy bạn.{khongLuu && " Hệ thống không lưu văn bản này, bạn tự giữ file."} File chứa các thông tin đã điền, cẩn thận khi gửi cho người khác.
+      Đã tải về máy bạn.{khongLuu && ` ${CHI_GHI} Bạn tự giữ file.`} File chứa các thông tin đã điền, cẩn thận khi gửi cho người khác.
     </p>
   );
   return (
     <p role={ban.tai ? "alert" : "status"} className="mt-2 text-[13px] font-medium" style={{ color: ban.tai ? "var(--danger-text)" : "var(--text-secondary)" }}>
-      {ban.tai ? "File Word có thể chưa về máy vì trình duyệt chặn tải tự động. Bạn bấm “Tải Word” nhé." : "Bản này chưa tải về máy."}{khongLuu && " Hệ thống không lưu văn bản này, đóng tab là mất."}
+      {ban.tai ? "File Word có thể chưa về máy vì trình duyệt chặn tải tự động. Bạn bấm “Tải Word” nhé." : "Bản này chưa tải về máy."}{khongLuu && ` ${CHI_GHI} Đóng tab là mất.`}
     </p>
   );
 }

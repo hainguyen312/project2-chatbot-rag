@@ -14,7 +14,7 @@ vi.mock("@/components/motion/LottiePlayer", () => ({ LottiePlayer: () => null, p
 vi.mock("@/components/motion/Mascot", () => ({ Mascot: () => null }));
 
 const LOAI = [{ ma: "vay", ten: "hợp đồng vay tiền", mo_ta: "x" }, { ma: "xac_nhan_no", ten: "giấy xác nhận nợ", mo_ta: "y" }];
-const MA = "11111111-2222-4333-8444-555555555555", MAT = "Hệ thống không lưu văn bản. Đóng tab khi chưa có file Word là mất.", GIU = "Nhớ giữ file Word vừa tải về";
+const MA = "11111111-2222-4333-8444-555555555555", MAT = "Hệ thống không lưu nội dung, chỉ ghi loại văn bản và thời điểm tạo. Đóng tab khi chưa có file Word là mất.", GIU = "Nhớ giữ file Word vừa tải về";
 const the = () => screen.queryAllByRole("region", { name: "Hướng dẫn lần đầu" });
 const tieuDe = () => the().map((t) => within(t).getByRole("heading").textContent);
 const form = () => document.getElementById(`draft-${MA}`)!;
@@ -84,7 +84,7 @@ describe("thẻ trên thẻ điền", () => {
 describe("vừa tạo xong văn bản", () => {
   it("lần đầu: lời nhắc nằm dưới thẻ file, đóng bản xem trước vẫn còn; Đã hiểu thì hết; văn bản thứ hai không nhắc", async () => {
     await dungCanh({ the: "vay", van_ban: false, vai: "x" }); await moChat(); await bam("Đã hiểu"); await taoXong();
-    expect(tieuDe()).toEqual([GIU]); expect(the()[0].textContent).toContain("Hệ thống không lưu văn bản này.");
+    expect(tieuDe()).toEqual([GIU]); expect(the()[0].textContent).toContain("Hệ thống không lưu nội dung, chỉ ghi loại văn bản và thời điểm tạo.");
     expect(the()[0].previousElementSibling!.contains(document.getElementById(`draft-file-${MA}`))).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Đóng bản xem trước" })); expect(tieuDe()).toEqual([GIU]);
     await bam("Đã hiểu"); expect(the()).toEqual([]); expect(document.activeElement).toBe(document.getElementById(`draft-file-${MA}`));

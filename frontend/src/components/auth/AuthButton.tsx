@@ -6,6 +6,7 @@ import { AuthModal } from "@/components/auth/AuthModal";
 import { HopThoai, nguy, nut, phu } from "@/components/chat/HopThoai";
 import { useAuth } from "@/hooks/useAuth";
 import { conChuaTai } from "@/lib/chua-tai";
+import { CHI_GHI } from "@/lib/drafting";
 
 export function AuthButton({ profile }: { profile?: (logout: () => void) => ReactNode }) {
   const { user, loading, configured, signOut } = useAuth();
@@ -61,7 +62,7 @@ export function AuthButton({ profile }: { profile?: (logout: () => void) => Reac
               <button type="button" className={nut} style={nguy} onClick={() => { setHoiThoat(false); void signOut(); }}>Vẫn đăng xuất</button>
             </>
           )}>
-            <p>Bạn còn phần đang điền dở hoặc văn bản chưa tải về máy. Hệ thống không lưu các phần này, đăng xuất là mất.</p>
+            <p>Bạn còn phần đang điền dở hoặc văn bản chưa tải về máy. {CHI_GHI} Đăng xuất là mất các phần này.</p>
           </HopThoai>
         )}
       </>

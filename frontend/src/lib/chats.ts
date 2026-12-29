@@ -1,4 +1,5 @@
 import { MongoClient } from "mongodb";
+import type { ThoLichSu } from "@/lib/draft-lich-su";
 
 export type ChatMessage = {
   role: "user" | "assistant";
@@ -70,6 +71,17 @@ export async function listChats(userId: string): Promise<ChatDoc[]> {
   }
   const docs = await col.find({ user_id: userId }).toArray();
   return sortChats(docs);
+}
+
+/** Cho lịch sử soạn thảo: chỉ mã đoạn chat và thẻ file, không đọc nội dung tin nhắn hay tên đoạn chat ra khỏi cơ sở dữ liệu. */
+export async function listDraftFiles(userId: string): Promise<ThoLichSu[]> {
+  const col = await getCollection();
+  if (!col) {
+    return Array.from(memoryStore.values()).filter((c) => c.user_id === userId)
+      .map((c) => ({ _id: c._id, messages: (c.messages as { draft_file?: unknown }[]).map((m) => ({ draft_file: m.draft_file })) }));
+  }
+  const loc: Record<string, unknown> = { user_id: userId, "messages.draft_file": { $exists: true } };
+  return col.find<ThoLichSu>(loc, { projection: { _id: 1, "messages.draft_file": 1 } }).toArray();
 }
 
 export async function createChat(

@@ -3,6 +3,7 @@
  * Chỉ nhớ đã xem phần nào, theo trình duyệt. Không lưu câu hỏi hay thông tin của người dùng.
  */
 import { citedPassages } from "@/components/chat/MessageRow";
+import { CHI_GHI } from "@/lib/drafting";
 import type { Chat, Message } from "@/store/chat-store";
 
 /**
@@ -25,9 +26,9 @@ export const RA_SOAT = {
 export const SOAN = {
   /** `sua`: đang sửa văn bản đã có, nút trên thẻ điền là "Cập nhật". */
   buoc: (sua: boolean) => ["Điền các ô có dấu *.", `Bấm “${sua ? "Cập nhật" : "Tạo văn bản"}” để xem trước. Sai thì bấm “Sửa thông tin”.`, "File Word tự tải về máy. In ra, hai bên đọc lại rồi ký."],
-  nhac: "Hệ thống không lưu văn bản. Đóng tab khi chưa có file Word là mất.",
+  nhac: `${CHI_GHI} Đóng tab khi chưa có file Word là mất.`,
 };
-export const TAO_XONG = { tieuDe: "Nhớ giữ file Word vừa tải về", chu: "Hệ thống không lưu văn bản này. Muốn sửa tiếp thì bấm “Soạn văn bản” rồi “Mở file đã tải”. Hai bên nên đọc lại kỹ trước khi ký." };
+export const TAO_XONG = { tieuDe: "Nhớ giữ file Word vừa tải về", chu: `${CHI_GHI} Muốn sửa tiếp thì bấm “Soạn văn bản” rồi “Mở file đã tải”. Hai bên nên đọc lại kỹ trước khi ký.` };
 export const LUU_Y = "Chỉ để tham khảo, không thay luật sư.";
 
 export type TheBuoc2 = { tieuDe: string; chu: string };

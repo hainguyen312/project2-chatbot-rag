@@ -11,6 +11,7 @@ import KHAI_BAO from "./fixtures/draft-vay.json";
 import KHAI_BAO_NO from "./fixtures/draft-xac-nhan-no.json";
 import KHAI_BAO_UQ from "./fixtures/draft-uy-quyen.json";
 import { MAU_MOI } from "./mau-moi";
+import { dongLichSu, type ThoLichSu } from "@/lib/draft-lich-su";
 
 vi.hoisted(() => { process.env.NEXT_PUBLIC_DRAFTING = "1"; });
 
@@ -161,6 +162,12 @@ function sach() {
   for (const g of goi) for (const k of khoaJson(g.body)) expect(MA_O.includes(k), `khoá ô ${k} trong ${g.url}`).toBe(false);
   soiChuoi("bản lưu chat", JSON.stringify(luu), DAU);
   soiChuoi("log", log.join("\n"), DAU);
+  // Thẻ file trong đoạn chat chỉ có đúng các khoá này; lịch sử đọc từ đó
+  const tep = (luu.messages as { draft_file?: object }[]).flatMap((m) => (m.draft_file ? [m.draft_file] : []));
+  for (const f of tep) for (const k of Object.keys(f)) expect(["id", "loai", "ten", "tao_luc", "sua_luc"], k).toContain(k);
+  const ls = dongLichSu([{ _id: "c1", messages: luu.messages } as ThoLichSu]);
+  expect(ls.length).toBe(tep.length);
+  soiChuoi("lịch sử soạn thảo", JSON.stringify(ls), DAU);
   soiChuoi("localStorage", JSON.stringify({ ...localStorage }), DAU);
 }
 

@@ -24,6 +24,7 @@ từ khoá nhận diện kèm bảng eval trước/sau; mô tả PR có Thay đ�
 | 7 | `feature/drafting-types-2` | `dat_coc`, `mua_ban`, `ban_xe`, `dich_vu` | 5 | Như bước 5 |
 | 8.1 | `feature/drafting-guide-c` | Hướng dẫn cho nhóm C, đơn và tờ khai chỉ một câu (`08-loai-chua-co-mau.md`), cờ `DRAFTING_HUONG_DAN` | 2 | Mọi mục có căn cứ, ngày kiểm; chủ dự án duyệt từng mục ở `09-cau-chu-huong-dan.md` |
 | 8.2 | `feature/drafting-guide-b` | Nhóm B: nội dung nên ghi, nút [Tôi có bản sẵn, rà soát giúp]; loại có trong kế hoạch mà chưa bật mẫu | 8.1 | Như trên |
+| 8.3 | `feature/drafting-history` | "Lịch sử soạn thảo": chỉ loại văn bản và thời điểm, đọc từ thẻ file trong đoạn chat (`03-thiet-ke.md` mục 14) | 4c | Người khác không thấy, không token thì 401; giá trị giả có dấu riêng không có trong PATCH đoạn chat, `/history`, log; giờ tạo không đổi khi cập nhật; dùng được ở 360px |
 | 9 | `chore/drafting-enable` | Bật ở production theo từng loại qua `DRAFTING_TYPES` | tất cả | Mở cho mọi người dùng: chỉ loại `da_duyet`; nhóm dùng thử: `thu_nghiem` kèm dòng cảnh báo |
 
 Bước 3 làm trọn `vay` trước để chốt khuôn; từ bước 5, thêm loại là PR dữ liệu, gần như không đổi code.
@@ -61,6 +62,10 @@ Chốt thêm 24/12/2026, sau khi có số Holdout 2:
 Chốt 26/12/2026:
 
 16. **Không lưu văn bản lên máy chủ.** File Word tự tải về máy, mang kèm giá trị các ô để mở lại (`03-thiet-ke.md` mục 13). Thay mục 2, 7, 8, 9, 11, 12 ở trên; code phần lưu giữ nguyên, `DRAFTING_STORAGE` tiếp tục tắt.
+
+Chốt 29/12/2026:
+
+17. **Ghi lịch sử soạn thảo, chỉ loại văn bản và thời điểm.** Không nội dung, không file, không bảng mới; xoá đoạn chat thì mất dòng (`03-thiet-ke.md` mục 14). Mục 16 giữ nguyên.
 
 Nếu sau này đổi ý, trước khi bật `DRAFTING_STORAGE` ở production: tạo khoá và cất một bản ở chỗ riêng, cài timer sao lưu riêng, thử khôi phục (`docs/deploy/BACKUP.md`). Lúc đầu chỉ
 bật cho tài khoản của chủ dự án với dữ liệu giả; mở cho người khác sau khi hỏi người có chuyên môn về hồ sơ đánh giá tác động (Luật 91/2025/QH15 Điều 20, 21).

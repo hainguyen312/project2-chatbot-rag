@@ -1,5 +1,6 @@
 "use client";
-/** "Văn bản của tôi": văn bản đã lưu vào tài khoản (docs/specs/drafting-v1/03-thiet-ke.md mục 12). Tắt cờ lưu vẫn xem, tải và xoá được.
+/** "Lịch sử soạn thảo": loại văn bản và thời điểm tạo (docs/specs/drafting-v1/03-thiet-ke.md mục 14). Bên dưới là khối riêng "Văn bản của tôi" cho
+ *  tài khoản còn văn bản đã lưu theo cờ cũ (mục 12); tắt cờ lưu vẫn xem, tải và xoá được.
  *  Tài khoản không có mục này (cùng điều kiện với thanh bên) thì trang không nói gì về nó, chỉ đưa về trang hỏi đáp. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -11,9 +12,11 @@ import { SAO_LUU, useMoDaLuu } from "@/components/chat/DraftLuu";
 import { HopThoai, chinh, nguy, nut, phu } from "@/components/chat/HopThoai";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
+import { datTep } from "@/lib/draft-lich-su";
 import { docVanBan, moiVanBan } from "@/lib/draft-doc";
 import { banDangGiu, chuLoi, duocSoan, hienMuc, trang, useTinhTrang, xoaDaLuu, type DongLuu, type LayToken } from "@/lib/draft-luu";
 import { type DraftFile } from "@/lib/drafting";
+import { LichSu } from "./LichSu";
 
 const luc = (s: string) => new Date(s).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -22,18 +25,19 @@ export default function DocumentsPage() {
   const [toi, doiNen] = useThemeMode();
   const router = useRouter();
   const uid = user?.uid ?? null, tinhTrang = useTinhTrang(uid, getIdToken);
-  const [daHien, setDaHien] = useState<string | null>(null);        // xoá văn bản cuối cùng thì vẫn ở lại trang để thấy câu báo
-  const co = !!uid && (daHien === uid || hienMuc(tinhTrang)), khong = !!uid && !!tinhTrang && !co;
-  if (co && daHien !== uid) setDaHien(uid);
+  const [daHien, setDaHien] = useState<string | null>(null);        // xoá văn bản cuối cùng thì khối đó vẫn còn để thấy câu báo
+  const coLuu = !!uid && (daHien === uid || hienMuc(tinhTrang)), soanDuoc = !!uid && duocSoan(tinhTrang, uid);
+  const co = coLuu || soanDuoc, khong = !!uid && !!tinhTrang && !co;
+  if (coLuu && daHien !== uid) setDaHien(uid);
   useEffect(() => { if (khong) router.replace("/chat"); }, [khong, router]);
-  useEffect(() => { if (co) document.title = "Văn bản của tôi — VNLaw"; }, [co]);
+  useEffect(() => { if (co) document.title = "Lịch sử soạn thảo — VNLaw"; }, [co]);
   return (
     <div className="flex h-dvh flex-col" style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}>
       <header className="flex h-14 shrink-0 items-center justify-between gap-2 px-3 md:px-5" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="flex min-w-0 items-center gap-1">
           <Link href="/chat" aria-label="Về trang hỏi đáp" title="Về trang hỏi đáp"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md outline-none hover:bg-[var(--bg-hover)] focus-visible:shadow-[var(--focus-ring)]"><ArrowLeft size={18} aria-hidden /></Link>
-          {co && <h1 className="truncate text-[15px] font-medium">Văn bản của tôi</h1>}
+          {co && <h1 className="truncate text-[15px] font-medium">Lịch sử soạn thảo</h1>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={doiNen} aria-label={toi ? "Chuyển sang nền sáng" : "Chuyển sang nền tối"} title={toi ? "Nền sáng" : "Nền tối"}
@@ -41,15 +45,23 @@ export default function DocumentsPage() {
           <AuthButton />
         </div>
       </header>
-      {co ? <DanhSach key={uid} uid={uid!} token={getIdToken} />
+      {co ? <NoiDung key={uid} uid={uid!} token={getIdToken} coLuu={coLuu} soanDuoc={soanDuoc} />
         : <p role="status" className="mx-auto w-full max-w-3xl px-4 py-8 text-sm" style={{ color: "var(--text-secondary)" }}>{loading || uid ? "Đang tải…" : "Bạn đăng nhập để tiếp tục."}</p>}
     </div>
   );
 }
 
+function NoiDung({ uid, token, coLuu, soanDuoc }: { uid: string; token: LayToken; coLuu: boolean; soanDuoc: boolean }) {
+  const router = useRouter();
+  const lichSu = <LichSu token={token} onTep={soanDuoc ? (f) => { datTep(uid, f); router.push("/chat"); } : undefined} />;
+  if (coLuu) return <DanhSach uid={uid} token={token} soanDuoc={soanDuoc}>{lichSu}</DanhSach>;
+  return <main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-3xl px-4 py-6">{lichSu}</div></main>;
+}
+
 type Viec = { d: DongLuu; dang?: "mo" | "sua" | "tai"; loi?: string };
 
-function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
+/** Văn bản đã lưu theo cờ cũ. `children`: khối lịch sử, đứng trên và không trộn với danh sách này. */
+function DanhSach({ uid, token, soanDuoc, children }: { uid: string; token: LayToken; /** Không được soạn nữa: vẫn mở, tải, xoá; không sửa. */ soanDuoc: boolean; children: React.ReactNode }) {
   const router = useRouter();
   const tk = useRef(token);
   useEffect(() => { tk.current = token; });
@@ -66,7 +78,6 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
   const [loiXoa, setLoiXoa] = useState<string | null>(null);
   const [bao, setBao] = useState("");
   const { lay, hop } = useMoDaLuu(uid, token);
-  const soanDuoc = duocSoan(useTinhTrang(uid, token), uid);          // không được soạn nữa: vẫn mở, tải, xoá; không sửa
   const dau = useRef<HTMLParagraphElement>(null);
 
   const tai = useCallback(async (truoc = "") => {
@@ -116,7 +127,9 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
     <div className="flex min-h-0 flex-1">
       <main className="min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          {children}
+          <h2 className="mt-8 pt-6 text-[17px] font-semibold" style={{ borderTop: "1px solid var(--border)" }}>Văn bản của tôi</h2>
+          <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
             <p className="min-w-0 max-w-[34rem] flex-1 basis-64 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
               Văn bản bạn đã lưu vào tài khoản. Thông tin nhận dạng của bên kia, địa chỉ nhà cho thuê, mô tả tài sản, phần bạn tự mô tả, nơi ký, nơi giao và nơi làm việc không được lưu. {SAO_LUU.replace("Bản sao lưu", "Khi bạn xoá văn bản, bản sao lưu")}
             </p>
@@ -144,7 +157,7 @@ function DanhSach({ uid, token }: { uid: string; token: LayToken }) {
                     <div className="flex items-start gap-3">
                       <FileText size={20} className="mt-0.5 shrink-0" aria-hidden style={{ color: "var(--accent)" }} />
                       <div className="min-w-0">
-                        <h2 className="break-words text-[15px] font-semibold">{d.ten}</h2>
+                        <h3 className="break-words text-[15px] font-semibold">{d.ten}</h3>
                         <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
                           {d.so_phien_ban > 1 ? `${d.so_phien_ban} bản, bản mới nhất lưu lúc ${luc(d.sua_luc)}` : `Lưu lúc ${luc(d.sua_luc)}`}
                         </p>

@@ -110,7 +110,7 @@ CI của commit mới nhất chưa xanh (có thể không in gì), hoặc "Đang
 4. Gõ "soạn hợp đồng thuê nhà" (khi chưa bật `thue_nha`). Không được ra thẻ điền. Tắt `DRAFTING_HUONG_DAN` hoặc mục đó chưa duyệt: trả lời là chưa soạn được loại này. Bật và mục đã duyệt: ra hướng dẫn ngắn có
    căn cứ, kèm nút [Tôi có bản sẵn, rà soát giúp].
 5. Hỏi "lãi suất vay tối đa là bao nhiêu". Phải trả lời có căn cứ như trước.
-6. Đăng nhập **tài khoản khác**, gõ lại câu ở mục 2. Phải được trả lời như trước khi bật, không có thẻ, thanh bên không có "Văn bản của tôi". Có thẻ thì tắt ngay
+6. Đăng nhập **tài khoản khác**, gõ lại câu ở mục 2. Phải được trả lời như trước khi bật, không có thẻ, thanh bên không có "Lịch sử soạn thảo". Có thẻ thì tắt ngay
    (mục "Tắt lại") rồi xem lại `DRAFTING_USERS`.
 7. Nếu bật `DRAFTING_SUA_LLM`: khi thẻ đang mở, nhắn một câu sửa nói vòng. Phải hiện bảng trước → sau hoặc nói chưa hiểu; ô chỉ đổi sau khi bấm [Đồng ý].
 

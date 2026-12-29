@@ -9,7 +9,7 @@ Yêu cầu nhập nhằng thì bot **làm rõ bằng nút chọn trước**, ng�
 | [KICKOFF_PROMPT.md](KICKOFF_PROMPT.md) | Prompt dán vào session Claude Code đầu tiên |
 | [01-hien-trang.md](01-hien-trang.md) | Code đang có gì dùng được, chỗ nào cản (đọc ở `bfd5cfd`, 23/12/2026) |
 | [02-yeu-cau.md](02-yeu-cau.md) | Phạm vi, câu chuyện người dùng, tiêu chí chấp nhận |
-| [03-thiet-ke.md](03-thiet-ke.md) | Luồng, nhận diện, thẻ, dữ liệu cá nhân, dựng văn bản, cờ, khung xem trước (mục 11), lưu trữ (mục 12) |
+| [03-thiet-ke.md](03-thiet-ke.md) | Luồng, nhận diện, thẻ, dữ liệu cá nhân, dựng văn bản, cờ, khung xem trước (mục 11), lưu trữ (mục 12), lịch sử soạn thảo (mục 14) |
 | [04-ke-hoach.md](04-ke-hoach.md) | Chia PR, điều kiện xong |
 | [05-eval.md](05-eval.md) | Bộ câu thử, chỉ số, cổng |
 | [06-van-ban.md](06-van-ban.md) | Từng loại văn bản: trường, điều khoản, luật kiểm, căn cứ cần xác minh |

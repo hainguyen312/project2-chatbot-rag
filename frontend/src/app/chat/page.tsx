@@ -8,7 +8,7 @@ import { chatActions, Chat, Message, useChatStore, Passage, MemoryUsed, provisio
 import {
   Search, MoreHorizontal, Pin, Trash2, Pencil,
   BookOpen, Menu, X, PanelLeftClose, PanelLeftOpen, SquarePen,
-  ArrowUp, Building2, FileSearch, FileText, Mic, Moon, Paperclip, Square, Sun,
+  ArrowUp, Building2, FileSearch, History, Mic, Moon, Paperclip, Square, Sun,
 } from "lucide-react";
 import { useTTS } from "@/hooks/useTTS";
 import { useSTT } from "@/hooks/useSTT";
@@ -53,7 +53,7 @@ import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { Mascot } from "@/components/motion/Mascot";
 import { LAW_WAITING, insertAfter, keepSafety, lawQuestion, neutralTitle, readSafety, type AnToan } from "@/lib/chat-safety";
 import {
-  DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, historyForLLM, keepCards, markCreated, markDraft, openCard, openFill, patchCard, pickOption, planDraft,
+  DRAFTING, cardRequest, closeFill, draftMark, draftRequest, draftText, draftTitle, ghiSua, historyForLLM, keepCards, markCreated, markDraft, openCard, openFill, patchCard, pickOption, planDraft,
   openQuestion, readDraft, reopenCard, type DraftCard, type DraftFile, type DraftEvent, type DraftPlan,
 } from "@/lib/drafting";
 import { catBan, daNhap, homNay, xoaBan } from "@/lib/draft-form";
@@ -68,6 +68,7 @@ import { XoaChat } from "@/components/chat/DraftLuu";
 import { HoiMoTep, type ChoMoTep } from "@/components/chat/MoTep";
 import { LoiTep, catTep, docTep, hopMau } from "@/lib/draft-tep";
 import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang, type LoaiSoan } from "@/lib/draft-luu";
+import { coDong, coTepCho, layTep } from "@/lib/draft-lich-su";
 import { chuPhien } from "@/lib/chu-phien";
 import { ChanTin, DaGiu } from "@/components/chat/ChanTin";
 import {
@@ -235,8 +236,8 @@ export default function ChatPage() {
   const [menuSoan, setMenuSoan] = useState(false), loaiSoan = tinhTrang?.loai ?? [];
   /** Tài khoản này được soạn văn bản. Không thì trang chat như bản tắt cờ: thẻ cũ chỉ còn là chữ. */
   const soanDuoc = duocSoan(tinhTrang, userId);
-  /** Đoạn chat đang hỏi "xoá cả văn bản đã lưu không". */
-  const [xoaChat, setXoaChat] = useState<{ id: string; ten: string; the: string[] } | null>(null);
+  /** Đoạn chat có văn bản đã tạo, đang hỏi trước khi xoá. `coLuu`: có thể còn văn bản trong tài khoản; `lichSu`: có dòng trong lịch sử soạn thảo. */
+  const [xoaChat, setXoaChat] = useState<{ id: string; ten: string; the: string[]; coLuu: boolean; lichSu: boolean } | null>(null);
   /** Tin có thông tin nhận dạng, đang dừng chờ người dùng chọn. Chưa lưu, chưa gửi gì. */
   const [chanTin, setChanTin] = useState<{ chatId: string | null; cau: string; kq: KetQuaChan; plain: boolean } | null>(null);
   if (chanTin && chanTin.chatId !== activeId) setChanTin(null);
@@ -311,10 +312,20 @@ export default function ChatPage() {
     openIdRef.current = id;
     window.history.replaceState(null, "", "/chat");
   }, []);
+  const taiLaiRef = useRef(false);
   useEffect(() => {
     const id = openIdRef.current;
-    if (id && chats.some((c) => c._id === id)) { chatActions.setActiveChat(id); openIdRef.current = null; }
-  }, [chats]);
+    if (!id) return;
+    if (chats.some((c) => c._id === id)) { chatActions.setActiveChat(id); openIdRef.current = null; return; }
+    if (!initialized || taiLaiRef.current) return;
+    // Danh sách trong trang có thể cũ (đoạn chat tạo ở tab khác): tải lại một lần, vẫn không có thì báo, không mở nhầm đoạn khác
+    taiLaiRef.current = true;
+    void chatActions.ensureChatsLoaded(true).then(() => {
+      if (openIdRef.current !== id || chatActions.getChat(id)) return;
+      openIdRef.current = null;
+      chatActions.setError("Không mở được đoạn chat này, có thể nó đã bị xoá.");
+    });
+  }, [chats, initialized]);
 
   // Từ landing: /chat?q=… → điền sẵn câu hỏi (không tự gửi — có thể cần đăng nhập trước)
   useEffect(() => {
@@ -412,8 +423,9 @@ export default function ChatPage() {
     return true;
   }
   async function yeuCauXoa(chat: Chat) {
-    const the = (chat.messages ?? []).flatMap((m) => (m.draft_file ? [m.draft_file.id] : []));
-    if (the.length && tinhTrang?.con_van_ban !== false) setXoaChat({ id: chat._id, ten: chat.title, the }); else await removeChat(chat._id);
+    const tep = (chat.messages ?? []).flatMap((m) => (m.draft_file ? [m.draft_file] : []));
+    if (!tep.length) { await removeChat(chat._id); return; }
+    setXoaChat({ id: chat._id, ten: chat.title, the: tep.map((f) => f.id), coLuu: tinhTrang?.con_van_ban !== false, lichSu: tep.some(coDong) });
   }
 
   const saveTtsUrl = async (msgIdx: number, url: string) => {
@@ -451,8 +463,11 @@ export default function ChatPage() {
     if (p.moi) catBan(userId, p.moi.id, { v: {}, nguon: {}, vai_tro: p.moi.vai_tro, goi_y: p.moi.goi_y });
     for (const id of p.xoa ?? []) xoaBan(userId, id);
   }
-  /** Đổi thẻ trên bản mới nhất của cuộc trò chuyện. */
-  async function doiThe(chatId: string, f: (ms: Message[]) => DraftPlan<Message>): Promise<boolean> {
+  /**
+   * Đổi thẻ trên bản mới nhất của cuộc trò chuyện. `traLai`: lần này có ghi giờ tạo hoặc giờ sửa. Lỗi thì ghi lại tin nhắn như trước, vì máy chủ
+   * có thể đã nhận rồi mới mất trả lời, mà lịch sử soạn thảo không được còn dòng của bản đã gỡ.
+   */
+  async function doiThe(chatId: string, f: (ms: Message[]) => DraftPlan<Message>, traLai = false): Promise<boolean> {
     const chat = chatActions.getChat(chatId);
     if (!chat) return false;
     const p = f(chat.messages);
@@ -465,6 +480,8 @@ export default function ChatPage() {
     } catch (err) {
       console.error("[draft]", err instanceof Error ? err.message : "lỗi");
       if (p.moi) catThe({ xoa: [p.moi.id] });
+      const cu = traLai ? chatActions.getChat(chatId)?.messages : null;
+      if (cu) await chatActions.patchChat(chatId, { messages: cu }).catch(() => {});
       chatActions.setError("Chưa lưu được thay đổi trên thẻ. Bạn thử lại nhé.");
       return false;
     }
@@ -518,7 +535,7 @@ export default function ChatPage() {
   /** Phiên bản mới đã nằm trong sessionStorage; ở đây chỉ lưu trạng thái thẻ vào chat. Linh vật chỉ mừng lần tạo đầu tiên. */
   async function daTaoVanBan(chatId: string, id: string): Promise<boolean> {
     let dau = false;
-    const ok = await doiThe(chatId, (ms) => { const p = markCreated(ms, id); dau = p.dau; return p; });
+    const ok = await doiThe(chatId, (ms) => { const p = markCreated(ms, id); dau = p.dau; return p; }, true);
     if (!ok) return false;
     if (dau) { setAnswers((n) => n + 1); hd.soan.daTao(id); }
     if (chatActions.getActiveChat()?._id === chatId) moVanBan(chatId, id);
@@ -576,17 +593,26 @@ export default function ChatPage() {
       if (!catTep(userId, id, mau, tep, hop)) { chatActions.setError(HET_CHO); return; }
       const card: DraftCard = { id, the: "dien", loai: mau.ma, ten: mau.ten, trang_thai: "da_tao", luot: 1 };
       const them = [{ role: "assistant", content: `Bạn muốn sửa tiếp ${mau.ten} từ file đã tải.`, kind: "draft", draft: card },
-        { role: "assistant", content: `Văn bản mở từ file: ${mau.ten}.`, kind: "draft_file", draft_file: { id, loai: mau.ma, ten: mau.ten } }] as Message[];
+        { role: "assistant", content: `Văn bản mở từ file: ${mau.ten}.`, kind: "draft_file", draft_file: { id, loai: mau.ma, ten: mau.ten, mo_lai: true } }] as Message[];
       if (!(await doiThe(chat._id, (ms) => ({ messages: [...ms, ...them] })))) { xoaVanBan(userId, id); return; }
       if (dau) await chatActions.patchChat(chat._id, { title: `Sửa ${mau.ten}`, title_source: "llm" }).catch(() => {});
       await suaVanBan(chat._id, id, tep.so, true);
     } catch { chatActions.setError("Chưa mở được thẻ để sửa, bạn thử lại nhé."); }
   }
 
+  // Từ "Lịch sử soạn thảo" bấm [Mở file đã tải]: mở vào đoạn chat mới, không chen vào đoạn đang xem dở
+  useEffect(() => {
+    if (!soanDuoc || !initialized || !authUser || !coTepCho(authUser.uid)) return;
+    if (activeId) { chatActions.setActiveChat(null); return; }
+    const f = layTep(authUser.uid);
+    if (f) void moTep(f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi có file đang chờ
+  }, [initialized, authUser, soanDuoc, activeId]);
+
   /** Từ "Văn bản của tôi" bấm Sửa: mở đoạn chat đã tạo ra văn bản; đoạn đó không còn thì mở đoạn mới có sẵn thẻ. Chat chỉ nhận mã và loại. */
   async function suaTuTrang(ma: string, so: number) {
     const vb = docVanBan(userId, ma);
-    if (!vb) { chatActions.setError("Văn bản này không còn trên trình duyệt này. Bạn mở lại từ mục Văn bản của tôi."); return; }
+    if (!vb) { chatActions.setError("Văn bản này không còn trên trình duyệt này. Bạn mở lại từ mục Lịch sử soạn thảo."); return; }
     let chat = chats.find((c) => c.messages?.some((m) => m.draft_file && cungThe(m.draft_file.id, ma)));
     const id = chat?.messages.find((m) => m.draft_file && cungThe(m.draft_file.id, ma))?.draft_file?.id ?? ma;
     try {
@@ -595,7 +621,7 @@ export default function ChatPage() {
         const the: DraftCard = { id: ma, the: "dien", loai: vb.loai, ten: vb.ten, trang_thai: "da_tao", luot: 1 };
         await chatActions.patchChat(chat._id, { title: `Sửa ${vb.ten}`, title_source: "llm", messages: [
           { role: "assistant", content: `Bạn muốn sửa ${vb.ten} đã lưu.`, kind: "draft", draft: the },
-          { role: "assistant", content: `Văn bản đã lưu: ${vb.ten}.`, kind: "draft_file", draft_file: { id: ma, loai: vb.loai, ten: vb.ten } },
+          { role: "assistant", content: `Văn bản đã lưu: ${vb.ten}.`, kind: "draft_file", draft_file: { id: ma, loai: vb.loai, ten: vb.ten, mo_lai: true } },
         ] });
         await suaVanBan(chat._id, ma, so, true);
         return;
@@ -1035,8 +1061,10 @@ export default function ChatPage() {
   }
   const ghiLanSua = (chatId: string, l: LanSua | undefined) => setLanSua((x) => ({ ...x, [`${userId}:${chatId}`]: l }));
   /** Chat chỉ nhận tên ô. */
-  const themTin = (chatId: string, tin: ReturnType<typeof tinSua>, truoc?: (ms: Message[]) => DraftPlan<Message>) =>
-    doiThe(chatId, (ms) => { const p = truoc?.(ms) ?? { messages: ms }; return { ...p, messages: [...p.messages, ...(tin as Message[])] }; });
+  const themTin = (chatId: string, tin: ReturnType<typeof tinSua>, truoc?: (ms: Message[]) => DraftPlan<Message>, traLai = false) =>
+    doiThe(chatId, (ms) => { const p = truoc?.(ms) ?? { messages: ms }; return { ...p, messages: [...p.messages, ...(tin as Message[])] }; }, traLai);
+  /** Sửa bằng lời hay hoàn tác vừa thêm một phiên bản: ghi cả giờ sửa. */
+  const themTinBan = (chatId: string, id: string, tin: ReturnType<typeof tinSua>) => themTin(chatId, tin, (ms) => ({ messages: ghiSua(ms, id) }), true);
   /** Chỉ gọi từ nút [Đồng ý] của bảng. */
   async function dongYSua(c: ChoSua, doi: Doi[], bang: Bang, mo: boolean) {
     const { dich, mau } = c, cu = dich && banCuaDich(userId, dich);
@@ -1057,7 +1085,7 @@ export default function ChatPage() {
       } else {
         const so = taoBan(userId, dich, mau, { v: bang.moi, nguon, vai_tro: cu.vai_tro });
         if (so === null) { chatActions.setError("Trình duyệt không còn chỗ để giữ văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé."); return; }
-        if (!(await themTin(c.chatId, tinSua(ten, { so })))) { goBan(userId, dich.id, so); return; }
+        if (!(await themTinBan(c.chatId, dich.id, tinSua(ten, { so })))) { goBan(userId, dich.id, so); return; }
         ghiLanSua(c.chatId, { dich, mau, truoc: cu.v, sau: bang.moi, nguon: cu.nguon, so_truoc: cu.so, so_sau: so });
         if (vanBanMo?.id === dich.id) moVanBan(c.chatId, dich.id);
         void tuTai(dich.id);
@@ -1076,7 +1104,7 @@ export default function ChatPage() {
       } else {
         const so = hoanVanBan(userId, l);
         if (so === null) { chatActions.setError("Chưa hoàn tác được, bạn thử lại nhé."); return; }
-        if (!(await themTin(c.chatId, tinSua(ten, { hoan: true, so })))) { goBan(userId, l.dich.id, so); return; }
+        if (!(await themTinBan(c.chatId, l.dich.id, tinSua(ten, { hoan: true, so })))) { goBan(userId, l.dich.id, so); return; }
         if (vanBanMo?.id === l.dich.id) moVanBan(c.chatId, l.dich.id);
         void tuTai(l.dich.id);
       }
@@ -1703,9 +1731,9 @@ export default function ChatPage() {
         >
           <SquarePen size={17} aria-hidden />Đoạn chat mới
         </button>
-        {coVanBan && (
+        {(soanDuoc || coVanBan) && (
           <Link href="/documents" className="flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors hover:bg-[var(--bg-hover)]" style={{ color: "var(--text-primary)" }}>
-            <FileText size={17} aria-hidden />Văn bản của tôi
+            <History size={17} aria-hidden />Lịch sử soạn thảo
           </Link>
         )}
         <label
@@ -1828,9 +1856,9 @@ export default function ChatPage() {
               >
                 <Search size={18} />
               </SidebarIconButton>
-              {coVanBan && (
-                <Link href="/documents" title="Văn bản của tôi" aria-label="Văn bản của tôi" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                  style={{ color: "var(--text-secondary)" }}><FileText size={18} aria-hidden /></Link>
+              {(soanDuoc || coVanBan) && (
+                <Link href="/documents" title="Lịch sử soạn thảo" aria-label="Lịch sử soạn thảo" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  style={{ color: "var(--text-secondary)" }}><History size={18} aria-hidden /></Link>
               )}
               {sidebarAccount(true)}
             </div>
@@ -2298,7 +2326,7 @@ export default function ChatPage() {
 
         {moDangNhap && needLogin && <AuthModal onClose={() => setMoDangNhap(false)} tieuDe={HOP_DE_HOI} moTa={input.trim() ? HOP_CON_CHU : undefined} />}
         {xoaChat && authUser && (
-          <XoaChat uid={authUser.uid} token={getIdToken} ten={xoaChat.ten} the={xoaChat.the} onXoa={(giu) => removeChat(xoaChat.id, giu)} onDong={() => setXoaChat(null)} />
+          <XoaChat uid={authUser.uid} token={getIdToken} ten={xoaChat.ten} the={xoaChat.the} coLuu={xoaChat.coLuu} lichSu={xoaChat.lichSu} onXoa={(giu) => removeChat(xoaChat.id, giu)} onDong={() => setXoaChat(null)} />
         )}
         {choMo && <HoiMoTep cho={choMo} onMo={() => void dienTuTep(choMo)} onDong={() => setChoMo(null)} />}
         {fullViewPassage && <PassageFullModal passage={fullViewPassage} onClose={() => setFullViewPassage(null)} />}

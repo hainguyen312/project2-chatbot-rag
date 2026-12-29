@@ -99,14 +99,18 @@ export function useMoDaLuu(uid: string, token: LayToken) {
 }
 
 /** Xoá đoạn chat: có văn bản đã lưu thì hỏi. Xoá văn bản trước; còn văn bản nào chưa xoá được thì giữ đoạn chat và nói rõ. */
-export function XoaChat({ uid, token, ten, the, onXoa, onDong }: {
+export function XoaChat({ uid, token, ten, the, coLuu, lichSu, onXoa, onDong }: {
   uid: string; token: LayToken; ten: string;
   /** Mã các thẻ file trong đoạn chat. */
   the: string[];
+  /** Tài khoản có thể còn văn bản đã lưu: hỏi máy chủ trước. */
+  coLuu: boolean;
+  /** Đoạn chat có dòng trong "Lịch sử soạn thảo". */
+  lichSu: boolean;
   /** Xoá đoạn chat; `giu`: văn bản còn trong tài khoản nên giữ cả bản đầy đủ trên trình duyệt. false: chưa xoá được. */
   onXoa: (giu: DongLuu[]) => Promise<boolean>; onDong: () => void;
 }) {
-  const [ds, setDs] = useState<DongLuu[] | null | "dang">("dang");
+  const [ds, setDs] = useState<DongLuu[] | null | "dang">(coLuu ? "dang" : []);
   const [lan, setLan] = useState(0);
   const [chay, setChay] = useState(false);
   const [loi, setLoi] = useState<string | null>(null);
@@ -120,14 +124,11 @@ export function XoaChat({ uid, token, ten, the, onXoa, onDong }: {
   }, []);
   const khoa = the.join();
   useEffect(() => {
+    if (!coLuu) return;
     let song = true;
-    void timDaLuu(uid, () => goi.current.token(), khoa.split(","), true).then((xs) => {
-      if (!song) return;
-      setDs(xs);
-      if (xs?.length === 0) void xoaChat([]);
-    });
+    void timDaLuu(uid, () => goi.current.token(), khoa.split(","), true).then((xs) => { if (song) setDs(xs); });
     return () => { song = false; };
-  }, [uid, khoa, lan, xoaChat]);
+  }, [uid, khoa, lan, coLuu]);
 
   async function xoaCa() {
     setChay(true); setLoi(null);
@@ -139,8 +140,8 @@ export function XoaChat({ uid, token, ten, the, onXoa, onDong }: {
     if (con.length) { setChay(false); setLoi(`${n ? `Đã xoá ${n} văn bản, còn ${con.length} văn bản chưa xoá được` : "Chưa xoá được văn bản"} nên đoạn chat vẫn được giữ. ${ly}`); return; }
     await xoaChat([], "Văn bản đã xoá. ");
   }
-  if (ds === "dang" || (ds?.length === 0 && !loi)) return (
-    <HopThoai ten="Xoá đoạn chat?" onDong={onDong} khoa={chay} cacNut={null}><p role="status">{ds === "dang" ? "Đang kiểm tra văn bản đã lưu của đoạn chat này…" : "Đang xoá đoạn chat…"}</p></HopThoai>
+  if (ds === "dang") return (
+    <HopThoai ten="Xoá đoạn chat?" onDong={onDong} cacNut={null}><p role="status">Đang kiểm tra văn bản đã lưu của đoạn chat này…</p></HopThoai>
   );
   const huy = <button type="button" className={nut} style={phu} disabled={chay} onClick={onDong}>Huỷ</button>;
   if (ds === null) return (
@@ -152,7 +153,7 @@ export function XoaChat({ uid, token, ten, the, onXoa, onDong }: {
     )}><p role="alert">Mình chưa kiểm được đoạn chat này có văn bản nào đã lưu vào tài khoản không, nên chưa xoá gì.</p></HopThoai>
   );
   return (
-    <HopThoai ten={ds.length ? "Đoạn chat này có văn bản đã lưu" : "Chưa xoá đoạn chat"} onDong={onDong} khoa={chay} cacNut={ds.length ? (
+    <HopThoai ten={ds.length ? "Đoạn chat này có văn bản đã lưu" : "Xoá đoạn chat?"} onDong={onDong} khoa={chay} cacNut={ds.length ? (
       <>
         {huy}
         <button type="button" className={nut} style={phu} disabled={chay} onClick={() => { setLoi(null); void xoaChat(ds); }}>Giữ văn bản</button>
@@ -163,9 +164,11 @@ export function XoaChat({ uid, token, ten, the, onXoa, onDong }: {
         <>
           <p>Bạn đang xoá “{ten}”. Trong tài khoản còn:</p>
           <ul className="list-disc space-y-1 pl-5">{ds.map((d) => <li key={d.id}>{d.ten}</li>)}</ul>
-          <p>Giữ văn bản thì chỉ xoá đoạn chat, văn bản vẫn ở “Văn bản của tôi”. Xoá cả văn bản thì không lấy lại được. {SAO_LUU}</p>
+          <p>Giữ văn bản thì chỉ xoá đoạn chat, văn bản vẫn ở mục “Văn bản của tôi” trong Lịch sử soạn thảo. Xoá cả văn bản thì không lấy lại được. {SAO_LUU}</p>
         </>
       )}
+      {!ds.length && <p>Bạn đang xoá “{ten}”. Đoạn chat này có văn bản đã tạo. File Word đã tải về máy bạn không bị ảnh hưởng, bản chưa tải thì mất.</p>}
+      {lichSu && <p>Xoá đoạn chat thì dòng ghi loại văn bản và thời điểm tạo trong “Lịch sử soạn thảo” cũng mất theo.</p>}
       {chay && <p role="status">Đang xoá…</p>}
       {loi && <p role="alert" style={{ color: "var(--danger-text)" }}>{loi}</p>}
     </HopThoai>

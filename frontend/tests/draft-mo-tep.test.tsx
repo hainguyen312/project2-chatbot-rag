@@ -63,7 +63,7 @@ describe("tự tải về máy", () => {
     await bam("Tạo văn bản");
     await waitFor(() => expect(tep.length).toBe(1), { timeout: 10_000 });
     const khung = await screen.findByRole("complementary", { name: "Hợp đồng vay tiền" });
-    await waitFor(() => expect(khung.textContent).toContain("Đã tải về máy bạn. Hệ thống không lưu văn bản này, bạn tự giữ file. File chứa các thông tin đã điền, cẩn thận khi gửi cho người khác."));
+    await waitFor(() => expect(khung.textContent).toContain("Đã tải về máy bạn. Hệ thống không lưu nội dung, chỉ ghi loại văn bản và thời điểm tạo. Bạn tự giữ file. File chứa các thông tin đã điền, cẩn thận khi gửi cho người khác."));
     await bam("Sửa thông tin");
     fireEvent.change(document.querySelector("[data-truong=muc_dich] input")!, { target: { value: "sửa mái nhà" } });
     await bam("Cập nhật");
@@ -126,7 +126,7 @@ describe("mở file đã tải", () => {
 
   it("thẻ văn bản cũ: câu mới, [Mở file đã tải] mở vào đúng thẻ đó; sai loại thì nói rõ", async () => {
     await dungCanh({ the: "vay", van_ban: true, vai: "x" }); sessionStorage.clear(); await moChat();
-    await screen.findByText("Văn bản đã được tải về máy bạn, hệ thống không giữ bản nào.");
+    await screen.findByText("Nội dung nằm trong file Word bạn đã tải về, hệ thống không giữ bản nào.");
     expect(screen.getByRole("button", { name: "Điền lại" })).toBeTruthy();
     await chonTep(file(await taoTep("thue_nha")));
     expect(document.body.textContent).toContain("File này là hợp đồng thuê nhà, không phải hợp đồng vay tiền.");
@@ -210,7 +210,7 @@ describe("cảnh báo trước khi rời", () => {
     render(<AuthButton />);
     const ra = () => act(async () => { fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" })); });
     await ra(); expect(x.ra).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Văn bản chưa tải về máy" }).textContent).toContain("Hệ thống không lưu các phần này, đăng xuất là mất.");
+    expect(screen.getByRole("dialog", { name: "Văn bản chưa tải về máy" }).textContent).toContain("Hệ thống không lưu nội dung, chỉ ghi loại văn bản và thời điểm tạo. Đăng xuất là mất các phần này.");
     fireEvent.click(screen.getByRole("button", { name: "Ở lại" })); expect(x.ra).not.toHaveBeenCalled();
     await ra(); await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Vẫn đăng xuất" })); }); expect(x.ra).toHaveBeenCalledTimes(1);
     (await import("@/lib/draft-doc")).ghiTai("u1", MA, 1, "xong");
