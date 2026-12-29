@@ -51,7 +51,7 @@ async function mayChu(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   if (t) return ok({ ...MAU[t[1]], ra_soat: null });
   if (url === "/api/drafting/edit") { const d = may.moHinh ? await may.moHinh(JSON.parse(raw)) : null; return d ? ok(d) : ok({ detail: "Not Found" }, 404); }
   if (url === "/api/drafting/import") { if (!may.nhapTep) return ok({ detail: "Not Found" }, 404); const d = await may.nhapTep(Object.fromEntries(init!.body as unknown as Iterable<[string, string]>)); return d instanceof Response ? d : ok(d); }
-  if (/^\/api\/drafting\/import\/[0-9a-f]{32}\/\w+$/.test(url)) return new Response(new Blob(["jpg"]), { status: 200 });
+  if (/^\/api\/drafting\/import\/[0-9a-f]{32}\/\w+$/.test(url)) return new Response("jpg", { status: 200 });
   if (/^\/api\/review\/drafts\/[0-9a-f]{32}\/regions$/.test(url) && may.vung) return ok(may.vung(JSON.parse(raw)));
   if (url.endsWith("/settings")) return ok({ mode: "off" });
   if (url === "/api/stream") return new Response(may.suKien.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), { status: 200 });
