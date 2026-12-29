@@ -8,7 +8,7 @@ import type { MauVanBan } from "@/lib/draft-form";
 import type { DraftFile } from "@/lib/drafting";
 
 export const MO_LAI_TEP = "Nội dung nằm trong file Word bạn đã tải về, hệ thống không giữ bản nào.";
-export type ChoMoTep = { tep: TepDaDoc; mau: MauVanBan; hop: TepHopMau; the?: { chatId: string; file: DraftFile } };
+export type ChoMoTep = { tep: TepDaDoc; mau: MauVanBan; hop: TepHopMau; the?: { chatId: string; file: DraftFile }; /** File đang kẹp ở ô chat: mở xong mới bỏ khỏi ô. */ kep?: File };
 
 export function NutMoTep({ id, ban, onTep }: { id?: string; ban: boolean; onTep: (f: File) => void }) {
   const o = useRef<HTMLInputElement>(null);

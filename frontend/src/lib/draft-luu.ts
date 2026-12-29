@@ -96,6 +96,8 @@ export function choDuocSoan(uid: string, ms = 3000): boolean | Promise<boolean> 
     nghe.add(f);
   });
 }
+/** Loại này đang bật cho tài khoản, theo điều máy chủ trả lời gần nhất. */
+export const loaiDangBat = (uid: string, ma: string): boolean => tt?.uid === uid && !!tt.d?.loai?.some((l) => l.ma === ma);
 /** null: chưa biết. `uid` null: chưa đăng nhập, không hỏi. */
 export function useTinhTrang(uid: string | null, token: LayToken): TinhTrang | null {
   useEffect(() => {

@@ -16,6 +16,7 @@ Yêu cầu nhập nhằng thì bot **làm rõ bằng nút chọn trước**, ng�
 | [07-sua-bang-loi.md](07-sua-bang-loi.md) | Bước 6: chặn thông tin cá nhân ở ô chat, sửa ô bằng lời |
 | [08-loai-chua-co-mau.md](08-loai-chua-co-mau.md) | Bước 8: loại chưa có mẫu thì hướng dẫn gì (đã chốt 24/12/2026) |
 | [09-cau-chu-huong-dan.md](09-cau-chu-huong-dan.md) | Toàn bộ câu chữ hướng dẫn kèm trích luật, để chủ dự án duyệt (sinh từ YAML) |
+| [10-sua-file-tai-len.md](10-sua-file-tai-len.md) | Sửa nội dung file gửi vào ô chat: file do VNLaw tạo, và file khác (cờ `DRAFTING_IMPORT`) |
 
 ## Nguyên tắc
 

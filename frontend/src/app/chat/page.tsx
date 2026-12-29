@@ -66,8 +66,10 @@ import { hoiMoHinh, hopVoi } from "@/lib/sua-mo-hinh";
 import { DraftFileCard, DraftPanel, maTheFile } from "@/components/chat/DraftDoc";
 import { XoaChat } from "@/components/chat/DraftLuu";
 import { HoiMoTep, type ChoMoTep } from "@/components/chat/MoTep";
-import { LoiTep, catTep, docTep, hopMau } from "@/lib/draft-tep";
-import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, useTinhTrang, type LoaiSoan } from "@/lib/draft-luu";
+import { KhungTep } from "@/components/chat/KhungTep";
+import { LoiTep, catTep, docTep, hopMau, type TepDaDoc } from "@/lib/draft-tep";
+import { CAU_RA_SOAT, yVoiTep } from "@/lib/tep-dinh-kem";
+import { choDuocSoan, cungThe, daSoan, doiMa, duocSoan, hienMuc, loaiDangBat, useTinhTrang, type LoaiSoan } from "@/lib/draft-luu";
 import { coDong, coTepCho, layTep } from "@/lib/draft-lich-su";
 import { chuPhien } from "@/lib/chu-phien";
 import { ChanTin, DaGiu } from "@/components/chat/ChanTin";
@@ -258,6 +260,10 @@ export default function ChatPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
   // ── Rà soát trong chat (bước 2c, cờ NEXT_PUBLIC_REVIEW_IN_CHAT) ──
   const [attached, setAttached] = useState<File | null>(null);
+  /** File Word do VNLaw tạo trong ô chat, đọc ngay trên trình duyệt. `nhac`: đã bấm gửi mà chưa rõ muốn làm gì. */
+  const [tepNha, setTepNha] = useState<{ f: File; tep: TepDaDoc; nhac?: boolean } | null>(null);
+  /** Việc nhận diện của tệp đang kẹp. Đổi hoặc bỏ tệp thì kết quả về muộn không còn ai nhận. */
+  const nhanTep = useRef<{ f: File; xong: Promise<TepDaDoc | null> } | null>(null);
   /** Đề nghị "Rà soát?" chờ người dùng bấm; chưa bấm thì không gửi gì đi. */
   const [offer, setOffer] = useState<{ source: ReviewSource; question: string; raw: string; det: Detection | null } | null>(null);
   const [reviewing, setReviewing] = useState<{ chatId: string; stage: string | null } | null>(null);
@@ -277,6 +283,10 @@ export default function ChatPage() {
   const menuRef   = useRef<HTMLDivElement | null>(null);
   // tracks whether the current open-gesture already "consumed" a pointerdown
   const openingRef = useRef(false);
+
+  /** Khung hỏi muốn sửa hay rà soát: chỉ cho người được soạn, và loại đang bật. */
+  const loaiTep = soanDuoc && !needLogin && tepNha ? loaiSoan.find((l) => l.ma === tepNha.tep.loai) : undefined;
+  const khungTep = REVIEW_IN_CHAT && loaiTep && tepNha && tepNha.f === attached ? { ...tepNha, ten: loaiTep.ten } : null;
 
   const activeChat = useMemo(
     () => chats.find((c) => c._id === activeId) ?? null,
@@ -564,7 +574,7 @@ export default function ChatPage() {
   // ── [Mở file đã tải]: đọc trong trình duyệt, máy chủ chỉ thấy mã loại (lib/draft-tep.ts) ──
   const [choMo, setChoMo] = useState<ChoMoTep | null>(null);
   /** `the`: bấm ở thẻ văn bản cũ thì mở vào đúng thẻ đó; không có thì thêm thẻ mới vào đoạn chat đang mở. */
-  async function moTep(f: File, the?: { chatId: string; file: DraftFile }) {
+  async function moTep(f: File, the?: { chatId: string; file: DraftFile }, kep?: File) {
     if (sendingRef.current) return;
     sendingRef.current = true; setSending(true);
     chatActions.setError(null);
@@ -574,12 +584,12 @@ export default function ChatPage() {
       if (!mau) throw new LoiTep("Chưa tải được mẫu của loại văn bản này nên chưa mở được file. Bạn thử lại sau nhé.");
       if (the && the.file.loai !== tep.loai) throw new LoiTep(`File này là ${mau.ten}, không phải ${the.file.ten}. Muốn mở nó thì bấm “Soạn văn bản” rồi “Mở file đã tải”.`);
       if (the && openCard(chatActions.getChat(the.chatId)?.messages ?? [])?.id === the.file.id && daNhapThe(the.file.id)) throw new LoiTep("Bạn đang điền dở thẻ của văn bản này. Đóng thẻ đó rồi mở file nhé.");
-      cho = { tep, mau, hop: hopMau(mau, tep), the };
+      cho = { tep, mau, hop: hopMau(mau, tep), the, ...(kep ? { kep } : {}) };
     } catch (e) { chatActions.setError(e instanceof LoiTep ? e.message : "Chưa mở được file này. Bạn thử lại nhé."); } finally { sendingRef.current = false; setSending(false); }
     if (!cho) return;
     if (cho.tep.sua_word || cho.hop.doi_mau) setChoMo(cho); else await dienTuTep(cho);
   }
-  async function dienTuTep({ tep, mau, hop, the }: ChoMoTep) {
+  async function dienTuTep({ tep, mau, hop, the, kep }: ChoMoTep) {
     setChoMo(null);
     const HET_CHO = "Trình duyệt không còn chỗ để mở văn bản. Bạn đóng bớt thẻ trình duyệt rồi thử lại nhé.";
     if (the) {
@@ -595,6 +605,7 @@ export default function ChatPage() {
       const them = [{ role: "assistant", content: `Bạn muốn sửa tiếp ${mau.ten} từ file đã tải.`, kind: "draft", draft: card },
         { role: "assistant", content: `Văn bản mở từ file: ${mau.ten}.`, kind: "draft_file", draft_file: { id, loai: mau.ma, ten: mau.ten, mo_lai: true } }] as Message[];
       if (!(await doiThe(chat._id, (ms) => ({ messages: [...ms, ...them] })))) { xoaVanBan(userId, id); return; }
+      if (kep && nhanTep.current?.f === kep) boTep();
       if (dau) await chatActions.patchChat(chat._id, { title: `Sửa ${mau.ten}`, title_source: "llm" }).catch(() => {});
       await suaVanBan(chat._id, id, tep.so, true);
     } catch { chatActions.setError("Chưa mở được thẻ để sửa, bạn thử lại nhé."); }
@@ -678,12 +689,13 @@ export default function ChatPage() {
   }
 
   /** `lawIdx`: bấm [Tôi đang hỏi về pháp luật] dưới tin nhắn đó, trả lời luật cho đúng câu hỏi đứng trước. */
-  async function onSend(e?: FormEvent, override?: string, plain = false, lawIdx?: number, daXet?: string) {
+  async function onSend(e?: FormEvent, override?: string, plain = false, lawIdx?: number, daXet?: string, raSoat = false) {
     e?.preventDefault();
     // Chặn re-entrant: nếu đang xử lý 1 request trước đó, bỏ qua submit này.
     if (sendingRef.current) return;
     if (HUONG_DAN && !authUser) { if (needLogin) setMoDangNhap(true); return; }
     let promptSent = (daXet ?? override ?? input).trim();
+    if (raSoat && attached && !promptSent) promptSent = CAU_RA_SOAT;
     if (!promptSent && !(REVIEW_IN_CHAT && attached && !plain)) return;
     if (needLogin) {
       chatActions.setError("Vui lòng đăng nhập để đặt câu hỏi.");
@@ -702,6 +714,19 @@ export default function ChatPage() {
         soanTin = await q;
         sendingRef.current = false; setSending(false);
         if ((chatActions.getActiveChat()?._id ?? null) !== doan) return;          // đã sang đoạn chat khác trong lúc chờ: chữ còn trong ô nhập
+      }
+    }
+    // File do VNLaw tạo: chưa rõ muốn sửa hay rà soát thì giữ khung chọn, chưa gửi gì. Chờ quyền soạn hoặc chờ nhận diện mà tệp đã đổi thì thôi.
+    if (soanTin && REVIEW_IN_CHAT && attached && !plain && override === undefined && daXet === undefined && !raSoat) {
+      const viec = nhanTep.current;
+      sendingRef.current = true; setSending(true);
+      const tep = viec?.f === attached ? await viec.xong : null;
+      sendingRef.current = false; setSending(false);
+      if (nhanTep.current !== viec) return;
+      if (tep && loaiDangBat(userId, tep.loai)) {
+        const y = yVoiTep(promptSent);
+        if (y === "sua") { void moTep(attached, undefined, attached); return; }
+        if (y !== "ra_soat") { setTepNha({ f: attached, tep, nhac: true }); return; }
       }
     }
     /** true: đã dừng, chờ người dùng chọn. */
@@ -1179,8 +1204,14 @@ export default function ChatPage() {
     chatActions.setError(null);
     setOffer(null);
     setAttached(f);
+    setTepNha(null);
+    // Chỉ đọc trong trình duyệt. File không phải do VNLaw tạo thì đi như trước
+    const viec = { f, xong: DRAFTING && /\.docx$/i.test(f.name) ? docTep(f).catch(() => null) : Promise.resolve(null) };
+    nhanTep.current = viec;
+    void viec.xong.then((tep) => { if (tep && nhanTep.current === viec) setTepNha((c) => c ?? { f, tep }); });
     inputRef.current?.focus();
   }
+  function boTep() { nhanTep.current = null; setTepNha(null); setAttached(null); }
 
   /**
    * Tin nhắn có tài liệu (tệp đính kèm, chữ dán dài là hợp đồng, hoặc một link) → đề nghị rà soát
@@ -1191,7 +1222,7 @@ export default function ChatPage() {
     if (attached) {
       const f = attached;
       const det = /\.(txt|md)$/i.test(f.name) ? detectContract(await f.text()) : null;
-      setAttached(null);
+      boTep();
       if (wantsReview(message)) { void startReview({ type: "file", file: f }, message); return true; }
       setOffer({ source: { type: "file", file: f }, question: message, raw: message, det });
       setInput("");
@@ -1218,7 +1249,7 @@ export default function ChatPage() {
   function routeToIntake(message: string): boolean {
     let source: ReviewSource | null = null;
     let question = message;
-    if (attached) { source = { type: "file", file: attached }; setAttached(null); }
+    if (attached) { source = { type: "file", file: attached }; boTep(); }
     else if (message.length >= PASTE_MIN_CHARS) { source = { type: "text", text: message }; question = ""; }
     else {
       const u = singleUrl(message);
@@ -2093,10 +2124,10 @@ export default function ChatPage() {
                     </span>
                   )}
                 </div>
-                {REVIEW_IN_CHAT && attached && (
+                {REVIEW_IN_CHAT && attached && !khungTep && (
                   <div className="mt-2 flex items-center gap-1.5">
                     <AttachmentChip a={{ type: "file", name: attached.name, size: attached.size }} />
-                    <button type="button" onClick={() => setAttached(null)} title="Bỏ tệp" aria-label="Bỏ tệp đính kèm"
+                    <button type="button" onClick={boTep} title="Bỏ tệp" aria-label="Bỏ tệp đính kèm"
                       className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
                       style={{ color: "var(--text-muted)" }}>
                       <X size={15} />
@@ -2129,6 +2160,11 @@ export default function ChatPage() {
                 )}
                 {soanDuoc && recording && <p role="status" className="mb-1.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>{NHAC_GHI_AM}</p>}
 
+                {khungTep && (
+                  <KhungTep ten={khungTep.ten} tep={khungTep.f} nhac={!!khungTep.nhac} ban={sending}
+                    onSua={() => void moTep(khungTep.f, undefined, khungTep.f)} onRaSoat={() => void onSend(undefined, undefined, false, undefined, undefined, true)}
+                    onBo={() => { boTep(); inputRef.current?.focus(); }} />
+                )}
                 {REVIEW_IN_CHAT && offer && (
                   <div className="mb-2 rounded-xl px-3.5 py-3" role="group" aria-label="Đề nghị rà soát"
                     style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>

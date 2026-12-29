@@ -15,7 +15,10 @@ const DANG = 1;
 
 export type DuLieuTep = { loai: string; phien_ban_mau: number; vai_tro: string; so: number; luc: string; v: GiaTri };
 export type TepDaDoc = DuLieuTep & { /** Chữ trong file khác lúc web tạo. */ sua_word: boolean };
-export class LoiTep extends Error {}
+export class LoiTep extends Error {
+  /** Vì sao không đọc được; null: lý do không thuộc phần đọc file. */
+  get ma(): keyof typeof CHU_TEP | null { return (Object.keys(CHU_TEP) as (keyof typeof CHU_TEP)[]).find((k) => CHU_TEP[k] === this.message) ?? null; }
+}
 
 export const CHU_TEP = {
   qua_lon: "File quá lớn. Web chỉ mở file Word tối đa 5 MB.",
