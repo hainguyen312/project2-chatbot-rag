@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { HopThoai, chinh, nut, phu } from "@/components/chat/HopThoai";
 import { XacNhanVietTay } from "@/components/shared/XacNhanVietTay";
 import type { PrepareCoVung } from "@/lib/handwriting";
-import type { KetQuaTep, TepXong } from "@/lib/nhap-tep";
+import { cauChuaHoTro, type KetQuaTep, type TepXong } from "@/lib/nhap-tep";
 import { unmaskText } from "@/lib/review-v2";
 
 export type ViecTep = { f: File; kq: KetQuaTep; loi?: string };
@@ -59,14 +59,14 @@ export function HopNhapTep({ viec, ban, getToken, onVung, onTiep, onChonLoai, on
   }
   if (kq.buoc === "chua_ho_tro") {
     return (
-      <HopThoai ten="Chưa sửa được loại văn bản này" onDong={onDong} cacNut={(
+      <HopThoai ten="Chưa sửa được văn bản này" onDong={onDong} cacNut={(
         <>
           {huy}
           {onHoiDap && <button type="button" disabled={ban} className={nut} style={phu} onClick={onHoiDap}>Chỉ hỏi đáp</button>}
           {kq.ra_soat && <button type="button" disabled={ban} className={nut} style={chinh} onClick={onRaSoat}>Rà soát hợp đồng</button>}
         </>
       )}>
-        <p>Hệ thống chưa hỗ trợ soạn {kq.ten}. Hiện hỗ trợ: {kq.cac_loai.map((l) => l.ten).join(", ")}.</p>
+        <p>{cauChuaHoTro(kq)}</p>
       </HopThoai>
     );
   }

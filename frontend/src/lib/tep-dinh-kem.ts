@@ -21,6 +21,16 @@ const KE = tu(`(?:bên|chủ nhà|chủ|họ|người ta|ông|bà|công ty)(?: \
 /** Đổi thứ không phải ô trong văn bản. */
 const DOI_KHAC = tu("đổi (?:ý|trả|tiền lẻ|chủ|luật|mật khẩu)|sửa (?:nhà|xe|chữa|điện|luật)|cập nhật (?:luật|quy định)");
 
+/** Tách câu thành các vế ở dấu câu, từ nối và ngay sau "rà soát". */
+const VE = /[,.;?!\n]+|(?<![\p{L}\d])(?:và|rồi|sau đó|xong|hoặc|hay là|đồng thời|rà soát|soát lại)(?![\p{L}\d])/u;
+const MO_DAU_SUA = new RegExp(`^(?:(?:chỉ|hãy|nhờ|để|còn|thì|vừa|cả) )*(?:${VIEC_SUA})(?![\\p{L}\\d])`, "u");
+/** Câu có yêu cầu sửa, kể cả khi còn nhờ rà soát ("rà soát rồi sửa giúp tôi"). "Rà soát điều khoản thay đổi giá" thì không. */
+export function coYSua(cau: string): boolean {
+  if (yVoiTep(cau) === "sua") return true;
+  const s = cau.normalize("NFC").toLowerCase().replace(/[^\S\n]+/g, " ").trim();
+  return RA_SOAT.test(s) && s.split(VE).map((v) => v.trim()).some((v) => yVoiTep(v) === "sua" && (MO_DAU_SUA.test(v) || NHO.test(v)));
+}
+
 export function yVoiTep(cau: string): YTep {
   const s = cau.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
   if (!s) return "khong_ro";

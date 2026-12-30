@@ -338,6 +338,67 @@ def test_handwriting_stops_before_any_model_call(kho, monkeypatch):
     assert [v["trang_thai"] for v in kq["vung_can_xac_nhan"]] == ["chua"] * 2 or len(kq["vung_can_xac_nhan"]) == 2
 
 
+DICH_VU = [
+    "HỢP ĐỒNG DỊCH VỤ",
+    "Bên sử dụng dịch vụ: Công ty TNHH Hoa Mướp Vàng, mã số thuế 0100000901",
+    "Bên cung ứng dịch vụ: Ông Lê Văn Gạo, CCCD số 001080000901",
+    "Điều 1. Bên cung ứng dịch vụ lau dọn văn phòng, phí dịch vụ 5.000.000 đồng.",
+    "Điều 2. Bên sử dụng dịch vụ trả tiền khi việc đã xong.",
+    "Điều 3. Hai bên ký tên dưới đây.",
+]
+TAY_DV = {(2, "Lê"), (2, "Văn"), (2, "Gạo,"), (3, "5.000.000")}
+
+
+def _scan_chu(monkeypatch, dong, viet_tay):
+    monkeypatch.setitem(globals(), "GIAY", dong)
+    return _scan(monkeypatch, viet_tay)
+
+
+def _gui_scan(kho, monkeypatch, dong, viet_tay):
+    cl = MoHinh({})
+    return T.tu_file(cl, _scan_chu(monkeypatch, dong, viet_tay), "a.pdf", "application/pdf", **kho), cl
+
+
+def test_scan_with_a_company_is_refused_before_confirming_handwriting(kho, monkeypatch):
+    kq, cl = _gui_scan(kho, monkeypatch, DICH_VU, TAY_DV)
+    assert kq["buoc"] == "chua_ho_tro" and cl.gui == [] and "vung_can_xac_nhan" not in kq
+    assert (kq["ten"], kq["to_chuc"], kq["ra_soat"]) == ("hợp đồng dịch vụ", "công ty", True) and kq["cac_loai"] and kq["draft_id"]
+
+
+@pytest.mark.parametrize("dau, ten", [("HỢP ĐỒNG LAO ĐỘNG", "hợp đồng lao động"), ("HỢP ĐỒNG THUÊ NHÀ", "hợp đồng thuê nhà")])
+def test_scan_of_a_type_without_a_template_or_turned_off_is_refused_early(kho, monkeypatch, dau, ten):
+    monkeypatch.setenv("DRAFTING_TYPES", "vay,dat_coc")
+    kq, cl = _gui_scan(kho, monkeypatch, [dau, "Bên A: Ông Lê Văn Gạo", "Bên B: Bà Trần Thị Nếp", *GIAY[3:]], {(1, "Gạo")})
+    assert kq["buoc"] == "chua_ho_tro" and kq["ten"] == ten and not kq.get("to_chuc") and cl.gui == []
+
+
+def test_scan_of_unknown_type_with_a_company_is_refused_early(kho, monkeypatch):
+    kq, cl = _gui_scan(kho, monkeypatch, ["HỢP ĐỒNG", *DICH_VU[1:]], TAY_DV)
+    assert kq["buoc"] == "chua_ho_tro" and (kq["ten"], kq["to_chuc"]) == ("", "công ty") and cl.gui == []
+
+
+@pytest.mark.parametrize("dong, tay", [
+    (["HỢP ĐỒNG DỊCH VỤ", "Bên sử dụng dịch vụ: Bà Trần Thị Nếp, CCCD số 001190000902", *DICH_VU[2:]], TAY_DV),          # hai cá nhân
+    (["HỢP ĐỒNG LAO ĐỘNG", "Bên A: Ông Lê Văn Gạo", "Bên B: Bà Trần Thị Nếp", *GIAY[3:]], {(0, "LAO"), (0, "ĐỘNG")}),     # tên loại viết tay: chưa chắc
+    (["HỢP ĐỒNG", "Bên A: Ông Lê Văn Gạo", "Bên B: Bà Trần Thị Nếp", *GIAY[3:]], {(1, "Gạo")}),                           # chưa rõ loại
+])
+def test_scan_that_may_be_supported_still_asks_to_confirm(kho, monkeypatch, dong, tay):
+    kq, cl = _gui_scan(kho, monkeypatch, dong, tay)
+    assert kq["buoc"] == "vung" and kq["vung_can_xac_nhan"] and cl.gui == []
+
+
+def test_unread_words_before_an_out_of_scope_sign_are_not_certain():
+    chu = f"HỢP ĐỒNG THUÊ NHÀ\nBên thuê {R.CHO_TRONG} dùng nhà để kinh doanh."
+    ten = T.ngoai_pham_vi("thue_nha", None, chu)
+    assert ten and T.ngoai_pham_vi("thue_nha", None, chu, chac=True) is None
+    assert T.ngoai_pham_vi("thue_nha", None, chu.replace(R.CHO_TRONG, "sẽ"), chac=True) == ten
+
+
+def test_company_reason_is_the_same_for_word_files(kho):
+    kq = T.tu_file(cl := MoHinh({}), docx("\n".join(DICH_VU) + "\nHai bên đã đọc lại và đồng ý ký tên." * 4), "a.docx", "", **kho)
+    assert kq["buoc"] == "chua_ho_tro" and (kq["ten"], kq["to_chuc"]) == ("hợp đồng dịch vụ", "công ty") and cl.gui == []
+
+
 def _xac_nhan(cl, kq, kho, muc):
     return v2.xac_nhan_vung(cl, store=kho["store"], owner="u1", draft_id=kq["draft_id"], items=muc, kho=kho["kho"])
 

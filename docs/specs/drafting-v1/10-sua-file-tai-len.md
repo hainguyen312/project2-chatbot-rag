@@ -10,7 +10,7 @@ Phần A chạy trên trình duyệt. Phần B cần máy chủ, sau cờ `DRAFT
 - Bấm gửi khi chưa chọn thì `yVoiTep` (`lib/tep-dinh-kem.ts`) xét câu bằng quy tắc: rõ ý sửa thì mở bảng, rõ ý rà soát thì đi rà soát, còn
   lại (cả hai ý, câu hỏi, phủ định, ô trống) thì giữ khung và không gửi gì. Nhận diện chưa xong thì chờ xong; tệp bị đổi hoặc bỏ trong lúc chờ thì thôi.
 - Vào [Sửa nội dung] thì chữ trong ô chat còn nguyên, không gửi, không lưu.
-- Không được soạn, chưa đăng nhập, loại đang tắt, file không phải của VNLaw: như trước.
+- Không được soạn, chưa đăng nhập, loại đang tắt: file VNLaw đi như trước. File không phải của VNLaw mà không sửa được: xem mục 3.
 
 ## 2. Phần B: file không do VNLaw tạo
 
@@ -31,6 +31,9 @@ file → doc_scan / extract_input (có sẵn) ─ chữ ────────
 - **Loại** (`services/drafting/nhap_tep.py`, `nhap_tep.yaml`): xét tiêu đề riêng cho luồng này, không sửa `contract_review/intake.py`. Tiêu đề rõ thì
   không gọi mô hình. Không rõ thì gpt-4o-mini đoán trên bản đã che, và chỉ nhận khi code cũng thấy dấu hiệu của loại đó; còn lại người dùng chọn.
   Nội dung ngoài phạm vi mẫu (nhà đất, thuê mặt bằng, uỷ quyền phải công chứng, một bên là công ty) thì coi là chưa hỗ trợ.
+- **Báo chưa hỗ trợ trước khi bắt xác nhận chữ viết tay**: bản scan còn vùng viết tay thì `_chac_chua_ho_tro` xét chữ in trước, chỉ bằng code. Chắc là không
+  soạn được thì trả `chua_ho_tro` ngay, không có bước `vung`. Tên loại nằm trong chỗ viết tay, hoặc trước dấu hiệu ngoài phạm vi còn chỗ chưa đọc được
+  trong cùng câu, thì chưa coi là chắc và đi tiếp như thường. `to_chuc` cho biết lý do là một bên không phải cá nhân.
 - **Giá trị**: mô hình chỉ trả mã ô, giá trị, đoạn trích. Code bỏ ô nếu đoạn trích không có trong văn bản, giá trị không nằm trong đoạn trích, sai
   kiểu, hoặc câu chứa nó không có chữ cho biết đó là ô ấy (`can` trong YAML). Lựa chọn phải có chữ làm chứng trong đoạn trích.
   Mô hình viết lại số tiền, ngày theo kiểu khác thì chỉ nhận khi câu trích có đúng giá trị đó. Bộ che chỉ thay phần đầu địa chỉ nên code nối nốt
@@ -47,3 +50,14 @@ file → doc_scan / extract_input (có sẵn) ─ chữ ────────
   `thoa_thuan_khac`. Người dùng tự chọn.
 - **pdfium** không chạy được nhiều luồng cùng lúc (tiến trình sập), nên mọi chỗ đọc PDF, kể cả rà soát, dùng chung một khoá.
 - **Lưu gì**: đoạn chat và Lịch sử soạn thảo chỉ có loại văn bản. Tên file cũng không lưu, vì tên file hay có tên người.
+
+## 3. Nhờ sửa mà hệ thống không sửa được
+
+- File không phải của VNLaw, câu có ý sửa (`coYSua`, kể cả khi còn nhờ rà soát), mà cờ `DRAFTING_IMPORT` tắt hoặc người dùng không được soạn: hiện
+  `KhungKhongSua` trên ô chat. Không tự chuyển sang rà soát, chưa gửi file, chưa lưu câu vào đoạn chat, chữ trong ô còn nguyên.
+- Nút: [Rà soát hợp đồng], [Chỉ hỏi đáp], bỏ tệp; người được soạn có thêm [Soạn văn bản mới]. Gửi lại khi chưa chọn thì chỉ đưa tiêu điểm về khung.
+- Đã bấm [Rà soát hợp đồng] (ở đây, ở `KhungTep` hoặc hộp chưa hỗ trợ) thì thẻ tài liệu không hỏi "Rà soát hợp đồng này?" nữa mà đi thẳng tới xác nhận
+  chữ viết tay và chọn bên (`da_bam_truoc`). Loại chưa rà soát được hoặc chưa chắc loại thì thẻ báo và hỏi như thường.
+
+![Khung ở 360px](anh/khong-sua-duoc-360.png) ![Người không được soạn](anh/khong-sua-duoc-khong-soan-360.png) ![Một bên là công ty](anh/chua-ho-tro-cong-ty-360.png)
+![Khung trên máy tính](anh/khong-sua-duoc-may-tinh.png)
