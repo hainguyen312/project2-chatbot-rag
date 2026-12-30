@@ -150,6 +150,20 @@ health_gate() {
   done
 }
 
+# 80 dòng log cuối của backend tag vừa hỏng → file riêng (600, giữ 5 file mới nhất). Gọi trước khi rollback thay
+# container. deploy.log chỉ có đường dẫn. Lỗi ở đây không được cản rollback. Traceback nằm ở stderr → cần 2>&1.
+save_backend_log() {
+  local tag="$1" f="$LOGDIR/backend-fail-$1.log" old
+  rm -f "$f.tmp"
+  if ( umask 077; compose "$tag" logs --no-color --tail 80 backend 2>&1 | tail -n 80 >"$f.tmp" ) && mv -f "$f.tmp" "$f"; then
+    log "Log backend lúc hỏng: $f"
+  else
+    rm -f "$f.tmp"
+    log "Không lấy được log backend của $tag"
+  fi
+  ls -1t "$LOGDIR"/backend-fail-*.log 2>/dev/null | tail -n +6 | while IFS= read -r old; do rm -f "$old"; done || true
+}
+
 images_exist() {
   docker image inspect "chatbot-backend:$1" "chatbot-frontend:$1" >/dev/null 2>&1
 }
@@ -159,7 +173,7 @@ activate() {
   local tag="$1"
   checkout "$tag" || { log "Không checkout được $tag"; return 1; }
   compose "$tag" up -d --no-build --remove-orphans || { log "compose up thất bại ($tag)"; return 1; }
-  health_gate "$tag"
+  health_gate "$tag" || { save_backend_log "$tag"; return 1; }
 }
 
 record_success() {

@@ -36,7 +36,7 @@ Action ghim theo commit SHA. Chạy khi: push lên `main`, mọi PR, chạy tay.
 │   ├── .env.prod                 -> /home/deploy/apps/chatbot/.env.prod
 │   └── firebase-credentials.json -> /home/deploy/apps/chatbot/firebase-credentials.json
 ├── state/       current_tag, previous_tag, failed_tag, waiting_ci, history, deploy.lock
-└── logs/deploy.log
+└── logs/        deploy.log, backend-fail-<tag>.log (80 dòng log backend lúc health gate hỏng; quyền 600, giữ 5 file)
 ```
 
 Thư mục làm việc `/home/deploy/apps/chatbot` (branch `deploy/prod`) **không** bị deploy đụng tới.
@@ -77,6 +77,7 @@ systemctl list-timers chatbot-deploy.timer
 | Việc | Lệnh |
 |---|---|
 | Xem log | `tail -f /home/deploy/deploy/logs/deploy.log` · `journalctl -u chatbot-deploy -n 100` |
+| Vì sao deploy bị rollback | `ls -t /home/deploy/deploy/logs/backend-fail-*.log` (deploy.log ghi đường dẫn) |
 | Đang chạy tag nào | `cat /home/deploy/deploy/state/current_tag` |
 | Deploy ngay (không chờ timer) | `/home/deploy/deploy/bin/deploy.sh` |
 | Deploy lại sha từng FAIL | `FORCE=1 /home/deploy/deploy/bin/deploy.sh` |

@@ -44,6 +44,10 @@ if a[:1] == ["compose"]:
         rc = int(os.environ.get("STUB_BUILD_RC", "0"))
         if rc == 0 and tag not in st["built"]:
             st["built"].append(tag)
+    elif "logs" in a:
+        rc = int(os.environ.get("STUB_LOGS_RC", "0"))
+        n = int(a[a.index("--tail") + 1])
+        sys.stderr.write("".join(f"{a[-1]} {tag} dong {i}\n" for i in range(200 - n, 200)))
     elif sub == "ps":
         out = f"cid-{a[-1]}-{tag}\n"
 elif a[:1] == ["inspect"]:
@@ -261,6 +265,52 @@ def test_unhealthy_rolls_back_and_skips_failed_sha(env):
     env.commit("C")  # commit mới vẫn được deploy
     env.run()
     assert len(env.calls("build")) == n_build + 1
+
+
+def _log_hong(env):
+    return sorted(p.name for p in (env.tmp / "deploy" / "logs").glob("backend-fail-*"))
+
+
+def test_unhealthy_saves_backend_log_before_rollback(env):
+    a = env.commit("A")[:12]
+    env.run()
+    assert _log_hong(env) == []
+    b = env.commit("B")[:12]
+    env.set_health(b, "unhealthy")
+    r = env.run()
+    f = env.tmp / "deploy" / "logs" / f"backend-fail-{b}.log"
+    dong = f.read_text().splitlines()
+    assert len(dong) == 80 and dong[-1] == f"backend {b} dong 199"
+    assert f.stat().st_mode & 0o777 == 0o600
+    # deploy.log và đầu ra (journal) chỉ có đường dẫn, không có nội dung
+    assert str(f) in env.log() and "dong 199" not in env.log() + r.stdout + r.stderr
+    goi = [(c["tag"], "logs" if "logs" in c["argv"] else "up") for c in env.docker()["calls"]
+           if "logs" in c["argv"] or "up" in c["argv"]]
+    assert goi[-3:] == [(b, "up"), (b, "logs"), (a, "up")]
+
+
+def test_backend_log_failure_does_not_block_rollback(env):
+    a = env.commit("A")[:12]
+    env.run()
+    b = env.commit("B")[:12]
+    env.set_health(b, "unhealthy")
+    env.run(STUB_LOGS_RC="1")
+    assert env.state("current_tag") == a and env.calls("up")[-1]["tag"] == a
+    assert _log_hong(env) == [] and "Không lấy được log backend" in env.log()
+
+
+def test_backend_log_keeps_last_five(env):
+    env.commit("A")
+    env.run()
+    logs = env.tmp / "deploy" / "logs"
+    for i in range(6):
+        p = logs / f"backend-fail-cu{i}.log"
+        p.write_text("x")
+        os.utime(p, (1000 + i, 1000 + i))
+    b = env.commit("B")[:12]
+    env.set_health(b, "unhealthy")
+    env.run()
+    assert _log_hong(env) == sorted([f"backend-fail-{b}.log", *(f"backend-fail-cu{i}.log" for i in (2, 3, 4, 5))])
 
 
 def test_health_timeout_counts_as_failure(env):
