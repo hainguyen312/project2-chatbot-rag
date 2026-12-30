@@ -45,6 +45,8 @@ export type IntakeCard = {
   /** Câu người dùng gõ kèm tài liệu (đã che bằng bảng ánh xạ của tài liệu) */
   cau_hoi?: string;
   chon?: IntakeChosen | null;
+  /** Đã bấm [Rà soát hợp đồng] từ trước khi gửi tài liệu: thẻ không hỏi lại, trừ khi người dùng huỷ ở bước chọn bên. */
+  da_bam_truoc?: boolean;
   /** Thẻ chưa hỗ trợ: người dùng bấm [Đổi loại hợp đồng] → hiện danh sách loại */
   doi_loai?: boolean;
   /** Không phải hợp đồng / chỉ hỏi đáp mà chưa có câu hỏi: lượt chat kế tiếp dùng tài liệu này làm ngữ cảnh */
@@ -67,6 +69,12 @@ export function toCard(r: IntakeResponse, cauHoi: string, now: number): IntakeCa
     chon: null,
   };
 }
+
+/** Loại rà soát được ngay thì khoá thẻ ở "rà soát"; các trường hợp khác giữ nguyên để thẻ báo hoặc hỏi loại như thường. */
+export const daBamRaSoat = (card: IntakeCard): IntakeCard =>
+  card.hanh_dong === "de_nghi" || card.hanh_dong === "chay_luon" ? { ...card, chon: { kieu: "ra_soat" }, da_bam_truoc: true } : card;
+/** Có hiện câu "Rà soát hợp đồng này?" không. */
+export const conHoi = (card: IntakeCard): boolean => !(card.da_bam_truoc && card.chon?.kieu === "ra_soat");
 
 export function expired(card: IntakeCard, now: number): boolean {
   return now >= card.het_han_luc;
@@ -100,7 +108,7 @@ export function cardText(card: IntakeCard): string {
   switch (card.hanh_dong) {
     case "de_nghi":
     case "chay_luon":
-      return `Đây có vẻ là ${loai}. Rà soát hợp đồng này?`;
+      return `Đây có vẻ là ${loai}.${conHoi(card) ? " Rà soát hợp đồng này?" : ""}`;
     case "xac_nhan_loai":
       return "Tôi chưa chắc đây là loại hợp đồng nào. Bạn chọn giúp loại hợp đồng.";
     case "chua_ho_tro":

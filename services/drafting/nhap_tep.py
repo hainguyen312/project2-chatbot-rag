@@ -34,7 +34,7 @@ MAX_O_CHU = 400                        # ô chữ dài hơn thế này thì thư
 KIND = "soan"
 DUOI = ("ho_ten", "nam_sinh", "can_cuoc", "dia_chi", "dien_thoai")
 _NHAN_O = {"ho_ten": ("CA_NHAN", "BEN"), "can_cuoc": ("CCCD",), "dien_thoai": ("SDT",)}
-_TO_CHUC = ("DOANH_NGHIEP", "HO_KINH_DOANH", "TO_CHUC")
+_TO_CHUC = {"DOANH_NGHIEP": "công ty", "HO_KINH_DOANH": "hộ kinh doanh", "TO_CHUC": "tổ chức"}
 _NHAN = re.compile(r"\[([A-Z_]+)_(\d{1,3})\]")
 _MOC = re.compile(r"⟦\d+⟧\s?")
 
@@ -168,13 +168,15 @@ def _phu_dinh(g: str, dau: int) -> bool:
     return bool(re.search(r"(?<!\w)(?:không|cấm|chưa|nghiêm cấm)(?!\w)[^|]{0,60}$", g[:dau]))
 
 
-def ngoai_pham_vi(ma: str, td: Optional[str], text: str) -> Optional[str]:
-    """Tên việc nằm ngoài phạm vi mẫu, hoặc None."""
+def ngoai_pham_vi(ma: str, td: Optional[str], text: str, chac: bool = False) -> Optional[str]:
+    """Tên việc nằm ngoài phạm vi mẫu, hoặc None. `chac`: bỏ qua câu còn chỗ chưa đọc được đứng trước dấu hiệu, vì chỗ đó có thể là chữ "không"."""
     ds = [gon(td)] if td else []
     ds += [gon(x) for x in re.split(r"\n|(?<=[.;])\s", text) if x.strip()]
     for ten, mau in _dau()[ma]["ngoai"]:
         for g in ds:
             for m in mau.finditer(g):
+                if chac and "khongdocduoc" in g[:m.end()]:
+                    continue
                 if not _phu_dinh(g, m.start()) and not re.search(r"không", m.group()):
                     return ten
     return None
@@ -786,24 +788,54 @@ def _loai_ra_soat(text: str, ma: Optional[str]) -> bool:
     return nd["ket_qua"] == I.HOP_DONG and I.ho_tro((nd["loai"] or {}).get("ma"))
 
 
+def _chua_ho_tro(text: str, loai: str, chac: bool = False) -> Optional[dict[str, Any]]:
+    """Loại đã biết mà không soạn được: lý do để báo người dùng, hoặc None."""
+    if ten := ngoai_pham_vi(loai, tieu_de(text), text, chac):
+        return {"ten": ten}
+    if tc := _co_to_chuc(text):
+        return {"ten": LOAI[loai].ten, "to_chuc": tc}
+    return {"ten": LOAI[loai].ten} if loai not in flags.loai_moi() else None
+
+
+def _chac_chua_ho_tro(text: str) -> Optional[tuple[dict[str, Any], Optional[str]]]:
+    """Bản scan chưa xác nhận chữ viết tay: → (lý do, mã loại) khi chữ in đã đủ để biết là không soạn được, dù chữ viết tay là gì. Không gọi mô hình."""
+    td = tieu_de(text)
+    if td and CHO_TRONG in td:                             # phần tên loại viết tay: phải đợi xác nhận
+        loai, ten = None, None
+    else:
+        loai, ten = loai_theo_code(text)
+    if ten:
+        return {"ten": ten}, None
+    if loai:
+        ly_do = _chua_ho_tro(text, loai, chac=True)
+    else:                                                  # chưa rõ loại, nhưng mọi mẫu đều chỉ dành cho hai cá nhân
+        ly_do = {"ten": "", "to_chuc": tc} if (tc := _co_to_chuc(text)) else None
+    return (ly_do, loai) if ly_do else None
+
+
+def _bao_chua_ho_tro(chung: dict[str, Any], ly_do: dict[str, Any], text: str, loai: Optional[str]) -> dict[str, Any]:
+    print("[SoanThao] file: chưa hỗ trợ", flush=True)
+    return {"buoc": "chua_ho_tro", **chung, **ly_do, "ra_soat": _loai_ra_soat(text, loai)}
+
+
+def _chung(did: str, doc: dict[str, Any]) -> dict[str, Any]:
+    return {"draft_id": did, "cac_loai": [{"ma": m, "ten": LOAI[m].ten} for m in flags.loai_moi()], "warnings": doc.get("warnings") or [], "scan": bool(doc.get("scan"))}
+
+
 def _ket_qua(client: Any, *, did: str, doc: dict[str, Any], loai: Optional[str], kho: Any, owner: str, truoc_khi_goi: Callable[[], None]) -> dict[str, Any]:
     text = doc["masked_text"]
-    bat = flags.loai_moi()
-    cac = [{"ma": m, "ten": LOAI[m].ten} for m in bat]
-    chung = {"draft_id": did, "cac_loai": cac, "warnings": doc.get("warnings") or [], "scan": bool(doc.get("scan"))}
-    ten_ngoai = None
+    chung = _chung(did, doc)
     if loai is None:
         loai, ten_ngoai = loai_theo_code(text)
-        if loai is None and ten_ngoai is None:
+        if ten_ngoai:
+            return _bao_chua_ho_tro(chung, {"ten": ten_ngoai}, text, None)
+        if loai is None:
             truoc_khi_goi()
             loai = loai_theo_mo_hinh(client, text)
             if loai is None:
                 return {"buoc": "chon_loai", **chung}
-    if loai:
-        ten_ngoai = ngoai_pham_vi(loai, tieu_de(text), text) or ("văn bản có một bên là công ty hoặc tổ chức" if _co_to_chuc(text) else None) or (LOAI[loai].ten if loai not in bat else None)
-    if ten_ngoai:
-        print("[SoanThao] file: chưa hỗ trợ", flush=True)
-        return {"buoc": "chua_ho_tro", **chung, "ten": ten_ngoai, "ra_soat": _loai_ra_soat(text, loai)}
+    if ly_do := _chua_ho_tro(text, loai):
+        return _bao_chua_ho_tro(chung, ly_do, text, loai)
     truoc_khi_goi()
     kq = lay_gia_tri(client, loai, text)
     print(f"[SoanThao] file: {loai}, {len(kq['o'])} ô, {len(kq['dieu_khoan'])} mục ngoài mẫu", flush=True)
@@ -819,16 +851,17 @@ def _ket_qua(client: Any, *, did: str, doc: dict[str, Any], loai: Optional[str],
     return {"buoc": "xong", **chung, "loai": loai, "ten": LOAI[loai].ten, **kq}
 
 
-def _co_to_chuc(text: str) -> bool:
-    """Một bên là công ty, hộ kinh doanh, hợp tác xã: mẫu chỉ dành cho hai cá nhân. Chỉ xét phần trước Điều 1 và dòng mở đầu bằng "Bên …"."""
+def _co_to_chuc(text: str) -> Optional[str]:
+    """Một bên là công ty, hộ kinh doanh, hợp tác xã: trả cách gọi bên đó, None khi không có. Mẫu chỉ dành cho hai cá nhân. Chỉ xét phần trước Điều 1 và dòng mở đầu bằng "Bên …"."""
     dieu = next((c.start for c in C.split_clauses(text) if c.dieu), min(len(text), 2500))
     for dong in text[:dieu].split("\n"):
         g = gon(dong)
-        if any(n[0] in _TO_CHUC for n in _NHAN.findall(dong)) and re.match(r"(?:\W*\w{1,3} \| )?\W*(?:bên|người|tên|đại diện|công ty|đơn vị|doanhnghiep|hokinhdoanh|tochuc)", g):
-            return True
+        co = next((n[0] for n in _NHAN.findall(dong) if n[0] in _TO_CHUC), None)
+        if co and re.match(r"(?:\W*\w{1,3} \| )?\W*(?:bên|người|tên|đại diện|công ty|đơn vị|doanhnghiep|hokinhdoanh|tochuc)", g):
+            return _TO_CHUC[co]
         if re.search(r"mã số (?:thuế|doanh nghiệp)|người đại diện theo pháp luật|chức vụ", g):
-            return True
-    return False
+            return "công ty hoặc tổ chức"
+    return None
 
 
 def _du_chu(chu: str, khi_trong: str) -> None:
@@ -858,9 +891,12 @@ def tu_file(client: Any, data: bytes, ten: str, ct: str, *, store: Any, owner: s
                   "trang": tl.trang, "tu": tl.tu}
             _du_chu(tl.text.replace(CHO_TRONG, ""), SCAN_CHUA_DOC)
             out = v2.nhap_soan(hw, store=store, owner=owner, kho=kho)
+            doc = store.get(owner, out["draft_id"])
             if tl.vung:
+                if kq := _chac_chua_ho_tro(doc["masked_text"]):      # không bắt xác nhận chữ viết tay rồi mới báo
+                    return {**_bao_chua_ho_tro(_chung(out["draft_id"], doc), kq[0], doc["masked_text"], kq[1]), "anh_xa": out["anh_xa"]}
                 return {"buoc": "vung", **out}
-            return {**_ket_qua(client, did=out["draft_id"], doc=store.get(owner, out["draft_id"]), loai=None, kho=kho, owner=owner, truoc_khi_goi=truoc_khi_goi), "anh_xa": out["anh_xa"]}
+            return {**_ket_qua(client, did=out["draft_id"], doc=doc, loai=None, kho=kho, owner=owner, truoc_khi_goi=truoc_khi_goi), "anh_xa": out["anh_xa"]}
         raw, warnings, _ = v2.extract_input(data, ten, ct, "", "")
         _du_chu(raw, TRONG)
         text, truncated, masked = v2._mask(noi_dong(v2._nfc(raw)) if data[:5] == b"%PDF-" else raw)

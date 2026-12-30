@@ -11,7 +11,8 @@ import { moiVanBan } from "@/lib/draft-doc";
 import { taiLieu } from "@/lib/draft-docx";
 import { canDoiChieu, docBan, type MauVanBan } from "@/lib/draft-form";
 import { dungBan, thuocTinh } from "@/lib/draft-tep";
-import { GHI_RO, THEO_MAU, ghepTuFile, type TepXong } from "@/lib/nhap-tep";
+import { CHUAN_BI, NHAN_DIEN } from "./ra-soat-gia";
+import { GHI_RO, THEO_MAU, cauChuaHoTro, ghepTuFile, type TepXong } from "@/lib/nhap-tep";
 
 vi.hoisted(() => { for (const k of ["DRAFTING", "REVIEW_IN_CHAT", "REVIEW_CHAT_INTAKE"]) process.env[`NEXT_PUBLIC_${k}`] = "1"; });
 vi.mock("react", async (goc) => ({ ...(await goc<typeof import("react")>()), ViewTransition: ({ children }: { children: React.ReactNode }) => children }));
@@ -61,10 +62,10 @@ describe("khung chọn", () => {
     await guiCau("điều 5 nghĩa là gì");
     expect(khung()!.textContent).toContain("Chưa gửi gì."); expect(may.goi.length).toBe(n);
   });
-  it("cờ tắt: không có khung, gửi đi rà soát đúng như trước", async () => {
+  it("cờ tắt: không có khung khi kẹp, câu rà soát đi rà soát đúng như trước", async () => {
     may.nhapTep = null; await moChat(); await kep(file()); await yen();
     expect(khung()).toBeNull(); expect(screen.getByRole("button", { name: "Bỏ tệp đính kèm" })).toBeTruthy();
-    await guiCau("sửa giúp tôi");
+    await guiCau("rà soát giúp tôi");
     await waitFor(() => expect(goi("/api/review/intake").length).toBe(1)); expect(nhap()).toEqual([]);
   });
   it("câu rõ ý sửa: đọc file, chữ còn nguyên trong ô, không vào đoạn chat; câu rõ ý rà soát: đi rà soát", async () => {
@@ -136,14 +137,24 @@ describe("loại văn bản và lỗi", () => {
   it("chưa hỗ trợ: nêu tên loại và các loại đang bật; [Rà soát hợp đồng] chỉ khi rà soát được; [Chỉ hỏi đáp]", async () => {
     may.nhapTep = () => ({ buoc: "chua_ho_tro", draft_id: D, cac_loai: LOAI, warnings: [], anh_xa: {}, ten: "hợp đồng lao động", ra_soat: true });
     await gui(); const hop = await screen.findByRole("dialog");
-    expect(hop.textContent).toContain("Hệ thống chưa hỗ trợ soạn hợp đồng lao động. Hiện hỗ trợ: hợp đồng vay tiền, giấy xác nhận nợ.");
+    expect(hop.textContent).toContain("Hệ thống chưa hỗ trợ sửa hợp đồng lao động. Hiện hỗ trợ: hợp đồng vay tiền, giấy xác nhận nợ. Bạn có muốn rà soát không?");
     await act(async () => { fireEvent.click(within(hop).getByRole("button", { name: "Rà soát hợp đồng" })); }); await yen();
     await waitFor(() => expect(goi("/api/review/intake").length).toBe(1)); expect(screen.queryByRole("dialog")).toBeNull();
     may.nhapTep = () => ({ buoc: "chua_ho_tro", draft_id: D, cac_loai: LOAI, warnings: [], anh_xa: {}, ten: "di chúc", ra_soat: false });
     await kep(file()); await waitFor(() => expect(khung()).toBeTruthy()); await bam("Sửa nội dung");
-    const hop2 = await screen.findByRole("dialog"); expect(within(hop2).queryByRole("button", { name: "Rà soát hợp đồng" })).toBeNull();
+    const hop2 = await screen.findByRole("dialog"); expect(within(hop2).queryByRole("button", { name: "Rà soát hợp đồng" })).toBeNull(); expect(hop2.textContent).not.toContain("rà soát không");
     await act(async () => { fireEvent.click(within(hop2).getByRole("button", { name: "Chỉ hỏi đáp" })); }); await yen();
     await waitFor(() => expect(goi("/api/review/intake").length).toBe(2)); expect(the()).toBeNull();
+  });
+  it("một bên là công ty: nêu lý do; [Rà soát hợp đồng] dùng lại đúng file, không hỏi rà soát lần hai", async () => {
+    may.nhapTep = () => ({ buoc: "chua_ho_tro", draft_id: D, cac_loai: LOAI, warnings: [], anh_xa: {}, ten: "hợp đồng dịch vụ", to_chuc: "công ty", ra_soat: true });
+    may.raSoat = (d) => (d === "intake" ? NHAN_DIEN : CHUAN_BI);
+    await gui(); const hop = await screen.findByRole("dialog", { name: "Chưa sửa được văn bản này" });
+    expect(hop.textContent).toContain("Đây có vẻ là hợp đồng dịch vụ có một bên là công ty. Hệ thống mới hỗ trợ soạn và sửa văn bản giữa hai cá nhân. Bạn có muốn rà soát hợp đồng này không?");
+    expect(cauChuaHoTro({ buoc: "chua_ho_tro", draft_id: D, cac_loai: LOAI, warnings: [], anh_xa: {}, ten: "", to_chuc: "tổ chức", ra_soat: false })).toBe("Văn bản này có một bên là tổ chức. Hệ thống mới hỗ trợ soạn và sửa văn bản giữa hai cá nhân.");
+    await act(async () => { fireEvent.click(within(hop).getByRole("button", { name: "Rà soát hợp đồng" })); }); await yen();
+    await screen.findByRole("form", { name: "Xác nhận trước khi rà soát" });
+    expect(goi("/api/review/intake").length).toBe(1); expect(goi("/api/review/intake")[0].body).toHaveProperty("file"); expect(document.body.textContent).not.toContain("Rà soát hợp đồng này?");
   });
   it.each(["File này trống, không có nội dung để đọc.", "File có mật khẩu nên không đọc được. Bạn bỏ mật khẩu rồi gửi lại nhé."])("lỗi đọc file: %s", async (detail) => {
     may.nhapTep = () => new Response(JSON.stringify({ detail }), { status: 400 });

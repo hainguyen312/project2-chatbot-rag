@@ -17,10 +17,17 @@ export type Vai = { ma: string; ten: string; tien_to: string };
 export type KetQuaTep = Chung & (
   | ({ buoc: "vung" } & PrepareCoVung)
   | { buoc: "chon_loai" }
-  | { buoc: "chua_ho_tro"; ten: string; ra_soat: boolean }
+  | { buoc: "chua_ho_tro"; ten: string; ra_soat: boolean; /** Lý do là một bên không phải cá nhân ("công ty"…); `ten` khi đó là loại văn bản, rỗng là chưa chắc loại. */ to_chuc?: string | null }
   | { buoc: "xong"; scan: boolean; loai: string; ten: string; o: Record<string, OTep>; ben: { o: Record<string, OTep> }[]; vai: Vai[]; chua_xac_nhan: string[]; dieu_khoan: { nhan: string; chu: string }[] });
 export type TepXong = Extract<KetQuaTep, { buoc: "xong" }>;
 export class LoiNhap extends Error {}
+
+/** Câu báo chưa sửa được file: nêu đúng lý do, chỉ mời rà soát khi loại đó rà soát được. */
+export function cauChuaHoTro(kq: Extract<KetQuaTep, { buoc: "chua_ho_tro" }>): string {
+  const moi = kq.ra_soat ? " Bạn có muốn rà soát" : "";
+  if (kq.to_chuc) return `${kq.ten ? `Đây có vẻ là ${kq.ten} có` : "Văn bản này có"} một bên là ${kq.to_chuc}. Hệ thống mới hỗ trợ soạn và sửa văn bản giữa hai cá nhân.${moi && `${moi} hợp đồng này không?`}`;
+  return `Hệ thống chưa hỗ trợ sửa ${kq.ten}. Hiện hỗ trợ: ${kq.cac_loai.map((l) => l.ten).join(", ")}.${moi && `${moi} không?`}`;
+}
 
 /** `anhXa`: bảng nhãn của bước trước, vì máy chủ không giữ và không gửi lại khi tiếp tục từ bản nháp. */
 export async function guiTep(token: LayToken, gui: { file: File } | { draft_id: string; loai?: string }, anhXa: Record<string, string> = {}): Promise<KetQuaTep> {

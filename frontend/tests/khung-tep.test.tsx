@@ -138,7 +138,7 @@ describe("bấm gửi khi chưa chọn", () => {
 });
 
 describe("giữ như hiện nay", () => {
-  it("file Word thường, file hỏng, file có dữ liệu bị sửa: không hiện khung, gửi thì đi rà soát", async () => {
+  it("file Word thường, file hỏng, file có dữ liệu bị sửa: không hiện khung VNLaw, câu rà soát thì đi rà soát", async () => {
     await moChat(); const that = await taoTep("vay"), z = unzipSync(that);
     const thuong = { ...z }; delete thuong["docProps/custom.xml"];
     const biSua = { ...z, "docProps/custom.xml": strToU8(strFromU8(z["docProps/custom.xml"]).replace(/[0-9a-f]{8}/, "00000000")) };
@@ -146,7 +146,7 @@ describe("giữ như hiện nay", () => {
     for (const f of [file(zipSync(thuong)), file(strToU8("PK hỏng")), file(zipSync(biSua))]) {
       await kep(f); await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
       expect(khung()).toBeNull();
-      await guiCau("sửa giúp tôi"); i++;
+      await guiCau("rà soát giúp tôi"); i++;
       await waitFor(() => expect(nhanDien().length).toBe(i));
     }
   });

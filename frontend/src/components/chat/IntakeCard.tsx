@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { FileSearch } from "lucide-react";
-import { cardText, expired, type IntakeCard as Card, type IntakeChosen } from "@/lib/review-intake";
+import { cardText, conHoi, expired, type IntakeCard as Card, type IntakeChosen } from "@/lib/review-intake";
 
 export type IntakeEvent =
   | { kind: "ra_soat"; loai?: string; ten_loai?: string }
@@ -40,7 +40,7 @@ export function IntakeCardView({ card, busy, now, onEvent }: {
         <FileSearch size={16} className="mt-0.5 shrink-0" aria-hidden style={{ color: "var(--accent)" }} />
         <span>
           {(card.hanh_dong === "de_nghi" || card.hanh_dong === "chay_luon") && bold
-            ? <>Đây có vẻ là <b>{bold}</b>. Rà soát hợp đồng này?</>
+            ? <>Đây có vẻ là <b>{bold}</b>.{conHoi(card) && " Rà soát hợp đồng này?"}</>
             : text}
         </span>
       </p>
