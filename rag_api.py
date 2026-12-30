@@ -11,7 +11,7 @@ import firebase_admin
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Form
 from firebase_admin import auth as fb_auth, credentials, storage as fb_storage
 from openai import OpenAI
 from pydantic import BaseModel, Field, model_serializer
@@ -1275,7 +1275,6 @@ from functools import partial  # noqa: E402
 from services.contract_review import flags as review_flags, v1_pii  # noqa: E402
 from services.contract_review import v2 as review_v2  # noqa: E402
 from services.review_history import ReviewHistory  # noqa: E402
-from fastapi import Form  # noqa: E402
 from urllib.parse import urlparse as _urlparse  # noqa: E402
 
 

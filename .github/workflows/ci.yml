@@ -86,6 +86,12 @@ jobs:
         run: |
           docker run --rm chatbot-backend:ci python -c "import torch, transformers, fastapi, pymilvus; print('torch', torch.__version__)"
           test "$(docker inspect -f '{{.Config.User}}' chatbot-backend:ci)" = app
+      - name: Nạp thật rag_api trong image (kết nối giả, không mạng, không khoá thật)
+        run: |
+          for v2 in 1 0; do     # 1: như production; 0: nhánh có nạp mô hình cảm xúc (mô hình giả)
+            docker run --rm --network none -e CHAT_ESCALATE_V2=$v2 -e PYTHONPATH=/app \
+              -v "$PWD/scripts/ci:/ci:ro" chatbot-backend:ci python /ci/nap_rag_api.py
+          done
       - name: Build frontend
         run: docker build -t chatbot-frontend:ci frontend
 
